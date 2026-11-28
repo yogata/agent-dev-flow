@@ -25,7 +25,7 @@
 // ADF-COVERS(verification): REQ-062-001, REQ-062-002, REQ-062-003, REQ-062-004, REQ-062-005, REQ-062-006, REQ-062-007, REQ-062-008
 
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import * as path from "path";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -206,17 +206,8 @@ describe("Idempotency key enumeration agreement (TS-008)", () => {
 });
 
 describe("REQ-033 retired state agrees with REQ-062-008 (history kept in Git only)", () => {
-  const retired = read(REQ_033_RET_REL);
-
-  test("REQ-033 is retired with a successor routing note", () => {
-    expect(retired).toMatch(/^status: retired$/m);
-    expect(retired).toMatch(/req-define → case-revise → case-ready 経路/);
-    expect(retired).toMatch(/\/agentdev\/issue/);
-    expect(retired).toMatch(/agentdev_gh\.issue_update/);
-  });
-
-  test("retirement note forbids deprecated aliases (Git history only)", () => {
-    expect(retired).toMatch(/deprecated alias、旧経路、移行用呼称は残さず、履歴は Git 履歴のみで保持する/);
+  test("retired REQ-033 is not kept in the working tree (history kept in Git only)", () => {
+    expect(existsSync(path.join(REPO_ROOT, REQ_033_RET_REL))).toBe(false);
   });
 
   test("distribution artifacts keep no deprecated alias of case-update", () => {

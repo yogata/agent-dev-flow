@@ -915,3 +915,85 @@ describe("子完了と親横断義務の分離・Epic 最終終了", () => {
     expect(result.blockingUnmet).toContain("EP-3");
   });
 });
+
+describe("自己申告 required:false・重複・件数矛盾・空白理由の排除（独立契約取得）", () => {
+  test("contractConditions で必須の条件を判定入力で required: false にしても拒否し blockingUnmet に含める", () => {
+    const result = evaluateFinalAcceptance({
+      subjectKind: "child-issue",
+      population: {
+        extractionSucceeded: true,
+        contractConditionCount: 1,
+        contractRequiredCount: 1,
+        contractConditions: [
+          { id: "C-REQ", text: "必須条件", line: 1, required: true },
+        ],
+      },
+      verdicts: [{ conditionId: "C-REQ", required: false, category: "fail", grounds: {} }],
+    });
+    expect(result.closeAllowed).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("verdict-required-downgraded");
+    expect(result.blockingUnmet).toContain("C-REQ");
+  });
+
+  test("contractRequiredConditionIds で必須の条件を判定入力で required: false にしても拒否する", () => {
+    const result = evaluateFinalAcceptance({
+      subjectKind: "child-issue",
+      population: populated(1, 1, ["C-REQ-ID"]),
+      verdicts: [{ ...soundPass("C-REQ-ID", false) }],
+    });
+    expect(result.closeAllowed).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("verdict-required-downgraded");
+  });
+
+  test("同じ識別子に非必須判定（required: false）を重複させても duplicate-condition-verdicts で拒否する", () => {
+    const result = evaluateFinalAcceptance({
+      subjectKind: "child-issue",
+      population: {
+        extractionSucceeded: true,
+        contractConditionCount: 2,
+        contractRequiredCount: 1,
+        contractConditions: [
+          { id: "C-1", text: "必須1", line: 1, required: true },
+          { id: "C-OPT", text: "任意1", line: 2, required: false },
+        ],
+      },
+      verdicts: [
+        soundPass("C-1", true),
+        soundPass("C-OPT", false),
+        soundPass("C-OPT", false),
+      ],
+    });
+    expect(result.closeAllowed).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("duplicate-condition-verdicts");
+  });
+
+  test("contractConditionCount=0 かつ contractRequiredCount=1 の件数矛盾は emptyBasis があっても拒否する", () => {
+    const result = evaluateFinalAcceptance({
+      subjectKind: "child-issue",
+      population: {
+        extractionSucceeded: true,
+        contractConditionCount: 0,
+        contractRequiredCount: 1,
+        emptyBasis: "根拠",
+      },
+      verdicts: [],
+    });
+    expect(result.closeAllowed).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("population-count-contradiction");
+  });
+
+  test("emptyBasis が空白のみの 0 件母集団は empty-population-without-basis で拒否する", () => {
+    const result = evaluateFinalAcceptance({
+      subjectKind: "child-issue",
+      population: {
+        extractionSucceeded: true,
+        contractConditionCount: 0,
+        contractRequiredCount: 0,
+        emptyBasis: "   \t  ",
+      },
+      verdicts: [],
+    });
+    expect(result.closeAllowed).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("empty-population-without-basis");
+  });
+});
