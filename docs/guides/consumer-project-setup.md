@@ -154,6 +154,10 @@ docs-check は `repo-agentdev-integrity`（配布対象外スキル）として 
 
 ## インストール方式の方針
 
+### 実行環境前提（Bun ランタイム）
+
+AgentDevFlow の CLI 検証・補助スクリプト（`cli.ts`、`check_autogen_freshness.ts`、`generate_indexes.ts`、`check_distribution_boundary.ts`、および Codex / Antigravity 用 GitHub adapter 等）は **Bun ランタイム（`bun`）** を前提として動作する。導入先環境では事前に `bun` をインストールし、PATH から呼び出せる状態にしておくこと（詳細は [マルチホスト運用ガイド](multi-host-operations.md) を参照）。
+
 provisioning（チェックアウトの取得）と install 手段（link mode による接続）は別軸である（REQ-009）。
 どちらの provisioning 形態でも install 手段は link mode に限られる。
 導入方式ポリシーの正規な定義は Design [実行時パッケージ境界](../designs/local/runtime-package-boundary.md) を参照。

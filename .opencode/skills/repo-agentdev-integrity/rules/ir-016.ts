@@ -25,6 +25,10 @@ function listFilesRecursive(ctx: IntegrityContext, relDir: string): string[] {
   return out;
 }
 
+function isCopyExcludedTestAsset(relInside: string): boolean {
+  return relInside.startsWith("scripts/tests/") || relInside.endsWith(".test.ts");
+}
+
 export function compareCopyProjection(
   ctx: IntegrityContext,
   canonicalDir: string,
@@ -33,8 +37,16 @@ export function compareCopyProjection(
   const violations: RuleViolation[] = [];
   const canonicalFiles = listFilesRecursive(ctx, canonicalDir);
   const projectionFiles = listFilesRecursive(ctx, projectionDir);
-  const canonicalRelSet = new Set(canonicalFiles.map((f) => f.slice(canonicalDir.length + 1)));
-  const projectionRelSet = new Set(projectionFiles.map((f) => f.slice(projectionDir.length + 1)));
+  const canonicalRelSet = new Set(
+    canonicalFiles
+      .map((f) => f.slice(canonicalDir.length + 1))
+      .filter((rel) => !isCopyExcludedTestAsset(rel)),
+  );
+  const projectionRelSet = new Set(
+    projectionFiles
+      .map((f) => f.slice(projectionDir.length + 1))
+      .filter((rel) => !isCopyExcludedTestAsset(rel)),
+  );
 
   for (const relInside of [...canonicalRelSet].sort()) {
     if (!projectionRelSet.has(relInside)) {
