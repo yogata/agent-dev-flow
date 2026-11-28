@@ -97,6 +97,26 @@ describe("collectRequirementRowIds", () => {
     expect(rows.has("REQ-107-003")).toBe(true);
     expect(rows.has("REQ-107-002")).toBe(false);
   });
+
+  test("ignores description column IDs, code blocks, HTML comments, and foreign parent IDs", () => {
+    const content = [
+      "| REQ-107-001 | REQ-107-999 を参照する説明欄 |",
+      "```",
+      "| REQ-107-998 | fenced backtick |",
+      "```",
+      "~~~",
+      "| REQ-107-997 | fenced tilde |",
+      "~~~",
+      "<!-- | REQ-107-996 | html comment | -->",
+      "| REQ-999-001 | 別親のID |",
+    ].join("\n");
+    const rows = collectRequirementRowIds(
+      content,
+      compile(DEFAULT_ID_PATTERN),
+      "docs/requirements/REQ-107.md",
+    );
+    expect([...rows]).toEqual(["REQ-107-001"]);
+  });
 });
 
 describe("buildRequirementRowIndex", () => {
@@ -226,6 +246,53 @@ describe("checkReqRowExistence", () => {
     const index = buildRequirementRowIndex([], [{ path: "docs/requirements/REQ-108.md", content: reqAfter }], compile(DEFAULT_ID_PATTERN));
     const result = checkReqRowExistence(
       [{ path: "docs/requirements/REQ-108.md", content: reqAfter }],
+      index,
+      compile(DEFAULT_ID_PATTERN),
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  test("rejects conflicting duplicate paths and path traversal", () => {
+    const index = buildRequirementRowIndex([baseTableReq()], [], compile(DEFAULT_ID_PATTERN));
+    const dupResult = checkReqRowExistence(
+      [
+        { path: "docs/designs/x.md", content: "REQ-107-001" },
+        { path: "docs/designs/x.md", content: "REQ-107-999" },
+      ],
+      index,
+      compile(DEFAULT_ID_PATTERN),
+    );
+    expect(dupResult.ok).toBe(false);
+    expect(dupResult.errors.some((e) => e.includes("conflicting duplicate content"))).toBe(true);
+
+    const traversalResult = checkReqRowExistence(
+      [{ path: "docs/../outside.md", content: "REQ-107-001" }],
+      index,
+      compile(DEFAULT_ID_PATTERN),
+    );
+    expect(traversalResult.ok).toBe(false);
+    expect(traversalResult.errors.some((e) => e.includes("path traversal"))).toBe(true);
+  });
+
+  test("exempts tilde fences, 4-backtick fences, double-backtick spans, and non-ADF-COVERS HTML comments", () => {
+    const index = buildRequirementRowIndex([baseTableReq()], [], compile(DEFAULT_ID_PATTERN));
+    const result = checkReqRowExistence(
+      [
+        {
+          path: "docs/designs/x.md",
+          content: [
+            "~~~",
+            "REQ-107-991",
+            "~~~",
+            "````",
+            "```",
+            "REQ-107-992",
+            "````",
+            "double span: ``REQ-107-993``",
+            "<!-- normal comment REQ-107-994 -->",
+          ].join("\n"),
+        },
+      ],
       index,
       compile(DEFAULT_ID_PATTERN),
     );

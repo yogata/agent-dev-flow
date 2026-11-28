@@ -20,6 +20,7 @@ import {
   isAutogenEndLine,
   extractAutogenBeginId,
   findAutogenBlocks,
+  findAutogenBlockIssues,
   replaceAutogenBlock,
   README_REQ_SUMMARY_COUNT_BLOCK_ID,
   README_REQ_SUMMARY_TABLE_BLOCK_ID,
@@ -118,6 +119,51 @@ describe("AUTOGEN marker detection (whole-line matching, Issue #1771)", () => {
     expect(blocks.length).toBe(2);
     expect(blocks.map((b) => b.id)).toEqual(["block-1", "block-2"]);
     expect(replaceAutogenBlock(content, "absent", ["new"])).toBe(content);
+  });
+
+  it("ignores AUTOGEN markers inside fenced code blocks and is idempotent while preserving manual regions", () => {
+    const content = [
+      "Header manual\r",
+      "```markdown\r",
+      "<!-- AUTOGEN:BEGIN:id=fake-in-fence -->\r",
+      "fake\r",
+      "<!-- AUTOGEN:END -->\r",
+      "```\r",
+      "<!-- AUTOGEN:BEGIN:id=real -->\r",
+      "old\r",
+      "<!-- AUTOGEN:END -->\r",
+      "Footer manual\r",
+    ].join("\n");
+    const blocks = findAutogenBlocks(content);
+    expect(blocks.map((b) => b.id)).toEqual(["real"]);
+    const once = replaceAutogenBlock(content, "real", ["new1", "new2"]);
+    const twice = replaceAutogenBlock(once, "real", ["new1", "new2"]);
+    expect(twice).toBe(once);
+    expect(once).toContain("Header manual\r\n```markdown");
+    expect(once).toContain("new1\r\nnew2\r\n<!-- AUTOGEN:END -->\r\nFooter manual");
+  });
+
+  it("detects nested, duplicate, unclosed, and orphan AUTOGEN markers", () => {
+    const nested = [
+      "<!-- AUTOGEN:BEGIN:id=outer -->",
+      "<!-- AUTOGEN:BEGIN:id=inner -->",
+      "<!-- AUTOGEN:END -->",
+      "<!-- AUTOGEN:END -->",
+    ].join("\n");
+    expect(findAutogenBlockIssues(nested).map((i) => i.kind)).toContain("nested_begin");
+
+    const duplicate = [
+      "<!-- AUTOGEN:BEGIN:id=dup -->",
+      "a",
+      "<!-- AUTOGEN:END -->",
+      "<!-- AUTOGEN:BEGIN:id=dup -->",
+      "b",
+      "<!-- AUTOGEN:END -->",
+    ].join("\n");
+    expect(findAutogenBlockIssues(duplicate).map((i) => i.kind)).toEqual(["duplicate_id"]);
+
+    const unclosed = "<!-- AUTOGEN:BEGIN:id=open -->\nbody\n";
+    expect(findAutogenBlockIssues(unclosed).map((i) => i.kind)).toEqual(["unclosed_begin"]);
   });
 });
 

@@ -109,4 +109,14 @@ Body`;
     expect(result.ok).toBe(true);
     expect(result.issues.frontmatterId).toBe(id);
   });
+
+  test("rejects zero-padding mismatch between filename and frontmatter id", () => {
+    const result = checkSingleFile("REQ-101.md", "---\nid: REQ-0101\n---\n", "req");
+    expect(result.ok).toBe(false);
+  });
+
+  test("accepts 4-digit DEC filename and id when matching", () => {
+    const result = checkSingleFile("DEC-1000.md", "---\nid: DEC-1000\n---\n", "decision");
+    expect(result.ok).toBe(true);
+  });
 });

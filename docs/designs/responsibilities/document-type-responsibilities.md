@@ -189,7 +189,7 @@ REQ 要件行の粒度を判定するテスト:
 
 ### REQ 品質維持基準
 
-SPLIT / MERGE / MOVE / DUPLICATE / RETIRE / DRIFT は、inspect-docs の診断観点に加え、REQ 運用品質維持の恒常的基準として参照する（REQ-037-006）。
+SPLIT / MERGE / MOVE / DUPLICATE / RETIRE / DRIFT は、inspect-docs の診断観点に加え、REQ 運用品質維持の恒常的基準として参照する（REQ-036-007）。
 REQ 体系の健全性を維持するため、これらの観点で定期的に REQ 体系を評価する。
 
 ### Knowledge 文書の配置基準（執筆時判断）

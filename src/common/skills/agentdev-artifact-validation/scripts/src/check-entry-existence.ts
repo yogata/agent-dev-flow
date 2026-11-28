@@ -15,6 +15,10 @@
 
 import { readFileContent } from "../lib/fs-helpers.ts";
 import { emitJson, emitError } from "../lib/result.ts";
+import {
+  computeCodeBlockLineMask,
+  stripHtmlComments,
+} from "../lib/markdown-structure.ts";
 
 export type EntryResult = {
   ok: boolean;
@@ -23,12 +27,29 @@ export type EntryResult = {
   found: string[];
 };
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
- * 指定 ID がファイル本文に含まれるかを判定する（純粋関数）。
- * 単純な部分文字列探索（インデックスファイルは ID をそのまま記載する運用）。
+ * 指定 ID がファイル本文に独立トークンとして含まれるかを判定する（純粋関数）。
+ * 空 ID、コードブロック内、HTML コメント内（AUTOGEN 生成本文を除く）、
+ * および部分一致（長いトークンの一部への誤一致）を除外する。
  */
 export function idExistsInContent(id: string, content: string): boolean {
-  return content.includes(id);
+  const trimmed = id.trim();
+  if (!trimmed) return false;
+  const lines = content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
+  const effectiveLines = stripHtmlComments(lines, codeMask);
+  const tokenRe = new RegExp(`(?<![\\w-])${escapeRegExp(trimmed)}(?![\\w-])`);
+  for (let i = 0; i < effectiveLines.length; i++) {
+    if (codeMask[i]) continue;
+    if (tokenRe.test(effectiveLines[i] ?? "")) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -42,6 +63,10 @@ export function checkIdInFiles(
   const errors: string[] = [];
   const warnings: string[] = [];
   const found: string[] = [];
+  if (!id.trim()) {
+    errors.push("id must not be empty");
+    return { ok: false, errors, warnings, found };
+  }
   for (const f of files) {
     if (idExistsInContent(id, f.content)) {
       found.push(f.path);

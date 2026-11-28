@@ -12,9 +12,26 @@ describe("idExistsInContent", () => {
     expect(idExistsInContent(formatReqId(9999), `${formatReqId(103)} is here`)).toBe(false);
   });
 
-  test("returns true for partial matches within larger tokens", () => {
+  test("returns false for partial matches within larger tokens", () => {
     const id = formatReqId(103);
-    expect(idExistsInContent(id, `${id}-001 row`)).toBe(true);
+    expect(idExistsInContent(id, `${id}-001 row`)).toBe(false);
+    expect(idExistsInContent(id, `${id}0 row`)).toBe(false);
+    expect(idExistsInContent(id, `X${id} row`)).toBe(false);
+  });
+
+  test("returns false for empty id, HTML comments, and fenced code blocks", () => {
+    const id = formatReqId(103);
+    expect(idExistsInContent("", `${id} is here`)).toBe(false);
+    expect(idExistsInContent("   ", `${id} is here`)).toBe(false);
+    expect(idExistsInContent(id, `<!-- ${id} -->`)).toBe(false);
+    expect(idExistsInContent(id, "```\n" + id + "\n```")).toBe(false);
+    expect(idExistsInContent(id, "~~~\n" + id + "\n~~~")).toBe(false);
+  });
+
+  test("returns true inside AUTOGEN block body", () => {
+    const id = formatReqId(103);
+    const content = `<!-- AUTOGEN:BEGIN:id=req-active-table -->\n| ${id} | title |\n<!-- AUTOGEN:END -->`;
+    expect(idExistsInContent(id, content)).toBe(true);
   });
 });
 

@@ -13,9 +13,9 @@ export function reqNumberFromFilename(filename: string): number | null {
   return m && m[1] ? parseInt(m[1], 10) : null;
 }
 
-/** ファイル名 `DEC-NNN.md`（3桁ゼロ埋め）から番号を取り出す。 */
+/** ファイル名 `DEC-NNN.md`（最小3桁ゼロ埋め、上限なし）から番号を取り出す。 */
 export function decisionNumberFromFilename(filename: string): number | null {
-  const m = /^DEC-(\d{3})\.md$/.exec(filename);
+  const m = /^DEC-(\d{3,})\.md$/.exec(filename);
   return m && m[1] ? parseInt(m[1], 10) : null;
 }
 

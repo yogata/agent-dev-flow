@@ -6,54 +6,53 @@ import type {
   IntegrityRule,
   RuleViolation,
 } from "../engine/types.ts";
+import {
+  buildAutogenLineMask,
+  computeCodeBlockLineMask,
+  extractTableFirstCell,
+  isInsideCodeSpan,
+  stripHtmlComments,
+} from "../../agentdev-artifact-validation/scripts/lib/markdown-structure.ts";
 
 export const REQ_ROW_ID_RE = /(?<!v2:)(?<![\w-])REQ-(\d+)-(\d+)(?![\w-])/g;
 
-/** docs/requirements の REQ テーブル行から行 ID 集合を構築する。 */
-export function buildReqRowIndex(ctx: IntegrityContext): Set<string> {
+export { buildAutogenLineMask };
+
+/** 1つの REQ ファイルの行配列から実定義の要件行 ID のみを収集する。 */
+export function collectReqRowDefsFromLines(
+  lines: readonly string[],
+  parentReqNum?: number,
+): Set<string> {
   const rows = new Set<string>();
-  for (const file of ctx.getFilesByGlob("docs/requirements/**/*.md")) {
-    const fileName = file.path.split("/").pop() ?? "";
-    if (!fileName.startsWith("REQ-") || fileName === "README.md") continue;
-    for (const line of file.lines) {
-      if (!line.trim().startsWith("|")) continue;
-      REQ_ROW_ID_RE.lastIndex = 0;
-      let m: RegExpExecArray | null;
-      while ((m = REQ_ROW_ID_RE.exec(line)) !== null) {
-        rows.add(m[0]);
-      }
-    }
+  const codeMask = computeCodeBlockLineMask(lines);
+  const autogenMask = buildAutogenLineMask(lines);
+  const strippedLines = stripHtmlComments(lines, codeMask);
+
+  for (let i = 0; i < strippedLines.length; i++) {
+    if (codeMask[i] || autogenMask[i]) continue;
+    const firstCell = extractTableFirstCell(strippedLines[i] ?? "");
+    if (!firstCell) continue;
+    const m = /^(REQ-(\d+)-(\d+))$/.exec(firstCell);
+    if (!m || !m[1] || !m[2]) continue;
+    if (parentReqNum !== undefined && Number(m[2]) !== parentReqNum) continue;
+    rows.add(m[1]);
   }
   return rows;
 }
 
-/** AUTOGEN ブロック内の行は機械生成領域。 */
-export function buildAutogenLineMask(lines: string[]): boolean[] {
-  const mask = new Array<boolean>(lines.length).fill(false);
-  let inBlock = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (/<!--\s*AUTOGEN:BEGIN/.test(lines[i] ?? "")) inBlock = true;
-    mask[i] = inBlock;
-    if (/<!--\s*AUTOGEN:END\s*-->/.test(lines[i] ?? "")) inBlock = false;
+/** docs/requirements の REQ テーブル行（先頭定義欄のみ）から行 ID 集合を構築する。 */
+export function buildReqRowIndex(ctx: IntegrityContext): Set<string> {
+  const rows = new Set<string>();
+  for (const file of ctx.getFilesByGlob("docs/requirements/**/*.md")) {
+    const fileName = file.path.split("/").pop() ?? "";
+    const fnMatch = /^REQ-(\d+)\.md$/.exec(fileName);
+    if (!fnMatch || !fnMatch[1]) continue;
+    const parentReqNum = Number(fnMatch[1]);
+    for (const id of collectReqRowDefsFromLines(file.lines, parentReqNum)) {
+      rows.add(id);
+    }
   }
-  return mask;
-}
-
-function isInsideCodeBlock(lines: string[], lineIdx: number): boolean {
-  let inCode = false;
-  for (let i = 0; i < lineIdx && i < lines.length; i++) {
-    const fenceCount = (lines[i]!.match(/^\s*```/g) ?? []).length;
-    if (fenceCount % 2 === 1) inCode = !inCode;
-  }
-  return inCode;
-}
-
-function isInsideCodeSpan(line: string, charIndex: number): boolean {
-  let backtickCount = 0;
-  for (let i = 0; i < charIndex && i < line.length; i++) {
-    if (line[i] === "`") backtickCount++;
-  }
-  return backtickCount % 2 === 1;
+  return rows;
 }
 
 /** 階層 REQ 行ID が旧4桁番号帯（v2 歴史帯）かを判定する。 */
@@ -110,9 +109,6 @@ export const ir067: IntegrityRule = {
   check(ctx: IntegrityContext): RuleViolation[] {
     const violations: RuleViolation[] = [];
     const rowIndex = buildReqRowIndex(ctx);
-    if (rowIndex.size === 0) {
-      return violations;
-    }
 
     const seen = new Set<string>();
     const targets: string[] = [];
@@ -137,12 +133,15 @@ export const ir067: IntegrityRule = {
       if (isIntegrityRuleDescriptionFile(targetPath)) continue;
       const file = ctx.readFile(targetPath);
       if (file === null) continue;
+      const codeMask = computeCodeBlockLineMask(file.lines);
       const autogenMask = buildAutogenLineMask(file.lines);
+      const effectiveLines = stripHtmlComments(file.lines, codeMask, {
+        preserveComment: (c) => /^<!--\s*ADF-COVERS\b/.test(c),
+      });
       const reportedOnLine = new Set<string>();
-      for (let i = 0; i < file.lines.length; i++) {
-        const line = file.lines[i] ?? "";
-        if (isInsideCodeBlock(file.lines, i)) continue;
-        if (autogenMask[i]) continue;
+      for (let i = 0; i < effectiveLines.length; i++) {
+        if (codeMask[i] || autogenMask[i]) continue;
+        const line = effectiveLines[i] ?? "";
         REQ_ROW_ID_RE.lastIndex = 0;
         let m: RegExpExecArray | null;
         while ((m = REQ_ROW_ID_RE.exec(line)) !== null) {

@@ -10,10 +10,12 @@
 // 行全体が正規マーカー形式に一致するかで判定する。backtick 文脈判定のような
 // 部分一致ロジックは併用しない（index-auto-generation.md「AUTOGEN marker 検出契約」）。
 
+import { computeCodeBlockLineMask } from "../../../agentdev-artifact-validation/scripts/lib/markdown-structure.ts";
+
 /** AUTOGEN:BEGIN マーカー行全体一致パターン。id は非空白文字列。 */
-const AUTOGEN_BEGIN_LINE_RE = /^\s*<!-- AUTOGEN:BEGIN:id=(\S+) -->\s*$/;
+const AUTOGEN_BEGIN_LINE_RE = /^\s*<!-- AUTOGEN:BEGIN:id=(\S+) -->\s*\r?$/;
 /** AUTOGEN:END マーカー行全体一致パターン。 */
-const AUTOGEN_END_LINE_RE = /^\s*<!-- AUTOGEN:END -->\s*$/;
+const AUTOGEN_END_LINE_RE = /^\s*<!-- AUTOGEN:END -->\s*\r?$/;
 
 /**
  * 行全体が AUTOGEN:BEGIN マーカー形式（`<!-- AUTOGEN:BEGIN:id=<id> -->`）に一致するか判定する。
@@ -48,30 +50,97 @@ export interface AutogenBlock {
   currentBody: string[];
 }
 
+export interface AutogenBlockIssue {
+  kind: "nested_begin" | "duplicate_id" | "unclosed_begin" | "orphan_end";
+  id?: string;
+  line: number;
+  message: string;
+}
+
 /**
- * content から指定 id の AUTOGEN ブロックを検出する。
- * マーカー形式:
- *   <!-- AUTOGEN:BEGIN:id=<id> -->
- *   ... content ...
- *   <!-- AUTOGEN:END -->
+ * content 内の AUTOGEN マーカーの構造破損（コードブロック外）を検出する。
+ * 入れ子 BEGIN、重複 id、未閉鎖 BEGIN、孤立 END を報告する。
+ */
+export function findAutogenBlockIssues(content: string): AutogenBlockIssue[] {
+  const lines = content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
+  const issues: AutogenBlockIssue[] = [];
+  const seenIds = new Set<string>();
+  let openBlock: { id: string; line: number } | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    if (codeMask[i]) continue;
+    const line = lines[i]!;
+    const beginId = extractAutogenBeginId(line);
+    if (beginId !== null) {
+      if (openBlock !== null) {
+        issues.push({
+          kind: "nested_begin",
+          id: beginId,
+          line: i + 1,
+          message: `nested AUTOGEN:BEGIN (id=${beginId}) inside open block '${openBlock.id}' (started at line ${openBlock.line})`,
+        });
+      } else {
+        if (seenIds.has(beginId)) {
+          issues.push({
+            kind: "duplicate_id",
+            id: beginId,
+            line: i + 1,
+            message: `duplicate AUTOGEN block id '${beginId}' at line ${i + 1}`,
+          });
+        }
+        seenIds.add(beginId);
+        openBlock = { id: beginId, line: i + 1 };
+      }
+      continue;
+    }
+    if (isAutogenEndLine(line)) {
+      if (openBlock === null) {
+        issues.push({
+          kind: "orphan_end",
+          line: i + 1,
+          message: `orphan AUTOGEN:END without matching AUTOGEN:BEGIN at line ${i + 1}`,
+        });
+      } else {
+        openBlock = null;
+      }
+    }
+  }
+  if (openBlock !== null) {
+    issues.push({
+      kind: "unclosed_begin",
+      id: openBlock.id,
+      line: openBlock.line,
+      message: `unclosed AUTOGEN:BEGIN (id=${openBlock.id}) at line ${openBlock.line}`,
+    });
+  }
+  return issues;
+}
+
+/**
+ * content から AUTOGEN ブロックを検出する（フェンスドコードブロック内は無視する）。
  */
 export function findAutogenBlocks(content: string): AutogenBlock[] {
   const lines = content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
   const blocks: AutogenBlock[] = [];
   let i = 0;
   while (i < lines.length) {
-    const line = lines[i];
-    const beginId = extractAutogenBeginId(line!);
+    if (codeMask[i]) {
+      i++;
+      continue;
+    }
+    const line = lines[i]!;
+    const beginId = extractAutogenBeginId(line);
     if (beginId !== null) {
       const startLine = i;
       const body: string[] = [];
       let j = i + 1;
-      while (j < lines.length && !isAutogenEndLine(lines[j]!)) {
-        body.push(lines[j]!);
+      while (j < lines.length && (codeMask[j] || !isAutogenEndLine(lines[j]!))) {
+        body.push(lines[j]!.replace(/\r$/, ""));
         j++;
       }
       if (j >= lines.length) {
-        // 終了マーカー不在は壊れた状態。読み飛ばす。
         i++;
         continue;
       }
@@ -90,29 +159,31 @@ export function findAutogenBlocks(content: string): AutogenBlock[] {
 }
 
 /**
- * 指量 id の AUTOGEN ブロック本文を newBody で置換した content を返す。
- * ブロック未検出時は content を unchanged で返す（呼び出し元で検出）。
+ * 指定 id の AUTOGEN ブロック本文を newBody で置換した content を返す。
+ * コードブロック内のマーカーは無視し、人手領域の改行コードを含めてバイト保全する。
+ * ブロック未検出時は content を unchanged で返す。
  */
 export function replaceAutogenBlock(
   content: string,
   id: string,
   newBody: string[],
 ): string {
+  const eol = content.includes("\r\n") ? "\r\n" : "\n";
   const lines = content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
   const out: string[] = [];
   let i = 0;
   let replaced = false;
   while (i < lines.length) {
-    const line = lines[i];
-    if (extractAutogenBeginId(line!) === id && !replaced) {
-      // 開始マーカー → newBody → 終了マーカーへ置換。
-      out.push(line!);
+    const line = lines[i]!;
+    if (!codeMask[i] && extractAutogenBeginId(line) === id && !replaced) {
+      const lineEol = line.endsWith("\r") ? "\r" : (eol === "\r\n" ? "\r" : "");
+      out.push(line);
       for (const bodyLine of newBody) {
-        out.push(bodyLine);
+        out.push(lineEol ? `${bodyLine}${lineEol}` : bodyLine);
       }
-      // 終了マーカーまで進める。
       let j = i + 1;
-      while (j < lines.length && !isAutogenEndLine(lines[j]!)) {
+      while (j < lines.length && (codeMask[j] || !isAutogenEndLine(lines[j]!))) {
         j++;
       }
       if (j < lines.length) {
@@ -120,12 +191,11 @@ export function replaceAutogenBlock(
         i = j + 1;
         replaced = true;
       } else {
-        // 終了マーカー不在。残りを出力して終了。
         i = i + 1;
         replaced = true;
       }
     } else {
-      out.push(line!);
+      out.push(line);
       i++;
     }
   }
