@@ -6,6 +6,20 @@ import { createLocalRunner } from "../local/runner-local.ts";
 import { createGitHubStub } from "./four-combination-shared.ts";
 import { makeCloseAcceptanceFixture, writeCloseAcceptanceRecord, writeRawCloseAcceptanceRecord } from "./four-combination-shared.ts";
 
+const CASE_BODY = "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n";
+
+async function advanceLocalCaseToReview(runner: ReturnType<typeof createLocalRunner>, number: number): Promise<void> {
+  for (const [from, to] of [["open", "ready"], ["ready", "running"], ["running", "review"]] as const) {
+    const r = await runner.run({ operation: "issue_read", args: { number } });
+    if (!r.ok) throw new Error("issue_read failed");
+    const u = await runner.run({
+      operation: "issue_update",
+      args: { number, body: String((r.payload as Record<string, unknown>).body).replace(`status: ${from}`, `status: ${to}`) },
+    });
+    if (!u.ok) throw new Error(`issue_update ${from}->${to} failed: ${u.error}`);
+  }
+}
+
 describe("TS-007 runner 直接終了境界", () => {
   test("FN-1: CliRunner 直接呼出しでも記録なしの Case Issue を閉じない", async () => {
     const root = fs.mkdtempSync(path.join(import.meta.dir, "tmp-close-boundary-"));
@@ -27,7 +41,8 @@ describe("TS-007 runner 直接終了境界", () => {
     const root = fs.mkdtempSync(path.join(import.meta.dir, "tmp-close-boundary-"));
     try {
       const runner = createLocalRunner({ issuesDir: root });
-      await runner.run({ operation: "issue_create", args: { title: "case", body: "body", role: "case", labels: [] } });
+      await runner.run({ operation: "issue_create", args: { title: "case", body: CASE_BODY, role: "case", labels: [] } });
+      await advanceLocalCaseToReview(runner, 1);
       const before = fs.readFileSync(path.join(root, "issue-0001.md"), "utf8");
       const result = await runner.run({ operation: "issue_close", args: { number: 1 } });
       expect(result.ok).toBe(false);
@@ -55,7 +70,8 @@ for (const backend of ["GitHub", "Local"] as const) {
             ? createCliRunner({ repo: "owner/repo", tempDir: fixture.mainRoot, exec: stub.exec, closeAcceptanceIo: io })
             : createLocalRunner({ issuesDir, closeAcceptanceIo: io, now: () => new Date(revision) });
           if (backend === "Local") {
-            await runner.run({ operation: "issue_create", args: { title: "case", body: "body", role: "case", labels: [] } });
+            await runner.run({ operation: "issue_create", args: { title: "case", body: CASE_BODY, role: "case", labels: [] } });
+            await advanceLocalCaseToReview(runner, 1);
           }
           if (condition !== "missing") {
             writeCloseAcceptanceRecord(fixture, 1, {
@@ -76,7 +92,7 @@ for (const backend of ["GitHub", "Local"] as const) {
             expect(stub.issues[0]?.state).toBe(condition === "valid" ? "closed" : "open");
           } else {
             const raw = fs.readFileSync(path.join(issuesDir, "issue-0001.md"), "utf8");
-            expect(raw).toContain(condition === "valid" ? "status: closed" : "status: open");
+            expect(raw).toContain(condition === "valid" ? "status: closed" : "status: review");
           }
         } finally {
           fs.rmSync(fixture.mainRoot, { recursive: true, force: true });

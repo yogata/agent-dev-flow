@@ -173,7 +173,12 @@ describe("TS-004 採番空間の維持", () => {
     ].join("\n"));
     const created = await run(issuesDir, {
       operation: "issue_create",
-      args: { title: "新規", body: "本文", labels: [], role: "case" },
+      args: {
+        title: "新規",
+        body: "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n",
+        labels: [],
+        role: "case",
+      },
     });
     expect(created.ok).toBe(true);
     if (created.ok) {
