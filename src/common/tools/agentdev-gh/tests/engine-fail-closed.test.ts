@@ -321,7 +321,7 @@ describe("入力解釈と実行の正常系", () => {
       }
       return {
         ok: true,
-        payload: { number: 42, title: "T", body: "B", state: "open" },
+        payload: { number: 42, title: "T", body: "B", state: "open", labels: [], role: "case" },
       };
     });
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);

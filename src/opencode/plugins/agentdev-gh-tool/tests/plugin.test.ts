@@ -388,4 +388,55 @@ describe("ローカル版差し替え（投影パスの Local 実装検出）", 
     expect(parsed.success?.title).toBe("GITHUB");
     fs.rmSync(worktree, { recursive: true, force: true });
   });
+
+  test("異なる worktree を渡した場合はそれぞれ独立に runner と repo を束縛する", async () => {
+    const createdFor: string[] = [];
+    const def = createAgentdevGhToolDefinition({
+      resolveRepo: (worktree) => (worktree.endsWith("wt-a") ? "owner/repo-a" : "owner/repo-b"),
+      createRunner: (worktree, repo) => {
+        createdFor.push(`${path.basename(worktree)}:${repo}`);
+        return fakeRunner(async () => ({
+          ok: true,
+          payload: { number: 1, title: repo, body: "B", state: "open", labels: [], role: "case", closeReason: null },
+        }));
+      },
+    });
+    const rA = await def.execute({ request: { operation: "issue_read", number: 1 } }, makeContext("C:/tmp/wt-a"));
+    const rB = await def.execute({ request: { operation: "issue_read", number: 1 } }, makeContext("C:/tmp/wt-b"));
+    const rA2 = await def.execute({ request: { operation: "issue_read", number: 1 } }, makeContext("C:/tmp/wt-a"));
+    expect((JSON.parse(rA.output) as { success?: { title: string } }).success?.title).toBe("owner/repo-a");
+    expect((JSON.parse(rB.output) as { success?: { title: string } }).success?.title).toBe("owner/repo-b");
+    expect((JSON.parse(rA2.output) as { success?: { title: string } }).success?.title).toBe("owner/repo-a");
+    expect(createdFor).toEqual(["wt-a:owner/repo-a", "wt-b:owner/repo-b"]);
+  });
+
+  test("Local 投影パスがある場合は resolveRepo 失敗時でも Local 実装として動作する", async () => {
+    const worktree = fs.mkdtempSync(path.join(os.tmpdir(), "tmp-plugin-local-norepo-"));
+    try {
+      const projectionDir = path.join(worktree, ".opencode", "tools", "agentdev-gh");
+      fs.mkdirSync(projectionDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(projectionDir, "runner-local.ts"),
+        [
+          'import type { GhRunner } from "../../../../../../../src/common/tools/agentdev-gh/runner.ts";',
+          "export function createLocalRunner(): GhRunner {",
+          "  return {",
+          "    async run() {",
+          '      return { ok: true, payload: { number: 1, title: "LOCAL-NO-REPO", body: "B", state: "open", labels: [], role: "case", closeReason: null } };',
+          "    },",
+          "  };",
+          "}",
+          "",
+        ].join("\n"),
+        "utf8",
+      );
+      const def = createAgentdevGhToolDefinition({ resolveRepo: () => null });
+      const result = await def.execute({ request: { operation: "issue_read", number: 1 } }, makeContext(worktree));
+      const parsed = JSON.parse(result.output) as { ok: boolean; success?: { title: string } };
+      expect(parsed.ok).toBe(true);
+      expect(parsed.success?.title).toBe("LOCAL-NO-REPO");
+    } finally {
+      fs.rmSync(worktree, { recursive: true, force: true });
+    }
+  });
 });

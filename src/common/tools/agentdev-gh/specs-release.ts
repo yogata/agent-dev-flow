@@ -125,6 +125,9 @@ const releaseCreateSpec: OperationSpec = {
     // 一覧読取（release_list 相当）による読み戻し照合を行う（draft を含む）。
     const release = await readBackDraftByList(runner, req.tagName);
     if (release === null) return false;
+    if (str(release.tagName) !== req.tagName) return false;
+    if (str(release.title) !== req.title) return false;
+    if (str(release.body) !== req.body) return false;
     if (release.draft !== true) return false;
     return release.prerelease === req.prerelease;
   },
@@ -214,11 +217,14 @@ const releaseReadSpec: OperationSpec = {
       publishedAt,
     };
   },
-  async verify(runner, _request, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "release_read" }>;
     const read = success as Extract<GhToolSuccess, { operation: "release_read" }>;
-    const release = await readRelease(runner, read.tagName);
+    if (read.tagName !== req.tagName) return false;
+    const release = await readRelease(runner, req.tagName);
     if (release === null) return false;
     if (release.title !== read.title) return false;
+    if (release.body !== read.body) return false;
     if (release.draft !== read.draft) return false;
     if ((str(release.publishedAt) ?? null) !== read.publishedAt) return false;
     return release.prerelease === read.prerelease;
@@ -306,8 +312,10 @@ const releasePublishSpec: OperationSpec = {
   // 伝播遅延は release_create と同様に短い待機付き再照合で吸収する。読み戻しの
   // タイトル・本文・prerelease・URL・published_at が runner 応答と一致しない場合
   // （公開操作が不変フィールドを変えた場合を含む）は失敗とする。
-  async verify(runner, _request, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "release_publish" }>;
     const published = success as Extract<GhToolSuccess, { operation: "release_publish" }>;
+    if (published.tagName !== req.tagName) return false;
     for (let attempt = 0; attempt <= VERIFY_READBACK_DELAYS_MS.length; attempt++) {
       if (attempt > 0) {
         await delay(VERIFY_READBACK_DELAYS_MS[attempt - 1] ?? 0);

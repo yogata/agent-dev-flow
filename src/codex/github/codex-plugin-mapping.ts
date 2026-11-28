@@ -164,7 +164,17 @@ function prFromRest(rec: Record<string, unknown>): Record<string, unknown> | nul
   const body = str(rec.body) ?? "";
   const state = str(rec.state);
   const base = isRecord(rec.base) ? str(rec.base.ref) : null;
-  const head = isRecord(rec.head) ? str(rec.head.ref) : null;
+  const rawHead = isRecord(rec.head) ? str(rec.head.ref) : null;
+  const headLabel = isRecord(rec.head) ? str(rec.head.label) : null;
+  const headOwner =
+    isRecord(rec.head) && isRecord(rec.head.user) ? str(rec.head.user.login) : null;
+  const head =
+    headLabel !== null && headLabel.includes(":")
+      ? headLabel
+      : rawHead !== null && !rawHead.includes(":") && headOwner !== null && headOwner.length > 0
+        ? `${headOwner}:${rawHead}`
+        : rawHead;
+  const mergeCommit = str(rec.merge_commit_sha);
   if (number === null || title === null || state === null || base === null || head === null) {
     return null;
   }
@@ -182,6 +192,7 @@ function prFromRest(rec: Record<string, unknown>): Record<string, unknown> | nul
     base,
     head,
     createBody: body,
+    ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
   };
 }
 
@@ -613,7 +624,15 @@ function interpretPrMerge(request: GhRunnerRequest, payload: unknown): GhRunnerR
   if (payload.merged !== true) {
     return failReply(str(payload.message) ?? "pr merge reply is not merged");
   }
-  return { ok: true, payload: { number, merged: true } };
+  const mergeCommit = str(payload.sha);
+  return {
+    ok: true,
+    payload: {
+      number,
+      merged: true,
+      ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
+    },
+  };
 }
 
 function interpretPrChangedFiles(request: GhRunnerRequest, payloads: readonly unknown[]): GhRunnerReply {

@@ -26,6 +26,13 @@ function normalizeCreateBody(v: string): string {
   return v.replace(/\r\n/g, "\n").replace(/\n+$/, "");
 }
 
+function matchesHeadRef(requested: string, actual: string): boolean {
+  if (requested.includes(":")) {
+    return actual === requested;
+  }
+  return normalizeHeadRef(actual) === requested;
+}
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
@@ -131,7 +138,7 @@ const prCreateSpec: OperationSpec = {
     if (base === null || head === null || createBody === null) return false;
     return (
       base === req.base &&
-      normalizeHeadRef(head) === normalizeHeadRef(req.head) &&
+      matchesHeadRef(req.head, head) &&
       normalizeCreateBody(createBody) === normalizeCreateBody(req.body) &&
       str(pr.title) === req.title &&
       str(pr.state) === "open"
@@ -175,10 +182,18 @@ const prReadSpec: OperationSpec = {
       isDraft: payload.isDraft,
     };
   },
-  async verify(runner, _request, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "pr_read" }>;
     const read = success as Extract<GhToolSuccess, { operation: "pr_read" }>;
-    const pr = await readPr(runner, read.number);
-    return pr !== null && str(pr.title) === read.title && parsePrState(pr.state) === read.state;
+    if (read.number !== req.number) return false;
+    const pr = await readPr(runner, req.number);
+    return (
+      pr !== null &&
+      str(pr.title) === read.title &&
+      str(pr.body) === read.body &&
+      parsePrState(pr.state) === read.state &&
+      pr.isDraft === read.isDraft
+    );
   },
 };
 
@@ -225,10 +240,21 @@ const prMergeSpec: OperationSpec = {
     if (payload.merged !== true) return null;
     return { operation: "pr_merge", number: prNumber(number), merged: true };
   },
-  async verify(runner, _request, success) {
+  async verify(runner, request, success, payload) {
+    const req = request as Extract<GhToolRequest, { operation: "pr_merge" }>;
     const merged = success as Extract<GhToolSuccess, { operation: "pr_merge" }>;
-    const pr = await readPr(runner, merged.number);
-    return pr !== null && parsePrState(pr.state) === "merged";
+    if (merged.number !== req.number) return false;
+    const pr = await readPr(runner, req.number);
+    if (pr === null || parsePrState(pr.state) !== "merged") return false;
+    const readCommit = str(pr.mergeCommit);
+    const replyCommit = isRecord(payload) ? str(payload.mergeCommit) : null;
+    if (req.commitHash !== undefined && readCommit !== null && readCommit !== req.commitHash) {
+      return false;
+    }
+    if (replyCommit !== null && readCommit !== null && readCommit !== replyCommit) {
+      return false;
+    }
+    return true;
   },
 };
 
@@ -259,9 +285,11 @@ const prChangedFilesSpec: OperationSpec = {
     if (!payload.files.every((f) => typeof f === "string" && f.length > 0)) return null;
     return { operation: "pr_changed_files", number: prNumber(number), files: payload.files };
   },
-  async verify(runner, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "pr_changed_files" }>;
     const changed = success as Extract<GhToolSuccess, { operation: "pr_changed_files" }>;
-    const pr = await readPr(runner, changed.number);
+    if (changed.number !== req.number) return false;
+    const pr = await readPr(runner, req.number);
     return pr !== null;
   },
 };
@@ -348,8 +376,10 @@ const prUpdateSpec: OperationSpec = {
     if (number === null || url === null || !isAcceptedUrl(url)) return null;
     return { operation: "pr_update", number: prNumber(number), url };
   },
-  async verify(runner, request, _success) {
+  async verify(runner, request, success) {
     const req = request as Extract<GhToolRequest, { operation: "pr_update" }>;
+    const updated = success as Extract<GhToolSuccess, { operation: "pr_update" }>;
+    if (updated.number !== req.number) return false;
     const pr = await readPr(runner, req.number);
     if (pr === null) return false;
     if (req.title !== undefined && str(pr.title) !== req.title) return false;

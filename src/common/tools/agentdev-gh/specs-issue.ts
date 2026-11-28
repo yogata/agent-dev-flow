@@ -133,6 +133,12 @@ async function readIssue(
 // issue_create
 // ---------------------------------------------------------------------------
 
+function stripFrontmatterIfPresent(raw: string): string {
+  const normalized = raw.replace(/\r\n/g, "\n");
+  const m = /^---\n[\s\S]*?\n---\n([\s\S]*)$/.exec(normalized);
+  return m !== null ? (m[1] ?? "") : normalized;
+}
+
 const issueCreateSpec: OperationSpec = {
   operation: "issue_create",
   validate(raw): ValidateOutcome {
@@ -181,8 +187,22 @@ const issueCreateSpec: OperationSpec = {
     const issue = await readIssue(runner, created.number);
     if (issue === null) return false;
     if (str(issue.state) !== "open" || str(issue.title) !== req.title) return false;
-    if (req.role === "tracking") {
-      if (parseRole(issue.role) !== "tracking") return false;
+    const actualBody = str(issue.body);
+    if (actualBody === null) return false;
+    if (created.url.startsWith("https://")) {
+      if (actualBody !== req.body) return false;
+    } else {
+      if (stripFrontmatterIfPresent(actualBody) !== req.body.replace(/\r\n/g, "\n")) return false;
+    }
+    const expectedRole = req.role ?? "case";
+    if (parseRole(issue.role) !== expectedRole) return false;
+    const actualLabels = stringArray(issue.labels);
+    if (actualLabels === null) return false;
+    const actualNormal = new Set(stripTrackingLabels(actualLabels));
+    const reqNormal = new Set(stripTrackingLabels(req.labels));
+    if (actualNormal.size !== reqNormal.size) return false;
+    for (const label of reqNormal) {
+      if (!actualNormal.has(label)) return false;
     }
     return true;
   },
@@ -236,12 +256,15 @@ const issueReadSpec: OperationSpec = {
     if (number === null) return null;
     return parseIssueRead(payload, number);
   },
-  async verify(runner, _request, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "issue_read" }>;
     const read = success as Extract<GhToolSuccess, { operation: "issue_read" }>;
-    const issue = await readIssue(runner, read.number);
+    if (read.number !== req.number) return false;
+    const issue = await readIssue(runner, req.number);
     return (
       issue !== null &&
       str(issue.title) === read.title &&
+      str(issue.body) === read.body &&
       str(issue.state) === read.state &&
       parseRole(issue.role) === read.role
     );
@@ -302,8 +325,10 @@ const issueUpdateSpec: OperationSpec = {
     if (number === null || url === null || !isAcceptedUrl(url)) return null;
     return { operation: "issue_update", number: issueNumber(number), url };
   },
-  async verify(runner, request, _success, payload) {
+  async verify(runner, request, success, payload) {
     const req = request as Extract<GhToolRequest, { operation: "issue_update" }>;
+    const updated = success as Extract<GhToolSuccess, { operation: "issue_update" }>;
+    if (updated.number !== req.number) return false;
     const issue = await readIssue(runner, req.number);
     if (issue === null) return false;
     if (req.title !== undefined && str(issue.title) !== req.title) return false;
@@ -412,10 +437,17 @@ const issueCloseSpec: OperationSpec = {
     if (str(payload.state) !== "closed") return null;
     return { operation: "issue_close", number: issueNumber(number), state: "closed" };
   },
-  async verify(runner, success) {
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "issue_close" }>;
     const closed = success as Extract<GhToolSuccess, { operation: "issue_close" }>;
-    const issue = await readIssue(runner, closed.number);
-    return issue !== null && str(issue.state) === "closed";
+    if (closed.number !== req.number) return false;
+    const issue = await readIssue(runner, req.number);
+    if (issue === null || str(issue.state) !== "closed") return false;
+    if (req.reason !== undefined && parseRole(issue.role) === "tracking") {
+      const actualReason = parseCloseReason(issue.closeReason);
+      if (actualReason !== null && actualReason !== req.reason) return false;
+    }
+    return true;
   },
 };
 
@@ -481,10 +513,19 @@ const issueListSpec: OperationSpec = {
     }
     return { operation: "issue_list", issues };
   },
-  async verify(_runner, _request, success) {
+  async verify(_runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "issue_list" }>;
     const listed = success as Extract<GhToolSuccess, { operation: "issue_list" }>;
     const numbers = new Set(listed.issues.map((i) => i.number));
-    return numbers.size === listed.issues.length;
+    if (numbers.size !== listed.issues.length) return false;
+    if (req.role !== undefined && listed.issues.some((i) => i.role !== req.role)) return false;
+    if (req.state !== undefined && listed.issues.some((i) => i.state !== req.state)) return false;
+    if (req.labels !== undefined) {
+      for (const item of listed.issues) {
+        if (!req.labels.every((l) => item.labels.includes(l))) return false;
+      }
+    }
+    return true;
   },
 };
 
@@ -511,9 +552,11 @@ const issueReopenSpec: OperationSpec = {
     if (str(payload.state) !== "open") return null;
     return { operation: "issue_reopen", number: issueNumber(number), state: "open" };
   },
-  async verify(runner, _request, success, payload) {
+  async verify(runner, request, success, payload) {
+    const req = request as Extract<GhToolRequest, { operation: "issue_reopen" }>;
     const reopened = success as Extract<GhToolSuccess, { operation: "issue_reopen" }>;
-    const issue = await readIssue(runner, reopened.number);
+    if (reopened.number !== req.number) return false;
+    const issue = await readIssue(runner, req.number);
     if (issue === null) return false;
     if (str(issue.state) !== "open") return false;
     // 再オープン遷移: role と通常ラベルを保持する。追跡状態の再オープン遷移は
@@ -630,8 +673,10 @@ const commentListSpec: OperationSpec = {
     if (comments === null) return null;
     return { operation: "comment_list", number: issueNumber(number), comments };
   },
-  async verify(_runner, _request, success) {
+  async verify(_runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "comment_list" }>;
     const listed = success as Extract<GhToolSuccess, { operation: "comment_list" }>;
+    if (listed.number !== req.number) return false;
     const ids = new Set(listed.comments.map((c) => c.commentId));
     return ids.size === listed.comments.length;
   },
@@ -663,12 +708,13 @@ const commentUpdateSpec: OperationSpec = {
   async verify(runner, request, success, payload) {
     const req = request as Extract<GhToolRequest, { operation: "comment_update" }>;
     const done = success as Extract<GhToolSuccess, { operation: "comment_update" }>;
+    if (done.commentId !== req.commentId) return false;
     if (!isRecord(payload)) return false;
     const number = positiveInt(payload.number);
     if (number === null) return false;
     const comments = await listComments(runner, number);
     if (comments === null) return false;
-    const found = comments.find((c) => c.commentId === done.commentId);
+    const found = comments.find((c) => c.commentId === req.commentId);
     return found !== undefined && found.body === req.body;
   },
 };
@@ -691,14 +737,16 @@ const commentDeleteSpec: OperationSpec = {
     if (commentId === null || commentId.length === 0) return null;
     return { operation: "comment_delete", commentId };
   },
-  async verify(runner, _request, success, payload) {
+  async verify(runner, request, success, payload) {
+    const req = request as Extract<GhToolRequest, { operation: "comment_delete" }>;
     const done = success as Extract<GhToolSuccess, { operation: "comment_delete" }>;
+    if (done.commentId !== req.commentId) return false;
     if (!isRecord(payload)) return false;
     const number = positiveInt(payload.number);
     if (number === null) return false;
     const comments = await listComments(runner, number);
     if (comments === null) return false;
-    return comments.every((c) => c.commentId !== done.commentId);
+    return comments.every((c) => c.commentId !== req.commentId);
   },
 };
 

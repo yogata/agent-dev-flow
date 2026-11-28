@@ -35,7 +35,7 @@ export const LOCAL_RUNNER_PROJECTION = path.join(".senpi", "tools", "agentdev-gh
 /** 依存の注入点（テストは偽実装を差し込める）。 */
 export interface AgentdevGhSenpiDeps {
   /** リポジトリ（owner/name）の解決。失敗時は null。既定は gh repo view と環境変数。 */
-  readonly resolveRepo?: () => string | RepoResolution | null;
+  readonly resolveRepo?: (worktree: string) => string | RepoResolution | null;
   /** 実行の構築。既定は投影パスの Local 実装検出 → GitHub 実装。 */
   readonly createRunner?: (worktree: string, repo: string) => GhRunner | Promise<GhRunner>;
   /** Local 実装投影パスの検出。既定は worktree 配下の LOCAL_RUNNER_PROJECTION。 */
@@ -75,27 +75,56 @@ function createDefaultRunner(
 
 /** 登録する Tool 定義（host 非依存の構造的定義。zod 非依存）。 */
 export function createAgentdevGhSenpiRegistration(deps: AgentdevGhSenpiDeps = {}): SenpiToolDefinition {
-  // 単一 runner のみ構築・保持する（バックエンドの同時有効化を行わない構造の中心）。
-  let cachedRunner: GhRunner | null = null;
-  let cachedRepo: string | null = null;
+  // worktree ごとに単一 runner を構築・保持する（異なる worktree 間の混同を防ぐ）。
+  const cachedByWorktree = new Map<string, { readonly runner: GhRunner; readonly repo: string }>();
 
-  async function runnerFor(worktree: string): Promise<GhRunner | { error: string }> {
-    if (cachedRunner !== null && cachedRepo !== null) return cachedRunner;
-    const resolution = deps.resolveRepo ? deps.resolveRepo() : defaultResolveRepo(worktree);
+  function resolveRepoFor(worktree: string): { readonly repo: string } | { readonly error: string } {
+    const resolution = deps.resolveRepo ? deps.resolveRepo(worktree) : defaultResolveRepo(worktree);
     const repo = typeof resolution === "string" ? resolution : (resolution?.repo ?? null);
-    if (repo === null) {
-      return { error: `cannot resolve the target repository (set AGENTDEV_GH_REPO=owner/name or run inside a gh repo)` };
+    if (repo !== null) {
+      return { repo };
     }
-    const create = deps.createRunner ?? createDefaultRunner(deps.detectLocalRunner ?? defaultDetectLocalRunner, deps.closeAcceptanceIo);
+    return {
+      error: `cannot resolve the target repository (set AGENTDEV_GH_REPO=owner/name or run inside a gh repo)`,
+    };
+  }
+
+  async function runnerFor(
+    worktree: string,
+  ): Promise<{ readonly runner: GhRunner; readonly repo: string } | { readonly error: string }> {
+    const key = path.resolve(worktree);
+    const cached = cachedByWorktree.get(key);
+    if (cached !== undefined) return cached;
+
+    const detect = deps.detectLocalRunner ?? defaultDetectLocalRunner;
+    if (deps.createRunner === undefined && detect(worktree) !== null) {
+      let runner: GhRunner;
+      try {
+        runner = await createDefaultRunner(detect, deps.closeAcceptanceIo)(worktree, "local/issues");
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : String(e) };
+      }
+      const resolvedRepo = resolveRepoFor(worktree);
+      const repo = "repo" in resolvedRepo ? resolvedRepo.repo : "local/issues";
+      const entry = { runner, repo };
+      cachedByWorktree.set(key, entry);
+      return entry;
+    }
+
+    const resolvedRepo = resolveRepoFor(worktree);
+    if ("error" in resolvedRepo) {
+      return resolvedRepo;
+    }
+    const create = deps.createRunner ?? createDefaultRunner(detect, deps.closeAcceptanceIo);
     let runner: GhRunner;
     try {
-      runner = await create(worktree, repo);
+      runner = await create(worktree, resolvedRepo.repo);
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-    cachedRunner = runner;
-    cachedRepo = repo;
-    return runner;
+    const entry = { runner, repo: resolvedRepo.repo };
+    cachedByWorktree.set(key, entry);
+    return entry;
   }
 
   return {
@@ -126,9 +155,9 @@ export function createAgentdevGhSenpiRegistration(deps: AgentdevGhSenpiDeps = {}
         };
       }
       const env = buildGhToolEnv(
-        { repo: cachedRepo ?? "unresolved/repo" },
+        { repo: resolved.repo },
         { tempDir: () => deps.tmpDir?.() ?? os.tmpdir() },
-        resolved,
+        resolved.runner,
       );
       if (!env.ok) {
         return {
