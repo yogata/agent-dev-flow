@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   collectOpencodeMetrics,
@@ -193,8 +195,210 @@ describe("collect_opencode_metrics: cache トークンの合算", () => {
       const report = collectOpencodeMetrics(db, ":memory:", baseOpts);
       expect(report.metrics.turn1_input_tokens_avg).toBe(100 + 1000 + 200);
       expect(report.metrics.context_tokens_avg).toBeCloseTo((1300 + 50) / 2, 10);
+      expect(report.token_breakdown.turn1_input_only_avg).toBe(100);
+      expect(report.token_breakdown.turn1_cache_avg).toBe(1200);
+      expect(report.token_breakdown.context_input_only_avg).toBe(75);
+      expect(report.token_breakdown.context_cache_avg).toBe(600);
     } finally {
       db.close();
+    }
+  });
+});
+
+describe("collect_opencode_metrics: 分母・初回欠測・NaN禁止・不正記録", () => {
+  test("初回 assistant の token 欠測時は後続で置換せず、tool part 分母は全 assistant 数を用いる", () => {
+    const db = new Database(":memory:");
+    try {
+      db.run(
+        "CREATE TABLE session(id TEXT PRIMARY KEY, parent_id TEXT, time_created INTEGER)",
+      );
+      db.run(
+        "CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT)",
+      );
+      db.run(
+        "CREATE TABLE part(id TEXT PRIMARY KEY, session_id TEXT, message_id TEXT, data TEXT)",
+      );
+      db.query("INSERT INTO session(id, parent_id, time_created) VALUES (?, ?, ?)").run(
+        "ses1",
+        null,
+        1000,
+      );
+      const msg = db.query(
+        "INSERT INTO message(id, session_id, time_created, data) VALUES (?, ?, ?, ?)",
+      );
+      msg.run("u1", "ses1", 1100, JSON.stringify({ role: "user" }));
+      // 1st assistant: token input 欠測
+      msg.run("m1", "ses1", 1200, JSON.stringify({ role: "assistant", tokens: {} }));
+      // 2nd assistant: input 100
+      msg.run("m2", "ses1", 1300, JSON.stringify({ role: "assistant", tokens: { input: 100 } }));
+      // 3rd assistant: tokens 自体なし
+      msg.run("m3", "ses1", 1400, JSON.stringify({ role: "assistant" }));
+
+      const part = db.query(
+        "INSERT INTO part(id, session_id, message_id, data) VALUES (?, ?, ?, ?)",
+      );
+      part.run(
+        "p1",
+        "ses1",
+        "m1",
+        JSON.stringify({ type: "tool", tool: "bash", state: { input: { command: "a" } } }),
+      );
+      part.run(
+        "p2",
+        "ses1",
+        "m2",
+        JSON.stringify({ type: "tool", tool: "bash", state: { input: { command: "b" } } }),
+      );
+
+      const report = collectOpencodeMetrics(db, ":memory:", baseOpts);
+      expect(report.metrics.turn1_input_tokens_avg).toBeNull();
+      expect(report.metrics.context_tokens_avg).toBe(100);
+      expect(report.metrics.tool_parts_per_assistant_msg).toBeCloseTo(2 / 3, 10);
+      expect(report.denominators.assistant_messages).toBe(3);
+      expect(report.denominators.assistant_messages_with_tokens).toBe(1);
+      expect(report.denominators.assistant_messages_missing_tokens).toBe(2);
+      expect(report.denominators.sessions_with_assistant).toBe(1);
+      expect(report.denominators.sessions_with_turn1_tokens).toBe(0);
+      expect(report.denominators.sessions_missing_turn1_tokens).toBe(1);
+      expect(report.denominators.tool_parts).toBe(2);
+    } finally {
+      db.close();
+    }
+  });
+
+  test("全欠測・assistant 0件・不正記録でも NaN を出力せず欠測と不正行数を明示する", () => {
+    const db = new Database(":memory:");
+    try {
+      db.run(
+        "CREATE TABLE session(id TEXT PRIMARY KEY, parent_id TEXT, time_created INTEGER)",
+      );
+      db.run(
+        "CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT)",
+      );
+      db.run(
+        "CREATE TABLE part(id TEXT PRIMARY KEY, session_id TEXT, message_id TEXT, data TEXT)",
+      );
+      db.query("INSERT INTO session(id, parent_id, time_created) VALUES (?, ?, ?)").run(
+        "ses1",
+        null,
+        1000,
+      );
+      const msg = db.query(
+        "INSERT INTO message(id, session_id, time_created, data) VALUES (?, ?, ?, ?)",
+      );
+      msg.run("u1", "ses1", 1100, JSON.stringify({ role: "user" }));
+      msg.run("bad_msg", "ses1", 1150, "{invalid-json");
+      const part = db.query(
+        "INSERT INTO part(id, session_id, message_id, data) VALUES (?, ?, ?, ?)",
+      );
+      part.run("bad_part", "ses1", "u1", "null");
+
+      const report = collectOpencodeMetrics(db, ":memory:", baseOpts);
+      expect(report.metrics.turns_per_session).toBe(1);
+      expect(report.metrics.turn1_input_tokens_avg).toBeNull();
+      expect(report.metrics.context_tokens_avg).toBeNull();
+      expect(report.metrics.tool_parts_per_assistant_msg).toBeNull();
+      expect(report.metrics.background_output_bytes_avg).toBeNull();
+      expect(report.metrics.tool_output_reread_total).toBe(0);
+      expect(report.denominators.invalid_message_rows).toBe(1);
+      expect(report.denominators.invalid_part_rows).toBe(1);
+      for (const value of Object.values(report.metrics)) {
+        if (value !== null) expect(Number.isNaN(value)).toBe(false);
+      }
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe("collect_opencode_metrics: 上限除外・期間境界・実ファイル読取専用CLI", () => {
+  test("sessionLimit 超過時の除外件数と期間境界を明示する", () => {
+    const db = fixtureDb();
+    try {
+      // fixtureDb: ses1(1000), ses2(2000), ses3(3000)
+      const limited = collectOpencodeMetrics(db, ":memory:", {
+        ...baseOpts,
+        sessionLimit: 1,
+      });
+      expect(limited.matching_sessions).toBe(3);
+      expect(limited.sessions).toBe(1);
+      expect(limited.excluded_by_limit).toBe(2);
+      expect(limited.limit_reached).toBe(true);
+      expect(limited.session_limit).toBe(1);
+
+      // 期間境界: since <= time_created < until
+      const bounded = collectOpencodeMetrics(db, ":memory:", {
+        since: 1000,
+        until: 3000,
+        population: "all",
+        sessionLimit: 500,
+      });
+      expect(bounded.matching_sessions).toBe(2);
+      expect(bounded.sessions).toBe(2);
+      expect(bounded.excluded_by_limit).toBe(0);
+      expect(bounded.limit_reached).toBe(false);
+    } finally {
+      db.close();
+    }
+  });
+
+  test("実ファイル SQLite を CLI から readonly 実行し、実行前後で元 DB を変更しない", () => {
+    const dir = mkdtempSync(join(tmpdir(), "opencode-metrics-test-"));
+    const dbPath = join(dir, "opencode.db");
+    try {
+      const db = new Database(dbPath);
+      db.run(
+        "CREATE TABLE session(id TEXT PRIMARY KEY, parent_id TEXT, time_created INTEGER)",
+      );
+      db.run(
+        "CREATE TABLE message(id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT)",
+      );
+      db.run(
+        "CREATE TABLE part(id TEXT PRIMARY KEY, session_id TEXT, message_id TEXT, data TEXT)",
+      );
+      db.query("INSERT INTO session(id, parent_id, time_created) VALUES (?, ?, ?)").run(
+        "ses1",
+        null,
+        1000,
+      );
+      db.query(
+        "INSERT INTO message(id, session_id, time_created, data) VALUES (?, ?, ?, ?)",
+      ).run("u1", "ses1", 1100, JSON.stringify({ role: "user" }));
+      db.query(
+        "INSERT INTO message(id, session_id, time_created, data) VALUES (?, ?, ?, ?)",
+      ).run("m1", "ses1", 1200, JSON.stringify({ role: "assistant", tokens: { input: 50 } }));
+      db.close();
+
+      const beforeBytes = readFileSync(dbPath);
+      const proc = Bun.spawnSync(
+        [
+          "bun",
+          join(import.meta.dir, "collect-opencode-metrics.ts"),
+          "--db",
+          dbPath,
+          "--since",
+          "0",
+          "--until",
+          "5000",
+          "--population",
+          "roots",
+        ],
+        { stdout: "pipe", stderr: "pipe" },
+      );
+      expect(proc.exitCode).toBe(0);
+      const afterBytes = readFileSync(dbPath);
+      expect(Buffer.compare(beforeBytes, afterBytes)).toBe(0);
+
+      const out = JSON.parse(new TextDecoder().decode(proc.stdout));
+      expect(out.ok).toBe(true);
+      expect(out.readonly).toBe(true);
+      expect(out.population).toBe("roots");
+      expect(out.sessions).toBe(1);
+      expect(out.metrics.turns_per_session).toBe(1);
+      expect(out.metrics.turn1_input_tokens_avg).toBe(50);
+      expect(out.approximations.tool_parts_per_assistant_msg).toContain("全 assistant");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

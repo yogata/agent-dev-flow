@@ -33,10 +33,15 @@ export interface MetricsReport {
   ok: boolean;
   error?: string;
   db: string;
+  readonly: boolean;
   population: "all" | "roots";
   since: number;
   until: number;
+  session_limit: number;
+  matching_sessions: number;
   sessions: number;
+  excluded_by_limit: number;
+  limit_reached: boolean;
   metrics: {
     turns_per_session: number | null;
     turn1_input_tokens_avg: number | null;
@@ -44,6 +49,34 @@ export interface MetricsReport {
     tool_parts_per_assistant_msg: number | null;
     background_output_bytes_avg: number | null;
     tool_output_reread_total: number | null;
+  };
+  token_breakdown: {
+    turn1_input_only_avg: number | null;
+    turn1_cache_avg: number | null;
+    context_input_only_avg: number | null;
+    context_cache_avg: number | null;
+  };
+  denominators: {
+    sessions: number;
+    user_messages: number;
+    assistant_messages: number;
+    assistant_messages_with_tokens: number;
+    assistant_messages_missing_tokens: number;
+    sessions_with_assistant: number;
+    sessions_with_turn1_tokens: number;
+    sessions_missing_turn1_tokens: number;
+    tool_parts: number;
+    background_output_samples: number;
+    invalid_message_rows: number;
+    invalid_part_rows: number;
+  };
+  approximations: {
+    turns_per_session: string;
+    turn1_input_tokens_avg: string;
+    context_tokens_avg: string;
+    tool_parts_per_assistant_msg: string;
+    background_output_bytes_avg: string;
+    tool_output_reread_total: string;
   };
 }
 
@@ -81,23 +114,71 @@ interface PartData {
   };
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function avg(values: number[]): number | null {
   if (values.length === 0) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  const result = values.reduce((a, b) => a + b, 0) / values.length;
+  return Number.isFinite(result) ? result : null;
 }
+
+const METRIC_APPROXIMATIONS: MetricsReport["approximations"] = {
+  turns_per_session:
+    "user メッセージ数による呼出回数近似（user 0 件セッションは 0 として対象セッション総数に含める）",
+  turn1_input_tokens_avg:
+    "各セッションの最初の assistant メッセージの tokens.input + cache.read + cache.write 平均（初回欠測時は後続で置換せずサンプルから除外）",
+  context_tokens_avg:
+    "有効な tokens.input を持つ全 assistant メッセージの tokens.input + cache.read + cache.write 平均（コンテキストサイズ近似）",
+  tool_parts_per_assistant_msg:
+    "tool part 総数を tokens 欠測を含む全 assistant メッセージ数で除した比率（assistant 0 件時は null）",
+  background_output_bytes_avg:
+    "出力文字列が取得できた background_output tool part の UTF-8 バイト数平均",
+  tool_output_reread_total:
+    "同一セッション内の同一 (tool, state.input) 重複出現の超過件数合計（再読込近似）",
+};
 
 export function collectOpencodeMetrics(
   db: Database,
   dbLabel: string,
   opts: MetricsOptions,
 ): MetricsReport {
+  const populationFilter =
+    opts.population === "roots" ? " AND parent_id IS NULL" : "";
+  const countRow = db
+    .query(
+      `SELECT COUNT(*) AS count FROM session
+       WHERE time_created >= ? AND time_created < ?${populationFilter}`,
+    )
+    .get(opts.since, opts.until) as { count: number } | null;
+  const matchingSessions = countRow?.count ?? 0;
+
+  const sessions = db
+    .query(
+      `SELECT id, parent_id, time_created FROM session
+       WHERE time_created >= ? AND time_created < ?${populationFilter}
+       ORDER BY time_created, id LIMIT ?`,
+    )
+    .all(opts.since, opts.until, opts.sessionLimit) as SessionRow[];
+
+  const excludedByLimit = Math.max(0, matchingSessions - sessions.length);
   const report: MetricsReport = {
     ok: true,
     db: dbLabel,
+    readonly: true,
     population: opts.population,
     since: opts.since,
     until: opts.until,
-    sessions: 0,
+    session_limit: opts.sessionLimit,
+    matching_sessions: matchingSessions,
+    sessions: sessions.length,
+    excluded_by_limit: excludedByLimit,
+    limit_reached: excludedByLimit > 0,
     metrics: {
       turns_per_session: null,
       turn1_input_tokens_avg: null,
@@ -106,89 +187,136 @@ export function collectOpencodeMetrics(
       background_output_bytes_avg: null,
       tool_output_reread_total: null,
     },
+    token_breakdown: {
+      turn1_input_only_avg: null,
+      turn1_cache_avg: null,
+      context_input_only_avg: null,
+      context_cache_avg: null,
+    },
+    denominators: {
+      sessions: sessions.length,
+      user_messages: 0,
+      assistant_messages: 0,
+      assistant_messages_with_tokens: 0,
+      assistant_messages_missing_tokens: 0,
+      sessions_with_assistant: 0,
+      sessions_with_turn1_tokens: 0,
+      sessions_missing_turn1_tokens: 0,
+      tool_parts: 0,
+      background_output_samples: 0,
+      invalid_message_rows: 0,
+      invalid_part_rows: 0,
+    },
+    approximations: { ...METRIC_APPROXIMATIONS },
   };
 
-  const populationFilter =
-    opts.population === "roots" ? " AND parent_id IS NULL" : "";
-  const sessions = db
-    .query(
-      `SELECT id, parent_id, time_created FROM session
-       WHERE time_created >= ? AND time_created < ?${populationFilter}
-       ORDER BY time_created, id LIMIT ?`,
-    )
-    .all(opts.since, opts.until, opts.sessionLimit) as SessionRow[];
-  report.sessions = sessions.length;
   if (sessions.length === 0) {
     return report;
   }
 
-  db.query(
-    "CREATE TEMP TABLE IF NOT EXISTS target_sessions(id TEXT PRIMARY KEY)",
-  ).run();
-  db.query("DELETE FROM target_sessions").run();
-  const insert = db.query(
-    "INSERT INTO target_sessions(id) VALUES (?) ON CONFLICT(id) DO NOTHING",
-  );
-  for (const s of sessions) insert.run(s.id);
-
+  const targetSubquery = `SELECT id FROM session
+       WHERE time_created >= ? AND time_created < ?${populationFilter}
+       ORDER BY time_created, id LIMIT ?`;
   const messages = db
     .query(
       `SELECT m.id, m.session_id, m.time_created, m.data
-       FROM message m JOIN target_sessions t ON m.session_id = t.id
+       FROM message m JOIN (${targetSubquery}) t ON m.session_id = t.id
        ORDER BY m.session_id, m.time_created, m.id`,
     )
-    .all() as MessageRow[];
+    .all(opts.since, opts.until, opts.sessionLimit) as MessageRow[];
   const parts = db
     .query(
       `SELECT p.id, p.session_id, p.data
-       FROM part p JOIN target_sessions t ON p.session_id = t.id`,
+       FROM part p JOIN (${targetSubquery}) t ON p.session_id = t.id`,
     )
-    .all() as PartRow[];
+    .all(opts.since, opts.until, opts.sessionLimit) as PartRow[];
 
-  const userCountBySession = new Map<string, number>();
-  const firstAssistantInput = new Map<string, number>();
-  const assistantInputs: number[] = [];
+  let userMessageCount = 0;
+  let assistantMessageCount = 0;
+  let assistantMessagesMissingTokens = 0;
+  let sessionsMissingTurn1Tokens = 0;
+  let invalidMessageRows = 0;
+  let invalidPartRows = 0;
+  const seenFirstAssistant = new Set<string>();
+  const turn1InputOnly: number[] = [];
+  const turn1Cache: number[] = [];
+  const turn1ContextTokens: number[] = [];
+  const assistantInputOnly: number[] = [];
+  const assistantCache: number[] = [];
+  const assistantContextTokens: number[] = [];
   let toolPartCount = 0;
   const backgroundOutputBytes: number[] = [];
   const toolInputOccurrences = new Map<string, number>();
 
   for (const m of messages) {
-    let parsed: MessageData;
+    let parsedRaw: unknown;
     try {
-      parsed = JSON.parse(m.data) as MessageData;
+      parsedRaw = JSON.parse(m.data);
     } catch {
+      invalidMessageRows += 1;
       continue;
     }
+    if (!isPlainRecord(parsedRaw)) {
+      invalidMessageRows += 1;
+      continue;
+    }
+    const parsed = parsedRaw as MessageData;
     if (parsed.role === "user") {
-      userCountBySession.set(
-        m.session_id,
-        (userCountBySession.get(m.session_id) ?? 0) + 1,
-      );
+      userMessageCount += 1;
       continue;
     }
     if (parsed.role !== "assistant") continue;
+
+    assistantMessageCount += 1;
+    const isFirstAssistant = !seenFirstAssistant.has(m.session_id);
+    if (isFirstAssistant) {
+      seenFirstAssistant.add(m.session_id);
+    }
+
     const tokens = parsed.tokens;
     const input = tokens?.input;
-    if (typeof input !== "number") continue;
-    const cacheRead = tokens?.cache?.read;
-    const cacheWrite = tokens?.cache?.write;
-    const contextTokens =
-      input +
-      (typeof cacheRead === "number" ? cacheRead : 0) +
-      (typeof cacheWrite === "number" ? cacheWrite : 0);
-    assistantInputs.push(contextTokens);
-    if (!firstAssistantInput.has(m.session_id)) {
-      firstAssistantInput.set(m.session_id, contextTokens);
+    if (!isFiniteNumber(input)) {
+      assistantMessagesMissingTokens += 1;
+      if (isFirstAssistant) {
+        sessionsMissingTurn1Tokens += 1;
+      }
+      continue;
+    }
+    const cacheRead = isFiniteNumber(tokens?.cache?.read) ? tokens.cache.read : 0;
+    const cacheWrite = isFiniteNumber(tokens?.cache?.write) ? tokens.cache.write : 0;
+    const cacheTokens = cacheRead + cacheWrite;
+    const contextTokens = input + cacheTokens;
+    if (!Number.isFinite(contextTokens)) {
+      assistantMessagesMissingTokens += 1;
+      if (isFirstAssistant) {
+        sessionsMissingTurn1Tokens += 1;
+      }
+      continue;
+    }
+
+    assistantInputOnly.push(input);
+    assistantCache.push(cacheTokens);
+    assistantContextTokens.push(contextTokens);
+    if (isFirstAssistant) {
+      turn1InputOnly.push(input);
+      turn1Cache.push(cacheTokens);
+      turn1ContextTokens.push(contextTokens);
     }
   }
 
   for (const p of parts) {
-    let parsed: PartData;
+    let parsedRaw: unknown;
     try {
-      parsed = JSON.parse(p.data) as PartData;
+      parsedRaw = JSON.parse(p.data);
     } catch {
+      invalidPartRows += 1;
       continue;
     }
+    if (!isPlainRecord(parsedRaw)) {
+      invalidPartRows += 1;
+      continue;
+    }
+    const parsed = parsedRaw as PartData;
     if (parsed.type !== "tool" || typeof parsed.tool !== "string") continue;
     toolPartCount += 1;
     const output =
@@ -205,15 +333,35 @@ export function collectOpencodeMetrics(
     if (count >= 2) rereadTotal += count - 1;
   }
 
-  const userTotal = [...userCountBySession.values()].reduce((a, b) => a + b, 0);
   report.metrics = {
     // セッションあたり user メッセージ数の平均。user メッセージ 0 件のセッションは 0 として母集団に含める。
-    turns_per_session: userTotal / sessions.length,
-    turn1_input_tokens_avg: avg([...firstAssistantInput.values()]),
-    context_tokens_avg: avg(assistantInputs),
-    tool_parts_per_assistant_msg: toolPartCount / assistantInputs.length,
+    turns_per_session: userMessageCount / sessions.length,
+    turn1_input_tokens_avg: avg(turn1ContextTokens),
+    context_tokens_avg: avg(assistantContextTokens),
+    tool_parts_per_assistant_msg:
+      assistantMessageCount === 0 ? null : toolPartCount / assistantMessageCount,
     background_output_bytes_avg: avg(backgroundOutputBytes),
     tool_output_reread_total: rereadTotal,
+  };
+  report.token_breakdown = {
+    turn1_input_only_avg: avg(turn1InputOnly),
+    turn1_cache_avg: avg(turn1Cache),
+    context_input_only_avg: avg(assistantInputOnly),
+    context_cache_avg: avg(assistantCache),
+  };
+  report.denominators = {
+    sessions: sessions.length,
+    user_messages: userMessageCount,
+    assistant_messages: assistantMessageCount,
+    assistant_messages_with_tokens: assistantContextTokens.length,
+    assistant_messages_missing_tokens: assistantMessagesMissingTokens,
+    sessions_with_assistant: seenFirstAssistant.size,
+    sessions_with_turn1_tokens: turn1ContextTokens.length,
+    sessions_missing_turn1_tokens: sessionsMissingTurn1Tokens,
+    tool_parts: toolPartCount,
+    background_output_samples: backgroundOutputBytes.length,
+    invalid_message_rows: invalidMessageRows,
+    invalid_part_rows: invalidPartRows,
   };
   return report;
 }
