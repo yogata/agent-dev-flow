@@ -689,14 +689,61 @@ export interface CompletionCheckboxItem {
   line: number;
 }
 
+const COMPLETION_SECTION_HEADING_RE =
+  /^(#{1,6})\s*(?:完了条件|完了基準|Acceptance Criteria|受け入れ条件|受入条件)(?:[・\s（(：:].*)?$/i;
+
 export function extractCompletionCheckboxes(
   issueBody: string,
 ): { total: number; checked: number; items: readonly CompletionCheckboxItem[] } {
-  const items: CompletionCheckboxItem[] = [];
   const lines = issueBody.split("\n");
+  const hasCompletionSection = (() => {
+    let fenceMarker: string | null = null;
+    for (const rawLine of lines) {
+      if (rawLine === undefined) continue;
+      const trimmed = rawLine.trimStart();
+      const fenceMatch = trimmed.match(/^(```+|~~~+)/);
+      if (fenceMatch) {
+        const marker = fenceMatch[1][0];
+        if (fenceMarker === null) fenceMarker = marker;
+        else if (fenceMarker === marker) fenceMarker = null;
+        continue;
+      }
+      if (fenceMarker !== null) continue;
+      if (COMPLETION_SECTION_HEADING_RE.test(trimmed)) return true;
+    }
+    return false;
+  })();
+
+  const items: CompletionCheckboxItem[] = [];
+  let fenceMarker: string | null = null;
+  let completionSectionLevel: number | null = null;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (line === undefined) continue;
+    const trimmed = line.trimStart();
+    const fenceMatch = trimmed.match(/^(```+|~~~+)/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1][0];
+      if (fenceMarker === null) fenceMarker = marker;
+      else if (fenceMarker === marker) fenceMarker = null;
+      continue;
+    }
+    if (fenceMarker !== null) continue;
+
+    if (hasCompletionSection) {
+      const headingMatch = trimmed.match(/^(#{1,6})\s+(.*)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        if (COMPLETION_SECTION_HEADING_RE.test(trimmed)) {
+          completionSectionLevel = level;
+        } else if (completionSectionLevel !== null && level <= completionSectionLevel) {
+          completionSectionLevel = null;
+        }
+        continue;
+      }
+      if (completionSectionLevel === null) continue;
+    }
+
     const match = line.match(/^\s*-\s+\[([ xX])\]\s+(.*)$/);
     if (!match) continue;
     items.push({
@@ -1240,6 +1287,9 @@ export function evaluateIntegrityMachineAcceptance(
     if (origin.origin === "unknown") {
       violations.push({ code: "unknown-origin-failure-remains", failureId: origin.failureId });
     }
+    if (origin.origin === "changed") {
+      violations.push({ code: "changed-origin-failure-not-accepted", failureId: origin.failureId });
+    }
     if (origin.origin === "pre-existing") {
       const reproduction = origin.baselineReproduction;
       if (
@@ -1264,6 +1314,7 @@ export function evaluateIntegrityMachineAcceptance(
         typeof reexecution.evidencePath !== "string" ||
         reexecution.evidencePath.length === 0 ||
         typeof reexecution.exitCode !== "number" ||
+        reexecution.exitCode !== 0 ||
         reexecution.resolvedAfterConformingRerun !== true
       ) {
         violations.push({
@@ -1701,7 +1752,13 @@ export function runCloseMechanicalSteps(
           steps.push({ name: "mergeable-polling", status: "fail", detail: { error: view.stderr.trim() } });
           return assembleReport(input.phase, steps, diff, warnings, proposal);
         }
-        const parsed = JSON.parse(view.stdout) as { mergeable?: string; state?: string };
+        let parsed: { mergeable?: string; state?: string };
+        try {
+          parsed = JSON.parse(view.stdout) as { mergeable?: string; state?: string };
+        } catch {
+          steps.push({ name: "mergeable-polling", status: "fail", detail: { error: "invalid JSON from gh pr view" } });
+          return assembleReport(input.phase, steps, diff, warnings, proposal);
+        }
         mergeable = parsed.mergeable ?? "UNKNOWN";
         prState = typeof parsed.state === "string" ? parsed.state : null;
         // 既merge PR は mergeable 算出の対象外（GitHub API は merged PR に UNKNOWN を返すため
@@ -1901,11 +1958,15 @@ export function runCloseMechanicalSteps(
           try {
             const parsed = JSON.parse(check.stdout) as { summary?: { pass?: number; fail?: number } };
             summary = `pass=${parsed.summary?.pass ?? "?"} fail=${parsed.summary?.fail ?? "?"}`;
+            status = "pass";
           } catch {
             summary = "report parse failed";
+            status = "fail";
+            warnings.push("traceability gate returned invalid JSON");
           }
+        } else {
+          status = "fail";
         }
-        status = check.exitCode === 0 ? "pass" : "fail";
       }
       steps.push({
         name: "traceability-check",

@@ -81,8 +81,9 @@ describe("合意変更の 5 段階区別管理（definition-revision.md）", () 
     expect(content).toContain("到達・反映・読み戻し確認が未完了であれば合意変更の反映は完了していない");
   });
 
-  it("未完了段階が残る場合は case-ready 引き継ぎへ進まない", () => {
-    expect(content).toContain("5 段階の未完了段階が残る場合は case-ready 引き継ぎへ進まず");
+  it("受入前に確認可能な段階が未完了の場合は case-ready 引き継ぎへ進まず、受入後 main 読み戻しとの循環待ちを作らない", () => {
+    expect(content).toContain("5 段階のうち受入前に確認可能な段階が未完了の場合は case-ready 引き継ぎへ進まず");
+    expect(content).toContain("未 merge の新規設計修正PRに対する受入後 main の読み戻し確認は case-ready STEP-2 が担い、case-ready 引き継ぎをブロックしない");
   });
 });
 
@@ -174,17 +175,18 @@ describe("反映後成果物の読み戻し確認と旧契約抑止（handoff-an
     expect(content).toContain("更新の投入と読み戻し確認を同一の操作として扱わず、読み戻しの結果で反映を判定する");
   });
 
-  it("Definition Amendment PR 受入後の canonical Definition を読み戻す", () => {
-    expect(content).toContain("受入後の canonical Definition（merge 済み main の REQ / Decision / Design）を読み戻し、再合意内容が正本文書へ反映されていることを確認する");
+  it("受入前は設計修正PRを読み戻し、受入後は canonical Definition を読み戻して循環待ちを解消する", () => {
+    expect(content).toContain("case-ready 引き継ぎ前の受入前確認として `agentdev_gh` の pr_read 等で設計修正PRの差分・head branch 内容を読み戻し");
+    expect(content).toContain("未 merge PR に対する受入後 main の読み戻しは case-ready STEP-2 が担い、引き継ぎ前に完了を要求して循環待ちを発生させない");
   });
 
   it("重要条件の変更が未反映の間は旧契約による新規 dispatch と最終受け入れを行わない", () => {
     expect(content).toContain("重要条件の変更が影響対象へ未反映である間は、当該 Definition を契約条件とする新規実行の dispatch と最終受け入れを開始しない");
   });
 
-  it("case-ready 引き継ぎは引き渡し・報告確認・読み戻し確認完了を条件とする", () => {
+  it("case-ready 引き継ぎは引き渡し・報告確認・受入前読み戻し確認完了を条件とする", () => {
     expect(content).toContain(
-      "case-ready 引き継ぎは、最新条件の引き渡し、適用方針報告の確認、読み戻し確認が完了し、未反映の重要条件がないことを確認した後に行う",
+      "case-ready 引き継ぎは、最新条件の引き渡し、適用方針報告の確認、および受入前に確認可能な読み戻し確認（更新後 Issue 本文と、PR 作成時は設計修正PRの内容）が完了し、未反映の重要条件がないことを確認した後に行う",
     );
   });
 

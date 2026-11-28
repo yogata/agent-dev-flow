@@ -214,6 +214,10 @@ export type ViolationCode =
   | "required-condition-verdict-empty"
   /** 正規契約上の完了条件なしの根拠が正として存在しない。 */
   | "empty-population-without-basis"
+  /** 母集団の総数と必須数の整合が取れていない（例: total=0 かつ required=1）。 */
+  | "population-count-contradiction"
+  /** 契約上必須の完了条件を判定入力の自己申告で required: false に引き下げている。 */
+  | "verdict-required-downgraded"
   /** 正規必須完了条件に対応する判定が存在しない（判定欠落・未判定）。 */
   | "verdict-missing-for-contract-condition"
   /** 同一条件への判定が重複している。 */
@@ -301,16 +305,29 @@ function inspectPopulation(
       },
     ];
   }
+  if (
+    population.contractConditionCount < 0 ||
+    population.contractRequiredCount < 0 ||
+    population.contractRequiredCount > population.contractConditionCount
+  ) {
+    return [
+      {
+        code: "population-count-contradiction",
+        conditionId: "population",
+        detail: `母集団の件数に矛盾がある（contractConditionCount=${population.contractConditionCount}, contractRequiredCount=${population.contractRequiredCount}）`,
+      },
+    ];
+  }
   if (population.contractConditionCount === 0) {
     if (
       typeof population.emptyBasis !== "string" ||
-      population.emptyBasis.length === 0
+      population.emptyBasis.trim().length === 0
     ) {
       return [
         {
           code: "empty-population-without-basis",
           conditionId: "population",
-          detail: "正規契約上の完了条件が存在しないことの根拠が正として存在しない（空の抽出を条件なしとして受理できない）",
+          detail: "正規契約上の完了条件が存在しないことの根拠が正として存在しない（空・空白のみの根拠や空の抽出を条件なしとして受理できない）",
         },
       ];
     }
@@ -340,6 +357,13 @@ function inspectPopulation(
           detail: "判定が母集団（正規完了条件の個別識別子集合）に存在しない条件を指している（無関係な条件への判定・変更前の完了条件への stale 判定を受理しない）",
         });
       }
+      if (requiredIds.has(verdict.conditionId) && verdict.required !== true) {
+        violations.push({
+          code: "verdict-required-downgraded",
+          conditionId: verdict.conditionId,
+          detail: "契約上必須の完了条件を判定入力の自己申告で required: false へ変更している（必須性は正規契約から独立決定する）",
+        });
+      }
     }
     for (const id of requiredIds) {
       if (!seen.has(id)) {
@@ -350,15 +374,13 @@ function inspectPopulation(
         });
       }
     }
-    for (const verdict of verdicts) {
-      if (verdict.required && requiredIds.has(verdict.conditionId)) {
-        if ((seen.get(verdict.conditionId) ?? 0) > 1) {
-          violations.push({
-            code: "duplicate-condition-verdicts",
-            conditionId: verdict.conditionId,
-            detail: "同一条件への判定が重複している（重複した判定で必須条件の欠落を隠せない）",
-          });
-        }
+    for (const [id, count] of seen) {
+      if (count > 1) {
+        violations.push({
+          code: "duplicate-condition-verdicts",
+          conditionId: id,
+          detail: "同一条件への判定が重複している（非必須判定の重複を含め、重複した判定で必須条件の欠落を隠せない）",
+        });
       }
     }
     return violations;
@@ -368,6 +390,13 @@ function inspectPopulation(
     const seen = new Map<string, number>();
     for (const verdict of verdicts) {
       seen.set(verdict.conditionId, (seen.get(verdict.conditionId) ?? 0) + 1);
+      if (requiredIds.has(verdict.conditionId) && verdict.required !== true) {
+        violations.push({
+          code: "verdict-required-downgraded",
+          conditionId: verdict.conditionId,
+          detail: "契約上必須の完了条件を判定入力の自己申告で required: false へ変更している（必須性は正規契約から独立決定する）",
+        });
+      }
     }
     for (const id of requiredIds) {
       if (!seen.has(id)) {
@@ -378,18 +407,29 @@ function inspectPopulation(
         });
       }
     }
-    for (const verdict of verdicts) {
-      if (verdict.required && requiredIds.has(verdict.conditionId)) {
-        if ((seen.get(verdict.conditionId) ?? 0) > 1) {
-          violations.push({
-            code: "duplicate-condition-verdicts",
-            conditionId: verdict.conditionId,
-            detail: "同一条件への判定が重複している（重複した判定で必須条件の欠落を隠せない）",
-          });
-        }
+    for (const [id, count] of seen) {
+      if (count > 1) {
+        violations.push({
+          code: "duplicate-condition-verdicts",
+          conditionId: id,
+          detail: "同一条件への判定が重複している（非必須判定の重複を含め、重複した判定で必須条件の欠落を隠せない）",
+        });
       }
     }
     return violations;
+  }
+  const seen = new Map<string, number>();
+  for (const verdict of verdicts) {
+    seen.set(verdict.conditionId, (seen.get(verdict.conditionId) ?? 0) + 1);
+  }
+  for (const [id, count] of seen) {
+    if (count > 1) {
+      violations.push({
+        code: "duplicate-condition-verdicts",
+        conditionId: id,
+        detail: "同一条件への判定が重複している（重複した判定で必須条件の欠落を隠せない）",
+      });
+    }
   }
   const requiredVerdictIds = new Set(
     verdicts.filter((v) => v.required).map((v) => v.conditionId),
@@ -428,8 +468,20 @@ export function evaluateFinalAcceptance(
     ...inspectPopulation(input.population, input.verdicts),
   );
 
+  const contractRequiredMap = new Map<string, boolean>();
+  if (input.population?.contractConditions !== undefined) {
+    for (const cond of input.population.contractConditions) {
+      contractRequiredMap.set(cond.id, cond.required);
+    }
+  } else if (input.population?.contractRequiredConditionIds !== undefined) {
+    for (const id of input.population.contractRequiredConditionIds) {
+      contractRequiredMap.set(id, true);
+    }
+  }
+
   for (const verdict of input.verdicts) {
     const g = verdict.grounds;
+    const effectiveRequired = contractRequiredMap.get(verdict.conditionId) ?? verdict.required;
 
     if (verdict.category === "pass") {
       if (g.derivedFromContract !== true) {
@@ -520,7 +572,7 @@ export function evaluateFinalAcceptance(
 
     // 必須条件の未達（pass 以外）は1件でも close を拒否する。
     // not applicable も正規契約上の根拠を欠く場合は上記違反に加えて拒否理由になる。
-    if (verdict.required && verdict.category !== "pass") {
+    if (effectiveRequired && verdict.category !== "pass") {
       blockingUnmet.push(verdict.conditionId);
     }
   }

@@ -233,24 +233,33 @@ describe("realization_actions schema owner (artifact-contracts.md)", () => {
   });
 });
 
-describe("realization_actions note (document-model.md)", () => {
+describe("realization_actions note (document-model.md & artifact-contracts.md)", () => {
   const doc = read(DOC_MODEL_REL);
+  const contracts = read(CONTRACTS_REL);
 
-  test("standard data model line includes realization_actions", () => {
-    const line = doc
+  test("standard data model line in schema owner includes realization_actions", () => {
+    const line = contracts
       .split(/\r?\n/)
-      .find((l) => l.includes("**標準データモデル**"));
+      .find((l) => l.includes("標準データモデル fields:"));
     expect(line).toBeDefined();
     expect(line!).toContain("realization_actions");
   });
 
-  test("realization_actions 分離 line exists and forbids adding an artifact-kind enum to artifact_actions", () => {
-    const line = doc
+  test("artifact_actions separation note forbids adding an artifact-kind enum to artifact_actions", () => {
+    const line = contracts
       .split(/\r?\n/)
-      .find((l) => l.includes("**realization_actions 分離**"));
+      .find((l) => l.includes("`artifact_actions` は REQ / Decision / Design への保存操作のみを表現する"));
     expect(line).toBeDefined();
     expect(line!).toContain("realization_actions");
-    expect(line!).toContain("enum を追加しない");
+    expect(line!).toContain("enum を `artifact_actions` に追加して責務を混在させない");
+  });
+
+  test("document-model.md delegates standard data model and realization_actions separation to artifact-contracts.md", () => {
+    const line = doc
+      .split(/\r?\n/)
+      .find((l) => l.includes("標準データモデル・詳細構造・realization_actions の分離"));
+    expect(line).toBeDefined();
+    expect(line!).toContain("artifact-contracts.md「req_draft 出力構造」");
   });
 });
 
@@ -267,15 +276,14 @@ describe("3-way field set alignment (template × schema owner × document model)
     expect(templateFields).toEqual(designFields);
   });
 
-  test("document model delegates the field structure to the schema owner and carries the same concepts", () => {
+  test("document model delegates the field structure to the schema owner", () => {
     const doc = read(DOC_MODEL_REL);
     // document-model.md delegates the detailed field structure to the schema
     // owner and must not re-declare a diverging field list.
-    expect(doc).toContain("docs/designs/responsibilities/artifact-contracts.md");
-    const separation = doc
-      .split(/\r?\n/)
-      .find((l) => l.includes("**realization_actions 分離**"));
-    expect(separation!).toContain("正規所有責務");
-    expect(separation!).toContain("検証");
+    expect(doc).toContain("artifact-contracts.md「req_draft 出力構造」");
+    const contracts = read(CONTRACTS_REL);
+    const schemaOwnerSection = extractHeadingSection(contracts, "### realization_actions 構造");
+    expect(schemaOwnerSection).toContain("正規所有");
+    expect(schemaOwnerSection).toContain("検証");
   });
 });

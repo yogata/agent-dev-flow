@@ -156,7 +156,7 @@ function fakeRunner(overrides: {
         result.stdout = JSON.stringify({ compared: 4, changed: 0 });
       }
       if (spec.args.includes("traceability-check")) {
-        result.stdout = overrides.traceabilityStdout ?? "";
+        result.stdout = overrides.traceabilityStdout ?? JSON.stringify({ summary: { pass: 1, fail: 0 } });
         result.exitCode = overrides.traceabilityExitCode ?? 0;
       }
       for (const [gateName, exitCode] of Object.entries(overrides.integrityExitCodes ?? {})) {
@@ -2675,6 +2675,89 @@ describe("終了判定記録の契約参照 pin（custom-tool-contracts・verifi
     );
     expect(lifecycle).toContain("issue_reopen は当該 Issue の終了判定記録を無効化する");
     expect(lifecycle).toContain("終了操作の前提条件としての機械受理の判定");
+  });
+});
+
+describe("不正JSON・部分実施・exitCode無視・セクション外チェックボックス誤認・変更起因失敗の排除", () => {
+  test("完了条件セクションがある Issue 本文では作業計画・コードブロック・補足内のチェックボックスを抽出しない", () => {
+    const body = [
+      "## 作業計画",
+      "- [ ] 作業計画のメモ",
+      "",
+      "## 完了条件・検証戦略",
+      "- [x] 必須条件 A",
+      "- [ ] 必須条件 B",
+      "```markdown",
+      "- [ ] コードブロック内の例示",
+      "```",
+      "",
+      "## 補足",
+      "- [ ] 補足のチェック",
+    ].join("\n");
+    const extraction = extractCompletionCheckboxes(body);
+    expect(extraction.total).toBe(2);
+    expect(extraction.checked).toBe(1);
+    expect(extraction.items.map((i) => i.text)).toEqual(["必須条件 A", "必須条件 B"]);
+  });
+
+  test("traceabilityGate が exitCode: 0 でも不正 JSON を返した場合は fail とする", () => {
+    const runner = fakeRunner({
+      issueBody: "- [x] 条件1\n",
+      traceabilityStdout: "{invalid-json",
+      traceabilityExitCode: 0,
+    });
+    const report = runCloseMechanicalSteps(
+      preMergeInput({ acceptanceVerdicts: [soundPass(CID1)] }),
+      runner,
+    );
+    const step = report.result.steps.find((s) => s.name === "traceability-check");
+    expect(step?.status).toBe("fail");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(isCloseOperationPermitted(report)).toEqual({
+      permitted: false,
+      reason: "mechanical-failure",
+    });
+  });
+
+  test("evaluateIntegrityMachineAcceptance は変更起因（changed）の未解消失敗を分類・登録参照があっても受理しない", () => {
+    const record = completeMachineAcceptanceRecord({
+      failureOrigins: [
+        {
+          gate: "check_integrity",
+          failureId: "F-CHANGED-1",
+          origin: "changed",
+          registrationRef: "PR #999 検証差分",
+        },
+      ],
+    });
+    const result = evaluateIntegrityMachineAcceptance(record, [
+      { name: "check_integrity", exitCode: 1 },
+    ]);
+    expect(result.accepted).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("changed-origin-failure-not-accepted");
+  });
+
+  test("evaluateIntegrityMachineAcceptance は execution-form 再試験で exitCode=1 に resolvedAfterConformingRerun=true を与えても受理しない", () => {
+    const record = completeMachineAcceptanceRecord({
+      failureOrigins: [
+        {
+          gate: "check_integrity",
+          failureId: "F-EXEC-1",
+          origin: "execution-form",
+          registrationRef: "PR #999 検証差分",
+          conformanceReexecution: {
+            evidencePath: "logs/rerun.txt",
+            exitCode: 1,
+            resolvedAfterConformingRerun: true,
+          },
+        },
+      ],
+    });
+    const result = evaluateIntegrityMachineAcceptance(record, [
+      { name: "check_integrity", exitCode: 1 },
+    ]);
+    expect(result.accepted).toBe(false);
+    expect(result.violations.map((v) => v.code)).toContain("execution-form-reexecution-not-adopted");
   });
 });
 

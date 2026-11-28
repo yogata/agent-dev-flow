@@ -18,8 +18,8 @@ case-revise workflow STEP-5 の実行詳細（SKILL.md「制御平面（STEP 一
 ## 反映後成果物の読み戻し確認と旧契約抑止
 
 - Case 関連 Issue 本文の更新後、Custom Tool `agentdev_gh` の issue_read 操作で更新後の本文を読み戻し、最新条件の参照先、影響範囲、処置判断、再開条件が反映されていることを確認する。更新の投入と読み戻し確認を同一の操作として扱わず、読み戻しの結果で反映を判定する
-- 設計修正PRを作成した場合は、受入後の canonical Definition（merge 済み main の REQ / Decision / Design）を読み戻し、再合意内容が正本文書へ反映されていることを確認する
-- 重要条件の変更が影響対象へ未反映である間は、当該 Definition を契約条件とする新規実行の dispatch と最終受け入れを開始しない。case-ready 引き継ぎは、最新条件の引き渡し、適用方針報告の確認、読み戻し確認が完了し、未反映の重要条件がないことを確認した後に行う（case-ready 側の再確定が旧条件に基づかないことを本 STEP で担保する）
+- 設計修正PRを作成した場合（未 merge）は、case-ready 引き継ぎ前の受入前確認として `agentdev_gh` の pr_read 等で設計修正PRの差分・head branch 内容を読み戻し、再合意内容が PR へ正しく反映されていることを確認する。すでに merge 済みの既存設計修正PRを再利用した場合、および case-ready による受入 merge 完了後は、canonical Definition（merge 済み main の REQ / Decision / Design）を読み戻して正本文書への反映を確認する（未 merge PR に対する受入後 main の読み戻しは case-ready STEP-2 が担い、引き継ぎ前に完了を要求して循環待ちを発生させない）
+- 重要条件の変更が影響対象へ未反映である間は、当該 Definition を契約条件とする新規実行の dispatch と最終受け入れを開始しない。case-ready 引き継ぎは、最新条件の引き渡し、適用方針報告の確認、および受入前に確認可能な読み戻し確認（更新後 Issue 本文と、PR 作成時は設計修正PRの内容）が完了し、未反映の重要条件がないことを確認した後に行う（受入後の canonical Definition 再取得は case-ready STEP-2 で実施し、case-ready 側の再確定が旧条件に基づかないことを本 STEP と case-ready STEP-2 の分担で担保する）
 - 読み戻し確認で不備を検出した場合は当該更新を反映済みと扱わず、不足分を再試行した後に読み戻しをやり直す
 
 ## case-ready への引き継ぎ
