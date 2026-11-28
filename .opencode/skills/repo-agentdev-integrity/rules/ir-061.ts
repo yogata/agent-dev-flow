@@ -28,8 +28,11 @@ import {
   REQ_ACTIVE_COUNT_BLOCK_ID,
   REQ_ACTIVE_TABLE_BLOCK_ID,
   README_REQ_SUMMARY_COUNT_BLOCK_ID,
+  README_REQ_SUMMARY_TABLE_BLOCK_ID,
   README_DECISION_SUMMARY_TABLE_BLOCK_ID,
+  REQ_IMPACT_MAP_BLOCK_ID,
   findAutogenBlocks,
+  findAutogenBlockIssues,
 } from "../scripts/generate_indexes/markers.ts";
 import {
   collectIrFiles,
@@ -38,6 +41,7 @@ import {
 } from "../scripts/generate_indexes/collectors.ts";
 import {
   generateCatalogEntries,
+  generateReqImpactMapCrossref,
   generateRuleOwnershipAppendix,
 } from "../scripts/generate_indexes/integrity_indexes.ts";
 import {
@@ -68,12 +72,24 @@ function verifyBlocks(
   content: string,
   specs: readonly AutogenBlockSpec[],
   out: RuleViolation[],
+  filePathForError = "AUTOGEN block",
 ): boolean {
   let foundViolation = false;
+  for (const issue of findAutogenBlockIssues(content)) {
+    foundViolation = true;
+    out.push({
+      ruleId: "IR-061",
+      severity: "error",
+      filePath: filePathForError,
+      line: issue.line,
+      message: `AUTOGEN marker structure corruption: ${issue.message} (IR-061)`,
+      remediationHint: "fix nested, duplicate, or unclosed AUTOGEN markers",
+    });
+  }
   const blocks = findAutogenBlocks(content);
   for (const spec of specs) {
-    const block = blocks.find((b) => b.id === spec.blockId);
-    if (!block) {
+    const matchingBlocks = blocks.filter((b) => b.id === spec.blockId);
+    if (matchingBlocks.length === 0) {
       out.push({
         ruleId: "IR-061",
         severity: "warning",
@@ -83,20 +99,22 @@ function verifyBlocks(
       });
       continue;
     }
-    const mismatchIndex = findFirstMismatch(block.currentBody, spec.expected);
-    if (mismatchIndex !== -1) {
-      foundViolation = true;
-      out.push({
-        ruleId: "IR-061",
-        severity: "error",
-        filePath: "AUTOGEN block",
-        line: block.startLine + 1 + mismatchIndex,
-        message:
-          `${spec.label} AUTOGEN block out of sync with its generation source. ` +
-          `first mismatch at line ${mismatchIndex + 1} (current=${truncateForLog(block.currentBody[mismatchIndex])}, expected=${truncateForLog(spec.expected[mismatchIndex])}). ` +
-          `Run: bun run src/common/skills/repo-agentdev-integrity/scripts/generate_indexes.ts (IR-061)`,
-        remediationHint: "regenerate indexes via generate_indexes.ts",
-      });
+    for (const block of matchingBlocks) {
+      const mismatchIndex = findFirstMismatch(block.currentBody, spec.expected);
+      if (mismatchIndex !== -1) {
+        foundViolation = true;
+        out.push({
+          ruleId: "IR-061",
+          severity: "error",
+          filePath: filePathForError,
+          line: block.startLine + 1 + mismatchIndex,
+          message:
+            `${spec.label} AUTOGEN block out of sync with its generation source. ` +
+            `first mismatch at line ${mismatchIndex + 1} (current=${truncateForLog(block.currentBody[mismatchIndex])}, expected=${truncateForLog(spec.expected[mismatchIndex])}). ` +
+            `Run: bun run src/common/skills/repo-agentdev-integrity/scripts/generate_indexes.ts (IR-061)`,
+          remediationHint: "regenerate indexes via generate_indexes.ts",
+        });
+      }
     }
   }
   return foundViolation;
@@ -237,18 +255,24 @@ export const ir061: IntegrityRule = {
       verifyBlocks(reqReadmeFile.rawContent, specs, violations);
     }
 
-    // 5. docs/README.md（req summary count + decision summary table、Wave 5）。
+    // 5. docs/README.md（req summary count + req summary table + decision summary table、Wave 5）。
     const docsReadmeFile = ctx.readFile("docs/README.md");
     if (docsReadmeFile !== null) {
       const reqDir = path.join(repoRoot, "docs", "requirements");
       const decisionsDir = path.join(repoRoot, "docs", "decisions");
+      const reqInfos = collectReqFiles(reqDir);
       const specs: AutogenBlockSpec[] = [
         {
           blockId: README_REQ_SUMMARY_COUNT_BLOCK_ID,
           expected: generateReadmeReqSummaryCount({
-            activeReqCount: collectReqFiles(reqDir).length,
+            activeReqCount: reqInfos.length,
           }),
           label: "readme-req-summary-count",
+        },
+        {
+          blockId: README_REQ_SUMMARY_TABLE_BLOCK_ID,
+          expected: generateReqActiveTable(reqInfos, "requirements/"),
+          label: "readme-req-summary-table",
         },
       ];
       if (findAutogenBlocks(docsReadmeFile.rawContent).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
@@ -258,7 +282,29 @@ export const ir061: IntegrityRule = {
           label: "readme-decision-summary-table",
         });
       }
-      verifyBlocks(docsReadmeFile.rawContent, specs, violations);
+      verifyBlocks(docsReadmeFile.rawContent, specs, violations, "docs/README.md");
+    }
+
+    // 6. req-impact-map.md（REQ → 影響する Rule IDs 逆方向対応、B3-1）。
+    const reqImpactMapFile = ctx.readFile("docs/designs/responsibilities/req-impact-map.md");
+    if (reqImpactMapFile !== null && ctx.pathExists("docs/designs/integrity/rules")) {
+      const blocks = findAutogenBlocks(reqImpactMapFile.rawContent);
+      if (blocks.some((b) => b.id === REQ_IMPACT_MAP_BLOCK_ID)) {
+        const irInfos = collectIrFiles(rulesDir);
+        const reqInfos = collectReqFiles(path.join(repoRoot, "docs", "requirements"));
+        verifyBlocks(
+          reqImpactMapFile.rawContent,
+          [
+            {
+              blockId: REQ_IMPACT_MAP_BLOCK_ID,
+              expected: generateReqImpactMapCrossref(irInfos, reqInfos),
+              label: "req-impact-map-req-ir-crossref",
+            },
+          ],
+          violations,
+          "docs/designs/responsibilities/req-impact-map.md",
+        );
+      }
     }
 
     return violations;
