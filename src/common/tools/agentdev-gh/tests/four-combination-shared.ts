@@ -327,10 +327,27 @@ export async function runCaseIssueCloseRoute(
   };
   const created = await run("起票(case)", {
     operation: "issue_create",
-    args: { title: "統合試験 Case Issue", body: "TS-007 本文", labels: ["feature"], role: "case" },
+    args: {
+      title: "統合試験 Case Issue",
+      body: "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n",
+      labels: ["feature"],
+      role: "case",
+    },
   });
   if (!created.ok || created.payload === null) return outcomes;
   const issueNumber = Number(created.payload.number);
+  const initialRead = await execute({ operation: "issue_read", args: { number: issueNumber } });
+  const initialBody = typeof initialRead.payload?.body === "string" ? initialRead.payload.body : "";
+  if (initialBody.startsWith("---\n") && initialBody.includes("\nstatus: open\n")) {
+    for (const [from, to] of [["open", "ready"], ["ready", "running"], ["running", "review"]] as const) {
+      const r = await execute({ operation: "issue_read", args: { number: issueNumber } });
+      const b = typeof r.payload?.body === "string" ? r.payload.body : "";
+      await execute({
+        operation: "issue_update",
+        args: { number: issueNumber, body: b.replace(`status: ${from}`, `status: ${to}`) },
+      });
+    }
+  }
   const close = (reason = "completed"): OperationStep => ({
     operation: "issue_close",
     args: { number: issueNumber, reason },

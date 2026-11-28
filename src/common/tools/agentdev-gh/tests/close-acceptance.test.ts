@@ -230,7 +230,13 @@ describe("issue_close の終了前提検証（CliRunner + engine・TS-007）", (
     expect((await cli.run({ operation: "issue_close", args: { number: 12 } })).ok).toBe(true);
     const issuesDir = path.join(worktreePath, ".agentdev", "issues");
     const local = createLocalRunner({ issuesDir, now: () => new Date(revision) });
-    await local.run({ operation: "issue_create", args: { title: "case", body: "body", role: "case", labels: [] } });
+    const caseBody = "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n";
+    await local.run({ operation: "issue_create", args: { title: "case", body: caseBody, role: "case", labels: [] } });
+    for (const [from, to] of [["open", "ready"], ["ready", "running"], ["running", "review"]] as const) {
+      const r = await local.run({ operation: "issue_read", args: { number: 1 } });
+      if (!r.ok) throw new Error("issue_read failed");
+      await local.run({ operation: "issue_update", args: { number: 1, body: String((r.payload as Record<string, unknown>).body).replace(`status: ${from}`, `status: ${to}`) } });
+    }
     writeCloseAcceptanceRecord(fixture, 1, { issueNumber: 1, targetRevision: revision, generatedAt: "2026-11-05T01:00:00Z", accepted: true });
     expect((await local.run({ operation: "issue_close", args: { number: 1 } })).ok).toBe(true);
   });
@@ -325,8 +331,14 @@ describe("issue_close の終了前提検証（CliRunner + engine・TS-007）", (
     const localFixture = makeCloseAcceptanceFixture("ts007-a12-local-");
     const issuesDir = path.join(localFixture.mainRoot, ".agentdev", "issues");
     const local = createLocalRunner({ issuesDir, closeAcceptanceIo: localFixture.io });
-    const created = await local.run({ operation: "issue_create", args: { title: "case", body: "body", role: "case", labels: [] } });
+    const caseBody = "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n";
+    const created = await local.run({ operation: "issue_create", args: { title: "case", body: caseBody, role: "case", labels: [] } });
     expect(created.ok).toBe(true);
+    for (const [from, to] of [["open", "ready"], ["ready", "running"], ["running", "review"]] as const) {
+      const r = await local.run({ operation: "issue_read", args: { number: 1 } });
+      if (!r.ok) throw new Error("issue_read failed");
+      await local.run({ operation: "issue_update", args: { number: 1, body: String((r.payload as Record<string, unknown>).body).replace(`status: ${from}`, `status: ${to}`) } });
+    }
     const localUpdatedAt = localIssueUpdatedAt(issuesDir, 1);
     writeCloseAcceptanceRecord(localFixture, 1, {
       issueNumber: 1,

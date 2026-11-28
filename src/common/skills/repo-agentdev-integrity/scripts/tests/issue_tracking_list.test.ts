@@ -387,7 +387,7 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
     const case1 = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Case",
-      body: "b",
+      body: "## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n",
       labels: ["feature"],
     });
     expect(case1.ok).toBe(true);
@@ -537,10 +537,24 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
     const read = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
     expect(read.ok).toBe(true);
     if (read.ok && read.success.operation === "issue_read") {
-      const failing = read.success.body
+      await runAgentdevGhOperation(env, {
+        operation: "issue_update",
+        number: 1,
+        body: read.success.body.replace("status: open", "status: ready"),
+      });
+      const r2 = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
+      if (!r2.ok || r2.success.operation !== "issue_read") throw new Error("read failed");
+      await runAgentdevGhOperation(env, {
+        operation: "issue_update",
+        number: 1,
+        body: r2.success.body.replace("status: ready", "status: running"),
+      });
+      const r3 = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
+      if (!r3.ok || r3.success.operation !== "issue_read") throw new Error("read failed");
+      const failing = r3.success.body
         .replace(/\n+$/, "")
         .concat("\n\n## マージ結果（再取り込み）\n\n- 操作: ローカル再取り込み\n- 実行日時: 2026-08-25T00:00:00Z\n- 結果: FAIL\n")
-        .replace("status: open", "status: blocked");
+        .replace("status: running", "status: blocked");
       const updated = await runAgentdevGhOperation(env, {
         operation: "issue_update",
         number: 1,

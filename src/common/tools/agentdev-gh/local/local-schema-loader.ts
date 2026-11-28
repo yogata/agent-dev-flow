@@ -28,6 +28,18 @@ export interface LocalFrontmatterSchema {
   readonly commentSeqMinimum: number | null;
 }
 
+export interface StatusTransitionRule {
+  readonly operation: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+}
+
+export interface ForbiddenTransitionRule {
+  readonly from: string;
+  readonly to: string;
+  readonly reason: string;
+}
+
 export interface LocalCaseSchema {
   /** frontmatter.yaml の機械可読定義（必須フィールド、id パターン、role 値域、forbidden フィールド等）。 */
   readonly frontmatter: LocalFrontmatterSchema;
@@ -37,6 +49,12 @@ export interface LocalCaseSchema {
   readonly caseStatusValues: readonly string[];
   /** role ごとの終端状態（terminal_states）。 */
   readonly terminalStates: Readonly<Record<"tracking" | "case", readonly string[]>>;
+  /** role: tracking の状態遷移ルール（tracking_transitions）。 */
+  readonly trackingTransitions: readonly StatusTransitionRule[];
+  /** role: case の状態遷移ルール（case_transitions）。 */
+  readonly caseTransitions: readonly StatusTransitionRule[];
+  /** role: case の禁止遷移ルール（forbidden_transitions）。 */
+  readonly forbiddenTransitions: readonly ForbiddenTransitionRule[];
   /** role: case の labels 値域（case_label_enum）。 */
   readonly caseLabelValues: readonly string[];
   /** role ごとの本文必須見出し（role_conditional_headings.<role>.required）。 */
@@ -129,9 +147,78 @@ function requiredListUnderSubKey(section: Section, subKey: string): string[] {
   return out;
 }
 
+function parseTransitionRules(section: Section | undefined): StatusTransitionRule[] {
+  if (!section) return [];
+  const rules: StatusTransitionRule[] = [];
+  let current: { operation?: string; from?: string[]; to?: string[] } | null = null;
+  const flush = () => {
+    if (current && current.operation && current.from && current.to) {
+      rules.push({ operation: current.operation, from: current.from, to: current.to });
+    }
+    current = null;
+  };
+  for (const line of section.lines) {
+    const start = /^\s{2}-\s+([A-Za-z_][\w]*):\s*(.+)$/.exec(line);
+    if (start) {
+      flush();
+      current = {};
+      const key = start[1] as string;
+      const val = stripQuotes(start[2] as string);
+      if (key === "operation") current.operation = val;
+      continue;
+    }
+    if (!current) continue;
+    const attr = /^\s{4}([A-Za-z_][\w]*):\s*(.+)$/.exec(line);
+    if (!attr) continue;
+    const key = attr[1] as string;
+    const val = stripQuotes(attr[2] as string);
+    if (key === "from") current.from = val.split("|").map((s) => s.trim()).filter(Boolean);
+    if (key === "to") current.to = val.split("|").map((s) => s.trim()).filter(Boolean);
+  }
+  flush();
+  return rules;
+}
+
+function parseForbiddenTransitions(section: Section | undefined): ForbiddenTransitionRule[] {
+  if (!section) return [];
+  const rules: ForbiddenTransitionRule[] = [];
+  let current: { from?: string; to?: string; reason?: string } | null = null;
+  const flush = () => {
+    if (current && current.from && current.to) {
+      rules.push({ from: current.from, to: current.to, reason: current.reason ?? "" });
+    }
+    current = null;
+  };
+  for (const line of section.lines) {
+    const start = /^\s{2}-\s+([A-Za-z_][\w]*):\s*(.+)$/.exec(line);
+    if (start) {
+      flush();
+      current = {};
+      const key = start[1] as string;
+      const val = stripQuotes(start[2] as string);
+      if (key === "from") current.from = val;
+      continue;
+    }
+    if (!current) continue;
+    const attr = /^\s{4}([A-Za-z_][\w]*):\s*(.+)$/.exec(line);
+    if (!attr) continue;
+    const key = attr[1] as string;
+    const val = stripQuotes(attr[2] as string);
+    if (key === "to") current.to = val;
+    if (key === "reason") current.reason = val;
+  }
+  flush();
+  return rules;
+}
+
 function parseStatusYaml(lines: string[]): Pick<
   LocalCaseSchema,
-  "trackingStatusValues" | "caseStatusValues" | "terminalStates"
+  | "trackingStatusValues"
+  | "caseStatusValues"
+  | "terminalStates"
+  | "trackingTransitions"
+  | "caseTransitions"
+  | "forbiddenTransitions"
 > {
   const sections = splitTopLevelSections(lines);
   const byName = new Map(sections.map((s) => [s.name, s] as const));
@@ -161,6 +248,9 @@ function parseStatusYaml(lines: string[]): Pick<
       tracking: listUnderSubKey(terminalSection!, "tracking"),
       case: listUnderSubKey(terminalSection!, "case"),
     },
+    trackingTransitions: parseTransitionRules(byName.get("tracking_transitions")),
+    caseTransitions: parseTransitionRules(byName.get("case_transitions")),
+    forbiddenTransitions: parseForbiddenTransitions(byName.get("forbidden_transitions")),
   };
 }
 

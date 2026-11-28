@@ -53,6 +53,8 @@ import { loadLocalCaseSchema } from "./local-schema-loader.ts";
 const ISSUE_FILE_PREFIX = "issue-";
 const ISSUE_FILE_SUFFIX = ".md";
 const FRONTMATTER_DELIMITER = "---";
+const MAX_ISSUE_NUMBER = 9999;
+const ISO_8601_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 // case-schema rules yaml の実行時消費（REQ-047-012、G-007 解消）。
 // frontmatter 必須フィールド・id パターン・role 値域・forbidden フィールド・
@@ -206,7 +208,92 @@ export function validateLocalIssue(
   if (fm.comment_seq !== undefined && (!Number.isInteger(fm.comment_seq) || fm.comment_seq < commentSeqMinimum)) {
     errors.push(`comment_seq must be an integer of at least ${commentSeqMinimum}: ${String(fm.comment_seq)}`);
   }
+  if (!isValidIsoTimestamp(fm.created_at)) {
+    errors.push(`created_at must be ISO 8601 timestamp: ${fm.created_at}`);
+  }
+  if (!isValidIsoTimestamp(fm.updated_at)) {
+    errors.push(`updated_at must be ISO 8601 timestamp: ${fm.updated_at}`);
+  }
+  if (fm.closed_at.length > 0 && !isValidIsoTimestamp(fm.closed_at)) {
+    errors.push(`closed_at must be ISO 8601 timestamp: ${fm.closed_at}`);
+  }
   return { valid: errors.length === 0, errors };
+}
+
+function isValidIsoTimestamp(value: string): boolean {
+  return ISO_8601_RE.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+/**
+ * 各行がコードフェンス（```）の内側（開始・終了フェンス行自体も含む）にあるかを返す。
+ * 閉じられていないフェンスは末尾まで内側とみなす。
+ */
+function computeFenceMask(lines: readonly string[]): boolean[] {
+  const inFence = new Array<boolean>(lines.length).fill(false);
+  let inside = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (/^\s{0,3}```/.test(line)) {
+      inFence[i] = true;
+      inside = !inside;
+      continue;
+    }
+    inFence[i] = inside;
+  }
+  return inFence;
+}
+
+/** role ごとの必須本文見出し（コードフェンス外）を検証する。 */
+export function validateLocalIssueBody(bodyAfterFrontmatter: string, role: IssueRole): LocalIssueValidation {
+  const required = SCHEMA.requiredHeadings[role];
+  if (required.length === 0) return { valid: true, errors: [] };
+  const lines = toLf(bodyAfterFrontmatter).split("\n");
+  const errors: string[] = [];
+  for (const heading of required) {
+    if (sectionSpans(lines, heading).length === 0) {
+      errors.push(`role '${role}' requires heading '${heading}'`);
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+/** status 遷移の可否をスキーマ定義に基づいて判定する。 */
+function isAllowedStatusTransition(
+  role: IssueRole,
+  from: string,
+  to: string,
+  via: "issue_update" | "issue_close" | "issue_reopen",
+): { allowed: boolean; reason?: string } {
+  if (from === to) return { allowed: true };
+  if (role === "tracking") {
+    if (localTerminalStatuses("tracking").includes(from)) {
+      if (via === "issue_reopen" && to === REOPEN_TRACKING_STATE) return { allowed: true };
+      return { allowed: false, reason: `tracking terminal status '${from}' cannot transition to '${to}' via ${via}` };
+    }
+    if (localTerminalStatuses("tracking").includes(to)) {
+      if (via === "issue_close") return { allowed: true };
+      return { allowed: false, reason: `tracking status '${from}' can transition to terminal '${to}' only via issue_close` };
+    }
+    if (via === "issue_update" && localStatusValues("tracking").includes(to)) {
+      return { allowed: true };
+    }
+    return { allowed: false, reason: `invalid tracking transition '${from}' -> '${to}' via ${via}` };
+  }
+  for (const forbidden of SCHEMA.forbiddenTransitions) {
+    if (forbidden.from === from && (forbidden.to === "*" || forbidden.to === to)) {
+      return { allowed: false, reason: forbidden.reason || `forbidden transition '${from}' -> '${to}'` };
+    }
+  }
+  if (via === "issue_update" && to === "closed") {
+    return { allowed: false, reason: "transition to 'closed' must go through issue_close from 'review'" };
+  }
+  const matched = SCHEMA.caseTransitions.some(
+    (rule) => rule.from.includes(from) && rule.to.includes(to),
+  );
+  if (!matched) {
+    return { allowed: false, reason: `case transition '${from}' -> '${to}' is not permitted` };
+  }
+  return { allowed: true };
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -294,28 +381,42 @@ function unquoteYamlString(v: string): string {
   return v;
 }
 
-function parseIssue(raw: string): ParsedIssue | null {
+function parseIssueWithReason(raw: string): { ok: true; parsed: ParsedIssue } | { ok: false; reason: string } {
   const text = toLf(raw);
   const lines = text.split("\n");
-  if (lines[0] !== FRONTMATTER_DELIMITER) return null;
+  if (lines[0] !== FRONTMATTER_DELIMITER) {
+    return { ok: false, reason: "missing opening frontmatter delimiter" };
+  }
   const end = lines.indexOf(FRONTMATTER_DELIMITER, 1);
-  if (end < 0) return null;
+  if (end < 0) {
+    return { ok: false, reason: "missing closing frontmatter delimiter" };
+  }
   const fields = new Map<string, string>();
   for (let i = 1; i < end; i++) {
     const line = lines[i];
-    if (line === undefined) continue;
+    if (line === undefined || line.trim().length === 0 || line.trim().startsWith("#")) continue;
     const colon = line.indexOf(": ");
-    if (colon <= 0) continue;
-    fields.set(line.slice(0, colon), line.slice(colon + 2).trim());
+    if (colon <= 0) {
+      return { ok: false, reason: `malformed frontmatter line ${i + 1}` };
+    }
+    const key = line.slice(0, colon);
+    if (!/^[A-Za-z_][\w]*$/.test(key)) {
+      return { ok: false, reason: `invalid frontmatter key '${key}'` };
+    }
+    if (fields.has(key)) {
+      return { ok: false, reason: `duplicate frontmatter key '${key}'` };
+    }
+    fields.set(key, line.slice(colon + 2).trim());
   }
-  // frontmatter.yaml の機械可読定義による実行時強制（G-007 解消）。
-  // forbidden_fields（前書き禁止フィールド）の混入と required: true フィールドの
-  // 欠落はスキーマ違反として読取を fail-closed で拒否する。
   for (const key of fields.keys()) {
-    if (SCHEMA.frontmatter.forbiddenFields.includes(key)) return null;
+    if (SCHEMA.frontmatter.forbiddenFields.includes(key)) {
+      return { ok: false, reason: `forbidden frontmatter field '${key}'` };
+    }
   }
   for (const name of SCHEMA.frontmatter.requiredFields) {
-    if (!fields.has(name)) return null;
+    if (!fields.has(name)) {
+      return { ok: false, reason: `missing required frontmatter field '${name}'` };
+    }
   }
   const id = fields.get("id") as string;
   const title = fields.get("title") as string;
@@ -323,31 +424,67 @@ function parseIssue(raw: string): ParsedIssue | null {
   const status = fields.get("status") as string;
   const created = fields.get("created_at") as string;
   const updated = fields.get("updated_at") as string;
-  if (!SCHEMA.frontmatter.roleValues.includes(role)) return null;
-  const labelsRaw = fields.get("labels") ?? "[]";
-  const labelsInner = labelsRaw.replace(/^\[/, "").replace(/\]$/, "").trim();
+  if (!SCHEMA.frontmatter.roleValues.includes(role)) {
+    return { ok: false, reason: `invalid role '${role}'` };
+  }
+  const labelsRaw = fields.get("labels") ?? "";
+  if (!labelsRaw.startsWith("[") || !labelsRaw.endsWith("]")) {
+    return { ok: false, reason: `labels must be a YAML inline array: ${labelsRaw}` };
+  }
+  const labelsInner = labelsRaw.slice(1, -1).trim();
   const labels = labelsInner.length > 0 ? labelsInner.split(",").map((s) => s.trim()) : [];
+  if (labels.some((l) => l.length === 0)) {
+    return { ok: false, reason: `labels must not contain empty items: ${labelsRaw}` };
+  }
   const commentSeqRaw = fields.get("comment_seq");
-  const commentSeq =
-    commentSeqRaw !== undefined && /^\d+$/.test(commentSeqRaw)
-      ? Number.parseInt(commentSeqRaw, 10)
-      : undefined;
-  return {
-    fm: {
-      id,
-      title: unquoteYamlString(title),
-      role: role as IssueRole,
-      status,
-      created_at: unquoteYamlString(created),
-      updated_at: unquoteYamlString(updated),
-      closed_at: unquoteYamlString(fields.get("closed_at") ?? '""'),
-      labels,
-      ...(commentSeq !== undefined ? { comment_seq: commentSeq } : {}),
-    },
-    bodyAfterFrontmatter: lines.slice(end + 1).join("\n"),
-    raw: text,
-    fmEndLine: end,
+  let commentSeq: number | undefined;
+  if (commentSeqRaw !== undefined) {
+    if (!/^\d+$/.test(commentSeqRaw)) {
+      return { ok: false, reason: `comment_seq must be a non-negative integer: ${commentSeqRaw}` };
+    }
+    commentSeq = Number.parseInt(commentSeqRaw, 10);
+  }
+  const fm: LocalIssueFrontmatter = {
+    id,
+    title: unquoteYamlString(title),
+    role: role as IssueRole,
+    status,
+    created_at: unquoteYamlString(created),
+    updated_at: unquoteYamlString(updated),
+    closed_at: unquoteYamlString(fields.get("closed_at") ?? '""'),
+    labels,
+    ...(commentSeq !== undefined ? { comment_seq: commentSeq } : {}),
   };
+  const bodyAfterFrontmatter = lines.slice(end + 1).join("\n");
+  if (commentSeq !== undefined) {
+    const commentHeading = fm.role === "tracking" ? HEADING_DISCUSSION : HEADING_WORKLOG;
+    const span = lastSectionSpan(lines, commentHeading);
+    if (span !== null) {
+      const analysis = parseCommentEntries(lines, span);
+      for (const entry of analysis.entries) {
+        if (entry.seq !== null && entry.seq > commentSeq) {
+          return {
+            ok: false,
+            reason: `comment_seq (${commentSeq}) is smaller than existing comment c${commentSeqLabel(entry.seq)}`,
+          };
+        }
+      }
+    }
+  }
+  return {
+    ok: true,
+    parsed: {
+      fm,
+      bodyAfterFrontmatter,
+      raw: text,
+      fmEndLine: end,
+    },
+  };
+}
+
+function parseIssue(raw: string): ParsedIssue | null {
+  const res = parseIssueWithReason(raw);
+  return res.ok ? res.parsed : null;
 }
 
 function isTerminal(role: IssueRole, status: string): boolean {
@@ -366,11 +503,14 @@ interface SectionSpan {
 }
 
 function sectionSpans(lines: readonly string[], heading: string): SectionSpan[] {
+  const inFence = computeFenceMask(lines);
   const spans: SectionSpan[] = [];
   for (let i = 0; i < lines.length; i++) {
+    if (inFence[i]) continue;
     if (lines[i]?.trim() !== heading) continue;
     let end = lines.length;
     for (let j = i + 1; j < lines.length; j++) {
+      if (inFence[j]) continue;
       if (isLevel2Heading(lines[j] ?? "")) {
         end = j;
         break;
@@ -416,11 +556,13 @@ interface CommentSectionAnalysis {
 }
 
 function parseCommentEntries(lines: readonly string[], span: SectionSpan): CommentSectionAnalysis {
+  const inFence = computeFenceMask(lines);
   const entries: CommentEntrySpan[] = [];
   let preludeStart = span.start + 1;
   let preludeEnd = span.end;
   let current: CommentEntrySpan | null = null;
   for (let i = span.start + 1; i < span.end; i++) {
+    if (inFence[i]) continue;
     const line = lines[i] ?? "";
     const m = COMMENT_ENTRY_HEADING_RE.exec(line);
     const legacyMatch = m === null ? LEGACY_COMMENT_ENTRY_RE.exec(line) : null;
@@ -544,32 +686,102 @@ export class LocalRunner implements GhRunner {
     return path.join(this.issuesDir, issueFileName(number));
   }
 
-  private readIssue(number: number): { parsed: ParsedIssue; file: string } | null {
-    const file = this.issuePath(number);
-    if (!fs.existsSync(file)) return null;
-    const parsed = parseIssue(fs.readFileSync(file, "utf8"));
-    if (parsed === null) return null;
-    const validation = validateLocalIssue(parsed.fm, path.basename(file));
-    if (!validation.valid) {
-      throw new Error(
-        `local issue ${issueFileName(number)} violates the role-conditional schema: ${validation.errors.join("; ")}`,
-      );
+  private readIssueResult(
+    number: number,
+  ):
+    | { ok: true; parsed: ParsedIssue; file: string }
+    | { ok: false; kind: "not-found" | "corrupt" | "invalid-number"; error: string } {
+    if (number < 1 || number > MAX_ISSUE_NUMBER) {
+      return {
+        ok: false,
+        kind: "invalid-number",
+        error: `local issue number out of 4-digit range (1..${MAX_ISSUE_NUMBER}): ${number}`,
+      };
     }
-    return { parsed, file };
+    const file = this.issuePath(number);
+    if (!fs.existsSync(file)) {
+      return { ok: false, kind: "not-found", error: `local issue not found: ${issueFileName(number)}` };
+    }
+    let raw: string;
+    try {
+      raw = fs.readFileSync(file, "utf8");
+    } catch (e) {
+      return {
+        ok: false,
+        kind: "corrupt",
+        error: `failed to read local issue ${issueFileName(number)}: ${e instanceof Error ? e.message : String(e)}`,
+      };
+    }
+    const parsedRes = parseIssueWithReason(raw);
+    if (!parsedRes.ok) {
+      return {
+        ok: false,
+        kind: "corrupt",
+        error: `corrupt local issue ${issueFileName(number)}: ${parsedRes.reason}`,
+      };
+    }
+    const validation = validateLocalIssue(parsedRes.parsed.fm, path.basename(file));
+    if (!validation.valid) {
+      return {
+        ok: false,
+        kind: "corrupt",
+        error: `local issue ${issueFileName(number)} violates the role-conditional schema: ${validation.errors.join("; ")}`,
+      };
+    }
+    const bodyValidation = validateLocalIssueBody(
+      parsedRes.parsed.bodyAfterFrontmatter,
+      parsedRes.parsed.fm.role,
+    );
+    if (!bodyValidation.valid) {
+      return {
+        ok: false,
+        kind: "corrupt",
+        error: `local issue ${issueFileName(number)} violates the required body structure: ${bodyValidation.errors.join("; ")}`,
+      };
+    }
+    return { ok: true, parsed: parsedRes.parsed, file };
   }
 
   private writeIssue(number: number, raw: string): void {
+    if (number < 1 || number > MAX_ISSUE_NUMBER) {
+      throw new Error(`local issue number out of 4-digit range (1..${MAX_ISSUE_NUMBER}): ${number}`);
+    }
     // 原子的書込み: 同じディレクトリへの一時ファイル書込み後にリネームで置換する。
     // リネーム失敗時は一時ファイルを残さず、失敗を上位へ伝播する。
     fs.mkdirSync(this.issuesDir, { recursive: true });
     const target = this.issuePath(number);
     const tmp = path.join(this.issuesDir, `${issueFileName(number)}.tmp`);
-    fs.writeFileSync(tmp, toLf(raw), "utf8");
+    const normalized = toLf(raw);
+    fs.writeFileSync(tmp, normalized, "utf8");
     try {
       renameReplacingFile(tmp, target);
     } catch (e) {
       fs.rmSync(tmp, { force: true });
       throw e;
+    }
+    // 書込み後の実ファイル読戻し検証
+    const written = fs.readFileSync(target, "utf8");
+    if (toLf(written) !== normalized) {
+      throw new Error(`read-back verification failed: content mismatch for ${issueFileName(number)}`);
+    }
+    const parsedRes = parseIssueWithReason(written);
+    if (!parsedRes.ok) {
+      throw new Error(`read-back verification failed for ${issueFileName(number)}: ${parsedRes.reason}`);
+    }
+    const validation = validateLocalIssue(parsedRes.parsed.fm, issueFileName(number));
+    if (!validation.valid) {
+      throw new Error(
+        `read-back verification failed for ${issueFileName(number)}: ${validation.errors.join("; ")}`,
+      );
+    }
+    const bodyValidation = validateLocalIssueBody(
+      parsedRes.parsed.bodyAfterFrontmatter,
+      parsedRes.parsed.fm.role,
+    );
+    if (!bodyValidation.valid) {
+      throw new Error(
+        `read-back verification failed for ${issueFileName(number)}: ${bodyValidation.errors.join("; ")}`,
+      );
     }
   }
 
@@ -578,19 +790,25 @@ export class LocalRunner implements GhRunner {
     return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : null;
   }
 
-  private nextIssueNumber(): number {
-    return this.latestIssueNumber() + 1;
+  private isManagedCandidateFile(entry: string): boolean {
+    return entry.startsWith(ISSUE_FILE_PREFIX) && entry.endsWith(ISSUE_FILE_SUFFIX);
   }
 
-  private latestIssueNumber(): number {
+  private latestIssueNumber(): { ok: true; max: number } | { ok: false; error: string } {
     fs.mkdirSync(this.issuesDir, { recursive: true });
     let max = 0;
     for (const entry of fs.readdirSync(this.issuesDir)) {
+      if (!this.isManagedCandidateFile(entry)) continue;
       const n = parseIssueNumber(entry);
-      if (n === null || n <= max) continue;
-      max = n;
+      if (n === null) {
+        return {
+          ok: false,
+          error: `invalid managed local issue file name in ${this.issuesDir}: ${entry}`,
+        };
+      }
+      if (n > max) max = n;
     }
-    return max;
+    return { ok: true, max };
   }
 
   /** Issue 系の state 出力（role ごとの終端判定: 非終端 → open、終端 → closed）。 */
@@ -619,7 +837,7 @@ export class LocalRunner implements GhRunner {
   }
 
   private hasMergeResult(parsed: ParsedIssue): boolean {
-    return parsed.raw.split("\n").some((l) => l.trim() === HEADING_MERGE_RESULT);
+    return sectionSpans(parsed.raw.split("\n"), HEADING_MERGE_RESULT).length > 0;
   }
 
   private mergeableOf(parsed: ParsedIssue): "MERGEABLE" | "CONFLICTING" | "UNKNOWN" {
@@ -630,8 +848,10 @@ export class LocalRunner implements GhRunner {
   private prTitleOfLines(lines: readonly string[]): { lineIdx: number; title: string } | null {
     const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
     if (span === null) return null;
+    const inFence = computeFenceMask(lines);
     let found: { lineIdx: number; title: string } | null = null;
     for (let i = span.start + 1; i < span.end; i++) {
+      if (inFence[i]) continue;
       const line = lines[i] ?? "";
       if (line.startsWith(PR_TITLE_PREFIX)) {
         found = { lineIdx: i, title: line.slice(PR_TITLE_PREFIX.length).trim() };
@@ -688,15 +908,17 @@ export class LocalRunner implements GhRunner {
   // ---------------------------------------------------------------------
 
   private issueCreate(args: Record<string, unknown>): GhRunnerReply {
-    const title = typeof args.title === "string" ? args.title : null;
+    const title = typeof args.title === "string" && args.title.length > 0 ? args.title : null;
     const body = typeof args.body === "string" ? args.body : null;
-    if (title === null || body === null) return this.fail("issue_create requires title and body");
-    const role: IssueRole = args.role === "tracking" ? "tracking" : "case";
+    if (title === null || body === null) return this.fail("issue_create requires non-empty title and body");
+    const rawRole = args.role;
+    if (rawRole !== undefined && rawRole !== "tracking" && rawRole !== "case") {
+      return this.fail(`invalid role '${String(rawRole)}'`);
+    }
+    const role: IssueRole = rawRole === "tracking" ? "tracking" : "case";
     const labels = Array.isArray(args.labels)
       ? args.labels.filter((l): l is string => typeof l === "string")
       : [];
-    // tracking の labels 値域は列挙拘束の適用外（原則空配列・通常ラベルの任意付与可）。
-    // role: case の値域所属検証は現行どおり維持する。
     if (role !== "tracking") {
       const labelValues = localLabelValues(role);
       for (const label of labels) {
@@ -705,8 +927,21 @@ export class LocalRunner implements GhRunner {
         }
       }
     }
-    const finalLabels = labels;
-    const number = this.nextIssueNumber();
+    const bodyValidation = validateLocalIssueBody(toLf(body), role);
+    if (!bodyValidation.valid) {
+      return this.fail(`issue_create body violates the required structure: ${bodyValidation.errors.join("; ")}`);
+    }
+    const latest = this.latestIssueNumber();
+    if (!latest.ok) {
+      return this.fail(latest.error);
+    }
+    const number = latest.max + 1;
+    if (number > MAX_ISSUE_NUMBER) {
+      return this.fail(`local issue number limit exceeded (max ${MAX_ISSUE_NUMBER})`);
+    }
+    if (fs.existsSync(this.issuePath(number))) {
+      return this.fail(`local issue already exists: ${issueFileName(number)}`);
+    }
     const timestamp = isoNow(this.now);
     const initialStatus = role === "tracking" ? "created" : "open";
     const fm: LocalIssueFrontmatter = {
@@ -717,8 +952,12 @@ export class LocalRunner implements GhRunner {
       created_at: timestamp,
       updated_at: timestamp,
       closed_at: "",
-      labels: finalLabels,
+      labels,
     };
+    const validation = validateLocalIssue(fm, issueFileName(number));
+    if (!validation.valid) {
+      return this.fail(`issue_create violates the schema: ${validation.errors.join("; ")}`);
+    }
     this.writeIssue(number, `${serializeFrontmatter(fm)}\n${toLf(body)}`);
     return { ok: true, payload: { number, url: this.issuePath(number) } };
   }
@@ -726,8 +965,8 @@ export class LocalRunner implements GhRunner {
   private issueRead(args: Record<string, unknown>): GhRunnerReply {
     const number = this.requireNumber(args);
     if (number === null) return this.fail("issue_read requires number");
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     const state = this.issueState(c.parsed.fm.role, c.parsed.fm.status);
     if (state === null) return this.fail(`unknown issue status: ${c.parsed.fm.status}`);
     const meta = this.trackingMetaOf();
@@ -749,24 +988,57 @@ export class LocalRunner implements GhRunner {
   private issueUpdate(args: Record<string, unknown>): GhRunnerReply {
     const number = this.requireNumber(args);
     if (number === null) return this.fail("issue_update requires number");
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     const fm = c.parsed.fm;
 
     if (typeof args.body === "string") {
-      const replaced = parseIssue(toLf(args.body));
-      if (replaced === null) {
-        return this.fail("issue_update body must be the full local issue content");
+      const parsedRes = parseIssueWithReason(toLf(args.body));
+      if (!parsedRes.ok) {
+        return this.fail(`issue_update body must be the full local issue content: ${parsedRes.reason}`);
       }
+      const replaced = parsedRes.parsed;
       const validation = validateLocalIssue(replaced.fm, issueFileName(number));
       if (!validation.valid) {
         return this.fail(`issue_update body violates the schema: ${validation.errors.join("; ")}`);
+      }
+      const bodyValidation = validateLocalIssueBody(replaced.bodyAfterFrontmatter, replaced.fm.role);
+      if (!bodyValidation.valid) {
+        return this.fail(`issue_update body violates the required structure: ${bodyValidation.errors.join("; ")}`);
+      }
+      if (replaced.fm.id !== fm.id) {
+        return this.fail(`issue_update cannot change id from '${fm.id}' to '${replaced.fm.id}'`);
+      }
+      if (replaced.fm.role !== fm.role) {
+        return this.fail(`issue_update cannot change role from '${fm.role}' to '${replaced.fm.role}'`);
+      }
+      if (replaced.fm.created_at !== fm.created_at) {
+        return this.fail(`issue_update cannot change created_at`);
+      }
+      if (fm.comment_seq !== undefined && (replaced.fm.comment_seq ?? 0) < fm.comment_seq) {
+        return this.fail(
+          `issue_update cannot regress comment_seq from ${fm.comment_seq} to ${String(replaced.fm.comment_seq ?? "unset")}`,
+        );
+      }
+      const transition = isAllowedStatusTransition(fm.role, fm.status, replaced.fm.status, "issue_update");
+      if (!transition.allowed) {
+        return this.fail(`issue_update status transition rejected: ${transition.reason}`);
       }
       this.writeIssue(number, toLf(args.body));
       return { ok: true, payload: { number, url: this.issuePath(number), before: this.beforeFrom(c.parsed) } };
     }
 
-    const nextFm = {
+    const nextFm: {
+      id: string;
+      title: string;
+      role: IssueRole;
+      status: string;
+      created_at: string;
+      updated_at: string;
+      closed_at: string;
+      labels: string[];
+      comment_seq?: number;
+    } = {
       id: fm.id,
       title: fm.title,
       role: fm.role,
@@ -775,6 +1047,7 @@ export class LocalRunner implements GhRunner {
       updated_at: fm.updated_at,
       closed_at: fm.closed_at,
       labels: [...fm.labels],
+      ...(fm.comment_seq !== undefined ? { comment_seq: fm.comment_seq } : {}),
     };
     let changed = false;
     if (typeof args.title === "string" && args.title.length > 0) {
@@ -783,7 +1056,6 @@ export class LocalRunner implements GhRunner {
     }
     if (Array.isArray(args.labels)) {
       const labels = args.labels.filter((l): l is string => typeof l === "string");
-      // tracking の labels 値域は列挙拘束の適用外（原則空配列・通常ラベルの任意付与可）。
       if (fm.role === "case") {
         const labelValues = localLabelValues(fm.role);
         for (const label of labels) {
@@ -798,11 +1070,11 @@ export class LocalRunner implements GhRunner {
     if (!changed) {
       return this.fail("issue_update requires title, body, or labels");
     }
+    nextFm.updated_at = isoNow(this.now);
     const validation = validateLocalIssue(nextFm, issueFileName(number));
     if (!validation.valid) {
       return this.fail(`issue_update violates the schema: ${validation.errors.join("; ")}`);
     }
-    nextFm.updated_at = isoNow(this.now);
     this.writeIssue(
       number,
       `${serializeFrontmatter(nextFm)}\n${c.parsed.bodyAfterFrontmatter.replace(/^\n+/, "")}`,
@@ -816,14 +1088,8 @@ export class LocalRunner implements GhRunner {
   private issueClose(args: Record<string, unknown>): GhRunnerReply {
     const number = this.requireNumber(args);
     if (number === null) return this.fail("issue_close requires number");
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
-    if (c.parsed.fm.role === "case") {
-      const acceptance = verifyCloseAcceptanceForClose(
-        this.closeAcceptanceIo, path.resolve(this.issuesDir, "..", ".."), number, c.parsed.fm.updated_at,
-      );
-      if (!acceptance.ok) return this.fail(acceptance.detail, null, acceptance.kind);
-    }
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     const reason = typeof args.reason === "string" ? args.reason : "completed";
     const terminal =
       c.parsed.fm.role === "tracking"
@@ -831,11 +1097,22 @@ export class LocalRunner implements GhRunner {
         : reason === "not_planned"
           ? "cancelled"
           : "closed";
+    const transition = isAllowedStatusTransition(c.parsed.fm.role, c.parsed.fm.status, terminal, "issue_close");
+    if (!transition.allowed) {
+      return this.fail(`issue_close status transition rejected: ${transition.reason}`);
+    }
+    if (c.parsed.fm.role === "case") {
+      const acceptance = verifyCloseAcceptanceForClose(
+        this.closeAcceptanceIo, path.resolve(this.issuesDir, "..", ".."), number, c.parsed.fm.updated_at,
+      );
+      if (!acceptance.ok) return this.fail(acceptance.detail, null, acceptance.kind);
+    }
+    const nowIso = isoNow(this.now);
     const fm: LocalIssueFrontmatter = {
       ...c.parsed.fm,
       status: terminal,
-      closed_at: isoNow(this.now),
-      updated_at: isoNow(this.now),
+      closed_at: nowIso,
+      updated_at: nowIso,
     };
     const validation = validateLocalIssue(fm, issueFileName(number));
     if (!validation.valid) {
@@ -860,14 +1137,20 @@ export class LocalRunner implements GhRunner {
     const issues: Record<string, unknown>[] = [];
     const entries = fs.readdirSync(this.issuesDir).sort();
     for (const entry of entries) {
+      if (!this.isManagedCandidateFile(entry)) continue;
       const n = parseIssueNumber(entry);
-      if (n === null) continue;
-      const parsed = parseIssue(fs.readFileSync(path.join(this.issuesDir, entry), "utf8"));
-      if (parsed === null) continue;
-      const validation = validateLocalIssue(parsed.fm, entry);
-      if (!validation.valid) continue;
+      if (n === null) {
+        return this.fail(`invalid managed local issue file name: ${entry}`);
+      }
+      const res = this.readIssueResult(n);
+      if (!res.ok) {
+        return this.fail(res.error);
+      }
+      const parsed = res.parsed;
       const issueState = this.issueState(parsed.fm.role, parsed.fm.status);
-      if (issueState === null) continue;
+      if (issueState === null) {
+        return this.fail(`unknown issue status in ${entry}: ${parsed.fm.status}`);
+      }
       const meta = this.trackingMetaOf();
       if (role !== null && parsed.fm.role !== role) continue;
       if (state !== null && issueState !== state) continue;
@@ -889,8 +1172,8 @@ export class LocalRunner implements GhRunner {
   private issueReopen(args: Record<string, unknown>): GhRunnerReply {
     const number = this.requireNumber(args);
     if (number === null) return this.fail("issue_reopen requires number", 0, "invalid-input");
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     if (c.parsed.fm.role !== "tracking") {
       // 受理条件差（ローカルIssue共通スキーマ Design）: role: case は終端状態からの
       // 遷移を定義しないため、reopen を拒否する。
@@ -940,8 +1223,10 @@ export class LocalRunner implements GhRunner {
     if (role === "tracking") {
       lines.push("", heading);
     } else {
+      const inFence = computeFenceMask(lines);
       let insertAt = lines.length;
       for (let i = 0; i < lines.length; i++) {
+        if (inFence[i]) continue;
         const line = lines[i];
         if (line === undefined) continue;
         if (HEADINGS_BEFORE_WORKLOG.some((h) => line.trim() === h)) {
@@ -1063,8 +1348,8 @@ export class LocalRunner implements GhRunner {
     if (body === null) {
       return this.fail("comment_create requires a non-empty body", 0, "invalid-input");
     }
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
     this.ensureCommentSection(lines, c.parsed.fm.role);
     const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
@@ -1095,8 +1380,8 @@ export class LocalRunner implements GhRunner {
     if (number === null) {
       return this.fail("comment_list requires number", 0, "invalid-input");
     }
-    const c = this.readIssue(number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
     const span = lastSectionSpan(lines, this.commentSectionHeading(c.parsed.fm.role));
     if (span === null) return { ok: true, payload: { number, comments: [] } };
@@ -1140,8 +1425,8 @@ export class LocalRunner implements GhRunner {
     if (body === null) {
       return this.fail("comment_update requires a non-empty body", 0, "invalid-input");
     }
-    const c = this.readIssue(target.number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(target.number)}`);
+    const c = this.readIssueResult(target.number);
+    if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
     const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
     const found = this.findCommentEntry(lines, c.parsed.fm.role, target.seq);
@@ -1185,8 +1470,8 @@ export class LocalRunner implements GhRunner {
         "invalid-input",
       );
     }
-    const c = this.readIssue(target.number);
-    if (c === null) return this.fail(`local issue not found: ${issueFileName(target.number)}`);
+    const c = this.readIssueResult(target.number);
+    if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
     const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
     const found = this.findCommentEntry(lines, c.parsed.fm.role, target.seq);
@@ -1230,9 +1515,9 @@ export class LocalRunner implements GhRunner {
   // ---------------------------------------------------------------------
 
   private requireCaseIssue(number: number): { parsed: ParsedIssue } | GhRunnerReply {
-    const c = this.readIssue(number);
-    if (c === null) {
-      return this.fail(`local issue not found: ${issueFileName(number)}`);
+    const c = this.readIssueResult(number);
+    if (!c.ok) {
+      return this.fail(c.error);
     }
     if (c.parsed.fm.role !== "case") {
       return this.fail(
@@ -1338,8 +1623,10 @@ export class LocalRunner implements GhRunner {
   /** 論理 PR 本文の入力をセクション単位へ分解する（各見出しは最後の出現を正とする）。 */
   private parsePrBodySections(body: string): Map<string, string[]> {
     const lines = body.split("\n");
+    const inFence = computeFenceMask(lines);
     const headingIdx = new Map<string, number>();
     for (let i = 0; i < lines.length; i++) {
+      if (inFence[i]) continue;
       const t = lines[i]?.trim();
       if (t !== undefined && (PR_BODY_SECTIONS as readonly string[]).includes(t)) {
         headingIdx.set(t, i);
