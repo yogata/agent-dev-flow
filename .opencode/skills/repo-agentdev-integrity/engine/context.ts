@@ -7,7 +7,7 @@ import * as path from "node:path";
 import { parseMinimalYaml } from "../lib/minimal-yaml.ts";
 import type { IntegrityContext, ParsedFile } from "./types.ts";
 
-const SCAN_ROOTS = ["docs", "src", ".agentdev", "traceability"] as const;
+const SCAN_ROOTS = ["docs", "src", ".agentdev", "traceability", ".opencode"] as const;
 const SCAN_EXTENSIONS = new Set([".md", ".yaml", ".yml"]);
 const SKIP_DIR_NAMES = new Set(["node_modules", ".git", "vendor", "tmp"]);
 const SKIP_DIR_PREFIXES = [".agentdev/integrity/"] as const;

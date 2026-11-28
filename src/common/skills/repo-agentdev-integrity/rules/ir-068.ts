@@ -94,37 +94,41 @@ export const ir068: IntegrityRule = {
     }
 
     const { resolvable: projSet, broken: brokenProj } = listProjectionSkillEntries(ctx);
-    for (const name of [...srcSet].sort()) {
-      if (!projSet.has(name)) {
-        violations.push({
-          ruleId: "IR-068",
-          severity: "error",
-          filePath: ".opencode/skills",
-          message: `Skill '${name}' exists in src/common/skills but is missing from .opencode/skills projection (IR-068)`,
-          remediationHint: `rebuild junctions (scripts/install.ps1 -Mode apply) or create .opencode/skills/${name}`,
-        });
+    // worktree 等（.opencode/skills に junction が未伝播で非 repo-* エントリが存在しない場合）は
+    // junction 投影突合をスキップする（skill-projection-manifest.yaml の契約に準拠）。
+    if (projSet.size > 0 || brokenProj.length > 0) {
+      for (const name of [...srcSet].sort()) {
+        if (!projSet.has(name)) {
+          violations.push({
+            ruleId: "IR-068",
+            severity: "error",
+            filePath: ".opencode/skills",
+            message: `Skill '${name}' exists in src/common/skills but is missing from .opencode/skills projection (IR-068)`,
+            remediationHint: `rebuild junctions (scripts/install.ps1 -Mode apply) or create .opencode/skills/${name}`,
+          });
+        }
       }
-    }
-    for (const name of [...projSet].sort()) {
-      if (!srcSet.has(name)) {
-        if (toleratedThirdParty.has(name)) continue;
+      for (const name of [...projSet].sort()) {
+        if (!srcSet.has(name)) {
+          if (toleratedThirdParty.has(name)) continue;
+          violations.push({
+            ruleId: "IR-068",
+            severity: "error",
+            filePath: `.opencode/skills/${name}`,
+            message: `Skill '${name}' exists in .opencode/skills projection but not in src/common/skills (stale junction, IR-068)`,
+            remediationHint: "remove the stale junction .opencode/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
+          });
+        }
+      }
+      for (const name of [...brokenProj].sort()) {
         violations.push({
           ruleId: "IR-068",
           severity: "error",
           filePath: `.opencode/skills/${name}`,
-          message: `Skill '${name}' exists in .opencode/skills projection but not in src/common/skills (stale junction, IR-068)`,
+          message: `Projection entry '${name}' exists under .opencode/skills but does not resolve to a directory (broken junction or stray entry, IR-068)`,
           remediationHint: "remove the stale junction .opencode/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
         });
       }
-    }
-    for (const name of [...brokenProj].sort()) {
-      violations.push({
-        ruleId: "IR-068",
-        severity: "error",
-        filePath: `.opencode/skills/${name}`,
-        message: `Projection entry '${name}' exists under .opencode/skills but does not resolve to a directory (broken junction or stray entry, IR-068)`,
-        remediationHint: "remove the stale junction .opencode/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
-      });
     }
 
     for (const entry of manifest.copyProjections) {

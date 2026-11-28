@@ -3,15 +3,165 @@
 // I/O は IntegrityContext 経由のみ（ルール内直接 fs/glob 呼出禁止の契約に準拠）。
 
 import type { IntegrityContext } from "../engine/types.ts";
-import {
-  NEW_EXTENSION_KINDS,
-  parseExtensionYaml,
-  resolveExtensionState,
-  validateExtensionEntries,
-} from "../../agentdev-project-extensions/scripts/lib/extension_state.ts";
 
-export { NEW_EXTENSION_KINDS, resolveExtensionState };
-export type { ExtensionKind, ExtensionResolution } from "../../agentdev-project-extensions/scripts/lib/extension_state.ts";
+export type ExtensionKind =
+  | "workflow-extension"
+  | "internal-workflow-extension"
+  | "capability-skill-extension";
+
+export const NEW_EXTENSION_KINDS: readonly ExtensionKind[] = [
+  "workflow-extension",
+  "internal-workflow-extension",
+  "capability-skill-extension",
+];
+
+const LEGACY_EXTENSION_KINDS: readonly string[] = [
+  "command-extension",
+  "skill-extension",
+];
+
+export type ExtensionResolution =
+  | { state: "missing" }
+  | { state: "malformed"; reasons: string[] }
+  | { state: "migration-required"; kind: string }
+  | { state: "schema-violation"; kind: string }
+  | { state: "valid"; kind: ExtensionKind };
+
+type ExtensionYamlResult =
+  | { ok: true; data: unknown }
+  | { ok: false; error: string };
+
+const REQUIRED_EXTENSION_KEYS = [
+  "version",
+  "kind",
+  "id",
+  "context",
+  "rules",
+  "checks",
+  "acceptance_gates",
+  "must_not",
+] as const;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseExtensionYaml(text: string): ExtensionYamlResult {
+  try {
+    return { ok: true, data: Bun.YAML.parse(text) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, error: message.split("\n")[0] ?? message };
+  }
+}
+
+function malformedReasonFor(key: string, value: unknown): string {
+  if (key === "version") {
+    return `required field 'version' must be 1 (got: ${value})`;
+  }
+  if (key === "kind" || key === "id") {
+    return `required field '${key}' is missing or not a string`;
+  }
+  if (value === undefined || value === null) {
+    return `required section '${key}' is missing (use an empty array if no entries)`;
+  }
+  return `required section '${key}' must be an array`;
+}
+
+export function resolveExtensionState(rawText: string | null): ExtensionResolution {
+  if (rawText === null) return { state: "missing" };
+  const parsed = parseExtensionYaml(rawText);
+  if (!parsed.ok) {
+    return { state: "malformed", reasons: [`YAML syntax error: ${parsed.error}`] };
+  }
+  const data = parsed.data;
+  if (!isPlainObject(data)) {
+    return {
+      state: "malformed",
+      reasons: REQUIRED_EXTENSION_KEYS.map((key) => malformedReasonFor(key, undefined)),
+    };
+  }
+  const reasons: string[] = [];
+  if (data.version !== 1 && data.version !== "1") {
+    reasons.push(malformedReasonFor("version", data.version));
+  }
+  if (typeof data.kind !== "string" || data.kind.length === 0) {
+    reasons.push(malformedReasonFor("kind", data.kind));
+  }
+  if (typeof data.id !== "string" || data.id.length === 0) {
+    reasons.push(malformedReasonFor("id", data.id));
+  }
+  for (const key of ["context", "rules", "checks", "acceptance_gates", "must_not"] as const) {
+    if (!Array.isArray(data[key])) {
+      reasons.push(malformedReasonFor(key, data[key]));
+    }
+  }
+  if (reasons.length > 0) {
+    return { state: "malformed", reasons };
+  }
+  const kind = data.kind as string;
+  if (LEGACY_EXTENSION_KINDS.includes(kind)) {
+    return { state: "migration-required", kind };
+  }
+  if (!NEW_EXTENSION_KINDS.includes(kind as ExtensionKind)) {
+    return { state: "schema-violation", kind };
+  }
+  return { state: "valid", kind: kind as ExtensionKind };
+}
+
+function validateExtensionEntries(data: unknown): string[] {
+  if (!isPlainObject(data)) {
+    return ["extension entries have invalid structure (expected object)"];
+  }
+  const messages: string[] = [];
+  for (const sec of ["context", "rules", "checks"] as const) {
+    const arr = data[sec];
+    if (!Array.isArray(arr)) {
+      messages.push(`section '${sec}' has invalid structure (expected array)`);
+      continue;
+    }
+    arr.forEach((item, index) => {
+      if (!isPlainObject(item)) {
+        messages.push(`${sec}[${index}] must be an object`);
+        return;
+      }
+      if (typeof item.id !== "string") {
+        messages.push(`${sec}[${index}] missing 'id' string`);
+      }
+      if (item.when !== undefined && typeof item.when !== "string") {
+        messages.push(`${sec}[${index}] field 'when' must be a string`);
+      }
+      if (sec === "context") {
+        if (
+          item.paths !== undefined &&
+          (!Array.isArray(item.paths) || item.paths.some((p) => typeof p !== "string"))
+        ) {
+          messages.push(`${sec}[${index}] field 'paths' must be an array of strings`);
+        }
+        if (item.purpose !== undefined && typeof item.purpose !== "string") {
+          messages.push(`${sec}[${index}] field 'purpose' must be a string`);
+        }
+      } else {
+        if (item.skill !== undefined && typeof item.skill !== "string") {
+          messages.push(`${sec}[${index}] field 'skill' must be a string`);
+        }
+      }
+    });
+  }
+  for (const sec of ["acceptance_gates", "must_not"] as const) {
+    const arr = data[sec];
+    if (!Array.isArray(arr)) {
+      messages.push(`section '${sec}' has invalid structure (expected array)`);
+      continue;
+    }
+    arr.forEach((item, index) => {
+      if (typeof item !== "string") {
+        messages.push(`${sec}[${index}] must be a string`);
+      }
+    });
+  }
+  return messages;
+}
 
 export type FailureClassification =
   | "malformed"
