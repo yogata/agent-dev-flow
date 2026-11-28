@@ -50,9 +50,9 @@ export function extractReqNumber(id: string): number | null {
   return m && m[1] ? parseInt(m[1], 10) : null;
 }
 
-/** `DEC-NNN`（3桁ゼロ埋め）形式から数値を取り出す。未整形式は null。 */
+/** `DEC-NNN`（最小3桁ゼロ埋め、上限なし）形式から数値を取り出す。未整形式は null。 */
 export function extractDecisionNumber(id: string): number | null {
-  const m = /^DEC-(\d{3})$/.exec(id);
+  const m = /^DEC-(\d{3,})$/.exec(id);
   return m && m[1] ? parseInt(m[1], 10) : null;
 }
 

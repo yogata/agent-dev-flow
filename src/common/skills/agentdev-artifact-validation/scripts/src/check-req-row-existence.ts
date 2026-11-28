@@ -28,8 +28,17 @@
  */
 
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { emitJson, emitError } from "../lib/result.ts";
+import {
+  buildAutogenLineMask,
+  computeCodeBlockLineMask,
+  extractTableFirstCell,
+  isInsideCodeSpan,
+  stripHtmlComments,
+} from "../lib/markdown-structure.ts";
+
+export { buildAutogenLineMask, isInsideCodeSpan };
 
 export type ReqRowRef = { path: string; content: string };
 
@@ -51,8 +60,7 @@ export type ReqRowCheckInput = {
  * 書込み時版の既定 ID 正規表現（regex source）。
  * v2: 歴史識別子プレフィックス免除、前置一致除外、後置数字除外を含む。
  * 受理は形式妥当性のみ（REQ- 接頭辞・ハイフン区切り・数値セグメント2つ・
- * 各セグメント最小1桁）。桁数上限なし（受理上限撤廃 Decision 参照）。
- * 後置数字除外（(?!\d)）により長い行番号の部分一致を防ぐ。
+ * 各セグメント最小1桁）。桁数上限なし。
  */
 export const DEFAULT_ID_PATTERN =
   "(?<!v2:)(?<![\\w-])REQ-\\d+-\\d+(?![\\w-])";
@@ -63,8 +71,30 @@ export function toPosixPath(p: string): string {
 }
 
 /**
+ * リポジトリ相対パスを検証・正規化する。
+ * 絶対パス、空パス、および正規化前の `..` セグメントを含む脱出パスは拒否する。
+ */
+export function validateRepoRelativePath(rawPath: string): { ok: true; path: string } | { ok: false; error: string } {
+  const posixPath = toPosixPath(rawPath).trim();
+  if (!posixPath) {
+    return { ok: false, error: "empty file path is not allowed" };
+  }
+  if (posixPath.startsWith("/") || /^[A-Za-z]:/.test(posixPath)) {
+    return { ok: false, error: `absolute path is not allowed: ${rawPath}` };
+  }
+  const segments = posixPath.split("/");
+  if (segments.some((s) => s === "..")) {
+    return { ok: false, error: `path traversal ('..') is not allowed: ${rawPath}` };
+  }
+  const normalized = posix.normalize(posixPath);
+  if (normalized === "." || normalized.startsWith("../") || normalized === "..") {
+    return { ok: false, error: `invalid repo-relative path: ${rawPath}` };
+  }
+  return { ok: true, path: normalized };
+}
+
+/**
  * 要件行テーブルを含む（インデックス構築対象となる）repo-relative パスか判定する。
- * docs/requirements 直下と retired/ 配下の REQ-{NNNN}.md / REQ-{NNNN}.md。
  */
 export function isRequirementTablePath(relPosixPath: string): boolean {
   return /^docs\/requirements\/(retired\/)?REQ-\d+\.md$/.test(relPosixPath);
@@ -84,62 +114,53 @@ export function isExemptTargetPath(relPosixPath: string): boolean {
   return false;
 }
 
-/** 当該行内の指定文字位置が code span 内か判定する（行頭側のバッククォート数が奇数）。 */
-export function isInsideCodeSpan(line: string, charIndex: number): boolean {
-  let backtickCount = 0;
-  for (let i = 0; i < charIndex && i < line.length; i++) {
-    if (line[i] === "`") backtickCount++;
-  }
-  return backtickCount % 2 === 1;
-}
-
-/** 当該行が fenced code block 内か判定する（``` トグル）。 */
+/** 当該行が fenced code block 内か判定する（CommonMark 準拠）。 */
 export function isInsideCodeBlock(
   lines: readonly string[],
   lineIndex: number,
 ): boolean {
-  let inCode = false;
-  for (let i = 0; i <= lineIndex && i < lines.length; i++) {
-    if (/^\s*```/.test(lines[i]!)) inCode = !inCode;
-  }
-  if (/^\s*```/.test(lines[lineIndex] ?? "")) {
-    let countAbove = 0;
-    for (let i = 0; i < lineIndex; i++) {
-      if (/^\s*```/.test(lines[i]!)) countAbove++;
-    }
-    return countAbove % 2 === 1;
-  }
-  return inCode;
-}
-
-/** AUTOGEN ブロック（機械生成領域）内の行をマスクする。 */
-export function buildAutogenLineMask(lines: readonly string[]): boolean[] {
-  const mask = new Array<boolean>(lines.length).fill(false);
-  let inBlock = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (/<!--\s*AUTOGEN:BEGIN/.test(lines[i]!)) inBlock = true;
-    mask[i] = inBlock;
-    if (/<!--\s*AUTOGEN:END\s*-->/.test(lines[i]!)) inBlock = false;
-  }
-  return mask;
+  const mask = computeCodeBlockLineMask(lines);
+  return mask[lineIndex] ?? false;
 }
 
 /**
- * 1つの本文から要件行テーブル（表行）に出現する要件行 ID を収集する（純粋関数）。
- * 表行先頭出現を実在の正とし、本文言及を収集しない。
+ * 1つの本文から要件行テーブル（表行の先頭定義欄）に出現する要件行 ID を収集する（純粋関数）。
+ * コードブロック、HTML コメント、AUTOGEN ブロック、説明欄 ID、別親の ID を除外する。
  */
 export function collectRequirementRowIds(
   content: string,
   pattern: RegExp,
+  filePath?: string,
 ): Set<string> {
   const rows = new Set<string>();
-  for (const line of content.split("\n")) {
-    if (!line.trim().startsWith("|")) continue;
-    pattern.lastIndex = 0;
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(line)) !== null) {
-      rows.add(m[0]);
+  const lines = content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
+  const autogenMask = buildAutogenLineMask(lines);
+  const strippedLines = stripHtmlComments(lines, codeMask);
+
+  let parentReqNum: number | undefined;
+  if (filePath) {
+    const fileName = toPosixPath(filePath).split("/").pop() ?? "";
+    const fnMatch = /^REQ-(\d+)\.md$/.exec(fileName);
+    if (fnMatch && fnMatch[1]) {
+      parentReqNum = Number(fnMatch[1]);
     }
+  }
+
+  for (let i = 0; i < strippedLines.length; i++) {
+    if (codeMask[i] || autogenMask[i]) continue;
+    const firstCell = extractTableFirstCell(strippedLines[i] ?? "");
+    if (!firstCell) continue;
+    pattern.lastIndex = 0;
+    const m = pattern.exec(firstCell);
+    if (!m || m[0] !== firstCell) continue;
+    if (parentReqNum !== undefined) {
+      const parentMatch = /^REQ-(\d+)-/.exec(m[0]);
+      if (!parentMatch || !parentMatch[1] || Number(parentMatch[1]) !== parentReqNum) {
+        continue;
+      }
+    }
+    rows.add(m[0]);
   }
   return rows;
 }
@@ -158,17 +179,17 @@ export function buildRequirementRowIndex(
   const rows = new Set<string>();
   for (const f of baseFiles) {
     if (overlayPaths.has(toPosixPath(f.path))) continue;
-    for (const id of collectRequirementRowIds(f.content, pattern)) rows.add(id);
+    for (const id of collectRequirementRowIds(f.content, pattern, f.path)) rows.add(id);
   }
   for (const f of overlayFiles) {
-    for (const id of collectRequirementRowIds(f.content, pattern)) rows.add(id);
+    for (const id of collectRequirementRowIds(f.content, pattern, f.path)) rows.add(id);
   }
   return rows;
 }
 
 /**
  * 1つの本文から、インデックスに存在しない要件行 ID の引用を検出する（純粋関数）。
- * code block、AUTOGEN ブロック、code span 内は免除する。
+ * code block、AUTOGEN ブロック、HTML コメント（ADF-COVERS 除く）、code span 内は免除する。
  */
 export function findPhantomCitations(
   target: ReqRowRef,
@@ -177,15 +198,19 @@ export function findPhantomCitations(
 ): Array<{ id: string; line: number }> {
   const phantoms: Array<{ id: string; line: number }> = [];
   const lines = target.content.split("\n");
+  const codeMask = computeCodeBlockLineMask(lines);
   const autogenMask = buildAutogenLineMask(lines);
+  const effectiveLines = stripHtmlComments(lines, codeMask, {
+    preserveComment: (c) => /^<!--\s*ADF-COVERS\b/.test(c),
+  });
   const reportedOnLine = new Set<string>();
-  for (let i = 0; i < lines.length; i++) {
-    if (isInsideCodeBlock(lines, i)) continue;
-    if (autogenMask[i]) continue;
+  for (let i = 0; i < effectiveLines.length; i++) {
+    if (codeMask[i] || autogenMask[i]) continue;
+    const line = effectiveLines[i] ?? "";
     pattern.lastIndex = 0;
     let m: RegExpExecArray | null;
-    while ((m = pattern.exec(lines[i]!)) !== null) {
-      if (isInsideCodeSpan(lines[i]!, m.index)) continue;
+    while ((m = pattern.exec(line)) !== null) {
+      if (isInsideCodeSpan(line, m.index)) continue;
       const id = m[0];
       const dedupeKey = `${i}:${id}`;
       if (reportedOnLine.has(dedupeKey)) continue;
@@ -200,6 +225,7 @@ export function findPhantomCitations(
 /**
  * 書込み時引用識別子実在検証のメイン純粋関数。
  * targets は書込み対象の適用後本文群（免除パスは検証対象外）。
+ * 同一正規化パスに対する異なる複数本文および脱出パスはエラーとして拒否する。
  */
 export function checkReqRowExistence(
   targets: readonly ReqRowRef[],
@@ -209,9 +235,25 @@ export function checkReqRowExistence(
   const errors: string[] = [];
   const warnings: string[] = [];
   const missing: Array<{ id: string; file: string; line: number }> = [];
+  const seenContentByPath = new Map<string, string>();
   let checkedFiles = 0;
+
   for (const target of targets) {
-    const relPath = toPosixPath(target.path);
+    const validated = validateRepoRelativePath(target.path);
+    if (!validated.ok) {
+      errors.push(validated.error);
+      continue;
+    }
+    const relPath = validated.path;
+    const prevContent = seenContentByPath.get(relPath);
+    if (prevContent !== undefined) {
+      if (prevContent !== target.content) {
+        errors.push(`conflicting duplicate content provided for path: ${relPath}`);
+      }
+      continue;
+    }
+    seenContentByPath.set(relPath, target.content);
+
     if (isExemptTargetPath(relPath)) {
       warnings.push(`exempt path skipped: ${relPath}`);
       continue;
@@ -240,19 +282,22 @@ function readBaseTableFiles(root: string): ReqRowRef[] {
     let names: string[];
     try {
       names = readdirSync(dir.abs);
-    } catch {
-      continue;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException)?.code;
+      if (code === "ENOENT") continue;
+      throw new Error(`failed to read requirement directory ${dir.rel}: ${String(e)}`);
     }
     for (const name of names
       .filter((n) => /^REQ-\d+\.md$/.test(n))
       .sort()) {
+      const absFile = join(dir.abs, name);
       try {
         files.push({
           path: `${dir.rel}/${name}`,
-          content: readFileSync(join(dir.abs, name), "utf-8"),
+          content: readFileSync(absFile, "utf-8"),
         });
-      } catch {
-        // 読めないテーブルは既存インデックスから除外する（検証対象の状態のみで評価）
+      } catch (e) {
+        throw new Error(`failed to read requirement table ${dir.rel}/${name}: ${String(e)}`);
       }
     }
   }
@@ -338,16 +383,30 @@ async function main(): Promise<void> {
   const pattern = compilePattern(input.idPattern);
 
   // 適用後状態のインデックス: 既存テーブル（base）+ 同一変更で作成される参照先（overlay）
-  const baseFiles = readBaseTableFiles(input.root);
+  let baseFiles: ReqRowRef[];
+  try {
+    baseFiles = readBaseTableFiles(input.root);
+  } catch (e) {
+    emitError(e instanceof Error ? e.message : String(e));
+  }
   const overlayFiles: ReqRowRef[] = [];
   const targets: ReqRowRef[] = [];
   for (const entry of input.files) {
-    const content = resolveFileContent(input.root, entry);
-    const relPosix = toPosixPath(entry.path);
-    if (isRequirementTablePath(relPosix)) {
-      overlayFiles.push({ path: relPosix, content });
+    const validated = validateRepoRelativePath(entry.path);
+    if (!validated.ok) {
+      targets.push({ path: entry.path, content: entry.content ?? "" });
+      continue;
     }
-    targets.push({ path: entry.path, content });
+    let content: string;
+    try {
+      content = resolveFileContent(input.root, { ...entry, path: validated.path });
+    } catch (e) {
+      emitError(`failed to read target file ${validated.path}: ${String(e)}`);
+    }
+    if (isRequirementTablePath(validated.path)) {
+      overlayFiles.push({ path: validated.path, content });
+    }
+    targets.push({ path: validated.path, content });
   }
   const rowIndex = buildRequirementRowIndex(baseFiles, overlayFiles, pattern);
 

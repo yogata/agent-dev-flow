@@ -28,18 +28,22 @@ import {
 } from "../lib/cli_utils.ts";
 import {
   findAutogenBlocks,
+  findAutogenBlockIssues,
   CATALOG_BLOCK_ID,
   RULE_OWNERSHIP_BLOCK_ID,
+  REQ_IMPACT_MAP_BLOCK_ID,
   DECISION_BASELINE_COUNT_BLOCK_ID,
   DECISION_BASELINE_TABLE_BLOCK_ID,
   DECISION_STATUS_ACCEPTED_BLOCK_ID,
   DECISION_STATUS_PROPOSED_BLOCK_ID,
   DECISION_STATUS_SUPERSEDED_BLOCK_ID,
   DECISION_STATUS_DEPRECATED_BLOCK_ID,
+  DECISION_RELATED_REQ_TABLE_BLOCK_ID,
   REQ_ACTIVE_COUNT_BLOCK_ID,
   REQ_ACTIVE_TABLE_BLOCK_ID,
   README_REQ_SUMMARY_COUNT_BLOCK_ID,
   README_REQ_SUMMARY_TABLE_BLOCK_ID,
+  README_DECISION_SUMMARY_TABLE_BLOCK_ID,
 } from "./generate_indexes/markers.ts";
 import {
   collectIrFiles,
@@ -48,18 +52,24 @@ import {
 } from "./generate_indexes/collectors.ts";
 import {
   generateCatalogEntries,
+  generateReqImpactMapCrossref,
   generateRuleOwnershipAppendix,
 } from "./generate_indexes/integrity_indexes.ts";
 import {
+  extractRelatedReqNotes,
   generateDecisionBaselineCaption,
   generateDecisionBaselineTable,
+  generateDecisionRelatedReqTable,
   generateDecisionStatusList,
 } from "./generate_indexes/decision_readme.ts";
 import {
   generateReqActiveCaption,
   generateReqActiveTable,
 } from "./generate_indexes/req_readme.ts";
-import { generateReadmeReqSummaryCount } from "./generate_indexes/docs_readme.ts";
+import {
+  generateDocsReadmeDecisionTable,
+  generateReadmeReqSummaryCount,
+} from "./generate_indexes/docs_readme.ts";
 import { rules as registryRules } from "../rules/index.ts";
 
 const path = require("path") as typeof import("path");
@@ -259,30 +269,43 @@ export function buildBlockTargets(root: string): BlockTarget[] {
   const decisionReadmePath = path.join(decisionsDir, "README.md");
   const reqReadmePath = path.join(reqDir, "README.md");
   const docsReadmePath = path.join(root, "docs", "README.md");
+  const reqImpactMapPath = path.join(root, "docs", "designs", "responsibilities", "req-impact-map.md");
+
+  const hasRulesDir = fs.existsSync(rulesDir);
+  const hasReqDir = fs.existsSync(reqDir);
+  const irInfos = hasRulesDir ? collectIrFiles(rulesDir) : [];
+  const reqInfos = hasReqDir ? collectReqFiles(reqDir) : [];
 
   // catalog（レジストリ単一ソースの単一 AUTOGEN ブロック。DEC-065 決定3）。
   // rules dir 不在の場合は integrity 系ブロックを対象外。
-  if (fs.existsSync(rulesDir)) {
-    const infos = collectIrFiles(rulesDir);
-    if (infos.length > 0) {
+  if (hasRulesDir && irInfos.length > 0) {
+    targets.push({
+      file: catalogPath,
+      blockId: CATALOG_BLOCK_ID,
+      expected: generateCatalogEntries(registryRules),
+    });
+    const ruleOwnershipLines = generateRuleOwnershipAppendix(irInfos);
+    targets.push({
+      file: ruleOwnershipPath,
+      blockId: RULE_OWNERSHIP_BLOCK_ID,
+      expected: ruleOwnershipLines,
+    });
+    if (hasReqDir && fs.existsSync(reqImpactMapPath)) {
       targets.push({
-        file: catalogPath,
-        blockId: CATALOG_BLOCK_ID,
-        expected: generateCatalogEntries(registryRules),
-      });
-      const ruleOwnershipLines = generateRuleOwnershipAppendix(infos);
-      targets.push({
-        file: ruleOwnershipPath,
-        blockId: RULE_OWNERSHIP_BLOCK_ID,
-        expected: ruleOwnershipLines,
+        file: reqImpactMapPath,
+        blockId: REQ_IMPACT_MAP_BLOCK_ID,
+        expected: generateReqImpactMapCrossref(irInfos, reqInfos),
       });
     }
   }
 
-  // Decision README（6ブロック、decision-* block ID）。DEC-009 移行後の現行契約。
+  // Decision README（7ブロック、decision-* block ID）。DEC-009 移行後の現行契約。
   // docs/decisions/ 配下に Decision ファイルが存在しない場合は対象外。
-  if (fs.existsSync(decisionsDir)) {
-    const decisionInfos = collectDecisionFiles(decisionsDir);
+  const hasDecisionsDir = fs.existsSync(decisionsDir);
+  const decisionInfos = hasDecisionsDir ? collectDecisionFiles(decisionsDir) : [];
+  if (hasDecisionsDir) {
+    const decisionReadmeText = readText(decisionReadmePath) ?? "";
+    const relatedReqNotes = extractRelatedReqNotes(decisionReadmeText);
     targets.push({
       file: decisionReadmePath,
       blockId: DECISION_BASELINE_COUNT_BLOCK_ID,
@@ -313,11 +336,15 @@ export function buildBlockTargets(root: string): BlockTarget[] {
       blockId: DECISION_STATUS_DEPRECATED_BLOCK_ID,
       expected: generateDecisionStatusList(decisionInfos, "deprecated"),
     });
+    targets.push({
+      file: decisionReadmePath,
+      blockId: DECISION_RELATED_REQ_TABLE_BLOCK_ID,
+      expected: generateDecisionRelatedReqTable(decisionInfos, relatedReqNotes),
+    });
   }
 
   // REQ README（2ブロック）。REQ ファイルが存在しない場合は対象外。
-  if (fs.existsSync(reqDir)) {
-    const reqInfos = collectReqFiles(reqDir);
+  if (hasReqDir) {
     targets.push({
       file: reqReadmePath,
       blockId: REQ_ACTIVE_COUNT_BLOCK_ID,
@@ -332,22 +359,31 @@ export function buildBlockTargets(root: string): BlockTarget[] {
 
   // DOC-MAP（docmap-inventory）検査は docs/DOC-MAP.md 廃止（DEC-009、REQ-013）に伴い除去。
 
-  // docs/README.md（2ブロック）。REQ ファイル群が存在しない場合は計測不能のため対象外。
+  // docs/README.md（3ブロック）。REQ ファイル群が存在しない場合は計測不能のため対象外。
   // readme-req-summary-table は req-active-table と同一生成元・同一構造（REQ-057-018）。
-  if (fs.existsSync(reqDir)) {
-    const docsReadmeReqInfos = collectReqFiles(reqDir);
+  if (hasReqDir) {
     targets.push({
       file: docsReadmePath,
       blockId: README_REQ_SUMMARY_COUNT_BLOCK_ID,
       expected: generateReadmeReqSummaryCount({
-        activeReqCount: docsReadmeReqInfos.length,
+        activeReqCount: reqInfos.length,
       }),
     });
     targets.push({
       file: docsReadmePath,
       blockId: README_REQ_SUMMARY_TABLE_BLOCK_ID,
-      expected: generateReqActiveTable(docsReadmeReqInfos, "requirements/"),
+      expected: generateReqActiveTable(reqInfos, "requirements/"),
     });
+  }
+  if (hasDecisionsDir) {
+    const docsReadmeText = readText(docsReadmePath) ?? "";
+    if (findAutogenBlocks(docsReadmeText).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
+      targets.push({
+        file: docsReadmePath,
+        blockId: README_DECISION_SUMMARY_TABLE_BLOCK_ID,
+        expected: generateDocsReadmeDecisionTable(decisionInfos),
+      });
+    }
   }
 
   return targets;
@@ -384,6 +420,8 @@ export function scanBlocks(
     return ctx;
   };
 
+  const issuesCheckedFiles = new Set<string>();
+
   for (const target of targets) {
     const ctx = getCached(target.file);
     if (ctx === null) {
@@ -395,8 +433,22 @@ export function scanBlocks(
       continue;
     }
     filesScanned.add(target.file);
-    const block = ctx.blocks.find((b) => b.id === target.blockId);
-    if (!block) {
+    if (!issuesCheckedFiles.has(target.file)) {
+      issuesCheckedFiles.add(target.file);
+      for (const issue of findAutogenBlockIssues(ctx.content)) {
+        findings.push({
+          file: resolveRelative(target.file, root),
+          block_id: issue.id ?? "(marker)",
+          first_mismatch_line: issue.line,
+          kind: "content_change",
+          detail: `AUTOGEN marker structure corruption: ${issue.message}`,
+          current_line: truncateForLog(ctx.content.split("\n")[issue.line - 1]),
+          expected_line: "<valid AUTOGEN marker structure>",
+        });
+      }
+    }
+    const matchingBlocks = ctx.blocks.filter((b) => b.id === target.blockId);
+    if (matchingBlocks.length === 0) {
       skipped.push({
         file: resolveRelative(target.file, root),
         block_id: target.blockId,
@@ -404,24 +456,26 @@ export function scanBlocks(
       });
       continue;
     }
-    const mismatchIndex = findFirstMismatch(block.currentBody, target.expected);
-    if (mismatchIndex === -1) continue; // fresh
+    for (const block of matchingBlocks) {
+      const mismatchIndex = findFirstMismatch(block.currentBody, target.expected);
+      if (mismatchIndex === -1) continue; // fresh
 
-    const classification = classifyStaleness(
-      target.blockId,
-      block.currentBody,
-      target.expected,
-      mismatchIndex,
-    );
-    findings.push({
-      file: resolveRelative(target.file, root),
-      block_id: target.blockId,
-      first_mismatch_line: mismatchIndex + 1,
-      kind: classification.kind,
-      detail: classification.detail,
-      current_line: truncateForLog(block.currentBody[mismatchIndex]),
-      expected_line: truncateForLog(target.expected[mismatchIndex]),
-    });
+      const classification = classifyStaleness(
+        target.blockId,
+        block.currentBody,
+        target.expected,
+        mismatchIndex,
+      );
+      findings.push({
+        file: resolveRelative(target.file, root),
+        block_id: target.blockId,
+        first_mismatch_line: mismatchIndex + 1,
+        kind: classification.kind,
+        detail: classification.detail,
+        current_line: truncateForLog(block.currentBody[mismatchIndex]),
+        expected_line: truncateForLog(target.expected[mismatchIndex]),
+      });
+    }
   }
 
   return { findings, skipped, filesScanned };

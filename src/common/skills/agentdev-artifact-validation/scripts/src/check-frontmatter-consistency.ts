@@ -11,6 +11,7 @@
  *   エラー時: ok: false, errors に理由。致命的I/Oエラーは非ゼロ終了コード + stderr
  */
 
+import { existsSync, statSync } from "node:fs";
 import { listMarkdownFiles, joinPath, readFileContent, reqNumberFromFilename, decisionNumberFromFilename } from "../lib/fs-helpers.ts";
 import { parseFrontmatter, extractReqNumber, extractDecisionNumber } from "../lib/frontmatter.ts";
 import { emitJson, emitError } from "../lib/result.ts";
@@ -22,7 +23,7 @@ export type ConsistencyIssue = {
   frontmatterNumber: number | null;
 };
 
-/** ファイル名と frontmatter id の番号一致を検証する（純粋関数）。 */
+/** ファイル名と frontmatter id の番号・表記一致を検証する（純粋関数）。 */
 export function checkSingleFile(
   filename: string,
   content: string,
@@ -42,10 +43,12 @@ export function checkSingleFile(
         : extractDecisionNumber(frontmatterId);
   }
 
+  const expectedIdFromFilename = filename.replace(/\.md$/, "");
   const ok =
     filenameNumber !== null &&
     frontmatterNumber !== null &&
-    filenameNumber === frontmatterNumber;
+    filenameNumber === frontmatterNumber &&
+    frontmatterId === expectedIdFromFilename;
 
   return {
     ok,
@@ -67,6 +70,9 @@ async function main(): Promise<void> {
   if (kind !== "req" && kind !== "decision") {
     emitError(`kind must be "req" or "decision", got: ${kind}`);
   }
+  if (!existsSync(dir!) || !statSync(dir!).isDirectory()) {
+    emitError(`directory does not exist or is not a directory: ${dir}`);
+  }
 
   const files = listMarkdownFiles(dir!);
   const errors: string[] = [];
@@ -74,20 +80,17 @@ async function main(): Promise<void> {
 
   for (const filename of files) {
     // REQ/DEC 以外の .md（README.md 等）はスキップ。
-    // REQ の受理は桁数上限なし（各セグメント最小1桁）。
+    // REQ の受理は桁数上限なし（各セグメント最小1桁）。DEC は最小3桁・上限なし。
     const isTarget =
       (kind === "req" && /^REQ-\d+\.md$/.test(filename)) ||
-      (kind === "decision" && /^DEC-\d{3}\.md$/.test(filename));
+      (kind === "decision" && /^DEC-\d{3,}\.md$/.test(filename));
     if (!isTarget) continue;
 
     const content = readFileContent(joinPath(dir!, filename));
     const result = checkSingleFile(filename, content, kind);
     if (!result.ok) {
       const i = result.issues;
-      const prefix = kind === "req" ? "REQ" : "DEC";
-      // 期待表示は numbering-policy の最小幅ゼロ埋め（REQ は pad3 最小幅。切詰めなし）。
-      const width = 3;
-      const expected = i.filenameNumber !== null ? `${prefix}-${String(i.filenameNumber).padStart(width, "0")}` : "(no filename number)";
+      const expected = filename.replace(/\.md$/, "");
       errors.push(
         `${filename}: frontmatter id "${i.frontmatterId ?? "(missing)"}" does not match expected "${expected}"`,
       );

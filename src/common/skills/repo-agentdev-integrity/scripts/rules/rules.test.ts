@@ -492,6 +492,40 @@ describe("IR-067: referenced-req-row-existence", () => {
     });
     expect(ir067.check(ctx)).toEqual([]);
   });
+
+  test("異常系: 定義が空でも実引用があれば違反を検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      "docs/guides/charter.md": "# 指針\n\nREQ-001-001 を参照する。\n",
+    });
+    const violations = ir067.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("REQ-001-001");
+  });
+
+  test("異常系: 説明欄・コードブロック・HTMLコメント・別親の偽定義は索引に登録しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      "docs/requirements/REQ-001.md": [
+        "---",
+        "id: REQ-001",
+        "title: t",
+        "created: 2026-01-01",
+        "updated: 2026-01-01",
+        "---",
+        "| ID | 要件 |",
+        "|---|---|",
+        "| REQ-001-001 | REQ-001-999 を参照する説明文 |",
+        "~~~",
+        "| REQ-001-998 | code block |",
+        "~~~",
+        "<!-- | REQ-001-997 | comment | -->",
+        "| REQ-999-001 | foreign parent |",
+      ].join("\n"),
+      "docs/guides/charter.md": "REQ-001-999 REQ-001-998 REQ-001-997 REQ-999-001",
+    });
+    const violations = ir067.check(ctx);
+    const charterViolations = violations.filter((v) => v.filePath === "docs/guides/charter.md");
+    expect(charterViolations.length).toBe(4);
+  });
 });
 
 describe("IR-068: skill-projection-manifest", () => {
