@@ -651,7 +651,7 @@ export class CliRunner implements GhRunner {
       "--repo",
       this.repo,
       "--json",
-      "number,title,body,state,mergeable,isDraft,baseRefName,headRefName",
+      "number,title,body,state,mergeable,isDraft,baseRefName,headRefName,headRepositoryOwner,mergeCommit",
     ]);
     if (!r.ok) return r;
     if (!isRecord(r.payload)) {
@@ -663,7 +663,13 @@ export class CliRunner implements GhRunner {
     const state = normalizePrState(rec.state);
     const mergeable = str(rec.mergeable);
     const base = str(rec.baseRefName);
-    const head = str(rec.headRefName);
+    const rawHead = str(rec.headRefName);
+    const headOwner = isRecord(rec.headRepositoryOwner) ? str(rec.headRepositoryOwner.login) : null;
+    const head =
+      rawHead !== null && !rawHead.includes(":") && headOwner !== null && headOwner.length > 0
+        ? `${headOwner}:${rawHead}`
+        : rawHead;
+    const mergeCommit = isRecord(rec.mergeCommit) ? str(rec.mergeCommit.oid) : null;
     if (typeof rec.isDraft !== "boolean") {
       return this.fail("pr view reply missing isDraft", 0);
     }
@@ -675,7 +681,18 @@ export class CliRunner implements GhRunner {
     }
     return {
       ok: true,
-      payload: { number, title, body, state, mergeable, isDraft: rec.isDraft, base, head, createBody: body },
+      payload: {
+        number,
+        title,
+        body,
+        state,
+        mergeable,
+        isDraft: rec.isDraft,
+        base,
+        head,
+        createBody: body,
+        ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
+      },
     };
   }
 
@@ -737,7 +754,15 @@ export class CliRunner implements GhRunner {
         if (rec.merged !== true) {
           return this.fail(str(rec.message) ?? "pr merge reply is not merged", 0);
         }
-        return { ok: true, payload: { number, merged: true } };
+        const mergeCommit = str(rec.sha);
+        return {
+          ok: true,
+          payload: {
+            number,
+            merged: true,
+            ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
+          },
+        };
       },
     );
   }

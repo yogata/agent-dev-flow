@@ -1375,6 +1375,18 @@ export class LocalRunner implements GhRunner {
       return this.fail(`unknown issue status: ${target.parsed.fm.status}`);
     }
     const readBack = this.mergeCheckReadBack(lines);
+    const mergeSpan = lastSectionSpan(lines, HEADING_MERGE_RESULT);
+    let mergeCommit: string | null = null;
+    if (mergeSpan !== null) {
+      for (const line of sectionContentLines(lines, mergeSpan)) {
+        const prefix = "- コミットハッシュ: ";
+        if (line.startsWith(prefix)) {
+          const val = line.slice(prefix.length).trim();
+          if (val.length > 0) mergeCommit = val;
+          break;
+        }
+      }
+    }
     return {
       ok: true,
       payload: {
@@ -1387,6 +1399,7 @@ export class LocalRunner implements GhRunner {
         base: readBack.base,
         head: readBack.head,
         createBody: readBack.createBody,
+        ...(mergeCommit !== null ? { mergeCommit } : {}),
       },
     };
   }
@@ -1493,7 +1506,7 @@ export class LocalRunner implements GhRunner {
       "",
     ].join("\n");
     this.writeIssue(number, `${target.parsed.raw.replace(/\n+$/, "")}\n${record}`);
-    return { ok: true, payload: { number, merged: true } };
+    return { ok: true, payload: { number, merged: true, mergeCommit: commitHash } };
   }
 
   private prChangedFiles(args: Record<string, unknown>): GhRunnerReply {

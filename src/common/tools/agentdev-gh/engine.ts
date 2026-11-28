@@ -14,6 +14,7 @@
 // 権限の判断・承認は Workflow / 利用者側に留まり、本 Tool は操作の実行と検証のみを担う。
 
 
+import * as path from "node:path";
 import {
   GH_TOOL_OPERATION_CATALOG,
   type CapabilityContingency,
@@ -26,6 +27,7 @@ import {
   type OperationCatalogEntry,
 } from "./contracts.ts";
 import { defaultCloseAcceptanceIo, type CloseAcceptanceIo } from "./close-acceptance.ts";
+import { isValidRepoSlug } from "./repo-resolution.ts";
 import type { GhRunner, GhRunnerFailureClass, GhRunnerRequest } from "./runner.ts";
 
 // ---------------------------------------------------------------------------
@@ -44,7 +46,15 @@ export type ConfigResult =
   | { readonly ok: true; readonly config: GhToolConfig }
   | { readonly ok: false; readonly detail: string };
 
-const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+function isValidHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || /\s/.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 /** 設定の解釈。不正な設定は失敗し、操作を実行しない。 */
 export function interpretGhToolConfig(raw: unknown): ConfigResult {
@@ -52,12 +62,12 @@ export function interpretGhToolConfig(raw: unknown): ConfigResult {
     return { ok: false, detail: "config must be an object" };
   }
   const obj = raw as Record<string, unknown>;
-  if (typeof obj.repo !== "string" || !REPO_PATTERN.test(obj.repo)) {
+  if (typeof obj.repo !== "string" || !isValidRepoSlug(obj.repo)) {
     return { ok: false, detail: `config.repo must be owner/name, got: ${String(obj.repo)}` };
   }
   let apiBaseUrl: string | null = null;
   if (obj.apiBaseUrl !== undefined) {
-    if (typeof obj.apiBaseUrl !== "string" || !/^https:\/\//.test(obj.apiBaseUrl)) {
+    if (!isValidHttpsUrl(obj.apiBaseUrl)) {
       return { ok: false, detail: "config.apiBaseUrl must be an https:// URL when present" };
     }
     apiBaseUrl = obj.apiBaseUrl;
@@ -87,7 +97,7 @@ export interface PathProber {
 /** パス解決。解決不能は失敗し、操作を実行しない。 */
 export function resolveToolPaths(prober: PathProber): PathsResult {
   const tempDir = prober.tempDir();
-  if (tempDir === null || tempDir.length === 0) {
+  if (tempDir === null || tempDir.length === 0 || !path.isAbsolute(tempDir)) {
     return { ok: false, detail: "temp dir cannot be resolved safely" };
   }
   return { ok: true, paths: { tempDir } };
@@ -307,7 +317,13 @@ export async function executeOperation(
   }
   const success = spec.parseSuccess(run.payload);
   if (success === null) {
-    return fail(spec.operation, "operation-failed", true, "operation reply does not match the success contract");
+    const isSideEffect = CATALOG_BY_OPERATION.get(spec.operation)?.kind === "side-effect";
+    return fail(
+      spec.operation,
+      "operation-failed",
+      !isSideEffect,
+      "operation reply does not match the success contract",
+    );
   }
   let verified: boolean;
   try {

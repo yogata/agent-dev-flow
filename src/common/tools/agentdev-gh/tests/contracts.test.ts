@@ -130,6 +130,15 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
+  test("正本テーブルの全定義フィールドが公開スキーマの properties に存在する", () => {
+    const schemaProps = new Set(Object.keys(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties));
+    for (const definition of GH_TOOL_OPERATION_DEFINITIONS) {
+      for (const field of definition.fields) {
+        expect(schemaProps.has(field.name)).toBe(true);
+      }
+    }
+  });
+
   test("全操作スペックが正本テーブルの操作定義に対応する", () => {
     for (const spec of AGENTDEV_GH_OPERATION_SPECS) {
       expect(operationDefinition(spec.operation)).toBeDefined();

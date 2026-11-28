@@ -74,6 +74,11 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
     base: { type: "string", description: "Base branch for pr_create." },
     head: { type: "string", description: "Head branch for pr_create." },
     method: { type: "string", enum: ["merge", "squash", "rebase"], description: "Merge method for pr_merge." },
+    commitHash: {
+      type: "string",
+      description:
+        "Optional merge commit hash for pr_merge (required by the Local implementation for verification; ignored by the GitHub implementation).",
+    },
     tagName: {
       type: "string",
       description: "Existing version tag name for release_create / release_read / release_publish (tag↔Release correspondence).",

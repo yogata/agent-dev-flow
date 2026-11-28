@@ -9,6 +9,14 @@ import { spawnSync } from "node:child_process";
 export const REPO_ENV = "AGENTDEV_GH_REPO";
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
+/** owner/name 形式のリポジトリ識別子を検証する（"." や ".." のみの成分を拒否）。 */
+export function isValidRepoSlug(value: string): boolean {
+  if (!REPO_PATTERN.test(value)) return false;
+  const [owner, name] = value.split("/");
+  if (!owner || !name) return false;
+  return !/^\.+$/.test(owner) && !/^\.+$/.test(name);
+}
+
 /** リポジトリ解決失敗時の診断情報（解決手続き導線と併せて failure detail へ転記する）。 */
 export type RepoResolveDiagnostics = {
   /** 試行した解決手段（環境変数、gh repo view の順）。 */
@@ -50,7 +58,7 @@ function resolveRepoFromGh(worktree: string): {
     return { repo: null, exitCode: r.status, cause };
   }
   const repo = r.stdout.trim();
-  if (!REPO_PATTERN.test(repo)) {
+  if (!isValidRepoSlug(repo)) {
     return { repo: null, exitCode: r.status, cause: `unexpected output: ${summarizeCause(r.stdout)}` };
   }
   return { repo, exitCode: r.status, cause };
@@ -58,7 +66,7 @@ function resolveRepoFromGh(worktree: string): {
 
 export function defaultResolveRepo(worktree: string): RepoResolution {
   const fromEnv = process.env[REPO_ENV];
-  if (fromEnv !== undefined && REPO_PATTERN.test(fromEnv)) {
+  if (fromEnv !== undefined && isValidRepoSlug(fromEnv)) {
     return { repo: fromEnv };
   }
   const envMean =

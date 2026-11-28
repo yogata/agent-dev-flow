@@ -103,7 +103,10 @@ export function deriveCloseReason(
 ): CloseReason | null {
   if (deriveRole(labels) !== "tracking") return null;
   if (state === "closed") {
-    return stateReason === "not_planned" ? "not_planned" : "completed";
+    if (stateReason === "completed" || stateReason === "not_planned") {
+      return stateReason;
+    }
+    return null;
   }
   return null;
 }

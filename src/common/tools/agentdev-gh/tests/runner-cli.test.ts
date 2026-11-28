@@ -591,7 +591,7 @@ describe("CliRunner: 各操作の API 写像", () => {
     });
     expect(reply.ok).toBe(true);
     if (reply.ok) {
-      expect(reply.payload).toEqual({ number: 9, merged: true });
+      expect(reply.payload).toEqual({ number: 9, merged: true, mergeCommit: "abc" });
     }
     expect(JSON.parse(body)).toEqual({ merge_method: "squash" });
     expect(calls[0]?.args.slice(0, 4)).toEqual(["api", "-X", "PUT", "repos/owner/repo/pulls/9/merge"]);
@@ -625,7 +625,7 @@ describe("CliRunner: 各操作の API 写像", () => {
     });
     expect(reply.ok).toBe(true);
     if (reply.ok) {
-      expect(reply.payload).toEqual({ number: 9, merged: true });
+      expect(reply.payload).toEqual({ number: 9, merged: true, mergeCommit: "abc" });
     }
     expect(JSON.parse(body)).toEqual({ merge_method: "squash" });
     fs.rmSync(tempDir, { recursive: true, force: true });

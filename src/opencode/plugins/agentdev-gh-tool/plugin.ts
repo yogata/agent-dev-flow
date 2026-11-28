@@ -68,7 +68,7 @@ export type ToolResultObject = {
 /** 依存の注入点（テストは偽実装を差し込める）。 */
 export interface AgentdevGhToolDeps {
   /** リポジトリ（owner/name）の解決。失敗時は null。既定は gh repo view と環境変数。診断情報付き失敗は RepoResolution で返す。 */
-  readonly resolveRepo?: () => string | RepoResolution | null;
+  readonly resolveRepo?: (worktree: string) => string | RepoResolution | null;
   /** 実行の構築。既定は投影パスの Local 実装検出 → GitHub 実装。 */
   readonly createRunner?: (worktree: string, repo: string) => GhRunner | Promise<GhRunner>;
   /** issue_close の終了前提検証が読み取る判定記録 I/O（省略時は既定の node 実装）。 */
@@ -102,37 +102,65 @@ export function createAgentdevGhToolDefinition(deps: AgentdevGhToolDeps = {}): {
   readonly args: Record<string, unknown>;
   readonly execute: (args: { request?: unknown }, context: ToolContext) => Promise<ToolResultObject>;
 } {
-  let cachedRunner: GhRunner | null = null;
-  let cachedRepo: string | null = null;
+  const cachedByWorktree = new Map<string, { readonly runner: GhRunner; readonly repo: string }>();
 
-  async function runnerFor(worktree: string): Promise<GhRunner | { error: string }> {
-    if (cachedRunner !== null && cachedRepo !== null) return cachedRunner;
-    const resolution = deps.resolveRepo ? deps.resolveRepo() : defaultResolveRepo(worktree);
+  function resolveRepoFor(worktree: string): { readonly repo: string } | { readonly error: string } {
+    const resolution = deps.resolveRepo ? deps.resolveRepo(worktree) : defaultResolveRepo(worktree);
     const repo = typeof resolution === "string" ? resolution : (resolution?.repo ?? null);
-    if (repo === null) {
-      const diagnostics =
-        resolution !== null && typeof resolution !== "string" && resolution.repo === null
-          ? resolution.diagnostics
-          : undefined;
-      let detail = `cannot resolve the target repository (set ${REPO_ENV}=owner/name or run inside a gh repo)`;
-      if (diagnostics !== undefined) {
-        detail +=
-          `; attempted: ${diagnostics.attemptedMeans.join(", ")}` +
-          `; gh repo view exitCode=${String(diagnostics.ghExitCode)}` +
-          `; gh repo view stderr cause: ${diagnostics.ghStderrSummary}`;
-      }
-      return { error: detail };
+    if (repo !== null) {
+      return { repo };
     }
-    const create = deps.createRunner ?? ((worktree: string, repo: string) => defaultCreateRunner(worktree, repo, deps.closeAcceptanceIo));
+    const diagnostics =
+      resolution !== null && typeof resolution !== "string" && resolution.repo === null
+        ? resolution.diagnostics
+        : undefined;
+    let detail = `cannot resolve the target repository (set ${REPO_ENV}=owner/name or run inside a gh repo)`;
+    if (diagnostics !== undefined) {
+      detail +=
+        `; attempted: ${diagnostics.attemptedMeans.join(", ")}` +
+        `; gh repo view exitCode=${String(diagnostics.ghExitCode)}` +
+        `; gh repo view stderr cause: ${diagnostics.ghStderrSummary}`;
+    }
+    return { error: detail };
+  }
+
+  async function runnerFor(
+    worktree: string,
+  ): Promise<{ readonly runner: GhRunner; readonly repo: string } | { readonly error: string }> {
+    const key = path.resolve(worktree);
+    const cached = cachedByWorktree.get(key);
+    if (cached !== undefined) return cached;
+
+    if (deps.createRunner === undefined && fs.existsSync(path.join(worktree, LOCAL_RUNNER_PROJECTION))) {
+      let runner: GhRunner;
+      try {
+        runner = await defaultCreateRunner(worktree, "local/issues", deps.closeAcceptanceIo);
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : String(e) };
+      }
+      const resolvedRepo = resolveRepoFor(worktree);
+      const repo = "repo" in resolvedRepo ? resolvedRepo.repo : "local/issues";
+      const entry = { runner, repo };
+      cachedByWorktree.set(key, entry);
+      return entry;
+    }
+
+    const resolvedRepo = resolveRepoFor(worktree);
+    if ("error" in resolvedRepo) {
+      return resolvedRepo;
+    }
+    const create =
+      deps.createRunner ??
+      ((wt: string, repo: string) => defaultCreateRunner(wt, repo, deps.closeAcceptanceIo));
     let runner: GhRunner;
     try {
-      runner = await create(worktree, repo);
+      runner = await create(worktree, resolvedRepo.repo);
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-    cachedRunner = runner;
-    cachedRepo = repo;
-    return runner;
+    const entry = { runner, repo: resolvedRepo.repo };
+    cachedByWorktree.set(key, entry);
+    return entry;
   }
 
   return {
@@ -162,9 +190,9 @@ export function createAgentdevGhToolDefinition(deps: AgentdevGhToolDeps = {}): {
         };
       }
       const env = buildGhToolEnv(
-        { repo: cachedRepo ?? "unresolved/repo" },
+        { repo: resolved.repo },
         { tempDir: () => os.tmpdir() },
-        resolved,
+        resolved.runner,
       );
       if (!env.ok) {
         return {

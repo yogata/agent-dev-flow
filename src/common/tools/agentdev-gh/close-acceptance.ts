@@ -106,7 +106,33 @@ export function resolveMainRepoRoot(
   return { ok: true, root };
 }
 
-const ISO_8601 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+const ISO_8601 =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|([+-])(\d{2}):(\d{2}))$/;
+
+function isValidIso8601Timestamp(value: string): boolean {
+  const m = ISO_8601.exec(value);
+  if (m === null) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  const second = Number(m[6]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  if (m[7] !== undefined) {
+    const offHour = Number(m[8]);
+    const offMinute = Number(m[9]);
+    if (offHour > 23 || offMinute > 59) return false;
+  }
+  const utc = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day &&
+    Number.isFinite(Date.parse(value))
+  );
+}
 
 /**
  * 判定記録テキストの様式検証。Design 様式の4項目（対象 Issue 番号、判定対象版、
@@ -144,7 +170,7 @@ export function parseCloseAcceptanceRecord(
     };
   }
   const generatedAt = v.generatedAt;
-  if (typeof generatedAt !== "string" || !ISO_8601.test(generatedAt) || !Number.isFinite(Date.parse(generatedAt))) {
+  if (typeof generatedAt !== "string" || !isValidIso8601Timestamp(generatedAt)) {
     return {
       ok: false,
       detail:
