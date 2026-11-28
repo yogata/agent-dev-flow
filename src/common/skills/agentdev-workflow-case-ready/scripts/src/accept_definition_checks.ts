@@ -321,6 +321,76 @@ function detectDivergence(runner: MechanicalRunner, repoRoot: string): Divergenc
   };
 }
 
+function normalizeRepoPath(targetPath: string): string {
+  return targetPath.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+interface GitStatusEntry {
+  raw: string;
+  indexStatus: string;
+  worktreeStatus: string;
+  path: string;
+  origPath?: string;
+}
+
+/**
+ * `git status --porcelain -z`（またはテスト用 `\n` 区切り出力）を構造化エントリへ分解する。
+ * `-z` 形式では非 ASCII・空白パスがクォートされないため、日本語・空白パスでも正確なパス文字列を得られる。
+ */
+function parseGitStatusEntries(stdout: string): GitStatusEntry[] {
+  if (stdout.includes("\0")) {
+    const tokens = stdout.split("\0");
+    const entries: GitStatusEntry[] = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i] ?? "";
+      if (token.length < 4) continue;
+      const indexStatus = token[0] ?? " ";
+      const worktreeStatus = token[1] ?? " ";
+      const entryPath = token.slice(3);
+      let origPath: string | undefined;
+      if (indexStatus === "R" || indexStatus === "C" || worktreeStatus === "R" || worktreeStatus === "C") {
+        const nextToken = tokens[i + 1];
+        if (nextToken !== undefined) {
+          origPath = nextToken;
+          i += 1;
+        }
+      }
+      entries.push({
+        raw: token,
+        indexStatus,
+        worktreeStatus,
+        path: entryPath,
+        origPath,
+      });
+    }
+    return entries;
+  }
+  return stdout
+    .split("\n")
+    .map((line) => line.replace(/\r$/, ""))
+    .filter((line) => line.length >= 4)
+    .map((line) => ({
+      raw: line,
+      indexStatus: line[0] ?? " ",
+      worktreeStatus: line[1] ?? " ",
+      path: line.slice(3),
+    }));
+}
+
+function findForeignStagedEntries(
+  entries: readonly GitStatusEntry[],
+  allowedPaths: ReadonlySet<string>,
+): GitStatusEntry[] {
+  // インデックスへステージされた行のみが対象（X 列が空白=未ステージ、"?"=未追跡は除外）。
+  return entries.filter((entry) => {
+    if (entry.indexStatus === " " || entry.indexStatus === "?") return false;
+    const normalizedPath = normalizeRepoPath(entry.path);
+    if (!allowedPaths.has(normalizedPath)) return true;
+    if (entry.origPath !== undefined && !allowedPaths.has(normalizeRepoPath(entry.origPath))) return true;
+    return false;
+  });
+}
+
 function splitLogLines(stdout: string): readonly string[] {
   return stdout
     .split("\n")
@@ -522,17 +592,40 @@ export function runAcceptDefinitionChecks(
     diff.head = head;
     return assembleReport(input.phase, steps, diff, warnings, proposal);
   }
+  const normalizedRemovals = removals.map(normalizeRepoPath);
+  const allowedRemovalSet = new Set(normalizedRemovals);
+
+  // git rm 実行前の事前確認: 削除対象以外のステージが存在する場合は RU/draft を消費（git rm）する前に停止する。
+  const preStaged = runner.run({ command: "git", args: ["status", "--porcelain", "-z"], cwd: repoRoot });
+  const preStagedEntries = parseGitStatusEntries(preStaged.stdout);
+  const preForeignStaged = findForeignStagedEntries(preStagedEntries, allowedRemovalSet);
+  if (preForeignStaged.length > 0) {
+    steps.push({
+      name: "draft-ru-removal-commit",
+      status: "fail",
+      detail: {
+        stage: "staged-entries-check",
+        stagedEntries: preStagedEntries.map((e) => e.raw),
+        foreignStagedPaths: preForeignStaged.map((e) => e.path),
+        removals: normalizedRemovals,
+        skippedPaths: [],
+      },
+    });
+    warnings.push("staged entries outside the removal paths detected (wait and re-confirm before commit)");
+    return assembleReport(input.phase, steps, diff, warnings, proposal);
+  }
+
   // 冪等化前置き: git rm の前にインデックスの削除状態を確認する。
   // 前回実行の git rm 済みでインデックスから消えたパスは pathspec 不一致で停止するため
-  // rm 対象から除外し skip を記録する。
+  // rm 対象から除外し skip を記録する。-z により日本語・空白パスも非クォート出力で判定する。
   const removalTargets: string[] = [];
   const removalSkips: string[] = [];
-  for (const path of removals) {
-    const indexed = runner.run({ command: "git", args: ["ls-files", "--", path], cwd: repoRoot });
-    if (indexed.exitCode === 0 && indexed.stdout.trim().length > 0) {
-      removalTargets.push(path);
+  for (const targetPath of normalizedRemovals) {
+    const indexed = runner.run({ command: "git", args: ["ls-files", "-z", "--", targetPath], cwd: repoRoot });
+    if (indexed.exitCode === 0 && indexed.stdout.replace(/\0+$/, "").length > 0) {
+      removalTargets.push(targetPath);
     } else {
-      removalSkips.push(path);
+      removalSkips.push(targetPath);
     }
   }
   if (removalSkips.length > 0) {
@@ -555,28 +648,45 @@ export function runAcceptDefinitionChecks(
       return assembleReport(input.phase, steps, diff, warnings, proposal);
     }
   }
-  const staged = runner.run({ command: "git", args: ["status", "--short"], cwd: repoRoot });
-  // git status --short の各行は "XY <path>" の2列形式。trim 前の raw 行の列位置で判定する
-  // （trim すると未ステージ行〔X 列が空白〕の先頭列が Y 列にずれ、staged と誤判定する）。
-  const stagedEntries = staged.stdout
-    .split("\n")
-    .map((line) => line.replace(/\r$/, ""))
-    .filter((line) => line.length >= 2);
-  // インデックスへステージされた行のみが対象（X 列〔line[0]〕が空白=未ステージ、"??"=未追跡は除外。Y 列〔line[1]〕は working tree 側）。
-  const stagedOnly = stagedEntries.filter((line) => line[0] !== " " && line[0] !== "?");
-  const foreignStaged = stagedOnly.filter(
-    (entry) => !removals.some((target) => entry.endsWith(target)),
-  );
+  const staged = runner.run({ command: "git", args: ["status", "--porcelain", "-z"], cwd: repoRoot });
+  const stagedEntries = parseGitStatusEntries(staged.stdout);
+  const foreignStaged = findForeignStagedEntries(stagedEntries, allowedRemovalSet);
   if (foreignStaged.length > 0) {
     steps.push({
       name: "draft-ru-removal-commit",
       status: "fail",
-      detail: { stage: "staged-entries-check", stagedEntries, removals, skippedPaths: removalSkips },
+      detail: {
+        stage: "staged-entries-check",
+        stagedEntries: stagedEntries.map((e) => e.raw),
+        foreignStagedPaths: foreignStaged.map((e) => e.path),
+        removals: normalizedRemovals,
+        skippedPaths: removalSkips,
+      },
     });
     warnings.push("staged entries outside the removal paths detected (wait and re-confirm before commit)");
     return assembleReport(input.phase, steps, diff, warnings, proposal);
   }
-  const commit = runner.run({ command: "git", args: ["commit", "-m", input.commitMessage ?? ""], cwd: repoRoot });
+  if (removalTargets.length === 0) {
+    steps.push({
+      name: "draft-ru-removal-commit",
+      status: "pass",
+      detail: {
+        removedPaths: [],
+        skippedPaths: removalSkips,
+        head,
+        stderrTail: "",
+        stderr: "",
+      },
+    });
+    diff.removedPaths = [];
+    diff.head = head;
+    return assembleReport(input.phase, steps, diff, warnings, proposal);
+  }
+  const commit = runner.run({
+    command: "git",
+    args: ["commit", "--only", "-m", input.commitMessage ?? "", "--", ...removalTargets],
+    cwd: repoRoot,
+  });
   const commitHead = commit.exitCode === 0
     ? runner.run({ command: "git", args: ["rev-parse", "HEAD"], cwd: repoRoot }).stdout.trim()
     : "";

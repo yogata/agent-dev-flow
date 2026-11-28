@@ -381,6 +381,39 @@ function runSpec(runner: MechanicalRunner, spec: GateCommandSpec): CommandResult
   return runner.run({ command: spec.command, args: spec.args, cwd: spec.cwd, timeoutMs: spec.timeoutMs });
 }
 
+function normalizeRepoPath(targetPath: string): string {
+  return targetPath.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+/**
+ * `git status --porcelain -z`（または既存の `\n` 区切りモック出力）から変更ファイルパス一覧を抽出する。
+ * `-z` 形式では Git が非 ASCII・空白文字をクォートせず NUL 区切りで出力するため、
+ * 日本語・空白を含むパスでも文字化けや切り詰めなく捕捉できる。
+ */
+function parseGitStatusPorcelainPaths(stdout: string): string[] {
+  if (stdout.includes("\0")) {
+    const tokens = stdout.split("\0");
+    const paths: string[] = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const entry = tokens[i] ?? "";
+      if (entry.length < 4) continue;
+      const status = entry.slice(0, 2);
+      const filePath = entry.slice(3);
+      if (filePath.length > 0) paths.push(filePath);
+      if (status.includes("R") || status.includes("C")) {
+        i += 1;
+      }
+    }
+    return paths;
+  }
+  return stdout
+    .split("\n")
+    .map((line) => line.replace(/\r$/, ""))
+    .filter((line) => line.length >= 4)
+    .map((line) => line.slice(3).trim())
+    .filter((p) => p.length > 0);
+}
+
 /**
  * frontmatter updated 収束補正。check_integrity 報告から req-updated-freshness NG
  * （frontmatter updated が commit author date と不一致の対象ファイル）を検出し、
@@ -447,7 +480,8 @@ export function runMeasurementDateConvergence(
     }
   }
   if (touchedPaths.length > 0) {
-    const add = runner.run({ command: "git", args: ["add", "--", ...touchedPaths], cwd: worktreeCwd });
+    const normalizedTouched = touchedPaths.map(normalizeRepoPath);
+    const add = runner.run({ command: "git", args: ["add", "--", ...normalizedTouched], cwd: worktreeCwd });
     if (add.exitCode !== 0) {
       steps.push({
         name: "measurement-convergence",
@@ -458,7 +492,11 @@ export function runMeasurementDateConvergence(
       return { steps, warnings };
     }
     const message = `chore(definition): 計測日収束と frontmatter updated 追随の補正（measurement-convergence step）`;
-    const commit = runner.run({ command: "git", args: ["commit", "-m", message], cwd: worktreeCwd });
+    const commit = runner.run({
+      command: "git",
+      args: ["commit", "--only", "-m", message, "--", ...normalizedTouched],
+      cwd: worktreeCwd,
+    });
     if (commit.exitCode !== 0) {
       steps.push({
         name: "measurement-convergence",
@@ -634,11 +672,8 @@ export function runPrepareDefinitionPr(
   // 突合型検査は未 commit 変更が含まれる working tree では構造的に不一致となるため、
   // check_integrity と traceability-check は commit 済み HEAD に対して実行する。
   // dry-run では commit が行われないため両ゲートを skip して警告に記録する。
-  const changed = runner.run({ command: "git", args: ["status", "--porcelain"], cwd: worktreeCwd });
-  const changedFiles = changed.stdout
-    .split("\n")
-    .map((line) => line.slice(3).trim())
-    .filter((line) => line.length > 0);
+  const changed = runner.run({ command: "git", args: ["status", "--porcelain", "-z"], cwd: worktreeCwd });
+  const changedFiles = parseGitStatusPorcelainPaths(changed.stdout);
   diff.changedFiles = changedFiles;
 
   if (input.dryRun === true) {
@@ -650,13 +685,18 @@ export function runPrepareDefinitionPr(
     warnings.push("dry-run: stage and commit were not executed");
     warnings.push("dry-run: check_integrity and traceability-check run after commit; skipped in dry-run");
   } else {
-    const add = runner.run({ command: "git", args: ["add", "--", ...input.stagePaths], cwd: worktreeCwd });
+    const explicitStagePaths = input.stagePaths.map(normalizeRepoPath);
+    const add = runner.run({ command: "git", args: ["add", "--", ...explicitStagePaths], cwd: worktreeCwd });
     if (add.exitCode !== 0) {
       steps.push({ name: "stage-and-commit", status: "fail", detail: { stage: "failed", stderr: add.stderr.trim() } });
       warnings.push("explicit path staging failed");
       return assembleReport(false, steps, diff, warnings, proposal);
     }
-    const commit = runner.run({ command: "git", args: ["commit", "-m", input.commitMessage], cwd: worktreeCwd });
+    const commit = runner.run({
+      command: "git",
+      args: ["commit", "--only", "-m", input.commitMessage, "--", ...explicitStagePaths],
+      cwd: worktreeCwd,
+    });
     let head = "";
     if (commit.exitCode === 0) {
       const headResult = runner.run({ command: "git", args: ["rev-parse", "HEAD"], cwd: worktreeCwd });
