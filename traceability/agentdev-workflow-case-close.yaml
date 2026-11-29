@@ -93,6 +93,9 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
 verification:
+  src/common/skills/agentdev-workflow-case-close/scripts/tests/reclamation-readback.test.ts:
+    - REQ-118-005
+    - REQ-118-009
   src/common/skills/agentdev-workflow-case-close/scripts/tests/verification-evidence-record.test.ts:
     - REQ-118-007
   src/common/skills/agentdev-workflow-case-close/scripts/tests/close-validate-input.test.ts:

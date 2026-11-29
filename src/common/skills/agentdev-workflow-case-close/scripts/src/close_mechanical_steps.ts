@@ -866,6 +866,9 @@ export function reclaimCloseAcceptanceRecord(
     return { status: "record-missing", recordPath: input.recordPath };
   }
   io.deleteFile(input.recordPath);
+  if (io.exists(input.recordPath)) {
+    throw new MechanicalInputError(`reclamation readback found retained record: ${input.recordPath}`);
+  }
   return { status: "reclaimed", recordPath: input.recordPath };
 }
 

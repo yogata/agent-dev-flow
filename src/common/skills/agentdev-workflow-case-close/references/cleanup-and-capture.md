@@ -175,6 +175,7 @@ worktree remove 前の退避ファイル掃除（STEP-6-1 の remove 前退避�
 
 GitHub 完了後に `.agentdev` push 失敗の場合は standard 種別を使用してはならない。
 **結果状態の分離報告**: GitHub 側完了状態、`.agentdev` 永続化状態、ローカルブランチ削除状態を独立して報告。
+資源回収は操作応答だけで成功とせず、当該実行が所有する worktree・branch・一時ファイルの実在を読み戻す。保持は retained、削除後も残存または読取不能なら回収失敗とし、reclaimed と混同しない。終了判定記録は `reclaimCloseAcceptanceRecord` が削除後の不存在を確認する。範囲外の worktree・branch・ファイルを削除せず、回収失敗だけを理由に成功済み merge や Issue close を再送しない。
 
 ### Result
 

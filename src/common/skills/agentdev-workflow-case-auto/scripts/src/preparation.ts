@@ -65,7 +65,7 @@ function validPath(path: string): boolean {
       !/[. ]$/.test(part));
 }
 
-function overlap(a: string, b: string): boolean {
+export function overlap(a: string, b: string): boolean {
   a = a.toLowerCase();
   b = b.toLowerCase();
   return a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
@@ -80,7 +80,9 @@ const sha = (value: string) => /^[0-9a-f]{40}$/i.test(value);
 /** Select exactly one launch from an observed stage-3 snapshot. */
 export function planNextDispatch(input: DispatchSnapshot): NextDispatch {
   if (input.observationComplete !== true || !Number.isSafeInteger(input.nowMs) ||
-      (input.lastStartMs !== null && !Number.isSafeInteger(input.lastStartMs))) {
+      (input.lastStartMs !== null && !Number.isSafeInteger(input.lastStartMs)) ||
+      input.records.some((record) => (record.status === "active" || record.status === "state-unknown") &&
+        !input.active.some((task) => task.kind === "case-run" && task.issue === record.issue))) {
     return { kind: "wait", reason: "observation-incomplete" };
   }
   if (input.active.length >= DEFAULT_MAX_ACTIVE_ISSUE_TASKS) {

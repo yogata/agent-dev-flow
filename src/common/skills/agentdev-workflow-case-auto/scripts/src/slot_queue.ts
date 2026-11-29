@@ -112,6 +112,11 @@ export function planSlotAdmissions(input: SlotQueueInput): SlotAdmissionPlan {
   const maxActive = input.maxActive ?? DEFAULT_MAX_ACTIVE_ISSUE_TASKS;
   const records = input.records;
   const active = new Set(input.activeIssues);
+  const reserved = new Set([
+    ...active,
+    ...[...records.values()].filter((record) =>
+      record.status === "active" || record.status === "state-unknown").map((record) => record.issue),
+  ]);
   const admissions: string[] = [];
   const notAdmitted: { issue: string; reason: NotAdmittedReason }[] = [];
 
@@ -122,6 +127,10 @@ export function planSlotAdmissions(input: SlotQueueInput): SlotAdmissionPlan {
     }
     const record = completionRecordOf(candidate.issue, records.get(candidate.issue));
     const status = statusOf(records.get(candidate.issue));
+    if (status === "active") {
+      notAdmitted.push({ issue: candidate.issue, reason: "already-active" });
+      continue;
+    }
     if (status === "state-unknown") {
       notAdmitted.push({ issue: candidate.issue, reason: "state-unknown" });
       continue;
@@ -160,7 +169,7 @@ export function planSlotAdmissions(input: SlotQueueInput): SlotAdmissionPlan {
       notAdmitted.push({ issue: candidate.issue, reason: "dependency-not-satisfied" });
       continue;
     }
-    if (active.size + admissions.length >= maxActive) {
+    if (reserved.size + admissions.length >= maxActive) {
       notAdmitted.push({ issue: candidate.issue, reason: "no-active-slot" });
       continue;
     }
@@ -170,6 +179,6 @@ export function planSlotAdmissions(input: SlotQueueInput): SlotAdmissionPlan {
   return {
     admissions,
     notAdmitted,
-    activeAfterPlan: [...input.activeIssues, ...admissions],
+    activeAfterPlan: [...reserved, ...admissions],
   };
 }
