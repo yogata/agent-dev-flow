@@ -175,6 +175,7 @@ set-state の作成は義務スナップショットと対応表の初期登録�
 - 本接続は個別ドラフトごとの複数 case-auto 起動を用いない
 - case-auto が blocked / failed の場合は stage 6 以降を開始せず、set-state に進捗を記録して STEP-6 へ（停止報告）。停止報告には case-auto 単独の再開入口（Root Case 指定の再開）に加えて一式再開経路（backlog-auto 再実行）を併記する
 - case-auto の正常完了（全 Issue の完了、中断なし）を受領した場合、set-state の進捗を実行済みへ更新する。実行単位（Case Issue / Issue / Epic）を対応表へ追記する
+  更新前に、対応表の対象 Case・PR と Git / Local の実状態、case-auto の受入・終了記録を照合する。通知だけでは実行済みにせず、通知が失われても保存済みの成果を回収する。内部の再開点判定は case-auto に保持し、backlog-auto に複製しない。
 
 ### Result
 
