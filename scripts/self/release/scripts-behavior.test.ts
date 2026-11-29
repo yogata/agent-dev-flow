@@ -38,6 +38,7 @@
 // ADF-COVERS(verification): REQ-009-040
 // ADF-COVERS(verification): REQ-099-036, REQ-099-037, REQ-099-038, REQ-099-039
 // ADF-COVERS(verification): REQ-099-040
+// ADF-COVERS(verification): REQ-099-020, REQ-099-042
 
 import { describe, expect, test } from "bun:test";
 import * as crypto from "crypto";
@@ -937,7 +938,7 @@ function placedProjectionRels(root: string): string[] {
   return rels.filter((rel) => !rel.startsWith(".opencode/skills/") || rel.includes("agentdev-")).sort();
 }
 
-describe("scripts behavior / 15 non-empty selections match the independently derived placement set (REQ-099-036, REQ-099-037, REQ-099-039, REQ-099-042)", () => {
+describe("scripts behavior / 15 non-empty selections match the independently derived placement set (REQ-099-020, REQ-099-036, REQ-099-037, REQ-099-039, REQ-099-042)", () => {
   for (const selection of NON_EMPTY_SELECTIONS) {
     test(`selection ${selection.join("+")} places exactly its managed projection entries`, () => {
       const root = makeConsumerRepo(false);
