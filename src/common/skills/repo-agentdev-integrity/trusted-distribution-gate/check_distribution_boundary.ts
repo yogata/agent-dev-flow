@@ -40,6 +40,7 @@ import {
   collectTargets,
   normalizeFileForBaseline,
   readArtifactBytes,
+  safeRealpath,
 } from "./distribution-boundary-fs.ts";
 import { isBoundaryScanTarget } from "./boundary-scan-scope.ts";
 import { decideProjection } from "./boundary-gate.ts";
@@ -100,25 +101,30 @@ export function checkDistributionBoundary(
 
   const listing = collectTargets(repoRoot, projection);
 
-  // Exclusion is the Design-owned scan-target scope (boundary-scan-scope),
-  // decided on canonical-tree paths. The link projection (.opencode/**)
-  // enumerates placed copies rather than canonical-tree paths, so the
-  // tests-named / Local-named exemption does NOT apply there: a violation
-  // placed under a tests/ or Local-named arrangement inside the placed
-  // tree is detected (no tests-name exemption loophole). The unfiltered
-  // listing still fails closed below when it is empty (missing/unreachable
-  // projection).
-  const isCanonicalTreeProjection = projection === "source";
-  const scanTextFiles = isCanonicalTreeProjection
-    ? listing.textFiles.filter((file) =>
-        isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
-      )
-    : [...listing.textFiles];
-  const scanUnknownFiles = isCanonicalTreeProjection
-    ? listing.unknownFiles.filter((file) =>
-        isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
-      )
-    : [...listing.unknownFiles];
+  // Exclusion is the Design-owned scan-target scope (boundary-scan-scope)
+  // and applies to EVERY projection (Design「配布テキスト成果物の対象モデル」:
+  // 除外は 3 projection 共通). The decision runs on canonical-tree paths:
+  // in the link projection (.opencode/**) the exclusion resolves each
+  // enumerated entry to its canonical real path (junction resolution via
+  // safeRealpath) BEFORE the .opencode mapping, so junction-referenced
+  // canonical tests/ and tools/<name>/local/ areas are out of scope there
+  // too (走査契約: junction 参照先の配布対象外ファイルは link projection の
+  // 検査対象外). Placed copies without a canonical tests counterpart (real
+  // copies placed under a tests-named arrangement) carry no exemption and
+  // stay detected; entries whose realpath cannot be resolved fall back to
+  // the placed path, which cannot match a canonical-tree prefix, and are
+  // never excluded (fail-closed). The unfiltered listing still fails closed
+  // below when it is empty (missing/unreachable projection).
+  const exclusionBasis = (file: string): string =>
+    projection === "source"
+      ? normalizeFileForBaseline(file, repoRoot)
+      : normalizeFileForBaseline(safeRealpath(file), repoRoot);
+  const scanTextFiles = listing.textFiles.filter((file) =>
+    isBoundaryScanTarget(exclusionBasis(file)),
+  );
+  const scanUnknownFiles = listing.unknownFiles.filter((file) =>
+    isBoundaryScanTarget(exclusionBasis(file)),
+  );
 
   // Unknown extension fail-closed: each unknown-ext file is reported as an
   // adapter-failure Detection rather than silently skipped or scanned.

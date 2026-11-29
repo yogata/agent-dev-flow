@@ -64,11 +64,14 @@ export function dirExists(p: string): boolean {
 }
 
 /**
- * Resolve a path to its canonical real path for traversal dedup.
- * Returns the input unchanged when realpath fails (deleted/mid-scan race),
- * so dedup stays best-effort and never blocks the scan.
+ * Resolve a path to its canonical real path. Returns the input unchanged
+ * when realpath fails (deleted/mid-scan race). Traversal dedup stays
+ * best-effort and never blocks the scan; exclusion decisions reuse this
+ * helper so an unresolvable entry falls back to its placed path (which
+ * cannot match a canonical-tree prefix) and is never excluded from the
+ * scan — fail-closed.
  */
-function safeRealpath(p: string): string {
+export function safeRealpath(p: string): string {
   try {
     return fs.realpathSync(p);
   } catch {

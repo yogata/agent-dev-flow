@@ -18,6 +18,7 @@ import { runBoundaryDetector } from "./boundary-runner.ts";
 import { classifySourceSubset } from "./manifest.ts";
 import type { LoadedBlob } from "./blob-loader.ts";
 import * as path from "path";
+import * as os from "os";
 import * as fs from "fs";
 
 const TMP_ROOT = path.join(
@@ -675,6 +676,113 @@ describe("checkDistributionBoundary: host connection areas of the source project
     const listed = listedTextFiles("link");
     for (const area of HOST_AREAS) {
       expect(listed.some((f) => f.includes(`/${area}/`))).toBe(false);
+    }
+  });
+});
+
+describe("link projection exclusion on canonical real paths (3-projection-common scope)", () => {
+  // Canonical fixture: a skill with a tests/ arrangement carrying detection
+  // stimulus, and a tool with a local/ area carrying producer metadata.
+  // The link placement is a junction to these canonical dirs, so the
+  // exclusion must resolve the placed entries back to their canonical real
+  // paths BEFORE the .opencode mapping (Design: the exclusion is common to
+  // every projection; junction-referenced out-of-scope files are out of
+  // scope for the link projection too).
+  function makeCanonicalRepo(): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "dist-boundary-link-excl-"));
+    const skillSrc = path.join(root, "src", "common", "skills", "agentdev-ljx");
+    fs.mkdirSync(path.join(skillSrc, "tests"), { recursive: true });
+    fs.writeFileSync(path.join(skillSrc, "SKILL.md"), "# ljx skill\n", "utf-8");
+    fs.writeFileSync(
+      path.join(skillSrc, "tests", "stimulus.test.ts"),
+      "const samples = [\"ADR-0789\"];\nexport default samples;\n",
+      "utf-8",
+    );
+    const toolLocal = path.join(root, "src", "common", "tools", "agentdev-ljt", "local");
+    fs.mkdirSync(toolLocal, { recursive: true });
+    fs.writeFileSync(
+      path.join(toolLocal, "runner-local.ts"),
+      "// ADF-COVERS(implementation): REQ-009-016\n",
+      "utf-8",
+    );
+    fs.mkdirSync(path.join(root, ".opencode", "skills"), { recursive: true });
+    fs.mkdirSync(path.join(root, ".opencode", "tools"), { recursive: true });
+    return root;
+  }
+
+  function createJunction(root: string, target: string, linkName: string): boolean {
+    const linkPath = path.join(root, ".opencode", linkName);
+    try {
+      const kind = process.platform === "win32" ? "junction" : "dir";
+      fs.symlinkSync(target, linkPath, kind);
+      return fs.existsSync(linkPath);
+    } catch {
+      return false;
+    }
+  }
+
+  function createCanonicalJunctions(root: string): boolean {
+    return (
+      createJunction(
+        root,
+        path.join(root, "src", "common", "skills", "agentdev-ljx"),
+        path.join("skills", "agentdev-ljx"),
+      ) &&
+      createJunction(
+        root,
+        path.join(root, "src", "common", "tools", "agentdev-ljt"),
+        path.join("tools", "agentdev-ljt"),
+      )
+    );
+  }
+
+  test("junction-referenced canonical tests/ and tools/<name>/local/ stay out of scope in the link projection", () => {
+    const root = makeCanonicalRepo();
+    try {
+      if (!createCanonicalJunctions(root)) {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+      const linkReport = checkDistributionBoundary(root, "link");
+      const scanFailures = linkReport.failures.filter(
+        (f) => f.category !== "adapter-failure",
+      );
+      expect(scanFailures).toEqual([]);
+      expect(linkReport.failures.some((f) => f.matched === "ADR-0789")).toBe(false);
+      expect(linkReport.failures.some((f) => f.category === "producer-metadata")).toBe(false);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("real copies under tests-named / local-named placements stay detected in the link projection", () => {
+    const root = makeCanonicalRepo();
+    try {
+      const copyTests = path.join(root, ".opencode", "skills", "agentdev-ljcopy", "tests");
+      fs.mkdirSync(copyTests, { recursive: true });
+      fs.writeFileSync(
+        path.join(copyTests, "placed-violation.md"),
+        "# placed\nBad: ADR-0901 in a real tests-named copy.\n",
+        "utf-8",
+      );
+      const copyLocal = path.join(root, ".opencode", "tools", "agentdev-ljtcopy", "local");
+      fs.mkdirSync(copyLocal, { recursive: true });
+      fs.writeFileSync(
+        path.join(copyLocal, "placed-local.md"),
+        "<!-- ADF-COVERS(implementation): REQ-009-016 -->\n",
+        "utf-8",
+      );
+
+      const linkReport = checkDistributionBoundary(root, "link");
+      expect(linkReport.failures.some((f) => f.matched === "ADR-0901")).toBe(true);
+      expect(
+        linkReport.failures.some(
+          (f) => f.category === "producer-metadata" &&
+            f.file.replace(/\\/g, "/").includes("agentdev-ljtcopy/local/"),
+        ),
+      ).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
 });
