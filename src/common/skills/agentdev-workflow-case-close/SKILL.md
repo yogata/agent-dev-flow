@@ -27,6 +27,7 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 ### 再開と書込み境界
 
 Issue 本文と正規記録、PR・HEAD、Design status、worktree、Capture ファイルから未完了 STEP を復元する。マージ済み PR を再マージせず、確定済み判定を再実行しない。停止報告には Root Case 指定の case-close 再開入口を残し、active を維持する。Local の残件は `## 残課題` に記録し、closed から遷移しない。
+通知や clean のみで終了とせず、PR の取り込みコミット、Issue 状態、受入の対象版、記録反映、資源回収を個別に読み戻す。正常終了・skip・追跡解決・closed・reopen の全経路でこの照合を維持する。closed や resolved のみを受入証拠にせず、reopen は現行の正規条件へ照合する。成果確定後の retained・reclamation-failed を reclaimed と報告せず、未反映の後処理だけから再開する。
 
 機械工程は `scripts/src/close_mechanical_steps.ts` の pre-merge / post-merge を利用する。観点評価、警告・失敗・Design 確定の意味判断はモデルが行う。Issue 更新と PR マージ・Issue 終了は `agentdev_gh` を用いる。Local の `pr_merge` は取り込み結果の記録であり取り込みは case-close が行う。`--delete-branch` は使用せず、ローカル削除は別 STEP、リモート削除は GitHub に委譲する。
 
