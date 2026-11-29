@@ -104,7 +104,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 ## scripts 公開入口と内部配置
 
 - 公開入口4本: consumer 向け `scripts/install.ps1`、self-hosting 向け `scripts/self-sync.ps1`、開発環境セットアップ向け `scripts/setup-hooks.ts`、GitHub 実行経路の切替向け `scripts/switch-github-route.ps1`。入口名は安定契約（REQ-050-001）
-- GitHub 実行経路の切替向け `scripts/switch-github-route.ps1` は consumer 向けとし、導入先リポジトリで GitHub プラグイン経由と gh CLI 経由を切り替える。AgentDevFlow 本体リポジトリでは変更前に停止して適切な公開入口を案内する（REQ-050-017）。切替える経路の設定は導入先リポジトリの `.agentdev/config/github-route.json` に保存し、Codex と Antigravity のそれぞれに `plugin` または `gh` を記録する。切替スクリプトは切替対象のホストを引数で受け付ける。記録のないホストは `plugin` として扱い、記録が読めないまたは値が不正な場合は経路を推定せず GitHub 操作の前に停止する。利用者の明示判断なしに設定を変更しない（REQ-009-055）
+- GitHub 実行経路の切替向け `scripts/switch-github-route.ps1` は consumer および self-hosting の対象リポジトリで GitHub プラグイン経由と gh CLI 経由を切り替える。リポジトリルート外や不正な経路設定ファイルに対しては変更前に停止して案内する（REQ-050-017）。切替える経路の設定は対象リポジトリの `.agentdev/config/github-route.json` に保存し、Codex と Antigravity のそれぞれに `plugin` または `gh` を記録する。切替スクリプトは切替対象のホストを引数で受け付ける。記録のないホストは `plugin` として扱い、記録が読めないまたは値が不正な場合は経路を推定せず GitHub 操作の前に停止する。利用者の明示判断なしに設定を変更しない（REQ-009-055）
 - 内部配置: consumer 専用処理は `scripts/consumer/`、配布・検証処理は `scripts/self/release/`、保守処理は `scripts/self/maintenance/`。release 生成・信頼境界検証・保守処理・単体実行しない内部共通処理を scripts/ 直下に配置しない
 - 旧公開入口3本を現役導線として残さず旧入口名を利用者へ実行させる記述を現行文書群へ残さない（REQ-050-014 が所有）
 - supervisor-bridge の原本は `scripts/self/supervisor-bridge/` 配下（credential 供給ブリッジ。手順と失敗署名は docs/guides/ と docs/knowledge/ が所有）。release archive には含まれない（配布範囲外・自己開発環境限定）。REQ-050-009 の内部配置列挙に本配置を含む

@@ -81,7 +81,7 @@ Codex の入口 root（`.agents/skills`）は Codex の公開文書（[Build ski
 
 Codex と Antigravity の GitHub 操作は、ホスト接続領域の adapter が共通の agentdev_gh 操作契約を提供する。adapter は導入先リポジトリのルートから bun で起動し、結果は stdout の JSON で返る（終了コードは成功 0 / 失敗 1）。操作前の承認と書込み後の読戻しは OpenCode と同じ規則で維持される。
 
-- **実行経路の解決**: `.agentdev/config/github-route.json`（キー `codex` / `antigravity`、値 `plugin` / `gh`）。記録のないホストはプラグイン経路である。設定が読めない・不正な場合は経路を推定せず GitHub 操作の前に停止する
+- **実行経路の解決**: 対象リポジトリ（導入先または本体リポジトリ）の `.agentdev/config/github-route.json`（キー `codex` / `antigravity`、値 `plugin` / `gh`）。記録のないホストはプラグイン経路である。設定が読めない・不正な場合は経路を推定せず GitHub 操作の前に停止する
 - **プラグイン経路（既定）**: 各ホストの GitHub プラグインに接続する。Codex の tool 面は GitHub の hosted MCP server である。プラグインが無効・未構成・操作非提供の場合は GitHub 操作を利用者の判断まで停止し、暗黙に gh 経路へ切り替えない
 - **gh 経路（切替後）**: 既存の gh 用 runner を使う。操作前に `gh repo view` で認証と権限を確認する。切替は利用者の明示判断によって `scripts/switch-github-route.ps1` でのみ行い、切替後の経路は再起動後も使われる
 - **結果が不明な操作をまたぐ再開**: 書込みの結果が不明になった場合は再実行せず、再開前に読み取り操作で GitHub の状態を照合して重複作成を防ぐ（一意なら継続、未実行なら実行、複数候補または照合不能なら停止して利用者の判断を求める）
