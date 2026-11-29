@@ -14,18 +14,15 @@
       because the self-host projection keeps repo-local plugins)
     - scripts/self/release/package-release-archive.ps1 (release archive
       staging filter; also stages this file into the archive)
-    - scripts/consumer/archive/install.ps1 (archive install; reads the copy
-      staged inside the release archive, or the repository original when
-      run from the repository checkout)
 
     The audit-side expectations (trusted-distribution-gate manifest, the
     trust-root protected paths) are defined independently of this canon and
     must never be derived from it.
 
     Encoding contract: this file is intentionally pure ASCII (every byte
-    <= 0x7F). The archive installer runs under Windows PowerShell 5.1,
-    which decodes BOM-less UTF-8 as ANSI; non-ASCII bytes would corrupt
-    under that host. Keep comments and values ASCII-only.
+    <= 0x7F) so that it stays readable on every PowerShell host; non-ASCII
+    bytes would corrupt under ANSI decoding hosts. Keep comments and values
+    ASCII-only.
 #>
 
 # Repo-local plugin names excluded from consumer distribution.
