@@ -352,13 +352,8 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
 
   test("consumer distribution entries derive the exclusion set from the single canon", () => {
     const install = fs.readFileSync(INSTALL_PS1, "utf8");
-    const release = fs.readFileSync(
-      path.join(REPO_ROOT, "scripts", "self", "release", "package-release-archive.ps1"),
-      "utf8",
-    );
     for (const [name, text] of [
       ["install.ps1", install],
-      ["package-release-archive.ps1", release],
     ] as const) {
       // 除外集合は配布除外正本モジュールの参照・導出で決定される（正本1箇所化）。
       // 各入口は inline の除外リスト定義を持たない。
@@ -388,22 +383,6 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
     expect(sync).toMatch(/plugins/);
     expect(sync).toMatch(/agentdev-\*/);
     expect(sync).not.toContain("agentdev-textlint-guard");
-  });
-
-  test("release archive staging excludes vendor/ and carries THIRD-PARTY-NOTICES.md + version pin metadata", () => {
-    const release = fs.readFileSync(
-      path.join(REPO_ROOT, "scripts", "self", "release", "package-release-archive.ps1"),
-      "utf8",
-    );
-    // Copy-Item -Recurse で plugin package 全体を stage へコピーした後、
-    // node_modules と導入時生成依存（vendor/）が staging から除去される
-    expect(release).toMatch(/Filter "node_modules"/);
-    expect(release).toMatch(/Filter "vendor"/);
-    // THIRD-PARTY-NOTICES.md を必須同梱する（repo root の通知文書。欠落時 fail-closed）
-    expect(fs.existsSync(path.join(REPO_ROOT, "THIRD-PARTY-NOTICES.md"))).toBe(true);
-    expect(release).toContain("THIRD-PARTY-NOTICES.md");
-    // 版固定情報（package.json + bun.lock）不在時の fail-closed 検査を含める
-    expect(release).toContain('foreach ($pinFile in @("package.json", "bun.lock"))');
   });
 
   test("install.ps1 -Mode check includes the vendor completeness and version divergence checks", () => {

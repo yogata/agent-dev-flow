@@ -6,8 +6,7 @@
 //   - the same-name judgment functions exist ONLY in the shared module
 //     (scripts/consumer/install-sync-common.ps1) and in neither public
 //     entry (duplicate-function elimination);
-//   - both public entries dot-source the shared module and the canon; the
-//     release packager and the archive installer reference the canon.
+//   - both public entries dot-source the shared module and the canon.
 // Behavioral layer (pwsh probes, no junctions, disposable dirs only):
 //   - the canon resolves through each entry's own resolution path and
 //     yields the identical exclusion set everywhere (single derivation);
@@ -15,6 +14,11 @@
 //     rule under both entry configurations, and entry-specific
 //     configuration (LocalMode redirect, new-install fallback) threads
 //     through the module parameters.
+//
+// The dedicated release archive entry (scripts/self/release/
+// package-release-archive.ps1) is retired: the producer generates and
+// manages no distribution archive, so the canon no longer has an archive
+// staging consumer.
 
 import { describe, expect, test } from "bun:test";
 import * as fs from "fs";
@@ -25,8 +29,6 @@ import { spawnSync } from "child_process";
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 const INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "install.ps1");
 const SELF_SYNC_PS1 = path.join(REPO_ROOT, "scripts", "self-sync.ps1");
-const RELEASE_PS1 = path.join(REPO_ROOT, "scripts", "self", "release", "package-release-archive.ps1");
-const ARCHIVE_INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "archive", "install.ps1");
 const SHARED_MODULE_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "install-sync-common.ps1");
 const CANON_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "distribution-exclusion.ps1");
 const CANON_REL = "scripts/consumer/distribution-exclusion.ps1";
@@ -91,7 +93,7 @@ function makeTmpDir(prefix: string): string {
 
 describe("distribution exclusion canon / single-derivation structure", () => {
   test("consumer distribution entries reference the canon and define no inline exclusion list", () => {
-    for (const rel of ["scripts/install.ps1", "scripts/self/release/package-release-archive.ps1"]) {
+    for (const rel of ["scripts/install.ps1"]) {
       const text = read(rel);
       expect(text).toContain("distribution-exclusion.ps1");
       expect(text).not.toMatch(/\$repoLocalPluginNames?\s*=\s*@\(/i);

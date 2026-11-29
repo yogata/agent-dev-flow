@@ -12,8 +12,6 @@
     - scripts/self-sync.ps1 (references this canon as the documented
       exception basis; it intentionally does NOT apply the exclusion,
       because the self-host projection keeps repo-local plugins)
-    - scripts/self/release/package-release-archive.ps1 (release archive
-      staging filter; also stages this file into the archive)
 
     The audit-side expectations (trusted-distribution-gate manifest, the
     trust-root protected paths) are defined independently of this canon and
