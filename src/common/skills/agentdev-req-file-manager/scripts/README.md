@@ -14,10 +14,11 @@ scripts/
 ├── lib/
 │   ├── result.ts                    # 結果型と stdout/stderr ヘルパー
 │   ├── frontmatter.ts               # frontmatter parse、ID 形式抽出（純粋関数）
-│   └── fs-helpers.ts                # ファイル名/番号/ゼロ埋めヘルパー
+│   ├── fs-helpers.ts                # ファイル名/番号/ゼロ埋めヘルパー
+│   └── issued-ids.ts                # 既発行番号収集（現行+Git履歴）と採番停止判定
 ├── src/
-│   ├── alloc-req-number.ts          # REQ番号採番（max+1、欠番埋め禁止）
-│   └── alloc-composite-id.ts        # 要件行ID採番（REQ-NNNN-MMM、max+1）
+│   ├── alloc-req-number.ts          # REQ番号採番（現行+Git履歴の最大+1、欠番埋め禁止、履歴不足で停止）
+│   └── alloc-composite-id.ts        # 要件行ID採番（親の現行表記を前置、行は現行+Git履歴の最大+1）
 └── tests/
     └── *.test.ts                    # 各スクリプトの core 純粋関数テスト
 ```

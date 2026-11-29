@@ -14,7 +14,7 @@ description: Manages REQ numbering and requirement file operations (CREATE/APPEN
 
 ## REQ番号採番と要件行記述
 
-REQ番号は `REQ-{NNNN}` 形式で採番する。ゼロ埋めは最小幅の表示規則であり、増桁しても切り詰めない。欠番は埋めず、最大番号に1を加える。
+REQ番号は `REQ-{NNN}` 形式で採番する。ゼロ埋めは最小幅の表示規則であり、増桁しても切り詰めない。欠番は埋めず、採番対象集合（現行実定義の番号と、到達可能な Git 履歴で使用されたことのある番号の和集合）の最大番号に1を加える。履歴が不足する環境（shallow clone 等）は採番せず停止する。
 REQ番号と要件行IDの受理検査は、接頭辞、ハイフン区切り、数値セグメントを検査する。各セグメントは最小1桁とし、桁数上限を設けない。既存IDと参照は改番・正規化しない。
 要件行は `REQ-{NNNN}-{MMM}` 形式で、要件の振る舞い・制約・状態のみを記述し、実装指示（ファイル編集、コード断片、ステップ手順）は含めない。
 REQ-ID 安定ID 規約、要件行ID定義、REQ本文内メタデータ規約、移行・統合時の番号空間衝突チェック（前置）の詳細は [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
@@ -80,8 +80,8 @@ LLM 推論で実行していた決定的処理をスクリプトへ委譲する�
 
 | スクリプト | 役割 | 入力 | 出力 JSON |
 |-----------|------|------|-----------|
-| `alloc-req-number.ts` | REQ番号採番（max+1、欠番埋め禁止） | argv[2]=REQ dir | `{ ok, allocated: "REQ-NNNN", max }` |
-| `alloc-composite-id.ts` | 要件行ID採番（REQ-NNNN-MMM、max+1） | argv[2]=REQ file, argv[3]=req番号（省略可） | `{ ok, allocated: "REQ-NNNN-MMM", req, max }` |
+| `alloc-req-number.ts` | REQ番号採番（現行ファイル群＋Git履歴の既発行最大+1、欠番埋め禁止。履歴不足時は停止） | argv[2]=REQ dir | `{ ok, allocated: "REQ-NNN", max: "<10進文字列>" }` |
+| `alloc-composite-id.ts` | 要件行ID採番（親の現行表記を前置、行は現行本文＋Git履歴の最大+1。履歴不足・不正親指定時は停止） | argv[2]=REQ file, argv[3]=req番号（省略可） | `{ ok, allocated: "REQ-<親表記>-MMM", req: "<親表記>", max: "<10進文字列>" }` |
 > `search-target-area.ts`（Design 固有）は `agentdev-design-file-manager` へ移管済み。
 > target_area 見出し検索は同 skill の公開操作契約経由で呼び出す。
 > `alloc-decision-number.ts`（Decision 固有）は `agentdev-decision-file-manager` へ移管済み（OU-{NNN}）。
