@@ -2,8 +2,9 @@
 title: case-auto Design
 status: accepted
 created: 2026-06-21
-updated: "2026-11-18"
+updated: "2026-11-29"
 ---
+<!-- ADF-COVERS(design): REQ-125-012 -->
 <!-- ADF-COVERS(implementation): REQ-015-012 -->
 <!-- ADF-COVERS(design): REQ-015-012 -->
 <!-- ADF-COVERS(implementation): REQ-100-004 -->
@@ -234,3 +235,7 @@ v3 epic-wave-model Design が所有していた orchestration stage モデル、
 子ワークフロー・委譲実行からの重要変更の通知を、結果集約と実行報告で失わずに利用者へ提示する。同一の意味を持つ重要変更が複数の成果物・工程・委譲先に波及する場合は、利用者が理解する変更単位へ通知を集約し、ファイルごと・工程ごと・委譲先ごとの実質的な重複通知を繰り返さない。新たな重要な影響の判明は、重複通知と区別して追加説明する。
 
 case-auto 自身は全変更の意味判断を行わず（判断の局所所有は維持）、各子ワークフロー・委譲先が判断した重要性と想定影響の評価を前提に、通知の伝達と集約だけを担う。通知と承認は区別し、通知のみを理由とする一律停止を設けない。
+
+## 1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）
+
+`case-open`・`case-ready`・`case-run`・`case-close` の各工程境界において、正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ進行を確定してセッションを終了し、次工程を新しいセッションから再構成して再開する 1工程1セッション Handoff 契約を適用する。Subagent への委譲単位は 1 課題または 1 小モジュールに分割し、長大セッションの累積を防止する。
