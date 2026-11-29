@@ -33,8 +33,8 @@ AgentDevFlow は5種のリポジトリ種別を定義する（詳細は Design [
 src/common/          → 共通原本（host 非依存の業務契約・本文、template、Tool engine、guard 共通判定）
 src/opencode/        → OpenCode 接続領域の原本（plugin/hook 原本）
 src/senpi/           → Senpi 接続領域の原本（Senpi 選択時に .agents/agentdev/{common,senpi} へ投影）
-src/codex/           → Codex 接続領域の原本（限定配布。リリースアーカイブに同梱、self-sync の投影対象外）
-src/antigravity/     → Antigravity 接続領域の原本（限定配布。リリースアーカイブに同梱、self-sync の投影対象外）
+src/codex/           → Codex 接続領域の原本（限定配布。self-sync では -AgentHosts 明示選択時に投影）
+src/antigravity/     → Antigravity 接続領域の原本（限定配布。self-sync では -AgentHosts 明示選択時に投影）
 scripts/
   self-sync.ps1      → AgentDevFlow 本体リポジトリ用同期スクリプト（self-hosting 向け公開入口）
 ```
@@ -46,7 +46,7 @@ scripts/
 ### 適用プロジェクト（consumer-with-agentdev）
 
 ```
-.agentdev-plugin/                → agent-dev-flow のチェックアウト配置先（git clone またはソース ZIP 展開）
+.agentdev-plugin/                → agent-dev-flow のチェックアウト配置先（git clone）
   src/common/                    → 共通原本（commands・skills・tools の投影元）
   src/opencode/                  → OpenCode 接続領域（plugins の投影元）
   src/senpi/                     → Senpi 接続領域（Senpi 配置対象選択時の投影元。配置契約は同 README）
@@ -70,7 +70,7 @@ scripts/
 
 ホスト別のスキル複製配置（`.opencode/skills/agentdev-*`、`.senpi/skills/agentdev-*`）は作成しない。旧配置を持つ既存導入の管理投影は apply で stale 除去対象として検出・除去される。
 
-- `.agentdev-plugin/` に agent-dev-flow のチェックアウトを配置する（git clone またはソース ZIP 展開、`.agentdev/` ではない）
+- `.agentdev-plugin/` に agent-dev-flow のチェックアウトを配置する（git clone、`.agentdev/` ではない）
 - `.agentdev/` は AgentDevFlow のドメイン状態用（Intake, Learning, Backlog 等）として予約
 - `.opencode/` は AgentDevFlow 提供 command/skill とプロジェクト独自設定の混在場所
 - 配置対象ホスト（OpenCode / Senpi / Codex / Antigravity の空でない選択）は `install.ps1 -Hosts` / `-AgentHosts` または対話ウィザードで選択する。選択未指定の更新では現在の配置対象が維持され、明示指定時のみ変更される（REQ-099-010）。ホスト別の投影（OpenCode 接続投影と `.agents/agentdev/` 接続投影）は管理範囲が分離され、片方の更新・除去は他方を壊さない（REQ-099-012）
@@ -97,7 +97,7 @@ Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentde
 詳細な接続フロー、link target 確認は Design [実行時パッケージ境界](../designs/local/runtime-package-boundary.md) を参照。
 
 ```
-.agentdev-plugin/                → agent-dev-flow のチェックアウト配置先（git clone またはソース ZIP 展開）
+.agentdev-plugin/                → agent-dev-flow のチェックアウト配置先（git clone）
   src/common/                    → 共通原本（commands・skills・tools の投影元。agentdev-gh の Local 実装 tools/agentdev-gh/local/ を含む）
   src/opencode/                  → OpenCode 接続領域（plugins の投影元）
 .opencode/
@@ -118,7 +118,7 @@ Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentde
 
 #### ローカル版セットアップ手順
 
-1. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone またはソース ZIP 展開）
+1. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone）
 2. `./.agentdev-plugin/scripts/install.ps1 -Mode apply -LocalMode` を実行し、link 設定を行う（Custom Tool `agentdev_gh` の実行ディレクトリのみ `src/common/tools/agentdev-gh/local/` へ接続、それ以外は `src/opencode/` 配下へ接続）
 3. 各 link が意図した target へ解決されることを `./.agentdev-plugin/scripts/install.ps1 -Mode check` で確認する（link mode を自動検出して報告する）
 4. `.agentdev/issues/` ディレクトリが存在することを確認する（ローカルIssue用）
@@ -127,10 +127,8 @@ Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentde
 #### ローカル版の更新手順
 
 ```powershell
-# git clone 環境: agent-dev-flow の最新を取得
+# agent-dev-flow の最新を取得
 cd .agentdev-plugin && git pull && cd ..
-
-# ZIP 展開環境: ソース ZIP を再取得し、.agentdev-plugin/ を差し替える
 
 # unlink / relink により link を張り直す（全削除して作り直す方式は採らない）
 ./.agentdev-plugin/scripts/install.ps1 -Mode apply -LocalMode
@@ -163,18 +161,19 @@ docs-check は `repo-agentdev-integrity`（配布対象外スキル）として 
 AgentDevFlow の CLI 検証・補助スクリプト（`cli.ts`、`check_autogen_freshness.ts`、`generate_indexes.ts`、`check_distribution_boundary.ts`、および Codex / Antigravity 用 GitHub adapter 等）は **Bun ランタイム（`bun`）** を前提として動作する。導入先環境では事前に `bun` をインストールし、PATH から呼び出せる状態にしておくこと（詳細は [マルチホスト運用ガイド](multi-host-operations.md) を参照）。
 
 provisioning（チェックアウトの取得）と install 手段（link mode による接続）は別軸である（REQ-009）。
-どちらの provisioning 形態でも install 手段は link mode に限られる。
+install 手段は link mode に限られる。
 導入方式ポリシーの正規な定義は Design [実行時パッケージ境界](../designs/local/runtime-package-boundary.md) を参照。
 
 ### provisioning 形式（チェックアウトの取得）
 
 provisioning は利用者の責務である。
 install スクリプトは provisioning（clone、fetch、reset）も network access も行わない。
+導入・更新は Git clone 済みチェックアウト（`.agentdev-plugin/` に `.git` を持つチェックアウト）から行う。
+`.git` を持たない導入元（ZIP 展開ツリー等）は installer が案内して停止する。
 
 | 形式 | 対応 | 推奨 | 備考 |
 |--------|------|------|------|
 | git clone（`.agentdev-plugin/`） | ✅ | **推奨** | git pull で更新できる。check スクリプトの版報告も機能する |
-| ソース ZIP 展開（`.agentdev-plugin/`） | ✅ | git clone を優先 | 正規の provisioning 形態だがサポート対象外環境（REQ-009-048）。版は unknown として報告される |
 
 ### install 手段
 
@@ -185,8 +184,8 @@ install スクリプトは provisioning（clone、fetch、reset）も network ac
 | Git サブモジュール | ⚠️ | 検討可能 | 複雑性が増す |
 | プラグイン/npm/package | ❌ | 将来対応 | 将来の選択肢 |
 
-> 「ソース ZIP によるチェックアウト供給」と「release archive projection」（REQ-029 が別途定義する配布と検証の投影）は別の概念である（DEC-014）。
-> ZIP 展開による provisioning は手動 copy インストールに該当せず、install 手段は link mode に限定される。
+> release archive projection（REQ-029 が別途定義する配布と検証の投影）は provisioning 形態とは別の概念である（DEC-014）。
+> install 手段は link mode に限定される。
 
 ### ジャンクションによるインストール（推奨）
 
@@ -194,12 +193,8 @@ install スクリプトは provisioning（clone、fetch、reset）も network ac
 スクリプトはチェックアウト配下のものを導入先リポジトリのルートから実行する。
 
 ```powershell
-# 1. provisioning: .agentdev-plugin/ にチェックアウトを用意する（どちらか）
+# 1. provisioning: .agentdev-plugin/ に Git clone 済みチェックアウトを用意する
 git clone https://github.com/yogata/agent-dev-flow.git .agentdev-plugin
-# または: GitHub リポジトリの [Code] → [Download ZIP] でソース ZIP を取得し、
-# 展開した中身（src/、scripts/ 等）を .agentdev-plugin/ 直下に配置
-# （ZIP 展開で生じる agent-dev-flow-<ref>/ の一段ネストを避け、
-#   .agentdev-plugin/src/ 配下が原本レイアウトのまま配置されるようにする）
 
 # 2. インストール（ジャンクション作成。配置対象ホストは対話ウィザードで問われる。
 #    新規導入では両ホスト（OpenCode + Senpi）が推奨）
@@ -237,11 +232,11 @@ git clone https://github.com/yogata/agent-dev-flow.git .agentdev-plugin
 - 明示指定（パラメータまたはウィザード選択）した場合のみ配置対象が変更される。選択から外れたホストの ADF 管理投影物は apply で除去対象として報告され、check / dry-run で予測報告される
 - 実行環境の CLI（OpenCode / omo 相当）の導入有無による配置対象の自動振分けは行わない。CLI 未導入でも配置は可能で、配置検査（check）と実行環境診断は区別して報告される（REQ-099-011）
 
-> ZIP 展開チェックアウト（`.git` なし）は正規の provisioning 形態だが、サポート対象外の環境である（不具合報告の受け付け対象外、REQ-009-048）。
+> 導入元は Git clone 済みチェックアウト（`.agentdev-plugin/` に `.git` を持つチェックアウト）に限られる（`.git` を持たない導入元は installer が案内して停止する）。
 >
 > スクリプトを `./scripts/` として導入先リポジトリに置く場合は、`.agentdev-plugin/` と同一のチェックアウトから scripts/ ディレクトリ全体をコピーする（公開入口 `install.ps1` は内部処理 `scripts/consumer/` に依存する）。
 
-Codex と Antigravity は `-Hosts`（OpenCode / Senpi / 両方）の選択肢には含まれず、`-AgentHosts` による別の選択軸である。両ホストの対応は限定配布であり（[DEC-069](../decisions/DEC-069.md)）、Tool 登録・hook・guard・取得機構の4機構は投影しない。`self-sync.ps1`（本体リポジトリ）は両ホストを投影対象としない。リリースアーカイブは接続領域の原本（`src/codex/`、`src/antigravity/`）を同梱する。境界と GitHub 操作の案内は [マルチホスト運用](multi-host-operations.md) の「Codex と Antigravity の限定配布」節を参照する。
+Codex と Antigravity は `-Hosts`（OpenCode / Senpi / 両方）の選択肢には含まれず、`-AgentHosts` による別の選択軸である。両ホストの対応は限定配布であり（[DEC-069](../decisions/DEC-069.md)）、Tool 登録・hook・guard・取得機構の4機構は投影しない。consumer 導入先では `-AgentHosts` 選択時に接続投影 `.agents/agentdev/codex` / `.agents/agentdev/antigravity` が配置され、本体リポジトリでも `self-sync.ps1` の `-AgentHosts` 明示選択時に投影できる。境界と GitHub 操作の案内は [マルチホスト運用](multi-host-operations.md) の「Codex と Antigravity の限定配布」節を参照する。
 
 ### GitHub repo 設定 deleteBranchOnMerge（必須導入条件）
 
@@ -299,11 +294,8 @@ case-auto 等の本格実行に入る前に、軽量な読み取り操作（`iss
 install の apply は冪等であり、再実行でジャンクション構成を変化させない。
 
 ```powershell
-# git clone 環境: agent-dev-flow の最新を取得
+# agent-dev-flow の最新を取得（Git clone 済みチェックアウトから更新する）
 cd .agentdev-plugin && git pull && cd ..
-
-# ZIP 展開環境: ソース ZIP を再取得し、.agentdev-plugin/ を差し替える
-# （install 再実行の要否は利用者の判断）
 
 # ジャンクションを再同期（新しい skill/command が追加された場合）
 ./.agentdev-plugin/scripts/install.ps1 -Mode apply
@@ -321,7 +313,7 @@ install.ps1 apply 完了時、配布版（チェックアウトの `src/common/V
 
 - 初回は手動コピーで動作するが、AgentDevFlow 更新時に再コピーが必要
 - docs-check で乖離を検出可能（IR-016）
-- ソース ZIP 展開による provisioning はこの方式に該当しない（install 手段は link mode に限定される）
+- provisioning 形態（Git clone 済みチェックアウトの取得）はこの方式に該当しない（install 手段は link mode に限定される）
 
 ## スクリプトの適用範囲
 
@@ -397,7 +389,7 @@ Custom Tool（`.opencode/tools/agentdev-*/`）と Plugin / Hook（`.opencode/plu
 
 ### 新規適用プロジェクトの導入手順
 
-1. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone またはソース ZIP 展開）
+1. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone）
 2. `./.agentdev-plugin/scripts/install.ps1 -Mode apply` を実行（対話ウィザードで OpenCode / Senpi / Codex / Antigravity の配置対象を選択する。新規導入では OpenCode と Senpi が推奨。省略時もその組合せが適用される）
 3. GitHub repo 設定 `deleteBranchOnMerge=true` を設定し、確認コマンドで `true` を確認する（上記「GitHub repo 設定 deleteBranchOnMerge（必須導入条件）」参照。設定が無効・照会不能の場合も Case 開始は停止しないが、リモートブランチの自動削除が機能しない・確認できない運用上の帰結は同節に記載する）
 4. `./.agentdev-plugin/scripts/install.ps1 -Mode check` で動作確認（配置検査と実行環境診断が区別されて報告される）
@@ -408,7 +400,7 @@ Custom Tool（`.opencode/tools/agentdev-*/`）と Plugin / Hook（`.opencode/plu
 
 1. 既存の `.opencode/` 内容を確認
 2. `agentdev` 名前空間との衝突がないことを確認
-3. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone またはソース ZIP 展開）
+3. `.agentdev-plugin/` に agent-dev-flow のチェックアウトを用意する（git clone）
 4. `./.agentdev-plugin/scripts/install.ps1 -Mode apply` でインストール（`-Hosts` / `-AgentHosts` 省略時は検出結果と選択記録に従い、既存配置がなければ OpenCode と Senpi）
 5. `./.agentdev-plugin/scripts/install.ps1 -Mode check` で整合性確認
 6. `.gitignore` を更新

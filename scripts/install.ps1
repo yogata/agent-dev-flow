@@ -231,8 +231,8 @@ $ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 # Repo-local patterns（$RepoLocalCommandNames / $RepoLocalSkillPrefix）と配布除外正本
 # （$RepoLocalPluginNames）は共有定義モジュールと配布除外正本モジュールから供給される
 # （consumer\install-sync-common.ps1 / consumer\distribution-exclusion.ps1）。
-# 配布除外の正本は1箇所に定義され、3 consumer 配布経路（本入口、archive installer、
-# package-release-archive.ps1）が当該正本の参照・導出によって除外集合を決定する
+# 配布除外の正本は1箇所に定義され、consumer 配布経路（本入口、package-release-archive.ps1）
+# が当該正本の参照・導出によって除外集合を決定する
 # （runtime-package-boundary Design「repo-local Plugin の配布・投影契約」）。
 # self-sync.ps1 は正本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
 
@@ -853,15 +853,13 @@ function Invoke-MechanicalScriptProbe {
 # --- Checkout Guidance (AG-002/REQ-009-047) ---
 
 # 案内文言・既定 URL 定数は consumer-opencode-common.ps1 の共有定義を使用する（RU-0014、AG-020）。
-# clone コマンドはブランチ指定なし、ZIP 配置の補足（ネスト回避、scripts/ 同一チェックアウトコピー）は
-# 当スクリプトの案内文言を維持する。
+# clone コマンドはブランチ指定なし。導入・更新は Git clone 済みチェックアウトからの取得に
+# 一本化されているため、ZIP 展開ツリーの案内は行わない。
 function Invoke-PluginCheckoutGuidance {
     Show-ConsumerCheckoutGuidance -PluginDir $PluginDir -SourceDir $CommonSourceDir `
         -CloneCommandLine "git clone $ConsumerRepoUrl $PluginDir" `
         -ZipNoteLines @(
-            "   注意: ZIP 展開直後の agent-dev-flow-<ref>/ の一段ネストを避け、$PluginDir/src/ 配下（src/common/、src/opencode/ 等）が正本レイアウトのまま配置されるようにすること",
-            "   （.git のない ZIP 展開チェックアウトも正規の配置形態）",
-            "4. scripts/ は $PluginDir/ と同一チェックアウトからコピーすること（スクリプトとチェックアウトの版不一致の防止）"
+            "   注意: 導入元は Git clone 済みチェックアウト（.git を持つチェックアウト）である必要があります。ZIP 展開ツリーは使用できません"
         )
 }
 
@@ -927,13 +925,19 @@ if ($LocalMode -and ($ResolvedHosts -notcontains 'opencode')) {
     exit 1
 }
 
-# usable checkout 判定（AG-002/REQ-009-047）: .git の有無ではなく共通正本 src/common/ の存在で判定する。
-# 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（AG-001/REQ-009-046、DEC-016）。
-# ZIP 展開チェックアウト（.git なし）も正規の配置形態として扱う（AG-003/REQ-009-048）。
+# usable checkout 判定: Git clone 済みチェックアウト（.git を持つチェックアウト）と
+# 共通正本 src/common/ の存在で判定する。導入・更新は Git clone 済み ADF からの取得に
+# 一本化されているため、.git を持たない導入元（ZIP 展開ツリー等）は案内して停止する。
+# 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（DEC-016）。
 # 旧構成の src/opencode/ が存在しない場合も、選択ホストの接続領域欠落として後続の
-# 接続領域チェックで案内する（REQ-009-047「src/opencode/ が存在しない場合を含む」）。
+# 接続領域チェックで案内する。
 if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
     Invoke-PluginCheckoutGuidance
+}
+if ((Test-Path -LiteralPath $CommonSourceDir) -and -not (Test-Path -LiteralPath (Join-Path $PluginPath '.git'))) {
+    Write-Host "[ERROR] 導入元 $PluginDir/ に .git が存在しません。導入・更新は Git clone 済みチェックアウトから行います。次のコマンドでチェックアウトを配置してから再実行してください:"
+    Write-Host "  git clone $ConsumerRepoUrl $PluginDir"
+    exit 1
 }
 
 # 選択したホストの接続領域チェック（投影元の存在）。欠落はエラー停止して案内する
@@ -1039,15 +1043,18 @@ if ($Mode -eq 'check') {
 
     # 1. Plugin checkout directory
     if (-not (Test-Path -LiteralPath $PluginPath)) {
-        Write-Host "[DIVERGENCE] $PluginDir not found (git clone またはソース ZIP 展開が必要)"
+        Write-Host "[DIVERGENCE] $PluginDir not found (git clone が必要)"
         $divergences++
     } else {
         Write-Host "[OK] $PluginDir exists"
     }
 
-    # 2. Source directory (usable checkout 判定: .git の有無ではなく共通正本 src/common/ の存在。ZIP 展開チェックアウトも正規の配置形態)
+    # 2. Source directory (usable checkout 判定: Git clone 済みチェックアウト（.git）と共通正本 src/common/ の存在)
     if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
-        Write-Host "[DIVERGENCE] Usable checkout not found: $PluginDir/src/common/ (git clone またはソース ZIP 展開が必要)"
+        Write-Host "[DIVERGENCE] Usable checkout not found: $PluginDir/src/common/ (git clone が必要)"
+        $divergences++
+    } elseif (-not (Test-Path -LiteralPath (Join-Path $PluginPath '.git'))) {
+        Write-Host "[DIVERGENCE] $PluginDir/ has no .git (導入元は Git clone 済みチェックアウトである必要があります。ZIP 展開ツリーは使用できません)"
         $divergences++
     } else {
         Write-Host "[OK] Usable checkout exists: $PluginDir/src/common/"
@@ -1102,7 +1109,7 @@ if ($Mode -eq 'check') {
                 Pop-Location
             }
         } else {
-            Write-Host "[INFO] $PluginDir is not a git repository (possibly a ZIP-expanded checkout; informational, not a divergence)"
+            Write-Host "[INFO] $PluginDir is not a git repository (導入元として Git clone 済みチェックアウトが必要であるため、上記の DIVERGENCE を確認してください)"
             Write-Host '[INFO] Checkout: unknown'
         }
     }
