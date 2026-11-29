@@ -1,6 +1,7 @@
 component: agentdev-workflow-req-define
 design:
   docs/designs/commands/req-define.md:
+    - REQ-001-044
     - REQ-004-056
     - REQ-004-057
     - REQ-004-058
