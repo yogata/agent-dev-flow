@@ -83,8 +83,18 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/scripts/src/slot_queue.ts:
     - REQ-034-012
     - REQ-034-040
+    - REQ-034-041
     - REQ-035-017
     - REQ-041-017
+  src/common/skills/agentdev-workflow-case-auto/scripts/src/real-state.ts:
+    - REQ-034-029
+    - REQ-034-041
+    - REQ-034-044
+  src/common/skills/agentdev-workflow-case-auto/scripts/src/sibling-changes.ts:
+    - REQ-034-043
+  src/common/skills/agentdev-workflow-case-auto/scripts/src/git-state.ts:
+    - REQ-034-029
+    - REQ-034-043
   src/common/skills/agentdev-workflow-case-auto/references/conflict-resolution-and-reporting.md:
     - REQ-034-021
     - REQ-032-038
@@ -101,6 +111,9 @@ implementation:
     - REQ-103-014
     - REQ-103-015
     - REQ-032-038
+    - REQ-034-041
+    - REQ-034-043
+    - REQ-034-044
     - REQ-034-046
     - REQ-034-047
     - REQ-034-048
@@ -152,7 +165,23 @@ verification:
     - REQ-032-038
     - REQ-034-012
     - REQ-034-040
+    - REQ-034-041
     - REQ-035-017
     - REQ-041-017
+  src/common/skills/agentdev-workflow-case-auto/scripts/tests/real-state.test.ts:
+    - REQ-034-029
+    - REQ-034-041
+    - REQ-034-043
+    - REQ-034-044
+  src/common/skills/agentdev-workflow-case-auto/scripts/tests/real-git-state.test.ts:
+    - REQ-034-029
+    - REQ-034-043
+  src/common/skills/agentdev-workflow-case-auto/scripts/tests/git-state.test.ts:
+    - REQ-034-029
+    - REQ-034-043
+  src/common/skills/agentdev-workflow-case-auto/scripts/tests/resume-safety.test.ts:
+    - REQ-034-041
+    - REQ-034-044
+    - REQ-034-050
   src/common/skills/repo-agentdev-integrity/scripts/tests/agreement_change_acknowledgment.test.ts:
     - REQ-101-009
