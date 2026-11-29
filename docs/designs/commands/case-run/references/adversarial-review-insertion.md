@@ -12,8 +12,8 @@ updated: "2026-11-19"
 ## adversarial-review 挿入境界（case-run: adapter 委譲内）
 
 本節は case-run における adversarial-review caller integration（REQ-015-010、adapter 委譲内）の挿入境界を正典として所有する（REQ-014-011）。
-共通 caller integration 契約の正規所有者は adversarial-review Design であり（REQ-014-003）、本節は case-run の adapter 委譲内固有の挿入位置、発動条件、実装方針限定、blocked 遷移のみを所有する。
-adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は adversarial-review Design を正とし、本節で再定義しない。
+共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は case-run の adapter 委譲内固有の挿入位置、発動条件、実装方針限定、blocked 遷移のみを所有する。
+adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は共通配布 Skill `agentdev-adversarial-review` を正とし、本節で再定義しない。
 実装方針形成、review 呼出、結果反映の内部手続きの正規所有者は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節とし、本節は参照する。
 
 ### 挿入境界と構造（REQ-015-001）
@@ -79,5 +79,5 @@ unresolved な本質的争点またはユーザー判断事項が残る場合、
 
 ### 正規所有者マトリックス参照
 
-本節と adversarial-review Design「adversarial-review caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design「adversarial-review との委譲契約接続」節、`agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節との間で意味の重複、矛盾を生じない。
+本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design「adversarial-review との委譲契約接続」節、`agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節との間で意味の重複、矛盾を生じない。
 case-run command 固有の挿入境界（委譲内実施、委譲起動位置、実装方針限定、blocked 遷移）のみを本節が所有し、実装方針形成、review 呼出、結果反映の内部手続きの詳細は `agentdev-case-run-execution-adapter` Design を正とする。

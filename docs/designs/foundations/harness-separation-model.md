@@ -66,7 +66,7 @@ AgentDevFlow 配布物と harness 実行制御の責務分離モデルを定義�
 本 Design は harness execution mechanism の境界宣言のみを所有し、起動 API、並列数、timeout 等の具体は各 skill の `references/` へ集約する。
 external execution boundary（外部バックエンド接続）は REQ-011 が正規所有する（REQ-011-017）。
 
-並列可否、処理単位間の依存関係、合流条件は ADF が判定し、並列起動は実行基盤が担う（DEC-036、DEC-039）。
+並列可否、処理単位間の依存関係、合流条件は ADF が判定し、並列起動は実行基盤が担う（DEC-073、DEC-039）。
 REQ-011-018 の「並列実行」は並列起動機構を指し、並列の可否・依存・合流の判定は ADF 側実行判断（REQ-011-019）が所有する。
 実際に起動するエージェント数、起動 API、実行基盤固有の並列化手段を ADF の正規契約へ固定しない。
 
@@ -103,13 +103,13 @@ bg task API、実行エージェント選定、実行担当サブエージェン
 
 ## v4 Harness/Backend adapter 境界への接続
 
-本 Design が定める配布物の harness 非依存性と実行結果契約は、v4 において Harness/Backend adapter 境界（ADF v4 実装責務境界 Design「Harness / Backend adapter 境界」節・DEC-036）の下で維持される。
+本 Design が定める配布物の harness 非依存性と実行結果契約は、v4 において Harness/Backend adapter 境界（ADF v4 実装責務境界 Design「Harness / Backend adapter 境界」節・DEC-073）の下で維持される。
 
-OpenCode を first-class reference harness と位置づける。他 harness へのアダプターは必要になった時点で追加し、未使用の Harness/Backend adapter を先回りして実装しない。Senpi（OmO Native v5）接続はこの契機に従って追加された最初の追加ホスト接続であり、共通原本とホスト別接続領域の分離（src/common/、src/opencode/、src/senpi/）として具現化する。配備形態（原本配置・投影モデル）の原本は Decision「ADF 共通原本とホスト接続領域の分離」およびマルチホスト原本モデル Design が所有し、責務境界（semantic contract と実行機構の分離）と adapter 追加契機は DEC-036 のまま維持する。
+OpenCode を first-class reference harness と位置づける。他 harness へのアダプターは必要になった時点で追加し、未使用の Harness/Backend adapter を先回りして実装しない。Senpi（OmO Native v5）接続はこの契機に従って追加された最初の追加ホスト接続であり、共通原本とホスト別接続領域の分離（src/common/、src/opencode/、src/senpi/）として具現化する。配備形態（原本配置・投影モデル）の原本は Decision「ADF 共通原本とホスト接続領域の分離」およびマルチホスト原本モデル Design が所有し、責務境界（semantic contract と実行機構の分離）と adapter 追加契機は DEC-073 が所有する。
 
 Custom Tool（`agentdev-gh`、`agentdev-third-party`）とガードはこの境界の OpenCode 側実装例である。共通処理は共通原本に、OpenCode への登録・配線は `src/opencode/` に置く。Senpi 側の接続も配布物の harness 非依存原則に従う。
 
-定義の所有は responsibility-boundaries と DEC-036 にあり、本節は参照にとどまる。既存節は不変とする。
+定義の所有は responsibility-boundaries と DEC-073 にあり、本節は参照にとどまる。既存節は不変とする。
 
 ## 適用基準
 

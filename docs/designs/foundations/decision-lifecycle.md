@@ -55,7 +55,7 @@ Decision 間の意味的関係を追跡可能とする（REQ-001-062、AG-005）
 3. **supersede_note の必須内容**: `supersede_note` には置換対象（どの決定を誰が置換するか）と維持対象（どの決定が維持されるか）を明記する。
 4. **本文冒頭注記**: `status: superseded` に遷移した Decision は本文冒頭に置換注記（blockquote 形式）を付すことを標準とする。ただし frontmatter（`superseded_by`・`supersede_note`）で置換構造が機械判別できる場合、本文冒頭注記の欠落は違反としない。部分置換で status を維持する場合は本文冒頭注記を必須としない。
 
-記載例: DEC-041（DEC-051 による部分置換、accepted 維持）。
+記載例: DEC-049（DEC-069・DEC-077 による部分置換、accepted 維持）。
 
 ### frontmatter relations フィールド仕様
 

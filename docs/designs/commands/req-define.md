@@ -11,6 +11,7 @@ updated: "2026-11-21"
 <!-- ADF-COVERS(design): REQ-004-078, REQ-004-079（探索委譲と構造化サマリ受領） -->
 <!-- ADF-COVERS(design): REQ-004-071, REQ-004-072, REQ-004-075（判断根拠の維持・採用範囲の維持・両経路共通原則節。AG-003、AG-004、AG-007 に対応） -->
 <!-- ADF-COVERS(design): REQ-108-014, REQ-108-015, REQ-108-016, REQ-108-017（重要変更の通知と結果説明節。AG-001〜003 に対応） -->
+<!-- ADF-COVERS(design): REQ-001-044 -->
 
 <!-- ADF-COVERS(implementation): REQ-021-011, REQ-021-022 -->
 <!-- ADF-COVERS(design): REQ-021-011 -->
@@ -67,7 +68,7 @@ updated: "2026-11-21"
   - 前工程からの引き継ぎ判定（`agentdev_handoff: true` フラグ処理）
 - 既存REQ照合（`agentdev-req-file-manager` 照合方法論）
   - 定量的データ検証（`glob docs/requirements/REQ-*.md` で AGENTS.md 記載レンジと照合）
-  - SPLIT 予兆計測（既存REQの健全性メトリクス計測）
+  - SPLIT 予兆計測（既存REQの健全性メトリクス計測。定量化は補助情報とし、分割の判断は自律的意味評価で行う）
 - 要件展開（`agentdev-req-analysis` 分析観点）
   - 変更影響候補抽出
     - キーワード抽出と glob/grep 前処理による調査スコープの絞り込み。前処理と複数の読込や検索を伴う調査は読取専用の探索サブエージェントが実行する（「探索委譲と構造化サマリ受領」節）。絞り込みは調査優先対象リストのみに適用（ヒントでありハードフィルタではない）し、実ファイル列挙（REQ-004-002）の完全性は維持する

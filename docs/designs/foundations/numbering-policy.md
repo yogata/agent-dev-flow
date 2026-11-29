@@ -8,6 +8,7 @@ updated: 2026-10-27
 <!-- ADF-COVERS(implementation): REQ-004-003 -->
 <!-- ADF-COVERS(implementation): REQ-001-070 -->
 <!-- ADF-COVERS(design): REQ-001-070 -->
+<!-- ADF-COVERS(design): REQ-001-013 -->
 
 # 採番管理 Design
 
@@ -38,7 +39,7 @@ AgentDevFlow 配布物が前提する採番の不変条件を宣言し、各所�
 
 ### 新規採番
 
-新規識別子は、当該種別の現行ファイル群の最大番号に 1 を加えた値とする。
+新規識別子は、採番対象集合の最大番号に 1 を加えた値とする。採番対象集合は、当該種別（REQ、Decision、IR。三種別に同一の規則を適用する）の現行実定義が持つ番号と、到達可能な Git 履歴（`git log --all` 相当）で使用されたことのある番号の和集合とする。reflog は採番対象集合の構築に用いない。採番対象集合の確定と最大番号の計算は決定的であり、同一のリポジトリ状態からは常に同一の採番結果を得る。到達可能な Git 履歴を取得できない環境（shallow clone 等）では、履歴上の使用済み番号が確定できないため、採番を確定せずに停止する。推測による番号の発行を行わない。
 
 採番の判断は人間または LLM が行わず、`agentdev-req-file-manager/scripts/`（REQ、複合 ID）と `agentdev-decision-file-manager/scripts/`（Decision）が提供する決定的スクリプト（`alloc-req-number.ts`、`alloc-decision-number.ts`、`alloc-composite-id.ts`）が機械的に確定する（design-principles.md 第5節）。
 Definition 系保存工程（case-open の Definition Package 編成時における proposed Decision の採番・作成、case-ready / case-revise における Definition 保存・Design 保存）は当該スクリプトを bash 経由で呼び出す。case-ready の Decision 受理評価（accepted 遷移）は採番・作成と区別される。
@@ -48,7 +49,9 @@ Definition 系保存工程（case-open の Definition Package 編成時におけ
 ### 廃止時の扱い
 
 REQ、Decision、IR を廃止した場合、当該識別子は再利用しない。
-廃止済みファイルは物理削除する（履歴参照は Git ログが正本である）。
+廃止済みファイルは物理削除する（履歴参照は Git ログが原本である）。
+
+再利用しない不変条件は、「新規採番」の採番対象集合が到達可能な Git 履歴で使用されたことのある番号を含むことにより担保する。廃止識別子の保持のための tombstone ファイル等、現行実定義以外の保持体は用いない。
 
 ### 採番ミスの是正
 

@@ -19,7 +19,7 @@ backlog-auto command の workflow 実装本体。
 ## 適用対象
 
 - USE FOR: `/agentdev/backlog-auto` コマンド起動時の workflow 制御（工程間順序制御、昇格3系統の並行実行と競合処理の直列化、fan-in 判定、停止伝播、再開）
-- DO NOT USE FOR: 単独起動。子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）
+- DO NOT USE FOR: 子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）
 
 ## 提供する判断、操作
 
@@ -118,7 +118,7 @@ manager-orchestrator（既存の実装分類を利用する）
 
 ## 一気通貫実行の実行構造（REQ-114）
 
-実行構造の拡張（公開 interface は commands/backlog-auto.md の所有）:
+実行構造の拡張（利用者向け入口・引数の受渡し・委譲宣言は commands/backlog-auto.md の所有。入出力契約と確認境界は本 Workflow Skill が正規所有する）:
 - orchestration stage 構成: 既存 stage 1〜3（inspect-docs、昇格3系統、backlog-review）に続く stage 4〜7として、要件定義接続（単一 req-define 実行、入力は一式 RU の明示列挙、単一要件doc 確定）、実行接続（要件doc 明示指定の単一 case-auto 実行）、全体完了判定（set-state 義務スナップショットと要件定義・実行対象・検証結果の突合）、リリース（基準点再確認、版番導出、タグ付与、追加公開物準備、結果記録）を追加する。
 - set-state 永続化形式、単一書き手規則、基準点確認手続、全体完了突合手続、リリース手順シーケンスと再開経路、委譲: 詳細は本 Design 上段の「set-state 永続化形式」「単一書き手規則」「基準点確認手続」「全体完了突合手続」「リリース手順シーケンスと再開経路」「委譲」の各節を参照（REQ-114 実行構造の正規記述は上段個別見出し節群が所有する）。
 

@@ -7,11 +7,10 @@
 
 基本原則、管理方式、リリース条件は DEC-001 を基準とする。
 個別 REQ/Design は憲章の原則へ照らして位置づく。
-DEC-018 は欠番であり、対応する Decision ファイルは存在しない。
-DEC-064 は欠番であり、対応する Decision ファイルは存在しない。実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
+DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番であり、対応する Decision ファイルは存在しない。DEC-010 は DEC-076 が、DEC-036 は DEC-073 が、DEC-037 は DEC-074 が、DEC-041 は DEC-075 が、DEC-070 は DEC-077 が、それぞれ現行内容として統合した後継 Decision を保持する。DEC-064 は実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-count -->
-現行の承認済み Decision は50件、提案中の Decision は0件である。
+現行の承認済み Decision は45件、提案中の Decision は5件である。
 <!-- AUTOGEN:END -->
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-table -->
@@ -23,7 +22,6 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 | DEC-006 | inspect 3-command 構成への正規化 | accepted | 2026-07-27 |
 | DEC-008 | case-auto の限定的親判断解決（bounded parent decision resolution） | accepted | 2026-08-09 |
 | DEC-009 | ADR から Decision への正規成果物モデル移行 | accepted | 2026-08-10 |
-| DEC-010 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | accepted | 2026-08-10 |
 | DEC-011 | STEP resume point と会話記憶非依存 | accepted | 2026-08-10 |
 | DEC-012 | Extension を file-kind から workflow/capability responsibility へ再編 | accepted | 2026-08-10 |
 | DEC-013 | IR 登録モデルの簡素化 — 現存 IR を実行可能な恒久統制に限定 | accepted | 2026-08-11 |
@@ -39,11 +37,8 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 | DEC-026 | 実現面変更方針の構造化ハンドオフ（realization_actions） | accepted | 2026-09-03 |
 | DEC-032 | ADF 責務の三層モデルと Project Contract の論理ビュー・情報寿命モデル | accepted | 2026-09-18 |
 | DEC-035 | v4 Quality / Verification / Evidence / Gate モデルへの分解 | accepted | 2026-09-18 |
-| DEC-036 | 意味 Skill と決定的実装の責務分離および Harness/Backend adapter 境界 | accepted | 2026-09-18 |
-| DEC-037 | Traceability の Change / Evidence 中心への再中心化 | accepted | 2026-09-18 |
 | DEC-038 | ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則） | accepted | 2026-09-19 |
 | DEC-039 | ADF v4 authority・副作用統制と冪等・並行性モデル | accepted | 2026-09-19 |
-| DEC-041 | Wave 構成純度と実行並列上限の単一所有 | accepted | 2026-09-23 |
 | DEC-042 | case-auto 最大並列維持と同期逐次フォールバック禁止 | accepted | 2026-09-24 |
 | DEC-047 | textlint 依存実体の版固定情報解決への転換 | accepted | 2026-09-29 |
 | DEC-048 | ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル | accepted | 2026-10-01 |
@@ -59,14 +54,18 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 | DEC-061 | 改善サイクルのパッチリリースと公開承認 | accepted | 2026-10-20 |
 | DEC-062 | 要件ID桁数の受理上限撤廃と表示ゼロ埋め・受理検証の分離 | accepted | 2026-10-26 |
 | DEC-063 | 分割③ CI 日次定期実行（cron schedule）の撤去 | accepted | 2026-11-16 |
-| DEC-065 | 整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 正本化） | accepted | 2026-11-18 |
+| DEC-065 | 整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 原本化） | accepted | 2026-11-18 |
 | DEC-066 | ローカル Git Hook による決定論的検証ゲート（CI 非依存） | accepted | 2026-11-18 |
 | DEC-067 | 仮説に基づく既存統制変更原則 | accepted | 2026-11-19 |
 | DEC-068 | 適用先の構成移行の責務分離 | accepted | 2026-11-23 |
 | DEC-069 | Codex・Antigravity の限定配布とホスト既存能力の優先 | accepted | 2026-11-24 |
-| DEC-070 | 利用先リポジトリの4エージェント配置対象選択 | accepted | 2026-11-26 |
 | DEC-071 | 新ホストの GitHub 接続と gh 経路切替 | accepted | 2026-11-26 |
 | DEC-072 | 索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用 | accepted | 2026-11-29 |
+| DEC-073 | semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機 | proposed | 2026-11-29 |
+| DEC-074 | Traceability の Change / Evidence 中心への再中心化 | proposed | 2026-11-29 |
+| DEC-075 | Wave 構成純度と実行並列上限の単一所有 | proposed | 2026-11-29 |
+| DEC-076 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | proposed | 2026-11-29 |
+| DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | proposed | 2026-11-29 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -85,7 +84,6 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 - [DEC-006](DEC-006.md)（inspect 3-command 構成への正規化）
 - [DEC-008](DEC-008.md)（case-auto の限定的親判断解決（bounded parent decision resolution））
 - [DEC-009](DEC-009.md)（ADR から Decision への正規成果物モデル移行）
-- [DEC-010](DEC-010.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
 - [DEC-011](DEC-011.md)（STEP resume point と会話記憶非依存）
 - [DEC-012](DEC-012.md)（Extension を file-kind から workflow/capability responsibility へ再編）
 - [DEC-013](DEC-013.md)（IR 登録モデルの簡素化 — 現存 IR を実行可能な恒久統制に限定）
@@ -101,11 +99,8 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 - [DEC-026](DEC-026.md)（実現面変更方針の構造化ハンドオフ（realization_actions））
 - [DEC-032](DEC-032.md)（ADF 責務の三層モデルと Project Contract の論理ビュー・情報寿命モデル）
 - [DEC-035](DEC-035.md)（v4 Quality / Verification / Evidence / Gate モデルへの分解）
-- [DEC-036](DEC-036.md)（意味 Skill と決定的実装の責務分離および Harness/Backend adapter 境界）
-- [DEC-037](DEC-037.md)（Traceability の Change / Evidence 中心への再中心化）
 - [DEC-038](DEC-038.md)（ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則））
 - [DEC-039](DEC-039.md)（ADF v4 authority・副作用統制と冪等・並行性モデル）
-- [DEC-041](DEC-041.md)（Wave 構成純度と実行並列上限の単一所有）
 - [DEC-042](DEC-042.md)（case-auto 最大並列維持と同期逐次フォールバック禁止）
 - [DEC-047](DEC-047.md)（textlint 依存実体の版固定情報解決への転換）
 - [DEC-048](DEC-048.md)（ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル）
@@ -121,12 +116,11 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 - [DEC-061](DEC-061.md)（改善サイクルのパッチリリースと公開承認）
 - [DEC-062](DEC-062.md)（要件ID桁数の受理上限撤廃と表示ゼロ埋め・受理検証の分離）
 - [DEC-063](DEC-063.md)（分割③ CI 日次定期実行（cron schedule）の撤去）
-- [DEC-065](DEC-065.md)（整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 正本化））
+- [DEC-065](DEC-065.md)（整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 原本化））
 - [DEC-066](DEC-066.md)（ローカル Git Hook による決定論的検証ゲート（CI 非依存））
 - [DEC-067](DEC-067.md)（仮説に基づく既存統制変更原則）
 - [DEC-068](DEC-068.md)（適用先の構成移行の責務分離）
 - [DEC-069](DEC-069.md)（Codex・Antigravity の限定配布とホスト既存能力の優先）
-- [DEC-070](DEC-070.md)（利用先リポジトリの4エージェント配置対象選択）
 - [DEC-071](DEC-071.md)（新ホストの GitHub 接続と gh 経路切替）
 - [DEC-072](DEC-072.md)（索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用）
 <!-- AUTOGEN:END -->
@@ -134,6 +128,11 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 ### 提案中（proposed）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
+- [DEC-073](DEC-073.md)（semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機）
+- [DEC-074](DEC-074.md)（Traceability の Change / Evidence 中心への再中心化）
+- [DEC-075](DEC-075.md)（Wave 構成純度と実行並列上限の単一所有）
+- [DEC-076](DEC-076.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
+- [DEC-077](DEC-077.md)（利用先リポジトリの4エージェント配置対象選択）
 <!-- AUTOGEN:END -->
 
 ### 置き換え済み（superseded）
@@ -154,7 +153,7 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 
 - [DEC-001](DEC-001.md)（AgentDevFlow 憲章、hard governance の限定、新規統制追加原則）
 - [DEC-009](DEC-009.md)（ADR から Decision への正規成果物モデル移行）
-- [DEC-010](DEC-010.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
+- [DEC-076](DEC-076.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
 - [DEC-032](DEC-032.md)（ADF 責務の三層モデルと Project Contract の論理ビュー・情報寿命モデル）
 
 ### 配布基盤・ソースモデル
@@ -166,7 +165,7 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 - [DEC-016](DEC-016.md)（導入系スクリプトの副作用ゼロ原則、provisioning 責務の利用者移転）
 - [DEC-021](DEC-021.md)（scripts 公開入口の2本固定と安定契約、公開入口の構造境界と入口名の安定性）
 - [DEC-023](DEC-023.md)（third-party Skill の分離管理と取得機構の導入、第三区分所有境界と参照点集約）
-- [DEC-036](DEC-036.md)（意味判断・決定的実装・実行基盤の責務境界）
+- [DEC-073](DEC-073.md)（意味判断・決定的実装・実行基盤の責務境界）
 - [DEC-047](DEC-047.md)（textlint の共通実行基盤と依存の版固定）
 
 ### ワークフロー・委譲契約
@@ -180,7 +179,7 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 - [DEC-035](DEC-035.md)（v4 Quality / Verification / Evidence / Gate モデルへの分解、検査と証跡の品質境界）
 - [DEC-038](DEC-038.md)（永続状態の配置と再構成）
 - [DEC-039](DEC-039.md)（副作用の権限、冪等性、並行性）
-- [DEC-041](DEC-041.md)（Wave 構成純度と実行並列上限の単一所有）
+- [DEC-075](DEC-075.md)（Wave 構成純度と実行並列上限の単一所有）
 - [DEC-042](DEC-042.md)（case-auto 最大並列維持と同期逐次フォールバック禁止）
 - [DEC-050](DEC-050.md)（マージ済みリモートブランチの削除と操作安全性）
 - [DEC-053](DEC-053.md)（工程・成果物モデル）
@@ -191,7 +190,7 @@ DEC-064 は欠番であり、対応する Decision ファイルは存在しな�
 ### 整合性・IR 体系
 
 - [DEC-013](DEC-013.md)（IR 登録モデルの簡素化、tombstone 廃止 + lifecycle/enforcement/baseline_status 除去）
-- [DEC-037](DEC-037.md)（変更・証拠・影響範囲の対応付け）
+- [DEC-074](DEC-074.md)（変更・証拠・影響範囲の対応付け）
 - [DEC-067](DEC-067.md)（仮説に基づく既存統制変更原則）
 
 Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
@@ -205,14 +204,14 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-008 | relates-to | v2:ADR-0112, v2:ADR-0138 | case-auto 判断委譲に関する過去版合意履歴 |
 | DEC-009 | relates-to | v2:ADR-* | ADR から Decision への正規成果物モデル移行。過去版参照は v2:ADR-* のまま維持（AG-010） |
 | DEC-012 | relates-to | DEC-006 | 本 Decision 本文が宣言する関連（file-kind から workflow/capability responsibility への再編における前提）であり、frontmatter 上の関係宣言が欠けていた既存不整合の解消 |
-| DEC-012 | relates-to | DEC-036 | Project Extensions を標準プロセス置換ではなく semantic extension point とする決定(3) をもって本 Decision の再編方針が v4 で拡張されたことを示す関連 |
+| DEC-012 | relates-to | DEC-073 | Project Extensions を標準プロセス置換ではなく semantic extension point とする決定(2) をもって本 Decision の再編方針が v4 で拡張されたことを示す関連 |
 | DEC-013 | relates-to | DEC-001 | 新規統制追加原則（決定4）との整合。本 Decision は lifecycle/enforcement の削除と新規存在条件の導入を伴う |
 | DEC-013 | relates-to | DEC-006 | 意味検査移管（RU-IR-007）は DEC-006 の適用範囲拡張ではなく REQ-010-003/004、REQ-036-006〜016 の一般原則の適用 |
 | DEC-013 | relates-to | DEC-009 | 旧 IR 状態モデル行群の RETIRE（詳細は DEC-013 本文・再配置記録参照）は DEC-009 CR-001（ADR→Decision 移行の ID 変更例外）の適用外、欠番維持 |
 | DEC-014 | relates-to | DEC-001 決定4 | 配布依存境界の多層 enforcement に対する新規統制追加原則の7条件立証 |
 | DEC-014 | relates-to | DEC-006 | DEC-006 の inspect 3-command 正規化と IR-056 の Project Extensions 検査分離を維持しつつ、IR-059 の範囲と経路を変更する後続決定。DEC-006 全体を置換しない |
 | DEC-014 | relates-to | DEC-013 | IR 存在条件モデルに従い、IR-059 の範囲変更を本 Decision で確定 |
-| DEC-051 | supersedes | DEC-041 | case-auto stage 3 のスロット型キュー移行による決定5（Wave 収束前提）の置換（決定1〜4は維持） |
+| DEC-051 | relates-to | DEC-075 | 子 Issue の開始条件（依存充足ゲート）と stage 3 の投入制御は DEC-051 が、Wave 構成純度と実行並列上限の単一所有は DEC-075 が所有する |
 | DEC-062 | relates-to | DEC-001, DEC-009 | 現行 corpus の ID 形式記述（意味的不変）を参照する受理上限撤廃の新規決定。既存 ID・参照の改番は行わない |
 | DEC-068 | relates-to | DEC-016 | 導入系スクリプトのプロビジョニングとネットワークアクセスを行わない決定を維持し、構成移行との責務を分ける |
 | DEC-068 | relates-to | DEC-056 | 意味保存と検証の原則と整合する、将来の構成変更に対する移行手段の選択を定める |
@@ -228,7 +227,6 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-006 | [REQ-010](../requirements/REQ-010.md), [REQ-002](../requirements/REQ-002.md) | inspect 3-command 構成への正規化（inspect-extensions 廃止、extension 検査の3層責務分離） |
 | DEC-008 | [REQ-006](../requirements/REQ-006.md), [REQ-014](../requirements/REQ-014.md), [REQ-003](../requirements/REQ-003.md) | case-auto の限定的親判断解決（bounded parent decision resolution、REQ-034-032〜034、REQ-014-009/010、REQ-003-008/009/010 と整合） |
 | DEC-009 | [REQ-001](../requirements/REQ-001.md) | ADR から Decision への正規成果物モデル移行（AG-001〜017、REQ-001-056〜064） |
-| DEC-010 | [REQ-002](../requirements/REQ-002.md), [REQ-027](../requirements/REQ-027.md) | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則（AG-003、AG-007、REQ-002-001〜004 意味変更） |
 | DEC-011 | [REQ-005](../requirements/REQ-005.md) | STEP resume point と会話記憶非依存（AG-004、AG-005、REQ-005-024 追記） |
 | DEC-012 | [REQ-002](../requirements/REQ-002.md) | Extension を file-kind から workflow/capability responsibility へ再編（AG-008、REQ-002-030/031 意味変更） |
 | DEC-013 | [REQ-010](../requirements/REQ-010.md) | IR 登録モデルの簡素化（AG-008 tombstone 廃止、AG-009 lifecycle/enforcement/baseline_status 簡素化、旧 IR 状態モデル行群（`REQ-010-053..057` 相当）RETIRE、REQ-036-022 UPDATE）。歴史的根拠の retired REQ-028 は本文に保持し、その後継の決定は本 DEC-013 |
@@ -244,11 +242,8 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-026 | [REQ-008](../requirements/REQ-008.md), [REQ-004](../requirements/REQ-004.md), [REQ-017](../requirements/REQ-017.md), [REQ-038](../requirements/REQ-038.md), [REQ-039](../requirements/REQ-039.md) | - |
 | DEC-032 | [REQ-088](../requirements/REQ-088.md), [REQ-001](../requirements/REQ-001.md) | - |
 | DEC-035 | [REQ-007](../requirements/REQ-007.md), [REQ-055](../requirements/REQ-055.md) | - |
-| DEC-036 | [REQ-002](../requirements/REQ-002.md), [REQ-044](../requirements/REQ-044.md), [REQ-052](../requirements/REQ-052.md) | - |
-| DEC-037 | [REQ-012](../requirements/REQ-012.md), [REQ-021](../requirements/REQ-021.md) | - |
 | DEC-038 | [REQ-017](../requirements/REQ-017.md), [REQ-061](../requirements/REQ-061.md) | - |
 | DEC-039 | [REQ-003](../requirements/REQ-003.md), [REQ-034](../requirements/REQ-034.md) | - |
-| DEC-041 | [REQ-031](../requirements/REQ-031.md), [REQ-034](../requirements/REQ-034.md), [REQ-035](../requirements/REQ-035.md), [REQ-061](../requirements/REQ-061.md) | - |
 | DEC-042 | [REQ-031](../requirements/REQ-031.md), [REQ-034](../requirements/REQ-034.md) | case-auto 最大並列維持と同期逐次フォールバック禁止（REQ-034-025/028 意味変更・REQ-034-044/045 APPEND、REQ-031-030 UPDATE と整合） |
 | DEC-047 | [REQ-029](../requirements/REQ-029.md), [REQ-053](../requirements/REQ-053.md), [REQ-010](../requirements/REQ-010.md), [REQ-036](../requirements/REQ-036.md) | - |
 | DEC-048 | [REQ-096](../requirements/REQ-096.md) | - |
@@ -269,9 +264,13 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-067 | [REQ-048](../requirements/REQ-048.md), [REQ-109](../requirements/REQ-109.md) | - |
 | DEC-068 | [REQ-126](../requirements/REQ-126.md) | - |
 | DEC-069 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
-| DEC-070 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
 | DEC-071 | [REQ-099](../requirements/REQ-099.md), [REQ-011](../requirements/REQ-011.md), [REQ-009](../requirements/REQ-009.md), [REQ-050](../requirements/REQ-050.md) | - |
 | DEC-072 | [REQ-125](../requirements/REQ-125.md), [REQ-001](../requirements/REQ-001.md), [REQ-034](../requirements/REQ-034.md) | - |
+| DEC-073 | [REQ-002](../requirements/REQ-002.md), [REQ-011](../requirements/REQ-011.md), [REQ-052](../requirements/REQ-052.md) | - |
+| DEC-074 | [REQ-012](../requirements/REQ-012.md), [REQ-021](../requirements/REQ-021.md) | - |
+| DEC-075 | [REQ-031](../requirements/REQ-031.md), [REQ-034](../requirements/REQ-034.md), [REQ-035](../requirements/REQ-035.md), [REQ-061](../requirements/REQ-061.md) | - |
+| DEC-076 | [REQ-002](../requirements/REQ-002.md), [REQ-027](../requirements/REQ-027.md) | - |
+| DEC-077 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
 <!-- AUTOGEN:END -->
 
 ## 過去版の履歴基盤

@@ -126,7 +126,6 @@ REQ: 78件
 | [DEC-006](decisions/DEC-006.md) | inspect 3-command 構成への正規化 |
 | [DEC-008](decisions/DEC-008.md) | case-auto の限定的親判断解決（bounded parent decision resolution） |
 | [DEC-009](decisions/DEC-009.md) | ADR から Decision への正規成果物モデル移行 |
-| [DEC-010](decisions/DEC-010.md) | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 |
 | [DEC-011](decisions/DEC-011.md) | STEP resume point と会話記憶非依存 |
 | [DEC-012](decisions/DEC-012.md) | Extension を file-kind から workflow/capability responsibility へ再編 |
 | [DEC-013](decisions/DEC-013.md) | IR 登録モデルの簡素化 — 現存 IR を実行可能な恒久統制に限定 |
@@ -142,11 +141,8 @@ REQ: 78件
 | [DEC-026](decisions/DEC-026.md) | 実現面変更方針の構造化ハンドオフ（realization_actions） |
 | [DEC-032](decisions/DEC-032.md) | ADF 責務の三層モデルと Project Contract の論理ビュー・情報寿命モデル |
 | [DEC-035](decisions/DEC-035.md) | v4 Quality / Verification / Evidence / Gate モデルへの分解 |
-| [DEC-036](decisions/DEC-036.md) | 意味 Skill と決定的実装の責務分離および Harness/Backend adapter 境界（superseded by DEC-048〔決定(1)（deterministic 処理／semantic 判断の二分法）は DEC-048 が部分置換。決定(2)（Harness/Backend adapter 境界）のうち配備形態（原本配置・投影モデル）に関する部分は DEC-049（ADF 共通原本とホスト接続領域の分離）が部分置換する。責務境界（semantic contract と実行機構の分離）、adapter 追加契機、決定(3)（Project Extensions の位置づけ）は本 Decision が維持する（status: accepted 維持）。semantic 6 項目・deterministic 11 項目の列挙の後継は foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節が所有する。〕） |
-| [DEC-037](decisions/DEC-037.md) | Traceability の Change / Evidence 中心への再中心化（superseded by DEC-054〔トレーサビリティモデルの標準関係構造（Design への定義権委譲を前提とした covers 単独の標準コア関係を含む）を DEC-054 が拡張（covers＋採用された隣接工程間対応）。直接走査、標準能力（coverage/impact/check）、用語政策の各決定は維持する〕） |
 | [DEC-038](decisions/DEC-038.md) | ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則） |
 | [DEC-039](decisions/DEC-039.md) | ADF v4 authority・副作用統制と冪等・並行性モデル |
-| [DEC-041](decisions/DEC-041.md) | Wave 構成純度と実行並列上限の単一所有（superseded by DEC-051〔決定5（Wave 収束前提）は DEC-051 が置換。決定1〜4 は本 Decision が現行として維持〕） |
 | [DEC-042](decisions/DEC-042.md) | case-auto 最大並列維持と同期逐次フォールバック禁止 |
 | [DEC-047](decisions/DEC-047.md) | textlint 依存実体の版固定情報解決への転換 |
 | [DEC-048](decisions/DEC-048.md) | ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル |
@@ -162,14 +158,18 @@ REQ: 78件
 | [DEC-061](decisions/DEC-061.md) | 改善サイクルのパッチリリースと公開承認 |
 | [DEC-062](decisions/DEC-062.md) | 要件ID桁数の受理上限撤廃と表示ゼロ埋め・受理検証の分離 |
 | [DEC-063](decisions/DEC-063.md) | 分割③ CI 日次定期実行（cron schedule）の撤去 |
-| [DEC-065](decisions/DEC-065.md) | 整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 正本化） |
+| [DEC-065](decisions/DEC-065.md) | 整合性検証体制の中核化（IR 24+IR-075 体系・プラグイン型検証エンジン・src 原本化） |
 | [DEC-066](decisions/DEC-066.md) | ローカル Git Hook による決定論的検証ゲート（CI 非依存） |
 | [DEC-067](decisions/DEC-067.md) | 仮説に基づく既存統制変更原則 |
 | [DEC-068](decisions/DEC-068.md) | 適用先の構成移行の責務分離 |
 | [DEC-069](decisions/DEC-069.md) | Codex・Antigravity の限定配布とホスト既存能力の優先 |
-| [DEC-070](decisions/DEC-070.md) | 利用先リポジトリの4エージェント配置対象選択 |
 | [DEC-071](decisions/DEC-071.md) | 新ホストの GitHub 接続と gh 経路切替 |
 | [DEC-072](decisions/DEC-072.md) | 索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用 |
+| [DEC-073](decisions/DEC-073.md) | semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機 |
+| [DEC-074](decisions/DEC-074.md) | Traceability の Change / Evidence 中心への再中心化 |
+| [DEC-075](decisions/DEC-075.md) | Wave 構成純度と実行並列上限の単一所有 |
+| [DEC-076](decisions/DEC-076.md) | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 |
+| [DEC-077](decisions/DEC-077.md) | 利用先リポジトリの4エージェント配置対象選択 |
 <!-- AUTOGEN:END -->
 
 ## 設計（Design）

@@ -206,7 +206,7 @@ runner-local 固有の前提と差分（REQ-011-006）: ローカル版の Tool 
 
 ## v4 adapter 境界への接続
 
-Local backend adapter（同一操作契約の GitHub/Local 差し替え・REQ-011-006/007/024）は v4 の Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-036）における Backend 側の実例である。
+Local backend adapter（同一操作契約の GitHub/Local 差し替え・REQ-011-006/007/024）は v4 の Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-073）における Backend 側の実例である。
 
 定義の所有は responsibility-boundaries にあり、本節は参照にとどめる。既存節は不変とする。
 

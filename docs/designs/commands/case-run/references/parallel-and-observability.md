@@ -11,7 +11,7 @@ updated: "2026-11-19"
 
 ## case-auto 並列委譲モデル（REQ-034-027、REQ-031-015）
 
-case-run は与えられた単一 Issue を実行担当サブエージェントへ委譲1件で実行し（並列委譲なし）、同一 Wave 内子Issue の並列委譲制御は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、REQ-034-027、DEC-041）。
+case-run は与えられた単一 Issue を実行担当サブエージェントへ委譲1件で実行し（並列委譲なし）、同一 Wave 内子Issue の並列委譲制御は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、REQ-034-027、DEC-075）。
 本節の旧記述（case-run による最大 5 件並列委譲）は廃止され、並列起動の共有 active Issue task 枠の制御は case-auto Design「複数 execution_unit 並列 orchestration」節が所有する。
 case-run は入力として与えられた単一 Issue を実行し、case-run 経由で case-auto の管理外の実行枠を生成できない（REQ-031-015）。
 

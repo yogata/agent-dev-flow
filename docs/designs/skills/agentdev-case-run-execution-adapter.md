@@ -69,9 +69,9 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 ## adversarial-review 統合（実装方針→review→結果反映）
 
 本節は case-run の adapter 委譲内（REQ-015-010）における adversarial-review 統合の内部手続きを正典として所有する（REQ-014-011）。
-共通 caller integration 契約の正規所有者は adversarial-review Design であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
+共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
 挿入境界（委譲内実施、STEP-S4 投影、実装方針限定、blocked 遷移）の正規所有者は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節であり、本節は再定義せず参照する。
-adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は adversarial-review Design を正とし、本節で再定義しない。
+adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は共通配布 Skill `agentdev-adversarial-review` を正とし、本節で再定義しない。
 
 ### 実装方針の形成と限定（REQ-015-010）
 
@@ -90,7 +90,7 @@ adversarial-review 自身の振る舞い契約、再 review 条件、停止条�
 非発動時の記録（REQ-014-016）:
 発動契約非該当で非発動とする場合、実行担当サブエージェントは判定理由を必須記録する（case-run 委譲では PR 本文、case-close では対応記録コメント）。
 非発動時は却下案、緩和策、unresolved なしの確認を代替自己反証として実施・記録し、silent skip を発生させない。
-発動条件と審議プロトコルの正（REQ-014-013〜015、adversarial-review Design）は本 Design で変更しない。
+発動条件と審議プロトコルの正（REQ-014-013〜015、共通配布 Skill `agentdev-adversarial-review`）は本 Design で変更しない。
 
 発動条件該当時、実行担当サブエージェントは `agentdev-adversarial-review` を起動し、実装方針を審議対象へ渡す。
 呼出契約、返却契約、副作用境界は `agentdev-adversarial-review` と delegation-contracts Design（`semantic_review`、書き込み禁止型）を正とする。
@@ -102,7 +102,7 @@ accepted finding の実装方針への反映は実行担当サブエージェン
 反映は最初の実装変更前に行う。
 反映後に実装方針の意味内容が変更された場合、adapter 委譲内で必要な既存検証（REQ/Decision/Design 整合性再確認、targeted docs guard、QG-3 等）を再実行する。
 意味内容変更から新たな本質的争点が生じ得る場合のみ adapter 委譲内で再 review を発動でき（REQ-014-007）、新証拠、新前提、異なる failure condition、未評価範囲のいずれも伴わない同一 finding の再起票を禁止する。
-再 review 停止条件4点（REQ-014-008）は adversarial-review Design を正とする。
+再 review 停止条件4点（REQ-014-008）は共通配布 Skill `agentdev-adversarial-review` を正とする。
 
 ### 欠陥類型を修正単位とする契約（修正単位・検証）
 
@@ -149,7 +149,7 @@ adversarial-review は delegation-contracts Design の `semantic_review`（書�
 
 ### 正規所有者マトリックス参照
 
-本節と adversarial-review Design「adversarial-review caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design「adversarial-review との委譲契約接続」節、case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節との間で意味の重複、矛盾を生じない。
+本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design「adversarial-review との委譲契約接続」節、case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節との間で意味の重複、矛盾を生じない。
 adapter 委譲内の内部手続き（実装方針形成、review 呼出、結果反映、blocked 遷移）のみを本節が所有し、挿入境界（委譲内実施、STEP-S4 投影）、実装方針限定の契約は case-run command Design を正とする。
 
 

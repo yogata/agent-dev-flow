@@ -31,7 +31,7 @@ Decision 作成の必要性判定基準、作成ガイドライン、ライフ�
 ## 現在の動作
 
 - Architecturally Significant な決定に対してのみ Decision を作成
-- accepted 後は不変、変更時は新規 Decision 作成
+- accepted 後は意味的に不変、変更時は新規 Decision 作成（明示承認後の無効条項整理を除く）
 - 単なる廃止、削除、移行は新規 Decision ではなく `retire` / `supersede` で処理（REQ-001-022/023）
 - 既存 Decision との意味的重複確認（REQ-001-051、重複時は UPDATE 推奨）
 
@@ -50,7 +50,7 @@ Decision 作成の必要性判定基準、作成ガイドライン、ライフ�
 
 ## accepted Decision の更新規則
 
-accepted Decision を意味的に不変とし、明示承認済みの非意味修正と、後継 Decision を必要とする意味変更を分離する（REQ-001）。
+accepted Decision を意味的に不変とし、明示承認後の非意味修正と無効条項整理、後継 Decision を必要とする意味変更を分離する（REQ-001）。
 Decision guidelines、Decision file manager、document-model の accepted Decision 更新規則を本契約へ統一する。
 
 ### 直接更新可能な非意味修正（6件）
@@ -64,6 +64,12 @@ Decision guidelines、Decision file manager、document-model の accepted Decisi
 4. 意味を変えない表記統一
 5. 決定内容でも制約でもない移行時ラベルの除去
 6. 履歴注記、関連リンク、日付などの補助情報修正
+
+### 上位の契約と矛盾した無効条項の整理
+
+上位の契約と矛盾して無効となった条項の整理は、明示承認後に単一 Decision 内の直接改訂として実施できる。
+無効条項の除去または現行規範に一致させる書き換えに限定し、整理対象外の決定の意味は変更しない。
+複数 Decision にまたがる部分置換の整理は直接改訂とせず、統合整理（後継 Decision による置換と旧 Decision の廃止）で処理する。
 
 ### 後継 Decision を必要とする意味変更（6件）
 
@@ -80,7 +86,7 @@ Decision guidelines、Decision file manager、document-model の accepted Decisi
 ### 直接更新の実行条件
 
 - 直接更新前に明示承認記録が存在すること
-- 非意味修正は Decision file manager のチェックリスト（後述）で確認する
+- 非意味修正と無効条項整理は Decision file manager のチェックリスト（後述）で確認する
 - 意味変更を表記修正として扱わない
 - Report へ規範要件または必達条件を移さない
 - accepted Decision の過去版を無言で書き換えない

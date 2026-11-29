@@ -229,7 +229,7 @@ Template の配置先は以下の 2 種類を定義する（REQ-002-040）。
 | 完了報告 | `.opencode/commands/agentdev/templates/{command}/{variant}.md` | 各コマンド |
 
 - 実行時コマンドは上記実行時パス（`.opencode/...`）からテンプレートを参照すること
-- `src/opencode/...` はホスト接続領域の投影配置、self-sync.ps1 入力、執筆コンテキストに限定し、実行時の参照先として使用しない（共通原本の正は src/common/ 正本〔DEC-049〕）
+- `src/opencode/...` はホスト接続領域の投影配置、self-sync.ps1 入力、執筆コンテキストに限定し、実行時の参照先として使用しない（共通原本の正は src/common/ 原本〔DEC-049〕）
 
 ## 完了報告契約
 
