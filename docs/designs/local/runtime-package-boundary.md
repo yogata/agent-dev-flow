@@ -2,8 +2,9 @@
 title: 実行時パッケージ境界
 status: accepted
 created: 2026-08-20
-updated: "2026-11-26"
+updated: "2026-11-29"
 ---
+<!-- ADF-COVERS(design): REQ-125-014 -->
 <!-- ADF-COVERS(implementation): REQ-002-007, REQ-002-008, REQ-002-011, REQ-002-019, REQ-002-027（REQ-002-020 は distribution-boundary 側へ移管〔REQ-123-003〕） -->
 <!-- ADF-COVERS(implementation): REQ-113-001, REQ-113-002（tsconfig 参照共有と typecheck 組込みの実装対応） -->
 <!-- ADF-COVERS(implementation): REQ-009-002, REQ-009-003, REQ-009-006, REQ-009-007, REQ-009-008, REQ-009-009, REQ-009-010, REQ-009-011, REQ-009-012, REQ-009-013, REQ-009-014, REQ-009-015, REQ-009-016, REQ-009-017, REQ-009-018, REQ-009-019, REQ-009-020, REQ-009-021, REQ-009-022, REQ-009-023, REQ-009-024, REQ-009-025, REQ-009-035, REQ-009-036, REQ-009-037, REQ-009-038, REQ-009-039, REQ-009-046, REQ-009-049 -->
@@ -113,7 +114,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 
 ## Tools / Plugins の配布・投影
 
-Custom Tool（原本: src/common/tools/）と Plugin / Hook（原本: src/opencode/plugins/）を正規配布種別として扱い（REQ-052）、原本と実行時投影は Command / Skill と同一の source・projection 原則に従う（配備形態の正は DEC-049）。公開入口は REQ-050-001 の4本とし、Tool / Plugin の追加で新たな公開入口を作らない（REQ-050-001、REQ-052-008）。
+Custom Tool（原本: src/common/tools/）と Plugin / Hook（原本: src/opencode/plugins/）を正規配布種別として扱い（REQ-052）、原本と実行時投影は Command / Skill と同一の source・projection 原則に従う（配備形態の正は DEC-049）。公開入口は REQ-050-001 の4本とし、Tool / Plugin の追加で新たな公開入口を作らない（REQ-050-001、REQ-052-008）。OpenCode 向けの実行時コンテキスト予算保護プラグイン（`agentdev-context-budget-guard` 等）は `src/opencode/plugins/agentdev-*/` 配下に配置し、環境変数による閾値調整・無効化手段を備える（REQ-125-014）。
 
 repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契約は `../integrity/distribution-boundary.md`「repo-local Plugin の配布除外と自己ホスト投影」節が正規所有する（移管 REQ-123-003）。
 
