@@ -30,7 +30,7 @@ function normalizeProfileToProjection(profile: string): Projection | null {
 export function runCli(): void {
   const args = process.argv.slice(2);
   // Strip `--flag value` pairs before computing positional args so that a
-  // profile value like "archive-installed" is not mistaken for a path.
+  // profile value is not mistaken for a path.
   const STRIP_VALUE_FLAGS = new Set([
     "--profile",
   ]);

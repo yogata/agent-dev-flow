@@ -41,10 +41,10 @@ const DISTRIBUTION_TARGETS_REL_PATH = path.join(
   "distribution-targets.yaml",
 );
 
-// Fallback resolution for projections that are not the producer repository
-// (archive stage / extras-scan / archive-installed roots carry no checker
-// data): the canonical definition resolves from this checker's own placement
-// (same host-side file). Missing at both candidates stays fail-closed.
+// Fallback resolution for roots that are not the producer repository
+// (consumer roots carry no checker data): the canonical definition resolves
+// from this checker's own placement (same host-side file). Missing at both
+// candidates stays fail-closed.
 const DISTRIBUTION_TARGETS_LOCAL_PATH = path.join(
   path.dirname(path.dirname(import.meta.path)),
   "data",

@@ -17,9 +17,9 @@
 //               unclassified entries are recorded as evidence but do NOT
 //               make the gate fail (the seed PR may legitimately reference
 //               producer artifacts that the steady-state detector would
-//               reject). Trust/archive integrity failures (path safety,
-//               archive verification, archive-installed verification) are
-//               still fatal in every mode.
+//               reject). Trust/tree integrity failures (path safety, digest
+//               verification of the distribution-set audit) are still fatal
+//               in every mode.
 //
 // The `--bootstrap-mode` CLI flag is the user-facing alias for `seed`.
 
