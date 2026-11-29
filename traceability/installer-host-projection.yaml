@@ -80,3 +80,17 @@ verification:
     - REQ-099-040
   scripts/self/release/stale-cleanup-behavior.Tests.ps1:
     - REQ-099-038
+  scripts/self/release/scripts-layout.test.ts:
+    - REQ-009-009
+    - REQ-050-001
+    - REQ-050-002
+    - REQ-050-003
+    - REQ-050-004
+    - REQ-050-007
+    - REQ-050-008
+    - REQ-050-009
+    - REQ-050-013
+    - REQ-050-014
+    - REQ-050-017
+    - REQ-052-008
+    - REQ-091-001

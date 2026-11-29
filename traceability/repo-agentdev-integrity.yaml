@@ -60,3 +60,14 @@ verification:
     - REQ-117-006
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/text-binary.test.ts:
     - REQ-123-001
+  src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/launcher.test.ts:
+    - REQ-009-045
+    - REQ-009-009
+  src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/check_distribution_boundary.test.ts:
+    - REQ-002-048
+    - REQ-012-057
+  src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/manifest.test.ts:
+    - REQ-002-048
+    - REQ-050-011
+    - REQ-052-006
+    - REQ-052-007

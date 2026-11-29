@@ -9,9 +9,6 @@
 // belongs to. Source has two internal subsets (runtime, bootstrap); these
 // subsets are not public projection labels.
 
-// ADF-COVERS(verification): REQ-050-011
-// ADF-COVERS(verification): REQ-052-006, REQ-052-007
-
 import { describe, expect, test } from "bun:test";
 import {
   buildSourceManifest,
@@ -58,6 +55,11 @@ describe("manifest / isRequiredRuntimePath", () => {
   });
   test("includes tests, fixtures, README, package.json, tsconfig, lockfiles, and metadata", () => {
     expect(isRequiredRuntimePath("src/common/skills/agentdev-foo/scripts/x.test.ts")).toBe(true);
+  });
+  test("excludes root traceability data from the distribution expectation", () => {
+    expect(isRequiredRuntimePath("traceability/repo-agentdev-integrity.yaml")).toBe(false);
+    expect(isRequiredRuntimePath("traceability/policy.yaml")).toBe(false);
+    expect(isRequiredBootstrapPath("traceability/policy.yaml")).toBe(false);
   });
 });
 
