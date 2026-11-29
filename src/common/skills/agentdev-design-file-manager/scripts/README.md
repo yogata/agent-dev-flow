@@ -10,7 +10,8 @@ scripts/
 ├── tsconfig.json
 ├── lib/
 │   ├── result.ts                    # 結果型と stdout/stderr ヘルパー（Design 固有のみ）
-│   └── fs-helpers.ts                # ファイル I/O ヘルパー（Design 固有のみ）
+│   ├── fs-helpers.ts                # ファイル I/O ヘルパー（Design 固有のみ）
+│   └── markdown-heading.ts          # 見出し・節走査の共有 lib 再エクスポート（正規所有は agentdev-artifact-validation）
 ├── src/
 │   └── search-target-area.ts        # Design ファイル内 target_area 見出し検索
 └── tests/

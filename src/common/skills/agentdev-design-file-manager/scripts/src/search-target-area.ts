@@ -14,6 +14,10 @@
  *   - 複数マッチ時は warning（Design 保存の置換拒否規則の根拠）
  *   - 未検出時は空配列（Design 保存側でスキップ判定）
  *
+ * 見出し走査（コード囲み・HTML コメント内部の擬似見出しの除外を含む）は
+ * supported lib interface 経由の共有 lib（../lib/markdown-heading.ts 再エクスポート）が
+ * 単一所有し、本スクリプトは複製を持たない。
+ *
  * I/O:
  *   入力: argv[2] = target_area 文字列（見出しテキスト）
  *         argv[3] = 検索対象 Design ファイルパス
@@ -24,6 +28,9 @@
 
 import { readFileContent } from "../lib/fs-helpers.ts";
 import { emitJson, emitError, type SearchOk } from "../lib/result.ts";
+import { findHeadingLines, headingMatchesTarget, normalizeTargetArea } from "../lib/markdown-heading.ts";
+
+export { findHeadingLines, headingMatchesTarget, normalizeTargetArea };
 
 export type Match = {
   file: string;
@@ -32,31 +39,10 @@ export type Match = {
 };
 
 /**
- * target_area から Markdown 見出しプレフィックス（#{1,6}\s+）を除去する。
- * ドラフトが `## Windows 環境...` 形式で target_area を指定した場合でも、
- * 見出しテキスト部分のみを抽出した headingText と正しく比較できるようにする。
- */
-export function normalizeTargetArea(targetArea: string): string {
-  const match = /^#{1,6}\s+(.*)$/.exec(targetArea);
-  return match && match[1] ? match[1].trim() : targetArea.trim();
-}
-
-/**
- * コード囲み認識規則:
- *   - 見出し検出と節境界判定は、行頭（字下げなし）のバッククォート 3 つで開始するコード囲みの
- *     内側の行を見出し・節境界として扱わない
- *   - コード囲みの認識は行頭のバッククォート 3 つのみを条件とし、言語指定の有無は受理条件としない
- *   - 閉じのバッククォート 3 つがない場合はファイル末尾までを内側とみなす
- *   - ~~~ 等の代替囲み記法は認識しない
- */
-function isCodeFenceDelimiter(line: string): boolean {
-  return /^```/.test(line);
-}
-
-/**
  * 1ファイルの本文から target_area にマッチする見出しを抽出する（純粋関数）。
  * 見出し行（# で始まる行）のみを対象とする。
- * コード囲み（行頭のバッククォート 3 つ）の内側の行は見出し候補としない。
+ * コード囲み（行頭のバッククォート 3 つ）の内側の行、および HTML コメント内部の行は
+ * 見出し候補としない（共有 lib markdown-heading.ts の走査規則）。
  * target_area に見出しプレフィックス（## 等）が含まれる場合は比較前に正規化する。
  */
 export function findTargetAreaHeadings(
@@ -65,29 +51,9 @@ export function findTargetAreaHeadings(
   filePath: string,
 ): Match[] {
   const normalizedTargetArea = normalizeTargetArea(targetArea);
-  const matches: Match[] = [];
-  const lines = content.split(/\r?\n/);
-  let inCodeFence = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (isCodeFenceDelimiter(line)) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence) continue;
-    const headingMatch = /^(#{1,6})\s+(.*)$/.exec(line);
-    if (!headingMatch || headingMatch[2] === undefined) continue;
-    const headingText = headingMatch[2].trim();
-    if (headingMatchesTarget(headingText, normalizedTargetArea)) {
-      matches.push({ file: filePath, line: i + 1, text: line });
-    }
-  }
-  return matches;
-}
-
-/** 見出し行全体との完全一致のみ（agentdev-design-file-manager Design「見出し行全体完全一致」準拠）。前方一致は廃止。 */
-export function headingMatchesTarget(headingText: string, targetArea: string): boolean {
-  return headingText === targetArea;
+  return findHeadingLines(content)
+    .filter((heading) => headingMatchesTarget(heading.text, normalizedTargetArea))
+    .map((heading) => ({ file: filePath, line: heading.line, text: heading.raw }));
 }
 
 /**
