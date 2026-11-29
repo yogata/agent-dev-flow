@@ -155,6 +155,10 @@ function listArtifactsRec(dirPath: string): ArtifactListing {
       const full = path.join(current, ent.name);
       if (direntPointsToDirectory(ent, full)) {
         if (ent.name === "node_modules") continue;
+        // Generated dependency artifacts (REQ-029-012): git-untracked
+        // install-time vendor output (textlint engine bundle, kuromoji dict)
+        // is not a distribution text artifact and is regenerated per host.
+        if (ent.name === "vendor") continue;
         const real = safeRealpath(full);
         if (visited.has(real)) continue;
         visited.add(real);

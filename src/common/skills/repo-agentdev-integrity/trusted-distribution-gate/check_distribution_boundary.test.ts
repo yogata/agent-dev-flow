@@ -81,9 +81,9 @@ beforeAll(() => {
     "# commands index\nNo concrete refs here.\n",
   );
 
-  // tests/ directory: detection-stimulus strings for the package's own
-  // detection tests; excluded from violation scanning under the canonical
-  // src/common source-path rule (Issue #2480).
+  // tests/ directories are detection-stimulus regions on canonical-tree
+  // paths (Issue #2480): src/common and src/opencode plugin tests both stay
+  // exempt from violation scanning in the source projection.
   writeFile(
     "src/common/skills/agentdev-foo/tests/plugin.test.ts",
     [
@@ -96,16 +96,25 @@ beforeAll(() => {
       "",
     ].join("\n"),
   );
-
-  // A tests-named arrangement OUTSIDE src/common is NOT exempted: the
-  // exclusion applies to the canonical source paths only, so a violation
-  // placed under a tests/ arrangement inside the distributed tree is
-  // detected (no tests-name exemption loophole).
   writeFile(
     "src/opencode/plugins/agentdev-foo/tests/plugin.test.ts",
     [
       "const leaked = \"ADR-0456\";",
       "export default leaked;",
+      "",
+    ].join("\n"),
+  );
+
+  // A tests-named arrangement inside the PLACED tree (.opencode/**) is NOT
+  // exempted in the link projection: placed copies are not canonical-tree
+  // paths, so the detection-stimulus exemption does not apply there
+  // (no tests-name exemption loophole).
+  writeFile(
+    ".opencode/plugins/agentdev-foo/tests/placed-violation.md",
+    [
+      "# placed violation",
+      "",
+      "Bad: ADR-0456 inside a placed tests-named arrangement.",
       "",
     ].join("\n"),
   );
@@ -224,18 +233,22 @@ describe("checkDistributionBoundary", () => {
     expect(report.stats.fixed_url_hits).toBeGreaterThan(0);
   });
 
-  test("excludes canonical src/common tests/ from scanning; detects tests-named placements outside it", () => {
-    const report = checkDistributionBoundary(TMP_ROOT);
-    const testsHits = report.failures.filter((f) =>
+  test("canonical-tree tests/ stay exempt in source; placed tests-named violations are detected in link (no name loophole)", () => {
+    const sourceReport = checkDistributionBoundary(TMP_ROOT, "source");
+    const sourceTestsHits = sourceReport.failures.filter((f) =>
       f.file.replace(/\\/g, "/").includes("/tests/"),
     );
-    // The canonical src/common tests/ arrangement stays exempt, while the
-    // tests-named placement outside src/common is detected (no name-based
-    // exemption loophole).
-    expect(testsHits.map((f) => f.file.replace(/\\/g, "/"))).toEqual([
-      expect.stringContaining("src/opencode/plugins/agentdev-foo/tests/"),
-    ]);
-    expect(testsHits.some((f) => f.matched === "ADR-0456")).toBe(true);
+    // Canonical-tree tests/ arrangements (both src/common and src/opencode
+    // plugin tests) are detection-stimulus regions and stay exempt.
+    expect(sourceTestsHits).toEqual([]);
+
+    const linkReport = checkDistributionBoundary(TMP_ROOT, "link");
+    const linkTestsHits = linkReport.failures.filter((f) =>
+      f.file.replace(/\\/g, "/").includes("/tests/"),
+    );
+    // Placed copies under tests-named arrangements carry no exemption.
+    expect(linkTestsHits.length).toBe(1);
+    expect(linkTestsHits[0]!.matched).toBe("ADR-0456");
   });
 
   test("excludes tools/<name>/local/ producer-internal area from violation scanning (REQ-009-016)", () => {

@@ -100,18 +100,25 @@ export function checkDistributionBoundary(
 
   const listing = collectTargets(repoRoot, projection);
 
-  // Exclusion is the Design-owned scan-target scope (boundary-scan-scope):
-  // src/common/ tests/ and tools/<name>/local/ are excluded by the canonical
-  // source-path rule, applied BEFORE the .opencode/** link mapping — so a
-  // violation placed under a tests/ or Local-named arrangement inside the
-  // distributed tree is NOT exempted. The unfiltered listing still fails
-  // closed below when it is empty (missing/unreachable projection).
-  const scanTextFiles = listing.textFiles.filter((file) =>
-    isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
-  );
-  const scanUnknownFiles = listing.unknownFiles.filter((file) =>
-    isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
-  );
+  // Exclusion is the Design-owned scan-target scope (boundary-scan-scope),
+  // decided on canonical-tree paths. The link projection (.opencode/**)
+  // enumerates placed copies rather than canonical-tree paths, so the
+  // tests-named / Local-named exemption does NOT apply there: a violation
+  // placed under a tests/ or Local-named arrangement inside the placed
+  // tree is detected (no tests-name exemption loophole). The unfiltered
+  // listing still fails closed below when it is empty (missing/unreachable
+  // projection).
+  const isCanonicalTreeProjection = projection === "source";
+  const scanTextFiles = isCanonicalTreeProjection
+    ? listing.textFiles.filter((file) =>
+        isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
+      )
+    : [...listing.textFiles];
+  const scanUnknownFiles = isCanonicalTreeProjection
+    ? listing.unknownFiles.filter((file) =>
+        isBoundaryScanTarget(normalizeFileForBaseline(file, repoRoot)),
+      )
+    : [...listing.unknownFiles];
 
   // Unknown extension fail-closed: each unknown-ext file is reported as an
   // adapter-failure Detection rather than silently skipped or scanned.

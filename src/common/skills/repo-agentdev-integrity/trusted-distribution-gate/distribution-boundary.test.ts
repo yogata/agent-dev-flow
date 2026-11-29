@@ -1895,13 +1895,21 @@ describe("shared gate (decideProjection)", () => {
 });
 
 describe("trusted gate scan scope", () => {
-  test("tests/ and tools local/ regions are not scan targets", () => {
+  test("canonical-tree tests/ are exempt in every projection collection; plugin originals stay excluded from link", () => {
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/scripts/tests/foo.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/tests/foo.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/tools/agentdev-gh/local/runner-local.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/SKILL.md")).toBe(true);
     expect(isBoundaryScanTarget("scripts/install.ps1")).toBe(true);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/retests/foo.md")).toBe(true);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-distribution-boundary-guard/tests/plugin.test.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-textlint-guard/tests/terminology.test.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-textlint-guard/gate.ts")).toBe(true);
+  });
+
+  test("repo-local plugin originals are excluded from consumer projections", () => {
+    expect(isConsumerProjectionScanTarget("src/common/skills/agentdev-x/SKILL.md")).toBe(true);
+    expect(isConsumerProjectionScanTarget("src/opencode/plugins/agentdev-distribution-boundary-guard/plugin.ts")).toBe(false);
   });
 
   test("repo-local plugin originals are excluded from consumer projections", () => {

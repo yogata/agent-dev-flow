@@ -64,7 +64,7 @@ describe("discoverProjectPrh（慣行パスの辞書発見）", () => {
   });
 });
 
-describe("プロジェクト用語の検出と構造除外（TS-002）", () => {
+describe("プロジェクト用語の検出と構造除外", () => {
   test("用語を散文で検出し、replacement（修正指針）を返す", async () => {
     const root = makeProject();
     writeTermDict(root, TERM_DOC);
