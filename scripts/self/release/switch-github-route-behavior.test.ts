@@ -98,18 +98,31 @@ function makeCheckoutConsumer(): { root: string; script: string } {
   return { root, script: path.join(root, "scripts", "switch-github-route.ps1") };
 }
 
-describe("switch-github-route / 本体リポジトリの誤実行停止", () => {
-  test("本体リポジトリでは何も変更せずに停止し、適切な公開入口を案内する", () => {
+describe("switch-github-route / 本体リポジトリおよびディレクトリ境界", () => {
+  test("本体リポジトリ（src/opencode を含む）でも GitHub 実行経路を切り替えられる", () => {
     const root = makeConsumerRepo("switch-selfhost-");
     try {
       fs.mkdirSync(path.join(root, "src", "opencode"), { recursive: true });
       fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
       fs.copyFileSync(SWITCH_PS1, path.join(root, "scripts", "switch-github-route.ps1"));
+      const r = runSwitch(path.join(root, "scripts", "switch-github-route.ps1"), ["-AgentHosts", "antigravity", "-Route", "gh"], root);
+      expect(r.exitCode).toBe(0);
+      expect(fs.existsSync(configPath(root))).toBe(true);
+      expect(fs.readFileSync(configPath(root)).equals(expectedConfigBytes("plugin", "gh"))).toBe(true);
+    } finally {
+      rmrf(root);
+    }
+  }, 60000);
+
+  test(".git がないディレクトリでは何も変更せずに停止する", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "switch-nogit-"));
+    try {
+      fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
+      fs.copyFileSync(SWITCH_PS1, path.join(root, "scripts", "switch-github-route.ps1"));
       const before = digestTree(root);
       const r = runSwitch(path.join(root, "scripts", "switch-github-route.ps1"), ["-AgentHosts", "codex", "-Route", "gh"], root);
       expect(r.exitCode).toBe(1);
-      expect(r.stdout).toContain("本体リポジトリ");
-      expect(r.stdout).toContain("scripts/self-sync.ps1 を使ってください");
+      expect(r.stdout).toContain(".git");
       expect(fs.existsSync(configPath(root))).toBe(false);
       expect(digestTree(root)).toEqual(before);
     } finally {

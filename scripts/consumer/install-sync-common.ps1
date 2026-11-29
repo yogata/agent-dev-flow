@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     scripts/install.ps1（consumer 向け公開入口）と scripts/self-sync.ps1
     （self-hosting 向け公開入口）が共有する導入・同期判定の単一定義モジュール。
@@ -27,10 +27,8 @@
     の読込前にこれらの変数を定義すること。入口固有の構成差（LocalMode
     リダイレクト、新規環境の既定配置対象）は関数パラメータで引き渡す。
     Codex/Antigravity 系の判定（agents 管理列挙エントリの変換・.agents 共有投影の
-    配置検出・選択確定・stale / 管理外判定）は consumer 入口のみが呼び出す。
-    self-hosting 入口は新ホストの投影を持たないため $AgentProjectionDir を定義
-    せずこれらを呼ばない（$AgentProjectionDir を参照する関数は未定義時に
-    何も返さない）。
+    配置検出・選択確定・stale / 管理外判定）は consumer 入口と self-hosting 入口の
+    双方が使用する（$AgentProjectionDir が未定義の場合のみ空を返す）。
 
     配布除外の正本（repo-local Plugin の consumer 配布除外）は本モジュールでは
     なく scripts/consumer/distribution-exclusion.ps1 が単一定義として所有する。
@@ -1034,4 +1032,74 @@ function Invoke-ThirdPartyDriftCheck {
         Write-Host "導入手順: 取得機構の CLI で third-party Skill を取得してください: $CliCommandHint"
         exit $ThirdPartyDriftExitCode
     }
+}
+
+function Get-AgentEntryTargets {
+    <#
+    .SYNOPSIS
+        Codex / Antigravity / Senpi 向けの .agents/ 管理対象エントリ
+        （agents:skills\<name> と agents:agentdev\<name>）を正本から組み立てる。
+    #>
+    param(
+        [string[]]$SelectedHosts = $ResolvedHosts,
+        [string[]]$SelectedAgentHosts = $ResolvedAgentHosts
+    )
+    $agentPlacementActive = $SelectedAgentHosts.Count -gt 0
+    if (-not $agentPlacementActive -and ($SelectedHosts -notcontains 'senpi')) { return @() }
+    $targets = [System.Collections.Generic.List[string]]::new()
+    if ($agentPlacementActive) {
+        $skillsSource = Join-Path $CommonSourceDir 'skills'
+        if (Test-Path -LiteralPath $skillsSource) {
+            Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
+                ForEach-Object { $targets.Add("agents:skills\$($_.Name)") }
+        }
+    }
+    $targets.Add('agents:agentdev\common')
+    if ($SelectedHosts -contains 'senpi') { $targets.Add('agents:agentdev\senpi') }
+    if ($SelectedAgentHosts -contains 'codex') { $targets.Add('agents:agentdev\codex') }
+    if ($SelectedAgentHosts -contains 'antigravity') { $targets.Add('agents:agentdev\antigravity') }
+    return ($targets | Sort-Object)
+}
+
+function Read-InstallStateRecord {
+    <#
+    .SYNOPSIS
+        .agentdev/install-state.json を3状態で読む（missing / invalid / ok）。
+    #>
+    param([string]$StatePath = $InstallStatePath)
+    if (-not $StatePath -or -not (Test-Path -LiteralPath $StatePath)) {
+        return [PSCustomObject]@{ Status = 'missing'; State = $null }
+    }
+    try {
+        $raw = [System.IO.File]::ReadAllText($StatePath)
+        $state = $raw | ConvertFrom-Json
+        if ($null -eq $state -or -not ($state.distributionVersion -is [string])) {
+            return [PSCustomObject]@{ Status = 'invalid'; State = $null }
+        }
+        return [PSCustomObject]@{ Status = 'ok'; State = $state }
+    } catch {
+        return [PSCustomObject]@{ Status = 'invalid'; State = $null }
+    }
+}
+
+function Write-InstallStateRecord {
+    <#
+    .SYNOPSIS
+        apply 完了時に .agentdev/install-state.json へ配布版と選択集合を記録する。
+    #>
+    param(
+        [string]$StatePath = $InstallStatePath,
+        [string]$VersionValue = $DistributionVersion,
+        [string[]]$SelectedAgentsList = $SelectedAgents
+    )
+    $parentDir = Split-Path -Parent $StatePath
+    if (-not (Test-Path -LiteralPath $parentDir)) {
+        New-Item -ItemType Directory -Path $parentDir -Force | Out-Null
+    }
+    $record = [ordered]@{
+        distributionVersion = if ($VersionValue) { $VersionValue } else { 'self-hosting' }
+        recordedAt = (Get-Date).ToUniversalTime().ToString('o')
+        selectedAgents = @($SelectedAgentsList)
+    }
+    [System.IO.File]::WriteAllText($StatePath, ($record | ConvertTo-Json) + "`n")
 }

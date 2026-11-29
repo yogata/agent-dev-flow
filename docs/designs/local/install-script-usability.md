@@ -63,9 +63,9 @@ clone コマンド例とソース ZIP 取得手順を案内表示する（REQ-00
   - 2) 乖離確認 → check
   - 3) 変更予測 → dry-run
 
-### 導入先での Codex・Antigravity の選択
+### Codex・Antigravity の選択
 
-OpenCode のみ、Senpi のみ、両方の選択と明示指定は既存ホスト用に維持する。導入先の対話選択と明示指定では Codex・Antigravity も選択対象とし、Codex と Antigravity は個別に選べる。選択したリポジトリ内だけに投影する。ホーム全域と本体リポジトリは新ホストの導入先にしない。配置検査と各ホストの動作確認は区別する。
+OpenCode のみ、Senpi のみ、両方の選択と明示指定は既存ホスト用に維持する。対話選択（`install.ps1`）と明示指定（`install.ps1` / `self-sync.ps1` の `-AgentHosts`）では Codex・Antigravity も選択対象とし、Codex と Antigravity は個別に選べる。選択したリポジトリ内だけに投影し、ホーム全域は導入先にしない。配置検査と各ホストの動作確認は区別する。
 
 ## dry-run/check/apply の技術的差
 

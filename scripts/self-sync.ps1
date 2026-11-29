@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Sync .opencode/ projection with selective junctions from src/opencode/ (self-hosting repo).
 
@@ -50,10 +50,14 @@
     省略可能。引数なし起動時（-Mode 未指定）は対話ウィザードが起動し、Mode を問う（REQ-009-040）。
 
 .PARAMETER Hosts
-    One of: opencode, senpi, both
-    配置対象ホストの選択（REQ-099-010）。省略時は現在の配置対象を検出して維持し、
-    検出不能（新規）は opencode（first-class reference harness）のみとする。
-    senpi / both を明示指定した場合のみ src/senpi/ → .senpi/ 投影を作成する。
+    One of: none, opencode, senpi, both
+    OpenCode / Senpi の配置対象選択（REQ-099-010）。省略時は現在の配置対象（または install-state.json）
+    を維持し、検出不能（新規）は opencode のみとする。
+
+.PARAMETER AgentHosts
+    One of: none, codex, antigravity, both
+    Codex / Antigravity の配置対象選択（REQ-099-010）。省略時は現在の配置対象（または install-state.json）
+    を維持し、未指定時は配置しない。
 
 .EXAMPLE
     ./scripts/self-sync.ps1
@@ -63,6 +67,7 @@
     ./scripts/self-sync.ps1 -Mode check
     ./scripts/self-sync.ps1 -Mode apply
     ./scripts/self-sync.ps1 -Mode apply -Hosts both
+    ./scripts/self-sync.ps1 -Mode apply -AgentHosts antigravity
 #>
 
 #Requires -Version 7.0
@@ -73,8 +78,12 @@ param(
     [string]$Mode,
 
     [Parameter()]
-    [ValidateSet('opencode', 'senpi', 'both')]
-    [string]$Hosts
+    [ValidateSet('none', 'opencode', 'senpi', 'both')]
+    [string]$Hosts,
+
+    [Parameter()]
+    [ValidateSet('none', 'codex', 'antigravity', 'both')]
+    [string]$AgentHosts
 )
 
 $ErrorActionPreference = 'Stop'
@@ -83,8 +92,12 @@ $RepoRoot = Split-Path $PSScriptRoot -Parent
 $CommonSourceDir = Join-Path $RepoRoot 'src\common'
 $OpencodeHostSourceDir = Join-Path $RepoRoot 'src\opencode'
 $SenpiHostSourceDir = Join-Path $RepoRoot 'src\senpi'
+$CodexHostSourceDir = Join-Path $RepoRoot 'src\codex'
+$AntigravityHostSourceDir = Join-Path $RepoRoot 'src\antigravity'
 $ProjectionDir = Join-Path $RepoRoot '.opencode'
 $SenpiProjectionDir = Join-Path $RepoRoot '.senpi'
+$AgentProjectionDir = Join-Path $RepoRoot '.agents'
+$InstallStatePath = Join-Path $RepoRoot '.agentdev\install-state.json'
 $CommandsDir = Join-Path $ProjectionDir 'commands'
 $SkillsDir = Join-Path $ProjectionDir 'skills'
 $ToolsDir = Join-Path $ProjectionDir 'tools'
@@ -262,35 +275,66 @@ if (-not $Mode) {
     Invoke-SyncSelfWizard
 }
 
-# 配置対象ホストの確定（REQ-099-010）。明示指定（-Hosts パラメータ）を最優先し、
-# 未指定時は現在の配置対象を検出して維持する。検出不能（新規）は opencode のみ
+# 4エージェント配置対象ホストの確定（REQ-099-010/036〜043）。明示指定（-Hosts / -AgentHosts）を最優先し、
+# 未指定時は install-state.json または現在の配置対象を検出して維持する。検出不能（新規）は opencode のみ
 # （first-class reference harness、DEC-049 決定(2)）。
-$ResolvedHosts = @(Resolve-TargetHosts -ExplicitHosts $Hosts -FallbackHosts @('opencode'))
-Write-Host "[INFO] Placement targets: $(Get-HostsDisplay -HostsValue $(if ($ResolvedHosts -contains 'opencode' -and $ResolvedHosts -contains 'senpi') { 'both' } elseif ($ResolvedHosts -contains 'opencode') { 'opencode' } else { 'senpi' }))"
-if ($Hosts) {
+$InstallStateRecord = Read-InstallStateRecord
+$detectedOpenExpansion = Expand-InstallHostsArg -HostsValue (Get-DetectedHosts)
+$DetectedHostsList = if ($null -eq $detectedOpenExpansion) { @() } else { @($detectedOpenExpansion) }
+$DetectedAgentSelection = @(Get-DetectedAgentDevSelection -AgentDevRoot (Join-Path $AgentProjectionDir 'agentdev'))
+$Selection = Resolve-AgentSelectionSet -ExplicitHosts $Hosts -ExplicitAgentHosts $AgentHosts `
+    -InstallState $InstallStateRecord.State -StateInvalid:($InstallStateRecord.Status -eq 'invalid') `
+    -DetectedHostsList $DetectedHostsList -DetectedAgentSelection $DetectedAgentSelection `
+    -HasAgentEntryProjection:(Test-HasAgentManagedProjection) -NewInstallFallbackOpenHosts @('opencode')
+if (-not $Selection.Resolved) {
+    Write-Host "[ERROR] $($Selection.Stop)"
+    exit 1
+}
+foreach ($selectionGuidance in $Selection.Guidance) {
+    Write-Host "[INFO] $selectionGuidance"
+}
+$SelectedAgents = @($Selection.SelectedAgents)
+$ResolvedHosts = @($SelectedAgents | Where-Object { $_ -in @('opencode', 'senpi') })
+$ResolvedAgentHosts = @($SelectedAgents | Where-Object { $_ -in @('codex', 'antigravity') })
+$AgentPlacementActive = [bool]($ResolvedAgentHosts.Count -gt 0)
+$AgentDevProjectionActive = $AgentPlacementActive -or ($ResolvedHosts -contains 'senpi')
+Write-Host "[INFO] Placement targets: $(Get-AgentSelectionDisplay -SelectedAgents $SelectedAgents)"
+if ($Hosts -or $AgentHosts) {
     Write-Host '[INFO] Placement targets were set by explicit selection.'
 } else {
-    Write-Host '[INFO] Placement targets were inherited from the current placement state (or defaulted to OpenCode only for a fresh repo). Use -Hosts to change them explicitly.'
+    Write-Host '[INFO] Placement targets were inherited from the current selection, placement state, or record. Use -Hosts / -AgentHosts to change them explicitly.'
 }
 if ($ResolvedHosts -contains 'senpi' -and -not (Test-Path -LiteralPath $SenpiHostSourceDir)) {
     Write-Host "[ERROR] Senpi 配置対象が選択されましたが、$RepoRoot/src/senpi/（Senpi 接続領域）が存在しません。-Hosts を見直してください。"
     exit 1
 }
-
-$targets = Get-SelectiveJunctionTargets
-
-# 依存を導入時生成する plugin package の vendor 完全性の前置確認（check モード以外は
-# 欠落・部分生成状態で fail-closed 停止し導入手順を案内する。check は乖離報告として扱う）
-$incompleteVendorPackages = @(Get-PluginPackagesWithUnresolvedVendor)
-if ($Mode -ne 'check' -and $incompleteVendorPackages.Count -gt 0) {
-    Write-Host '=== plugin 依存生成の前置確認 ==='
-    Show-PluginVendorGuidance -IncompletePackages $incompleteVendorPackages
+if ($ResolvedAgentHosts -contains 'codex' -and -not (Test-Path -LiteralPath $CodexHostSourceDir)) {
+    Write-Host "[ERROR] Codex 配置対象が選択されましたが、$RepoRoot/src/codex/（Codex 接続領域）が存在しません。-AgentHosts を見直してください。"
+    exit 1
+}
+if ($ResolvedAgentHosts -contains 'antigravity' -and -not (Test-Path -LiteralPath $AntigravityHostSourceDir)) {
+    Write-Host "[ERROR] Antigravity 配置対象が選択されましたが、$RepoRoot/src/antigravity/（Antigravity 接続領域）が存在しません。-AgentHosts を見直してください。"
     exit 1
 }
 
-# third-party Skill drift 検知（全モード共通。宣言済みで配置欠落は ERROR 停止し、
-# 宣言ファイルが解決できない環境は検査対象外として正常扱いする）
-Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir $SkillsDir -CliCommandHint 'bun src/common/tools/agentdev-third-party/cli.ts'
+$targets = Get-SelectiveJunctionTargets
+$agentEntryTargets = @(Get-AgentEntryTargets)
+
+# 依存を導入時生成する plugin package の vendor 完全性の前置確認（OpenCode 配置対象時のみ。
+# check モード以外は欠落・部分生成状態で fail-closed 停止し導入手順を案内する）
+if ($ResolvedHosts -contains 'opencode') {
+    $incompleteVendorPackages = @(Get-PluginPackagesWithUnresolvedVendor)
+    if ($Mode -ne 'check' -and $incompleteVendorPackages.Count -gt 0) {
+        Write-Host '=== plugin 依存生成の前置確認 ==='
+        Show-PluginVendorGuidance -IncompletePackages $incompleteVendorPackages
+        exit 1
+    }
+}
+
+# third-party Skill drift 検知（OpenCode 配置対象時のみ）
+if ($ResolvedHosts -contains 'opencode') {
+    Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir $SkillsDir -CliCommandHint 'bun src/common/tools/agentdev-third-party/cli.ts'
+}
 
 # ============================================================
 # CHECK MODE
@@ -323,30 +367,64 @@ if ($Mode -eq 'check') {
             Write-Host '[OK] .senpi/ is a real directory'
         }
     }
-
-    # 2. Parent directories must be real directories
-    foreach ($parentDir in @($CommandsDir, $SkillsDir)) {
-        $parentRel = $parentDir.Substring($ProjectionDir.Length).TrimStart('\', '/')
-        if (Test-Junction -Path $parentDir) {
-            Write-Host "[DIVERGENCE] .opencode/$parentRel is a junction (must be real directory)"
+    if ($AgentDevProjectionActive) {
+        if (Test-Junction -Path $AgentProjectionDir) {
+            Write-Host '[DIVERGENCE] .agents/ is a junction (must be real directory)'
             $divergences++
-        } elseif (-not (Test-Path -LiteralPath $parentDir)) {
-            Write-Host "[DIVERGENCE] .opencode/$parentRel does not exist"
+        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+            Write-Host '[DIVERGENCE] .agents/ does not exist'
             $divergences++
         } else {
-            Write-Host "[OK] .opencode/$parentRel is a real directory"
+            Write-Host '[OK] .agents/ is a real directory'
+        }
+        $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
+        if (Test-Junction -Path $agentDevRoot) {
+            Write-Host '[DIVERGENCE] .agents/agentdev is a junction (must be real directory)'
+            $divergences++
+        } elseif (-not (Test-Path -LiteralPath $agentDevRoot)) {
+            Write-Host '[DIVERGENCE] .agents/agentdev does not exist'
+            $divergences++
+        } else {
+            Write-Host '[OK] .agents/agentdev is a real directory'
+        }
+    }
+    if ($AgentPlacementActive) {
+        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+        if (Test-Junction -Path $agentSkillsRoot) {
+            Write-Host '[DIVERGENCE] .agents/skills is a junction (must be real directory)'
+            $divergences++
+        } elseif (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+            Write-Host '[DIVERGENCE] .agents/skills does not exist'
+            $divergences++
+        } else {
+            Write-Host '[OK] .agents/skills is a real directory'
         }
     }
 
-    # 2b. plugin 依存実体（導入時生成依存）: vendor 完全性。
-    # 欠落（部分生成状態を含む）は乖離として報告し、導入手順を案内する。
-    $checkIncompleteVendor = @(Get-PluginPackagesWithUnresolvedVendor)
-    if ($checkIncompleteVendor.Count -gt 0) {
-        Write-Host "[DIVERGENCE] plugin package dependency (vendor) missing or incomplete: $($checkIncompleteVendor -join ', ')"
-        Show-PluginVendorGuidance -IncompletePackages $checkIncompleteVendor
-        $divergences++
-    } else {
-        Write-Host '[OK] plugin package dependencies (vendor) exist'
+    # 2. Parent directories must be real directories (OpenCode placement only)
+    if ($ResolvedHosts -contains 'opencode') {
+        foreach ($parentDir in @($CommandsDir, $SkillsDir)) {
+            $parentRel = $parentDir.Substring($ProjectionDir.Length).TrimStart('\', '/')
+            if (Test-Junction -Path $parentDir) {
+                Write-Host "[DIVERGENCE] .opencode/$parentRel is a junction (must be real directory)"
+                $divergences++
+            } elseif (-not (Test-Path -LiteralPath $parentDir)) {
+                Write-Host "[DIVERGENCE] .opencode/$parentRel does not exist"
+                $divergences++
+            } else {
+                Write-Host "[OK] .opencode/$parentRel is a real directory"
+            }
+        }
+
+        # 2b. plugin 依存実体（導入時生成依存）: vendor 完全性。
+        $checkIncompleteVendor = @(Get-PluginPackagesWithUnresolvedVendor)
+        if ($checkIncompleteVendor.Count -gt 0) {
+            Write-Host "[DIVERGENCE] plugin package dependency (vendor) missing or incomplete: $($checkIncompleteVendor -join ', ')"
+            Show-PluginVendorGuidance -IncompletePackages $checkIncompleteVendor
+            $divergences++
+        } else {
+            Write-Host '[OK] plugin package dependencies (vendor) exist'
+        }
     }
 
     # 3. Check each expected junction (OpenCode scope and Senpi scope)
@@ -392,6 +470,28 @@ if ($Mode -eq 'check') {
         }
     }
 
+    # 3a. Check each expected agent-entry junction (.agents/skills and .agents/agentdev)
+    foreach ($agentEntry in $agentEntryTargets) {
+        $agentRel = Resolve-AgentEntryTargetRel -TargetEntry $agentEntry
+        $targetPath = Join-Path $AgentProjectionDir $agentRel
+        $expectedSource = Get-TargetSourcePath -RelPath $agentRel
+        if (-not (Test-Path -LiteralPath $targetPath)) {
+            Write-Host "[DIVERGENCE] Missing agent-entry junction: .agents/$agentRel"
+            $divergences++
+        } elseif (Test-Junction -Path $targetPath) {
+            $actualTarget = Get-JunctionTarget -Path $targetPath
+            if ($actualTarget -and (Test-Path -LiteralPath $actualTarget) -and ((Resolve-Path -LiteralPath $actualTarget).Path -eq (Resolve-Path -LiteralPath $expectedSource).Path)) {
+                Write-Host "[OK] Agent-entry junction: .agents/$agentRel"
+            } else {
+                Write-Host "[DIVERGENCE] Broken agent-entry junction: .agents/$agentRel (expected: $expectedSource, actual: $actualTarget)"
+                $divergences++
+            }
+        } else {
+            Write-Host "[DIVERGENCE] Exists but not a junction: .agents/$agentRel"
+            $divergences++
+        }
+    }
+
     # 4. Orphan detection (REQ-050-004 継承能力)。REQ-058:
     # 正本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
     # （検出のみでファイルシステムを変更しない。REQ-058-003）。
@@ -406,7 +506,15 @@ if ($Mode -eq 'check') {
     foreach ($unmanagedRel in (Get-UnmanagedProjectionJunctionRels -CurrentTargets $targets)) {
         Write-Host "[INFO] Junction not managed by AgentDevFlow (left untouched): $unmanagedRel"
     }
-    if ($staleJunctions.Count -eq 0) {
+    $staleAgentJunctions = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
+    foreach ($staleAgentItem in $staleAgentJunctions) {
+        Write-Host "[DIVERGENCE] Orphaned junction (apply removes it): $($staleAgentItem.RelPath)"
+        $divergences++
+    }
+    foreach ($unmanagedAgentRel in (Get-UnmanagedAgentProjectionJunctionRels -CurrentAgentEntryTargets $agentEntryTargets)) {
+        Write-Host "[INFO] Junction not managed by AgentDevFlow (left untouched): $unmanagedAgentRel"
+    }
+    if ($staleJunctions.Count -eq 0 -and $staleAgentJunctions.Count -eq 0) {
         Write-Host '[OK] No orphan junctions detected'
     }
 
@@ -488,6 +596,33 @@ if ($Mode -eq 'dry-run') {
             Write-Host '[OK] .senpi/ is a real directory'
         }
     }
+    if ($AgentDevProjectionActive) {
+        if (Test-Junction -Path $AgentProjectionDir) {
+            Write-Host '[INFO] Migration required: .agents/ is a junction'
+        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+            Write-Host '[INFO] .agents/ does not exist, would create as real directory'
+        } else {
+            Write-Host '[OK] .agents/ is a real directory'
+        }
+        $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
+        if (-not (Test-Path -LiteralPath $agentDevRoot)) {
+            Write-Host '[WOULD ADD] .agents/agentdev/ (real directory)'
+        } elseif (Test-Junction -Path $agentDevRoot) {
+            Write-Host '[ERROR] .agents/agentdev/ is a junction (unexpected state)'
+        } else {
+            Write-Host '[OK] .agents/agentdev/ exists as real directory'
+        }
+    }
+    if ($AgentPlacementActive) {
+        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+        if (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+            Write-Host '[WOULD ADD] .agents/skills/ (real directory)'
+        } elseif (Test-Junction -Path $agentSkillsRoot) {
+            Write-Host '[ERROR] .agents/skills/ is a junction (unexpected state)'
+        } else {
+            Write-Host '[OK] .agents/skills/ exists as real directory'
+        }
+    }
 
     # Parent directory status (OpenCode placement only)
     if ($ResolvedHosts -contains 'opencode') {
@@ -559,6 +694,32 @@ if ($Mode -eq 'dry-run') {
         }
     }
 
+    # .agents/ 投影の配置予測
+    foreach ($agentEntry in $agentEntryTargets) {
+        $agentRel = Resolve-AgentEntryTargetRel -TargetEntry $agentEntry
+        $targetPath = Join-Path $AgentProjectionDir $agentRel
+        $expectedSource = Get-TargetSourcePath -RelPath $agentRel
+        if (Test-Junction -Path $targetPath) {
+            $actualTarget = Get-JunctionTarget -Path $targetPath
+            if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
+                Write-Host "[OK] Already junctioned: .agents/$agentRel"
+            } elseif (Test-ManagedProjectionJunction -JunctionRel $agentRel -JunctionFullName $targetPath) {
+                if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
+                    Write-Host "[WOULD REMOVE] Wrong-target junction: .agents/$agentRel (actual: $actualTarget)"
+                } else {
+                    Write-Host "[WOULD REMOVE] Broken junction: .agents/$agentRel"
+                }
+                Write-Host "[WOULD ADD] Re-create junction: .agents/$agentRel -> $expectedSource"
+            } else {
+                Write-Host "[ERROR] Unmanaged junction at managed path (apply would keep it and report a conflict): .agents/$agentRel (actual: $actualTarget)"
+            }
+        } elseif (Test-Path -LiteralPath $targetPath) {
+            Write-Host "[ERROR] Path exists and is not a junction: .agents/$agentRel"
+        } else {
+            Write-Host "[WOULD ADD] Create junction: .agents/$agentRel -> $expectedSource"
+        }
+    }
+
     # REQ-058-004: stale 管理投影物（正本から除外・削除された管理対象 junction、および
     # 配置対象から明示変更により外れたホストの管理投影物）の削除予測を報告する（変更はしない）。
     Write-Host ''
@@ -574,7 +735,14 @@ if ($Mode -eq 'dry-run') {
     foreach ($unmanagedRel in (Get-UnmanagedProjectionJunctionRels -CurrentTargets $targets)) {
         Write-Host "[INFO] Junction not managed by AgentDevFlow (would be left untouched): $unmanagedRel"
     }
-    if ($dryRunStale.Count -eq 0) {
+    $dryRunAgentStale = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
+    foreach ($staleAgentItem in $dryRunAgentStale) {
+        Write-Host "[WOULD REMOVE] Stale managed junction: $($staleAgentItem.RelPath)"
+    }
+    foreach ($unmanagedAgentRel in (Get-UnmanagedAgentProjectionJunctionRels -CurrentAgentEntryTargets $agentEntryTargets)) {
+        Write-Host "[INFO] Junction not managed by AgentDevFlow (would be left untouched): $unmanagedAgentRel"
+    }
+    if ($dryRunStale.Count -eq 0 -and $dryRunAgentStale.Count -eq 0) {
         Write-Host '[OK] No stale managed junctions to remove'
     }
 
@@ -674,22 +842,61 @@ if ($Mode -eq 'apply') {
             Write-Host '[OK] .senpi/ exists as real directory'
         }
     }
-
-    # Step 2: Parent Directories
-    if (Test-Junction -Path $ProjectionDir) {
-        Write-Error '[ERROR] .opencode/ is a junction (must be real directory)'
-        exit 1
-    }
-
-    foreach ($parentRel in $ProjectionParentRels) {
-        $parentPath = Join-Path $ProjectionDir $parentRel
-        if (Test-Junction -Path $parentPath) {
-            Write-Error "[ERROR] .opencode/$parentRel is a junction (must be real directory)"
+    if ($AgentDevProjectionActive) {
+        if (Test-Junction -Path $AgentProjectionDir) {
+            Write-Host '[ACTION] Removing whole-directory junction .agents/'
+            $rmResult = cmd /c "rmdir `"$AgentProjectionDir`"" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                Write-Error "[ERROR] Failed to remove whole-directory junction: $rmResult"
+                exit 1
+            }
+            Write-Host '[ACTION] Creating .agents/ as real directory'
+            New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
+        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+            Write-Host '[ACTION] Creating .agents/ as real directory'
+            New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
+        } else {
+            Write-Host '[OK] .agents/ exists as real directory'
+        }
+        $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
+        if (Test-Junction -Path $agentDevRoot) {
+            Write-Error '[ERROR] .agents/agentdev is a junction (must be real directory)'
             exit 1
         }
-        if (-not (Test-Path -LiteralPath $parentPath)) {
-            Write-Host "[ACTION] Creating .opencode/$parentRel/ as real directory"
-            New-Item -ItemType Directory -Path $parentPath -Force | Out-Null
+        if (-not (Test-Path -LiteralPath $agentDevRoot)) {
+            Write-Host '[ACTION] Creating .agents/agentdev/ as real directory'
+            New-Item -ItemType Directory -Path $agentDevRoot -Force | Out-Null
+        }
+    }
+    if ($AgentPlacementActive) {
+        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+        if (Test-Junction -Path $agentSkillsRoot) {
+            Write-Error '[ERROR] .agents/skills is a junction (must be real directory)'
+            exit 1
+        }
+        if (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+            Write-Host '[ACTION] Creating .agents/skills/ as real directory'
+            New-Item -ItemType Directory -Path $agentSkillsRoot -Force | Out-Null
+        }
+    }
+
+    # Step 2: Parent Directories (OpenCode placement only)
+    if ($ResolvedHosts -contains 'opencode') {
+        if (Test-Junction -Path $ProjectionDir) {
+            Write-Error '[ERROR] .opencode/ is a junction (must be real directory)'
+            exit 1
+        }
+
+        foreach ($parentRel in $ProjectionParentRels) {
+            $parentPath = Join-Path $ProjectionDir $parentRel
+            if (Test-Junction -Path $parentPath) {
+                Write-Error "[ERROR] .opencode/$parentRel is a junction (must be real directory)"
+                exit 1
+            }
+            if (-not (Test-Path -LiteralPath $parentPath)) {
+                Write-Host "[ACTION] Creating .opencode/$parentRel/ as real directory"
+                New-Item -ItemType Directory -Path $parentPath -Force | Out-Null
+            }
         }
     }
 
@@ -789,6 +996,47 @@ if ($Mode -eq 'apply') {
         }
     }
 
+    # Step 3a: .agents/ junctions (.agents/skills/agentdev-* and .agents/agentdev/<area>)
+    foreach ($agentEntry in $agentEntryTargets) {
+        $agentRel = Resolve-AgentEntryTargetRel -TargetEntry $agentEntry
+        $targetPath = Join-Path $AgentProjectionDir $agentRel
+        $sourcePath = Get-TargetSourcePath -RelPath $agentRel
+
+        if (Test-Junction -Path $targetPath) {
+            if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $sourcePath) {
+                Write-Host "[OK] Already junctioned: .agents/$agentRel"
+                continue
+            } elseif (Test-ManagedProjectionJunction -JunctionRel $agentRel -JunctionFullName $targetPath) {
+                $actualTarget = Get-JunctionTarget -Path $targetPath
+                if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
+                    Write-Host "[ACTION] Removing junction (wrong target): .agents/$agentRel"
+                } else {
+                    Write-Host "[ACTION] Removing broken junction: .agents/$agentRel"
+                }
+                cmd /c "rmdir `"$targetPath`"" 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Error "[ERROR] Failed to remove junction: .agents/$agentRel"
+                    exit 1
+                }
+            } else {
+                $actualTarget = Get-JunctionTarget -Path $targetPath
+                Write-Host "[ERROR] Unmanaged junction at managed path (kept, not replaced): .agents/$agentRel (actual: $actualTarget)"
+                $applyConflicts.Add(".agents/$agentRel")
+                continue
+            }
+        } elseif (Test-Path -LiteralPath $targetPath) {
+            Write-Error "[ERROR] Path exists and is not a junction: .agents/$agentRel"
+            exit 1
+        }
+
+        Write-Host "[ACTION] Creating junction: .agents/$agentRel -> $sourcePath"
+        $result = cmd /c "mklink /J `"$targetPath`" `"$sourcePath`" 2>&1"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "[ERROR] Failed to create junction .agents/${agentRel}: $result"
+            exit 1
+        }
+    }
+
     # Step 3b: Plugin loader shims (depth-1 re-export files)
     Write-Host ''
     Write-Host '--- Plugin loader shims ---'
@@ -845,11 +1093,23 @@ if ($Mode -eq 'apply') {
             $applyRemoveFailures.Add($staleItem.RelPath)
         }
     }
+    $applyAgentStale = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
+    foreach ($staleAgentItem in $applyAgentStale) {
+        Write-Host "[ACTION] Removing stale managed junction: $($staleAgentItem.RelPath)"
+        $rmResult = cmd /c "rmdir `"$($staleAgentItem.FullName)`"" 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "[ERROR] Failed to remove stale managed junction: $($staleAgentItem.RelPath) ($rmResult)"
+            $applyRemoveFailures.Add($staleAgentItem.RelPath)
+        }
+    }
     # 管理物判定不能な junction は削除せず報告のみ（REQ-058-008）
     foreach ($unmanagedRel in (Get-UnmanagedProjectionJunctionRels -CurrentTargets $targets)) {
         Write-Host "[INFO] Junction not managed by AgentDevFlow (left untouched): $unmanagedRel"
     }
-    if ($applyStale.Count -eq 0) {
+    foreach ($unmanagedAgentRel in (Get-UnmanagedAgentProjectionJunctionRels -CurrentAgentEntryTargets $agentEntryTargets)) {
+        Write-Host "[INFO] Junction not managed by AgentDevFlow (left untouched): $unmanagedAgentRel"
+    }
+    if ($applyStale.Count -eq 0 -and $applyAgentStale.Count -eq 0) {
         Write-Host '[OK] No stale managed junctions to remove'
     }
     # REQ-058-011: 削除失敗が残る場合は成功として扱わず、判別可能な終了コードで報告する
@@ -883,6 +1143,8 @@ if ($Mode -eq 'apply') {
                 Write-Host "[INFO] Skipping repo-local skill: skills\$($_.Name)"
             }
     }
+
+    Write-InstallStateRecord -VersionValue 'self-hosting'
 
     Write-Host ''
     Write-Host 'Sync complete.'
