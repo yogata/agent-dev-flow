@@ -4,14 +4,13 @@
 //
 // Covers the distribution contract under the version-pin-only distribution
 // model (vendor artifacts are NOT shipped):
-//   - consumer install (git-clone style and source-ZIP style checkouts)
+//   - consumer install (git clone style checkout; introduction is unified on
+//     Git clone'd ADF checkouts)
 //     projects plugins/agentdev-textlint-guard with a depth-1 loader shim, and
 //     the install fails closed when the install-time dependency artifacts
 //     (vendor/) are missing or partially generated, guiding the resolution
 //     steps (bun install && bun run build:engine) without generating or
 //     fetching anything itself
-//   - archive install (scripts/consumer/archive/install.ps1 copy mode) behaves
-//     the same: exit 6 with resolution guidance until vendor/ is complete
 //   - after the resolution steps are run (bun install -> build:engine ->
 //     node_modules removed; bun install performs network fetching — this is
 //     the documented install-time resolution), the final gate runs from every
@@ -38,7 +37,6 @@ import { placeMechanicalStepSkillScripts } from "./mechanical-step-skills.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..", "..");
 const INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "install.ps1");
-const ARCHIVE_INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "archive", "install.ps1");
 const SELF_SYNC_PS1 = path.join(REPO_ROOT, "scripts", "self-sync.ps1");
 const PLUGIN_SOURCE_DIR = path.join(REPO_ROOT, "src", "opencode", "plugins", "agentdev-textlint-guard");
 
@@ -295,7 +293,6 @@ describe("agentdev-textlint-guard distribution / consumer install (TS-005 / TS-0
   }
 
   consumerScenario("git clone checkout", true);
-  consumerScenario("source ZIP checkout (.git absent inside the plugin checkout)", false);
 
   test("OpenCode deselected: apply succeeds without the textlint vendor artifacts and without the vendor guidance (REQ-099-041)", () => {
     const root = buildConsumerFixture(true);
@@ -313,8 +310,8 @@ describe("agentdev-textlint-guard distribution / consumer install (TS-005 / TS-0
       expect(apply.stdout).not.toContain("bun run build:engine");
       expect(fs.existsSync(path.join(root, ".opencode", "plugins", "agentdev-textlint-guard"))).toBe(false);
 
-      // Senpi 選択の配置と接続投影は行われる
-      expect(fs.existsSync(path.join(root, ".senpi", "skills", "agentdev-workflow-case-run", "SKILL.md"))).toBe(true);
+      // Senpi 選択の配置と接続投影は行われる（入口投影は共通配置 .agents/skills/）
+      expect(fs.existsSync(path.join(root, ".agents", "skills", "agentdev-workflow-case-run", "SKILL.md"))).toBe(true);
       expect(fs.existsSync(path.join(root, ".agents", "agentdev", "common"))).toBe(true);
 
       const record = JSON.parse(fs.readFileSync(path.join(root, ".agentdev", "install-state.json"), "utf-8")) as {
@@ -327,63 +324,6 @@ describe("agentdev-textlint-guard distribution / consumer install (TS-005 / TS-0
   }, 600000);
 });
 
-describe("agentdev-textlint-guard distribution / archive install (TS-005)", () => {
-  test("archive installer: vendor 欠落で exit 6 停止と案内、導入手順後の再実行成功と offline gate", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "adftl-arc-"));
-    try {
-      // DEC-049 canonical archive layout: commands/skills under src/common/,
-      // plugins under src/opencode/plugins/. The default selection (OpenCode +
-      // Senpi) also requires the src/senpi/ connection area in the archive.
-      const stageSrc = path.join(root, "archive", "src");
-      fs.mkdirSync(path.join(stageSrc, "common", "commands", "agentdev"), { recursive: true });
-      fs.writeFileSync(path.join(stageSrc, "common", "commands", "agentdev", "case-run.md"), "# case-run\n", "utf8");
-      fs.mkdirSync(path.join(stageSrc, "common", "skills", "agentdev-workflow-case-run"), { recursive: true });
-      fs.writeFileSync(path.join(stageSrc, "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "# case-run\n", "utf8");
-      fs.mkdirSync(path.join(stageSrc, "opencode", "plugins"), { recursive: true });
-      placeRealPlugin(path.join(stageSrc, "opencode", "plugins"));
-      fs.mkdirSync(path.join(stageSrc, "senpi"), { recursive: true });
-      fs.writeFileSync(path.join(stageSrc, "senpi", "README.md"), "# senpi\n", "utf8");
-
-      const target = path.join(root, "consumer", ".opencode");
-      const installerArgs = ["-Source", stageSrc, "-Target", target, "-Mode", "copy"];
-
-      // 依存未生成のまま installer → exit 6（fail-closed）と導入手順案内
-      const blocked = runPwsh(ARCHIVE_INSTALL_PS1, installerArgs, root);
-      expect(blocked.exitCode).toBe(6);
-      expectVendorGuidance(blocked.stdout);
-
-      // 案内の導入手順を配置先 plugin package 配下で実行（ネットワーク取得を含む）
-      const installedPlugin = path.join(target, "plugins", "agentdev-textlint-guard");
-      runDependencyResolution(installedPlugin);
-      expectVendorComplete(installedPlugin);
-
-      // 再実行 → 成功
-      const r = runPwsh(ARCHIVE_INSTALL_PS1, installerArgs, root);
-      expect(r.exitCode).toBe(0);
-
-      const pluginsDir = path.join(target, "plugins");
-      const pluginDir = path.join(pluginsDir, "agentdev-textlint-guard");
-      expect(fs.existsSync(path.join(pluginDir, "plugin.ts"))).toBe(true);
-      expect(fs.existsSync(path.join(pluginDir, "gate.ts"))).toBe(true);
-      expect(fs.existsSync(path.join(pluginDir, "vendor", "textlint-engine.bundle.json"))).toBe(true);
-      expectShim(pluginsDir);
-
-      // archive 導入は実ファイル配置（junction-free）
-      const stat = fs.lstatSync(pluginDir);
-      expect(stat.isSymbolicLink()).toBe(false);
-
-      const consumerRoot = path.join(root, "consumer");
-      assertNoNodeModules(consumerRoot);
-      writeDocs(consumerRoot, { "docs/ok.md": CLEAN_DOC, "docs/violating.md": VIOLATING_DOC });
-      const gate = runGateFrom(pluginDir, consumerRoot);
-      expect(gate.exitCode).toBe(1);
-      expect(gate.stdout).toContain("violating.md");
-      expect(gate.stdout).toContain("no-hankaku-kana");
-    } finally {
-      rmrf(root);
-    }
-  }, 600000);
-});
 
 describe("agentdev-textlint-guard engine-bundle error guidance (TS-005)", () => {
   test("vendor 不在の loadEngine エラー detail に導入手順案内を含める", async () => {
@@ -416,11 +356,9 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
       path.join(REPO_ROOT, "scripts", "self", "release", "package-release-archive.ps1"),
       "utf8",
     );
-    const archiveInstall = fs.readFileSync(ARCHIVE_INSTALL_PS1, "utf8");
     for (const [name, text] of [
       ["install.ps1", install],
       ["package-release-archive.ps1", release],
-      ["archive install.ps1", archiveInstall],
     ] as const) {
       // 除外集合は配布除外正本モジュールの参照・導出で決定される（正本1箇所化）。
       // 各入口は inline の除外リスト定義を持たない。
@@ -438,8 +376,7 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
       expect(repoLocalMatch[1]).toContain("agentdev-distribution-boundary-guard");
       expect(repoLocalMatch[1]).not.toContain("agentdev-textlint-guard");
     }
-    // 正本ファイルは純 ASCII であること（archive installer が Windows PowerShell 5.1
-    // で読むため、非 ASCII バイトがあると cp1252 解釈で破損する）
+    // 正本ファイルは純 ASCII であること（ANSI 解釈ホストでも破損しない前提）
     const canonBytes = fs.readFileSync(CANON_PS1);
     for (const b of canonBytes) {
       expect(b).toBeLessThanOrEqual(0x7f);
