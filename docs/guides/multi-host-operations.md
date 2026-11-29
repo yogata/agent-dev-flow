@@ -15,7 +15,7 @@ AgentDevFlow は共通原本とホスト別接続領域に分かれる。
 | Codex 接続 | `src/codex/` | Codex 用 Skill 探索接続、GitHub 接続 adapter、入口構成、文書管理の接続指示 |
 | Antigravity 接続 | `src/antigravity/` | Antigravity 用 Skill 探索接続、GitHub 接続 adapter、入口構成、文書管理の接続指示 |
 
-導入時の投影は installer が行う。OpenCode 配置対象では `.opencode/` 配下の commands、skills、tools、plugins が共通原本へのジャンクションになる。Senpi 配置対象では、共通原本の `agentdev-*` スキルが Senpi 公開入口 `.senpi/skills/` へ個別ジャンクションとして投影され、あわせて接続投影として `.agents/agentdev/common`（共通原本全体）と `.agents/agentdev/senpi`（Senpi 接続領域全体）が配置される。Codex・Antigravity 配置対象（`-AgentHosts` による明示選択）では、共有入口 root `.agents/skills/` へ共通原本の `agentdev-*` スキルがジャンクションとして投影され、あわせて接続投影として `.agents/agentdev/common` と各ホスト接続領域全体（`.agents/agentdev/codex`、`.agents/agentdev/antigravity`）が配置される。投影の選択と切替手順は [Consumer Project 導入](consumer-project-setup.md) を参照する。
+導入時の投影は installer が行う。スキル入口投影は全4エージェントの共通配置であり、共通原本の `agentdev-*` スキルが `.agents/skills/` へ個別ジャンクションとして投影される（選択集合が空でない限り常に配置される。ホスト別のスキル複製配置 `.opencode/skills/agentdev-*`・`.senpi/skills/agentdev-*` は持たない）。OpenCode 配置対象では `.opencode/` 配下の commands、tools、plugins が共通原本へのジャンクションになる（OpenCode 接続投影）。Senpi 配置対象では接続投影として `.agents/agentdev/common`（共通原本全体）と `.agents/agentdev/senpi`（Senpi 接続領域全体）が配置される。Codex・Antigravity 配置対象では接続投影として `.agents/agentdev/common` と各ホスト接続領域全体（`.agents/agentdev/codex`、`.agents/agentdev/antigravity`）が配置される。投影の選択と切替手順は [Consumer Project 導入](consumer-project-setup.md) を参照する。
 
 両ホストの公開入口は同じ共通原本を参照する。ホスト別の業務手順のコピーは存在せず、共通原本への編集が両ホストへ反映される。
 
@@ -189,7 +189,7 @@ bun <plugin 配置>/gate.ts --root <対象 worktree のパス>
 両ホストで業務名と引数の意味を維持する（REQ-099-003、REQ-002-009）。名前空間と呼出し構文の表記は次のとおり異なる。
 
 - OpenCode: `/agentdev/<業務名>`。slash command である。`.opencode/commands/agentdev/` に投影された command 本文が Workflow Skill へ委譲する
-- Senpi: `agentdev-workflow-<業務名>`。skill 名である。Skill 探索接続が Senpi 公開入口 `.senpi/skills/` を優先し、共通原本 `src/common/skills/` へ fallback する
+- Senpi: `agentdev-workflow-<業務名>`。skill 名である。Skill 探索接続が共通スキル入口投影 `.agents/skills/` を優先し、共通原本 `src/common/skills/` へ fallback する
 - Codex と Antigravity: Senpi と同じ `agentdev-workflow-<業務名>` を公開入口とする。入口 root は Codex・Antigravity とも `.agents/skills` である（限定配布）
 
 引数の意味は command 本文と Workflow Skill 本文が共通原本の単一原本であるため、両ホストで同一である。Custom Tool の引数も host 非依存の公開スキーマ（`src/common/tools/agentdev-*/public-schema.ts`）を共通参照する。

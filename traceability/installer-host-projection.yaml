@@ -10,6 +10,7 @@ implementation:
     - REQ-099-039
     - REQ-099-040
     - REQ-099-041
+    - REQ-099-042
     - REQ-009-040
     - REQ-009-042
     - REQ-009-053
@@ -33,6 +34,7 @@ implementation:
     - REQ-099-036
     - REQ-099-037
     - REQ-099-038
+    - REQ-099-042
     - REQ-029-012
     - REQ-097-002
     - REQ-050-015
@@ -42,16 +44,6 @@ implementation:
     - REQ-058-006
     - REQ-058-008
     - REQ-058-012
-  scripts/consumer/archive/install.ps1:
-    - REQ-029-012
-    - REQ-097-002
-    - REQ-099-020
-    - REQ-099-036
-    - REQ-099-037
-    - REQ-099-038
-    - REQ-099-039
-    - REQ-099-040
-    - REQ-099-042
   scripts/consumer/install-sync-common.ps1:
     - REQ-058-001
     - REQ-058-008
@@ -65,6 +57,7 @@ implementation:
     - REQ-099-038
     - REQ-099-039
     - REQ-099-040
+    - REQ-099-042
   scripts/consumer/distribution-exclusion.ps1:
     - REQ-052-006
   src/common/VERSION:
@@ -74,9 +67,6 @@ verification:
     - REQ-099-010
     - REQ-099-011
     - REQ-099-012
-  scripts/self/release/package-release-archive.test.ts:
-    - REQ-099-020
-    - REQ-099-042
   scripts/self/release/install-check-mechanical-prerequisites.Tests.ps1:
     - REQ-009-053
     - REQ-009-054

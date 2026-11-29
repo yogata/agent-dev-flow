@@ -58,7 +58,6 @@ const UNIFIED_FUNCTIONS = [
   "Get-StaleManagedJunctions",
   "Get-UnmanagedProjectionJunctionRels",
   "Resolve-AgentEntryTargetRel",
-  "Test-HasAgentManagedProjection",
   "Expand-InstallAgentHostsArg",
   "Get-AgentDevSourceDir",
   "Get-AgentSelectionRecord",
@@ -92,7 +91,7 @@ function makeTmpDir(prefix: string): string {
 
 describe("distribution exclusion canon / single-derivation structure", () => {
   test("consumer distribution entries reference the canon and define no inline exclusion list", () => {
-    for (const rel of ["scripts/install.ps1", "scripts/self/release/package-release-archive.ps1", "scripts/consumer/archive/install.ps1"]) {
+    for (const rel of ["scripts/install.ps1", "scripts/self/release/package-release-archive.ps1"]) {
       const text = read(rel);
       expect(text).toContain("distribution-exclusion.ps1");
       expect(text).not.toMatch(/\$repoLocalPluginNames?\s*=\s*@\(/i);
@@ -147,33 +146,24 @@ describe("distribution exclusion canon / resolution equality across entry contex
     expect(r.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
   });
 
-  test("archive installer canon resolution hits the archive layout and the repository layout", () => {
-    const archiveLayout = makeTmpDir("adf-canon-archive-");
-    const repoLayout = makeTmpDir("adf-canon-repo-");
+  test("canon resolution hits the consumer scripts layout", () => {
+    const consumerLayout = makeTmpDir("adf-canon-consumer-");
     try {
-      // archive layout: canon staged next to the projected scripts/install.ps1
-      fs.mkdirSync(path.join(archiveLayout, "scripts", "consumer"), { recursive: true });
-      fs.copyFileSync(CANON_PS1, path.join(archiveLayout, "scripts", "consumer", "distribution-exclusion.ps1"));
-      // repository layout: canon at scripts/consumer/ (installer original at scripts/consumer/archive/)
-      fs.mkdirSync(path.join(repoLayout, "scripts", "consumer"), { recursive: true });
-      fs.copyFileSync(CANON_PS1, path.join(repoLayout, "scripts", "consumer", "distribution-exclusion.ps1"));
-      const snippet = (psRoot: string) => [
+      fs.mkdirSync(path.join(consumerLayout, "scripts", "consumer"), { recursive: true });
+      fs.copyFileSync(CANON_PS1, path.join(consumerLayout, "scripts", "consumer", "distribution-exclusion.ps1"));
+      const snippet = [
         `$ErrorActionPreference='Stop'`,
         `$found=$null`,
-        `foreach ($c in @((Join-Path '${psRoot.replace(/\\/g, "/")}' 'consumer/distribution-exclusion.ps1'), (Join-Path '${psRoot.replace(/\\/g, "/")}' '../distribution-exclusion.ps1'))) { if (Test-Path -LiteralPath $c) { $found=$c; break } }`,
+        `foreach ($c in @((Join-Path '${consumerLayout.replace(/\\/g, "/")}/scripts' 'consumer/distribution-exclusion.ps1'), (Join-Path '${consumerLayout.replace(/\\/g, "/")}/scripts' '../distribution-exclusion.ps1'))) { if (Test-Path -LiteralPath $c) { $found=$c; break } }`,
         `if ($null -eq $found) { exit 5 }`,
         `. $found`,
         `(@($RepoLocalPluginNames) -join ',')`,
       ].join("; ");
-      const fromArchive = runPwshScript(snippet(path.join(archiveLayout, "scripts")));
-      expect(fromArchive.exitCode).toBe(0);
-      expect(fromArchive.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
-      const fromRepo = runPwshScript(snippet(path.join(repoLayout, "scripts", "consumer", "archive")));
-      expect(fromRepo.exitCode).toBe(0);
-      expect(fromRepo.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
+      const r = runPwshScript(snippet);
+      expect(r.exitCode).toBe(0);
+      expect(r.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
     } finally {
-      fs.rmSync(archiveLayout, { recursive: true, force: true });
-      fs.rmSync(repoLayout, { recursive: true, force: true });
+      fs.rmSync(consumerLayout, { recursive: true, force: true });
     }
   });
 });
@@ -251,7 +241,6 @@ describe("shared judgment module / judgment equality across entry configurations
       `$r8 = Resolve-AgentSelectionSet -ExplicitHosts 'both' -ExplicitAgentHosts 'codex' -InstallState ([pscustomobject]@{ selectedAgents = @('bogus') })`,
       `$r9 = Resolve-AgentSelectionSet -StateInvalid`,
       `$r10 = Resolve-AgentSelectionSet -StateInvalid -ExplicitHosts 'opencode' -ExplicitAgentHosts 'codex'`,
-      `$r11 = Resolve-AgentSelectionSet -HasAgentEntryProjection`,
       `[pscustomobject]@{`,
       `  explicitAll = (@($r1.SelectedAgents) -join ',') + '|' + $r1.Resolved`,
       `  explicitAgentCodexFresh = (@($r2.SelectedAgents) -join ',')`,
@@ -264,7 +253,6 @@ describe("shared judgment module / judgment equality across entry configurations
       `  invalidRecordBothExplicit = (@($r8.SelectedAgents) -join ',')`,
       `  stateInvalidOmitted = ('' + $r9.Resolved) + '|' + ($null -ne $r9.Stop)`,
       `  stateInvalidBothExplicit = (@($r10.SelectedAgents) -join ',')`,
-      `  ambiguousAgentEntry = ('' + $r11.Resolved) + '|' + ($r11.Stop -like '*-AgentHosts*')`,
       `} | ConvertTo-Json -Compress`,
     ].join("\n");
     const r = runPwshScript(script);
@@ -281,6 +269,5 @@ describe("shared judgment module / judgment equality across entry configurations
     expect(report.invalidRecordBothExplicit).toBe("opencode,senpi,codex");
     expect(report.stateInvalidOmitted).toBe("False|True");
     expect(report.stateInvalidBothExplicit).toBe("opencode,codex");
-    expect(report.ambiguousAgentEntry).toBe("False|True");
   });
 });

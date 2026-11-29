@@ -6,8 +6,11 @@
 // re-implement any discovery rule.
 //
 // Binding contract:
-//   - Entry root: <workspaceRoot>/.senpi/skills/ is the Senpi public entry
-//     projection (the installer populates it from the canonical skills).
+//   - Entry root: <workspaceRoot>/.agents/skills/ is the common skill entry
+//     projection shared by all 4 agents (the installer populates it from the
+//     canonical skills; Senpi reads it through its own official
+//     shared-placement capability). No per-host duplicated skill placement
+//     exists.
 //   - Canonical root: the installed common copy
 //     <repoRoot>/.agents/agentdev/common/skills/ (release install placement,
 //     checkout junction) is preferred when present; <repoRoot>/src/common/
@@ -33,8 +36,8 @@ import {
   type SkillEntry,
 } from "../../common/skills/agentdev-skill-resolution/scripts/src/skill-resolution.ts";
 
-/** Senpi public entry skills dir, relative to the workspace root. */
-export const SENPI_ENTRY_SKILLS_DIR = ".senpi/skills";
+/** Common skill entry projection dir for all 4 agents, relative to the workspace root. */
+export const SENPI_ENTRY_SKILLS_DIR = ".agents/skills";
 
 /** Common canonical skills dir, relative to the repo root (source fallback). */
 export const SENPI_CANONICAL_SKILLS_DIR = "src/common/skills";

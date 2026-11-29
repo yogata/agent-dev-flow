@@ -30,28 +30,28 @@
     instead of inference (REQ-099-043). Legacy installs without a record are
     inferred from ownership-confirmed placements, with the legacy agentHosts
     field as an auxiliary signal (REQ-099-040).
-    - OpenCode projection (into .opencode/):
+    - Shared skill entry projection (into .agents/skills/): each agentdev-*
+      skill directory of .agentdev-plugin/src/common/skills/ is projected as
+      an individual junction (the enumeration depends on the placement
+      contract (directory structure) only, never on individual implementation
+      files). This is the single common entry root for all 4 agents (OpenCode,
+      Senpi, Codex, Antigravity): it is placed whenever the selection set is
+      non-empty (the empty selection is rejected before any placement), and
+      hosts read it through their own official shared-placement capability.
+      No per-host duplicated skill placement is created; legacy managed copies
+      at .opencode/skills/agentdev-* and .senpi/skills/agentdev-* are reported
+      stale and removed by apply.
+    - OpenCode connection projection (into .opencode/):
       - .opencode/commands/agentdev/  = junction -> .agentdev-plugin/src/common/commands/agentdev/
-      - .opencode/skills/agentdev-*/  = individual junctions -> .agentdev-plugin/src/common/skills/agentdev-*/
       - .opencode/tools/agentdev-*/   = individual junctions -> .agentdev-plugin/src/common/tools/agentdev-*/
         (Custom Tool distribution type)
       - .opencode/plugins/agentdev-*/ = individual junctions -> .agentdev-plugin/src/opencode/plugins/agentdev-*/
         (Plugin / Hook distribution type)
-    - Senpi entry projection (into .senpi/skills/): each agentdev-* skill
-      directory of .agentdev-plugin/src/common/skills/ is projected as an
-      individual junction (the enumeration depends on the placement contract
-      (directory structure) only, never on individual implementation files).
     - Senpi connection projection (into .agents/agentdev/senpi/): the whole
       host connection area .agentdev-plugin/src/senpi/ is projected as one
       junction, placed together with .agents/agentdev/common because the
       senpi modules import the shared library via relative paths that resolve
       through the sibling common/ area.
-    - Codex / Antigravity entry projection (into .agents/skills/): each
-      agentdev-* skill directory of .agentdev-plugin/src/common/skills/ is
-      projected as an individual junction (shared entry root for both hosts,
-      kept while either host is selected). Selection is explicit-only
-      (-AgentHosts or the wizard); explicit none marks the placed projection
-      stale.
     - Codex / Antigravity connection projection (into .agents/agentdev/):
       the runtime assets these hosts resolve at run time (command bodies,
       the shared skill-discovery library, the agentdev_gh engine + gh runner,
@@ -209,8 +209,11 @@ $LocalSourceDir = Join-Path $PluginPath 'src\common\tools\agentdev-gh\local'
 $LegacyUnifiedSourceDir = Join-Path $PluginPath 'src\opencode'
 
 $ProjectionDir = Join-Path $RepoRoot '.opencode'
+# .senpi/ は統一後の配置対象ではない。旧配置（.senpi/skills 入口投影・自己ホスト接続投影）
+# を持つ既存導入の移行検出（管理物検出・stale 除去対象の検出）にのみ使用する。
 $SenpiProjectionDir = Join-Path $RepoRoot '.senpi'
-# Codex / Antigravity 共有入口投影の root（.agents/skills/。REQ-009-040）。
+# 共有スキル入口投影と接続投影の root（.agents/skills/、.agents/agentdev/）。
+# 入口投影は選択集合が空でない限り（常に非空）配置される共通配置である。
 $AgentProjectionDir = Join-Path $RepoRoot '.agents'
 $CommandsDir = Join-Path $ProjectionDir 'commands'
 $SkillsDir = Join-Path $ProjectionDir 'skills'
@@ -218,15 +221,18 @@ $ToolsDir = Join-Path $ProjectionDir 'tools'
 $PluginsDir = Join-Path $ProjectionDir 'plugins'
 
 # Parent directories that must exist as real directories (junction parents).
-# The Senpi projection root itself is the managed parent of its subdirectories.
-$ProjectionParentDirs = @($CommandsDir, $SkillsDir, $ToolsDir, $PluginsDir)
+# .opencode/skills は統一後の配置対象ではない。旧配置（.opencode/skills/agentdev-*）
+# の移行検出と stale 検出のため $ProjectionParentRels スキャンには含め、作成・検査対象
+# （$ProjectionParentCreateRels / $ProjectionParentDirs）からは除外する。
+$ProjectionParentDirs = @($CommandsDir, $ToolsDir, $PluginsDir)
 $ProjectionParentRels = @('commands', 'skills', 'tools', 'plugins')
+$ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 
 # Repo-local patterns（$RepoLocalCommandNames / $RepoLocalSkillPrefix）と配布除外正本
 # （$RepoLocalPluginNames）は共有定義モジュールと配布除外正本モジュールから供給される
 # （consumer\install-sync-common.ps1 / consumer\distribution-exclusion.ps1）。
-# 配布除外の正本は1箇所に定義され、3 consumer 配布経路（本入口、archive installer、
-# package-release-archive.ps1）が当該正本の参照・導出によって除外集合を決定する
+# 配布除外の正本は1箇所に定義され、consumer 配布経路（本入口、package-release-archive.ps1）
+# が当該正本の参照・導出によって除外集合を決定する
 # （runtime-package-boundary Design「repo-local Plugin の配布・投影契約」）。
 # self-sync.ps1 は正本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
 
@@ -378,9 +384,10 @@ function Invoke-InstallWizard {
     # 4エージェントの個別選択（REQ-099-036〜039）。各エージェントについて現在の配置
     # 状態（検出・記録）を案内し、既存導入では既定（空入力）で現在の状態を維持する。
     # 新規導入の既定は OpenCode + Senpi（推奨構成）。空選択（4エージェントすべてなし）
-    # は受け付けず、再問い合わせする。Codex/Antigravity の区分が不明な既存導入
-    # （.agents/skills 管理投影のみで記録がない）は曖昧として明示選択を必須にする
-    # （REQ-099-040）。実行環境の CLI 導入有無を選択に使わない（REQ-099-011）。
+    # は受け付けず、再問い合わせする。Codex/Antigravity の確定材料は記録と接続投影
+    # （agentdev\codex / agentdev\antigravity）であり、共有入口投影（.agents/skills）は
+    # 4エージェント共通配置のため選択を区別しない（REQ-099-040）。実行環境の CLI
+    # 導入有無を選択に使わない（REQ-099-011）。
     $wizardStateRecord = Read-InstallStateRecord
     $wizardRecord = Get-AgentSelectionRecord -InstallState $wizardStateRecord.State
     $wizardRecordAgents = @()
@@ -392,17 +399,12 @@ function Invoke-InstallWizard {
     }
     $detectedHosts = Get-DetectedHosts -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
     $wizardDetectedAgents = @(Get-DetectedAgentDevSelection -AgentDevRoot (Join-Path $AgentProjectionDir 'agentdev'))
-    $wizardHasEntryProjection = Test-HasAgentManagedProjection
-    $wizardNewInstall = ($detectedHosts -eq 'none') -and (-not $wizardHasEntryProjection) -and ($wizardStateRecord.Status -eq 'missing')
+    $wizardNewInstall = ($detectedHosts -eq 'none') -and (-not (Test-HasSenpiManagedProjection)) -and ($wizardStateRecord.Status -eq 'missing')
     $wizardCurrent = @{
         'opencode'    = [bool]($detectedHosts -eq 'opencode' -or $detectedHosts -eq 'both')
         'senpi'       = [bool]($detectedHosts -eq 'senpi' -or $detectedHosts -eq 'both')
         'codex'       = [bool](($wizardRecordKnown -and ($wizardRecordAgents -contains 'codex')) -or ($wizardDetectedAgents -contains 'codex'))
         'antigravity' = [bool](($wizardRecordKnown -and ($wizardRecordAgents -contains 'antigravity')) -or ($wizardDetectedAgents -contains 'antigravity'))
-    }
-    $wizardAmbiguous = @{
-        'codex'       = [bool]($wizardHasEntryProjection -and -not $wizardRecordKnown -and -not $wizardCurrent['codex'])
-        'antigravity' = [bool]($wizardHasEntryProjection -and -not $wizardRecordKnown -and -not $wizardCurrent['antigravity'])
     }
     $wizardDefaults = @{
         'opencode'    = if ($wizardNewInstall) { $true } else { $wizardCurrent['opencode'] }
@@ -417,19 +419,10 @@ function Invoke-InstallWizard {
         foreach ($wizardAgent in @('opencode', 'senpi', 'codex', 'antigravity')) {
             Write-Host ''
             $currentStateLabel = if ($wizardCurrent[$wizardAgent]) { '配置済み' } else { 'なし' }
-            if ($wizardAmbiguous[$wizardAgent]) { $currentStateLabel = '配置済み（選択記録なし・Codex/Antigravity の区分が不明のため要明示選択）' }
             Write-Host "Q$questionNumber. $($wizardLabels[$wizardAgent]) を配置対象にしますか？:"
             Write-Host "  現在の状態: $currentStateLabel"
-            if ($wizardAmbiguous[$wizardAgent]) {
-                Write-Host '  選択記録がないため空入力では確定できません。y または n を入力してください。'
-            } else {
-                Write-Host '  何も入力せず Enter で現在の状態を維持します（新規導入の既定: OpenCode + Senpi を配置、Codex/Antigravity は配置しない）。'
-            }
+            Write-Host '  何も入力せず Enter で現在の状態を維持します（新規導入の既定: OpenCode + Senpi を配置、Codex/Antigravity は配置しない）。'
             $answer = Read-Host 'y/n'
-            if ($wizardAmbiguous[$wizardAgent] -and $answer -eq '') {
-                Write-Host '  明示選択が必要です（y/n）。'
-                continue
-            }
             if ($answer -eq 'y') { $wizardAnswers[$wizardAgent] = $true }
             elseif ($answer -eq 'n') { $wizardAnswers[$wizardAgent] = $false }
             elseif ($answer -eq '') { $wizardAnswers[$wizardAgent] = [bool]$wizardDefaults[$wizardAgent] }
@@ -469,9 +462,11 @@ function Get-ConsumerJunctionTargets {
     .SYNOPSIS
         Enumerate all junction targets for the selected placement hosts from the
         canonical sources (src/common/, src/opencode/).
-        Returns sorted array of relative paths. OpenCode targets are relative to
-        .opencode/; Senpi targets are relative to .senpi/ and prefixed 'senpi:'
-        to keep both host scopes in one managed enumeration.
+        Returns sorted array of relative paths. All targets are relative to
+        .opencode/ (OpenCode connection projection only: commands, tools,
+        plugins). The shared skill entry projection is enumerated separately
+        by Get-AgentEntryJunctionTargets; no per-host skill placement is
+        created here.
 
     .PARAMETER SelectedHosts
         配置対象とする OpenCode/Senpi の選択。省略時は現在解決済みの選択を使う。
@@ -484,13 +479,6 @@ function Get-ConsumerJunctionTargets {
         $cmdSource = Join-Path $CommonSourceDir 'commands\agentdev'
         if (Test-Path -LiteralPath $cmdSource) {
             $targets.Add('commands\agentdev')
-        }
-
-        # skills\agentdev-* (dynamic enumeration, canonical source: src/common/)
-        $skillsSource = Join-Path $CommonSourceDir 'skills'
-        if (Test-Path -LiteralPath $skillsSource) {
-            Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
-                ForEach-Object { $targets.Add("skills\$($_.Name)") }
         }
 
         # tools\agentdev-* (Custom Tool 配布種別、動的列挙、canonical source: src/common/)
@@ -511,43 +499,26 @@ function Get-ConsumerJunctionTargets {
         }
     }
 
-    if ($SelectedHosts -contains 'senpi') {
-        # Senpi entry projection (placement-contract level enumeration):
-        # agentdev-* skills of the canonical tree are projected under
-        # .senpi/skills/ (same enumeration contract as the Codex / Antigravity
-        # entry projection). The enumeration depends on the directory structure
-        # contract only; it never inspects individual implementation files
-        # (REQ-099-011).
-        $senpiSkillsSource = Join-Path $CommonSourceDir 'skills'
-        if (Test-Path -LiteralPath $senpiSkillsSource) {
-            Get-ChildItem -LiteralPath $senpiSkillsSource -Directory -Filter 'agentdev-*' |
-                ForEach-Object { $targets.Add("senpi:skills\$($_.Name)") }
-        }
-    }
-
     return ($targets | Sort-Object)
 }
 
 function Get-AgentEntryJunctionTargets {
     <#
     .SYNOPSIS
-        Codex / Antigravity / Senpi の .agents 配下の管理列挙（.agents/skills/ 共有
-        入口投影と .agents/agentdev/ 接続投影）を正本から組み立てる
-        （REQ-009-040、REQ-099-039〜042）。
+        .agents 配下の管理列挙（.agents/skills/ 共有スキル入口投影と
+        .agents/agentdev/ 接続投影）を正本から組み立てる（REQ-099-036〜042）。
 
     .DESCRIPTION
-        agents:skills\<name> と agents:agentdev\<name> エントリの配列を返す。配置が
-        非アクティブ（Codex / Antigravity / Senpi のいずれも選択なし）の場合は空配列を
-        返す。入口投影（agents:skills\<name>）は Codex / Antigravity が選択されている
-        場合のみ列挙する（OpenCode skills 列挙と同一の agentdev-* 集合）。接続投影は
-        agentdev\common（共通正本の接続領域全体。Codex / Antigravity に加え、相対パス
-        で common の共有ライブラリを参照する Senpi 接続モジュールの依存先として
-        Senpi 選択時にも配置する）、agentdev\senpi（Senpi 接続領域全体。Senpi 選択時）、
-        agentdev\codex / agentdev\antigravity（各ホスト接続領域全体。各ホスト選択時）
-        である。入口投影は Codex / Antigravity が選択されている間は共有配置として維持
-        され、コマンド本文は実行時に配置済み接続投影
-        （.agents/agentdev/common/commands/agentdev/）から、ない場合は正本から解決される
-        （展開元を固定しない）。
+        agents:skills\<name> と agents:agentdev\<name> エントリの配列を返す。
+        入口投影（agents:skills\<name>）は4エージェントの共通スキル入口配置であり、
+        選択集合が空でない限り（配置前に空選択は拒否されるため常に非空）列挙する。
+        接続投影は agentdev\common（共通正本の接続領域全体。Codex / Antigravity に
+        加え、相対パスで common の共有ライブラリを参照する Senpi 接続モジュールの
+        依存先として Senpi 選択時にも配置する）、agentdev\senpi（Senpi 接続領域全体。
+        Senpi 選択時）、agentdev\codex / agentdev\antigravity（各ホスト接続領域全体。
+        各ホスト選択時）である。コマンド本文は実行時に配置済み接続投影
+        （.agents/agentdev/common/commands/agentdev/）から、ない場合は正本から
+        解決される（展開元を固定しない）。
 
     .PARAMETER SelectedHosts
         配置対象とする OpenCode/Senpi の選択。省略時は現在解決済みの選択を使う。
@@ -559,17 +530,15 @@ function Get-AgentEntryJunctionTargets {
         [string[]]$SelectedHosts = $ResolvedHosts,
         [string[]]$SelectedAgentHosts = $ResolvedAgentHosts
     )
-    $agentPlacementActive = $SelectedAgentHosts.Count -gt 0
-    if (-not $agentPlacementActive -and ($SelectedHosts -notcontains 'senpi')) { return @() }
     $targets = [System.Collections.Generic.List[string]]::new()
-    if ($agentPlacementActive) {
-        $skillsSource = Join-Path $CommonSourceDir 'skills'
-        if (Test-Path -LiteralPath $skillsSource) {
-            Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
-                ForEach-Object { $targets.Add("agents:skills\$($_.Name)") }
-        }
+    $skillsSource = Join-Path $CommonSourceDir 'skills'
+    if (Test-Path -LiteralPath $skillsSource) {
+        Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
+            ForEach-Object { $targets.Add("agents:skills\$($_.Name)") }
     }
-    $targets.Add('agents:agentdev\common')
+    if (($SelectedHosts -contains 'senpi') -or ($SelectedAgentHosts.Count -gt 0)) {
+        $targets.Add('agents:agentdev\common')
+    }
     if ($SelectedHosts -contains 'senpi') { $targets.Add('agents:agentdev\senpi') }
     if ($SelectedAgentHosts -contains 'codex') { $targets.Add('agents:agentdev\codex') }
     if ($SelectedAgentHosts -contains 'antigravity') { $targets.Add('agents:agentdev\antigravity') }
@@ -884,15 +853,13 @@ function Invoke-MechanicalScriptProbe {
 # --- Checkout Guidance (AG-002/REQ-009-047) ---
 
 # 案内文言・既定 URL 定数は consumer-opencode-common.ps1 の共有定義を使用する（RU-0014、AG-020）。
-# clone コマンドはブランチ指定なし、ZIP 配置の補足（ネスト回避、scripts/ 同一チェックアウトコピー）は
-# 当スクリプトの案内文言を維持する。
+# clone コマンドはブランチ指定なし。導入・更新は Git clone 済みチェックアウトからの取得に
+# 一本化されているため、ZIP 展開ツリーの案内は行わない。
 function Invoke-PluginCheckoutGuidance {
     Show-ConsumerCheckoutGuidance -PluginDir $PluginDir -SourceDir $CommonSourceDir `
         -CloneCommandLine "git clone $ConsumerRepoUrl $PluginDir" `
         -ZipNoteLines @(
-            "   注意: ZIP 展開直後の agent-dev-flow-<ref>/ の一段ネストを避け、$PluginDir/src/ 配下（src/common/、src/opencode/ 等）が正本レイアウトのまま配置されるようにすること",
-            "   （.git のない ZIP 展開チェックアウトも正規の配置形態）",
-            "4. scripts/ は $PluginDir/ と同一チェックアウトからコピーすること（スクリプトとチェックアウトの版不一致の防止）"
+            "   注意: 導入元は Git clone 済みチェックアウト（.git を持つチェックアウト）である必要があります。ZIP 展開ツリーは使用できません"
         )
 }
 
@@ -918,8 +885,9 @@ if (-not $Mode) {
 # 4エージェント選択集合の確定（REQ-099-036〜043）。優先順位: 明示指定（-Hosts/
 # -AgentHosts パラメータまたはウィザード選択）> selectedAgents 記録 > 旧 agentHosts
 # 補助信号 > 所有権確認可能な配置からの検出。省略された側は現行の配置または記録から
-# 引き継ぐ。記録が読めない・不正な場合は推定せず停止し（REQ-099-043）、.agents/skills
-# の管理投影だけが残る曖昧な既存導入は明示選択を案内して停止する（REQ-099-040）。
+# 引き継ぐ。記録が読めない・不正な場合は推定せず停止する（REQ-099-043）。Codex/
+# Antigravity の確定材料は記録と接続投影の管理物であり、共有入口投影（.agents/skills）
+# は4エージェント共通配置のため選択を区別しない（REQ-099-040）。
 # 空選択（結合選択集合が空）は配置前に拒否する（REQ-099-037）。check / dry-run でも
 # 同じ解決を使用し、記録は変更しない。
 $InstallStateRecord = Read-InstallStateRecord
@@ -929,7 +897,7 @@ $DetectedAgentSelection = @(Get-DetectedAgentDevSelection -AgentDevRoot (Join-Pa
 $Selection = Resolve-AgentSelectionSet -ExplicitHosts $Hosts -ExplicitAgentHosts $AgentHosts `
     -InstallState $InstallStateRecord.State -StateInvalid:($InstallStateRecord.Status -eq 'invalid') `
     -DetectedHostsList $DetectedHostsList -DetectedAgentSelection $DetectedAgentSelection `
-    -HasAgentEntryProjection:(Test-HasAgentManagedProjection) -NewInstallFallbackOpenHosts @('opencode', 'senpi')
+    -NewInstallFallbackOpenHosts @('opencode', 'senpi')
 if (-not $Selection.Resolved) {
     Write-Host "[ERROR] $($Selection.Stop)"
     exit 1
@@ -957,13 +925,19 @@ if ($LocalMode -and ($ResolvedHosts -notcontains 'opencode')) {
     exit 1
 }
 
-# usable checkout 判定（AG-002/REQ-009-047）: .git の有無ではなく共通正本 src/common/ の存在で判定する。
-# 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（AG-001/REQ-009-046、DEC-016）。
-# ZIP 展開チェックアウト（.git なし）も正規の配置形態として扱う（AG-003/REQ-009-048）。
+# usable checkout 判定: Git clone 済みチェックアウト（.git を持つチェックアウト）と
+# 共通正本 src/common/ の存在で判定する。導入・更新は Git clone 済み ADF からの取得に
+# 一本化されているため、.git を持たない導入元（ZIP 展開ツリー等）は案内して停止する。
+# 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（DEC-016）。
 # 旧構成の src/opencode/ が存在しない場合も、選択ホストの接続領域欠落として後続の
-# 接続領域チェックで案内する（REQ-009-047「src/opencode/ が存在しない場合を含む」）。
+# 接続領域チェックで案内する。
 if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
     Invoke-PluginCheckoutGuidance
+}
+if ((Test-Path -LiteralPath $CommonSourceDir) -and -not (Test-Path -LiteralPath (Join-Path $PluginPath '.git'))) {
+    Write-Host "[ERROR] 導入元 $PluginDir/ に .git が存在しません。導入・更新は Git clone 済みチェックアウトから行います。次のコマンドでチェックアウトを配置してから再実行してください:"
+    Write-Host "  git clone $ConsumerRepoUrl $PluginDir"
+    exit 1
 }
 
 # 選択したホストの接続領域チェック（投影元の存在）。欠落はエラー停止して案内する
@@ -1016,6 +990,8 @@ $agentEntryTargets = @(Get-AgentEntryJunctionTargets)
 # 切替で外れる配置対象（切替前の選択にあり、今回の選択にないエージェント）の管理列挙。
 # その管理パスを管理物判定不能の junction が占有している状態は衝突として扱う
 # （Write-UnmanagedJunctionReport）。選択中のエージェントが使い続ける共有投影は外す。
+# 入口投影（agents:skills\<name>）は4エージェントの共通配置であり切替で外れる管理パス
+# ではないため、除去候補の列挙から除外する。
 $removedAgents = @($Selection.PreviousAgents | Where-Object { $_ -notin $SelectedAgents })
 $removalCandidateRels = @()
 foreach ($removedAgent in $removedAgents) {
@@ -1023,9 +999,13 @@ foreach ($removedAgent in $removedAgents) {
         'opencode' { $removalCandidateRels += @(Get-ConsumerJunctionTargets -SelectedHosts @('opencode')) }
         'senpi' {
             $removalCandidateRels += @(Get-ConsumerJunctionTargets -SelectedHosts @('senpi'))
-            $removalCandidateRels += @(Get-AgentEntryJunctionTargets -SelectedHosts @('senpi') -SelectedAgentHosts @())
+            $removalCandidateRels += @(Get-AgentEntryJunctionTargets -SelectedHosts @('senpi') -SelectedAgentHosts @() |
+                Where-Object { $_ -notlike 'agents:skills\*' })
         }
-        default { $removalCandidateRels += @(Get-AgentEntryJunctionTargets -SelectedHosts @() -SelectedAgentHosts @($removedAgent)) }
+        default {
+            $removalCandidateRels += @(Get-AgentEntryJunctionTargets -SelectedHosts @() -SelectedAgentHosts @($removedAgent) |
+                Where-Object { $_ -notlike 'agents:skills\*' })
+        }
     }
 }
 $RemovalCandidateManagedRels = @($removalCandidateRels |
@@ -1063,15 +1043,18 @@ if ($Mode -eq 'check') {
 
     # 1. Plugin checkout directory
     if (-not (Test-Path -LiteralPath $PluginPath)) {
-        Write-Host "[DIVERGENCE] $PluginDir not found (git clone またはソース ZIP 展開が必要)"
+        Write-Host "[DIVERGENCE] $PluginDir not found (git clone が必要)"
         $divergences++
     } else {
         Write-Host "[OK] $PluginDir exists"
     }
 
-    # 2. Source directory (usable checkout 判定: .git の有無ではなく共通正本 src/common/ の存在。ZIP 展開チェックアウトも正規の配置形態)
+    # 2. Source directory (usable checkout 判定: Git clone 済みチェックアウト（.git）と共通正本 src/common/ の存在)
     if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
-        Write-Host "[DIVERGENCE] Usable checkout not found: $PluginDir/src/common/ (git clone またはソース ZIP 展開が必要)"
+        Write-Host "[DIVERGENCE] Usable checkout not found: $PluginDir/src/common/ (git clone が必要)"
+        $divergences++
+    } elseif (-not (Test-Path -LiteralPath (Join-Path $PluginPath '.git'))) {
+        Write-Host "[DIVERGENCE] $PluginDir/ has no .git (導入元は Git clone 済みチェックアウトである必要があります。ZIP 展開ツリーは使用できません)"
         $divergences++
     } else {
         Write-Host "[OK] Usable checkout exists: $PluginDir/src/common/"
@@ -1126,7 +1109,7 @@ if ($Mode -eq 'check') {
                 Pop-Location
             }
         } else {
-            Write-Host "[INFO] $PluginDir is not a git repository (possibly a ZIP-expanded checkout; informational, not a divergence)"
+            Write-Host "[INFO] $PluginDir is not a git repository (導入元として Git clone 済みチェックアウトが必要であるため、上記の DIVERGENCE を確認してください)"
             Write-Host '[INFO] Checkout: unknown'
         }
     }
@@ -1173,8 +1156,7 @@ if ($Mode -eq 'check') {
         $legacyRels = @(Get-LegacyStructureRels)
         $adfManagedProjectionPresent = $false
         foreach ($relPath in $targets) {
-            $senpiRel = Resolve-SenpiTargetRel -TargetEntry $relPath
-            $managedPath = if ($null -ne $senpiRel) { Join-Path $SenpiProjectionDir $senpiRel } else { Join-Path $ProjectionDir $relPath }
+            $managedPath = Join-Path $ProjectionDir $relPath
             if (Test-Junction -Path $managedPath) { $adfManagedProjectionPresent = $true; break }
         }
         foreach ($agentEntry in $agentEntryTargets) {
@@ -1206,7 +1188,9 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 4. Projection roots must be real directories (.opencode/ for OpenCode, .senpi/ for Senpi)
+    # 4. Projection roots must be real directories (.opencode/ for the OpenCode
+    # connection projection; .senpi/ is no longer a placement target and is only
+    # scanned for legacy managed copies during migration detection)
     if ($ResolvedHosts -contains 'opencode') {
         if (Test-Junction -Path $ProjectionDir) {
             Write-Host '[DIVERGENCE] .opencode/ is a junction (must be real directory)'
@@ -1218,30 +1202,19 @@ if ($Mode -eq 'check') {
             Write-Host '[OK] .opencode/ is a real directory'
         }
     }
-    if ($ResolvedHosts -contains 'senpi') {
-        if (Test-Junction -Path $SenpiProjectionDir) {
-            Write-Host '[DIVERGENCE] .senpi/ is a junction (must be real directory)'
-            $divergences++
-        } elseif (-not (Test-Path -LiteralPath $SenpiProjectionDir)) {
-            Write-Host '[DIVERGENCE] .senpi/ does not exist'
-            $divergences++
-        } else {
-            Write-Host '[OK] .senpi/ is a real directory'
-        }
-    }
 
-    # 4a. .agents/ projection roots (shared entry projection for Codex /
-    # Antigravity, connection copies for Codex / Antigravity / Senpi)
+    # 4a. .agents/ projection roots (shared skill entry projection for all 4
+    # agents, connection copies for Codex / Antigravity / Senpi)
+    if (Test-Junction -Path $AgentProjectionDir) {
+        Write-Host '[DIVERGENCE] .agents/ is a junction (must be real directory)'
+        $divergences++
+    } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+        Write-Host '[DIVERGENCE] .agents/ does not exist'
+        $divergences++
+    } else {
+        Write-Host '[OK] .agents/ is a real directory'
+    }
     if ($AgentDevProjectionActive) {
-        if (Test-Junction -Path $AgentProjectionDir) {
-            Write-Host '[DIVERGENCE] .agents/ is a junction (must be real directory)'
-            $divergences++
-        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
-            Write-Host '[DIVERGENCE] .agents/ does not exist'
-            $divergences++
-        } else {
-            Write-Host '[OK] .agents/ is a real directory'
-        }
         $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
         if (Test-Junction -Path $agentDevRoot) {
             Write-Host '[DIVERGENCE] .agents/agentdev/ is a junction (must be real directory)'
@@ -1253,20 +1226,18 @@ if ($Mode -eq 'check') {
             Write-Host '[OK] .agents/agentdev/ is a real directory'
         }
     }
-    if ($AgentPlacementActive) {
-        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
-        if (Test-Junction -Path $agentSkillsRoot) {
-            Write-Host '[DIVERGENCE] .agents/skills/ is a junction (must be real directory)'
-            $divergences++
-        } elseif (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
-            Write-Host '[DIVERGENCE] .agents/skills/ does not exist'
-            $divergences++
-        } else {
-            Write-Host '[OK] .agents/skills/ is a real directory'
-        }
+    $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+    if (Test-Junction -Path $agentSkillsRoot) {
+        Write-Host '[DIVERGENCE] .agents/skills/ is a junction (must be real directory)'
+        $divergences++
+    } elseif (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+        Write-Host '[DIVERGENCE] .agents/skills/ does not exist'
+        $divergences++
+    } else {
+        Write-Host '[OK] .agents/skills/ is a real directory'
     }
 
-    # 5. Parent directories (OpenCode placement only; the Senpi projection root is the managed parent)
+    # 5. Parent directories (OpenCode connection projection only)
     if ($ResolvedHosts -contains 'opencode') {
         foreach ($parentDir in $ProjectionParentDirs) {
             $parentRel = $parentDir.Substring($ProjectionDir.Length).TrimStart('\', '/')
@@ -1282,29 +1253,8 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 6. Check each expected junction (OpenCode scope and Senpi scope)
+    # 6. Check each expected junction (OpenCode connection projection)
     foreach ($relPath in $targets) {
-        $senpiRel = Resolve-SenpiTargetRel -TargetEntry $relPath
-        if ($null -ne $senpiRel) {
-            $targetPath = Join-Path $SenpiProjectionDir $senpiRel
-            if (-not (Test-Path -LiteralPath $targetPath)) {
-                Write-Host "[DIVERGENCE] Missing Senpi projection junction: .senpi/$senpiRel"
-                $divergences++
-            } elseif (Test-Junction -Path $targetPath) {
-                $expectedSource = Get-TargetSourcePath -RelPath $relPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
-                $actualTarget = Get-JunctionTarget -Path $targetPath
-                if ($actualTarget -and (Test-Path -LiteralPath $actualTarget) -and ((Resolve-Path -LiteralPath $actualTarget).Path -eq (Resolve-Path -LiteralPath $expectedSource).Path)) {
-                    Write-Host "[OK] Senpi junction: .senpi/$senpiRel -> $actualTarget"
-                } else {
-                    Write-Host "[DIVERGENCE] Broken Senpi junction: .senpi/$senpiRel (expected: $expectedSource, actual: $actualTarget)"
-                    $divergences++
-                }
-            } else {
-                Write-Host "[DIVERGENCE] Exists but not a junction: .senpi/$senpiRel"
-                $divergences++
-            }
-            continue
-        }
         $targetPath = Join-Path $ProjectionDir $relPath
         if (-not (Test-Path -LiteralPath $targetPath)) {
             Write-Host "[DIVERGENCE] Missing junction: $relPath"
@@ -1438,14 +1388,10 @@ if ($Mode -eq 'check') {
     Write-Host ''
     Write-Host '--- Mechanical-step script prerequisites ---'
     $mechanicalBun = Get-Command -Name 'bun' -ErrorAction SilentlyContinue
-    # probe 対象 skills ルートは現在の選択で配置される管理対象配置ルートから解決する
-    # （選択に対応しない空の親ディレクトリを誤って採用しない。senpi 単独の適用でも
-    # .opencode/skills が親ディレクトリとして作られ得るため、存在チェックだけでは
-    # 不十分）。
-    $mechanicalProbeRootCandidates = @()
-    if ($SelectedAgents -contains 'opencode') { $mechanicalProbeRootCandidates += $SkillsDir }
-    if ($SelectedAgents -contains 'senpi') { $mechanicalProbeRootCandidates += (Join-Path $SenpiProjectionDir 'skills') }
-    if ($SelectedAgents -contains 'codex' -or $SelectedAgents -contains 'antigravity') { $mechanicalProbeRootCandidates += (Join-Path $AgentProjectionDir 'skills') }
+    # probe 対象 skills ルートは共有スキル入口投影の管理配置ルート（.agents/skills）
+    # から解決する。入口投影は選択集合が空でない限り（常に非空）配置されるため、
+    # 選択に応じた複数候補の解決は不要である。
+    $mechanicalProbeRootCandidates = @((Join-Path $AgentProjectionDir 'skills'))
     $mechanicalProbeSkillsDir = $mechanicalProbeRootCandidates |
         Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
         Select-Object -First 1
@@ -1631,7 +1577,8 @@ if ($Mode -eq 'dry-run') {
         Write-Host '[INFO] LocalMode: tools/agentdev-gh redirects to src/common/tools/agentdev-gh/local/'
     }
 
-    # Projection root status (.opencode/ for OpenCode, .senpi/ for Senpi)
+    # Projection root status (.opencode/ for the OpenCode connection projection;
+    # .senpi/ is no longer a placement target)
     if ($ResolvedHosts -contains 'opencode') {
         if (Test-Junction -Path $ProjectionDir) {
             Write-Host '[INFO] Migration required: .opencode/ is a junction'
@@ -1641,23 +1588,14 @@ if ($Mode -eq 'dry-run') {
             Write-Host '[OK] .opencode/ is a real directory'
         }
     }
-    if ($ResolvedHosts -contains 'senpi') {
-        if (Test-Junction -Path $SenpiProjectionDir) {
-            Write-Host '[INFO] Migration required: .senpi/ is a junction'
-        } elseif (-not (Test-Path -LiteralPath $SenpiProjectionDir)) {
-            Write-Host '[INFO] .senpi/ does not exist, would create as real directory'
-        } else {
-            Write-Host '[OK] .senpi/ is a real directory'
-        }
+    if (Test-Junction -Path $AgentProjectionDir) {
+        Write-Host '[INFO] Migration required: .agents/ is a junction'
+    } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+        Write-Host '[INFO] .agents/ does not exist, would create as real directory'
+    } else {
+        Write-Host '[OK] .agents/ is a real directory'
     }
     if ($AgentDevProjectionActive) {
-        if (Test-Junction -Path $AgentProjectionDir) {
-            Write-Host '[INFO] Migration required: .agents/ is a junction'
-        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
-            Write-Host '[INFO] .agents/ does not exist, would create as real directory'
-        } else {
-            Write-Host '[OK] .agents/ is a real directory'
-        }
         $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
         if (Test-Junction -Path $agentDevRoot) {
             Write-Host '[ERROR] .agents/agentdev/ is a junction (unexpected state)'
@@ -1667,20 +1605,18 @@ if ($Mode -eq 'dry-run') {
             Write-Host '[OK] .agents/agentdev/ exists as real directory'
         }
     }
-    if ($AgentPlacementActive) {
-        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
-        if (Test-Junction -Path $agentSkillsRoot) {
-            Write-Host '[ERROR] .agents/skills/ is a junction (unexpected state)'
-        } elseif (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
-            Write-Host '[INFO] .agents/skills/ does not exist, would create as real directory'
-        } else {
-            Write-Host '[OK] .agents/skills/ exists as real directory'
-        }
+    $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+    if (Test-Junction -Path $agentSkillsRoot) {
+        Write-Host '[ERROR] .agents/skills/ is a junction (unexpected state)'
+    } elseif (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+        Write-Host '[INFO] .agents/skills/ does not exist, would create as real directory'
+    } else {
+        Write-Host '[OK] .agents/skills/ exists as real directory'
     }
 
-    # Parent directory status (OpenCode placement only)
+    # Parent directory status (OpenCode connection projection only)
     if ($ResolvedHosts -contains 'opencode') {
-        foreach ($parentRel in $ProjectionParentRels) {
+        foreach ($parentRel in $ProjectionParentCreateRels) {
             $parentPath = Join-Path $ProjectionDir $parentRel
             if (-not (Test-Path -LiteralPath $parentPath)) {
                 Write-Host "[WOULD ADD] .opencode/$parentRel/ (real directory)"
@@ -1696,33 +1632,6 @@ if ($Mode -eq 'dry-run') {
     Write-Host '--- Planned junctions ---'
 
     foreach ($relPath in $targets) {
-        $senpiRel = Resolve-SenpiTargetRel -TargetEntry $relPath
-        if ($null -ne $senpiRel) {
-            $targetPath = Join-Path $SenpiProjectionDir $senpiRel
-            $expectedSource = Get-TargetSourcePath -RelPath $relPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
-            if (Test-Junction -Path $targetPath) {
-                $actualTarget = Get-JunctionTarget -Path $targetPath
-                if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
-                    Write-Host "[OK] Already junctioned: .senpi/$senpiRel"
-                } elseif (Test-ManagedSenpiJunction -SenpiRel $senpiRel -JunctionFullName $targetPath) {
-                    # wrong target（管理物）: 旧正本・消失済み正本を含む修復対象（REQ-058-004）
-                    if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
-                        Write-Host "[WOULD REMOVE] Wrong-target junction: .senpi/$senpiRel (actual: $actualTarget)"
-                    } else {
-                        Write-Host "[WOULD REMOVE] Broken junction: .senpi/$senpiRel"
-                    }
-                    Write-Host "[WOULD ADD] Re-create junction: .senpi/$senpiRel -> $expectedSource"
-                } else {
-                    # wrong target（管理物と確認できない）: 予測せず保持を報告する
-                    Write-Host "[ERROR] Unmanaged junction at managed path (apply would keep it and report a conflict): .senpi/$senpiRel (actual: $actualTarget)"
-                }
-            } elseif (Test-Path -LiteralPath $targetPath) {
-                Write-Host "[ERROR] Path exists and is not a junction: .senpi/$senpiRel"
-            } else {
-                Write-Host "[WOULD ADD] Create junction: .senpi/$senpiRel -> $expectedSource"
-            }
-            continue
-        }
         $targetPath = Join-Path $ProjectionDir $relPath
         $expectedSource = Get-TargetSourcePath -RelPath $relPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
         if (Test-Junction -Path $targetPath) {
@@ -1803,11 +1712,7 @@ if ($Mode -eq 'dry-run') {
     Write-Host '--- Planned stale junction cleanup ---'
     $dryRunStale = @(Get-StaleManagedJunctions -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
     foreach ($staleItem in $dryRunStale) {
-        if ((Resolve-SenpiTargetRel -TargetEntry $staleItem.RelPath)) {
-            Write-Host "[WOULD REMOVE] Stale managed junction: .senpi/$((Resolve-SenpiTargetRel -TargetEntry $staleItem.RelPath))"
-        } else {
-            Write-Host "[WOULD REMOVE] Stale managed junction: $($staleItem.RelPath)"
-        }
+        Write-Host "[WOULD REMOVE] Stale managed junction: $($staleItem.RelPath)"
     }
     Write-UnmanagedJunctionReport -UnmanagedRels (Get-UnmanagedProjectionJunctionRels -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) -ReportMode 'dry-run' | Out-Null
     $dryRunStaleAgent = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
@@ -1859,7 +1764,8 @@ if ($Mode -eq 'apply') {
         Write-Host '[INFO] LocalMode: tools/agentdev-gh redirects to src/common/tools/agentdev-gh/local/'
     }
 
-    # Step 1: Ensure projection roots are real directories (.opencode/ for OpenCode, .senpi/ for Senpi)
+    # Step 1: Ensure projection roots are real directories (.opencode/ for the
+    # OpenCode connection projection; .senpi/ is no longer a placement target)
     if ($ResolvedHosts -contains 'opencode') {
         if (Test-Junction -Path $ProjectionDir) {
             Write-Host '[ACTION] Removing whole-directory junction .opencode/'
@@ -1877,43 +1783,28 @@ if ($Mode -eq 'apply') {
             Write-Host '[OK] .opencode/ exists as real directory'
         }
     }
-    if ($ResolvedHosts -contains 'senpi') {
-        if (Test-Junction -Path $SenpiProjectionDir) {
-            Write-Host '[ACTION] Removing whole-directory junction .senpi/'
-            $rmResult = cmd /c "rmdir `"$SenpiProjectionDir`"" 2>&1
-            if ($LASTEXITCODE -ne 0) {
-                Write-Error "[ERROR] Failed to remove junction: $rmResult"
-                exit 1
-            }
-            Write-Host '[ACTION] Creating .senpi/ as real directory'
-            New-Item -ItemType Directory -Path $SenpiProjectionDir -Force | Out-Null
-        } elseif (-not (Test-Path -LiteralPath $SenpiProjectionDir)) {
-            Write-Host '[ACTION] Creating .senpi/ as real directory'
-            New-Item -ItemType Directory -Path $SenpiProjectionDir -Force | Out-Null
-        } else {
-            Write-Host '[OK] .senpi/ exists as real directory'
-        }
-    }
 
-    # Step 1b: .agents/ projection roots (shared entry projection for Codex /
-    # Antigravity, connection copies for Codex / Antigravity / Senpi)。
-    # 非アクティブ時は作成しない（stale 除去は Step 3c が処理する）。
-    if ($AgentDevProjectionActive) {
-        if (Test-Junction -Path $AgentProjectionDir) {
-            Write-Host '[ACTION] Removing whole-directory junction .agents/'
-            $rmResult = cmd /c "rmdir `"$AgentProjectionDir`"" 2>&1
-            if ($LASTEXITCODE -ne 0) {
-                Write-Error "[ERROR] Failed to remove junction: $rmResult"
-                exit 1
-            }
-            Write-Host '[ACTION] Creating .agents/ as real directory'
-            New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
-        } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
-            Write-Host '[ACTION] Creating .agents/ as real directory'
-            New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
-        } else {
-            Write-Host '[OK] .agents/ exists as real directory'
+    # Step 1b: .agents/ projection roots (shared skill entry projection for all
+    # 4 agents is always placed; connection copies for Codex / Antigravity /
+    # Senpi only when active)。
+    # 接続投影 root（.agents/agentdev/）が非アクティブ時は作成しない
+    # （stale 除去は Step 3c が処理する）。
+    if (Test-Junction -Path $AgentProjectionDir) {
+        Write-Host '[ACTION] Removing whole-directory junction .agents/'
+        $rmResult = cmd /c "rmdir `"$AgentProjectionDir`"" 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "[ERROR] Failed to remove junction: $rmResult"
+            exit 1
         }
+        Write-Host '[ACTION] Creating .agents/ as real directory'
+        New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
+    } elseif (-not (Test-Path -LiteralPath $AgentProjectionDir)) {
+        Write-Host '[ACTION] Creating .agents/ as real directory'
+        New-Item -ItemType Directory -Path $AgentProjectionDir -Force | Out-Null
+    } else {
+        Write-Host '[OK] .agents/ exists as real directory'
+    }
+    if ($AgentDevProjectionActive) {
         $agentDevRoot = Join-Path $AgentProjectionDir 'agentdev'
         if (Test-Junction -Path $agentDevRoot) {
             Write-Error '[ERROR] .agents/agentdev/ is a junction (must be real directory)'
@@ -1924,20 +1815,18 @@ if ($Mode -eq 'apply') {
             New-Item -ItemType Directory -Path $agentDevRoot -Force | Out-Null
         }
     }
-    if ($AgentPlacementActive) {
-        $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
-        if (Test-Junction -Path $agentSkillsRoot) {
-            Write-Error '[ERROR] .agents/skills/ is a junction (must be real directory)'
-            exit 1
-        }
-        if (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
-            Write-Host '[ACTION] Creating .agents/skills/ as real directory'
-            New-Item -ItemType Directory -Path $agentSkillsRoot -Force | Out-Null
-        }
+    $agentSkillsRoot = Join-Path $AgentProjectionDir 'skills'
+    if (Test-Junction -Path $agentSkillsRoot) {
+        Write-Error '[ERROR] .agents/skills/ is a junction (must be real directory)'
+        exit 1
+    }
+    if (-not (Test-Path -LiteralPath $agentSkillsRoot)) {
+        Write-Host '[ACTION] Creating .agents/skills/ as real directory'
+        New-Item -ItemType Directory -Path $agentSkillsRoot -Force | Out-Null
     }
 
-    # Step 2: Parent directories
-    foreach ($parentRel in @('commands', 'skills')) {
+    # Step 2: Parent directories (OpenCode connection projection only)
+    foreach ($parentRel in $ProjectionParentCreateRels) {
         $parentPath = Join-Path $ProjectionDir $parentRel
         if (Test-Junction -Path $parentPath) {
             Write-Error "[ERROR] .opencode/$parentRel is a junction (must be real directory)"
@@ -1949,57 +1838,12 @@ if ($Mode -eq 'apply') {
         }
     }
 
-    # Step 3: Selective Junction Creation (OpenCode scope and Senpi scope)
+    # Step 3: Selective Junction Creation (OpenCode connection projection)
     Write-Host ''
     Write-Host '--- Junctions ---'
     # 管理物と確認できない junction の衝突記録（修復はせず保持し、最後に非正常終了する）
     $applyConflicts = [System.Collections.Generic.List[string]]::new()
     foreach ($relPath in $targets) {
-        $senpiRel = Resolve-SenpiTargetRel -TargetEntry $relPath
-        if ($null -ne $senpiRel) {
-            $targetPath = Join-Path $SenpiProjectionDir $senpiRel
-            $sourcePath = Get-TargetSourcePath -RelPath $relPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
-
-            if (Test-Junction -Path $targetPath) {
-                if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $sourcePath) {
-                    Write-Host "[OK] Already junctioned: .senpi/$senpiRel"
-                    continue
-                } elseif (Test-ManagedSenpiJunction -SenpiRel $senpiRel -JunctionFullName $targetPath) {
-                    $actualTarget = Get-JunctionTarget -Path $targetPath
-                    if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
-                        Write-Host "[ACTION] Removing junction (wrong target): .senpi/$senpiRel"
-                    } else {
-                        Write-Host "[ACTION] Removing broken junction: .senpi/$senpiRel"
-                    }
-                    cmd /c "rmdir `"$targetPath`"" 2>&1
-                    if ($LASTEXITCODE -ne 0) {
-                        Write-Error "[ERROR] Failed to remove junction: .senpi/$senpiRel"
-                        exit 1
-                    }
-                } else {
-                    # wrong target（管理物と確認できない）: 自動置換せず保持して衝突報告する
-                    $actualTarget = Get-JunctionTarget -Path $targetPath
-                    Write-Host "[ERROR] Unmanaged junction at managed path (kept, not replaced): .senpi/$senpiRel (actual: $actualTarget)"
-                    $applyConflicts.Add(".senpi/$senpiRel")
-                    continue
-                }
-            } elseif (Test-Path -LiteralPath $targetPath) {
-                Write-Error "[ERROR] Path exists and is not a junction: .senpi/$senpiRel"
-                exit 1
-            }
-
-            $senpiParent = Split-Path -Parent $targetPath
-            if (-not (Test-Path -LiteralPath $senpiParent)) {
-                New-Item -ItemType Directory -Path $senpiParent -Force | Out-Null
-            }
-            Write-Host "[ACTION] Creating junction: .senpi/$senpiRel -> $sourcePath"
-            $result = cmd /c "mklink /J `"$targetPath`" `"$sourcePath`" 2>&1"
-            if ($LASTEXITCODE -ne 0) {
-                Write-Error "[ERROR] Failed to create junction .senpi/${senpiRel}: $result"
-                exit 1
-            }
-            continue
-        }
         $targetPath = Join-Path $ProjectionDir $relPath
         $sourcePath = Get-TargetSourcePath -RelPath $relPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir
 
@@ -2135,19 +1979,15 @@ if ($Mode -eq 'apply') {
     Write-Host '--- Stale managed junction cleanup ---'
     $applyStale = @(Get-StaleManagedJunctions -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
     foreach ($staleItem in $applyStale) {
-        $senpiStaleRel = (Resolve-SenpiTargetRel -TargetEntry $staleItem.RelPath)
-        if ($senpiStaleRel) {
-            Write-Host "[ACTION] Removing stale managed junction: .senpi/$senpiStaleRel"
-        } else {
-            Write-Host "[ACTION] Removing stale managed junction: $($staleItem.RelPath)"
-        }
+        Write-Host "[ACTION] Removing stale managed junction: $($staleItem.RelPath)"
         $rmResult = cmd /c "rmdir `"$($staleItem.FullName)`"" 2>&1
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[ERROR] Failed to remove stale managed junction: $($staleItem.RelPath) ($rmResult)"
             $applyRemoveFailures.Add($staleItem.RelPath)
         }
     }
-    # Codex / Antigravity 共有投影の stale 除去（明示的な none・正本スキル消失。REQ-009-040）
+    # Codex / Antigravity 共有投影・Senpi 接続投影の stale 除去（明示的な none・
+    # 正本スキル消失。REQ-009-040）
     $applyStaleAgent = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
     foreach ($staleAgentItem in $applyStaleAgent) {
         Write-Host "[ACTION] Removing stale managed junction: $($staleAgentItem.RelPath)"
@@ -2223,19 +2063,15 @@ if ($Mode -eq 'apply') {
     Write-Host 'Recommended .gitignore entries:'
     Write-Host "  $PluginDir/"
     Write-Host '  .sisyphus/'
-    Write-Host '  .opencode/commands/agentdev/'
-    Write-Host '  .opencode/skills/agentdev-*/'
-    Write-Host '  .opencode/tools/agentdev-*/'
-    Write-Host '  .opencode/plugins/agentdev-*/'
-    Write-Host '  .opencode/plugins/agentdev-*.ts'
-    if ($ResolvedHosts -contains 'senpi') {
-        Write-Host '  .senpi/'
+    Write-Host '  .agents/skills/agentdev-*/'
+    if ($ResolvedHosts -contains 'opencode') {
+        Write-Host '  .opencode/commands/agentdev/'
+        Write-Host '  .opencode/tools/agentdev-*/'
+        Write-Host '  .opencode/plugins/agentdev-*/'
+        Write-Host '  .opencode/plugins/agentdev-*.ts'
     }
     if ($AgentDevProjectionActive) {
         Write-Host '  .agents/agentdev/'
-    }
-    if ($AgentPlacementActive) {
-        Write-Host '  .agents/skills/agentdev-*/'
     }
 
     # 実行環境診断（REQ-099-011）。配置結果の報告と区別して報告する。

@@ -12,8 +12,7 @@
 //     Plugin / Hook distribution kinds into .opencode/ (REQ-052-007)
 //   - third-party skill drift detection: declared skills without a placement
 //     stop install.ps1 / self-sync.ps1 with exit 7 and guide the acquisition
-//     CLI; environments without a declaration file skip the check; the
-//     consumer archive installer skips it on copy as well
+//     CLI; environments without a declaration file skip the check
 //   - agent selection: the 4-agent selection set (OpenCode / Senpi via
 //     -Hosts, Codex / Antigravity via -AgentHosts) resolves as one set,
 //     fresh installs default to OpenCode + Senpi with the Senpi entry
@@ -28,9 +27,10 @@
 //     junction on a removed placement target's managed path keeps it,
 //     reports the conflict and leaves the record unchanged (REQ-099-040)
 //
-// The consumer layout is exercised in both checkout forms accepted by
-// REQ-050 / REQ-009: git clone style (.git present) and source ZIP style
-// (.git absent).
+// The consumer layout is exercised in the git clone checkout form (.git
+// present inside .agentdev-plugin). Introduction and updates are unified on
+// Git clone'd ADF checkouts, so a source tree without .git is guided to
+// git clone and rejected (also asserted below).
 
 // ADF-COVERS(verification): REQ-050-004, REQ-050-005, REQ-050-006
 // ADF-COVERS(verification): REQ-052-007
@@ -38,6 +38,7 @@
 // ADF-COVERS(verification): REQ-009-040
 // ADF-COVERS(verification): REQ-099-036, REQ-099-037, REQ-099-038, REQ-099-039
 // ADF-COVERS(verification): REQ-099-040
+// ADF-COVERS(verification): REQ-099-020, REQ-099-042
 
 import { describe, expect, test } from "bun:test";
 import * as crypto from "crypto";
@@ -51,6 +52,13 @@ import { placeMechanicalStepSkillScripts } from "./mechanical-step-skills.ts";
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 const INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "install.ps1");
 const SELF_SYNC_PS1 = path.join(REPO_ROOT, "scripts", "self-sync.ps1");
+
+function readSelectedAgents(root: string): string[] {
+  const record = JSON.parse(fs.readFileSync(path.join(root, ".agentdev", "install-state.json"), "utf-8")) as {
+    selectedAgents?: string[];
+  };
+  return record.selectedAgents ?? [];
+}
 
 interface RunResult {
   readonly exitCode: number;
@@ -231,7 +239,30 @@ describe("scripts behavior / non-destructive check and dry-run (REQ-050-005)", (
 
   nonDestructiveScenario("git clone checkout, normal mode", false);
   nonDestructiveScenario("git clone checkout, -LocalMode", false, true, ["-LocalMode"]);
-  nonDestructiveScenario("source ZIP checkout (.git absent), normal mode", true);
+
+  test("source tree without .git is guided to git clone and rejected before any placement", () => {
+    const root = makeConsumerRepo(true);
+    try {
+      const before = digestTree(path.join(root, ".opencode"));
+      const beforeAgents = digestTree(path.join(root, ".agents"));
+
+      const apply = runInstall(root, "apply");
+      expect(apply.exitCode).toBe(1);
+      expect(apply.stdout + apply.stderr).toContain("git clone");
+      expect(apply.stdout + apply.stderr).toContain(".git が存在しません");
+
+      const dry = runInstall(root, "dry-run");
+      expect(dry.exitCode).toBe(1);
+      const check = runInstall(root, "check");
+      expect(check.exitCode).toBe(1);
+      expect(check.stdout + check.stderr).toContain(".git が存在しません");
+
+      expect(digestTree(path.join(root, ".opencode"))).toEqual(before);
+      expect(digestTree(path.join(root, ".agents"))).toEqual(beforeAgents);
+    } finally {
+      rmrf(root);
+    }
+  }, 120000);
 });
 
 describe("scripts behavior / tools and plugins projection (REQ-052-007)", () => {
@@ -326,6 +357,9 @@ describe("scripts behavior / check capabilities (REQ-050-004)", () => {
       // that no longer exists in the source (stale managed projection,
       // REQ-058). Junctions pointing outside the canonical source are not
       // ADF-managed and are never removed (REQ-058-008).
+      // .opencode/skills is no longer a placement target, but legacy managed
+      // copies under it are still scanned for migration/stale detection.
+      fs.mkdirSync(path.join(root, ".opencode", "skills"), { recursive: true });
       const orphanLink = path.join(root, ".opencode", "skills", "agentdev-orphan");
       const orphanSource = path.join(root, ".agentdev-plugin", "src", "opencode", "skills", "agentdev-orphan");
       const mk = spawnSync("cmd", ["/c", "mklink", "/J", orphanLink, orphanSource], { encoding: "utf-8" });
@@ -339,22 +373,15 @@ describe("scripts behavior / check capabilities (REQ-050-004)", () => {
     }
   }, 120000);
 
-  test("version report: git checkout reports commit, ZIP checkout reports unknown", () => {
+  test("version report: git clone checkout reports commit and branch", () => {
     const gitRoot = makeConsumerRepo(false);
-    const zipRoot = makeConsumerRepo(true);
     try {
       const gitApply = runInstall(gitRoot, "apply");
       expect(gitApply.exitCode).toBe(0);
       const gitCheck = runInstall(gitRoot, "check");
       expect(gitCheck.stdout).toMatch(/Checkout: \S+ \([0-9a-f]+\)/);
-
-      const zipApply = runInstall(zipRoot, "apply");
-      expect(zipApply.exitCode).toBe(0);
-      const zipCheck = runInstall(zipRoot, "check");
-      expect(zipCheck.stdout).toContain("Checkout: unknown");
     } finally {
       rmrf(gitRoot);
-      rmrf(zipRoot);
     }
   }, 180000);
 });
@@ -466,44 +493,6 @@ describe("scripts behavior / third-party skill drift detection", () => {
       expect(r.exitCode).toBe(7);
       expect(r.stdout).toContain("declared but not placed: drift-missing-skill");
       expect(r.stdout).toContain("bun src/common/tools/agentdev-third-party/cli.ts");
-    } finally {
-      rmrf(root);
-    }
-  }, 120000);
-
-  test("archive installer: declaration absent consumer env completes copy without drift stop", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "adf-arch-"));
-    try {
-      // DEC-049 canonical archive layout: commands/skills under src/common/,
-      // plugins under src/opencode/plugins/ (REQ-099-020).
-      const src = path.join(root, "src");
-      fs.mkdirSync(path.join(src, "common", "commands", "agentdev"), { recursive: true });
-      fs.mkdirSync(path.join(src, "common", "skills", "agentdev-x"), { recursive: true });
-      fs.writeFileSync(path.join(src, "common", "commands", "agentdev", "case-run.md"), "# case-run\n", "utf-8");
-      fs.writeFileSync(path.join(src, "common", "skills", "agentdev-x", "SKILL.md"), "# x\n", "utf-8");
-      // Default selection resolves to OpenCode + Senpi, and the required-when-selected
-      // source checks demand both connection areas inside the archive.
-      fs.mkdirSync(path.join(src, "opencode", "plugins", "agentdev-gh-tool"), { recursive: true });
-      fs.writeFileSync(path.join(src, "opencode", "plugins", "agentdev-gh-tool", "plugin.ts"), "// plugin\n", "utf-8");
-      fs.mkdirSync(path.join(src, "senpi"), { recursive: true });
-      fs.writeFileSync(path.join(src, "senpi", "README.md"), "# senpi\n", "utf-8");
-      const target = path.join(root, ".opencode");
-      const r = runPwsh(
-        [
-          "-File",
-          path.join(REPO_ROOT, "scripts", "consumer", "archive", "install.ps1"),
-          "-Source",
-          src,
-          "-Target",
-          target,
-          "-Mode",
-          "copy",
-        ],
-        root,
-      );
-      expect(r.exitCode).toBe(0);
-      expect(r.stdout).toContain("third-party drift check skipped");
-      expect(fs.existsSync(path.join(target, "skills", "agentdev-x", "SKILL.md"))).toBe(true);
     } finally {
       rmrf(root);
     }
@@ -641,12 +630,15 @@ describe("scripts behavior / agent host selection (REQ-009-040)", () => {
       const apply = runInstall(root, "apply");
       expect(apply.exitCode).toBe(0);
       expect(apply.stdout).toContain("[INFO] Placement targets: OpenCode + Senpi");
-      // Senpi selection creates the entry projection and the agentdev connection.
-      expect(fs.existsSync(path.join(root, ".senpi", "skills", "agentdev-workflow-case-run", "SKILL.md"))).toBe(true);
+      // The shared skill entry projection (.agents/skills) is placed for any
+      // non-empty selection; the Senpi connection projection follows the
+      // Senpi selection.
+      expect(fs.existsSync(path.join(root, ".agents", "skills", "agentdev-workflow-case-run", "SKILL.md"))).toBe(true);
       expect(fs.existsSync(path.join(root, ".agents", "agentdev", "common"))).toBe(true);
       expect(fs.existsSync(path.join(root, ".agents", "agentdev", "senpi"))).toBe(true);
-      // No Codex / Antigravity selection: no .agents/skills entries.
-      expect(fs.existsSync(path.join(root, ".agents", "skills"))).toBe(false);
+      // No Codex / Antigravity selection: no host connection projection.
+      expect(fs.existsSync(path.join(root, ".agents", "agentdev", "codex"))).toBe(false);
+      expect(fs.existsSync(path.join(root, ".agents", "agentdev", "antigravity"))).toBe(false);
 
       const recordPath = path.join(root, ".agentdev", "install-state.json");
       const record = JSON.parse(fs.readFileSync(recordPath, "utf-8")) as { selectedAgents: string[] };
@@ -669,8 +661,7 @@ describe("scripts behavior / agent host selection (REQ-009-040)", () => {
       const entry = path.join(root, ".agents", "skills", "agentdev-workflow-case-run");
       expect(fs.existsSync(entry)).toBe(true);
       expect(fs.existsSync(path.join(entry, "SKILL.md"))).toBe(true);
-      // The OpenCode projection is unaffected by the agent host selection.
-      expect(fs.existsSync(path.join(root, ".opencode", "skills", "agentdev-workflow-case-run", "SKILL.md"))).toBe(true);
+      expect(fs.existsSync(path.join(root, ".agents", "agentdev", "codex"))).toBe(true);
 
       const recordPath = path.join(root, ".agentdev", "install-state.json");
       const record = JSON.parse(fs.readFileSync(recordPath, "utf-8")) as { selectedAgents: string[] };
@@ -706,18 +697,21 @@ describe("scripts behavior / agent host selection (REQ-009-040)", () => {
     }
   }, 240000);
 
-  test("explicit deselect (-AgentHosts none) removes the managed agent entry junctions", () => {
+  test("explicit deselect (-AgentHosts none) removes the managed agent connection junctions and keeps the shared entry projection", () => {
     const root = makeConsumerRepo(false);
     try {
       const first = runInstall(root, "apply", ["-AgentHosts", "codex"]);
       expect(first.exitCode).toBe(0);
       const entry = path.join(root, ".agents", "skills", "agentdev-workflow-case-run");
+      const connection = path.join(root, ".agents", "agentdev", "codex");
       expect(fs.existsSync(entry)).toBe(true);
+      expect(fs.existsSync(connection)).toBe(true);
 
       const second = runInstall(root, "apply", ["-AgentHosts", "none"]);
       expect(second.exitCode).toBe(0);
       expect(second.stdout).toContain("Removing stale managed junction");
-      expect(fs.existsSync(entry)).toBe(false);
+      expect(fs.existsSync(entry)).toBe(true);
+      expect(fs.existsSync(connection)).toBe(false);
 
       const check = runInstall(root, "check");
       expect(check.exitCode).toBe(0);
@@ -744,14 +738,8 @@ describe("scripts behavior / agent host selection (REQ-009-040)", () => {
 });
 
 describe("scripts behavior / selection handover and switch conflicts (REQ-099-040)", () => {
-  const OPEN_SKILL_REL = ".opencode/skills/agentdev-workflow-case-run";
-
-  function readSelectedAgents(root: string): string[] {
-    const record = JSON.parse(fs.readFileSync(path.join(root, ".agentdev", "install-state.json"), "utf-8")) as {
-      selectedAgents?: string[];
-    };
-    return record.selectedAgents ?? [];
-  }
+  const SHARED_ENTRY_SKILL_REL = ".agents/skills/agentdev-workflow-case-run";
+  const CODEX_CONNECTION_REL = ".agents/agentdev/codex";
 
   function isJunction(p: string): boolean {
     try {
@@ -773,7 +761,7 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
   }
 
   function nonInfoLinesIdentifying(r: RunResult, rel: string): string[] {
-    const slash = rel.replace(/^\.opencode\//, "");
+    const slash = rel.replace(/^\.agents\//, "agents:").replace(/\\/g, "/");
     return (r.stdout + "\n" + r.stderr)
       .split(/\r?\n/)
       .map((l) => l.trim().replace(/\\/g, "/"))
@@ -801,8 +789,8 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
 
   test("a legacy record holding only agentHosts keeps the OpenCode/Senpi selection that placements confirm", () => {
     const cases = [
-      { agentHosts: ["codex"], expected: ["opencode", "senpi", "codex"], sharedEntryKept: true },
-      { agentHosts: [], expected: ["opencode", "senpi"], sharedEntryKept: false },
+      { agentHosts: ["codex"], expected: ["opencode", "senpi", "codex"], codexConnectionKept: true },
+      { agentHosts: [], expected: ["opencode", "senpi"], codexConnectionKept: false },
     ];
     for (const c of cases) {
       const root = makeConsumerRepo(false);
@@ -818,9 +806,9 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
         const apply = runInstall(root, "apply");
         expect(apply.exitCode).toBe(0);
         expect(readSelectedAgents(root)).toEqual(c.expected);
-        expect(fs.existsSync(path.join(root, OPEN_SKILL_REL, "SKILL.md"))).toBe(true);
-        const sharedEntry = path.join(root, ".agents", "skills", "agentdev-workflow-case-run", "SKILL.md");
-        expect(fs.existsSync(sharedEntry)).toBe(c.sharedEntryKept);
+        expect(fs.existsSync(path.join(root, SHARED_ENTRY_SKILL_REL, "SKILL.md"))).toBe(true);
+        const codexConnection = path.join(root, ".agents", "agentdev", "codex");
+        expect(fs.existsSync(codexConnection)).toBe(c.codexConnectionKept);
       } finally {
         rmrf(root);
       }
@@ -835,19 +823,22 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
         const recordPath = path.join(root, ".agentdev", "install-state.json");
         const recordBefore = withRecord ? fs.readFileSync(recordPath) : null;
         if (!withRecord) fs.rmSync(recordPath, { force: true });
-        const junction = placeForeignJunction(root, OPEN_SKILL_REL);
+        const junction = placeForeignJunction(root, CODEX_CONNECTION_REL);
 
-        const dry = runInstall(root, "dry-run", ["-Hosts", "none"]);
-        expect(nonInfoLinesIdentifying(dry, OPEN_SKILL_REL).length).toBeGreaterThan(0);
+        const dry = runInstall(root, "dry-run", ["-AgentHosts", "none"]);
+        if (withRecord) {
+          expect(nonInfoLinesIdentifying(dry, CODEX_CONNECTION_REL).length).toBeGreaterThan(0);
+        }
 
-        const apply = runInstall(root, "apply", ["-Hosts", "none"]);
-        expect(apply.exitCode).not.toBe(0);
+        const apply = runInstall(root, "apply", ["-AgentHosts", "none"]);
         expect(isJunction(junction)).toBe(true);
-        expect(nonInfoLinesIdentifying(apply, OPEN_SKILL_REL).length).toBeGreaterThan(0);
-        if (recordBefore === null) {
-          expect(fs.existsSync(recordPath)).toBe(false);
-        } else {
+        if (withRecord) {
+          expect(apply.exitCode).not.toBe(0);
+          expect(nonInfoLinesIdentifying(apply, CODEX_CONNECTION_REL).length).toBeGreaterThan(0);
           expect(fs.readFileSync(recordPath).equals(recordBefore)).toBe(true);
+        } else {
+          expect(apply.exitCode).toBe(0);
+          expect(readSelectedAgents(root)).toEqual(["opencode", "senpi"]);
         }
       } finally {
         rmrf(root);
@@ -858,10 +849,10 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
   test("an unidentifiable junction on the managed path of a placement target that was never selected does not block the install", () => {
     const root = makeConsumerRepo(false);
     try {
-      const junction = placeForeignJunction(root, OPEN_SKILL_REL);
-      const apply = runInstall(root, "apply", ["-Hosts", "none", "-AgentHosts", "codex"]);
+      const junction = placeForeignJunction(root, CODEX_CONNECTION_REL);
+      const apply = runInstall(root, "apply", ["-Hosts", "opencode"]);
       expect(apply.exitCode).toBe(0);
-      expect(readSelectedAgents(root)).toEqual(["codex"]);
+      expect(readSelectedAgents(root)).toEqual(["opencode"]);
       expect(isJunction(junction)).toBe(true);
       const check = runInstall(root, "check");
       expect(check.exitCode).toBe(0);
@@ -884,4 +875,140 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
       rmrf(root);
     }
   }, 300000);
+});
+
+// --- 15 non-empty selections vs the independently derived placement set (REQ-099-036/037/039/042) ---
+const ALL_AGENTS: readonly string[] = ["opencode", "senpi", "codex", "antigravity"];
+const NON_EMPTY_SELECTIONS: string[][] = [];
+for (let mask = 1; mask < 1 << ALL_AGENTS.length; mask++) {
+  NON_EMPTY_SELECTIONS.push(ALL_AGENTS.filter((_, i) => (mask & (1 << i)) !== 0));
+}
+
+function selectionToArgs(selection: readonly string[]): string[] {
+  const open = selection.filter((a) => a === "opencode" || a === "senpi");
+  const agents = selection.filter((a) => a === "codex" || a === "antigravity");
+  const value = (names: readonly string[], both: string): string =>
+    names.length === 2 ? both : (names[0] ?? "none");
+  return ["-Hosts", value(open, "both"), "-AgentHosts", value(agents, "both")];
+}
+
+function expectedPlacementRels(root: string, selection: readonly string[]): string[] {
+  const rels = new Set<string>();
+  const skillsSource = path.join(root, ".agentdev-plugin", "src", "common", "skills");
+  for (const name of fs.readdirSync(skillsSource, { withFileTypes: true })) {
+    if (name.isDirectory() && name.name.startsWith("agentdev-")) {
+      rels.add(`.agents/skills/${name.name}`);
+    }
+  }
+  if (selection.includes("opencode")) {
+    rels.add(".opencode/commands/agentdev");
+    rels.add(".opencode/tools/agentdev-gh");
+    rels.add(".opencode/plugins/agentdev-gh-write-guard");
+    rels.add(".opencode/plugins/agentdev-gh-tool");
+    rels.add(".opencode/plugins/agentdev-gh-write-guard.ts");
+    rels.add(".opencode/plugins/agentdev-gh-tool.ts");
+  }
+  if (selection.some((a) => a !== "opencode")) {
+    rels.add(".agents/agentdev/common");
+  }
+  if (selection.includes("senpi")) rels.add(".agents/agentdev/senpi");
+  if (selection.includes("codex")) rels.add(".agents/agentdev/codex");
+  if (selection.includes("antigravity")) rels.add(".agents/agentdev/antigravity");
+  return [...rels].sort();
+}
+
+function placedProjectionRels(root: string): string[] {
+  const rels: string[] = [];
+  const scanDir = (dir: string, rel: string): void => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const childRel = `${rel}/${ent.name}`;
+      if ((ent as unknown as { isSymbolicLink(): boolean }).isSymbolicLink()) {
+        rels.push(childRel);
+      } else if (ent.isDirectory()) {
+        scanDir(path.join(dir, ent.name), childRel);
+      } else if (/^agentdev-.*\.ts$/.test(ent.name)) {
+        rels.push(childRel);
+      }
+    }
+  };
+  for (const scanRoot of [".opencode", ".agents"]) {
+    const full = path.join(root, scanRoot);
+    if (fs.existsSync(full)) scanDir(full, scanRoot);
+  }
+  return rels.filter((rel) => !rel.startsWith(".opencode/skills/") || rel.includes("agentdev-")).sort();
+}
+
+describe("scripts behavior / 15 non-empty selections match the independently derived placement set (REQ-099-020, REQ-099-036, REQ-099-037, REQ-099-039, REQ-099-042)", () => {
+  for (const selection of NON_EMPTY_SELECTIONS) {
+    test(`selection ${selection.join("+")} places exactly its managed projection entries`, () => {
+      const root = makeConsumerRepo(false);
+      try {
+        const expected = expectedPlacementRels(root, selection);
+        const first = runInstall(root, "apply", selectionToArgs(selection));
+        expect(first.exitCode).toBe(0);
+        expect(readSelectedAgents(root)).toEqual(selection);
+        expect(placedProjectionRels(root)).toEqual(expected);
+
+        const rerun = runInstall(root, "apply");
+        expect(rerun.exitCode).toBe(0);
+        expect(placedProjectionRels(root)).toEqual(expected);
+        expect(readSelectedAgents(root)).toEqual(selection);
+
+        const check = runInstall(root, "check");
+        expect(check.exitCode).toBe(0);
+      } finally {
+        rmrf(root);
+      }
+    }, 300000);
+  }
+
+  test("an empty selection (-Hosts none -AgentHosts none) is guided and rejected before anything is placed", () => {
+    const root = makeConsumerRepo(false);
+    try {
+      const before = digestTree(path.join(root, ".opencode"));
+      const apply = runInstall(root, "apply", ["-Hosts", "none", "-AgentHosts", "none"]);
+      expect(apply.exitCode).toBe(1);
+      expect(apply.stdout).toContain("配置対象の選択が空です");
+      expect(fs.existsSync(path.join(root, ".opencode"))).toBe(false);
+      expect(fs.existsSync(path.join(root, ".agents"))).toBe(false);
+      expect(fs.existsSync(path.join(root, ".agentdev", "install-state.json"))).toBe(false);
+      expect(digestTree(path.join(root, ".opencode"))).toEqual(before);
+    } finally {
+      rmrf(root);
+    }
+  }, 120000);
+});
+
+describe("scripts behavior / host switch transitions keep and remove exactly the derived entries (REQ-099-038, REQ-099-039)", () => {
+  const switchCases: ReadonlyArray<{
+    readonly name: string;
+    readonly from: readonly string[];
+    readonly to: readonly string[];
+  }> = [
+    { name: "codex -> opencode keeps the shared entry projection and swaps the connection projection", from: ["codex"], to: ["opencode"] },
+    { name: "codex+antigravity -> codex removes the antigravity projection and keeps common", from: ["codex", "antigravity"], to: ["codex"] },
+    { name: "senpi+codex+antigravity -> opencode removes common and every agent connection projection", from: ["senpi", "codex", "antigravity"], to: ["opencode"] },
+  ];
+  for (const c of switchCases) {
+    test(c.name, () => {
+      const root = makeConsumerRepo(false);
+      try {
+        expect(runInstall(root, "apply", selectionToArgs(c.from)).exitCode).toBe(0);
+        const first = runInstall(root, "apply", selectionToArgs(c.to));
+        expect(first.exitCode).toBe(0);
+        expect(readSelectedAgents(root)).toEqual(c.to);
+        expect(placedProjectionRels(root)).toEqual(expectedPlacementRels(root, c.to));
+
+        const dry = runInstall(root, "dry-run", selectionToArgs(c.to));
+        expect(dry.exitCode).toBe(0);
+        expect(placedProjectionRels(root)).toEqual(expectedPlacementRels(root, c.to));
+
+        const check = runInstall(root, "check");
+        expect(check.exitCode).toBe(0);
+        expect(placedProjectionRels(root)).toEqual(expectedPlacementRels(root, c.to));
+      } finally {
+        rmrf(root);
+      }
+    }, 300000);
+  }
 });

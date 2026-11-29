@@ -203,6 +203,10 @@ function New-ConsumerRepo {
     Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\consumer\distribution-exclusion.ps1') -Destination (Join-Path $root 'scripts\consumer\distribution-exclusion.ps1')
     git init -q $root
     if ($LASTEXITCODE -ne 0) { throw "git init failed: $root" }
+    # 導入元 (.agentdev-plugin) は Git clone 済みチェックアウト (.git を持つ) である必要がある
+    # (新契約: .git を持たない導入元は apply で案内して停止する)。
+    git init -q (Join-Path $root '.agentdev-plugin')
+    if ($LASTEXITCODE -ne 0) { throw "git init failed for .agentdev-plugin: $root" }
     return $root
 }
 
@@ -241,8 +245,9 @@ function Invoke-Ts001Consumer {
     #>
     Write-Host '=== TS-001 (consumer: scripts/install.ps1) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
-        $projSkill = Join-Path $root '.opencode\skills\agentdev-testskill'
+        $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $srcSkill = Join-Path $root '.agentdev-plugin\src\common\skills\agentdev-testskill'
 
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
@@ -281,11 +286,12 @@ function Invoke-Ts001SelfSync {
     #>
     Write-Host '=== TS-001 (self-hosting: scripts/self-sync.ps1) ==='
     $root = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         # self-sync.ps1 は $PSScriptRoot の親をリポジトリルートと解決するため、
         # 必ず一時リポジトリ内のコピーを実行する（本体の worktree を同期対象にしない）。
         $entry = Join-Path $root 'scripts\self-sync.ps1'
-        $projSkill = Join-Path $root '.opencode\skills\agentdev-testskill'
+        $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $srcSkill = Join-Path $root 'src\common\skills\agentdev-testskill'
 
         $apply = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root
@@ -323,6 +329,7 @@ function Invoke-Ts002 {
     #>
     Write-Host '=== TS-002 (consumer: non-destructive boundary) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
         Assert-True 'TS-002 apply succeeds' ($apply.ExitCode -eq 0) $apply.Output
@@ -368,6 +375,7 @@ function Invoke-Ts003Consumer {
     #>
     Write-Host '=== TS-003 case1 (consumer: stale plugin loader shim) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $shim = Join-Path $root '.opencode\plugins\agentdev-testplugin.ts'
         $projPkg = Join-Path $root '.opencode\plugins\agentdev-testplugin'
@@ -403,6 +411,7 @@ function Invoke-Ts003Consumer {
 
     Write-Host '=== TS-003 case2 (consumer: explicitly excluded managed junction) ==='
     $root2 = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root2
     try {
         # 正本に配布除外名（install.ps1 の $RepoLocalPluginNames と同一）の plugin を置く。
         # consumer 配布対象から明示的に除外されている（REQ-052-006、REQ-002-045）。
@@ -446,6 +455,7 @@ function Invoke-Ts003SelfSync {
     #>
     Write-Host '=== TS-003 (self-hosting: stale plugin loader shim, same principle) ==='
     $root = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $entry = Join-Path $root 'scripts\self-sync.ps1'
         $shim = Join-Path $root '.opencode\plugins\agentdev-testplugin.ts'
@@ -481,20 +491,21 @@ function Invoke-Ts004Consumer {
 
     Write-Host '--- TS-004 (1) multiple stale junctions are all removed ---'
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
         Assert-True 'TS-004(1) apply succeeds' ($apply.ExitCode -eq 0) $apply.Output
 
         for ($i = 1; $i -le 3; $i++) {
             New-TestJunction `
-                -LinkPath (Join-Path $root ".opencode\skills\agentdev-gone$i") `
+                -LinkPath (Join-Path $root ".agents\skills\agentdev-gone$i") `
                 -TargetPath (Join-Path $root ".agentdev-plugin\src\common\skills\agentdev-gone$i")
         }
 
         $apply2 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
         $allRemoved = $true
         for ($i = 1; $i -le 3; $i++) {
-            if (Test-PathExists (Join-Path $root ".opencode\skills\agentdev-gone$i")) { $allRemoved = $false }
+            if (Test-PathExists (Join-Path $root ".agents\skills\agentdev-gone$i")) { $allRemoved = $false }
         }
         Assert-True 'TS-004(1) apply removes all stale junctions (REQ-058-009)' `
             (($apply2.ExitCode -eq 0) -and $allRemoved) $apply2.Output
@@ -511,6 +522,7 @@ function Invoke-Ts004Consumer {
 
     Write-Host '--- TS-004 (3) removal failure is reported with distinguishable exit code ---'
     $root2 = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root2
     try {
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root2
         Assert-True 'TS-004(3) apply succeeds' ($apply.ExitCode -eq 0) $apply.Output
@@ -521,7 +533,7 @@ function Invoke-Ts004Consumer {
 
         $shimPath = Join-Path $root2 '.opencode\plugins\agentdev-testplugin.ts'
         $projPkg = Join-Path $root2 '.opencode\plugins\agentdev-testplugin'
-        $projSkill = Join-Path $root2 '.opencode\skills\agentdev-testskill'
+        $projSkill = Join-Path $root2 '.agents\skills\agentdev-testskill'
 
         # stale shim（実ファイル）を排他ハンドルでロックし、削除失敗を注入する
         $stream = [System.IO.File]::Open($shimPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::None)
@@ -557,6 +569,7 @@ function Invoke-Ts004SelfSync {
 
     Write-Host '--- TS-004 self (1)(2) multiple stale + idempotency ---'
     $root = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $entry = Join-Path $root 'scripts\self-sync.ps1'
         $apply = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root
@@ -564,14 +577,14 @@ function Invoke-Ts004SelfSync {
 
         for ($i = 1; $i -le 3; $i++) {
             New-TestJunction `
-                -LinkPath (Join-Path $root ".opencode\skills\agentdev-gone$i") `
+                -LinkPath (Join-Path $root ".agents\skills\agentdev-gone$i") `
                 -TargetPath (Join-Path $root "src\common\skills\agentdev-gone$i")
         }
 
         $apply2 = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root
         $allRemoved = $true
         for ($i = 1; $i -le 3; $i++) {
-            if (Test-PathExists (Join-Path $root ".opencode\skills\agentdev-gone$i")) { $allRemoved = $false }
+            if (Test-PathExists (Join-Path $root ".agents\skills\agentdev-gone$i")) { $allRemoved = $false }
         }
         Assert-True 'TS-004 self(1) apply removes all stale junctions (REQ-058-009)' `
             (($apply2.ExitCode -eq 0) -and $allRemoved) $apply2.Output
@@ -587,6 +600,7 @@ function Invoke-Ts004SelfSync {
 
     Write-Host '--- TS-004 self (3) removal failure report ---'
     $root2 = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root2
     try {
         $entry = Join-Path $root2 'scripts\self-sync.ps1'
         $apply = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root2
@@ -629,11 +643,11 @@ function Invoke-Ts005 {
     $req058 = Get-Content -LiteralPath $Req058Path -Raw
     $req009 = Get-Content -LiteralPath $Req009Path -Raw
 
-    # REQ-050-001〜016 の番号連続（欠番・重複なし）
+    # REQ-050-001〜017 の番号連続（欠番・重複なし）
     $ids050 = [regex]::Matches($req050, '\|\s*(REQ-050-\d{3})\s*\|') | ForEach-Object { $_.Groups[1].Value }
-    $expected050 = @(1..16 | ForEach-Object { 'REQ-050-{0:D3}' -f $_ })
+    $expected050 = @(1..17 | ForEach-Object { 'REQ-050-{0:D3}' -f $_ })
     $missing050 = @($expected050 | Where-Object { $_ -notin $ids050 })
-    Assert-True 'TS-005 REQ-050-001..015 are consecutive without gaps or duplicates' `
+    Assert-True 'TS-005 REQ-050-001..017 are consecutive without gaps or duplicates' `
         (($ids050.Count -eq $expected050.Count) -and ($missing050.Count -eq 0)) "found: $($ids050 -join ', ')"
 
     # REQ-058-001〜012 の番号連続
@@ -680,11 +694,14 @@ function Invoke-Ts006Consumer {
     #>
     Write-Host '=== TS-006 (consumer: old-canonical wrong-target links are repaired) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $srcRoot = Join-Path $root '.agentdev-plugin'
         New-OldCanonicalLayout -SourceRoot $srcRoot
         $projCmd = Join-Path $root '.opencode\commands\agentdev'
-        $projSkill = Join-Path $root '.opencode\skills\agentdev-testskill'
+        # 入口投影は共通配置 (.agents/skills) に統一されているため、旧構成の
+        # 正本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
+        $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $projTool = Join-Path $root '.opencode\tools\agentdev-testtool'
         $oldCmd = Join-Path $srcRoot 'src\opencode\commands\agentdev'
         $oldSkill = Join-Path $srcRoot 'src\opencode\skills\agentdev-testskill'
@@ -773,12 +790,15 @@ function Invoke-Ts006SelfSync {
     #>
     Write-Host '=== TS-006 (self-hosting: old-canonical wrong-target links are repaired, both hosts) ==='
     $root = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $entry = Join-Path $root 'scripts\self-sync.ps1'
         $srcRoot = $root
         New-OldCanonicalLayout -SourceRoot $srcRoot
         $projCmd = Join-Path $root '.opencode\commands\agentdev'
-        $projSkill = Join-Path $root '.opencode\skills\agentdev-testskill'
+        # 入口投影は共通配置 (.agents/skills) に統一されているため、旧構成の
+        # 正本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
+        $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $projTool = Join-Path $root '.opencode\tools\agentdev-testtool'
         $oldCmd = Join-Path $srcRoot 'src\opencode\commands\agentdev'
         $oldSkill = Join-Path $srcRoot 'src\opencode\skills\agentdev-testskill'
@@ -841,6 +861,7 @@ function Invoke-Ts007Consumer {
     #>
     Write-Host '=== TS-007 (consumer: unidentifiable wrong-target links are kept with conflict) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $apply0 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
         Assert-True 'TS-007 baseline healthy apply succeeds' ($apply0.ExitCode -eq 0) $apply0.Output
@@ -852,24 +873,26 @@ function Invoke-Ts007Consumer {
         Remove-TestJunction -LinkPath (Join-Path $root '.opencode\plugins\agentdev-testplugin')
         New-TestJunction -LinkPath (Join-Path $root '.opencode\plugins\agentdev-testplugin') -TargetPath $alienPlugin
 
-        # (b) Senpi: 存在する候補外リンク先
+        # (b) Senpi 接続投影 (.agents/agentdev/senpi): 存在する候補外リンク先。
+        # Senpi 接続投影は Senpi 選択の現行列挙に含まれるため、6a の wrong-target
+        # 検出と apply 3a の管理物判定不能 (unmanaged) 衝突の対象になる。
         $alienSenpi = Join-Path $root 'alien-senpi-target'
         New-Item -ItemType Directory -Path $alienSenpi -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $alienSenpi 'probe.txt') -Value 'alien'
-        Remove-TestJunction -LinkPath (Join-Path $root '.senpi\skills\agentdev-testskill')
-        New-TestJunction -LinkPath (Join-Path $root '.senpi\skills\agentdev-testskill') -TargetPath $alienSenpi
+        Remove-TestJunction -LinkPath (Join-Path $root '.agents\agentdev\senpi')
+        New-TestJunction -LinkPath (Join-Path $root '.agents\agentdev\senpi') -TargetPath $alienSenpi
 
         $check1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root
         Assert-True 'TS-007 check reports candidate-外 links as NG with identified targets (exit 1)' `
             (($check1.ExitCode -eq 1) -and
              ($check1.Output -match 'plugins\\agentdev-testplugin') -and
-             ($check1.Output -match 'senpi/skills\\agentdev-testskill')) $check1.Output
+             ($check1.Output -match 'agentdev\\senpi')) $check1.Output
 
         $dry = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'dry-run' -Cwd $root
         Assert-True 'TS-007 dry-run does not predict removal or re-creation for candidate-外 links (keep report instead)' `
             (($dry.ExitCode -eq 0) -and
              ($dry.Output -notmatch '\[WOULD REMOVE[^\r\n]*agentdev-testplugin') -and
-             ($dry.Output -notmatch '\[WOULD[^\r\n]*senpi/skills\\agentdev-testskill') -and
+             ($dry.Output -notmatch '\[WOULD[^\r\n]*agentdev.senpi') -and
              ($dry.Output -match 'Unmanaged junction at managed path')) $dry.Output
 
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
@@ -881,7 +904,7 @@ function Invoke-Ts007Consumer {
         Assert-True 'TS-007 candidate-外 plugin target entity kept' `
             (Test-PathExists (Join-Path $alienPlugin 'probe.txt')) ''
         Assert-True 'TS-007 candidate-外 Senpi link kept (link and target intact)' `
-            ((Get-TestJunctionTargetString (Join-Path $root '.senpi\skills\agentdev-testskill')) -ieq [System.IO.Path]::GetFullPath($alienSenpi)) ''
+            ((Get-TestJunctionTargetString (Join-Path $root '.agents\agentdev\senpi')) -ieq [System.IO.Path]::GetFullPath($alienSenpi)) ''
         Assert-True 'TS-007 candidate-外 Senpi target entity kept' `
             (Test-PathExists (Join-Path $alienSenpi 'probe.txt')) ''
 
@@ -909,6 +932,7 @@ function Invoke-Ts007SelfSync {
     #>
     Write-Host '=== TS-007 (self-hosting: unidentifiable wrong-target links are kept with conflict) ==='
     $root = New-SelfRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         $entry = Join-Path $root 'scripts\self-sync.ps1'
         $apply0 = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'both')
@@ -921,21 +945,21 @@ function Invoke-Ts007SelfSync {
         Remove-TestJunction -LinkPath (Join-Path $root '.opencode\tools\agentdev-testtool')
         New-TestJunction -LinkPath (Join-Path $root '.opencode\tools\agentdev-testtool') -TargetPath $alienTool
 
-        # Senpi: 消失した候補外リンク先
-        Remove-TestJunction -LinkPath (Join-Path $root '.senpi\connection-demo')
-        New-TestJunction -LinkPath (Join-Path $root '.senpi\connection-demo') -TargetPath (Join-Path $root 'vanished-senpi-target')
+        # Senpi 接続投影 (.agents/agentdev/senpi): 消失した候補外リンク先
+        Remove-TestJunction -LinkPath (Join-Path $root '.agents\agentdev\senpi')
+        New-TestJunction -LinkPath (Join-Path $root '.agents\agentdev\senpi') -TargetPath (Join-Path $root 'vanished-senpi-target')
 
         $check1 = Invoke-EntryScript -ScriptPath $entry -Mode 'check' -Cwd $root -ExtraArgs @('-Hosts', 'both')
         Assert-True 'TS-007 self check reports candidate-外 links as NG (exit 1)' `
             (($check1.ExitCode -eq 1) -and
              ($check1.Output -match 'tools\\agentdev-testtool') -and
-             ($check1.Output -match 'connection-demo')) $check1.Output
+             ($check1.Output -match 'agentdev.senpi')) $check1.Output
 
         $dry = Invoke-EntryScript -ScriptPath $entry -Mode 'dry-run' -Cwd $root -ExtraArgs @('-Hosts', 'both')
         Assert-True 'TS-007 self dry-run does not predict removal or re-creation for candidate-外 links' `
             (($dry.ExitCode -eq 0) -and
              ($dry.Output -notmatch '\[WOULD REMOVE[^\r\n]*agentdev-testtool') -and
-             ($dry.Output -notmatch '\[WOULD[^\r\n]*connection-demo') -and
+             ($dry.Output -notmatch '\[WOULD[^\r\n]*agentdev.senpi') -and
              ($dry.Output -match 'Unmanaged junction at managed path')) $dry.Output
 
         $apply = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'both')
@@ -943,7 +967,7 @@ function Invoke-Ts007SelfSync {
         Assert-True 'TS-007 self candidate-外 tool link kept (target entity intact)' `
             ((Get-TestJunctionTargetString (Join-Path $root '.opencode\tools\agentdev-testtool')) -ieq [System.IO.Path]::GetFullPath($alienTool)) ''
         Assert-True 'TS-007 self vanished candidate-外 Senpi link kept (broken junction not auto-replaced)' `
-            ((Get-TestJunctionTargetString (Join-Path $root '.senpi\connection-demo')) -like '*vanished-senpi-target') ''
+            ((Get-TestJunctionTargetString (Join-Path $root '.agents\agentdev\senpi')) -like '*vanished-senpi-target') ''
     } finally {
         Remove-TempRepo $root
     }
@@ -959,6 +983,7 @@ function Invoke-Ts008Consumer {
     #>
     Write-Host '=== TS-008 (consumer: LocalMode resolution expectations) ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         # Local 実装原本（runner-local.ts）を正本に用意する（導入時の LocalMode 必須条件）
         $localSrc = Join-Path $root '.agentdev-plugin\src\common\tools\agentdev-gh\local'
@@ -1005,38 +1030,42 @@ function Invoke-Ts008Consumer {
 function Invoke-Ts009Consumer {
     <#
     .SYNOPSIS
-        TS-009: Senpi 選択の接続投影（.agents/agentdev/）と .agents/skills 不存在時の
-        stale 管理判定。.agents/skills が存在しない導入でも .agents/agentdev 配下の
-        管理投影が stale 判定・切替除去の対象になること（REQ-099-038）を検証する。
+        TS-009: Senpi 選択の接続投影（.agents/agentdev/）の stale 管理判定と
+        切替除去（REQ-099-038）。入口投影（.agents/skills）は4エージェントの共通配置
+        として選択が空でない限り常に配置されるため、Senpi のみの導入でも配置される。
+        OpenCode への切替で入口投影は維持され、Senpi 接続投影
+        （.agents/agentdev/senpi + common）のみが stale 判定・除去の対象になること
+        を検証する。
     #>
-    Write-Host '=== TS-009 (consumer: senpi connection projection switch without .agents/skills) ==='
+    Write-Host '=== TS-009 (consumer: senpi connection projection switch keeps the shared entry) ==='
     $root = New-ConsumerRepo
     Add-MechanicalStepSkillScripts -Root $root
     try {
-        # Senpi のみで導入: .senpi/skills 投影 + .agents/agentdev 接続投影。.agents/skills は不在のまま。
+        # Senpi のみで導入: 入口投影 (.agents/skills、共通配置) + .agents/agentdev 接続投影 (common + senpi)。
         $applySenpi = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'senpi')
         Assert-True 'TS-009 senpi-only apply succeeds' ($applySenpi.ExitCode -eq 0) $applySenpi.Output
-        $senpiEntry = Join-Path $root '.senpi\skills\agentdev-testskill\SKILL.md'
+        $entryProjection = Join-Path $root '.agents\skills\agentdev-testskill\SKILL.md'
         $commonConn = Join-Path $root '.agents\agentdev\common'
         $senpiConn = Join-Path $root '.agents\agentdev\senpi'
-        Assert-True 'TS-009 senpi-only apply places the senpi entry projection and agentdev connections' `
-            ((Test-PathExists $senpiEntry) -and (Test-PathExists $commonConn) -and (Test-PathExists $senpiConn)) ''
-        Assert-True 'TS-009 senpi-only apply creates no .agents/skills entries' `
-            (-not (Test-PathExists (Join-Path $root '.agents\skills'))) ''
+        Assert-True 'TS-009 senpi-only apply places the shared entry projection and agentdev connections' `
+            ((Test-PathExists $entryProjection) -and (Test-PathExists $commonConn) -and (Test-PathExists $senpiConn)) ''
+        Assert-True 'TS-009 senpi-only apply creates no .opencode connection projection' `
+            (-not (Test-PathExists (Join-Path $root '.opencode\commands\agentdev'))) ''
 
         $checkSenpi = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root -ExtraArgs @('-Hosts', 'senpi')
         Assert-True 'TS-009 check converges after senpi-only apply' ($checkSenpi.ExitCode -eq 0) $checkSenpi.Output
 
-        # OpenCode へ切替: .agents/skills が存在しないままでも .agents/agentdev の stale 除去が働く
+        # OpenCode へ切替: 入口投影 (.agents/skills) は共通配置として維持され、
+        # .agents/agentdev の Senpi 接続投影 (senpi + common) が stale 判定・除去される
         $applyOC = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
         Assert-True 'TS-009 switch to opencode removes the senpi stale projections' `
             (($applyOC.ExitCode -eq 0) -and
              ($applyOC.Output -match 'Removing stale managed junction') -and
-             (-not (Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill'))) -and
              (-not (Test-PathExists $senpiConn)) -and
              (-not (Test-PathExists $commonConn))) $applyOC.Output
-        Assert-True 'TS-009 switch places the opencode projection' `
-            (Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill')) ''
+        Assert-True 'TS-009 switch keeps the shared entry projection and places the opencode connection projection' `
+            ((Test-PathExists $entryProjection) -and
+             (Test-PathExists (Join-Path $root '.opencode\commands\agentdev'))) ''
 
         $checkOC = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
         Assert-True 'TS-009 check converges after the switch' ($checkOC.ExitCode -eq 0) $checkOC.Output
