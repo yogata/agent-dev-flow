@@ -38,7 +38,6 @@
     "./check_autogen_freshness.ts",
     "./check_test_impact.ts",
     "./lint_skills.ts",
-    "./race-worker.ts",
     "./rules/**/*.ts"
   ]
 }
