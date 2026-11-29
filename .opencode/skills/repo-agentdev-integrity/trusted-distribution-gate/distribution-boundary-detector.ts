@@ -1,11 +1,13 @@
 // Side-effect-free distribution boundary detector — Stage A aligned core.
 //
-// Mirrors trusted-distribution-gate/boundary-pipeline.ts semantics without
-// importing candidate code into Stage A. Handles arbitrary producer-internal
-// ID families via DetectorConfig.producer_internal_id_prefixes; classifies
-// URLs by configured repository identity (NOT by /docs/ path heuristic);
+// Handles arbitrary producer-internal ID families via
+// DetectorConfig.producer_internal_id_prefixes; classifies URLs by
+// configured repository identity (NOT by /docs/ path heuristic);
 // normalizes backslash / percent-encoded / query / fragment path variants;
-// fail-closes on unclassified IDs and empty repository identity.
+// fail-closes on unclassified IDs and empty repository identity. This is
+// the single shared detector both enforcement paths (the checker adapter
+// and the trusted release-tree gate) classify through, so their judgments
+// agree by construction (shared detector contract, DEC-014).
 //
 // Pure: no fs/path/I/O imports; same input => same output; never throws for
 // input-shape reasons. The gate layer treats `unclassified` as

@@ -11,27 +11,24 @@
 // orchestrator can emit adapter-failure Detections rather than silently
 // skipping or scanning them as text.
 //
-// Projection semantics (source/link/archive/archive-installed) per
-// docs/designs/integrity/distribution-boundary.md "projection の分離":
-//   - source/archive        -> src/common/{commands,skills,tools}/** +
-//                              src/opencode/plugins/** +
-//                              src/codex/**, src/antigravity/**
-//   - link/archive-installed-> .opencode/** + .agents/skills/**
+// Projection semantics (source / link) per the distribution boundary Design
+// "projection の分離":
+//   - source -> src/common/{commands,skills,tools}/** +
+//               src/opencode/plugins/** + src/codex/**, src/antigravity/**
+//   - link   -> .opencode/** + .agents/skills/**
 // The canonical content lives under src/common/ (host-agnostic canonical
 // tree, DEC-049); host-specific plugin/hook sources stay in their host
-// connection area (src/opencode/plugins). Both projections enumerate the
+// connection area (src/opencode/plugins). Both collections enumerate the
 // same logical content (consumer install copies the canonical tree and the
 // host connection area into .opencode/**); the directory choice reflects
-// where the scanner must look for that projection.
+// where the scanner must look for that collection.
 // The limited-distribution host connection areas (src/codex, src/antigravity;
-// DEC-069) are canonical-tree roots: the source/archive projections
-// enumerate them (the release archive stages them for distribution
-// completeness). The installed projections additionally enumerate the
-// installed Senpi entry projection (.senpi/skills/, the canonical agentdev-*
-// skills) and the installed connection copies
-// (.agents/agentdev/common|senpi|codex|antigravity), alongside the shared
-// entry projection (.agents/skills/agentdev-*, projected from the canonical
-// skills).
+// DEC-069) are canonical-tree roots: the source collection enumerates them.
+// The link collection additionally enumerates the installed Senpi entry
+// projection (.senpi/skills/, the canonical agentdev-* skills) and the
+// installed connection copies (.agents/agentdev/common|senpi|codex|
+// antigravity), alongside the shared entry projection
+// (.agents/skills/agentdev-*, projected from the canonical skills).
 
 import * as path from "path";
 import * as fs from "fs";
@@ -67,11 +64,14 @@ export function dirExists(p: string): boolean {
 }
 
 /**
- * Resolve a path to its canonical real path for traversal dedup.
- * Returns the input unchanged when realpath fails (deleted/mid-scan race),
- * so dedup stays best-effort and never blocks the scan.
+ * Resolve a path to its canonical real path. Returns the input unchanged
+ * when realpath fails (deleted/mid-scan race). Traversal dedup stays
+ * best-effort and never blocks the scan; exclusion decisions reuse this
+ * helper so an unresolvable entry falls back to its placed path (which
+ * cannot match a canonical-tree prefix) and is never excluded from the
+ * scan — fail-closed.
  */
-function safeRealpath(p: string): string {
+export function safeRealpath(p: string): string {
   try {
     return fs.realpathSync(p);
   } catch {
@@ -158,6 +158,10 @@ function listArtifactsRec(dirPath: string): ArtifactListing {
       const full = path.join(current, ent.name);
       if (direntPointsToDirectory(ent, full)) {
         if (ent.name === "node_modules") continue;
+        // Generated dependency artifacts (REQ-029-012): git-untracked
+        // install-time vendor output (textlint engine bundle, kuromoji dict)
+        // is not a distribution text artifact and is regenerated per host.
+        if (ent.name === "vendor") continue;
         const real = safeRealpath(full);
         if (visited.has(real)) continue;
         visited.add(real);
@@ -184,8 +188,7 @@ function listArtifactsRec(dirPath: string): ArtifactListing {
  * (binary skipped, unknown fail-closed).
  */
 export function collectTargets(repoRoot: string, projection: Projection): ArtifactListing {
-  const isInstalledProjection =
-    projection === "link" || projection === "archive-installed";
+  const isInstalledProjection = projection === "link";
   const commandRel = isInstalledProjection
     ? path.join(".opencode", "commands", "agentdev")
     : PUBLIC_COMMAND_DIR;

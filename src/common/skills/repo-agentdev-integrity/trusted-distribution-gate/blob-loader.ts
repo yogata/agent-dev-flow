@@ -23,7 +23,7 @@ import {
   classifySourceSubset,
   type ManifestEntryInput,
 } from "./manifest.ts";
-import { computeSha256 } from "./archive-builder.ts";
+import { computeSha256 } from "./digest.ts";
 
 export interface LoadedBlob {
   readonly subset: SourceSubset;

@@ -19,7 +19,6 @@ export {
 export type {
   GitOid,
   RepoPath,
-  OutputPath,
   LauncherInput,
   RepositoryIdentity,
   LauncherResult,
@@ -53,15 +52,15 @@ export {
   resolveCandidate,
   isConcreteDocsPath,
   normalizePathToken,
-} from "./boundary-pipeline.ts";
+  classifyContent,
+  MAX_LINE_SCAN,
+} from "./distribution-boundary.ts";
 export type {
   DetectorConfig,
   RepositoryIdentity as DetectorRepositoryIdentity,
   Candidate,
   CandidateType,
-  OverflowReason,
-  LineClassification,
-} from "./boundary-pipeline.ts";
+} from "./distribution-boundary-detector.ts";
 
 export {
   decideProjection,
@@ -70,17 +69,21 @@ export type {
   ClassifyFileInput,
   DecideResult,
 } from "./boundary-gate.ts";
+export { runBoundaryDetector } from "./boundary-runner.ts";
+export type { BoundaryInput, BoundaryRun } from "./boundary-runner.ts";
+export {
+  longLineDetection,
+  projectionOverflowDetection,
+  zeroTargetDetection,
+} from "./boundary-detections.ts";
 
 export {
   buildSourceManifest,
   buildLinkManifest,
-  buildArchiveManifest,
-  buildArchiveInstalledManifest,
   diffManifests,
   manifestEntryEquals,
   isRequiredRuntimePath,
   isRequiredBootstrapPath,
-  isRequiredArchiveExtraPath,
   classifySourceSubset,
   mapRuntimeToLinkPath,
   ManifestError,
@@ -99,15 +102,7 @@ export {
 } from "./git-blob-reader.ts";
 export type { RawGitAdapter, BatchedReadResult } from "./git-blob-reader.ts";
 
-export {
-  prepareStagedArchive,
-  publishStagedArchive,
-  assertOutputContained,
-} from "./archive-publish.ts";
-export type { BlobSource, ExpectedEntry, VerifyResult } from "./archive-builder.ts";
-
-export { verifyArchiveInstalled } from "./archive-installed-verifier.ts";
-export type { VerifyInstalledInput, VerifyInstalledResult } from "./archive-installed-verifier.ts";
+export { computeSha256 } from "./digest.ts";
 
 export {
   evaluateProtectedPolicy,

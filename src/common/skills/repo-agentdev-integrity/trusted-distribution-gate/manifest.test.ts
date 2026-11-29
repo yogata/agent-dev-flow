@@ -1,23 +1,18 @@
 // Tests for the manifest builder.
 //
-// The manifest builder produces the four canonical manifest projections
-// defined in docs/specs/integrity/distribution-boundary.md §58-67:
-// source, link, archive, archive-installed. Each manifest entry records
-// path + SHA-256 + size. The builder consumes the candidate tree's git
-// tree entries and classifies each entry into the projection(s) it
-// belongs to. Source has two internal subsets (runtime, bootstrap) and
-// archive has one extra subset (archive-extra); these subsets are not
-// public projection labels.
-
-// ADF-COVERS(verification): REQ-050-011
-// ADF-COVERS(verification): REQ-052-006, REQ-052-007
+// The manifest builder produces the canonical distribution manifests per
+// the distribution boundary Design "projection の分離": source and link.
+// The release projection is the publicized tag/commit Git tree inspected
+// directly by the trusted gate (no producer archive). Each manifest entry
+// records path + SHA-256 + size. The builder consumes the candidate tree's
+// git tree entries and classifies each entry into the collection it
+// belongs to. Source has two internal subsets (runtime, bootstrap); these
+// subsets are not public projection labels.
 
 import { describe, expect, test } from "bun:test";
 import {
   buildSourceManifest,
   buildLinkManifest,
-  buildArchiveManifest,
-  buildArchiveInstalledManifest,
   isRequiredRuntimePath,
   isRequiredBootstrapPath,
   classifySourceSubset,
@@ -61,6 +56,11 @@ describe("manifest / isRequiredRuntimePath", () => {
   test("includes tests, fixtures, README, package.json, tsconfig, lockfiles, and metadata", () => {
     expect(isRequiredRuntimePath("src/common/skills/agentdev-foo/scripts/x.test.ts")).toBe(true);
   });
+  test("excludes root traceability data from the distribution expectation", () => {
+    expect(isRequiredRuntimePath("traceability/repo-agentdev-integrity.yaml")).toBe(false);
+    expect(isRequiredRuntimePath("traceability/policy.yaml")).toBe(false);
+    expect(isRequiredBootstrapPath("traceability/policy.yaml")).toBe(false);
+  });
 });
 
 describe("manifest / isRequiredBootstrapPath", () => {
@@ -87,17 +87,10 @@ describe("manifest / classifySourceSubset", () => {
     expect(classifySourceSubset("scripts/consumer/install-sync-common.ps1")).toBe("bootstrap");
     expect(classifySourceSubset("scripts/consumer/distribution-exclusion.ps1")).toBe("bootstrap");
   });
-  test("archive-extra for the archive installer original and README-INSTALL", () => {
-    expect(classifySourceSubset("scripts/consumer/archive/install.ps1")).toBe("archive-extra");
-    expect(classifySourceSubset("README-INSTALL.md")).toBe("archive-extra");
-    // The exclusion canon travels in the consumer archive via packager
-    // staging but classifies as bootstrap (bootstrap wins over archive-extra);
-    // it must never be double-listed in ARCHIVE_EXTRA_REQUIRED.
-    expect(classifySourceSubset("scripts/consumer/distribution-exclusion.ps1")).not.toBe("archive-extra");
-  });
   test("null for unrelated paths", () => {
     expect(classifySourceSubset("docs/specs/foo.md")).toBeNull();
     expect(classifySourceSubset("README.md")).toBeNull();
+    expect(classifySourceSubset("scripts/consumer/archive/install.ps1")).toBeNull();
   });
 });
 
@@ -202,61 +195,6 @@ describe("manifest / buildLinkManifest", () => {
     expect(source.entries.map((e) => e.path)).toContain(
       "src/opencode/plugins/agentdev-distribution-boundary-guard/plugin.ts",
     );
-  });
-});
-
-describe("manifest / buildArchiveManifest", () => {
-  test("archive = source-runtime + archive installer original + README-INSTALL.md", () => {
-    const runtime = [
-      entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
-      entry("src/common/skills/agentdev-foo/SKILL.md", "b".repeat(64), 20),
-    ];
-    const extras: ManifestEntryInput[] = [
-      entry("scripts/consumer/archive/install.ps1", "d".repeat(64), 40),
-      entry("README-INSTALL.md", "e".repeat(64), 50),
-    ];
-    const m = buildArchiveManifest(runtime, extras);
-    expect(m.entries.map((e) => e.path).sort()).toEqual([
-      "README-INSTALL.md",
-      "scripts/consumer/archive/install.ps1",
-      "src/common/commands/agentdev/case-run.md",
-      "src/common/skills/agentdev-foo/SKILL.md",
-    ]);
-  });
-
-  test("rejects when the archive installer original is missing", () => {
-    const runtime = [
-      entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
-    ];
-    expect(() => buildArchiveManifest(runtime, [])).toThrow();
-  });
-});
-
-describe("manifest / buildArchiveInstalledManifest", () => {
-  test("maps source runtime entries to .opencode/** deterministically", () => {
-    const runtime = [
-      entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
-      entry("src/common/skills/agentdev-foo/SKILL.md", "b".repeat(64), 20),
-    ];
-    const m = buildArchiveInstalledManifest(runtime);
-    expect(m.entries.map((e) => e.path).sort()).toEqual([
-      ".opencode/commands/agentdev/case-run.md",
-      ".opencode/skills/agentdev-foo/SKILL.md",
-    ]);
-  });
-
-  test("projection label is archive-installed (regression for parent defect #7)", () => {
-    // Previous implementation returned buildLinkManifest() whose projection
-    // label was 'link'. Manifest identity MUST match its constructor name.
-    const runtime = [
-      entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
-    ];
-    const m = buildArchiveInstalledManifest(runtime);
-    expect(m.projection).toBe("archive-installed");
-  });
-
-  test("rejects zero target entries", () => {
-    expect(() => buildArchiveInstalledManifest([])).toThrow();
   });
 });
 

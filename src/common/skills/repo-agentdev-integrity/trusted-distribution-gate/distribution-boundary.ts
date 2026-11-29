@@ -20,13 +20,12 @@
 //     `unclassified` for input it cannot classify so the gate layer treats
 //     it as gate-not-passed (DEC-014 decision 5).
 
-export type Projection = "source" | "link" | "archive" | "archive-installed";
+export type Projection = "source" | "link" | "release";
 
 export const PROJECTIONS: readonly Projection[] = [
   "source",
   "link",
-  "archive",
-  "archive-installed",
+  "release",
 ] as const;
 
 export type DependencyClass =
@@ -44,7 +43,18 @@ export type DetectionCategory =
   | "adapter-failure"
   | "distributed-control"
   | "evasion-attempt"
+  | "long-line"
   | "producer-metadata";
+
+/**
+ * Maximum characters scanned per line by the gate layer's bounded line
+ * classification. A line longer than this budget is rejected as a
+ * `long-line` detection (gate-not-passed) INSTEAD of being truncated:
+ * truncation let a violation hidden past the budget bypass the gate
+ * (evasion). Both enforcement paths (the checker adapter and the trusted
+ * release-tree gate) share this budget through the shared detector.
+ */
+export const MAX_LINE_SCAN = 65536;
 
 /**
  * Enforcement mode for the producer-side traceability metadata detection

@@ -11,9 +11,14 @@ import {
   checkDistributionBoundary,
 } from "./check_distribution_boundary.ts";
 import { loadDistributionTargets } from "./distribution-boundary-rules.ts";
-import { DEFAULT_DETECTOR_CONFIG } from "./distribution-boundary.ts";
-import { collectTargets } from "./distribution-boundary-fs.ts";
+import { DEFAULT_DETECTOR_CONFIG, classifyBytes } from "./distribution-boundary.ts";
+import { collectTargets, normalizeFileForBaseline } from "./distribution-boundary-fs.ts";
+import { isBoundaryScanTarget } from "./boundary-scan-scope.ts";
+import { runBoundaryDetector } from "./boundary-runner.ts";
+import { classifySourceSubset } from "./manifest.ts";
+import type { LoadedBlob } from "./blob-loader.ts";
 import * as path from "path";
+import * as os from "os";
 import * as fs from "fs";
 
 const TMP_ROOT = path.join(
@@ -77,10 +82,11 @@ beforeAll(() => {
     "# commands index\nNo concrete refs here.\n",
   );
 
-  // tests/ directory: detection-stimulus strings for the package's own
-  // detection tests; excluded from violation scanning (Issue #2480).
+  // tests/ directories are detection-stimulus regions on canonical-tree
+  // paths (Issue #2480): src/common and src/opencode plugin tests both stay
+  // exempt from violation scanning in the source projection.
   writeFile(
-    "src/opencode/plugins/agentdev-foo/tests/plugin.test.ts",
+    "src/common/skills/agentdev-foo/tests/plugin.test.ts",
     [
       "const samples = [",
       "  \"ADR-0123\",",
@@ -88,6 +94,28 @@ beforeAll(() => {
       "  \"https://github.com/yogata/agent-dev-flow/blob/main/docs/foo.md\",",
       "];",
       "export default samples;",
+      "",
+    ].join("\n"),
+  );
+  writeFile(
+    "src/opencode/plugins/agentdev-foo/tests/plugin.test.ts",
+    [
+      "const leaked = \"ADR-0456\";",
+      "export default leaked;",
+      "",
+    ].join("\n"),
+  );
+
+  // A tests-named arrangement inside the PLACED tree (.opencode/**) is NOT
+  // exempted in the link projection: placed copies are not canonical-tree
+  // paths, so the detection-stimulus exemption does not apply there
+  // (no tests-name exemption loophole).
+  writeFile(
+    ".opencode/plugins/agentdev-foo/tests/placed-violation.md",
+    [
+      "# placed violation",
+      "",
+      "Bad: ADR-0456 inside a placed tests-named arrangement.",
       "",
     ].join("\n"),
   );
@@ -206,12 +234,22 @@ describe("checkDistributionBoundary", () => {
     expect(report.stats.fixed_url_hits).toBeGreaterThan(0);
   });
 
-  test("excludes files under tests/ directories from violation scanning", () => {
-    const report = checkDistributionBoundary(TMP_ROOT);
-    const testsHits = report.failures.filter((f) =>
+  test("canonical-tree tests/ stay exempt in source; placed tests-named violations are detected in link (no name loophole)", () => {
+    const sourceReport = checkDistributionBoundary(TMP_ROOT, "source");
+    const sourceTestsHits = sourceReport.failures.filter((f) =>
       f.file.replace(/\\/g, "/").includes("/tests/"),
     );
-    expect(testsHits.length).toBe(0);
+    // Canonical-tree tests/ arrangements (both src/common and src/opencode
+    // plugin tests) are detection-stimulus regions and stay exempt.
+    expect(sourceTestsHits).toEqual([]);
+
+    const linkReport = checkDistributionBoundary(TMP_ROOT, "link");
+    const linkTestsHits = linkReport.failures.filter((f) =>
+      f.file.replace(/\\/g, "/").includes("/tests/"),
+    );
+    // Placed copies under tests-named arrangements carry no exemption.
+    expect(linkTestsHits.length).toBe(1);
+    expect(linkTestsHits[0]!.matched).toBe("ADR-0456");
   });
 
   test("excludes tools/<name>/local/ producer-internal area from violation scanning (REQ-009-016)", () => {
@@ -220,6 +258,101 @@ describe("checkDistributionBoundary", () => {
       f.file.replace(/\\/g, "/").includes("tools/agentdev-gh/local/"),
     );
     expect(localHits.length).toBe(0);
+  });
+});
+
+describe("TS-002-b judgment parity: checker adapter vs trusted gate on the same tree", () => {
+  test("both enforcement paths return the same detections for the same scan-target set", () => {
+    const report = checkDistributionBoundary(TMP_ROOT, "source");
+    const listing = collectTargets(TMP_ROOT, "source");
+    const rel = (file: string): string => normalizeFileForBaseline(file, TMP_ROOT);
+    const blobs: readonly LoadedBlob[] = [...listing.textFiles, ...listing.binaryFiles]
+      .filter((f) => isBoundaryScanTarget(rel(f)))
+      .map((f) => {
+        const bytes = new Uint8Array(fs.readFileSync(f));
+        const cls = classifyBytes(bytes);
+        return {
+          subset: classifySourceSubset(rel(f)) ?? "runtime",
+          entry: { path: rel(f), sha256: "b".repeat(64), size: bytes.length },
+          bytes,
+          text: cls.kind === "text" ? cls.text ?? "" : null,
+        };
+      });
+    const run = runBoundaryDetector({ blobs }, DEFAULT_DETECTOR_CONFIG);
+    const gateSource = run.results.find((r) => r.projection === "source");
+    expect(gateSource).toBeDefined();
+    const key = (category: string, file: string, line: number, matched: string): string =>
+      `${category}|${file.replace(/\\/g, "/")}|${line}|${matched}`;
+    const gateKeys = [...gateSource!.failures, ...gateSource!.errors]
+      .map((d) => key(d.category, d.file, d.line, d.matched))
+      .sort();
+    const checkerKeys = report.failures
+      .map((f) => key(f.category, rel(f.file), f.line, f.matched))
+      .sort();
+    expect(checkerKeys).toEqual(gateKeys);
+  }, 60000);
+});
+
+describe("TS-002-c long-line rejection (no scan-budget bypass)", () => {
+  const LONG_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-long-line",
+  );
+
+  beforeAll(() => {
+    fs.rmSync(LONG_ROOT, { recursive: true, force: true });
+    fs.mkdirSync(path.join(LONG_ROOT, "src", "common", "commands", "agentdev"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(LONG_ROOT, "src", "common", "commands", "agentdev", "long.md"),
+      `${"x".repeat(70000)} ADR-0123\n`,
+      "utf-8",
+    );
+  });
+
+  afterAll(() => {
+    fs.rmSync(LONG_ROOT, { recursive: true, force: true });
+  });
+
+  test("a violation hidden past the scan budget is rejected as long-line (gate-not-passed)", () => {
+    const report = checkDistributionBoundary(LONG_ROOT);
+    expect(report.ok).toBe(false);
+    const longLineHits = report.failures.filter((f) => f.category === "long-line");
+    expect(longLineHits.length).toBe(1);
+    expect(longLineHits[0]!.matched).toContain("long-line");
+    expect(
+      report.failures.some((f) => f.category === "concrete-id" && f.matched === "ADR-0123"),
+    ).toBe(false);
+  });
+});
+
+describe("TS-002-c post-exclusion zero-target rejection (gate-not-passed)", () => {
+  const EXCL_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-excl-zero",
+  );
+
+  beforeAll(() => {
+    fs.rmSync(EXCL_ROOT, { recursive: true, force: true });
+    fs.mkdirSync(path.join(EXCL_ROOT, "src", "common", "skills", "agentdev-x", "tests"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(EXCL_ROOT, "src", "common", "skills", "agentdev-x", "tests", "stimulus.md"),
+      "ADR-0123 stimulus\n",
+      "utf-8",
+    );
+  });
+
+  afterAll(() => {
+    fs.rmSync(EXCL_ROOT, { recursive: true, force: true });
+  });
+
+  test("a tree whose every entry is excluded resolves to gate-not-passed, not clean", () => {
+    const report = checkDistributionBoundary(EXCL_ROOT, "source");
+    expect(report.ok).toBe(false);
+    expect(report.failures.some((f) => f.matched === "[zero-targets:source]")).toBe(true);
   });
 });
 
@@ -543,6 +676,113 @@ describe("checkDistributionBoundary: host connection areas of the source project
     const listed = listedTextFiles("link");
     for (const area of HOST_AREAS) {
       expect(listed.some((f) => f.includes(`/${area}/`))).toBe(false);
+    }
+  });
+});
+
+describe("link projection exclusion on canonical real paths (3-projection-common scope)", () => {
+  // Canonical fixture: a skill with a tests/ arrangement carrying detection
+  // stimulus, and a tool with a local/ area carrying producer metadata.
+  // The link placement is a junction to these canonical dirs, so the
+  // exclusion must resolve the placed entries back to their canonical real
+  // paths BEFORE the .opencode mapping (Design: the exclusion is common to
+  // every projection; junction-referenced out-of-scope files are out of
+  // scope for the link projection too).
+  function makeCanonicalRepo(): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "dist-boundary-link-excl-"));
+    const skillSrc = path.join(root, "src", "common", "skills", "agentdev-ljx");
+    fs.mkdirSync(path.join(skillSrc, "tests"), { recursive: true });
+    fs.writeFileSync(path.join(skillSrc, "SKILL.md"), "# ljx skill\n", "utf-8");
+    fs.writeFileSync(
+      path.join(skillSrc, "tests", "stimulus.test.ts"),
+      "const samples = [\"ADR-0789\"];\nexport default samples;\n",
+      "utf-8",
+    );
+    const toolLocal = path.join(root, "src", "common", "tools", "agentdev-ljt", "local");
+    fs.mkdirSync(toolLocal, { recursive: true });
+    fs.writeFileSync(
+      path.join(toolLocal, "runner-local.ts"),
+      "// ADF-COVERS(implementation): REQ-009-016\n",
+      "utf-8",
+    );
+    fs.mkdirSync(path.join(root, ".opencode", "skills"), { recursive: true });
+    fs.mkdirSync(path.join(root, ".opencode", "tools"), { recursive: true });
+    return root;
+  }
+
+  function createJunction(root: string, target: string, linkName: string): boolean {
+    const linkPath = path.join(root, ".opencode", linkName);
+    try {
+      const kind = process.platform === "win32" ? "junction" : "dir";
+      fs.symlinkSync(target, linkPath, kind);
+      return fs.existsSync(linkPath);
+    } catch {
+      return false;
+    }
+  }
+
+  function createCanonicalJunctions(root: string): boolean {
+    return (
+      createJunction(
+        root,
+        path.join(root, "src", "common", "skills", "agentdev-ljx"),
+        path.join("skills", "agentdev-ljx"),
+      ) &&
+      createJunction(
+        root,
+        path.join(root, "src", "common", "tools", "agentdev-ljt"),
+        path.join("tools", "agentdev-ljt"),
+      )
+    );
+  }
+
+  test("junction-referenced canonical tests/ and tools/<name>/local/ stay out of scope in the link projection", () => {
+    const root = makeCanonicalRepo();
+    try {
+      if (!createCanonicalJunctions(root)) {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+      const linkReport = checkDistributionBoundary(root, "link");
+      const scanFailures = linkReport.failures.filter(
+        (f) => f.category !== "adapter-failure",
+      );
+      expect(scanFailures).toEqual([]);
+      expect(linkReport.failures.some((f) => f.matched === "ADR-0789")).toBe(false);
+      expect(linkReport.failures.some((f) => f.category === "producer-metadata")).toBe(false);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("real copies under tests-named / local-named placements stay detected in the link projection", () => {
+    const root = makeCanonicalRepo();
+    try {
+      const copyTests = path.join(root, ".opencode", "skills", "agentdev-ljcopy", "tests");
+      fs.mkdirSync(copyTests, { recursive: true });
+      fs.writeFileSync(
+        path.join(copyTests, "placed-violation.md"),
+        "# placed\nBad: ADR-0901 in a real tests-named copy.\n",
+        "utf-8",
+      );
+      const copyLocal = path.join(root, ".opencode", "tools", "agentdev-ljtcopy", "local");
+      fs.mkdirSync(copyLocal, { recursive: true });
+      fs.writeFileSync(
+        path.join(copyLocal, "placed-local.md"),
+        "<!-- ADF-COVERS(implementation): REQ-009-016 -->\n",
+        "utf-8",
+      );
+
+      const linkReport = checkDistributionBoundary(root, "link");
+      expect(linkReport.failures.some((f) => f.matched === "ADR-0901")).toBe(true);
+      expect(
+        linkReport.failures.some(
+          (f) => f.category === "producer-metadata" &&
+            f.file.replace(/\\/g, "/").includes("agentdev-ljtcopy/local/"),
+        ),
+      ).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
     }
   });
 });

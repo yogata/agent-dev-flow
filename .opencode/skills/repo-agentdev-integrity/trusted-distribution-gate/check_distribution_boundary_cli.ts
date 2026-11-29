@@ -7,8 +7,10 @@
 //   exit codes: 0 ok, 1 violation, 2 error. baseline / exemption 運用は撤廃済みで
 //   あり、検出違反は免除せず対象側の直接修正で解消する。
 //
-// Profile values map to lib Projection (source/link/archive/archive-installed
-// per docs/designs/integrity/distribution-boundary.md "projection の分離").
+// Profile values map to the collection labels the adapter can scan from
+// the working tree: source / link. The release projection is inspected by
+// the trusted gate from the candidate Git OID (the producer generates no
+// archive), so there is no archive / archive-installed profile.
 
 import type { Projection } from "./distribution-boundary.ts";
 import { checkDistributionRules } from "./distribution-boundary-rules.ts";
@@ -20,10 +22,6 @@ function normalizeProfileToProjection(profile: string): Projection | null {
       return "source";
     case "link":
       return "link";
-    case "archive":
-      return "archive";
-    case "archive-installed":
-      return "archive-installed";
     default:
       return null;
   }
@@ -32,7 +30,7 @@ function normalizeProfileToProjection(profile: string): Projection | null {
 export function runCli(): void {
   const args = process.argv.slice(2);
   // Strip `--flag value` pairs before computing positional args so that a
-  // profile value like "archive-installed" is not mistaken for a path.
+  // profile value is not mistaken for a path.
   const STRIP_VALUE_FLAGS = new Set([
     "--profile",
   ]);
@@ -59,7 +57,7 @@ export function runCli(): void {
   const projection = normalizeProfileToProjection(profile);
   if (projection === null) {
     process.stderr.write(
-      `error: --profile must be source|link|archive|archive-installed (got '${profile}')\n`,
+      `error: --profile must be source|link (got '${profile}')\n`,
     );
     process.exit(2);
   }

@@ -8,42 +8,30 @@
 // Distribution reference boundary checker (adapter).
 //
 // This file is the adapter over the canonical side-effect-free detector at
-// ./lib/distribution-boundary.ts. Per docs/designs/integrity/distribution-boundary.md
-// (stable implementation contract) the canonical detector owns classification;
-// this adapter adds filesystem scanning, the repo-self-hosting-specific
-// IR-047/048 rules, and the CLI.
+// ./distribution-boundary.ts. Per the distribution boundary Design (stable
+// implementation contract) the canonical detector owns classification and
+// the shared multi-file gate (decideProjection) owns the gate decision, so
+// this adapter's judgments agree with the trusted release-tree gate by
+// construction; the adapter adds filesystem scanning, the
+// repo-self-hosting-specific IR-047/048 rules, and the CLI.
 //
-// Detection behaviour (patterns, template allowance, README allowance) is
-// owned by the lib module. This adapter only translates lib Detection records
-// into the legacy BoundaryFailure shape.
-//
-// PR #2092 review fixes wired into the adapter:
-//   - Strict byte-level reading (readArtifactBytes via classifyBytes) so
-//     invalid UTF-8 / NUL in text artifacts surfaces as adapter-failure
-//     instead of being silently replaced with U+FFFD.
-//   - Unknown-extension fail-closed: collectTargets partitions entries into
-//     text/binary/unknown via classifyByExtension; unknown-ext files are
-//     reported as adapter-failure rather than scanned as text.
-//   - Mandatory repository_identity at the adapter boundary: empty
-//     owner_slash_name produces a missing-repository-identity adapter-failure
-//     and skips scanning. Trusted launcher invocation is unaffected because
-//     the launcher invokes its own Stage A pipeline; this adapter is the
-//     workflow-skill entry point and must fail closed without a producer pin.
-//
-// Adapter body is split for the 250 pure-LOC ceiling:
-//   - lib/distribution-boundary-types.ts           shared types
-//   - lib/distribution-boundary-fs.ts              fs scanning + strict bytes
-//   - lib/distribution-boundary-rules.ts           IR-047/048 rules
+// Detection behaviour (patterns, template allowance, producer-metadata
+// enforcement) is owned by the shared detector. This adapter translates
+// gate Detection records into the BoundaryFailure shape, applies the
+// Design-owned scan-target scope (src/common tests/ and tools/<name>/local/
+// exclusions, before any .opencode/** mapping), and fails closed on
+// unknown extensions, invalid UTF-8 / NUL, an empty producer pin, and a
+// post-exclusion zero-target listing.
 //
 // Exit codes: 0 ok, 1 violation, 2 error.
 
 import {
-  classifyContentConfig,
   DEFAULT_DETECTOR_CONFIG,
   type DetectorConfig,
   type Detection,
   type Projection,
 } from "./distribution-boundary.ts";
+import { containsAdfCoversMarker } from "./distribution-boundary-patterns.ts";
 import type {
   BoundaryFailure,
   BoundaryReport,
@@ -52,7 +40,10 @@ import {
   collectTargets,
   normalizeFileForBaseline,
   readArtifactBytes,
+  safeRealpath,
 } from "./distribution-boundary-fs.ts";
+import { isBoundaryScanTarget } from "./boundary-scan-scope.ts";
+import { decideProjection } from "./boundary-gate.ts";
 import { runCli } from "./check_distribution_boundary_cli.ts";
 
 export type {
@@ -79,33 +70,8 @@ function emptyStats() {
     concrete_path_hits: 0,
     fixed_url_hits: 0,
     producer_metadata_hits: 0,
+    long_line_hits: 0,
   };
-}
-
-// Test directory exclusion (file-discovery level): files under any `tests/`
-// directory inside the scanned trees are not violation scan targets. Tests
-// legitimately contain detection-stimulus sample strings (ADR IDs, REQ
-// paths, GitHub URLs) used by the package's own detection tests; they are
-// not distribution contract violations (Issue #2480, REQ-002-045).
-// Detection patterns themselves are unchanged (owned by the lib module).
-function isUnderTestsDir(file: string, repoRoot: string): boolean {
-  const rel = normalizeFileForBaseline(file, repoRoot);
-  const segments = rel.split("/");
-  return segments.slice(0, -1).includes("tests");
-}
-
-// Local-mode runner exclusion (file-discovery level): `tools/<name>/local/`
-// is the agentdev-gh Local runner area, explicitly excluded from the normal
-// sync/install distribution set (REQ-009-016, src/common README). It stays a
-// producer-internal region and is not a distribution text artifact, so its
-// producer-side metadata is not a distribution boundary violation.
-function isUnderToolsLocalDir(file: string, repoRoot: string): boolean {
-  const rel = normalizeFileForBaseline(file, repoRoot);
-  const segments = rel.split("/");
-  const toolsIdx = segments.indexOf("tools");
-  if (toolsIdx < 0) return false;
-  const localIdx = segments.indexOf("local", toolsIdx + 2);
-  return localIdx > toolsIdx + 1 && localIdx < segments.length - 1;
 }
 
 export function checkDistributionBoundary(
@@ -135,16 +101,29 @@ export function checkDistributionBoundary(
 
   const listing = collectTargets(repoRoot, projection);
 
-  // Apply the tests/ directory exclusion and the tools/**/local/ exclusion
-  // before any scanning or fail-closed reporting so excluded content never
-  // reaches the detector.
-  const scanTextFiles = listing.textFiles.filter(
-    (file) =>
-      !isUnderTestsDir(file, repoRoot) && !isUnderToolsLocalDir(file, repoRoot),
+  // Exclusion is the Design-owned scan-target scope (boundary-scan-scope)
+  // and applies to EVERY projection (Design「配布テキスト成果物の対象モデル」:
+  // 除外は 3 projection 共通). The decision runs on canonical-tree paths:
+  // in the link projection (.opencode/**) the exclusion resolves each
+  // enumerated entry to its canonical real path (junction resolution via
+  // safeRealpath) BEFORE the .opencode mapping, so junction-referenced
+  // canonical tests/ and tools/<name>/local/ areas are out of scope there
+  // too (走査契約: junction 参照先の配布対象外ファイルは link projection の
+  // 検査対象外). Placed copies without a canonical tests counterpart (real
+  // copies placed under a tests-named arrangement) carry no exemption and
+  // stay detected; entries whose realpath cannot be resolved fall back to
+  // the placed path, which cannot match a canonical-tree prefix, and are
+  // never excluded (fail-closed). The unfiltered listing still fails closed
+  // below when it is empty (missing/unreachable projection).
+  const exclusionBasis = (file: string): string =>
+    projection === "source"
+      ? normalizeFileForBaseline(file, repoRoot)
+      : normalizeFileForBaseline(safeRealpath(file), repoRoot);
+  const scanTextFiles = listing.textFiles.filter((file) =>
+    isBoundaryScanTarget(exclusionBasis(file)),
   );
-  const scanUnknownFiles = listing.unknownFiles.filter(
-    (file) =>
-      !isUnderTestsDir(file, repoRoot) && !isUnderToolsLocalDir(file, repoRoot),
+  const scanUnknownFiles = listing.unknownFiles.filter((file) =>
+    isBoundaryScanTarget(exclusionBasis(file)),
   );
 
   // Unknown extension fail-closed: each unknown-ext file is reported as an
@@ -158,8 +137,6 @@ export function checkDistributionBoundary(
       matched: `unknown-extension:${file}`,
     });
   }
-
-  stats.scanned_files = scanTextFiles.length;
 
   // Zero targets is a gate error (missing/unreachable projection), not clean.
   // Evaluated on the unfiltered listing so a missing projection still fails.
@@ -179,8 +156,10 @@ export function checkDistributionBoundary(
       snippet: `zero scan targets found for projection '${projection}'`,
       matched: `zero-targets:${projection}`,
     });
+    return { ok: false, failures, stats, warnings };
   }
 
+  const texts: string[] = [];
   for (const file of scanTextFiles) {
     const read = readArtifactBytes(file);
     if (!read.ok) {
@@ -193,25 +172,39 @@ export function checkDistributionBoundary(
         snippet: `artifact ${read.reason}: ${read.detail}`,
         matched: `${read.reason}:${file}`,
       });
+      texts.push("");
       continue;
     }
-    const detections = classifyContentConfig(read.text, file, projection, detectorConfig);
-    for (const d of detections) {
-      // Producer-metadata findings (DEC-030 decision 5): always counted, but
-      // they become gate failures only in "enforce" mode. "report" keeps the
-      // current operating level (activation is the Wave 4 issue's scope).
-      if (d.category === "producer-metadata") {
-        stats.producer_metadata_hits += 1;
-        if (detectorConfig.producer_metadata_enforcement === "enforce") {
-          failures.push(detectionToFailure(d));
-        }
-        continue;
-      }
-      const f = detectionToFailure(d);
-      if (f.category === "concrete-id") stats.concrete_id_hits += 1;
-      else if (f.category === "concrete-path") stats.concrete_path_hits += 1;
-      else if (f.category === "fixed-url") stats.fixed_url_hits += 1;
-      failures.push(f);
+    texts.push(read.text);
+  }
+
+  // Classification runs through the shared multi-file gate (decideProjection),
+  // the same judgment path the trusted release-tree gate uses — long-line
+  // rejection, ADF-COVERS producer-metadata, blob URLs, and the post-exclusion
+  // zero-target rule are therefore identical across both enforcement paths.
+  const inputs = scanTextFiles.map((file, i) => ({
+    filePath: file,
+    projection,
+    text: texts[i] ?? "",
+  }));
+  const { gate } = decideProjection(inputs, projection, detectorConfig);
+
+  stats.scanned_files = scanTextFiles.length;
+  for (const d of [...gate.failures, ...gate.errors]) {
+    const f = detectionToFailure(d);
+    if (f.category === "concrete-id") stats.concrete_id_hits += 1;
+    else if (f.category === "concrete-path") stats.concrete_path_hits += 1;
+    else if (f.category === "fixed-url") stats.fixed_url_hits += 1;
+    else if (f.category === "producer-metadata") stats.producer_metadata_hits += 1;
+    else if (f.category === "long-line") stats.long_line_hits += 1;
+    failures.push(f);
+  }
+  // In "report" mode the gate passes distributed-control producer-metadata
+  // silently, so the stats-only visibility is counted here (marker match,
+  // no role or path filter — same signal the gate's enforce mode fails on).
+  if (detectorConfig.producer_metadata_enforcement !== "enforce") {
+    for (const text of texts) {
+      if (containsAdfCoversMarker(text)) stats.producer_metadata_hits += 1;
     }
   }
 

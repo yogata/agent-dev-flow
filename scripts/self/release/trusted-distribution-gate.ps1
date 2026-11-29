@@ -6,7 +6,9 @@
     Trusted entry point that inspects an immutable candidate Git OID WITHOUT
     executing candidate code. Invokes the protected TypeScript CLI
     (cli.ts) via `bun` with array-form arguments (no shell interpolation,
-    no temporary script files).
+    no temporary script files). The release projection (the publicized
+    tag/commit Git tree) is inspected directly from the candidate OID; the
+    producer generates and manages no distribution archive.
 
     The launcher runs under $ErrorActionPreference='Stop'. Failures exit with
     stable documented codes. Guard clauses use [Console]::Error.WriteLine +
@@ -22,10 +24,6 @@
 
 .PARAMETER RepoRoot
     Absolute path to the repository root (.git lives here).
-
-.PARAMETER OutputDir
-    Absolute path to the output directory for the final archive. Must be
-    trusted; the launcher refuses to write archives outside this root.
 
 .PARAMETER RepositoryIdentity
     Producer repository identity in `owner/name` form (e.g. `yogata/agent-dev-flow`).
@@ -52,20 +50,21 @@
 
 .NOTES
     Exit codes (stable under $ErrorActionPreference='Stop'):
-        0  Ok                         — archive published, all checks passed
+        0  Ok                         — release-tree gate passed, all checks passed
         1  ProtectedPathViolation     — trust-root file modified/deleted/added
                                         (in final mode; in seed mode only
                                         modified/deleted)
-        2  ManifestMismatch           — required manifest entry missing
-        3  DigestMismatch             — archive-installed digest mismatch or
-                                        pre-existing final archive collision
+        2  ManifestMismatch           — distribution-set audit found missing
+                                        placements / extra placements (manifest
+                                        required entry missing included)
+        3  DigestMismatch             — distribution-set audit found content
+                                        mismatches (same-path digest difference)
         4  BoundaryViolation          — producer-internal reference detected
                                         (fatal only in final mode)
         5  PathSafetyViolation        — symlink/gitlink/unknown mode/traversal
-                                        / unsafe archive path
         6  EncodingViolation          — invalid UTF-8 / NUL byte in text artifact
-        7  UnclassifiedEntry          — unknown ID family / adapter failure
-                                        (fatal only in final mode)
+        7  UnclassifiedEntry          — unknown ID family / long line / adapter
+                                        failure (fatal only in final mode)
         8  InputContract              — invalid OID / missing repository identity
         9  Unexpected                 — any uncaught exception (fail-closed)
 #>
@@ -79,7 +78,6 @@ param(
     [string]$BaseOid,
     [string]$CandidateOid,
     [string]$RepoRoot,
-    [string]$OutputDir,
     [string]$RepositoryIdentity,
     [string]$DefaultBranch = 'main',
     [switch]$BootstrapMode,
@@ -126,7 +124,6 @@ if ($BootstrapReport) {
         @('-BaseOid', $BaseOid),
         @('-CandidateOid', $CandidateOid),
         @('-RepoRoot', $RepoRoot),
-        @('-OutputDir', $OutputDir),
         @('-RepositoryIdentity', $RepositoryIdentity)
     )) {
         if (-not $pair[1]) {
@@ -138,13 +135,9 @@ if ($BootstrapReport) {
         [Console]::Error.WriteLine("trusted-distribution-gate: RepoRoot does not exist: $RepoRoot")
         exit 8
     }
-    if (-not (Test-Path -LiteralPath $OutputDir)) {
-        New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
-    }
     $bunArgs.Add('--base-oid');       $bunArgs.Add($BaseOid)
     $bunArgs.Add('--candidate-oid');  $bunArgs.Add($CandidateOid)
     $bunArgs.Add('--repo-root');      $bunArgs.Add($RepoRoot)
-    $bunArgs.Add('--output-dir');     $bunArgs.Add($OutputDir)
     $bunArgs.Add('--repository-identity'); $bunArgs.Add($RepositoryIdentity)
     $bunArgs.Add('--default-branch'); $bunArgs.Add($DefaultBranch)
     if ($BootstrapMode -or $SeedMode) { $bunArgs.Add('--bootstrap-mode') }

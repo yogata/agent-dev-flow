@@ -32,6 +32,8 @@ import {
   detectCandidates,
   extractOwnerRepo,
   URL_CANDIDATE_PATTERN,
+  normalizePathToken,
+  isConcreteDocsPath,
   DEFAULT_REPOSITORY_IDENTITY,
   DEFAULT_DETECTOR_CONFIG,
   type Projection,
@@ -39,26 +41,8 @@ import {
   type DetectorConfig,
   type ByteClassification,
 } from "./distribution-boundary.ts";
-// Trust-root boundary pipeline (Stage B) domain — aliased imports to stay
-// collision-free with the canonical detector API above.
-import {
-  classifyLine as tbClassifyLine,
-  detectCandidates as tbDetectCandidates,
-  normalizePathToken as tbNormalizePathToken,
-  isConcreteDocsPath as tbIsConcreteDocsPath,
-  type DetectorConfig as TbDetectorConfig,
-} from "./boundary-pipeline.ts";
+import { isProducerOwnedUrl } from "./distribution-boundary-detector.ts";
 import { decideProjection, type ClassifyFileInput } from "./boundary-gate.ts";
-import {
-  extractOwnerRepo as tbExtractOwnerRepo,
-  isProducerOwnedUrl as tbIsProducerOwnedUrl,
-  resolveCandidate as tbResolveCandidate,
-  matchedForCandidate as tbMatchedForCandidate,
-} from "./boundary-candidate-model.ts";
-import {
-  ownershipMask as tbOwnershipMask,
-  type OwnershipEntry as TbOwnershipEntry,
-} from "./boundary-candidate-ownership.ts";
 import {
   isBoundaryScanTarget,
   isConsumerProjectionScanTarget,
@@ -387,12 +371,11 @@ describe("TS-009: inspection error gate-not-passed", () => {
 });
 
 describe("TS-007/008: projection separation", () => {
-  test("all 4 projections are first-class values", () => {
+  test("all 3 canonical projections are first-class values", () => {
     expect(PROJECTIONS).toContain("source");
     expect(PROJECTIONS).toContain("link");
-    expect(PROJECTIONS).toContain("archive");
-    expect(PROJECTIONS).toContain("archive-installed");
-    expect(PROJECTIONS.length).toBe(4);
+    expect(PROJECTIONS).toContain("release");
+    expect(PROJECTIONS.length).toBe(3);
   });
 
   test("same content produces same logical detections across projections", () => {
@@ -1650,7 +1633,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
         kind,
       );
 
-      for (const projection of ["link", "archive-installed"] as const) {
+      for (const projection of ["link"] as const) {
         const listing = collectTargets(root, projection).textFiles
           .map((f) => f.replace(/\\/g, "/"));
         expect(
@@ -1661,7 +1644,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
         ).toBe(true);
       }
       // Producer-side projections never scan the installed entry projection.
-      for (const projection of ["source", "archive"] as const) {
+      for (const projection of ["source"] as const) {
         const listing = collectTargets(root, projection).textFiles
           .map((f) => f.replace(/\\/g, "/"));
         expect(listing.some((f) => f.includes("/.agents/"))).toBe(false);
@@ -1684,7 +1667,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
       fs.mkdirSync(connDir, { recursive: true });
       fs.writeFileSync(path.join(connDir, "req-define.md"), "# req-define\n", "utf-8");
 
-      for (const projection of ["link", "archive-installed"] as const) {
+      for (const projection of ["link"] as const) {
         const listing = collectTargets(root, projection).textFiles
           .map((f) => f.replace(/\\/g, "/"));
         expect(
@@ -1699,7 +1682,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
           listing.some((f) => f.endsWith(".agents/agentdev/codex/commands/agentdev/req-define.md")),
         ).toBe(true);
       }
-      for (const projection of ["source", "archive"] as const) {
+      for (const projection of ["source"] as const) {
         const listing = collectTargets(root, projection).textFiles
           .map((f) => f.replace(/\\/g, "/"));
         expect(
@@ -1713,39 +1696,41 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
 });
 
 // =============================================================================
-// Trust-root boundary pipeline (Stage B) — minimal deterministic scan.
-// Consolidated from boundary-pipeline / boundary-pipeline-helpers /
-// boundary-candidate-model / boundary-candidate-ownership / boundary-gate /
-// boundary-scan-scope .test.ts.
+// Trusted gate collection — classification and gate decision over the shared
+// detector (consolidated former boundary-pipeline / candidate-model /
+// ownership / gate tests; the shared detector is now the single judgment
+// path for both enforcement routes).
 // =============================================================================
 
-const tbIdent: { owner_slash_name: string; default_branch: string } = {
+const sharedIdent: { owner_slash_name: string; default_branch: string } = {
   owner_slash_name: "yogata/agent-dev-flow",
   default_branch: "main",
 };
-const tbConfig: TbDetectorConfig = {
-  repository_identity: tbIdent,
+const sharedConfig: DetectorConfig = {
+  repository_identity: sharedIdent,
   producer_internal_id_prefixes: ["ADR", "REQ", "DEC", "SPEC", "IR", "RU", "TS", "AG", "OU", "EC"],
   distributed_workflow_control_prefixes: ["STEP", "QG"],
+  producer_metadata_enforcement: "enforce",
 };
-const TB_S = { start: 0, end: 1 };
 
-function tbCls(text: string) {
-  return tbClassifyLine({ text, lineNumber: 1, filePath: "f.md", projection: "source" }, tbConfig);
+function sharedCls(text: string) {
+  return {
+    detections: classifyLineConfig({ text, lineNumber: 1, filePath: "f.md", projection: "source" }, sharedConfig),
+  };
 }
 
-function tbGate(text: string) {
+function sharedGate(text: string) {
   const files: ClassifyFileInput[] = [{ filePath: "f.md", projection: "source", text }];
-  return decideProjection(files, "source", tbConfig).gate;
+  return decideProjection(files, "source", sharedConfig).gate;
 }
 
 describe("trust-root pipeline / classifyLine", () => {
   test("clean line yields no detections", () => {
-    expect(tbCls("Just prose, no references.").detections).toEqual([]);
+    expect(sharedCls("Just prose, no references.").detections).toEqual([]);
   });
 
   test("producer-internal concrete ID is a violation", () => {
-    const r = tbCls("See ADR-0135 for the decision.");
+    const r = sharedCls("See ADR-0135 for the decision.");
     expect(r.detections).toHaveLength(1);
     expect(r.detections[0]?.classification).toBe("producer-internal");
     expect(r.detections[0]?.category).toBe("concrete-id");
@@ -1753,165 +1738,135 @@ describe("trust-root pipeline / classifyLine", () => {
   });
 
   test("unknown ID family fails closed (unclassified)", () => {
-    const r = tbCls("Track via JIRA-123.");
+    const r = sharedCls("Track via JIRA-123.");
     expect(r.detections[0]?.classification).toBe("unclassified");
     expect(r.detections[0]?.category).toBe("unclassified-entry");
   });
 
   test("distributed workflow control labels pass the gate", () => {
-    expect(tbGate("STEP-3 and QG-2 are workflow labels.").pass).toBe(true);
+    expect(sharedGate("STEP-3 and QG-2 are workflow labels.").pass).toBe(true);
   });
 
   test("ID template and glob placeholders pass", () => {
-    expect(tbGate("Pattern REQ-{NNNN} is fine.").pass).toBe(true);
-    expect(tbGate("Pattern REQ-* matches all.").pass).toBe(true);
+    expect(sharedGate("Pattern REQ-{NNNN} is fine.").pass).toBe(true);
+    expect(sharedGate("Pattern REQ-* matches all.").pass).toBe(true);
   });
 
   test("UTF encoding labels are not ID candidates", () => {
-    expect(tbDetectCandidates("UTF-8 and UTF-16 encodings", tbConfig)).toHaveLength(0);
+    expect(detectCandidates("UTF-8 and UTF-16 encodings", sharedConfig)).toHaveLength(0);
   });
 
   test("concrete docs path is a violation; README index and template pass the gate", () => {
-    const r = tbCls("Bad: docs/requirements/REQ-0149.md is concrete.");
+    const r = sharedCls("Bad: docs/requirements/REQ-0149.md is concrete.");
     const pathDet = r.detections.find((d) => d.category === "concrete-path");
     expect(pathDet?.classification).toBe("producer-internal");
-    expect(tbGate("See docs/adr/README.md for the index.").pass).toBe(true);
-    expect(tbGate("Pattern docs/specs/<domain>/<spec>.md is fine.").pass).toBe(true);
+    expect(sharedGate("See docs/adr/README.md for the index.").pass).toBe(true);
+    expect(sharedGate("Pattern docs/specs/<domain>/<spec>.md is fine.").pass).toBe(true);
   });
 
   test("backslash and percent-encoded docs paths normalize to concrete", () => {
-    const backslash = tbCls("Bad: docs\\requirements\\REQ-0001.md is concrete.");
+    const backslash = sharedCls("Bad: docs\\requirements\\REQ-0001.md is concrete.");
     expect(backslash.detections.some((d) => d.category === "concrete-path" && d.classification === "producer-internal")).toBe(true);
-    const encoded = tbCls("Bad: docs%2Frequirements%2FREQ-0001.md is encoded.");
+    const encoded = sharedCls("Bad: docs%2Frequirements%2FREQ-0001.md is encoded.");
     expect(encoded.detections.some((d) => d.category === "concrete-path" && d.classification === "producer-internal")).toBe(true);
   });
 
   test("path helpers", () => {
-    expect(tbNormalizePathToken("docs\\x%2fy.md")).toBe("docs/x/y.md");
-    expect(tbIsConcreteDocsPath("docs/adr/ADR-1.md")).toBe(true);
-    expect(tbIsConcreteDocsPath("docs/adr/README.md")).toBe(false);
-    expect(tbIsConcreteDocsPath("docs/specs/<d>/x.md")).toBe(false);
+    expect(normalizePathToken("docs\\x%2fy.md")).toBe("docs/x/y.md");
+    expect(isConcreteDocsPath("docs/adr/ADR-1.md")).toBe(true);
+    expect(isConcreteDocsPath("docs/adr/README.md")).toBe(false);
+    expect(isConcreteDocsPath("docs/specs/<d>/x.md")).toBe(false);
   });
 });
 
 describe("trust-root pipeline / URL classification by repository identity", () => {
   test("producer URL is producer-internal regardless of path", () => {
-    const r = tbCls("See https://github.com/yogata/agent-dev-flow/blob/main/scripts/install.ps1");
+    const r = sharedCls("See https://github.com/yogata/agent-dev-flow/blob/main/scripts/install.ps1");
     const urlDet = r.detections.find((d) => d.category === "fixed-url");
     expect(urlDet?.classification).toBe("producer-internal");
   });
 
-  test("external repo URL is consumer-resolvable and passes the gate", () => {
-    const r = tbCls("See https://github.com/vercel/next.js/blob/main/docs/tutorial.md");
-    const urlDet = r.detections.find((d) => d.category === "fixed-url");
-    expect(urlDet?.classification).toBe("consumer-resolvable");
-    expect(tbGate("See https://github.com/vercel/next.js/blob/main/docs/tutorial.md").pass).toBe(true);
+  test("external repo URL resolves consumer-resolvable and passes the gate", () => {
+    const r = sharedCls("See https://github.com/vercel/next.js/blob/main/docs/tutorial.md");
+    // The shared classifier only emits gate-accounting detections
+    // (producer-internal / unclassified); consumer-resolvable URLs pass
+    // silently, so the gate outcome is the observable judgment.
+    expect(r.detections.some((d) => d.category === "fixed-url")).toBe(false);
+    expect(sharedGate("See https://github.com/vercel/next.js/blob/main/docs/tutorial.md").pass).toBe(true);
   });
 
   test("producer URL match is case-insensitive", () => {
-    const r = tbCls("See https://GITHUB.COM/Yogata/Agent-Dev-Flow/blob/main/x.md");
+    const r = sharedCls("See https://GITHUB.COM/Yogata/Agent-Dev-Flow/blob/main/x.md");
     expect(r.detections.some((d) => d.category === "fixed-url" && d.classification === "producer-internal")).toBe(true);
   });
 
   test("raw.githubusercontent producer URL is detected", () => {
-    const r = tbCls("Raw: raw.githubusercontent.com/yogata/agent-dev-flow/main/docs/specs/system.md");
+    const r = sharedCls("Raw: raw.githubusercontent.com/yogata/agent-dev-flow/main/docs/specs/system.md");
     expect(r.detections.some((d) => d.category === "fixed-url" && d.classification === "producer-internal")).toBe(true);
   });
 
   test("userinfo deception github.com@evil.com is not a URL candidate", () => {
-    expect(tbCls("https://github.com@evil.com/yogata/agent-dev-flow/x.md").detections).toEqual([]);
+    expect(sharedCls("https://github.com@evil.com/yogata/agent-dev-flow/x.md").detections).toEqual([]);
   });
 
   test("host-suffix lookalike is not a URL candidate (left-boundary guard)", () => {
-    expect(tbCls("See notgithub.com/yogata/agent-dev-flow/blob/main/x.md").detections).toEqual([]);
+    expect(sharedCls("See notgithub.com/yogata/agent-dev-flow/blob/main/x.md").detections).toEqual([]);
   });
 
   test("empty repository identity suppresses URL extraction (fail-closed upstream)", () => {
-    const cfg: TbDetectorConfig = {
-      ...tbConfig,
+    const cfg: DetectorConfig = {
+      ...sharedConfig,
       repository_identity: { owner_slash_name: "", default_branch: "main" },
     };
-    const r = tbClassifyLine(
+    const r = classifyLineConfig(
       { text: "See https://github.com/yogata/agent-dev-flow/blob/main/docs/foo.md", lineNumber: 1, filePath: "f.md", projection: "source" },
       cfg,
     );
-    expect(r.detections.find((d) => d.category === "fixed-url")).toBeUndefined();
+    expect(r.find((d) => d.category === "fixed-url")).toBeUndefined();
   });
 
-  test("URL ownership suppresses embedded IDs; query IDs after ? stay visible", () => {
-    const producer = tbCls("See https://github.com/yogata/agent-dev-flow/blob/main/docs/specs/ADR-0001.md");
-    expect(producer.detections.filter((d) => d.category === "concrete-id")).toHaveLength(0);
-    const external = tbCls("https://github.com/vercel/next.js/blob/main?ref=ADR-1");
+  test("embedded producer ID inside a producer URL does not change the gate outcome", () => {
+    const producer = sharedCls("See https://github.com/yogata/agent-dev-flow/blob/main/docs/specs/ADR-0001.md");
+    expect(producer.detections.some((d) => d.category === "fixed-url" && d.classification === "producer-internal")).toBe(true);
+    const external = sharedCls("https://github.com/vercel/next.js/blob/main?ref=ADR-1");
     expect(external.detections.some((d) => d.matched === "ADR-1" && d.classification === "producer-internal")).toBe(true);
   });
 
   test("scheme-less producer URL at a valid left boundary is extracted", () => {
-    const r = tbCls("See github.com/yogata/agent-dev-flow/blob/main/docs/foo.md");
+    const r = sharedCls("See github.com/yogata/agent-dev-flow/blob/main/docs/foo.md");
     expect(r.detections.some((d) => d.category === "fixed-url" && d.classification === "producer-internal")).toBe(true);
   });
 
   test("host token without blob/raw shape emits no URL (contained IDs stay visible)", () => {
-    const r = tbCls("See github.com/ADR-0001/docs/adr/ADR-0002.md");
+    const r = sharedCls("See github.com/ADR-0001/docs/adr/ADR-0002.md");
     expect(r.detections.filter((d) => d.category === "fixed-url")).toHaveLength(0);
     expect(r.detections.filter((d) => d.category === "concrete-id")).toHaveLength(2);
   });
 });
 
-describe("trust-root pipeline / candidate model", () => {
+describe("shared detector resolution (gate-side contract)", () => {
   test("direct producer ID resolves producer-internal/concrete-id", () => {
-    expect(tbResolveCandidate({ type: "direct-id", value: "ADR-1", span: TB_S }, tbConfig)).toEqual({
+    expect(resolveCandidateConfig({ type: "id", value: "ADR-1" }, sharedConfig)).toEqual({
       classification: "producer-internal", category: "concrete-id",
     });
   });
 
   test("unknown ID prefix resolves unclassified (fail-closed)", () => {
-    expect(tbResolveCandidate({ type: "direct-id", value: "MYSTERY-99", span: TB_S }, tbConfig)).toEqual({
+    expect(resolveCandidateConfig({ type: "id", value: "MYSTERY-99" }, sharedConfig)).toEqual({
       classification: "unclassified", category: "unclassified-entry",
     });
   });
 
-  test("typed overflow resolves unclassified/evasion-attempt", () => {
-    expect(tbResolveCandidate({ type: "overflow", reason: "candidate-cap-exceeded" }, tbConfig)).toEqual({
-      classification: "unclassified", category: "evasion-attempt",
-    });
-  });
-
-  test("overflow matched carries the typed reason", () => {
-    expect(tbMatchedForCandidate({ type: "overflow", reason: "projection-detections-exceeded" })).toContain("[overflow");
-  });
-
-  test("extractOwnerRepo parses owner/repo from recognized hosts", () => {
-    expect(tbExtractOwnerRepo("https://github.com/vercel/next.js/blob/main/x.ts")).toBe("vercel/next.js");
-    expect(tbExtractOwnerRepo("https://evil.example/vercel/next.js/blob/main/x.ts")).toBeNull();
-  });
-
   test("isProducerOwnedUrl matches own repo case-insensitively and fails closed on empty identity", () => {
-    expect(tbIsProducerOwnedUrl("https://github.com/Yogata/Agent-Dev-Flow/blob/main/x.md", tbIdent)).toBe(true);
-    expect(tbIsProducerOwnedUrl("https://github.com/vercel/next.js/blob/main/x.md", tbIdent)).toBe(false);
-    expect(tbIsProducerOwnedUrl("https://github.com/vercel/next.js/blob/main/x.md", { owner_slash_name: "", default_branch: "" })).toBe(false);
+    expect(isProducerOwnedUrl("https://github.com/Yogata/Agent-Dev-Flow/blob/main/x.md", sharedIdent)).toBe(true);
+    expect(isProducerOwnedUrl("https://github.com/vercel/next.js/blob/main/x.md", sharedIdent)).toBe(false);
+    expect(isProducerOwnedUrl("https://github.com/vercel/next.js/blob/main/x.md", { owner_slash_name: "", default_branch: "" })).toBe(false);
   });
 });
 
-describe("trust-root pipeline / ownership", () => {
-  test("URL suppresses a contained direct ID; standalone ID survives next to a URL", () => {
-    const cs = tbDetectCandidates("See ADR-0001 and https://github.com/vercel/next.js/blob/main/x.md", tbConfig);
-    expect(cs.some((c) => c.type === "direct-id" && c.value === "ADR-0001")).toBe(true);
-    const owned = tbDetectCandidates("https://github.com/vercel/next.js/blob/main/docs/ADR-0002.md", tbConfig);
-    expect(owned.map((c) => c.type)).toEqual(["url"]);
-  });
-
-  test("ownershipMask keeps containment order url > path > direct", () => {
-    const entries: TbOwnershipEntry[] = [
-      { span: { start: 0, end: 10 }, ownershipSpan: { start: 0, end: 10 }, precedence: "url" },
-      { span: { start: 2, end: 6 }, ownershipSpan: { start: 2, end: 6 }, precedence: "direct" },
-    ];
-    expect(tbOwnershipMask(entries)).toEqual([true, false]);
-  });
-});
-
-describe("trust-root pipeline / gate (decideProjection)", () => {
+describe("shared gate (decideProjection)", () => {
   test("producer URL fails with fixed-url failure and no errors", () => {
-    const g = tbGate("https://github.com/yogata/agent-dev-flow/blob/main/docs/foo.md");
+    const g = sharedGate("https://github.com/yogata/agent-dev-flow/blob/main/docs/foo.md");
     expect(g.pass).toBe(false);
     expect(g.errors).toHaveLength(0);
     expect(g.failures[0]?.classification).toBe("producer-internal");
@@ -1919,33 +1874,42 @@ describe("trust-root pipeline / gate (decideProjection)", () => {
   });
 
   test("unknown ID family lands in errors (gate-not-passed)", () => {
-    const g = tbGate("Track via JIRA-123.");
+    const g = sharedGate("Track via JIRA-123.");
     expect(g.pass).toBe(false);
     expect(g.errors.some((d) => d.category === "unclassified-entry")).toBe(true);
   });
 
-  test("standalone IDs beyond the candidate cap produce a typed overflow error", () => {
-    const line = Array.from({ length: 100 }, (_, i) => `ADR-${String(2000 + i).padStart(4, "0")}`).join(" ");
-    const g = tbGate(line);
+  test("a violation hidden past the scan budget is rejected as long-line (gate-not-passed)", () => {
+    const pad = "x".repeat(70000);
+    const g = sharedGate(`prefix ${pad} ADR-0135 suffix`);
     expect(g.pass).toBe(false);
-    expect(g.errors.some((d) => d.category === "evasion-attempt")).toBe(true);
+    expect(g.errors.some((d) => d.category === "long-line")).toBe(true);
+    expect(g.failures.some((d) => d.category === "concrete-id" && d.matched === "ADR-0135")).toBe(false);
   });
 
-  test("IDs inside an external URL do not consume the candidate cap", () => {
-    const ids = Array.from({ length: 75 }, (_, i) => `ADR-${String(1000 + i).padStart(4, "0")}`).join("/");
-    const g = tbGate(`https://github.com/vercel/next.js/blob/main/${ids}`);
-    expect(g.pass).toBe(true);
+  test("an empty scan-target set is gate-not-passed (zero-target rule)", () => {
+    const g = decideProjection([], "source", sharedConfig).gate;
+    expect(g.pass).toBe(false);
+    expect(g.errors.some((d) => d.matched === "[zero-targets:source]")).toBe(true);
   });
 });
 
-describe("trust-root pipeline / scan scope", () => {
-  test("tests/ and tools local/ regions are not scan targets", () => {
+describe("trusted gate scan scope", () => {
+  test("canonical-tree tests/ are exempt in every projection collection; plugin originals stay excluded from link", () => {
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/scripts/tests/foo.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/tests/foo.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/tools/agentdev-gh/local/runner-local.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/SKILL.md")).toBe(true);
     expect(isBoundaryScanTarget("scripts/install.ps1")).toBe(true);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/retests/foo.md")).toBe(true);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-distribution-boundary-guard/tests/plugin.test.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-textlint-guard/tests/terminology.test.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-textlint-guard/gate.ts")).toBe(true);
+  });
+
+  test("repo-local plugin originals are excluded from consumer projections", () => {
+    expect(isConsumerProjectionScanTarget("src/common/skills/agentdev-x/SKILL.md")).toBe(true);
+    expect(isConsumerProjectionScanTarget("src/opencode/plugins/agentdev-distribution-boundary-guard/plugin.ts")).toBe(false);
   });
 
   test("repo-local plugin originals are excluded from consumer projections", () => {
@@ -1954,8 +1918,8 @@ describe("trust-root pipeline / scan scope", () => {
   });
 });
 
-describe("trust-root pipeline / runner projection routing", () => {
-  function tbBlob(subset: LoadedBlob["subset"], path: string, text: string): LoadedBlob {
+describe("trusted gate runner routing", () => {
+  function sharedBlob(subset: LoadedBlob["subset"], path: string, text: string): LoadedBlob {
     return {
       subset,
       entry: { path, sha256: "a".repeat(64), size: text.length },
@@ -1966,20 +1930,20 @@ describe("trust-root pipeline / runner projection routing", () => {
 
   test("excluded regions produce no detections; scan targets are detected per projection", () => {
     const blobs: readonly LoadedBlob[] = [
-      tbBlob("runtime", "src/common/skills/agentdev-x/SKILL.md", "See ADR-0135 for the decision."),
-      tbBlob("runtime", "src/common/skills/agentdev-x/scripts/tests/stimulus.test.ts", "See ADR-0136 stimulus."),
-      tbBlob("runtime", "src/common/tools/agentdev-gh/local/runner-local.ts", "See ADR-0137 local."),
-      tbBlob("bootstrap", "scripts/install.ps1", "See ADR-0138 bootstrap."),
+      sharedBlob("runtime", "src/common/skills/agentdev-x/SKILL.md", "See ADR-0135 for the decision."),
+      sharedBlob("runtime", "src/common/skills/agentdev-x/scripts/tests/stimulus.test.ts", "See ADR-0136 stimulus."),
+      sharedBlob("runtime", "src/common/tools/agentdev-gh/local/runner-local.ts", "See ADR-0137 local."),
+      sharedBlob("bootstrap", "scripts/install.ps1", "See ADR-0138 bootstrap."),
     ];
-    const results = runBoundaryDetector({ blobs }, tbConfig);
-    expect(results).toHaveLength(4);
-    for (const r of results) {
+    const run = runBoundaryDetector({ blobs }, sharedConfig);
+    expect(run.results).toHaveLength(2);
+    for (const r of run.results) {
       for (const d of [...r.failures, ...r.errors]) {
         expect(d.file).not.toContain("/tests/");
         expect(d.file).not.toMatch(/tools\/agentdev-gh\/local\//);
       }
     }
-    const byProjection = new Map(results.map((r) => [r.projection, r]));
+    const byProjection = new Map(run.results.map((r) => [r.projection, r]));
     const source = byProjection.get("source");
     expect(source?.failures.map((d) => d.file).sort()).toEqual([
       "scripts/install.ps1",
@@ -1987,5 +1951,16 @@ describe("trust-root pipeline / runner projection routing", () => {
     ]);
     const link = byProjection.get("link");
     expect(link?.failures.map((d) => d.file)).toEqual([".opencode/skills/agentdev-x/SKILL.md"]);
+    expect(run.scanned["source"].map((e) => e.path).sort()).toEqual([
+      "scripts/install.ps1",
+      "src/common/skills/agentdev-x/SKILL.md",
+      "src/common/skills/agentdev-x/scripts/tests/stimulus.test.ts",
+      "src/common/tools/agentdev-gh/local/runner-local.ts",
+    ]);
+    expect(run.scanned["link"].map((e) => e.path).sort()).toEqual([
+      ".opencode/skills/agentdev-x/SKILL.md",
+      ".opencode/skills/agentdev-x/scripts/tests/stimulus.test.ts",
+      ".opencode/tools/agentdev-gh/local/runner-local.ts",
+    ]);
   });
 });

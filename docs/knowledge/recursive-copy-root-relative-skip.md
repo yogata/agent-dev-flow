@@ -1,7 +1,7 @@
 ---
 title: 再帰コピーの skip 判定は root 起点の相対パスで行う（再帰レベルごとの path.relative 計算は壊れる）
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-11-30
 ---
 
 ## 知識内容
@@ -15,7 +15,7 @@ copyTree 型の再帰コピー・再帰列挙では、除外（skip）判定に�
 
 ## 適用対象
 
-- 配布物コピースクリプト・類似 util の実装時の判断基準（scripts/self/release/ 系、package-release-archive 系）
+- 配布物コピースクリプト・類似 util の実装時の判断基準（scripts/ 系の配布・同期・検査スクリプト）
 - 再帰列挙を含む検査・生成スクリプトの設計レビュー観点
 
 ## 根拠
