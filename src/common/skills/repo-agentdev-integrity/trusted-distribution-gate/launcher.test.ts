@@ -14,10 +14,11 @@ import {
   deleteAndCommit,
   writeFix,
 } from "./launcher-fixture.ts";
-import { runLauncher, type LauncherOptions } from "./launcher.ts";
-import { assertGitOid, type Projection } from "./types.ts";
+import { runLauncher, auditDistributionSet, type LauncherOptions } from "./launcher.ts";
+import { assertGitOid } from "./types.ts";
 import { bootstrapDigestReport } from "./bootstrap-report.ts";
 import { checkProtectedPaths } from "./protected-check.ts";
+import type { ManifestEntryInput } from "./manifest.ts";
 import {
   TRUST_ROOT_DIRECT_PATHS,
   DEFAULT_PROTECTED_PATH_SET,
@@ -25,15 +26,12 @@ import {
   isProtectedPath,
   type ProtectedPathSet,
 } from "./protected-paths.ts";
-import { prepareStagedArchive, publishStagedArchive } from "./archive-publish.ts";
 
-function baseOpts(repo: string, base: string, candidate: string, outName: string): LauncherOptions {
-  const outputDir = makeTmpDir(`trust-test-${outName}-`);
+function baseOpts(repo: string, base: string, candidate: string, _outName: string): LauncherOptions {
   return {
     repo_root: repo,
     base_oid: base,
     candidate_oid: candidate,
-    output_dir: outputDir,
     repository_identity: { owner_slash_name: "yogata/agent-dev-flow", default_branch: "main" },
   };
 }
@@ -46,10 +44,11 @@ describe("launcher / runLauncher happy path", () => {
       const opts = baseOpts(repo, head, head, "out-ok");
       const result = runLauncher(opts);
       expect(result.exit_code).toBe(0);
-      expect(result.archive_path).toBeTruthy();
-      expect(fs.existsSync(result.archive_path ?? "")).toBe(true);
       expect(result.manifests["source"].entries.length).toBeGreaterThan(0);
-      expect(result.manifests["archive"].entries.length).toBeGreaterThan(0);
+      expect(result.manifests["link"].entries.length).toBeGreaterThan(0);
+      expect(result.manifests["link"].entries.length).toBe(
+        result.manifests["source"].entries.length - 4,
+      );
     } finally {
       disposeRepo(repo);
     }
@@ -74,12 +73,10 @@ describe("launcher / runLauncher input contract", () => {
     const repo = makeFixtureRepo();
     try {
       const head = headOid(repo);
-      const outDir = makeTmpDir("trust-test-empty-id-");
       const opts: LauncherOptions = {
         repo_root: repo,
         base_oid: head,
         candidate_oid: head,
-        output_dir: outDir,
         repository_identity: { owner_slash_name: "", default_branch: "main" },
       };
       expect(runLauncher(opts).exit_code).toBe(8);
@@ -278,7 +275,6 @@ describe("cli.ts argument contract", () => {
     const r = runCli([
       "--candidate-oid", "c",
       "--repo-root", "r",
-      "--output-dir", "o",
       "--repository-identity", "i",
       "--base-oid",
     ]);
@@ -301,7 +297,6 @@ describe("cli.ts argument contract", () => {
       "--base-oid", "",
       "--candidate-oid", "c",
       "--repo-root", "r",
-      "--output-dir", "o",
       "--repository-identity", "i",
     ]);
     expect(r.code).toBe(8);
@@ -545,41 +540,73 @@ describe("launcher / boundary violation", () => {
     }
   }, 60000);
 
-  test("rejects producer-internal URL in archive extra README-INSTALL.md (exit 4)", () => {
+  test("rejects a long-line violation hidden past the scan budget (exit 7)", () => {
     const repo = makeFixtureRepo();
     try {
       const base = headOid(repo);
+      const pad = "x".repeat(70000);
       const candidate = commitTweak(
         repo,
-        "README-INSTALL.md",
-        "# Bad: see https://github.com/yogata/agent-dev-flow/blob/main/docs/secret.md\n",
+        "src/common/skills/agentdev-foo/SKILL.md",
+        `# padded line ${pad} ADR-9999\n`,
       );
-      expect(runLauncher(baseOpts(repo, base, candidate, "out-boundary-extra")).exit_code).toBe(4);
+      expect(runLauncher(baseOpts(repo, base, candidate, "out-long-line")).exit_code).toBe(7);
     } finally {
       disposeRepo(repo);
     }
   }, 60000);
 });
 
+describe("launcher / TS-002-d distribution-set audit", () => {
+  test("audit detects missing, extra, and mismatched placements individually", () => {
+    const mk = (path: string, sha: string): ManifestEntryInput => ({
+      path,
+      sha256: sha,
+      size: 10,
+    });
+    const manifests = {
+      source: { projection: "source" as const, entries: [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
+      link: { projection: "link" as const, entries: [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
+    };
+    const scanned = {
+      "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64)), mk("src/common/tools/agentdev-x/extra.ts", "c".repeat(64))],
+      "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "b".repeat(64))],
+    };
+    const audit = auditDistributionSet(manifests, scanned);
+    expect(audit).not.toBeNull();
+    expect(audit!.code).toBe(3);
+    expect(audit!.message).toContain("extra placements");
+    expect(audit!.message).toContain("content mismatches");
+    expect(audit!.message).toContain("src/common/tools/agentdev-x/extra.ts");
+
+    const cleanAudit = auditDistributionSet(
+      manifests,
+      {
+        "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))],
+        "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))],
+      },
+    );
+    expect(cleanAudit).toBeNull();
+  }, 60000);
+});
+
 describe("launcher / canonical projection labels and counts", () => {
-  test("manifests record the four projection labels and scanned entry counts", () => {
+  test("manifests record the two collection labels and scanned entry counts", () => {
     const repo = makeFixtureRepo();
     try {
       const head = headOid(repo);
       const result = runLauncher(baseOpts(repo, head, head, "out-projections"));
       expect(result.exit_code).toBe(0);
-      const labels = (Object.keys(result.manifests) as Projection[]).sort();
-      expect(labels).toEqual(["archive", "archive-installed", "link", "source"]);
+      const labels = Object.keys(result.manifests).sort();
+      expect(labels).toEqual(["link", "source"]);
       for (const label of labels) {
         expect(result.manifests[label]?.projection).toBe(label);
       }
       expect(result.manifests["source"].entries.length).toBe(7);
-      expect(result.manifests["archive"].entries.length).toBe(5);
       expect(result.manifests["link"].entries.length).toBe(3);
-      expect(result.manifests["archive-installed"].entries.length).toBe(3);
-      expect(result.boundary_results.length).toBe(4);
+      expect(result.boundary_results.length).toBe(2);
       for (const r of result.boundary_results) {
-        expect(["archive", "archive-installed", "link", "source"]).toContain(r.projection);
+        expect(["link", "source"]).toContain(r.projection);
       }
     } finally {
       disposeRepo(repo);
@@ -587,41 +614,22 @@ describe("launcher / canonical projection labels and counts", () => {
   }, 60000);
 });
 
-describe("launcher / pre-existing final archive preservation", () => {
-  test("does NOT overwrite pre-existing final archive (exit 3)", () => {
-    const repo = makeFixtureRepo();
-    try {
-      const head = headOid(repo);
-      const opts = baseOpts(repo, head, head, "out-preexisting");
-      const finalPath = path.join(opts.output_dir, `agentdev-release-${head.substring(0, 8)}.zip`);
-      fs.writeFileSync(finalPath, "PRE-EXISTING");
-      const result = runLauncher(opts);
-      expect(result.exit_code).toBe(3);
-      expect(fs.readFileSync(finalPath, "utf-8")).toBe("PRE-EXISTING");
-    } finally {
-      disposeRepo(repo);
-    }
-  }, 60000);
-});
-
 // =============================================================================
-// Bootstrap / same-output / publish ordering — consolidated from
-// launcher-regression.test.ts and launcher-blockers.test.ts (representative
-// cases).
+// Bootstrap / seed mode — representative cases consolidated from the former
+// launcher-regression / launcher-blockers suites.
 // =============================================================================
 
-function regOpts(repo: string, base: string, candidate: string, outName: string, extra?: Partial<LauncherOptions>): LauncherOptions {
+function regOpts(repo: string, base: string, candidate: string, _outName: string, extra?: Partial<LauncherOptions>): LauncherOptions {
   return {
     repo_root: repo,
     base_oid: base,
     candidate_oid: candidate,
-    output_dir: makeTmpDir(`trust-reg-${outName}-`),
     repository_identity: { owner_slash_name: "yogata/agent-dev-flow", default_branch: "main" },
     ...extra,
   };
 }
 
-function makePreBootstrapRepo(installerBody: readonly string[]): string {
+function makePreBootstrapRepo(): string {
   const repo = makeTmpDir("trust-boot-repo-");
   writeFix(repo, ".gitattributes", "* text=auto eol=lf\n");
   execFileSync("git", ["init", "-q", "-b", "main"], { cwd: repo });
@@ -637,32 +645,10 @@ function makePreBootstrapRepo(installerBody: readonly string[]): string {
   writeFix(repo, "scripts/consumer/common.ps1", "# check\n");
   writeFix(repo, "scripts/consumer/install-sync-common.ps1", "# shared\n");
   writeFix(repo, "scripts/consumer/distribution-exclusion.ps1", "# canon\n");
-  writeFix(repo, "scripts/consumer/archive/install.ps1", [...installerBody, ""].join("\n"));
-  writeFix(repo, "README-INSTALL.md", "# install readme\n");
-  writeFix(repo, "scripts/self/release/package-release-archive.ps1", "# placeholder\n");
   execFileSync("git", ["add", "-A"], { cwd: repo });
   execFileSync("git", ["commit", "-q", "-m", "pre-bootstrap"], { cwd: repo });
   return repo;
 }
-
-const WORKING_INSTALLER = [
-  "[CmdletBinding()]",
-  "param(",
-  "  [Parameter(Mandatory=$true)][string]$Source,",
-  "  [Parameter(Mandatory=$true)][string]$Target,",
-  "  [Parameter(Mandatory=$true)][ValidateSet('copy')][string]$Mode",
-  ")",
-  "$ErrorActionPreference='Stop'",
-  "function Place($src,$dst){ $p=Split-Path -Parent $dst; if(-not(Test-Path $p)){New-Item -ItemType Directory -Path $p -Force|Out-Null} Copy-Item -LiteralPath $src -Destination $dst -Force }",
-  "$common=Join-Path $Source 'common'",
-  "$cmds=Join-Path $common 'commands\\agentdev'; $skills=Join-Path $common 'skills'",
-  "$cDst=Join-Path $Target 'commands\\agentdev'; $sDst=Join-Path $Target 'skills'",
-  "New-Item -ItemType Directory -Path $cDst -Force|Out-Null",
-  "New-Item -ItemType Directory -Path $sDst -Force|Out-Null",
-  "Get-ChildItem -LiteralPath $cmds -Recurse -File | ForEach-Object { $r=$_.FullName.Substring($cmds.Length).TrimStart('\\','/'); Place $_.FullName (Join-Path $cDst $r) }",
-  "Get-ChildItem -LiteralPath $skills -Directory | Where-Object { $_.Name -like 'agentdev-*' -or $_.Name -eq 'japanese-tech-writing' } | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -File | ForEach-Object { $r=$_.FullName.Substring($skills.Length).TrimStart('\\','/'); Place $_.FullName (Join-Path $sDst $r) } }",
-  "exit 0",
-];
 
 function addTrustRoot(repo: string): string {
   const trustDir = "src/common/skills/repo-agentdev-integrity/trusted-distribution-gate";
@@ -683,14 +669,13 @@ function addTrustRoot(repo: string): string {
 
 describe("launcher / first-bootstrap", () => {
   test("seed mode succeeds when base has no trust-root files and candidate adds them", () => {
-    const repo = makePreBootstrapRepo(WORKING_INSTALLER);
+    const repo = makePreBootstrapRepo();
     try {
       const base = headOid(repo);
       const candidate = addTrustRoot(repo);
       const result = runLauncher(regOpts(repo, base, candidate, "first-bootstrap", { bootstrap_mode: true }));
       expect(result.exit_code).toBe(0);
-      expect(result.archive_path).toBeTruthy();
-      expect(fs.existsSync(result.archive_path ?? "")).toBe(true);
+      expect(result.manifests["source"].entries.length).toBeGreaterThan(0);
     } finally {
       disposeRepo(repo);
     }
@@ -712,72 +697,9 @@ describe("launcher / first-bootstrap", () => {
       disposeRepo(repo);
     }
   }, 60000);
-
-  test("two serial runs against the SAME output: exactly one wins, one fails without corruption", () => {
-    const repo = makeFixtureRepo();
-    try {
-      const head = headOid(repo);
-      const sharedOut = makeTmpDir("trust-conc-same-out-");
-      const o: LauncherOptions = {
-        repo_root: repo, base_oid: head, candidate_oid: head, output_dir: sharedOut,
-        repository_identity: { owner_slash_name: "yogata/agent-dev-flow", default_branch: "main" },
-      };
-      const r1 = runLauncher(o);
-      const r2 = runLauncher(o);
-      expect([r1.exit_code, r2.exit_code].sort()).toEqual([0, 3]);
-      const expectedName = `agentdev-release-${head.substring(0, 8)}.zip`;
-      expect(fs.existsSync(path.join(sharedOut, expectedName))).toBe(true);
-      expect(fs.readdirSync(sharedOut)).toEqual([expectedName]);
-    } finally {
-      disposeRepo(repo);
-    }
-  }, 120000);
-});
-
-describe("launcher / publish-after-verify ordering", () => {
-  test("when physical archive-installed verify fails, NO final archive is published", () => {
-    const repo = makePreBootstrapRepo([
-      "[CmdletBinding()]",
-      "param([string]$Source,[string]$Target,[string]$Mode)",
-      "Write-Host 'intentional installer failure'",
-      "exit 5",
-    ]);
-    try {
-      const base = headOid(repo);
-      const candidate = addTrustRoot(repo);
-      const o = regOpts(repo, base, candidate, "publish-after-verify", { bootstrap_mode: true });
-      const finalPath = path.join(o.output_dir, `agentdev-release-${candidate.substring(0, 8)}.zip`);
-      const result = runLauncher(o);
-      expect(result.exit_code).not.toBe(0);
-      expect(fs.existsSync(finalPath)).toBe(false);
-      const leftovers = fs.readdirSync(o.output_dir).filter((n) => !n.startsWith("."));
-      expect(leftovers).toEqual([]);
-    } finally {
-      disposeRepo(repo);
-    }
-  }, 120000);
 });
 
 describe("launcher / staging and publication primitives", () => {
-  test("staging path is created UNDER outputRoot; publication leaves no residue", () => {
-    const outputRoot = makeTmpDir("trust-stage-root-");
-    const blobs = [{ archivePath: "a.md", bytes: new TextEncoder().encode("# a\n") }];
-    const finalPath = path.join(outputRoot, "final.zip");
-    publishStagedArchive(prepareStagedArchive(blobs, outputRoot), finalPath, outputRoot);
-    expect(fs.existsSync(finalPath)).toBe(true);
-    expect(fs.readdirSync(outputRoot)).toEqual(["final.zip"]);
-  }, 30000);
-
-  test("publication primitive is linkSync (atomic no-overwrite)", () => {
-    const src = fs.readFileSync(path.join(import.meta.dir, "archive-publish.ts"), "utf-8");
-    expect(src).not.toContain("EXDEV");
-    expect(src).not.toMatch(/cross-device/i);
-    expect(src).not.toMatch(/copyFileSync/);
-    expect(src).toMatch(/fs\.linkSync\(/);
-    const publishBody = src.split("export function publishStagedArchive")[1] ?? "";
-    expect(publishBody).not.toMatch(/fs\.renameSync/);
-  });
-
   test("checkProtectedPaths spawns a bounded number of git subprocesses", () => {
     const repo = makeFixtureRepo();
     try {

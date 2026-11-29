@@ -1,25 +1,21 @@
 // Pipeline stage 4: decide (gate over many lines).
 //
-// Extracted from boundary-pipeline.ts to keep that module under the 250
-// pure LOC ceiling (parent defect #12). This module owns the multi-file
-// gate decision: it scans file text by index (never split, never building
-// an unbounded line array), runs the per-line classifier, and routes
-// detections into gate failures (producer-internal) or gate errors
-// (unclassified). Combined detections per projection are bounded; once the
-// cap is reached exactly one typed projection-overflow Detection is
-// appended and classification stops. The gate passes only when both
-// buckets are empty.
-//
-// Side-effect-free: no I/O, pure over inputs and config.
+// Unified judgment path: classification is owned by the shared detector
+// (distribution-boundary-detector.ts), so the checker adapter and the
+// trusted release-tree gate return identical judgments for the same input.
+// This module owns the multi-file gate decision: line iteration WITHOUT
+// truncation (a violation hidden past the scan budget no longer bypasses
+// the gate — the over-budget line itself is rejected as `long-line`), the
+// post-exclusion zero-target fail-closed rule, and the per-projection
+// detection cap. Side-effect-free: no I/O, pure over inputs and config.
 
-import type {
-  Detection,
-  GateResult,
-  LineInput,
-  Projection,
-} from "./types.ts";
-import { classifyLine, MAX_LINE_SCAN, type DetectorConfig, type LineClassification } from "./boundary-pipeline.ts";
-import { projectionOverflowDetection } from "./boundary-candidate-model.ts";
+import type { Detection, GateResult, LineInput, Projection } from "./types.ts";
+import { classifyLineConfig, MAX_LINE_SCAN, type DetectorConfig } from "./distribution-boundary.ts";
+import {
+  longLineDetection,
+  projectionOverflowDetection,
+  zeroTargetDetection,
+} from "./boundary-detections.ts";
 
 export interface ClassifyFileInput {
   readonly filePath: string;
@@ -35,35 +31,33 @@ export interface DecideResult {
 // and one typed projection-overflow Detection is appended (total cap+1).
 const MAX_PROJECTION_DETECTIONS = 1024;
 
-function classifyLineBounded(
-  text: string,
-  start: number,
-  contentEnd: number,
-  lineNumber: number,
-  file: ClassifyFileInput,
-  cfg: DetectorConfig,
-): LineClassification {
-  const scanEnd = Math.min(contentEnd, start + MAX_LINE_SCAN + 1);
-  const lineText = text.substring(start, scanEnd);
-  const lineInput: LineInput = {
-    text: lineText,
-    lineNumber,
-    filePath: file.filePath,
-    projection: file.projection,
-  };
-  return classifyLine(lineInput, cfg);
-}
-
 export function decideProjection(
   files: readonly ClassifyFileInput[],
   projection: Projection,
   cfg: DetectorConfig,
 ): DecideResult {
+  const gate = decideFiles(files, projection, cfg);
+  return { gate };
+}
+
+function decideFiles(
+  files: readonly ClassifyFileInput[],
+  projection: Projection,
+  cfg: DetectorConfig,
+): GateResult {
+  if (files.length === 0) {
+    return {
+      pass: false,
+      failures: [],
+      errors: [zeroTargetDetection(projection)],
+      projection,
+    };
+  }
+
   const failures: Detection[] = [];
   const errors: Detection[] = [];
-  const cap = MAX_PROJECTION_DETECTIONS;
   let detectionCount = 0;
-  let projectionOverflow = false;
+  let overflow = false;
 
   outer:
   for (const file of files) {
@@ -71,42 +65,46 @@ export function decideProjection(
     const n = text.length;
     let lineStart = 0;
     let lineNumber = 1;
-    while (lineStart <= n) {
+    for (;;) {
       const nlIdx = text.indexOf("\n", lineStart);
       const lineEnd = nlIdx === -1 ? n : nlIdx;
-      const hadNewline = nlIdx !== -1;
       let contentEnd = lineEnd;
       if (contentEnd > lineStart && text.charCodeAt(contentEnd - 1) === 0x0D) {
         contentEnd -= 1;
       }
-
-      const classified = classifyLineBounded(text, lineStart, contentEnd, lineNumber, file, cfg);
-      for (const d of classified.detections) {
-        if (detectionCount >= cap) {
-          projectionOverflow = true;
-          break outer;
-        }
+      const lineLength = contentEnd - lineStart;
+      if (lineLength > MAX_LINE_SCAN) {
+        if (detectionCount >= MAX_PROJECTION_DETECTIONS) { overflow = true; break outer; }
         detectionCount += 1;
-        if (d.classification === "producer-internal") failures.push(d);
-        else if (d.classification === "unclassified") errors.push(d);
+        errors.push(longLineDetection(file.filePath, projection, lineNumber, lineLength));
+      } else {
+        const lineInput: LineInput = {
+          text: text.substring(lineStart, contentEnd),
+          lineNumber,
+          filePath: file.filePath,
+          projection,
+        };
+        for (const d of classifyLineConfig(lineInput, cfg)) {
+          if (detectionCount >= MAX_PROJECTION_DETECTIONS) { overflow = true; break outer; }
+          detectionCount += 1;
+          if (d.classification === "producer-internal") failures.push(d);
+          else if (d.classification === "unclassified") errors.push(d);
+        }
       }
-
-      if (!hadNewline) break;
+      if (nlIdx === -1) break;
       lineStart = nlIdx + 1;
       lineNumber += 1;
     }
   }
 
-  if (projectionOverflow) {
-    const firstFile = files[0]?.filePath ?? "";
-    errors.push(projectionOverflowDetection(firstFile, projection));
+  if (overflow) {
+    errors.push(projectionOverflowDetection(files[0]?.filePath ?? "", projection));
   }
 
-  const gate: GateResult = {
+  return {
     pass: failures.length === 0 && errors.length === 0,
     failures,
     errors,
     projection,
   };
-  return { gate };
 }

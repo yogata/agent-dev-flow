@@ -1,61 +1,48 @@
 // Stage A trust-root launcher orchestrator.
 //
 // Orchestrates the trust-root pipeline against an immutable candidate Git
-// OID, never executing candidate code:
+// OID, never executing candidate code. The release projection (the
+// publicized tag/commit Git tree) is inspected directly from the candidate
+// OID; the producer generates and manages no distribution archive:
 //
-//   1. Validate input contract (OIDs, repository identity, output dir).
+//   1. Validate input contract (OIDs, repository identity).
 //   2. Aggregate protected-path outcomes via protected-check; apply
 //      mode-aware policy (final / seed). Bootstrap/seed mode permits
 //      candidate-added trust-root paths; modified/deleted protected paths
 //      remain fatal in every mode.
 //   3. Read every candidate blob, classify text/binary + source subset.
-//   4. Build the four canonical manifest projections.
-//   5. Run the boundary detector on every text artifact across all four
-//      projections. In seed mode, violations and unclassified entries are
-//      recorded as evidence but do NOT make the gate fail; in final mode
-//      they are fatal.
-//   6. Build the canonical wrapped archive under
-//      `agentdev-release-<candidate-short>/` from candidate blobs only;
-//      stage a verified ZIP under <outputRoot>/.trust-stage-<runid>/.
-//   7. Physically verify the archive-installed projection by extracting
-//      the STAGED ZIP (before publish), executing the BASE-OID
-//      scripts/consumer/archive/install.ps1 (never candidate or working
-//      tree), and comparing the installed files to the archive-installed
-//      manifest.
-//   8. Atomically publish the staged ZIP to the final path via
-//      `fs.linkSync` (atomic no-overwrite). Pre-existing final archives
-//      are never overwritten or removed.
+//   4. Build the canonical source/link distribution manifests.
+//   5. Run the boundary detector on every text artifact (source + link).
+//      In seed mode, violations and unclassified entries are recorded as
+//      evidence but do NOT make the gate fail; in final mode they are
+//      fatal.
+//   6. Audit the scanned distribution set against the canonical manifests
+//      (missing placements, extra placements, content mismatches are
+//      detected individually, per the release-tree pre-publication check
+//      contract).
 //
 // Fail-closed contract:
-//   Any anomaly returns a non-zero ExitCode and writes no archive. The
-//   archive directory is left untouched when an archive already exists.
-
-import * as path from "path";
+//   Any anomaly returns a non-zero ExitCode and writes nothing outside the
+//   trust root.
 
 import type {
+  ExitCodeValue,
   GitOid,
   LauncherResult,
   ManifestSet,
-  Projection,
   RepoPath,
   TrustedFileDigest,
 } from "./types.ts";
 import { ExitCode, PathSafetyError, assertGitOid } from "./types.ts";
 import { makeProductionAdapter, listTreeEntries, GitAdapterError } from "./git-blob-reader.ts";
 import {
-  buildArchiveInstalledManifest,
-  buildArchiveManifest,
   buildLinkManifest,
   buildSourceManifest,
+  diffManifests,
   ManifestError,
+  type ManifestEntryInput,
 } from "./manifest.ts";
-import type { DetectorConfig } from "./boundary-pipeline.ts";
-import {
-  ArchiveBuilderError,
-  prepareStagedArchive,
-  publishStagedArchive,
-  type StagedArchive,
-} from "./archive-publish.ts";
+import { DEFAULT_DETECTOR_CONFIG, type DetectorConfig } from "./distribution-boundary-detector.ts";
 import { checkProtectedPaths } from "./protected-check.ts";
 import type { LoadedBlob } from "./blob-loader.ts";
 import { loadAndClassify } from "./blob-loader.ts";
@@ -65,18 +52,12 @@ import {
   isBoundaryFailureFatal,
   type LauncherMode,
 } from "./launcher-policy.ts";
-import {
-  verifyArchiveInstalled,
-  type VerifyInstalledInput,
-} from "./archive-installed-verifier.ts";
 import { emptyManifests, failResult, okResult } from "./launcher-result.ts";
-import type { StagingRemover } from "./archive-publish.ts";
 
 export interface LauncherOptions {
   readonly repo_root: string;
   readonly base_oid: string;
   readonly candidate_oid: string;
-  readonly output_dir: string;
   readonly repository_identity: {
     readonly owner_slash_name: string;
     readonly default_branch: string;
@@ -94,39 +75,20 @@ const DEFAULT_PRODUCER_PREFIXES: readonly string[] = [
   "ADR", "REQ", "DEC", "SPEC", "IR", "RU", "TS", "AG", "OU", "EC",
 ];
 
-const ARCHIVE_ROOT_PREFIX = "agentdev-release-";
-
 export function runLauncher(opts: LauncherOptions): LauncherResult {
-  return runLauncherWithDeps(opts, {});
+  return runLauncherInner(opts);
 }
 
-export interface LauncherDependencies {
-  readonly stagingRemover?: StagingRemover;
-}
-
-export function runLauncherWithDeps(opts: LauncherOptions, deps: LauncherDependencies): LauncherResult {
+function runLauncherInner(opts: LauncherOptions): LauncherResult {
   try {
-    return runLauncherInner(opts, deps);
+    return runLauncherPipeline(opts);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     return failResult(ExitCode.Unexpected, opts, emptyManifests(), [], `unhandled exception: ${msg}`);
   }
 }
 
-export function safeStageCleanup(stage: StagedArchive): string[] {
-  try {
-    stage.cleanup();
-    return [];
-  } catch (e) {
-    return [`cleanup warning: ${e instanceof Error ? e.message : String(e)}`];
-  }
-}
-
-export function applyCleanupWarnings(primaryMessage: string, cleanupWarnings: readonly string[]): string {
-  return cleanupWarnings.length > 0 ? `${primaryMessage} [cleanup warnings: ${cleanupWarnings.join("; ")}]` : primaryMessage;
-}
-
-function runLauncherInner(opts: LauncherOptions, deps: LauncherDependencies): LauncherResult {
+function runLauncherPipeline(opts: LauncherOptions): LauncherResult {
   let baseOid: GitOid;
   let candidateOid: GitOid;
   try {
@@ -170,16 +132,13 @@ function runLauncherInner(opts: LauncherOptions, deps: LauncherDependencies): La
 
   const runtimeInputs = collectSubset(blobs, "runtime");
   const bootstrapInputs = collectSubset(blobs, "bootstrap");
-  const extraInputs = collectSubset(blobs, "archive-extra");
   const sourceInputs = [...runtimeInputs, ...bootstrapInputs];
 
-  let manifests: Record<Projection, ManifestSet>;
+  let manifests: Record<"source" | "link", ManifestSet>;
   try {
     manifests = {
       "source": buildSourceManifest(sourceInputs),
       "link": buildLinkManifest(runtimeInputs),
-      "archive": buildArchiveManifest(runtimeInputs, extraInputs),
-      "archive-installed": buildArchiveInstalledManifest(runtimeInputs),
     };
   } catch (e) {
     const code = e instanceof ManifestError ? ExitCode.ManifestMismatch : ExitCode.Unexpected;
@@ -187,11 +146,13 @@ function runLauncherInner(opts: LauncherOptions, deps: LauncherDependencies): La
   }
 
   const detectorConfig: DetectorConfig = {
+    ...DEFAULT_DETECTOR_CONFIG,
     repository_identity: opts.repository_identity,
     producer_internal_id_prefixes: DEFAULT_PRODUCER_PREFIXES,
     distributed_workflow_control_prefixes: ["STEP", "QG"],
   };
-  const boundaryResults = runBoundaryDetector({ blobs }, detectorConfig);
+  const boundaryRun = runBoundaryDetector({ blobs }, detectorConfig);
+  const boundaryResults = boundaryRun.results;
   const failureCount = boundaryResults.reduce((n, r) => n + r.failures.length, 0);
   const errorCount = boundaryResults.reduce((n, r) => n + r.errors.length, 0);
   if (isBoundaryFailureFatal(mode)) {
@@ -207,68 +168,39 @@ function runLauncherInner(opts: LauncherOptions, deps: LauncherDependencies): La
     }
   }
 
-  const candidateShort = candidateOid.substring(0, 8);
-  const archiveRootName = `${ARCHIVE_ROOT_PREFIX}${candidateShort}`;
-  const archivePath = path.join(opts.output_dir, `${archiveRootName}.zip`);
-  const archiveBlobSources = manifests["archive"].entries.map((e) => {
-    const matchingBlob = blobs.find((b) => b.entry.path === e.path);
-    if (!matchingBlob) throw new Error(`archive blob missing for ${e.path}`);
-    return { archivePath: `${archiveRootName}/${e.path}`, bytes: matchingBlob.bytes };
-  });
-
-  let stage: StagedArchive;
-  try {
-    stage = prepareStagedArchive(archiveBlobSources, opts.output_dir, deps.stagingRemover);
-  } catch (e) {
-    if (e instanceof PathSafetyError) {
-      return failResult(ExitCode.PathSafetyViolation, opts, manifests, boundaryResults, e.message);
-    }
-    if (e instanceof ArchiveBuilderError && /pre-existing final archive/.test(e.message)) {
-      return failResult(ExitCode.DigestMismatch, opts, manifests, boundaryResults, e.message);
-    }
-    return failResult(ExitCode.Unexpected, opts, manifests, boundaryResults, `archive stage failed: ${err(e)}`);
+  const audit = auditDistributionSet(manifests, boundaryRun.scanned);
+  if (audit !== null && isBoundaryFailureFatal(mode)) {
+    return failResult(audit.code, opts, manifests, boundaryResults, audit.message);
   }
 
-  const verifyInput: VerifyInstalledInput = {
-    adapter,
-    baseOid,
-    archivePath: stage.stagedZip,
-    expected: manifests["archive-installed"],
-    archiveRootName,
+  return okResult(baseOid, candidateOid, manifests, boundaryResults, baseDigests, mode, failureCount, errorCount);
+}
+
+export function auditDistributionSet(
+  manifests: Record<"source" | "link", ManifestSet>,
+  scanned: Readonly<Record<"source" | "link", readonly ManifestEntryInput[]>>,
+): { readonly code: ExitCodeValue; readonly message: string } | null {
+  const diffs = [
+    { projection: "source" as const, diff: diffManifests(manifests["source"].entries, scanned["source"]) },
+    { projection: "link" as const, diff: diffManifests(manifests["link"].entries, scanned["link"]) },
+  ];
+  const missing: string[] = [];
+  const extra: string[] = [];
+  const mismatched: string[] = [];
+  for (const { projection, diff } of diffs) {
+    for (const e of diff.missing) missing.push(`${projection}:${e.path}`);
+    for (const e of diff.extra) extra.push(`${projection}:${e.path}`);
+    for (const e of diff.digest_mismatches) mismatched.push(`${projection}:${e.path}`);
+  }
+  if (missing.length === 0 && extra.length === 0 && mismatched.length === 0) return null;
+  const parts: string[] = [];
+  if (missing.length > 0) parts.push(`missing placements: ${missing.join(", ")}`);
+  if (extra.length > 0) parts.push(`extra placements: ${extra.join(", ")}`);
+  if (mismatched.length > 0) parts.push(`content mismatches: ${mismatched.join(", ")}`);
+  return {
+    code: mismatched.length > 0 ? ExitCode.DigestMismatch : ExitCode.ManifestMismatch,
+    message: parts.join("; "),
   };
-  try {
-    const r = verifyArchiveInstalled(verifyInput);
-    if (r.kind === "mismatch") {
-      const cw = safeStageCleanup(stage);
-      const msg = cw.length > 0 ? `${r.reason} [cleanup warnings: ${cw.join("; ")}]` : r.reason;
-      return failResult(ExitCode.DigestMismatch, opts, manifests, boundaryResults, msg);
-    }
-  } catch (e) {
-    const cw = safeStageCleanup(stage);
-    const suffix = cw.length > 0 ? ` [cleanup warnings: ${cw.join("; ")}]` : "";
-    if (e instanceof PathSafetyError) {
-      return failResult(ExitCode.PathSafetyViolation, opts, manifests, boundaryResults, `${e.message}${suffix}`);
-    }
-    return failResult(ExitCode.Unexpected, opts, manifests, boundaryResults, `archive-installed verify failed: ${err(e)}${suffix}`);
-  }
-
-  let publishWarnings: readonly string[];
-  try {
-    const publishResult = publishStagedArchive(stage, archivePath, opts.output_dir);
-    publishWarnings = publishResult.warnings;
-  } catch (e) {
-    const cw = safeStageCleanup(stage);
-    const suffix = cw.length > 0 ? ` [cleanup warnings: ${cw.join("; ")}]` : "";
-    if (e instanceof PathSafetyError) {
-      return failResult(ExitCode.PathSafetyViolation, opts, manifests, boundaryResults, `${e.message}${suffix}`);
-    }
-    if (e instanceof ArchiveBuilderError && /pre-existing final archive/.test(e.message)) {
-      return failResult(ExitCode.DigestMismatch, opts, manifests, boundaryResults, `${e.message}${suffix}`);
-    }
-    return failResult(ExitCode.Unexpected, opts, manifests, boundaryResults, `archive publish failed: ${err(e)}${suffix}`);
-  }
-
-  return okResult(baseOid, candidateOid, manifests, boundaryResults, archivePath, baseDigests, mode, failureCount, errorCount, publishWarnings);
 }
 
 function collectSubset(

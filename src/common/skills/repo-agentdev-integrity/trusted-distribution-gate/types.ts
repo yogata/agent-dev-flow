@@ -25,9 +25,6 @@ export type GitOid = string & { readonly __brand: "GitOid" };
 /** Repository root path (absolute, native). Used only for git -C invocation. */
 export type RepoPath = string & { readonly __brand: "RepoPath" };
 
-/** Output directory path (absolute, native). Final archive lands here. */
-export type OutputPath = string & { readonly __brand: "OutputPath" };
-
 export interface LauncherInput {
   /** OID of the trusted baseline (e.g. origin/main short before candidate). */
   readonly base_oid: GitOid;
@@ -35,8 +32,6 @@ export interface LauncherInput {
   readonly candidate_oid: GitOid;
   /** Absolute path to the repository root (.git lives here). */
   readonly repo_root: RepoPath;
-  /** Absolute path to the output directory for the final archive. */
-  readonly output_dir: OutputPath;
   /** Repository identity used to classify producer-fixed URLs. */
   readonly repository_identity: RepositoryIdentity;
 }
@@ -73,33 +68,34 @@ export interface GitTreeEntry {
 // ---------------------------------------------------------------------------
 
 /**
- * Canonical projection labels per docs/designs/integrity/distribution-boundary.md
- * §58-67. The public manifest model exposes exactly these four projections;
- * runtime/bootstrap are internal source subsets and never appear as a public
- * projection label.
+ * Canonical projection labels per the distribution boundary Design
+ * "projection の分離" section: the Design separates exactly three
+ * projections — source, link, and release. The release projection is the
+ * publicized tag/commit Git tree; the trusted gate inspects it directly
+ * from the candidate OID (no producer-generated archive exists). The
+ * boundary scan routes the release-tree distribution set through the
+ * source / link collection labels below; runtime/bootstrap are internal
+ * source subsets and never appear as a public projection label.
  */
 export type Projection =
   | "source"
   | "link"
-  | "archive"
-  | "archive-installed";
+  | "release";
 
 export const PROJECTIONS: readonly Projection[] = [
   "source",
   "link",
-  "archive",
-  "archive-installed",
+  "release",
 ] as const;
 
 /**
  * Internal source-subset classification. Not a public projection. Used by
  * the manifest builder to filter the canonical `source` projection into the
- * subsets that feed `link`, `archive`, and `archive-installed`.
+ * subsets that feed `link`.
  */
 export type SourceSubset =
   | "runtime" // src/opencode/{commands/agentdev,skills/agentdev-*,skills/japanese-tech-writing}/**
-  | "bootstrap" // scripts/install.ps1, scripts/consumer/common.ps1
-  | "archive-extra"; // scripts/consumer/archive/install.ps1, README-INSTALL.md
+  | "bootstrap"; // scripts/install.ps1, scripts/consumer/common.ps1
 
 /** Single manifest entry: tracked path + blob digest. */
 export interface ManifestEntry {
@@ -135,7 +131,9 @@ export type DetectionCategory =
   | "unclassified-entry"
   | "adapter-failure"
   | "distributed-control"
-  | "evasion-attempt";
+  | "evasion-attempt"
+  | "long-line"
+  | "producer-metadata";
 
 export interface LineInput {
   readonly text: string;
@@ -179,7 +177,7 @@ export interface TrustedFileDigest {
 // Result / exit codes
 // ---------------------------------------------------------------------------
 
-/** Stable exit codes. Documented in scripts/trusted-distribution-gate.ps1. */
+/** Stable exit codes. Documented in scripts/self/release/trusted-distribution-gate.ps1. */
 export const ExitCode = {
   Ok: 0,
   ProtectedPathViolation: 1,
@@ -199,11 +197,9 @@ export interface LauncherResult {
   readonly exit_code: ExitCodeValue;
   readonly base_oid: string;
   readonly candidate_oid: string;
-  readonly manifests: Readonly<Record<Projection, ManifestSet>>;
+  readonly manifests: Readonly<Record<"source" | "link", ManifestSet>>;
   readonly protected_paths: readonly TrustedFileDigest[];
   readonly boundary_results: readonly GateResult[];
-  /** Final archive path, only present when exit_code is Ok. */
-  readonly archive_path: string | null;
   /** Human-readable summary lines. */
   readonly summary: readonly string[];
 }
@@ -243,9 +239,7 @@ export type PathSafetyReason =
   | "symlink" // git mode 120000
   | "gitlink" // git mode 160000 (submodule)
   | "unsupported-mode" // git mode outside 100644/100755/120000/160000/040000
-  | "non-blob" // tree/commit object kind where blob required
-  | "path-traversal" // archive/path input contains `..` or escapes root
-  | "unsafe-archive-path"; // archive path fails safety character/range check
+  | "non-blob"; // tree/commit object kind where blob required
 
 /**
  * Raised when a candidate tree entry or archive path violates path safety.

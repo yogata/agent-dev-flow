@@ -11,8 +11,12 @@ import {
   checkDistributionBoundary,
 } from "./check_distribution_boundary.ts";
 import { loadDistributionTargets } from "./distribution-boundary-rules.ts";
-import { DEFAULT_DETECTOR_CONFIG } from "./distribution-boundary.ts";
-import { collectTargets } from "./distribution-boundary-fs.ts";
+import { DEFAULT_DETECTOR_CONFIG, classifyBytes } from "./distribution-boundary.ts";
+import { collectTargets, normalizeFileForBaseline } from "./distribution-boundary-fs.ts";
+import { isBoundaryScanTarget } from "./boundary-scan-scope.ts";
+import { runBoundaryDetector } from "./boundary-runner.ts";
+import { classifySourceSubset } from "./manifest.ts";
+import type { LoadedBlob } from "./blob-loader.ts";
 import * as path from "path";
 import * as fs from "fs";
 
@@ -78,9 +82,10 @@ beforeAll(() => {
   );
 
   // tests/ directory: detection-stimulus strings for the package's own
-  // detection tests; excluded from violation scanning (Issue #2480).
+  // detection tests; excluded from violation scanning under the canonical
+  // src/common source-path rule (Issue #2480).
   writeFile(
-    "src/opencode/plugins/agentdev-foo/tests/plugin.test.ts",
+    "src/common/skills/agentdev-foo/tests/plugin.test.ts",
     [
       "const samples = [",
       "  \"ADR-0123\",",
@@ -88,6 +93,19 @@ beforeAll(() => {
       "  \"https://github.com/yogata/agent-dev-flow/blob/main/docs/foo.md\",",
       "];",
       "export default samples;",
+      "",
+    ].join("\n"),
+  );
+
+  // A tests-named arrangement OUTSIDE src/common is NOT exempted: the
+  // exclusion applies to the canonical source paths only, so a violation
+  // placed under a tests/ arrangement inside the distributed tree is
+  // detected (no tests-name exemption loophole).
+  writeFile(
+    "src/opencode/plugins/agentdev-foo/tests/plugin.test.ts",
+    [
+      "const leaked = \"ADR-0456\";",
+      "export default leaked;",
       "",
     ].join("\n"),
   );
@@ -206,12 +224,18 @@ describe("checkDistributionBoundary", () => {
     expect(report.stats.fixed_url_hits).toBeGreaterThan(0);
   });
 
-  test("excludes files under tests/ directories from violation scanning", () => {
+  test("excludes canonical src/common tests/ from scanning; detects tests-named placements outside it", () => {
     const report = checkDistributionBoundary(TMP_ROOT);
     const testsHits = report.failures.filter((f) =>
       f.file.replace(/\\/g, "/").includes("/tests/"),
     );
-    expect(testsHits.length).toBe(0);
+    // The canonical src/common tests/ arrangement stays exempt, while the
+    // tests-named placement outside src/common is detected (no name-based
+    // exemption loophole).
+    expect(testsHits.map((f) => f.file.replace(/\\/g, "/"))).toEqual([
+      expect.stringContaining("src/opencode/plugins/agentdev-foo/tests/"),
+    ]);
+    expect(testsHits.some((f) => f.matched === "ADR-0456")).toBe(true);
   });
 
   test("excludes tools/<name>/local/ producer-internal area from violation scanning (REQ-009-016)", () => {
@@ -220,6 +244,101 @@ describe("checkDistributionBoundary", () => {
       f.file.replace(/\\/g, "/").includes("tools/agentdev-gh/local/"),
     );
     expect(localHits.length).toBe(0);
+  });
+});
+
+describe("TS-002-b judgment parity: checker adapter vs trusted gate on the same tree", () => {
+  test("both enforcement paths return the same detections for the same scan-target set", () => {
+    const report = checkDistributionBoundary(TMP_ROOT, "source");
+    const listing = collectTargets(TMP_ROOT, "source");
+    const rel = (file: string): string => normalizeFileForBaseline(file, TMP_ROOT);
+    const blobs: readonly LoadedBlob[] = [...listing.textFiles, ...listing.binaryFiles]
+      .filter((f) => isBoundaryScanTarget(rel(f)))
+      .map((f) => {
+        const bytes = new Uint8Array(fs.readFileSync(f));
+        const cls = classifyBytes(bytes);
+        return {
+          subset: classifySourceSubset(rel(f)) ?? "runtime",
+          entry: { path: rel(f), sha256: "b".repeat(64), size: bytes.length },
+          bytes,
+          text: cls.kind === "text" ? cls.text ?? "" : null,
+        };
+      });
+    const run = runBoundaryDetector({ blobs }, DEFAULT_DETECTOR_CONFIG);
+    const gateSource = run.results.find((r) => r.projection === "source");
+    expect(gateSource).toBeDefined();
+    const key = (category: string, file: string, line: number, matched: string): string =>
+      `${category}|${file.replace(/\\/g, "/")}|${line}|${matched}`;
+    const gateKeys = [...gateSource!.failures, ...gateSource!.errors]
+      .map((d) => key(d.category, d.file, d.line, d.matched))
+      .sort();
+    const checkerKeys = report.failures
+      .map((f) => key(f.category, rel(f.file), f.line, f.matched))
+      .sort();
+    expect(checkerKeys).toEqual(gateKeys);
+  }, 60000);
+});
+
+describe("TS-002-c long-line rejection (no scan-budget bypass)", () => {
+  const LONG_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-long-line",
+  );
+
+  beforeAll(() => {
+    fs.rmSync(LONG_ROOT, { recursive: true, force: true });
+    fs.mkdirSync(path.join(LONG_ROOT, "src", "common", "commands", "agentdev"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(LONG_ROOT, "src", "common", "commands", "agentdev", "long.md"),
+      `${"x".repeat(70000)} ADR-0123\n`,
+      "utf-8",
+    );
+  });
+
+  afterAll(() => {
+    fs.rmSync(LONG_ROOT, { recursive: true, force: true });
+  });
+
+  test("a violation hidden past the scan budget is rejected as long-line (gate-not-passed)", () => {
+    const report = checkDistributionBoundary(LONG_ROOT);
+    expect(report.ok).toBe(false);
+    const longLineHits = report.failures.filter((f) => f.category === "long-line");
+    expect(longLineHits.length).toBe(1);
+    expect(longLineHits[0]!.matched).toContain("long-line");
+    expect(
+      report.failures.some((f) => f.category === "concrete-id" && f.matched === "ADR-0123"),
+    ).toBe(false);
+  });
+});
+
+describe("TS-002-c post-exclusion zero-target rejection (gate-not-passed)", () => {
+  const EXCL_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-excl-zero",
+  );
+
+  beforeAll(() => {
+    fs.rmSync(EXCL_ROOT, { recursive: true, force: true });
+    fs.mkdirSync(path.join(EXCL_ROOT, "src", "common", "skills", "agentdev-x", "tests"), {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      path.join(EXCL_ROOT, "src", "common", "skills", "agentdev-x", "tests", "stimulus.md"),
+      "ADR-0123 stimulus\n",
+      "utf-8",
+    );
+  });
+
+  afterAll(() => {
+    fs.rmSync(EXCL_ROOT, { recursive: true, force: true });
+  });
+
+  test("a tree whose every entry is excluded resolves to gate-not-passed, not clean", () => {
+    const report = checkDistributionBoundary(EXCL_ROOT, "source");
+    expect(report.ok).toBe(false);
+    expect(report.failures.some((f) => f.matched === "[zero-targets:source]")).toBe(true);
   });
 });
 

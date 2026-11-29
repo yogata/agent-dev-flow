@@ -24,7 +24,7 @@ import {
   DEFAULT_PROTECTED_PATH_SET,
   listAllProtectedPaths,
 } from "./protected-paths.ts";
-import { computeSha256 } from "./archive-builder.ts";
+import { computeSha256 } from "./digest.ts";
 
 export type PerPathStatus =
   | "both-present-same"

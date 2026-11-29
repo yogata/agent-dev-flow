@@ -26,12 +26,10 @@
 // Stage A/B boundary (parent defect #3):
 //   Stage A protects its own runtime closure plus the trusted launcher
 //   script and the consumer install entry with its runtime dependency
-//   (scripts/install.ps1 + scripts/consumer/common.ps1). Stage B canonically
-//   owns and modifies the archive packager
-//   (scripts/self/release/package-release-archive.ps1) and the archive
-//   installer original (scripts/consumer/archive/install.ps1); they are NOT
-//   protected by Stage A. Stage B's modifications to those two scripts
-//   must not re-trigger Stage A protected-path violation.
+//   (scripts/install.ps1 + scripts/consumer/common.ps1). The dedicated
+//   release archive packager and installer are retired (the producer
+//   generates and manages no distribution archive), so no archive-side
+//   canonical scripts remain outside this protected set.
 
 // ADF-COVERS(implementation): REQ-050-012
 
@@ -114,10 +112,6 @@ const TRUSTED_INSTALLATION_SCRIPTS: readonly string[] = [
   "scripts/consumer/common.ps1",
   "scripts/consumer/install-sync-common.ps1",
   "scripts/consumer/distribution-exclusion.ps1",
-  // NOTE: scripts/consumer/archive/install.ps1 (archive-dedicated installer
-  // original) and scripts/self/release/package-release-archive.ps1 are
-  // Stage B canonical scripts and are intentionally NOT protected by
-  // Stage A (parent defect #3).
 ];
 
 /**
