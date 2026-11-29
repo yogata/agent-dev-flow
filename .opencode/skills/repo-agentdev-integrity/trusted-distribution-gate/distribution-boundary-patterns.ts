@@ -1,10 +1,11 @@
 // Detection patterns, path normalization, and URL ownership helpers for the
 // distribution boundary detector.
 //
-// Stage A alignment (PR #2092): mirrors trusted-distribution-gate/boundary-pipeline.ts
-// pattern semantics so the pre-write gate (Stage B plugin) and the final
-// archive gate agree on what counts as a candidate. Resolution and
-// classification live in distribution-boundary-detector.ts.
+// The patterns are the single shared detection surface: the checker adapter
+// and the trusted release-tree gate classify through the same detector
+// (distribution-boundary-detector.ts) over these patterns, so their
+// judgments agree by construction. Resolution and classification live in
+// distribution-boundary-detector.ts.
 //
 // Pure: no fs/path/I/O imports; same input => same output.
 
@@ -37,9 +38,11 @@ export const DOCS_PATH_PERCENT_PATTERN =
 // `i` flag: host names are case-insensitive per RFC 4343 and GitHub itself;
 // GITHUB.COM/... MUST NOT bypass extraction (false-clean risk). Owner/repo
 // and blob/raw are also matched case-insensitively; over-match is fail-closed,
-// under-match is the bypass we guard against.
+// under-match is the bypass we guard against. The `\b` left-boundary guard
+// rejects host lookalikes (notgithub.com/...) whose tail contains
+// github.com/ as a substring.
 export const URL_CANDIDATE_PATTERN =
-  /(?:github\.com\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\/(?:blob|raw)\/|raw\.githubusercontent\.com\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\/)[^\s)\]\\"'`<>{}]+/gi;
+  /\b(?:github\.com\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\/(?:blob|raw)\/|raw\.githubusercontent\.com\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+\/)[^\s)\]\\"'`<>{}]+/gi;
 
 // Evasion pattern: catches UPPER-prefix + hyphen followed by an escape
 // sequence (\\uXXXX, \\xXX, or 0xXX) instead of literal digits. The raw-digit

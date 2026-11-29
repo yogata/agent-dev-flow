@@ -1,7 +1,7 @@
 // Canonical manifest builder for the accepted package contract.
 //
-// Four canonical projections per docs/designs/integrity/distribution-boundary.md
-// §58-67:
+// Two canonical projections per the distribution boundary Design
+// "projection の分離" (source / link / release):
 //
 //   source           — every tracked regular file under
 //                      src/common/commands/agentdev/**,
@@ -20,23 +20,14 @@
 //   link             — deterministic .opencode/** mapping of source-runtime
 //                      with identical blob digests.
 //
-//   archive          — source-runtime plus the archive-dedicated installer
-//                      original scripts/consumer/archive/install.ps1
-//                      (projected as scripts/install.ps1 inside the
-//                      archive, REQ-050-010) and README-INSTALL.md,
-//                      wrapped under agentdev-release-<short>/ at archive
-//                      root.
-//
-//   archive-installed — deterministic .opencode/** mapping of source-runtime
-//                      (no archive installer, no README-INSTALL.md;
-//                      the installer is verified separately by trusted
-//                      deterministic mapping/digest comparison, never by
-//                      execution).
+// The release projection is the publicized tag/commit Git tree; the trusted
+// gate inspects it directly from the candidate OID. The producer generates
+// and manages no distribution archive.
 //
 // Runtime and bootstrap are internal source subsets (SourceSubset), not
 // public projection labels. They exist only so the manifest builder can
 // route paths into the correct projection (e.g. bootstrap is in `source`
-// but excluded from `link`/`archive-installed`).
+// but excluded from `link`).
 //
 // The builder is pure: it does not read git, the filesystem, or the network.
 // The launcher feeds it the candidate tree's git entries plus their
@@ -79,13 +70,12 @@ const RUNTIME_PREFIXES: readonly string[] = [
 ];
 
 // Repo-local plugins are excluded from every CONSUMER distribution entry
-// (checkout install, release archive staging, archive install) by the
-// distribution exclusion canon. The source projection keeps auditing the
-// originals, while the link / archive / archive-installed expectations must
-// exclude them or the physical install verification fails on files the
-// installer is contractually forbidden to place. Per the I-004 reservation
-// above, this list is an INDEPENDENTLY maintained audit expectation and is
-// deliberately NOT derived from the canon.
+// (checkout install, link projection) by the distribution exclusion canon.
+// The source projection keeps auditing the originals, while the link
+// expectations must exclude them or the distribution-set audit fails on
+// files the installer is contractually forbidden to place. Per the I-004
+// reservation above, this list is an INDEPENDENTLY maintained audit
+// expectation and is deliberately NOT derived from the canon.
 const REPO_LOCAL_PLUGIN_PREFIXES: readonly string[] = [
   "src/opencode/plugins/agentdev-distribution-boundary-guard/",
 ];
@@ -96,7 +86,7 @@ function isRepoLocalPluginPath(path: string): boolean {
 
 /**
  * Consumer-distributable runtime inputs: runtime paths minus repo-local
- * plugins. Used by the link / archive / archive-installed manifest builders.
+ * plugins. Used by the link manifest builder.
  */
 export function filterConsumerDistributable(
   inputs: readonly ManifestEntryInput[],
@@ -115,25 +105,6 @@ const BOOTSTRAP_PATHS: readonly string[] = [
   "scripts/consumer/distribution-exclusion.ps1",
 ];
 
-const ARCHIVE_EXTRA_REQUIRED: readonly string[] = [
-  // Archive-dedicated installer ORIGINAL (REQ-050-010). Inside the release
-  // archive it is placed under the projection name scripts/install.ps1 by
-  // the packager; the manifest tracks the repository original path.
-  "scripts/consumer/archive/install.ps1",
-  // Archive-bundled install guide. The manifest tracks the repository root
-  // original; the packager bundles it as README-INSTALL.md at archive root.
-  "README-INSTALL.md",
-  // The distribution exclusion canon
-  // (scripts/consumer/distribution-exclusion.ps1) travels inside the
-  // consumer release archive via packager staging, yet belongs ONLY in
-  // BOOTSTRAP_PATHS above: the blob loader assigns each shipped entry a
-  // single subset and bootstrap takes precedence over archive-extra, so
-  // listing it here would make buildArchiveManifest require an entry that
-  // never arrives in the archive-extra subset. Its in-archive presence is
-  // owned by the packager staging contract and the distribution-exclusion
-  // consistency tests.
-];
-
 export function isRequiredRuntimePath(path: string): boolean {
   return RUNTIME_PREFIXES.some((p) => path.startsWith(p));
 }
@@ -142,14 +113,9 @@ export function isRequiredBootstrapPath(path: string): boolean {
   return BOOTSTRAP_PATHS.includes(path);
 }
 
-export function isRequiredArchiveExtraPath(path: string): boolean {
-  return ARCHIVE_EXTRA_REQUIRED.includes(path);
-}
-
 export function classifySourceSubset(path: string): SourceSubset | null {
   if (isRequiredRuntimePath(path)) return "runtime";
   if (isRequiredBootstrapPath(path)) return "bootstrap";
-  if (isRequiredArchiveExtraPath(path)) return "archive-extra";
   return null;
 }
 
@@ -270,47 +236,6 @@ export function buildLinkManifest(
     return { path: mapRuntimeToLinkPath(i.path), sha256: i.sha256, size: i.size };
   });
   return { projection: "link", entries: dedupeAndSort("link", mapped) };
-}
-
-export function buildArchiveManifest(
-  runtimeInputs: readonly ManifestEntryInput[],
-  extraInputs: readonly ManifestEntryInput[],
-): ManifestSet {
-  const distributable = filterConsumerDistributable(runtimeInputs);
-  const extras = extraInputs.filter((i) => isRequiredArchiveExtraPath(i.path));
-  for (const required of ARCHIVE_EXTRA_REQUIRED) {
-    if (!extras.some((e) => e.path === required)) {
-      throw new ManifestError("archive", `missing required entry: ${required}`);
-    }
-  }
-  const combined = [...distributable, ...extras];
-  if (combined.length === 0) {
-    throw new ManifestError("archive", "zero target entries");
-  }
-  for (const e of combined) assertValidEntry(e, "archive");
-  return {
-    projection: "archive",
-    entries: dedupeAndSort("archive", combined.map(toManifestEntry)),
-  };
-}
-
-export function buildArchiveInstalledManifest(
-  runtimeInputs: readonly ManifestEntryInput[],
-): ManifestSet {
-  const distributable = filterConsumerDistributable(runtimeInputs);
-  if (distributable.length === 0) {
-    throw new ManifestError("archive-installed", "zero target entries");
-  }
-  const mapped: ManifestEntry[] = distributable.map((i) => {
-    assertValidEntry(i, "archive-installed");
-    return { path: mapRuntimeToLinkPath(i.path), sha256: i.sha256, size: i.size };
-  });
-  const entries = dedupeAndSort("archive-installed", mapped);
-  const result: ManifestSet = { projection: "archive-installed", entries };
-  if (result.projection !== "archive-installed") {
-    throw new ManifestError("archive-installed", `projection label corrupted: ${result.projection}`);
-  }
-  return result;
 }
 
 // ---------------------------------------------------------------------------

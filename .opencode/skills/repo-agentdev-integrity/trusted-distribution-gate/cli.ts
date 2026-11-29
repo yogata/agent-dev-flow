@@ -1,13 +1,12 @@
 // Trust-root CLI entry.
 //
-// Invoked by scripts/trusted-distribution-gate.ps1 as
+// Invoked by scripts/self/release/trusted-distribution-gate.ps1 as
 // `bun cli.ts --base-oid ... --candidate-oid ... --repo-root ...
-//    --output-dir ... --repository-identity ... [--default-branch ...]
-//    [--bootstrap-mode]`.
+//    --repository-identity ... [--default-branch ...] [--bootstrap-mode]`.
 //
-// Parses argv with a strict parser (no shell interpolation), runs the
-// launcher, writes the JSON LauncherResult to stdout, and exits with the
-// launcher's exit code. Stable across $ErrorActionPreference='Stop'
+// Parses argv via node:util.parseArgs (strict unknown-argument rejection),
+// runs the launcher, writes the JSON LauncherResult to stdout, and exits
+// with the launcher's exit code. Stable across $ErrorActionPreference='Stop'
 // (PowerShell side) — the bun process exit code is authoritative.
 //
 // Also supports a `--bootstrap-report <oid>` mode that emits a JSON digest
@@ -26,7 +25,6 @@ interface ParsedArgs {
   readonly base_oid?: string;
   readonly candidate_oid?: string;
   readonly repo_root?: string;
-  readonly output_dir?: string;
   readonly repository_identity?: string;
   readonly default_branch: string;
   readonly bootstrap_mode: boolean;
@@ -44,7 +42,6 @@ const CLI_OPTIONS = {
   "base-oid": { type: "string" },
   "candidate-oid": { type: "string" },
   "repo-root": { type: "string" },
-  "output-dir": { type: "string" },
   "repository-identity": { type: "string" },
   "default-branch": { type: "string" },
   "bootstrap-report": { type: "string" },
@@ -115,7 +112,6 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     base_oid?: string;
     candidate_oid?: string;
     repo_root?: string;
-    output_dir?: string;
     repository_identity?: string;
     default_branch: string;
     bootstrap_mode: boolean;
@@ -158,9 +154,6 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       case "repo-root":
         result.repo_root = t.value;
         break;
-      case "output-dir":
-        result.output_dir = t.value;
-        break;
       case "repository-identity":
         result.repository_identity = t.value;
         break;
@@ -183,8 +176,8 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
 function printUsage(): void {
   process.stdout.write(
     `usage: bun cli.ts --base-oid <oid> --candidate-oid <oid> --repo-root <path>\n` +
-    `                   --output-dir <path> --repository-identity <owner/name>\n` +
-    `                   [--default-branch main] [--bootstrap-mode|--seed-mode]\n` +
+    `                  --repository-identity <owner/name>\n` +
+    `                  [--default-branch main] [--bootstrap-mode|--seed-mode]\n` +
     `   or: bun cli.ts --bootstrap-report <oid> --repo-root <path>\n`,
   );
 }
@@ -217,7 +210,7 @@ function mainInner(): void {
   }
 
   if (!parsed.base_oid || !parsed.candidate_oid || !parsed.repo_root ||
-      !parsed.output_dir || !parsed.repository_identity) {
+      !parsed.repository_identity) {
     process.stderr.write("cli.ts: missing required argument(s)\n");
     printUsage();
     process.exit(ExitCode.InputContract);
@@ -226,7 +219,6 @@ function mainInner(): void {
     repo_root: parsed.repo_root,
     base_oid: parsed.base_oid,
     candidate_oid: parsed.candidate_oid,
-    output_dir: parsed.output_dir,
     repository_identity: {
       owner_slash_name: parsed.repository_identity,
       default_branch: parsed.default_branch,

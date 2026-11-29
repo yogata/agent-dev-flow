@@ -99,34 +99,6 @@ export function makeFixtureRepo(): string {
   writeFix(repo, "scripts/consumer/common.ps1", "# common\n");
   writeFix(repo, "scripts/consumer/install-sync-common.ps1", "# shared\n");
   writeFix(repo, "scripts/consumer/distribution-exclusion.ps1", "# canon\n");
-  // scripts/consumer/archive/install.ps1 (archive-dedicated installer
-  // original) is needed by the archive-installed physical verifier (read
-  // from BASE oid) but is NOT a protected Stage A path (Stage B owns it).
-  // A minimal real installer works for the verifier.
-  writeFix(
-    repo,
-    "scripts/consumer/archive/install.ps1",
-    [
-      "[CmdletBinding()]",
-      "param(",
-      "  [Parameter(Mandatory=$true)][string]$Source,",
-      "  [Parameter(Mandatory=$true)][string]$Target,",
-      "  [Parameter(Mandatory=$true)][ValidateSet('copy')][string]$Mode",
-      ")",
-      "$ErrorActionPreference='Stop'",
-      "function Place($src,$dst){ $p=Split-Path -Parent $dst; if(-not(Test-Path $p)){New-Item -ItemType Directory -Path $p -Force|Out-Null} Copy-Item -LiteralPath $src -Destination $dst -Force }",
-      "$common=Join-Path $Source 'common'",
-      "$cmds=Join-Path $common 'commands\\agentdev'; $skills=Join-Path $common 'skills'",
-      "$cDst=Join-Path $Target 'commands\\agentdev'; $sDst=Join-Path $Target 'skills'",
-      "New-Item -ItemType Directory -Path $cDst -Force|Out-Null",
-      "New-Item -ItemType Directory -Path $sDst -Force|Out-Null",
-      "Get-ChildItem -LiteralPath $cmds -Recurse -File | ForEach-Object { $r=$_.FullName.Substring($cmds.Length).TrimStart('\\','/'); Place $_.FullName (Join-Path $cDst $r) }",
-      "Get-ChildItem -LiteralPath $skills -Directory | Where-Object { $_.Name -like 'agentdev-*' -or $_.Name -eq 'japanese-tech-writing' } | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -File | ForEach-Object { $r=$_.FullName.Substring($skills.Length).TrimStart('\\','/'); Place $_.FullName (Join-Path $sDst $r) } }",
-      "exit 0",
-      "",
-    ].join("\n"),
-  );
-  writeFix(repo, "README-INSTALL.md", "# install readme\n");
 
   // Trust-root modules: auto-discover to match production exactly.
   for (const f of listTrustRootModules()) {
@@ -137,7 +109,6 @@ export function makeFixtureRepo(): string {
     writeFix(repo, `${TRUST_DIR_REL}/${f}`, `# ${f}\n`);
   }
   writeFix(repo, "scripts/self/release/trusted-distribution-gate.ps1", "# placeholder\n");
-  writeFix(repo, "scripts/self/release/package-release-archive.ps1", "# placeholder\n");
 
   execFileSync("git", ["add", "-A"], { cwd: repo });
   execFileSync("git", ["commit", "-q", "-m", "fixture"], { cwd: repo });
