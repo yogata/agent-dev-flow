@@ -315,7 +315,9 @@ describe("ワークフロー統合の切替検証", () => {
     "docs/designs/commands/inspect-docs.md",
     "docs/designs/commands/backlog-review.md",
     "docs/designs/skills/agentdev-doc-diagnostics.md",
-    "docs/designs/skills/agentdev-adversarial-review.md",
+    // agentdev-adversarial-review Design は AG-015（Q15(a)）/ TS-011 の Definition 変更で
+    // 位置づけの記述に縮小され、探索手段の記述を所有しないため対象から除外する。
+    // 契約の正規所有者である共通配布 Skill（下記 SKILL.md）が記述を維持する。
     "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
     "src/common/skills/agentdev-workflow-backlog-review/SKILL.md",
     "src/common/skills/agentdev-adversarial-review/SKILL.md",
