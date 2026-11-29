@@ -2,8 +2,9 @@
 title: 文書モデル
 status: accepted
 created: 2026-08-20
-updated: "2026-11-21"
+updated: "2026-11-29"
 ---
+<!-- ADF-COVERS(design): REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-001-007, REQ-001-020, REQ-001-035, REQ-001-038, REQ-001-039, REQ-001-040, REQ-056-001 -->
 <!-- ADF-COVERS(implementation): REQ-049-019 -->
 <!-- ADF-COVERS(design): REQ-001-005, REQ-001-006, REQ-034-019 -->
@@ -265,6 +266,10 @@ integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サ
 - 現行 Decision、REQ、Design に移行結果・リリース証跡が規範内容として残らないこと。非規範の Report（Release Report 等）へ移す
 - draft Design ごとに accepted 化、統合、retire のいずれかを確定する。放置は designs/README.md status 列追跡と case-close の Design 確定工程で管理する
 - accepted Decision の意味変更は後継 Decision を必須とし、履歴証拠を削除して追跡不能にしない
+
+## 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）
+
+20 KB を超える大型設計文書は単一トピック単位の `references/` サブファイル等へ分割し、探索入口となる索引は軽量な `INDEX.md`（生成・検査スクリプトと単一体系で連動）へ統一する（詳細構成・`generate_indexes.ts`・`IR-*` 追随は実装単位で展開する）。
 
 ## 適用範囲宣言
 

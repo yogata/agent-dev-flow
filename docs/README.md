@@ -169,6 +169,7 @@ REQ: 78件
 | [DEC-069](decisions/DEC-069.md) | Codex・Antigravity の限定配布とホスト既存能力の優先 |
 | [DEC-070](decisions/DEC-070.md) | 利用先リポジトリの4エージェント配置対象選択 |
 | [DEC-071](decisions/DEC-071.md) | 新ホストの GitHub 接続と gh 経路切替 |
+| [DEC-072](decisions/DEC-072.md) | 索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用 |
 <!-- AUTOGEN:END -->
 
 ## 設計（Design）
