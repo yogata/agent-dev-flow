@@ -153,42 +153,38 @@ function Test-ManagedSenpiJunction {
 function Test-HasSenpiManagedProjection {
     <#
     .SYNOPSIS
-        .senpi\ 直下（自己ホスト接続領域投影）または .senpi\skills\ 直下（Senpi 入口投影）
-        に管理物と確定できる Senpi 投影が存在するか判定する（配置対象検出用）。
+        Senpi 配置の管理物と確定できる投影の存在を判定する（配置対象検出用）。
+        対象は .senpi\ 直下（旧自己ホスト接続領域投影）、.senpi\skills\ 直下
+        （旧 Senpi 入口投影）、.agents\agentdev\senpi（Senpi 接続投影）の3系統。
+
+    .DESCRIPTION
+        旧配置（.senpi 配下）は既存導入からの移行検出のために維持する。統一後の
+        Senpi 接続投影は .agents\agentdev\senpi であるため、consumer 入口
+        （$AgentProjectionDir 定義あり）ではその管理物も検出対象に含める。
+        $AgentProjectionDir が未定義の呼び出し元（旧スコープ契約の入口）では
+        .senpi 配下のみを検査する。
     #>
     if (Test-Path -LiteralPath $SenpiProjectionDir) {
         $topFound = Get-ChildItem -LiteralPath $SenpiProjectionDir -Directory -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint } |
             Where-Object { Test-ManagedSenpiJunction -JunctionName $_.Name -JunctionFullName $_.FullName }
         if ($topFound) { return $true }
+        $senpiSkillsRoot = Join-Path $SenpiProjectionDir 'skills'
+        if (Test-Path -LiteralPath $senpiSkillsRoot) {
+            $entryFound = Get-ChildItem -LiteralPath $senpiSkillsRoot -Directory -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint } |
+                Where-Object { Test-ManagedSenpiJunction -SenpiRel "skills\$($_.Name)" -JunctionFullName $_.FullName }
+            if ($entryFound) { return $true }
+        }
     }
-    $senpiSkillsRoot = Join-Path $SenpiProjectionDir 'skills'
-    if (-not (Test-Path -LiteralPath $senpiSkillsRoot)) { return $false }
-    $found = Get-ChildItem -LiteralPath $senpiSkillsRoot -Directory -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint } |
-        Where-Object { Test-ManagedSenpiJunction -SenpiRel "skills\$($_.Name)" -JunctionFullName $_.FullName }
-    return [bool]$found
-}
-
-function Test-HasAgentManagedProjection {
-    <#
-    .SYNOPSIS
-        Codex / Antigravity 共有の入口投影（.agents\skills 配下）に管理物と確定できる
-        ADF 管理投影が存在するか判定する（REQ-099-040 の曖昧検出信号用）。
-
-    .DESCRIPTION
-        .agents\agentdev 配下は Senpi の接続投影（agentdev\senpi）を含むため、
-        Codex / Antigravity 選択の曖昧性の信号には使わない。接続投影の所有権は
-        Get-DetectedAgentDevSelection が agentdev\codex / agentdev\antigravity で
-        確定する。
-    #>
-    if (-not $AgentProjectionDir) { return $false }
-    $skillsRoot = Join-Path $AgentProjectionDir 'skills'
-    if (-not (Test-Path -LiteralPath $skillsRoot)) { return $false }
-    $found = Get-ChildItem -LiteralPath $skillsRoot -Directory -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint } |
-        Where-Object { Test-ManagedProjectionJunction -JunctionRel "skills\$($_.Name)" -JunctionFullName $_.FullName }
-    return [bool]$found
+    if ($AgentProjectionDir) {
+        $senpiConnectionRoot = Join-Path (Join-Path $AgentProjectionDir 'agentdev') 'senpi'
+        if ((Test-Path -LiteralPath $senpiConnectionRoot) -and
+            (Test-ManagedProjectionJunction -JunctionRel 'agentdev\senpi' -JunctionFullName $senpiConnectionRoot)) {
+            return $true
+        }
+    }
+    return $false
 }
 
 # --- Host detection and resolution ---
@@ -386,8 +382,11 @@ function Resolve-AgentSelectionSet {
         - StateInvalid スイッチ（記録ファイルが読めない）または selectedAgents /
           agentHosts フィールドが不正な記録のとき、省略側があるなら停止する
           （REQ-099-040）。両側明示なら記録を放棄して明示値で確定する。
-        - 記録がなく、Codex/Antigravity 側が空に確定し、.agents/skills の管理投影だけが
-          残る場合: 曖昧として停止し明示選択を案内する（REQ-099-040）。
+        - Codex/Antigravity 側の確定材料は selectedAgents 記録、旧 agentHosts 記録、
+          接続投影（agentdev\codex / agentdev\antigravity）の管理物である。入口投影
+          （.agents\skills）は4エージェントの共有配置であり選択を区別しないため、
+          確定材料に含めない。材料がなければ未選択と確定し、案内（Guidance）で
+          指定方法を示す。
         - 旧 agentHosts 記録は Codex/Antigravity 側だけを引き継ぎ、OpenCode/Senpi 側は
           所有権確認可能な配置から検出する（検出できなければ新規既定）。
         - 新規導入で一方のみ指定の場合: 指定側を配置対象とし、省略側は案内に回す
@@ -402,7 +401,6 @@ function Resolve-AgentSelectionSet {
         [switch]$StateInvalid,
         [string[]]$DetectedHostsList = @(),
         [string[]]$DetectedAgentSelection = @(),
-        [switch]$HasAgentEntryProjection,
         [string[]]$NewInstallFallbackOpenHosts = @('opencode', 'senpi')
     )
     $explicitOpen = if ($ExplicitHosts) { Expand-InstallHostsArg -HostsValue $ExplicitHosts } else { $null }
@@ -458,17 +456,6 @@ function Resolve-AgentSelectionSet {
         if ($recordKnown) { $agentsSide = $recordAgents; $agentsInherited = $true }
         elseif ($DetectedAgentSelection.Count -gt 0) { $agentsSide = $DetectedAgentSelection; $agentsInherited = $true }
         else { $agentsSide = @(); $agentsInherited = $true }
-    }
-
-    if ($null -eq $explicitAgents -and -not $recordKnown -and $agentsSide.Count -eq 0 -and $HasAgentEntryProjection) {
-        return [PSCustomObject]@{
-            Resolved = $false
-            SelectedAgents = @()
-            Stop = '.agents/skills 配下に管理投影が残っていますが、Codex/Antigravity の選択を記録または所有権確認可能な配置から確定できません。-AgentHosts で選択を明示指定してください。'
-            Guidance = @()
-            OpenInherited = $openInherited
-            AgentsInherited = $agentsInherited
-        }
     }
 
     $combined = @($openSide) + @($agentsSide)
@@ -1045,16 +1032,19 @@ function Get-AgentEntryTargets {
         [string[]]$SelectedAgentHosts = $ResolvedAgentHosts
     )
     $agentPlacementActive = $SelectedAgentHosts.Count -gt 0
-    if (-not $agentPlacementActive -and ($SelectedHosts -notcontains 'senpi')) { return @() }
     $targets = [System.Collections.Generic.List[string]]::new()
-    if ($agentPlacementActive) {
-        $skillsSource = Join-Path $CommonSourceDir 'skills'
-        if (Test-Path -LiteralPath $skillsSource) {
-            Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
-                ForEach-Object { $targets.Add("agents:skills\$($_.Name)") }
-        }
+    # 入口投影（agents:skills\<name>）は選択が空でない限り配置する共通配置であり、
+    # 選択外のホストからも参照できることを許容する（REQ-099-039）。
+    $skillsSource = Join-Path $CommonSourceDir 'skills'
+    if (Test-Path -LiteralPath $skillsSource) {
+        Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
+            ForEach-Object { $targets.Add("agents:skills\$($_.Name)") }
     }
-    $targets.Add('agents:agentdev\common')
+    if ($agentPlacementActive -or ($SelectedHosts -contains 'senpi')) {
+        # .agents/agentdev/common は Codex または Antigravity が選択に残る限り保持する
+        # 共有配置であり、Senpi 選択時も Senpi 接続モジュールの依存先として配置する。
+        $targets.Add('agents:agentdev\common')
+    }
     if ($SelectedHosts -contains 'senpi') { $targets.Add('agents:agentdev\senpi') }
     if ($SelectedAgentHosts -contains 'codex') { $targets.Add('agents:agentdev\codex') }
     if ($SelectedAgentHosts -contains 'antigravity') { $targets.Add('agents:agentdev\antigravity') }

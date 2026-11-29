@@ -56,10 +56,10 @@ function buildFixture(): { ws: string; sibling: string } {
 }
 
 describe("Senpi skill discovery binding", () => {
-  test("binds the .senpi/skills entry root inside the designated workspace", () => {
+  test("binds the .agents/skills common entry root inside the designated workspace", () => {
     const f = buildFixture();
     expect(path.resolve(senpiEntrySkillsDir(f.ws))).toBe(
-      path.resolve(path.join(f.ws, ".senpi", "skills")),
+      path.resolve(path.join(f.ws, ".agents", "skills")),
     );
     expect(path.resolve(senpiCanonicalSkillsDir(f.ws))).toBe(
       path.resolve(path.join(f.ws, "src", "common", "skills")),

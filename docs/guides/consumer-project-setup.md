@@ -11,8 +11,8 @@ AgentDevFlow は5種のリポジトリ種別を定義する（詳細は Design [
 
 | 種別 | 説明 | `.opencode/` の意味 | 例 |
 |------|------|---------------------|-----|
-| **本体リポジトリ**（self-hosting） | AgentDevFlow 本体開発リポジトリ。原本と配置先が同一リポジトリに存在 | `.opencode/` = 実行時の配置先（共通原本 `src/common/` と OpenCode 接続領域 `src/opencode/` へのジャンクション投影）。明示指定時は Senpi 公開入口 `.senpi/skills/` と `.agents/agentdev/` 接続投影を含められる | agent-dev-flow |
-| **consumer-with-agentdev** | AgentDevFlow を導入する製品リポジトリ。AgentDevFlow 提供 skill/command を利用 | `.opencode/` = プロジェクト独自設定の入口 + AgentDevFlow 提供 command/skill の実行時の位置。配置対象ホスト（OpenCode / Senpi / 両方）を選択でき、Senpi 選択時は `.senpi/skills/` と `.agents/agentdev/` にも投影される | 各種製品開発リポジトリ |
+| **本体リポジトリ**（self-hosting） | AgentDevFlow 本体開発リポジトリ。原本と配置先が同一リポジトリに存在 | `.opencode/` = OpenCode 接続投影（共通原本 `src/common/` と OpenCode 接続領域 `src/opencode/` へのジャンクション。commands、tools、plugins）。スキル入口は共通配置 `.agents/skills/`（`src/common/skills/` への個別ジャンクション）。明示指定時は Senpi 接続投影 `.agents/agentdev/{common,senpi}` を含められる | agent-dev-flow |
+| **consumer-with-agentdev** | AgentDevFlow を導入する製品リポジトリ。AgentDevFlow 提供 skill/command を利用 | `.opencode/` = プロジェクト独自設定の入口 + OpenCode 接続投影（commands、tools、plugins）。配置対象ホスト（OpenCode / Senpi / Codex / Antigravity の空でない選択）に応じ、スキル入口は共通配置 `.agents/skills/`、Senpi・Codex・Antigravity 選択時は `.agents/agentdev/` 接続投影も配置される | 各種製品開発リポジトリ |
 | **consumer-local** | AgentDevFlow を利用しない OpenCode プロジェクト。独自 command/skill のみ | `.opencode/` = プロジェクト独自設定専用。`agentdev` 名前空間は使用しない | 実験的リポジトリ |
 | **consumer-generated** | ローカル版 OpenCode を導入する利用側リポジトリ。GitHub Issue/PR を使わない個人利用環境向け | `.opencode/` = link mode により接続された AgentDevFlow 実行時の位置。Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentdev-gh/`）だけ `src/common/tools/agentdev-gh/local/` から差し替え | 個人利用環境のローカルリポジトリ |
 | **plugin-future** | 将来の plugin/npm/package 配布形態（現在は未対応） | `.opencode/` = plugin が管理する実行時の位置 | （将来） |
@@ -22,14 +22,17 @@ AgentDevFlow は5種のリポジトリ種別を定義する（詳細は Design [
 ### 本体リポジトリ（AgentDevFlow 本体）
 
 ```
-.opencode/           → 実行時の配置先（選択的ジャンクション。全体 junction ではない）
+.opencode/           → OpenCode 接続投影（選択的ジャンクション。全体 junction ではない）
   commands/agentdev/  → ジャンクション → src/common/commands/agentdev/
-  skills/agentdev-*/  → ジャンクション → src/common/skills/agentdev-*/
   tools/agentdev-*/   → ジャンクション → src/common/tools/agentdev-*/
   plugins/agentdev-*/ → ジャンクション → src/opencode/plugins/agentdev-*/
+.agents/
+  skills/agentdev-*/  → ジャンクション → src/common/skills/agentdev-*/（全4エージェント共通のスキル入口投影）
+  agentdev/common     → ジャンクション → src/common/（Senpi 接続投影の依存先。Senpi 選択時）
+  agentdev/senpi      → ジャンクション → src/senpi/（Senpi 接続投影。Senpi 選択時）
 src/common/          → 共通原本（host 非依存の業務契約・本文、template、Tool engine、guard 共通判定）
 src/opencode/        → OpenCode 接続領域の原本（plugin/hook 原本）
-src/senpi/           → Senpi 接続領域の原本（配置契約。明示指定時に .senpi/skills/ と .agents/agentdev/senpi へ投影）
+src/senpi/           → Senpi 接続領域の原本（Senpi 選択時に .agents/agentdev/{common,senpi} へ投影）
 src/codex/           → Codex 接続領域の原本（限定配布。リリースアーカイブに同梱、self-sync の投影対象外）
 src/antigravity/     → Antigravity 接続領域の原本（限定配布。リリースアーカイブに同梱、self-sync の投影対象外）
 scripts/
@@ -37,8 +40,8 @@ scripts/
 ```
 
 - 共通原本・原本の編集は `src/common/` と `src/opencode/` で行う
-- `.opencode/` は ジャンクション/symlink による実行時の配置先
-- `scripts/self-sync.ps1` で原本↔配置先の同期を管理する（`-Hosts` 未指定時は現在の配置対象を維持。明示指定時のみ Senpi 投影（.senpi/skills/ と .agents/agentdev/）を含められる）
+- `.opencode/` は ジャンクション/symlink による OpenCode 接続投影。スキル入口は `.agents/skills/`（共通配置）
+- `scripts/self-sync.ps1` で原本↔配置先の同期を管理する（`-Hosts` 未指定時は現在の配置対象を維持。明示指定時のみ Senpi 接続投影（.agents/agentdev/）を含められる）
 
 ### 適用プロジェクト（consumer-with-agentdev）
 
@@ -52,24 +55,25 @@ scripts/
   scripts/install.ps1            → 適用プロジェクト用公開入口（install・check・dry-run。配置対象ホスト選択を含む）
   scripts/consumer/              → install.ps1 の内部処理（単体実行しない）
 .opencode/
-  commands/agentdev/              → ジャンクション → .agentdev-plugin/src/common/commands/agentdev/
+  commands/agentdev/              → ジャンクション → .agentdev-plugin/src/common/commands/agentdev/（OpenCode 接続投影）
   commands/{local}/               → プロジェクト独自コマンド（実ディレクトリ）
-  skills/agentdev-*/              → ジャンクション → .agentdev-plugin/src/common/skills/agentdev-*/
+  tools/agentdev-*/               → ジャンクション → .agentdev-plugin/src/common/tools/agentdev-*/
+  plugins/agentdev-*/             → ジャンクション → .agentdev-plugin/src/opencode/plugins/agentdev-*/
   skills/{local}-*/               → プロジェクト独自スキル（実ディレクトリ）
-.senpi/skills/agentdev-*/          → Senpi 配置対象選択時のみ作成。.agentdev-plugin/src/common/skills/agentdev-* への
-                                      個別ジャンクション投影（Senpi 公開入口）
-.agents/agentdev/common            → Senpi・Codex・Antigravity 配置対象選択時に作成。共通原本全体へのジャンクション
-                                      （Senpi 接続モジュールは相対パスで兄弟の common/ を参照する）
+.agents/skills/agentdev-*/        → 選択集合が空でない限り（常に非空）配置される全4エージェント共通の
+                                     スキル入口投影。.agentdev-plugin/src/common/skills/agentdev-* への
+                                     個別ジャンクション
+.agents/agentdev/common           → Senpi・Codex・Antigravity 配置対象選択時に作成。共通原本全体へのジャンクション
+                                     （Senpi 接続モジュールは相対パスで兄弟の common/ を参照する）
 .agents/agentdev/{senpi,codex,antigravity}/ → 選択されたホストの接続領域全体へのジャンクション
-.agents/skills/agentdev-*/        → Codex・Antigravity 配置対象選択時（-AgentHosts codex / antigravity /
-                                     both）のみ作成。.agentdev-plugin/src/common/skills/agentdev-* への
-                                     ジャンクション投影（両ホスト共通の共有入口 root）
 ```
+
+ホスト別のスキル複製配置（`.opencode/skills/agentdev-*`、`.senpi/skills/agentdev-*`）は作成しない。旧配置を持つ既存導入の管理投影は apply で stale 除去対象として検出・除去される。
 
 - `.agentdev-plugin/` に agent-dev-flow のチェックアウトを配置する（git clone またはソース ZIP 展開、`.agentdev/` ではない）
 - `.agentdev/` は AgentDevFlow のドメイン状態用（Intake, Learning, Backlog 等）として予約
 - `.opencode/` は AgentDevFlow 提供 command/skill とプロジェクト独自設定の混在場所
-- 配置対象ホスト（OpenCode のみ / Senpi のみ / 両方）は `install.ps1 -Hosts` または対話ウィザードで選択する。`-Hosts` 未指定の更新では現在の配置対象が維持され、明示指定時のみ変更される（REQ-099-010）。ホスト別の投影（`.opencode/` と `.senpi/`）は管理範囲が分離され、片方の更新・除去は他方を壊さない（REQ-099-012）
+- 配置対象ホスト（OpenCode / Senpi / Codex / Antigravity の空でない選択）は `install.ps1 -Hosts` / `-AgentHosts` または対話ウィザードで選択する。選択未指定の更新では現在の配置対象が維持され、明示指定時のみ変更される（REQ-099-010）。ホスト別の投影（OpenCode 接続投影と `.agents/agentdev/` 接続投影）は管理範囲が分離され、片方の更新・除去は他方を壊さない（REQ-099-012）
 - Codex・Antigravity は `-AgentHosts`（`codex` / `antigravity` / `both` / `none`）またはウィザードの選択で導入先リポジトリ単位で選択する。新規導入で選択しなければ配置されず、既存導入で省略した場合は現在の配置が維持され、明示指定でのみ変更・解除される。投影先は両ホスト共通の共有入口 root `.agents/skills/` と接続投影 `.agents/agentdev/codex` / `.agents/agentdev/antigravity` である。`.agents/agentdev/common` は Senpi 選択時にも配置され（Senpi 接続モジュールの共通ライブラリ参照先）、入口投影（`.agents/skills/`）と接続投影（`.agents/agentdev/`）は管理範囲が分離される（REQ-099-012）
 - AgentDevFlow 提供ファイルは ジャンクション（更新時にチェックアウトを更新すれば自動反映）
 - プロジェクト独自ファイルは直接管理する
@@ -107,9 +111,9 @@ Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentde
 - **link による接続**: command/skill を生成せず、`.opencode/` 配下を原本配下へ link で接続する
 - **agentdev_gh 実装の差し替え**: agentdev-gh 以外は `src/common/` 配下（commands/skills/tools）と `src/opencode/` 配下（plugins）へ接続する。Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentdev-gh/`）だけを `src/common/tools/agentdev-gh/local/` へ接続する（REQ-011-006）
 - **link target 確認**: link 設定前に `.opencode/` 配下の各パスが意図した link target へ解決されることを確認し、意図しない link target の場合は link 設定を停止する
-- **リポジトリ管理対象外**: link により接続された `.opencode/commands/agentdev/`、`.opencode/skills/agentdev-*/` はリポジトリ管理対象外
+- **リポジトリ管理対象外**: link により接続された `.opencode/commands/agentdev/` と `.agents/skills/agentdev-*/` はリポジトリ管理対象外
 - **リポジトリ管理対象**: `.agentdev/issues/` 配下のローカルIssueは Issue/PR 相当の永続情報としてリポジトリ管理対象（REQ-009-026）
-- **更新方式**: unlink / relink により行う。`.opencode/commands/agentdev/` と `.opencode/skills/agentdev-*/` を全削除して作り直す方式は採らない
+- **更新方式**: unlink / relink により行う。`.opencode/commands/agentdev/` と `.agents/skills/agentdev-*/` を全削除して作り直す方式は採らない
 - **判定基準**: `.opencode/tools/agentdev-gh/` が `src/common/tools/agentdev-gh/local/` への link として解決される場合に consumer-generated と判定される（Design runtime-package-boundary.md）
 
 #### ローカル版セットアップ手順
@@ -118,7 +122,7 @@ Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentde
 2. `./.agentdev-plugin/scripts/install.ps1 -Mode apply -LocalMode` を実行し、link 設定を行う（Custom Tool `agentdev_gh` の実行ディレクトリのみ `src/common/tools/agentdev-gh/local/` へ接続、それ以外は `src/opencode/` 配下へ接続）
 3. 各 link が意図した target へ解決されることを `./.agentdev-plugin/scripts/install.ps1 -Mode check` で確認する（link mode を自動検出して報告する）
 4. `.agentdev/issues/` ディレクトリが存在することを確認する（ローカルIssue用）
-5. `.gitignore` に link 先（`.opencode/commands/agentdev/`, `.opencode/skills/agentdev-*/`）を追加する
+5. `.gitignore` に link 先（`.opencode/commands/agentdev/`, `.agents/skills/agentdev-*/`）を追加する
 
 #### ローカル版の更新手順
 
@@ -222,9 +226,12 @@ git clone https://github.com/yogata/agent-dev-flow.git .agentdev-plugin
 
 | 選択 | 投影先 | 使い分け |
 |------|--------|----------|
-| `opencode` | `.opencode/` | OpenCode のみを利用する環境 |
-| `senpi` | `.senpi/skills/` + `.agents/agentdev/` | Senpi（OmO Native v5）のみを利用する環境 |
-| `both` | `.opencode/` + `.senpi/skills/` + `.agents/agentdev/` | 過渡期に両ホストへ配置する環境。新規導入の推奨 |
+| `opencode` | `.agents/skills/` + `.opencode/{commands,tools,plugins}` | OpenCode のみを利用する環境 |
+| `senpi` | `.agents/skills/` + `.agents/agentdev/{common,senpi}` | Senpi（OmO Native v5）のみを利用する環境 |
+| `codex` / `antigravity` / 両方 | `.agents/skills/` + `.agents/agentdev/{common,<ホスト>}` | Codex・Antigravity を利用する環境（`-AgentHosts` 選択軸） |
+| 組合せ | 上記の和集合 | 過渡期に複数ホストへ配置する環境。新規導入の推奨は OpenCode + Senpi |
+
+スキル入口投影（`.agents/skills/`）は全4エージェントの共通配置であり、選択集合が空でない限り（配置前に空選択は拒否される）常に配置される。
 
 - `-Hosts` を省略した場合、現在の配置対象を配置先の状態から検出して維持する。検出不能（新規導入）は `both` となる
 - 明示指定（パラメータまたはウィザード選択）した場合のみ配置対象が変更される。選択から外れたホストの ADF 管理投影物は apply で除去対象として報告され、check / dry-run で予測報告される
@@ -322,7 +329,7 @@ scripts/ 直下の公開入口は consumer 向け `scripts/install.ps1` と self
 
 | スクリプト | 対象リポジトリ種別 | 役割 |
 |--------|---------------|------|
-| `scripts/self-sync.ps1` | `self-hosting` | `src/common/` + `src/opencode/` → `.opencode/` の同期（apply / check / dry-run）。`-Hosts` 明示指定時は Senpi 入口投影（`.senpi/skills/`）と `.agents/agentdev/` 接続投影を含められる（REQ-099-010）。省略時は現在の配置対象を維持 |
+| `scripts/self-sync.ps1` | `self-hosting` | `src/common/` + `src/opencode/` → `.opencode/`（commands、tools、plugins）と `.agents/skills/` の同期（apply / check / dry-run）。`-Hosts` 明示指定時は Senpi 接続投影（`.agents/agentdev/{common,senpi}`）を含められる（REQ-099-010）。省略時は現在の配置対象を維持 |
 | `scripts/install.ps1` | `consumer-with-agentdev`, `consumer-generated` | チェックアウト済み `.agentdev-plugin/` を前提としたジャンクション作成（apply / check / dry-run）。配置対象ホスト（OpenCode のみ / Senpi のみ / 両方）と新ホスト選択（`-AgentHosts`: codex / antigravity / both / none）の選択を含む。check は状態確認（link mode 自動検出、版報告は `.git` 存在時のみ、orphan 検出、実行環境診断を含む）を兼ねる |
 | （link 設定: `-LocalMode`） | `consumer-generated` | `install.ps1 -Mode apply -LocalMode` が Custom Tool `agentdev_gh` の実行ディレクトリ（`.opencode/tools/agentdev-gh/`）のみ `src/common/tools/agentdev-gh/local/` へ接続し、それ以外を原本（`src/common/` 配下 + `src/opencode/plugins/`）へ接続する（REQ-011-006）。決定的な変換ロジックを実装したスクリプトは使用しない |
 
@@ -332,7 +339,7 @@ scripts/ 直下の公開入口は consumer 向け `scripts/install.ps1` と self
 ./scripts/self-sync.ps1 -Mode apply   # src/common/ + src/opencode/ → .opencode/ 同期（現在の配置対象を維持）
 ./scripts/self-sync.ps1 -Mode check   # 乖離の検出（実行環境診断を含む）
 ./scripts/self-sync.ps1 -Mode dry-run # 変更予測
-./scripts/self-sync.ps1 -Mode apply -Hosts both   # Senpi 入口投影（.senpi/skills/）と .agents/agentdev/ 接続投影を含めて同期
+./scripts/self-sync.ps1 -Mode apply -Hosts both   # Senpi 接続投影（.agents/agentdev/{common,senpi}）を含めて同期
 ```
 
 本体リポジトリでの Senpi 投影は明示指定時のみ作成される自己ホスト構成であり、対応済みの検証済み組合せ宣言を伴わない（REQ-099-011）。
@@ -369,17 +376,15 @@ scripts/ 直下の公開入口は consumer 向け `scripts/install.ps1` と self
 .agentdev-plugin/
 
 # AgentDevFlow がジャンクション管理するディレクトリ（インストールスクリプトが自動作成）
+# 共通スキル入口投影（全配置対象選択で配置）
+.agents/skills/agentdev-*/
+# OpenCode 接続投影（-Hosts opencode / both 選択時）
 .opencode/commands/agentdev/
-.opencode/skills/agentdev-*/
 .opencode/tools/agentdev-*/
 .opencode/plugins/agentdev-*/
 .opencode/plugins/agentdev-*.ts
-# Senpi 配置対象選択時（-Hosts senpi / both）の投影先
-.senpi/skills/
-# Senpi / Codex / Antigravity 配置対象選択時の接続投影先
+# Senpi / Codex / Antigravity 接続投影（該当ホスト選択時）
 .agents/agentdev/
-# Codex / Antigravity 配置対象選択時（-AgentHosts codex / antigravity / both）の投影先
-.agents/skills/agentdev-*/
 ```
 
 `.agentdev/` は AgentDevFlow のドメイン状態（Intake, Learning, Backlog 等）を保持し、git 管理対象であるため gitignore に**含めない**こと。
@@ -397,7 +402,7 @@ Custom Tool（`.opencode/tools/agentdev-*/`）と Plugin / Hook（`.opencode/plu
 3. GitHub repo 設定 `deleteBranchOnMerge=true` を設定し、確認コマンドで `true` を確認する（上記「GitHub repo 設定 deleteBranchOnMerge（必須導入条件）」参照。設定が無効・照会不能の場合も Case 開始は停止しないが、リモートブランチの自動削除が機能しない・確認できない運用上の帰結は同節に記載する）
 4. `./.agentdev-plugin/scripts/install.ps1 -Mode check` で動作確認（配置検査と実行環境診断が区別されて報告される）
 5. `.agentdev/` ディレクトリが存在することを確認（Intake/Learning 用）
-6. `.gitignore` に推奨エントリを追加（Senpi 選択時は `.senpi/skills/` と `.agents/agentdev/` を、Codex・Antigravity 選択時は `.agents/skills/agentdev-*/` を含める）
+6. `.gitignore` に推奨エントリを追加（共通スキル入口投影 `.agents/skills/agentdev-*/` と、選択したホストに応じ `.opencode/commands/agentdev/`・`.opencode/tools/agentdev-*/`・`.opencode/plugins/agentdev-*/`、`.agents/agentdev/` を含める）
 
 ### 既存プロジェクトへの導入手順
 
