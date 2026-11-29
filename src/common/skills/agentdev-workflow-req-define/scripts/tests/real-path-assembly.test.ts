@@ -162,4 +162,48 @@ describe("real-path assembly (actual CLI invocation)", () => {
     expect(missingMatch.invalidates.assembly).toBe(true);
     expect(missingMatch.invalidates.inspection).toBe(true);
   });
+
+  test("preserves out-of-scope CRLF byte-for-byte on a real --write", () => {
+    const crlfOriginal = ["# Doc", "", "## Target", "", "old phrase", "keep this", "", "## Other", "untouched", ""].join("\r\n");
+    writeFileSync(docPath(), crlfOriginal, "utf-8");
+    const run = runScript(["--write"], {
+      operation: "replace",
+      target_file: docPath(),
+      target_area: "## Target",
+      old_text: "old phrase",
+      new_text: "new phrase",
+    });
+
+    expect(run.exitCode).toBe(0);
+    const written = readFileSync(docPath(), "utf-8");
+    expect(written).toBe(crlfOriginal.replace("old phrase", "new phrase"));
+    expect(written.includes("\r\n")).toBe(true);
+    expect(written.replace("new phrase", "").split("\r\n").length).toBe(crlfOriginal.split("\r\n").length);
+  });
+
+  test("reuses persisted evidence only when old/new text hashes still match", () => {
+    freshDoc();
+    const input = {
+      operation: "replace",
+      target_file: docPath(),
+      target_area: "## Target",
+      old_text: "old phrase",
+      new_text: "new phrase",
+    };
+    const first = runScript([], input);
+    expect(first.exitCode).toBe(0);
+    const firstEvidence = JSON.parse(JSON.stringify((JSON.parse(first.stdout) as { evidence: unknown }).evidence)) as Record<string, unknown>;
+
+    const sameInput = runScript([], input);
+    const currentEvidence = JSON.parse(JSON.stringify((JSON.parse(sameInput.stdout) as { evidence: unknown }).evidence)) as Parameters<typeof matchAssemblyEvidence>[1];
+    const reused = matchAssemblyEvidence(firstEvidence, currentEvidence);
+    expect(reused.reusable).toBe(true);
+
+    const altered = runScript([], { ...input, new_text: "other phrase" });
+    const alteredEvidence = JSON.parse(JSON.stringify((JSON.parse(altered.stdout) as { evidence: unknown }).evidence)) as Parameters<typeof matchAssemblyEvidence>[1];
+    const staleMatch = matchAssemblyEvidence(firstEvidence, alteredEvidence);
+    expect(staleMatch.reusable).toBe(false);
+    expect(staleMatch.mismatch_reasons).toContain("execution_conditions");
+    expect(staleMatch.invalidates.assembly).toBe(true);
+  });
 });

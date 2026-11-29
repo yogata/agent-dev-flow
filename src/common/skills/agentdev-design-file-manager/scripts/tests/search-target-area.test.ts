@@ -149,3 +149,49 @@ more body`;
     expect(matches[1]!.line).toBe(4);
   });
 });
+
+describe("HTML comment awareness (見出し走査は HTML コメント内部の # 行を見出しとして扱わない)", () => {
+  test("ignores fence delimiters inside comments without hiding later headings", () => {
+    const content = "<!--\n```\n## Target\n-->\n## Target\nbody\n";
+    expect(findTargetAreaHeadings("Target", content, "design.md")).toEqual([
+      { file: "design.md", line: 5, text: "## Target" },
+    ]);
+  });
+
+  test("ignores comment openers inside real fences", () => {
+    const content = "```\n<!--\n```\n## Target\nbody\n";
+    expect(findTargetAreaHeadings("Target", content, "design.md")).toEqual([
+      { file: "design.md", line: 4, text: "## Target" },
+    ]);
+  });
+
+  test("does not treat a # line inside a multi-line HTML comment as a heading", () => {
+    const content = `# Title
+
+## 目的
+
+<!--
+## 目的
+-->
+
+more body`;
+    const matches = findTargetAreaHeadings("目的", content, "design.md");
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.line).toBe(3);
+  });
+
+  test("finds real headings before and after a comment block", () => {
+    const content = "# 目的\n\n<!-- note -->\n\n## 目的\nbody\n";
+    const matches = findTargetAreaHeadings("目的", content, "design.md");
+    expect(matches).toHaveLength(2);
+    expect(matches[0]!.line).toBe(1);
+    expect(matches[1]!.line).toBe(5);
+  });
+
+  test("matches a heading whose trailing HTML comment is stripped before comparison", () => {
+    const content = "## 目的 <!-- 注釈 -->\n\nbody\n";
+    const matches = findTargetAreaHeadings("目的", content, "design.md");
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.line).toBe(1);
+  });
+});

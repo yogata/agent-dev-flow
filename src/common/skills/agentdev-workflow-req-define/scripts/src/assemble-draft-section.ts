@@ -1,13 +1,25 @@
 /**
  * req-define の局所修正・追記を既存原文から決定的に組み立て、前後検査する。
  *
- * 見出し検索は search-target-area.ts の契約（normalizeTargetArea、完全一致のみ）に従う。
- * スキル間の実行時依存を作らないため、同一の純粋な走査規則を本スキル内に置く。
+ * 見出し検索は supported lib interface 経由の共有 lib（../lib/markdown-heading.ts）の
+ * 走査規則（normalizeTargetArea、完全一致のみ、コード囲み・HTML コメント内部の
+ * 擬似見出し除外）に従う。走査規則の複製を本スキル内に置かない。
+ *
+ * 組立は元の行末（CRLF / LF）を byte 単位で保持するセグメント単位で行い、
+ * 編集対象外の原文を一切正規化しない。
  */
 
 import { createHash } from "node:crypto";
 import { readFileContent, writeFileContent } from "../lib/fs-helpers.ts";
 import { emitError, emitJson } from "../lib/result.ts";
+import {
+  findHeadingLines,
+  findSectionEnd,
+  headingMatchesTarget,
+  normalizeTargetArea,
+} from "../lib/markdown-heading.ts";
+
+export { headingMatchesTarget, normalizeTargetArea };
 
 export type Operation = "replace" | "append";
 
@@ -28,7 +40,7 @@ export type HeadingMatch = { line: number; text: string; level: number; heading:
 /** 組立検査器の識別。evidence-match.ts の再開時照合で版・設定不一致を検査再実行の根拠とする。 */
 export const ASSEMBLY_CHECKER = {
   name: "assemble-draft-section",
-  version: "0.2.0", // scripts/package.json の version と同期（tests で突合）
+  version: "0.3.0", // scripts/package.json の version と同期（tests で突合）
   settings: {
     heading_match: "exact-after-normalization",
     old_text_count_check: true,
@@ -50,7 +62,12 @@ export type AssemblyEvidence = {
   target_file: string;
   target_content_sha256: string;
   check_scope: { heading: string; start_line: number; end_line: number };
-  execution_conditions: { operation: Operation; edit_sha256: string; expected_old_count: number | null };
+  execution_conditions: {
+    operation: Operation;
+    old_text_sha256: string | null;
+    new_text_sha256: string | null;
+    expected_old_count: number | null;
+  };
   checker: typeof ASSEMBLY_CHECKER;
   result_affecting_references: ResultAffectingReferences;
   checks_summary: { pre: { count: number; all_ok: boolean }; post: { count: number; all_ok: boolean } };
@@ -88,59 +105,11 @@ export type AssembleSuccess = {
 
 export type AssembleResult = AssembleSuccess | AssembleRejected;
 
-export function normalizeTargetArea(targetArea: string): string {
-  const match = /^#{1,6}\s+(.*)$/.exec(targetArea);
-  return match?.[1] ? match[1].trim() : targetArea.trim();
-}
-
-export function headingMatchesTarget(headingText: string, targetArea: string): boolean {
-  return headingText === targetArea;
-}
-
-/**
- * コード囲み認識規則:
- *   - 見出し検出と節境界判定は、行頭（字下げなし）のバッククォート 3 つで開始するコード囲みの
- *     内側の行を見出し・節境界として扱わない
- *   - コード囲みの認識は行頭のバッククォート 3 つのみを条件とし、言語指定の有無は受理条件としない
- *   - 閉じのバッククォート 3 つがない場合はファイル末尾までを内側とみなす
- *   - ~~~ 等の代替囲み記法は認識しない
- */
-function isCodeFenceDelimiter(line: string): boolean {
-  return /^```/.test(line);
-}
-
 export function findTargetAreaHeadings(targetArea: string, content: string): HeadingMatch[] {
   const normalized = normalizeTargetArea(targetArea);
-  const matches: HeadingMatch[] = [];
-  const lines = content.split(/\r?\n/);
-  let inCodeFence = false;
-  for (let index = 0; index < lines.length; index++) {
-    const line = lines[index]!;
-    if (isCodeFenceDelimiter(line)) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence) continue;
-    const match = /^(#{1,6})\s+(.*)$/.exec(line);
-    if (!match || !headingMatchesTarget(match[2]!.trim(), normalized)) continue;
-    matches.push({ line: index + 1, text: match[2]!.trim(), level: match[1]!.length, heading: lines[index]! });
-  }
-  return matches;
-}
-
-function sectionEnd(lines: string[], startIndex: number, level: number): number {
-  let inCodeFence = false;
-  for (let index = startIndex + 1; index < lines.length; index++) {
-    const line = lines[index]!;
-    if (isCodeFenceDelimiter(line)) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence) continue;
-    const match = /^(#{1,6})\s+/.exec(line);
-    if (match && match[1]!.length <= level) return index;
-  }
-  return lines.length;
+  return findHeadingLines(content)
+    .filter((heading) => headingMatchesTarget(heading.text, normalized))
+    .map((heading) => ({ line: heading.line, text: heading.text, level: heading.level, heading: heading.raw }));
 }
 
 function countOccurrences(text: string, value: string): number {
@@ -210,53 +179,64 @@ export function assembleDraftSection(
   if (matches.length !== 1) return rejected(input, matches[0], matches.length, pre, matches.length ? "target heading is ambiguous" : "target heading was not found");
   const heading = matches[0]!;
   const lines = original.split(/\r?\n/);
+  const segments = original.split(/(?<=\n)/);
   const start = heading.line - 1;
-  const end = sectionEnd(lines, start, heading.level);
+  const end = findSectionEnd(lines, start, heading.level);
+  const prefixRaw = segments.slice(0, start).join("");
+  const suffixRaw = segments.slice(end).join("");
+  const sectionSegments = segments.slice(start, end);
   let assembled: string;
   let replacedCount = 0;
-  let editMaterial: string;
+  let conditions: AssemblyEvidence["execution_conditions"];
 
   if (input.operation === "replace") {
     if (!input.old_text || input.new_text === undefined) {
       return rejected(input, heading, matches.length, [...pre, { name: "replace_input", ok: false, detail: "old_text and new_text are required" }], "replace requires non-empty old_text and new_text");
     }
     const expected = input.expected_old_count ?? 1;
-    const sectionText = lines.slice(start, end).join("\n");
+    const sectionText = sectionSegments.join("");
     const actual = countOccurrences(sectionText, input.old_text);
     pre.push({ name: "old_text_expected_count", ok: actual === expected, detail: `expected ${expected}, found ${actual}` });
     if (actual !== expected) return rejected(input, heading, actual, pre, "old_text occurrence count did not match expected_old_count");
     let remaining = expected;
-    const replacement = sectionText.replaceAll(input.old_text, () => {
+    const replacedSection = sectionText.replaceAll(input.old_text, () => {
       if (remaining-- > 0) replacedCount++;
       return input.new_text!;
     });
-    assembled = [...lines.slice(0, start), ...replacement.split("\n"), ...lines.slice(end)].join("\n");
-    editMaterial = input.new_text;
+    assembled = prefixRaw + replacedSection + suffixRaw;
+    conditions = { operation: "replace", old_text_sha256: sha256(input.old_text), new_text_sha256: sha256(input.new_text), expected_old_count: expected };
   } else {
-    if (input.content === undefined) return rejected(input, heading, matches.length, [...pre, { name: "append_content", ok: false, detail: "content is required" }], "append requires content");
+    if (input.content === undefined || input.content.trim() === "") {
+      return rejected(input, heading, matches.length, [...pre, { name: "append_content", ok: false, detail: "content is required" }], "append requires non-empty content");
+    }
+    const lastTerminated = [...sectionSegments].reverse().find((segment) => segment.endsWith("\n"));
+    const sectionEol = lastTerminated?.endsWith("\r\n") ? "\r\n" : "\n";
+    const kept = [...sectionSegments];
+    while (kept.at(-1)?.replace(/\r?\n$/, "") === "") kept.pop();
+    const section = kept.join("");
+    const separator = section.endsWith("\n") ? sectionEol : sectionEol + sectionEol;
     const insertion = input.content.replace(/\r?\n$/, "");
-    const section = lines.slice(start, end);
-    while (section.at(-1) === "") section.pop();
-    const updatedSection = [...section, "", ...insertion.split(/\r?\n/), ""];
-    assembled = [...lines.slice(0, start), ...updatedSection, ...lines.slice(end)].join("\n");
-    replacedCount = insertion.length ? 1 : 0;
-    editMaterial = input.content;
+    assembled = prefixRaw + section + separator + insertion + sectionEol + sectionEol + suffixRaw;
+    replacedCount = 1;
+    conditions = { operation: "append", old_text_sha256: null, new_text_sha256: sha256(input.content), expected_old_count: null };
   }
   pre.push({ name: "preconditions_passed", ok: true, detail: "target and edit preconditions accepted" });
 
   const post: CheckResult[] = [];
+  const resultLines = assembled.split(/\r?\n/);
   const resultingMatches = findTargetAreaHeadings(target, assembled);
   post.push({ name: "target_preserved", ok: resultingMatches.length === 1, detail: `exact heading matches after assembly: ${resultingMatches.length}` });
   if (input.operation === "replace" && input.old_text) {
-    const resultLines = assembled.split(/\r?\n/);
     const updatedHeading = resultingMatches[0];
-    const updatedEnd = updatedHeading ? sectionEnd(resultLines, updatedHeading.line - 1, updatedHeading.level) : 0;
-    const remainingCount = updatedHeading ? countOccurrences(resultLines.slice(updatedHeading.line - 1, updatedEnd).join("\n"), input.old_text) : 0;
+    const updatedStart = (updatedHeading?.line ?? 1) - 1;
+    const updatedEnd = findSectionEnd(resultLines, updatedStart, updatedHeading?.level ?? heading.level);
+    const updatedSectionText = assembled.split(/(?<=\n)/).slice(updatedStart, updatedEnd).join("");
+    const remainingCount = updatedHeading ? countOccurrences(updatedSectionText, input.old_text) : 0;
     post.push({ name: "old_text_removed", ok: remainingCount === 0, detail: `remaining occurrences: ${remainingCount}` });
     if (remainingCount !== 0) return rejected(input, heading, matches.length, pre, "old_text remained after assembly");
   }
   const beforeCount = lines.length;
-  const afterCount = assembled.split(/\r?\n/).length;
+  const afterCount = resultLines.length;
   const diff = makeDiff(original, assembled);
   const lineCountOk = afterCount === beforeCount - diff.removed + diff.added;
   post.push({ name: "line_count_consistent", ok: lineCountOk, detail: `before ${beforeCount}, after ${afterCount}` });
@@ -273,11 +253,11 @@ export function assembleDraftSection(
     evidence: {
       target_file: input.target_file,
       target_content_sha256: sha256(original),
-      check_scope: { heading: heading.heading, start_line: heading.line, end_line: end },
-      execution_conditions: { operation: input.operation, edit_sha256: sha256(editMaterial), expected_old_count: input.operation === "replace" ? input.expected_old_count ?? 1 : null },
+      check_scope: { heading: heading.heading, start_line: heading.line, end_line: findSectionEnd(lines, start, heading.level) },
+      execution_conditions: conditions,
       checker: ASSEMBLY_CHECKER,
       result_affecting_references: {
-        heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence-aware scan",
+        heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan",
         scan_scope: "target section only",
       },
       checks_summary: {
