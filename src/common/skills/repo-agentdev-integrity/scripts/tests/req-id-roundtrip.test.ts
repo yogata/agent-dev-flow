@@ -28,7 +28,7 @@ const declaration = (id: string) => `<!-- ${["ADF", "COVERS"].join("-")}(design)
 describe("TS-007/008 allocation and consumer round-trip", () => {
   for (const [req, previous] of [[1, 0], [1024, 999], [12345, 1233]] as const) {
     test(`accepts allocator output for req ${req} and row after ${previous}`, () => {
-      const id = formatCompositeId(req, nextRowNumber([previous]));
+      const id = formatCompositeId(String(req), nextRowNumber([BigInt(previous)]));
       const reqId = id.slice(0, id.lastIndexOf("-"));
       const fixtureRoot = join(root, id);
       mkdirSync(join(fixtureRoot, "docs/requirements"), { recursive: true });
@@ -91,7 +91,7 @@ describe("TS-007/008 allocation and consumer round-trip", () => {
   });
 
   test("TS-004 directly accepts native and Git Bash root paths with a nonempty population", () => {
-    const id = formatCompositeId(12345, 1234);
+    const id = formatCompositeId("12345", 1234n);
     writeFileSync(join(root, "shared.md"), id, "utf8");
     const current = { case_ref: "probe", epic_ref: null, artifact_paths: ["shared.md"], target_rows: [id], is_epic_intake: false };
     const input = {

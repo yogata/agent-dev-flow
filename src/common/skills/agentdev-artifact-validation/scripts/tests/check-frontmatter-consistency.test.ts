@@ -3,11 +3,11 @@ import { checkSingleFile } from "../src/check-frontmatter-consistency.ts";
 import { formatReqId } from "../../../agentdev-req-file-manager/scripts/src/alloc-req-number.ts";
 import { formatDecisionId } from "../../../agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts";
 
-function reqFile(n: number): string { return formatReqId(n) + ".md"; }
+function reqFile(n: bigint): string { return formatReqId(n) + ".md"; }
 
 describe("checkSingleFile", () => {
   test("ok when REQ filename matches frontmatter id", () => {
-    const id = formatReqId(1024);
+    const id = formatReqId(1024n);
     const content = `---
 id: ${id}
 title: "Test"
@@ -16,21 +16,21 @@ updated: 2026-01-01
 ---
 
 # Body`;
-    const result = checkSingleFile(reqFile(1024), content, "req");
+    const result = checkSingleFile(reqFile(1024n), content, "req");
     expect(result.ok).toBe(true);
     expect(result.issues.filenameNumber).toBe(1024);
     expect(result.issues.frontmatterNumber).toBe(1024);
   });
 
   test("not ok when REQ filename does not match frontmatter id", () => {
-    const mismatchId = formatReqId(1023);
+    const mismatchId = formatReqId(1023n);
     const content = `---
 id: ${mismatchId}
 title: "Mismatch"
 ---
 
 Body`;
-    const result = checkSingleFile(reqFile(1024), content, "req");
+    const result = checkSingleFile(reqFile(1024n), content, "req");
     expect(result.ok).toBe(false);
     expect(result.issues.filenameNumber).toBe(1024);
     expect(result.issues.frontmatterNumber).toBe(1023);
@@ -42,7 +42,7 @@ title: "No id"
 ---
 
 Body`;
-    const result = checkSingleFile(reqFile(1024), content, "req");
+    const result = checkSingleFile(reqFile(1024n), content, "req");
     expect(result.ok).toBe(false);
     expect(result.issues.frontmatterId).toBeNull();
     expect(result.issues.frontmatterNumber).toBeNull();
@@ -50,13 +50,13 @@ Body`;
 
   test("not ok when frontmatter is entirely missing", () => {
     const content = "# Body without frontmatter";
-    const result = checkSingleFile(reqFile(1024), content, "req");
+    const result = checkSingleFile(reqFile(1024n), content, "req");
     expect(result.ok).toBe(false);
     expect(result.issues.frontmatterId).toBeNull();
   });
 
   test("ok when DEC filename matches frontmatter id (3-digit)", () => {
-    const id = formatDecisionId(7);
+    const id = formatDecisionId(7n);
     const filename = `${id}.md`;
     const content = `---
 id: ${id}
@@ -71,8 +71,8 @@ title: "Decision"
   });
 
   test("not ok when DEC filename does not match frontmatter id", () => {
-    const fileId = formatDecisionId(7);
-    const fmId = formatDecisionId(6);
+    const fileId = formatDecisionId(7n);
+    const fmId = formatDecisionId(6n);
     const filename = `${fileId}.md`;
     const content = `---
 id: ${fmId}
@@ -92,20 +92,20 @@ id: DEC-${1}
 ---
 
 Body`;
-    const filename = `${formatDecisionId(1)}.md`;
+    const filename = `${formatDecisionId(1n)}.md`;
     const result = checkSingleFile(filename, content, "decision");
     expect(result.ok).toBe(false);
     expect(result.issues.frontmatterNumber).toBeNull();
   });
 
   test("strips quotes from frontmatter id value", () => {
-    const id = formatReqId(1024);
+    const id = formatReqId(1024n);
     const content = `---
 id: "${id}"
 ---
 
 Body`;
-    const result = checkSingleFile(reqFile(1024), content, "req");
+    const result = checkSingleFile(reqFile(1024n), content, "req");
     expect(result.ok).toBe(true);
     expect(result.issues.frontmatterId).toBe(id);
   });
