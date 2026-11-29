@@ -4,23 +4,23 @@ import { formatReqId } from "../../../agentdev-req-file-manager/scripts/src/allo
 
 describe("idExistsInContent", () => {
   test("returns true when id is substring of content", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     expect(idExistsInContent(id, `${id} is here`)).toBe(true);
   });
 
   test("returns false when id is absent", () => {
-    expect(idExistsInContent(formatReqId(9999), `${formatReqId(103)} is here`)).toBe(false);
+    expect(idExistsInContent(formatReqId(9999n), `${formatReqId(103n)} is here`)).toBe(false);
   });
 
   test("returns false for partial matches within larger tokens", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     expect(idExistsInContent(id, `${id}-001 row`)).toBe(false);
     expect(idExistsInContent(id, `${id}0 row`)).toBe(false);
     expect(idExistsInContent(id, `X${id} row`)).toBe(false);
   });
 
   test("returns false for empty id, HTML comments, and fenced code blocks", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     expect(idExistsInContent("", `${id} is here`)).toBe(false);
     expect(idExistsInContent("   ", `${id} is here`)).toBe(false);
     expect(idExistsInContent(id, `<!-- ${id} -->`)).toBe(false);
@@ -29,7 +29,7 @@ describe("idExistsInContent", () => {
   });
 
   test("returns true inside AUTOGEN block body", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     const content = `<!-- AUTOGEN:BEGIN:id=req-active-table -->\n| ${id} | title |\n<!-- AUTOGEN:END -->`;
     expect(idExistsInContent(id, content)).toBe(true);
   });
@@ -37,7 +37,7 @@ describe("idExistsInContent", () => {
 
 describe("checkIdInFiles", () => {
   test("ok when id is found in at least one file", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     const files = [
       { path: "README.md", content: `# Index\n${id}\n` },
       { path: "other-index.md", content: "Other content" },
@@ -49,16 +49,16 @@ describe("checkIdInFiles", () => {
 
   test("not ok when id is found in no files", () => {
     const files = [
-      { path: "README.md", content: `# Index\n${formatReqId(101)}\n` },
+      { path: "README.md", content: `# Index\n${formatReqId(101n)}\n` },
     ];
-    const result = checkIdInFiles(formatReqId(9999), files);
+    const result = checkIdInFiles(formatReqId(9999n), files);
     expect(result.ok).toBe(false);
     expect(result.found).toEqual([]);
     expect(result.errors).toHaveLength(1);
   });
 
   test("returns all files where id is found", () => {
-    const id = formatReqId(103);
+    const id = formatReqId(103n);
     const files = [
       { path: "README.md", content: id },
       { path: "index-2.md", content: `${id} here too` },

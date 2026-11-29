@@ -38,11 +38,11 @@ Decision要否の判定は `agentdev-decision-guidelines` スキルが行う。
 
 | 項目 | 規約 |
 |---|---|
-| フォーマット | `DEC-NNN`（3桁ゼロ埋め） |
-| 採番方法 | `docs/decisions/` 配下の既存Decisionファイルから最大番号を特定し、+1 |
-| 空き番号 | 再利用禁止（欠番があっても欠番を埋めない） |
+| フォーマット | `DEC-NNN`（3桁ゼロ埋め。表示は最小幅であり桁数上限の受理検査ではない） |
+| 採番方法 | `docs/decisions/` 配下の現行ファイル群と Git 履歴（削除・改名済みを含む）から既発行番号を確認し、最大番号+1。Git 履歴が不足する場合（shallow clone 等）は採番せず停止する |
+| 空き番号 | 再利用禁止（欠番があっても欠番を埋めない。削除・改名済み番号は履歴で確認し再発行しない） |
 
-- **欠番が存在しても、新規Decisionで欠番を埋めない。常に最大番号+1で採番する**
+- **欠番が存在しても、新規Decisionで欠番を埋めない。常に採番対象集合（現行実定義と Git 履歴の和集合）の最大番号+1で採番する**
 - Definition 保存内部責務が Decision ファイルを保存する際、本採番ルールに従うことを必須とする。req-define 側で番号推測を行わず、Definition 保存内部責務と本スキルの連携で確定する
 - 新規作成時の初期ステータスは `proposed`（`未指定 → accepted` は禁止）
 
@@ -166,7 +166,7 @@ Decision 番号採番は決定的スクリプトで実行する（artifact-contr
 
 | スクリプト | 役割 | 入力 | 出力 JSON |
 |-----------|------|------|-----------|
-| `alloc-decision-number.ts` | Decision番号採番（max+1、欠番埋め禁止） | argv[2]=Decision dir | `{ ok, allocated: "DEC-NNN", max }` |
+| `alloc-decision-number.ts` | Decision番号採番（現行ファイル群＋Git履歴の既発行最大+1、欠番埋め禁止。履歴不足時は停止） | argv[2]=Decision dir | `{ ok, allocated: "DEC-NNN", max: "<10進文字列>" }` |
 
 実行方法:
 

@@ -8,6 +8,10 @@ design:
 implementation:
   src/common/skills/agentdev-req-file-manager/scripts/src/alloc-req-number.ts:
     - REQ-117-002
+    - REQ-001-013
+  src/common/skills/agentdev-req-file-manager/scripts/lib/issued-ids.ts:
+    - REQ-001-013
+    - REQ-001-042
   src/common/skills/agentdev-req-file-manager/references/matching-and-merge.md:
     - REQ-004-069
     - REQ-004-070
@@ -24,3 +28,5 @@ verification:
     - REQ-004-073
     - REQ-004-074
     - REQ-004-075
+  src/common/skills/agentdev-req-file-manager/scripts/tests/alloc-req-number.test.ts:
+    - REQ-001-013
