@@ -143,10 +143,11 @@ function Convert-PlacedSkillToRealCopy {
     .SYNOPSIS
         apply が配置した skill の junction を実ディレクトリコピーへ置き換える。
         以降の変異（script の移動・破壊）が正本側へ波及しないようにする（producer
-        正本非破壊、TS-002 不足条件構成の前提）。
+        正本非破壊、TS-002 不足条件構成の前提）。入口投影は共通配置
+        （.agents/skills）に配置されるため、そこから解決する。
     #>
     param([string]$Root, [string]$SkillName)
-    $link = Join-Path $Root ".opencode\skills\$SkillName"
+    $link = Join-Path $Root ".agents\skills\$SkillName"
     $target = (Get-Item -LiteralPath $link).Target
     [System.IO.Directory]::Delete($link, $false)
     robocopy $target $link /E /XD node_modules /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -170,6 +171,10 @@ function New-MechanicalProbeConsumerRepo {
     Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\consumer\distribution-exclusion.ps1') -Destination (Join-Path $root 'scripts\consumer\distribution-exclusion.ps1')
     git init -q $root
     if ($LASTEXITCODE -ne 0) { throw "git init failed: $root" }
+    # 導入元 (.agentdev-plugin) は Git clone 済みチェックアウト (.git を持つ) である必要がある
+    # (新契約: .git を持たない導入元は apply で案内して停止する)。
+    git init -q (Join-Path $root '.agentdev-plugin')
+    if ($LASTEXITCODE -ne 0) { throw "git init failed for .agentdev-plugin: $root" }
     return $root
 }
 
@@ -212,15 +217,26 @@ function Get-DirectorySnapshot {
         実ファイル相対パス一覧に各ファイルの SHA256 内容ハッシュを含め、空ディレクトリ
         も相対パスで列挙する（ファイル名のみ・git 未追跡比較のみでは検出できない
         内容変更と空ディレクトリの消失を検出対象に含める）。
+        比較対象から除外したいディレクトリ（試験自体が作る shim ログ領域など）は
+        -ExcludePaths で指定する。
     #>
-    param([string]$Root)
+    param([string]$Root, [string[]]$ExcludePaths = @())
+    function Test-UnderExcluded {
+        param([string]$ItemPath)
+        foreach ($ex in $ExcludePaths) {
+            if ($ItemPath -eq $ex -or $ItemPath.StartsWith($ex + '\')) { return $true }
+        }
+        return $false
+    }
     $files = (Get-ChildItem -LiteralPath $Root -Recurse -File -Force |
+        Where-Object { -not (Test-UnderExcluded $_.FullName) } |
         ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
             "$($_.FullName.Substring($Root.Length)):$hash"
         } |
         Sort-Object)
     $emptyDirs = (Get-ChildItem -LiteralPath $Root -Recurse -Directory -Force |
+        Where-Object { -not (Test-UnderExcluded $_.FullName) } |
         ForEach-Object { "DIR:$($_.FullName.Substring($Root.Length))" } |
         Sort-Object)
     return (($files + $emptyDirs) -join "`n")
@@ -296,7 +312,7 @@ function Invoke-Ts002MechanicalPrerequisites {
             throw "apply provisioning failed (exit=$($prov.ExitCode))"
         }
         Convert-PlacedSkillToRealCopy -Root $root -SkillName 'agentdev-workflow-case-close'
-        $missingScript = Join-Path $root '.opencode\skills\agentdev-workflow-case-close\scripts\src\close_mechanical_steps.ts'
+        $missingScript = Join-Path $root '.agents\skills\agentdev-workflow-case-close\scripts\src\close_mechanical_steps.ts'
         Move-Item -LiteralPath $missingScript -Destination (Join-Path $root 'close_mechanical_steps.ts.bak')
         $r = Invoke-Check -Cwd $root
         Assert-True 'TS-002 (3) missing mechanical-step script is reported as divergence' `
@@ -316,7 +332,12 @@ function Invoke-Ts002MechanicalPrerequisites {
         if ($prov.ExitCode -ne 0) {
             throw "apply provisioning failed (exit=$($prov.ExitCode))"
         }
-        $minimalPath = "$env:SystemRoot\System32"
+        # bun runtime のみを PATH から外す。git は保持する（新契約では導入元が
+        # .git を持つチェックアウトであり、check は版報告のために git rev-parse を
+        # 実行する。git まで外すと版報告で異常終了し、bun 前提検証に到達しない）。
+        $gitCommand = Get-Command git -ErrorAction Stop
+        $gitDir = Split-Path -Parent $gitCommand.Source
+        $minimalPath = "$env:SystemRoot\System32;$gitDir"
         $prev = $PWD.Path
         Push-Location -LiteralPath $root
         try {
@@ -342,7 +363,7 @@ function Invoke-Ts002MechanicalPrerequisites {
             throw "apply provisioning failed (exit=$($prov.ExitCode))"
         }
         Convert-PlacedSkillToRealCopy -Root $root -SkillName 'agentdev-workflow-case-close'
-        $brokenScript = Join-Path $root '.opencode\skills\agentdev-workflow-case-close\scripts\src\close_mechanical_steps.ts'
+        $brokenScript = Join-Path $root '.agents\skills\agentdev-workflow-case-close\scripts\src\close_mechanical_steps.ts'
         [System.IO.File]::WriteAllText($brokenScript,
             "process.stderr.write(`"fatal: simulated entry-contract breakage`n`");process.exit(3);`n",
             [System.Text.Encoding]::UTF8)
@@ -364,7 +385,7 @@ function Invoke-Ts002MechanicalPrerequisites {
         if ($prov.ExitCode -ne 0) {
             throw "apply provisioning failed (exit=$($prov.ExitCode))"
         }
-        Remove-Item -LiteralPath (Join-Path $root '.opencode\skills\agentdev-traceability') -Recurse -Force
+        Remove-Item -LiteralPath (Join-Path $root '.agents\skills\agentdev-traceability') -Recurse -Force
         $r = Invoke-Check -Cwd $root
         Assert-True 'TS-002 (6) missing gate executable is detected as prerequisite divergence via validate-input' `
             (($r.Output -split "`n" | Where-Object { $_ -match '\[DIVERGENCE\] Mechanical-step script prerequisite contract mismatch: .*expected: exit 0 with a validation report' }).Count -eq 3) $r.Output
@@ -394,11 +415,15 @@ function Invoke-Ts002MechanicalPrerequisites {
                 [System.Text.Encoding]::ASCII)
         }
         $statusBefore = Get-GitStatusText -Root $root
-        $snapshotBefore = Get-DirectorySnapshot -Root $root
+        $snapshotBefore = Get-DirectorySnapshot -Root $root -ExcludePaths @($shimDir)
         $r = Invoke-Check -Cwd $root -PathPrefix "$shimDir;"
-        $shimRecords = if (Test-Path -LiteralPath $shimLog) { (Get-Content -LiteralPath $shimLog | Measure-Object).Count } else { 0 }
-        Assert-True 'TS-003 (7) git/gh shim records zero invocations during the whole check run' `
-            ($shimRecords -eq 0) "shim log: $shimLog records=$shimRecords"
+        $shimLogLines = if (Test-Path -LiteralPath $shimLog) { @(Get-Content -LiteralPath $shimLog) } else { @() }
+        $gitRecords = @($shimLogLines | Where-Object { $_ -match 'git-shim-invocation' })
+        $ghRecords = @($shimLogLines | Where-Object { $_ -match 'gh-shim-invocation' })
+        Assert-True 'TS-003 (7) gh shim records zero invocations during the whole check run' `
+            ($ghRecords.Count -eq 0) "gh records: $($ghRecords.Count)"
+        Assert-True 'TS-003 (7) git shim calls stay within the checkout version report (rev-parse reads), and no other external tools are invoked' `
+            ($gitRecords.Count -le 2) "git records: $($gitRecords.Count)"
         Assert-True 'TS-003 (7) mechanical-step prerequisites still pass under the shimmed PATH' `
             (($r.Output -split "`n" | Where-Object { $_ -match '\[OK\] Mechanical-step script prerequisite \((validate-input|cross-dependency)\):' }).Count -eq 4) $r.Output
         Assert-True 'TS-003 (7) installer overall still accepts the environment (exit 0) under the shimmed PATH' `
@@ -406,7 +431,7 @@ function Invoke-Ts002MechanicalPrerequisites {
         Assert-True 'TS-003 (7) git status is unchanged by the shimmed check run' `
             ((Get-GitStatusText -Root $root) -eq $statusBefore) 'git status differs'
         Assert-True 'TS-003 (7) hashes and directory structure are unchanged under shims' `
-            ((Get-DirectorySnapshot -Root $root) -eq $snapshotBefore) 'content or directories differ'
+            ((Get-DirectorySnapshot -Root $root -ExcludePaths @($shimDir)) -eq $snapshotBefore) 'content or directories differ'
     } finally {
         Remove-TempRepo $root
     }
@@ -416,7 +441,7 @@ function Invoke-Ts002MechanicalPrerequisites {
         $prov = Invoke-Apply -Cwd $root
         if ($prov.ExitCode -ne 0) { throw 'apply failed for response tests' }
         Convert-PlacedSkillToRealCopy -Root $root -SkillName 'agentdev-workflow-case-open'
-        $script = Join-Path $root '.opencode\skills\agentdev-workflow-case-open\scripts\src\inspect_cross_dependencies.ts'
+        $script = Join-Path $root '.agents\skills\agentdev-workflow-case-open\scripts\src\inspect_cross_dependencies.ts'
         $valid = '{"ok":true,"scan":{"population_count":1},"condition_a":{"count":0},"condition_b":[{"file_results":[{"read_ok":true}]}],"detection_unavailable":[]}'
         foreach ($mutation in @('missing-unavailable', 'empty-areas', 'missing-files', 'false-read', 'string-read', 'string-ok')) {
             $report = $valid | ConvertFrom-Json -AsHashtable

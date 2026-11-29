@@ -79,15 +79,33 @@ function Invoke-EntryScriptWithMinimalPath {
     <#
     .SYNOPSIS
         実行環境診断（TS-006）用。CLI（opencode / omo）が PATH に存在しない状態を
-        再現するため、System32 のみを PATH とする子 pwsh プロセスで実行する。
+        再現するため、System32 + git + bun（ハードリンク）のみを PATH とする子 pwsh
+        プロセスで実行する。bun は bun.exe の NTFS ハードリンクを一時ディレクトリに
+        作って提供する（bun のインストールディレクトリを PATH に直接追加すると
+        同ディレクトリの opencode.exe / omo.exe も解決されてしまい、CLI 不在の再現が
+        壊れるため。.cmd shim は ProcessStartInfo からの起動で引数を失うため使わない）。
+        git は check の版報告読み取りが呼ぶため保持する。
     #>
     param([string]$ScriptPath, [string]$Mode, [string]$Cwd, [string[]]$ExtraArgs = @())
     $prevPath = $env:PATH
+    $shimDir = Join-Path ([System.IO.Path]::GetTempPath()) "adf-cli-less-shim-$([guid]::NewGuid().ToString('N'))"
     try {
-        $env:PATH = "$env:SystemRoot\System32"
+        $pathParts = @("$env:SystemRoot\System32")
+        $gitResolved = Get-Command git -ErrorAction SilentlyContinue
+        if ($gitResolved) { $pathParts += (Split-Path -Parent $gitResolved.Source) }
+        $bunResolved = Get-Command bun -ErrorAction SilentlyContinue
+        if ($bunResolved -and $bunResolved.Source.EndsWith('.exe')) {
+            New-Item -ItemType Directory -Path $shimDir -Force | Out-Null
+            New-Item -ItemType HardLink -Path (Join-Path $shimDir 'bun.exe') -Target $bunResolved.Source | Out-Null
+            $pathParts += $shimDir
+        }
+        $env:PATH = ($pathParts -join ';')
         $result = Invoke-EntryScript -ScriptPath $ScriptPath -Mode $Mode -Cwd $Cwd -ExtraArgs $ExtraArgs
     } finally {
         $env:PATH = $prevPath
+        if (Test-Path -LiteralPath $shimDir) {
+            Remove-Item -LiteralPath $shimDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
     return $result
 }
@@ -167,7 +185,25 @@ function New-ConsumerRepo {
     Copy-Item -LiteralPath (Join-Path $RepoRoot 'scripts\consumer\distribution-exclusion.ps1') -Destination (Join-Path $root 'scripts\consumer\distribution-exclusion.ps1')
     git init -q $root
     if ($LASTEXITCODE -ne 0) { throw "git init failed: $root" }
+    # 導入元 (.agentdev-plugin) は Git clone 済みチェックアウト (.git を持つ) である必要がある
+    # (新契約: .git を持たない導入元は apply で案内して停止する)。
+    git init -q (Join-Path $root '.agentdev-plugin')
+    if ($LASTEXITCODE -ne 0) { throw "git init failed for .agentdev-plugin: $root" }
     return $root
+}
+
+function Add-MechanicalStepSkillScripts {
+    <#
+    .SYNOPSIS
+        機械工程前提検証（REQ-009-053）の probe 対象 scripts を consumer 型一時リポジトリの
+        正本（.agentdev-plugin/src/common/skills）へ配置する。apply 後の check 収束を
+        要求する TS で使う（check は配置に存在する機械工程 script の前提を検証し、
+        欠落を DIVERGENCE として報告する）。
+    #>
+    param([string]$Root)
+    $skillsDir = Join-Path $Root '.agentdev-plugin\src\common\skills'
+    & bun (Join-Path $PSScriptRoot 'mechanical-step-skills.ts') $RepoRoot $skillsDir
+    if ($LASTEXITCODE -ne 0) { throw "mechanical-step skill scripts placement failed (exit $LASTEXITCODE): $skillsDir" }
 }
 
 function New-SelfRepo {
@@ -246,7 +282,7 @@ function Get-ProjectionStateDigest {
     #>
     param([string]$Root)
     $parts = [System.Collections.Generic.List[string]]::new()
-    foreach ($base in @((Join-Path $Root '.opencode'), (Join-Path $Root '.senpi'))) {
+    foreach ($base in @((Join-Path $Root '.opencode'), (Join-Path $Root '.agents'))) {
         if (-not (Test-Path -LiteralPath $base)) { $parts.Add("$base:absent"); continue }
         $items = @(Get-ChildItem -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue |
             Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint })
@@ -291,14 +327,16 @@ function Invoke-Ts005ModeHostsMatrix {
             $ok = ($r.ExitCode -eq $expectedCode)
             if ($cell.Mode -eq 'apply') {
                 $oc = Test-PathExists (Join-Path $root '.opencode\commands\agentdev')
-                $sc = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+                # Senpi の選択判定は接続投影 (.agents/agentdev/senpi) で行う。
+                # 入口投影 (.agents/skills) は選択が空でない限り常時配置のため使わない。
+                $sc = Test-PathExists (Join-Path $root '.agents\agentdev\senpi')
                 if ($cell.Hosts -eq 'opencode') { $ok = $ok -and $oc -and (-not $sc) }
                 elseif ($cell.Hosts -eq 'senpi') { $ok = $ok -and $sc -and (-not $oc) }
                 else { $ok = $ok -and $oc -and $sc }
             }
             if ($cell.Mode -eq 'dry-run') {
                 $oc = Test-PathExists (Join-Path $root '.opencode\commands\agentdev')
-                $sc = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+                $sc = Test-PathExists (Join-Path $root '.agents\agentdev\senpi')
                 $ok = $ok -and (-not $oc) -and (-not $sc) -and ($r.Output -match 'Dry run complete. No changes made.')
             }
             Assert-True $label $ok $r.Output
@@ -317,10 +355,11 @@ function Invoke-Ts005FreshInstallDefaultsToBoth {
     $root = New-ConsumerRepo
     try {
         $r = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
-        $oc = Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill')
-        $sc = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+        $entry = Test-PathExists (Join-Path $root '.agents\skills\agentdev-testskill')
+        $oc = Test-PathExists (Join-Path $root '.opencode\commands\agentdev')
+        $sc = Test-PathExists (Join-Path $root '.agents\agentdev\senpi')
         Assert-True 'TS-005 fresh install (no -Hosts) places both hosts' `
-            (($r.ExitCode -eq 0) -and $oc -and $sc -and ($r.Output -match 'OpenCode \+ Senpi')) $r.Output
+            (($r.ExitCode -eq 0) -and $entry -and $oc -and $sc -and ($r.Output -match 'OpenCode \+ Senpi')) $r.Output
     } finally {
         Remove-TempRepo $root
     }
@@ -333,6 +372,7 @@ function Invoke-Ts005ExistingUpdateKeepsHosts {
     #>
     Write-Host '=== TS-005 existing update: omitted -Hosts keeps detected placement targets ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         # OpenCode のみで導入する
         $apply1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
@@ -343,8 +383,8 @@ function Invoke-Ts005ExistingUpdateKeepsHosts {
         New-Item -ItemType Directory -Path $newSkill -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $newSkill 'SKILL.md') -Value '# second skill'
         $apply2 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root
-        $secondProjected = Test-PathExists (Join-Path $root '.opencode\skills\agentdev-second\SKILL.md')
-        $senpiStillEmpty = -not (Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill'))
+        $secondProjected = Test-PathExists (Join-Path $root '.agents\skills\agentdev-second\SKILL.md')
+        $senpiStillEmpty = -not (Test-PathExists (Join-Path $root '.agents\agentdev\senpi'))
         Assert-True 'TS-005 existing update keeps opencode-only placement and projects new skill' `
             (($apply2.ExitCode -eq 0) -and $secondProjected -and $senpiStillEmpty) $apply2.Output
 
@@ -368,6 +408,7 @@ function Invoke-Ts005ExplicitChangeAndRemoval {
     #>
     Write-Host '=== TS-005 explicit change / per-target removal with protection ==='
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         New-ProtectedAssets -Root $root
         $protectedBefore = Get-ProtectedStateDigest -Root $root
@@ -375,29 +416,31 @@ function Invoke-Ts005ExplicitChangeAndRemoval {
         $applyBoth = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'both')
         Assert-True 'TS-005 removal setup: both apply succeeds' ($applyBoth.ExitCode -eq 0) $applyBoth.Output
 
-        # 明示変更: OpenCode のみへ変更（Senpi 管理投影の対象別除去）
+        # 明示変更: OpenCode のみへ変更（Senpi 接続投影 senpi + common の対象別除去。
+        # 入口投影 (.agents/skills) は4エージェントの共通配置として維持される）
         $applyOC = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
-        $senpiProjectionGone = -not (Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill'))
-        # 非選択ホストの実ディレクトリ自体は非破壊で残る（管理投影のみが除去される）
-        $senpiRootKeptAsRealDir = Test-PathExists (Join-Path $root '.senpi')
-        $ocProjectionIntact = (Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill')) -and
+        $senpiProjectionGone = (-not (Test-PathExists (Join-Path $root '.agents\agentdev\senpi'))) -and
+            (-not (Test-PathExists (Join-Path $root '.agents\agentdev\common')))
+        $entryKept = Test-PathExists (Join-Path $root '.agents\skills\agentdev-testskill')
+        $ocProjectionIntact = (Test-PathExists (Join-Path $root '.opencode\commands\agentdev')) -and
             (Test-PathExists (Join-Path $root '.opencode\plugins\agentdev-testplugin'))
         Assert-True 'TS-005 explicit change removes only the deselected host managed projection' `
-            (($applyOC.ExitCode -eq 0) -and $senpiProjectionGone -and $senpiRootKeptAsRealDir -and $ocProjectionIntact) $applyOC.Output
+            (($applyOC.ExitCode -eq 0) -and $senpiProjectionGone -and $entryKept -and $ocProjectionIntact) $applyOC.Output
 
         # 予測の一致: dry-run -Hosts opencode は stale 除去を予測しない（既に除去済み）
         $dryOC = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'dry-run' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
         Assert-True 'TS-005 dry-run predicts no stale removal after explicit change' `
             (($dryOC.ExitCode -eq 0) -and ($dryOC.Output -match 'No stale managed junctions to remove')) $dryOC.Output
 
-        # 対象別除去: Senpi のみへ変更（OpenCode 管理投影を除去、保護資産は無傷）
+        # 対象別除去: Senpi のみへ変更（OpenCode 接続投影を除去、入口投影と保護資産は無傷）
         $protectedBeforeOCOnly = Get-ProtectedStateDigest -Root $root
         Assert-True 'TS-005 protected assets unchanged by the first removal' ($protectedBeforeOCOnly -eq $protectedBefore) ''
         $applySenpi = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'senpi')
-        $ocProjectionGone = (-not (Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill'))) -and
+        $ocProjectionGone = (-not (Test-PathExists (Join-Path $root '.opencode\commands\agentdev'))) -and
             (-not (Test-PathExists (Join-Path $root '.opencode\tools\agentdev-testtool'))) -and
             (-not (Test-PathExists (Join-Path $root '.opencode\plugins\agentdev-testplugin')))
-        $senpiProjectionIntact = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+        $senpiProjectionIntact = (Test-PathExists (Join-Path $root '.agents\agentdev\senpi')) -and
+            (Test-PathExists (Join-Path $root '.agents\agentdev\common'))
         Assert-True 'TS-005 per-target removal removes only OpenCode managed projections' `
             (($applySenpi.ExitCode -eq 0) -and $ocProjectionGone -and $senpiProjectionIntact) $applySenpi.Output
 
@@ -420,6 +463,7 @@ function Invoke-Ts005IdempotentReapply {
         $labelHosts = $hostsSpec[0]
         $extraArgs = [string[]]$hostsSpec[1]
         $root = New-ConsumerRepo
+        Add-MechanicalStepSkillScripts -Root $root
         try {
             $apply1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs $extraArgs
             Assert-True "TS-005 idempotency [$labelHosts] first apply succeeds" ($apply1.ExitCode -eq 0) $apply1.Output
@@ -454,13 +498,15 @@ function Invoke-Ts005SelfSyncHosts {
         $apply1 = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root
         $ocProjected = (Test-PathExists (Join-Path $root '.opencode\commands\agentdev')) -and
             (Test-PathExists (Join-Path $root '.opencode\plugins\agentdev-testplugin'))
-        $senpiNotPlaced = -not (Test-PathExists (Join-Path $root '.senpi\connection-demo'))
+        $entryProjected = Test-PathExists (Join-Path $root '.agents\skills\agentdev-testskill')
+        $senpiNotPlaced = -not (Test-PathExists (Join-Path $root '.agents\agentdev\senpi'))
         Assert-True 'TS-005 self-sync default (fresh) places OpenCode only' `
-            (($apply1.ExitCode -eq 0) -and $ocProjected -and $senpiNotPlaced) $apply1.Output
+            (($apply1.ExitCode -eq 0) -and $ocProjected -and $entryProjected -and $senpiNotPlaced) $apply1.Output
 
-        # 明示指定 both: Senpi 接続領域を .senpi/ へ投影する
+        # 明示指定 both: Senpi 接続領域を .agents/agentdev/senpi へ投影する
         $apply2 = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'both')
-        $senpiProjected = Test-PathExists (Join-Path $root '.senpi\connection-demo')
+        $senpiProjected = (Test-PathExists (Join-Path $root '.agents\agentdev\senpi')) -and
+            (Test-PathExists (Join-Path $root '.agents\agentdev\common'))
         Assert-True 'TS-005 self-sync explicit both projects the Senpi host connection area' `
             (($apply2.ExitCode -eq 0) -and $senpiProjected) $apply2.Output
 
@@ -471,12 +517,13 @@ function Invoke-Ts005SelfSyncHosts {
         Assert-True 'TS-005 self-sync re-apply is idempotent' `
             (($apply3.ExitCode -eq 0) -and ($digest2 -eq $digest1)) $apply3.Output
 
-        # 対象別除去: opencode へ明示変更し Senpi 管理投影のみ除去
+        # 対象別除去: opencode へ明示変更し Senpi 接続投影のみ除去（入口投影は維持）
         $apply4 = Invoke-EntryScript -ScriptPath $entry -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
-        $senpiRemoved = -not (Test-PathExists (Join-Path $root '.senpi\connection-demo'))
-        $ocIntact = Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill')
+        $senpiRemoved = (-not (Test-PathExists (Join-Path $root '.agents\agentdev\senpi'))) -and
+            (-not (Test-PathExists (Join-Path $root '.agents\agentdev\common')))
+        $entryKept = Test-PathExists (Join-Path $root '.agents\skills\agentdev-testskill')
         Assert-True 'TS-005 self-sync explicit change removes only the deselected host managed projection' `
-            (($apply4.ExitCode -eq 0) -and $senpiRemoved -and $ocIntact) $apply4.Output
+            (($apply4.ExitCode -eq 0) -and $senpiRemoved -and $entryKept) $apply4.Output
 
         $check = Invoke-EntryScript -ScriptPath $entry -Mode 'check' -Cwd $root
         Assert-True 'TS-005 self-sync check converges' ($check.ExitCode -eq 0) $check.Output
@@ -500,14 +547,16 @@ function Invoke-Ts006DiagnosticSeparation {
 
     # (1) opencode / omo 両方が PATH に存在しない環境でも両ホスト配置が成功する
     $root = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root
     try {
         New-ProtectedAssets -Root $root
         $protectedBefore = Get-ProtectedStateDigest -Root $root
         $r = Invoke-EntryScriptWithMinimalPath -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'both')
-        $ocProjected = Test-PathExists (Join-Path $root '.opencode\skills\agentdev-testskill')
-        $scProjected = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+        $entryProjected = Test-PathExists (Join-Path $root '.agents\skills\agentdev-testskill')
+        $ocProjected = Test-PathExists (Join-Path $root '.opencode\commands\agentdev')
+        $scProjected = Test-PathExists (Join-Path $root '.agents\agentdev\senpi')
         Assert-True 'TS-006 (1) CLI-less environment: placement succeeds for both hosts' `
-            (($r.ExitCode -eq 0) -and $ocProjected -and $scProjected) $r.Output
+            (($r.ExitCode -eq 0) -and $entryProjected -and $ocProjected -and $scProjected) $r.Output
 
         # (2) 診断メッセージが配置検査と区別され、CLI 未導入を実行確認不能として報告する
         Assert-True 'TS-006 (2) runtime diagnostics section is separated from placement inspection' `
@@ -531,7 +580,7 @@ function Invoke-Ts006DiagnosticSeparation {
         # (5) CLI の有無で配置対象が変わらない（OmO 版報告による配置先自動振分けなし）
         $protectedAfter = Get-ProtectedStateDigest -Root $root
         Assert-True 'TS-006 (5) protected assets unchanged by CLI-less placement' ($protectedAfter -eq $protectedBefore) ''
-        $senpiPlaced = Test-PathExists (Join-Path $root '.senpi\skills\agentdev-testskill')
+        $senpiPlaced = Test-PathExists (Join-Path $root '.agents\agentdev\senpi')
         Assert-True 'TS-006 (5) Senpi placement is not suppressed by CLI detection' $senpiPlaced ''
     } finally {
         Remove-TempRepo $root
@@ -539,6 +588,7 @@ function Invoke-Ts006DiagnosticSeparation {
 
     # (6) 配置対象未指定時の検出も CLI の有無に依存しない（配置先の管理物に基づく）
     $root2 = New-ConsumerRepo
+    Add-MechanicalStepSkillScripts -Root $root2
     try {
         $setup = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root2 -ExtraArgs @('-Hosts', 'opencode')
         Assert-True 'TS-006 (6) setup opencode-only apply succeeds' ($setup.ExitCode -eq 0) $setup.Output
