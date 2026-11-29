@@ -37,6 +37,7 @@
 
 `agentdev-workflow-orchestration` に従い再開フェーズを判定する（Issue番号解決、引数パース、妥当性確認、実行パス分岐、成果物チェックの詳細は同 skill 参照）。
 再開が必要なフェーズをユーザーに通知する（準備フェーズから開始する場合は省略）。
+通知の欠落・異常終了・取消や clean 状態だけで準備フェーズへ戻さない。委譲識別子と実行生存、実 Git の基点・未コミット差分・コミット・remote、Case/base/head に対応する PR、Issue 本文・コメントを照合する。case-auto の `classifyResumePoint` による分類を共有し、稼働中・生存不明は枠を保持する。残留差分は帰属確認後の継続、commit 済み PR 未作成は保存済み成果からの回復、PR 作成済みは最終 HEAD と検証差分の回収へ接続する。PR 実在だけを成功とせず3点ゲートを照合し、未反映の処理だけを再開する。GitHub / Local のいずれも `agentdev_gh` の同じ読取契約で Issue・PR・記録を取得する。
 case-run は常に単一 Issue を処理する。Epic Issue 入力経由での Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動は行わない。Epic Issue の指定時も case-auto 経由の正規呼出へ限定し、Epic 再指定時の次 Wave 処理を引き受けない（Epic 全体の進行管理・未完了 Wave の処理は case-auto が所有する）。
 
 **前工程からの引き継ぎ停止判定**: Issue 本文、要件doc本文に `agentdev_handoff: true` が含まれる場合、リポジトリ種別に応じて分岐する（詳細は `agentdev-workflow-lifecycle` runtime-package-boundary 参照）。
