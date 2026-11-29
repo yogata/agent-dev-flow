@@ -11,9 +11,9 @@ updated: "2026-11-19"
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto の orchestration による Workflow Skill load 時に本 Design が読み込まれる（DEC-010。第4段以降は command 定義の実行時投影ではなく直接読込）。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto の orchestration による Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
 - workflow 実装本体は Workflow Skill（`agentdev-workflow-case-run`）が所有し、本 Design は内部手順、STEP 構成、reference 構成を複製しない。
-- case-run の Workflow Skill は、単一 Issue 実行（single workflow）のみを所有する（REQ-031-015、DEC-041）。Wave 実行制御（Wave 構成の読み取り、fan-out・fan-in、子 Issue 並列起動）は [case-auto orchestration stage 3](../../case-auto/references/parallel-orchestration.md) が単一所有する。Wave 状態は永続化せず、[lifecycle-state-machine の階層合成](../../../workflows/lifecycle-state-machine.md) に従い子 Issue の状態から導出する（REQ-035-005）。Epic と scale の区別は [standard-lifecycle](../../../workflows/standard-lifecycle.md) を参照する。
+- case-run の Workflow Skill は、単一 Issue 実行（single workflow）のみを所有する（REQ-031-015、DEC-075）。Wave 実行制御（Wave 構成の読み取り、fan-out・fan-in、子 Issue 並列起動）は [case-auto orchestration stage 3](../../case-auto/references/parallel-orchestration.md) が単一所有する。Wave 状態は永続化せず、[lifecycle-state-machine の階層合成](../../../workflows/lifecycle-state-machine.md) に従い子 Issue の状態から導出する（REQ-035-005）。Epic と scale の区別は [standard-lifecycle](../../../workflows/standard-lifecycle.md) を参照する。
 - Workflow Skill の単独起動防止（soft guard）は、case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。case-auto が case-run をインライン実行する場合も同一の Workflow Skill を正規情報源として読み込む。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 

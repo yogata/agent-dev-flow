@@ -238,7 +238,7 @@ extension 機構自体は追加・拡張・非上書き原則を維持して残�
 
 ## 工程拡張の文章品質・書込み規則の共通参照化（B2-2）
 
-- 7つの workflow 拡張（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）の references に反復した文章品質規則（guard 説明）の本文は、正を1箇所へ集約する。各拡張は呼出条件と正本への参照のみを保持する
+- 7つの workflow 拡張（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）の references に反復した文章品質規則（guard 説明）の本文は、正を1箇所へ集約する。各拡張は呼出条件と原本への参照のみを保持する
 - 障害対応知識（Windows 文字コード破壊、Bun 実行形態差、標準出力消失、Git Bash パス変換、長時間処理起動、Worktree 環境差等）は docs/knowledge/ を参照先とする条件付き参照へ整理する。例外回復の規則も必要なときだけ参照される構造にする
 - guard 拒否後の回復は、worktree 運用指針の迂回禁止（許可された配置先への変更による回復は維持し、別の書込み手段で同じ作業領域外へ書き込む選択肢を案内しない）へ統一する。共通規則と各拡張・worktree 運用指針を照合し、拒否後の回復手順が一致することを確認する
 - 書込み規律の文面は、配布境界ガードと GitHub 書込みガードの実際の検出対象（検出器の実効範囲）と一致する。文書が規定する拒否対象・許可対象と実際の検出器の判定が代表例で一致することを確認する

@@ -11,7 +11,7 @@ updated: "2026-11-21"
 agent-dev-flow ソースリポジトリ専用のローカル検証ゲートの実行契約を所有する。配布物には
 含めない（配布写像は trusted-distribution-gate/manifest.ts の限定列挙で scripts/git-hooks/ は
 対象外）。pre-commit と minimal-gate は廃止した（2026-11-21。ローカルの実験・途中コミットの
-摩擦ゼロ化と非同期キュー前提との整合。歴史は Git ログが唯一の正本である）。
+摩擦ゼロ化と非同期キュー前提との整合。歴史は Git ログが唯一の原本である）。
 
 ## pre-push（scripts/git-hooks/pre-push）
 

@@ -11,7 +11,7 @@ updated: "2026-11-29"
 <!-- ADF-COVERS(implementation): REQ-044-004 -->
 <!-- ADF-COVERS(implementation): REQ-011-006 -->
 <!-- ADF-COVERS(implementation): REQ-050-001, REQ-050-004, REQ-050-007, REQ-050-008, REQ-050-010, REQ-050-013（REQ-050-002/003/005/015 はジャンクション判定の install-script-usability へ移管に伴い同 Design 側へ移動〔REQ-123-003〕） -->
-<!-- ADF-COVERS(implementation): REQ-052-007（scripts/consumer/archive/install.ps1、scripts/install.ps1 の宣言を docs 正規配置先へ移管） -->
+<!-- ADF-COVERS(implementation): REQ-052-007（scripts/install.ps1 の宣言を docs 正規配置先へ移管） -->
 <!-- ADF-COVERS(implementation): REQ-029-012, REQ-029-013（textlint guard 依存実体の版固定情報解決と 3rd-party 依存の通知） -->
 <!-- ADF-COVERS(implementation): REQ-112-001, REQ-112-002, REQ-112-003（local ツール package の tsconfig 参照共有と typecheck 検査契約節が implementation 実体） -->
 <!-- ADF-COVERS(design): REQ-029-012, REQ-029-013（本体リポジトリ sync 節と 3rd-party 依存の通知小節が design 実体） -->
@@ -59,7 +59,7 @@ src/opencode/                    → OpenCode 接続領域（plugin/hook 原本�
 - 原本編集は `src/common/` と `src/opencode/` で実施。`scripts/self-sync.ps1` が各対象を個別ジャンクション管理（`agentdev-*` グロブ動的列挙）
 - **scripts/ 配下の配布境界**: 配布対象は `*.ts`、`lib/*.ts`、`tests/*.test.ts`、`package.json`、`tsconfig.json`、`bun.lock`、`.gitignore`、`README.md`。除外は `node_modules/`（consumer 側で再生成）。テスト一時フィクスチャ生成先は `os.tmpdir()`
 - **vendored bundle 再生成**: vendored engine bundle（`vendor/textlint-engine.bundle.json`、`vendor/kuromoji-dict/`）は git 管理対象外とし `bun install && bun run build:engine` で再生成（REQ-029-012）。導入系スクリプトは vendor 欠落検知時に fail-closed 停止（DEC-016）。焼き付きパス検出は plugin 本体実装仕様が所有
-- **3rd-party 依存の通知**: third-party 依存とライセンス種別は THIRD-PARTY-NOTICES.md（repo root）が宣言（REQ-029-013）。様式・範囲・更新契機は当該文書を正とし release archive は同梱
+- **3rd-party 依存の通知**: third-party 依存とライセンス種別は THIRD-PARTY-NOTICES.md（repo root）が宣言（REQ-029-013）。様式・範囲・更新契機は当該文書を正とする
 
 ### Consumer 種別（導入済み・ローカル・ローカル版 link mode）
 
@@ -90,7 +90,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 | Symlink / ジャンクション | 対応済み | **推奨**（更新自動反映、原本単一管理） |
 | Copy | 対応済み | 非推奨（乖離リスク。docs-check〔IR-016〕が検出） |
 | Git submodule / Plugin / npm / package | 検討可能 / 未対応 | 実験的 / REQ-009-009 参照 |
-| Release archive projection | 別投影 | REQ-009-045、copy インストールの延長ではない |
+| Release projection | 別投影 | REQ-009-045、copy インストールの延長ではない |
 
 ## リポジトリ種別別同期スクリプト範囲（Sync Script Scope）
 
@@ -108,8 +108,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 - GitHub 実行経路の切替向け `scripts/switch-github-route.ps1` は consumer および self-hosting の対象リポジトリで GitHub プラグイン経由と gh CLI 経由を切り替える。リポジトリルート外や不正な経路設定ファイルに対しては変更前に停止して案内する（REQ-050-017）。切替える経路の設定は対象リポジトリの `.agentdev/config/github-route.json` に保存し、Codex と Antigravity のそれぞれに `plugin` または `gh` を記録する。切替スクリプトは切替対象のホストを引数で受け付ける。記録のないホストは `plugin` として扱い、記録が読めないまたは値が不正な場合は経路を推定せず GitHub 操作の前に停止する。利用者の明示判断なしに設定を変更しない（REQ-009-055）
 - 内部配置: consumer 専用処理は `scripts/consumer/`、配布・検証処理は `scripts/self/release/`、保守処理は `scripts/self/maintenance/`。release 生成・信頼境界検証・保守処理・単体実行しない内部共通処理を scripts/ 直下に配置しない
 - 旧公開入口3本を現役導線として残さず旧入口名を利用者へ実行させる記述を現行文書群へ残さない（REQ-050-014 が所有）
-- supervisor-bridge の原本は `scripts/self/supervisor-bridge/` 配下（credential 供給ブリッジ。手順と失敗署名は docs/guides/ と docs/knowledge/ が所有）。release archive には含まれない（配布範囲外・自己開発環境限定）。REQ-050-009 の内部配置列挙に本配置を含む
-- archive 専用 installer の原本は `scripts/consumer/archive/install.ps1` として分離保持。release archive 内では `scripts/install.ps1` の名で配置し、両版は異なる installation projection として同一実装へ強制統合しない（REQ-050-010）
+- supervisor-bridge の原本は `scripts/self/supervisor-bridge/` 配下（credential 供給ブリッジ。手順と失敗署名は docs/guides/ と docs/knowledge/ が所有）。REQ-050-009 の内部配置列挙に本配置を含む
 - 誤実行防止の環境判定は install-script-usability「誤実行防止（リポジトリ種別判定）の案内メッセージ」正規所有（REQ-050-006・移管 REQ-123-003）
 
 ## Tools / Plugins の配布・投影
@@ -129,7 +128,7 @@ repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契�
 
 ### ジャンクション状態の判定と自己修復
 
-ジャンクション対象の状態分類（正常 / wrong target〔管理物・確認不能〕/ ジャンクション以外）、モード別挙動（apply の自己修復・check 報告・dry-run 予測表示）、正本解決条件（`Get-TargetSourcePath`）、修復可否判定（`Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction`）、収束条件の契約は [install-script-usability.md](install-script-usability.md)「ジャンクション状態の判定と自己修復」節が正規所有する（移管 REQ-123-003。REQ-050-002/003/005/015、REQ-058-001/004/005/006/008/012）。
+ジャンクション対象の状態分類（正常 / wrong target〔管理物・確認不能〕/ ジャンクション以外）、モード別挙動（apply の自己修復・check 報告・dry-run 予測表示）、原本解決条件（`Get-TargetSourcePath`）、修復可否判定（`Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction`）、収束条件の契約は [install-script-usability.md](install-script-usability.md)「ジャンクション状態の判定と自己修復」節が正規所有する（移管 REQ-123-003。REQ-050-002/003/005/015、REQ-058-001/004/005/006/008/012）。
 
 ## 配布物依存スキルの src 昇格（REQ-002-001/002、v2:ADR-0134）
 

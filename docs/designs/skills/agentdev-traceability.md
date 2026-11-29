@@ -16,7 +16,7 @@ updated: "2026-11-18"
 
 標準配布スキル `agentdev-traceability` は、ADF v4 Traceability モデル（foundations/traceability-model.md。v5 追跡語義を含む）に基づき、要件と成果物の明示的な対応関係について coverage、impact、check の3能力を提供する。
 標準関係は covers 対応関係に加え、プロジェクトの採用した工程に基づく隣接工程間の対応関係を有界な標準関係として含む（REQ-012-027、REQ-107-001）。
-正規成果物を直接走査して対応関係を解決する（REQ-012、DEC-037）。
+正規成果物を直接走査して対応関係を解決する（REQ-012、DEC-074）。
 
 ## 適用対象
 

@@ -60,18 +60,17 @@ OpenCode コマンド定義（`.opencode/commands/`）の品質基準とベス�
 ## 公開IF と dispatch
 
 Command authoring は公開interface と workflow dispatch のみを Command に記述する
-（DEC-010）。
+（DEC-076）。
 workflow 実装本体は Workflow Skill が所有する。
 Command は Workflow Skill 名レベルで
 参照し、STEP 内部パスへ直接依存しない（REQ-002-017）。
 
 ## command authoring 基準（層1〜3適用）
 
-- command 定義は公開 interface（入出力契約、ガードレール、dispatch 宣言）に限定し、Workflow Skill が所有する工程詳細を再要約しない
+- command 定義は利用者向け入口、引数の受渡し、Workflow Skill への委譲宣言に限定し、Workflow Skill が所有する入出力契約・確認境界と工程詳細を再要約しない
 - 工程の要約は前提条件・出力契約・検証基準の表形式（前得出出力検証表）で記述する。様式の詳細は本 Design（agentdev-command-authoring）が正規所有する
 - 権威情報源宣言はコマンド本文に 1 回までとする。計測単位は dispatch（起動）宣言と soft guard 宣言節を除く明示的な宣言サイト（「〜が正規所有する」「正典は〜」等の記述）の数とし、PR #2186 の運用解釈に基づく
 - ガードレールは硬い境界（否定規則）と肯定形の不変条件へ分類集約し、工程上の選好を G 番号で列挙しない
-- 本文の soft guard 宣言節（core 8 + inspect 3）は grep 可能な `soft guard` マーカーを維持する
 
 ### 文章品質観点（作成時）
 

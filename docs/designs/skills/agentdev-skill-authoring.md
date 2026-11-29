@@ -67,7 +67,7 @@ skill 執筆ガイダンスは、配布物への実行手順・例示を fenced 
 - 記載例・サンプルは最初からプレースホルダ形式（`REQ-{NNNN}-{NNN}`、`TS-{NNN}` 等、digits を持たないトークン）で執筆する。検出器の ID 分類規則（プレースホルダ形式は concrete ID として検出されない）は変更しない前提の運用規律である
 - 具体 ID の実例が不可欠な場合は、PR 作成前に配布依存境界 gate（check_distribution_boundary.ts の --profile source）を前置実行して新規違反 0 件を確認する
 - 操作廃止系の Case で test strategy に全文検索対象を定義する際は、repo-local 実体（`.opencode/skills/repo-*` 配下の checker・テスト等）を検査対象に含めるか否かを明示的に判断する
-- release archive に同梱されるファイルにも記載例・本文中の concrete ID 制約が適用される。whole-line 形式の対応宣言コメントは配布依存境界 gate の既存 exemption（IR-059）の対象であり、archive 同梱ファイルでの宣言配置を制限しない
+- 公開対象版の release projection に含まれるファイルにも記載例・本文中の concrete ID 制約が適用される。whole-line 形式の対応宣言コメントは配布依存境界 gate の既存 exemption（IR-059）の対象であり、release projection 内のファイルでの宣言配置を制限しない
 
 ## 対象外
 
@@ -93,7 +93,7 @@ skill 執筆ガイダンスは、配布物への実行手順・例示を fenced 
 
 ## Workflow Skill と Capability Skill
 
-Skill authoring は Workflow Skill と Capability Skill の責務差を区別する（DEC-010）。
+Skill authoring は Workflow Skill と Capability Skill の責務差を区別する（DEC-076）。
 Workflow Skill の SKILL.md は control plane（STEP transition・STEP間参照）を所有する。
 STEP reference は references/ 配下に配置し、resume point として自足する（DEC-011）。
 Capability Skill は複数workflow 共通能力を所有し、workflow 固有STEP と混在させない（REQ-002-018）。
@@ -111,8 +111,9 @@ Skill 層（description の DO NOT USE FOR トリガー）と Command 層（本�
 
 ### 適用対象
 
-全 16 Workflow Skill（agentdev-workflow-*）の description。
-機械検査は全 Workflow Skill への簡潔トリガー項存在を肯定検証する。
+単独起動防止の soft guard を維持する 10 Workflow Skill の description（内部 lifecycle 5: case-open、case-ready、case-revise、case-run、case-close。backlog 駆動 5: backlog-review、inspect-docs、inspect-promote、intake-promote、learning-promote）。
+公開操作に対応する 9 公開 Workflow Skill（req-define、case-auto、phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review、phase-transition、backlog-auto、migrate）は soft guard を持たず直接起動できるため、適用対象外である。公開操作の集合の正は正規参照表（src/common/commands/agentdev/README.md）である。
+機械検査は、guard 維持対象の 10 Workflow Skill への簡潔トリガー項存在を肯定検証する。
 
 ## skill 記述基準（層1〜3）
 

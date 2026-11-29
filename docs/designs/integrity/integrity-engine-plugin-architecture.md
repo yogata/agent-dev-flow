@@ -12,9 +12,9 @@ updated: "2026-11-19"
 repo-agentdev-integrity 検証エンジンのプラグイン型アーキテクチャ、共有コンテキストキャッシュ、差分実行、
 自動起票、カタログ自動生成の契約を所有する（検証体制中核化 Decision の実行契約）。
 
-## モジュール構成（src/ 正本）
+## モジュール構成（src/ 原本）
 
-正本は src/ 配下（既存 src/ 構造に準拠）とし、.opencode/ 側を投影として管理する（repo-local・配布対象外は
+原本は src/ 配下（既存 src/ 構造に準拠）とし、.opencode/ 側を投影として管理する（repo-local・配布対象外は
 維持。IR-016/IR-068 の投影マニフェストに copy 投影として登録）。
 
 - scripts/cli.ts: エントリーポイント（--changed / --emit-intake / --rule <id> / --json）

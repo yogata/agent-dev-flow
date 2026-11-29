@@ -8,7 +8,7 @@ updated: "2026-11-26"
 <!-- ADF-COVERS(implementation): REQ-009-001, REQ-009-003, REQ-009-004, REQ-009-005, REQ-009-040, REQ-009-041, REQ-009-042, REQ-009-043, REQ-009-044, REQ-009-046, REQ-009-047, REQ-009-048, REQ-009-049 -->
 <!-- ADF-COVERS(implementation): REQ-009-040, REQ-009-041, REQ-009-042, REQ-009-043, REQ-009-044 -->
 <!-- ADF-COVERS(design): REQ-009-053, REQ-009-054 -->
-<!-- ADF-COVERS(design): REQ-050-002, REQ-050-003, REQ-050-005, REQ-050-015, REQ-058-001, REQ-058-004, REQ-058-005, REQ-058-006, REQ-058-008, REQ-058-012（ジャンクション状態の判定と自己修復節が正本一致検査の design 実体。runtime-package-boundary.md から移管〔REQ-123-003〕） -->
+<!-- ADF-COVERS(design): REQ-050-002, REQ-050-003, REQ-050-005, REQ-050-015, REQ-058-001, REQ-058-004, REQ-058-005, REQ-058-006, REQ-058-008, REQ-058-012（ジャンクション状態の判定と自己修復節が原本一致検査の design 実体。runtime-package-boundary.md から移管〔REQ-123-003〕） -->
 
 # 導入スクリプトの使いやすさ詳細
 
@@ -104,20 +104,18 @@ dry-run の WOULD REMOVE 予測対象は stale junction と stale shim の両方
 
 `apply` 完了後、同一条件で `check` を再実行した際に処理対象となった乖離が残存しないことを同期完了条件とする。最終 `check` が正常状態へ収束しない場合は再同期完了とは判定しない。
 
-archive installer（junction 方式ではない）は本契約の直接対象外とし、同等の収束契約が必要かどうかの評価を本契約の実装対象に含めない。
-
 ### ジャンクション状態の判定と自己修復（runtime-package-boundary.md から移管〔REQ-123-003〕）
 
-両公開入口は、各ジャンクション対象の有無と解決先の一致を同じ正本解決条件で確認する（REQ-050-002/003、REQ-058-012）。判定と挙動は両公開入口・両ホスト・全モードに適用する。
+両公開入口は、各ジャンクション対象の有無と解決先の一致を同じ原本解決条件で確認する（REQ-050-002/003、REQ-058-012）。判定と挙動は両公開入口・両ホスト・全モードに適用する。
 
 | 状態 | 判定基準 | 挙動 |
 |------|----------|------|
-| 正常（correct target） | ジャンクションが存在し解決先が現行正本解決（LocalMode 含む）と一致 | apply 維持 / check OK 報告 / dry-run 変更なし報告 |
-| wrong target（管理物） | 解決先が現行正本と不一致（旧正本含む）。Test-ManagedProjectionJunction / Test-ManagedSenpiJunction が管理対象投影物と判定 | apply 削除して現行正本へ再作成（自己修復）/ check NG 報告 / dry-run 予測表示（REQ-058-004） |
-| wrong target（管理物と確認できない） | 解決先が正本候補外など管理対象と判定できない | apply 自動置換せず保持し衝突を報告して非正常終了 / check NG 報告 / dry-run 保持を報告 |
+| 正常（correct target） | ジャンクションが存在し解決先が現行原本解決（LocalMode 含む）と一致 | apply 維持 / check OK 報告 / dry-run 変更なし報告 |
+| wrong target（管理物） | 解決先が現行原本と不一致（旧原本含む）。Test-ManagedProjectionJunction / Test-ManagedSenpiJunction が管理対象投影物と判定 | apply 削除して現行原本へ再作成（自己修復）/ check NG 報告 / dry-run 予測表示（REQ-058-004） |
+| wrong target（管理物と確認できない） | 解決先が原本候補外など管理対象と判定できない | apply 自動置換せず保持し衝突を報告して非正常終了 / check NG 報告 / dry-run 保持を報告 |
 | ジャンクション以外のパス | パスが存在するがジャンクションでない | 全モードでエラー停止・報告 |
 
-- 正本解決は `Get-TargetSourcePath`（install・self-sync それぞれの実装）を使い src 配下は LocalMode の有無で切り替わる。修復可否判定は `Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction` を再用する。旧正本を向くリンクも管理対象投影物として修復可能に含め（REQ-099-012）正本候補外は自動置換しない。修復はジャンクションの削除・再作成に限定し旧正本側の実体を移動・削除せず依存生成・通信を行わない。dry-run は予測表示のみで check・dry-run はリンク先を変更しない（REQ-050-005）。修復予定ありの dry-run 終了コードは 0、check の乖離は 1。apply は検出乖離を解消し同一条件の check 再実行で残存しないことを収束とする（REQ-050-015、REQ-058-006）。衝突・修復失敗の apply を正常終了にしない。自己修復は LocalMode・通常版の両方に適用され種別切り替え後の旧接続先残存は apply 再実行で復元される。管理対象外リンク・実ディレクトリ・repo-local 資産の保護は本 Design「stale 管理投影物の廃止時クリーンアップと同期完了条件」を参照（REQ-058）
+- 原本解決は `Get-TargetSourcePath`（install・self-sync それぞれの実装）を使い src 配下は LocalMode の有無で切り替わる。修復可否判定は `Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction` を再用する。旧原本を向くリンクも管理対象投影物として修復可能に含め（REQ-099-012）原本候補外は自動置換しない。修復はジャンクションの削除・再作成に限定し旧原本側の実体を移動・削除せず依存生成・通信を行わない。dry-run は予測表示のみで check・dry-run はリンク先を変更しない（REQ-050-005）。修復予定ありの dry-run 終了コードは 0、check の乖離は 1。apply は検出乖離を解消し同一条件の check 再実行で残存しないことを収束とする（REQ-050-015、REQ-058-006）。衝突・修復失敗の apply を正常終了にしない。自己修復は LocalMode・通常版の両方に適用され種別切り替え後の旧接続先残存は apply 再実行で復元される。管理対象外リンク・実ディレクトリ・repo-local 資産の保護は本 Design「stale 管理投影物の廃止時クリーンアップと同期完了条件」を参照（REQ-058）
 
 REQ-009-042 が要求するヘルプの3モード説明もこの定義に従い、clone 軸の説明を含まない。
 
@@ -151,7 +149,7 @@ check モードは静的構成検査に加えて、配布物の主要な機械�
 - dry-run 入口を持たない機械工程 script に対しては、入力検証相当の検証方法（入力 JSON の契約検証、依存ツールの存在確認）を script 契約に定めてから check の検証対象へ組み込む
 
 - 検査入力は、配布先の実際の consumer 条件のうち書式・存在・パス条件の水準を表現する fixture で構成する: 有効な書式の REQ 行 ID のサンプル（Case 非依存の値）、consumer 配置に実在するゲート実行体の参照、解決可能なパス。Case 固有のフィールド（PR 番号、ブランチ、definitionEdits、unclosed_cases 等）を導入時に要求せず、検査自体をエージェントの事前準備に依存させない（機械的な probe として自己完結する）。空 JSON の受理拒否、bun の起動、script ファイルの存在、対象集合が空の入力の受理を、実行時前提の検証成立の証拠としない。入力書式の契約は script 契約の既定に従い、検査入力は、検証対象 script の入力検証経路（--validate-input）が必須とする品質ゲート等の必須入力を過不足なく含み、検証対象 script 側の必須入力の追加・変更に追随する。検査入力の陳腐化に起因する誤 divergence を導入時整合検査の報告に含めない
-- 検証は前提が揃う正例と前提を欠く負例の対照で成立を確認する。不足条件は隔離複写または fixture で構成し、producer 正本を移動・削除せず、管理対象ファイルを変更しない（REQ-050-005）
+- 検証は前提が揃う正例と前提を欠く負例の対照で成立を確認する。不足条件は隔離複写または fixture で構成し、producer 原本を移動・削除せず、管理対象ファイルを変更しない（REQ-050-005）
 - 機械工程検査節の検出結果は節見出しと検証対象ごとの結果行で判読可能に報告する。終了コードへの反映と divergence の統一集約（本節の既存規定）を維持しつつ、機械工程検査節は installer 全体の他の divergence の有無に依存せず節単独で検出結果を判読できる
 - 検査入力 JSON の一時配置は対象 script 契約の置き場所指針に従う。横断依存検査の検査入力は workspace 外一時領域へ置かず、project root 内の契約に従う位置へ置く
 
@@ -301,6 +299,6 @@ PowerShell の comment-based help 仕様は、スクリプトヘルプが「ス�
 
 ## v4 adapter 境界への接続
 
-導入スクリプト（install/self-sync）が扱う配備形態（junction・copy・投影構造）は v4 の Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-036）の配備層に属する。スクリプトの使いやすさ契約（本 Design 既有）は不変である。
+導入スクリプト（install/self-sync）が扱う配備形態（junction・copy・投影構造）は v4 の Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-073）の配備層に属する。スクリプトの使いやすさ契約（本 Design 既有）は不変である。
 
 定義の所有は responsibility-boundaries へ参照する。既存節は不変とする。

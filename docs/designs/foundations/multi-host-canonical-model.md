@@ -29,23 +29,23 @@ ADF 共通原本（src/common/）とホスト別接続領域（src/opencode/、s
 
 ### Codex・Antigravity の配布接続
 
-- Codex・Antigravity のホスト接続領域は文書管理、コマンド、スキルの公開接続を所有する。ホスト非依存の業務・安全・品質の原本は src/common/ に保ち、両ホストの業務正本を複製しない。
+- Codex・Antigravity のホスト接続領域は文書管理、コマンド、スキルの公開接続を所有する。ホスト非依存の業務・安全・品質の原本は src/common/ に保ち、両ホストの業務原本を複製しない。
 - Senpi と同様にスキル名を入口とし、呼出し対応表で業務名と引数を共通コマンド契約に写す。対応スキルに重複していない入力契約、編集範囲等も入口で適用する。
 - 配布実行面の .opencode/ 参照を用途・適用ホスト別に記録する。ホスト固有の参照は接続に閉じ、共通実行に必要な参照は共通原本または選択ホストの接続先へ解決する。既存 OpenCode 専用参照は必要な範囲に限って維持する。
 - 既存能力と要求される契約の対応をホスト別に記録する。ADF から取り込んだ機能は対応根拠を明示し、ホストに同等機能がある場合は不足と判断した理由を添える。
 
 ## 投影モデルと installer 対象選択
 
-投影の形態は junction 投影（`src/common/skills/agentdev-*` → `.opencode/skills/agentdev-*`）と copy 投影（repo-local 正本の実ファイルコピー）の2系統がある。copy 投影は repo-local・配布対象外の正本（repo-agentdev-integrity 等、`repo-*` carve-out 対象）に適用し、正本と投影の両方を git 管理する。copy 投影の整合は IR-016（ファイル集合・内容一致）と IR-068（skill-projection-manifest.yaml の copy_projections 登録突合）が検査する（DEC-065 決定3、REQ-002-020 の限定例外）。
+投影の形態は junction 投影（`src/common/skills/agentdev-*` → `.agents/skills/agentdev-*`）と copy 投影（repo-local 原本の実ファイルコピー）の2系統がある。スキルの入口投影は4エージェント（OpenCode、Senpi、Codex、Antigravity）の共通配置 `.agents/skills/` へ統一し、ホスト別の複製入口投影（`.opencode/skills/agentdev-*`、`.senpi/skills/agentdev-*`）は配置しない。4エージェントはいずれも `.agents/skills/` を読めることを前提とする。この前提の実機確認の範囲は「新ホスト対応の検証」節と REQ-099-024 の保証範囲に従い、本節の記述はこの前提を超える保証をしない。copy 投影は repo-local・配布対象外の原本（repo-agentdev-integrity 等、`repo-*` carve-out 対象）に適用し、原本と投影の両方を git 管理する。copy 投影の整合は IR-016（ファイル集合・内容一致）と IR-068（skill-projection-manifest.yaml の copy_projections 登録突合）が検査する（DEC-065 決定3、REQ-002-020 の限定例外）。
 
 - installer（scripts/install.ps1、scripts/self-sync.ps1）は単一公開入口と check/dry-run/apply を維持する。対象リポジトリへ導入・同期する場合は、配置対象を OpenCode、Senpi、Codex、Antigravity の4エージェントから選び、各エージェントの単独と空でない全組み合わせを指定できる。全てを外した空の選択は選択肢に含めない。OpenCode のみ、Senpi のみ、両方の既存選択と明示指定による変更は同じ意味で保つ。Codex・Antigravity は、利用者が選んだリポジトリに選択したホストのみ投影する。ホーム全域への投影は行わない。新ホスト間および既存ホストとの管理境界を分離する。
 - 選択の入力と解決は scripts/install.ps1 および scripts/self-sync.ps1 が担う。OpenCode と Senpi は `-Hosts`（`none`、`opencode`、`senpi`、`both`）、Codex と Antigravity は `-AgentHosts`（`none`、`codex`、`antigravity`、`both`）で受け付け、両者を1つの選択集合へ解決する。`-Hosts none` は OpenCode・Senpi を選ばない指定であり、Codex・Antigravity だけを選ぶ指定を可能にする。両方とも `none` の空の選択は拒否する。scripts/install.ps1 の新規導入では対話ウィザードで4エージェントを個別に問う。非対話で起動して選択が省略された場合は指定方法を案内し、更新や self-sync で省略された場合は記録された選択（または配置検出、未配置の本体リポジトリは OpenCode のみ）を維持する。更新でどちらかの引数だけを指定した場合は、省略された引数のエージェント群は記録された選択を維持し、指定された引数のエージェント群だけを置き換える。新規導入でどちらかの引数だけを指定した場合は、もう片方の引数の指定方法を案内する。
-- 選択の集合は成功した適用の後に導入先の .agentdev/install-state.json へ記録し、check、dry-run、apply で共有する。記録は4エージェントの選択集合1つ（空でない `selectedAgents`）を正本とし、Codex と Antigravity の選択を個別に含む。check と dry-run は記録を変更しない。同じ選択の再実行で配置に差を出さない。リリース ZIP 版では、配置した管理対象コピーのパスと内容の要約も同じ記録に含め、所有の確認に使う。記録が読めないまたは値が不正な場合は選択を推定せず、明示選択を求めて停止する。
-- 選択の記録がない既存導入では、所有を確認できる .opencode/、.senpi/ の配置と、既存の記録に残っている Codex・Antigravity の選択（`agentHosts`）から選択を補助的に判定し、確定できる選択は保持する。.agents/skills/ の存在だけでは Codex と Antigravity のどちらを選んだか確定できないため、曖昧な場合は明示選択を案内する。記録に選択がある場合は記録を正本とし、配置からの推定で選択を置き換えない。
-- エージェントの切替は管理対象の配置だけを変更する。切替の dry-run が示した内容を apply が反映し、その後の check に合格する。原本、利用者の設定とスキル、残すエージェントの資産を保持する。チェックアウト版で除去するのは管理リンクと installer が生成した補助ファイル、リリース ZIP 版では、導入の記録にありかつ記録した内容の要約と一致する配布コピーに限る。記録にない配布コピー、記録から変わっている配布コピー、所有を確認できない資産は保持して処理結果に衝突を示し、apply を正常終了させず、選択の記録を更新しない。
-- Codex と Antigravity は .agents/skills/ を共有できる。片方だけを選択した場合に、同じリポジトリを開いたもう片方からも共有スキルが見えることを許容する。共有スキルはどちらかが選択されている間は維持し、両方を選択から外して別のエージェントに切り替えたときは所有が確認できる共有配置だけを除去する。
+- 選択の集合は成功した適用の後に導入先の .agentdev/install-state.json へ記録し、check、dry-run、apply で共有する。記録は4エージェントの選択集合1つ（空でない `selectedAgents`）を基準とし、Codex と Antigravity の選択を個別に含む。check と dry-run は記録を変更しない。同じ選択の再実行で配置に差を出さない。記録が読めないまたは値が不正な場合は選択を推定せず、明示選択を求めて停止する。
+- 選択の記録がない既存導入では、接続投影（OpenCode の `.opencode/`、Senpi の `.agents/agentdev/senpi`、Codex の `.agents/agentdev/codex`、Antigravity の `.agents/agentdev/antigravity`）と、既存の記録に残っている Codex・Antigravity の選択（`agentHosts`）から選択を補助的に判定し、確定できる選択は保持する。入口投影 `.agents/skills/` は4エージェントの共通配置であり、どのホストが選択されているか確定できないため、選択判定の材料に含めない。確定できない場合は選択を推定せず、明示選択を案内して停止する。記録に選択がある場合は記録を基準とし、配置からの推定で選択を置き換えない。
+- エージェントの切替は管理対象の配置だけを変更する。切替の dry-run が示した内容を apply が反映し、その後の check に合格する。原本、利用者の設定とスキル、残すエージェントの資産を保持する。チェックアウト版で除去するのは管理リンクと installer が生成した補助ファイルに限る。記録にない配布コピー、記録から変わっている配布コピー、所有を確認できない資産は保持して処理結果に衝突を示し、apply を正常終了させず、選択の記録を更新しない。
+- 入口投影 `.agents/skills/` は4エージェント（OpenCode、Senpi、Codex、Antigravity）の共通配置であり、選択が空でない限り配置する。同じリポジトリを開いた選択外のホストからも共通スキルが見えることを許容する。接続投影（`.opencode/`、`.agents/agentdev/senpi`、`.agents/agentdev/codex`、`.agents/agentdev/antigravity`）は選択されたホストごとに配置し、選択から外れたホストの接続投影を除去する。`.agents/agentdev/common` は Codex または Antigravity が選択に残る限り保持する共有配置であり、Senpi を選択している場合も Senpi 接続モジュールの依存先として配置する。Senpi・Codex・Antigravity のすべてを選択から外して切り替えたときは、依存するホストがなくなった `.agents/agentdev/common` を除去する。
 - 選んだエージェントの配置に必要な資産と依存を検査する。OpenCode を選ばない導入は、OpenCode 用 textlint の依存実体や OpenCode 用 third-party Skill の配置を要求しない。OpenCode を選択した場合は既存の必要な検査が働く。配置検査と各エージェントでの実行確認は区別する。
-- Codex・Antigravity を選択した導入では、command 本文、Skill 探索の共通 lib、agentdev_gh の engine と gh 用 runner、ホスト接続領域の adapter も、導入先リポジトリの .agents/agentdev/（AgentDevFlow が所有する配置先。共有スキルの配置先 .agents/skills/ とは別の領域）配下へ原本の src/ と同じ相対構造（common/ と codex/・antigravity/ を兄弟とする構成）で配置する。ホスト接続領域のモジュールはこの配下で相対 import を解決し、展開元のリポジトリと OpenCode の配置先に依存しない。Skill 探索の adapter は command 本文の root を展開元リポジトリの src/common/commands/agentdev に固定せず、導入先の .agents/agentdev/common/commands/agentdev から解決する。チェックアウト版では管理リンク、リリース ZIP 版では実ファイルで配置する。
+- Codex・Antigravity を選択した導入では、command 本文、Skill 探索の共通 lib、agentdev_gh の engine と gh 用 runner、ホスト接続領域の adapter も、導入先リポジトリの .agents/agentdev/（AgentDevFlow が所有する配置先。共有スキルの配置先 .agents/skills/ とは別の領域）配下へ原本の src/ と同じ相対構造（common/ と codex/・antigravity/ を兄弟とする構成）で配置する。ホスト接続領域のモジュールはこの配下で相対 import を解決し、展開元のリポジトリと OpenCode の配置先に依存しない。Skill 探索の adapter は command 本文の root を展開元リポジトリの src/common/commands/agentdev に固定せず、導入先の .agents/agentdev/common/commands/agentdev から解決する。チェックアウト版では管理リンクで配置する。
 - 共通原本への投影は同一 ADF 版に整合させる。ホスト別の管理範囲を分離し、片方の更新・除去は他方を壊さない。repo-local 資産（third-party Skill 配置、.agentdev/extensions/**）とユーザー設定（AGENTS.md の harness 選定記述等）を書込み対象から保護する。再実行は冪等とし、不要な登録を増やさない。
 - CLI 未導入でも配置可能とし、配置検査と実行環境の診断を区別する。OmO 版は診断・互換確認にのみ使用する。
 
@@ -59,7 +59,7 @@ ADF 共通原本（src/common/）とホスト別接続領域（src/opencode/、s
 - agentdev-gh、agentdev-third-party の2系統のホスト間接続について、共通処理（Tool engine への変換、入力検査、契約解釈）とホスト固有処理（OpenCode・Senpi 各自の登録、権限、実行文脈、失敗処理）を区別する（B3-5e）。共通処理は共通原本領域が所有し、ホスト固有処理は各ホスト接続領域が所有する
 - 同等試験の共通判定部分は共通側へ移設し、接続差の試験は各ホストが保持する。公開契約が両ホストで同一に保たれること（現行の主要接続試験の水準を下げないこと）、共通契約の検証とホスト固有の検証の区別、共通エンジンの試験と接続試験の目的の区別の文書化、重複していた管理箇所の削減を確認する。実ホストでの実測は要求しない（実施計画の前提条件1）
 - 試験の目的区別（共通エンジン試験と接続試験）: 共通エンジンの試験（`src/common/` 配下。Tool 操作契約・fail-closed ゲート・VERIFY・バックエンド実装、および両ホストの登録 surface 経由で同一となる共通判定〔読み戻し検証、物理ラベル写像、終了経路、能力欠落の fail-closed。移設先は `src/common/tools/agentdev-gh/tests/four-combination-shared.ts`、`src/common/tools/agentdev-gh/tests/missing-capability-shared.ts`〕）と接続試験（`src/opencode/`・`src/senpi/` 配下。登録 surface の構築、実行 context 形の変換、ホスト向け投影パスの解決）を区別する。共通判定の本体は共通側 helper へ一元化し、各ホスト試験は接続差の検証のみを保持する
-- 両ホストのツール説明（description）は共通正本の定数（`AGENTDEV_GH_TOOL_DESCRIPTION`、`AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION`）を単一参照とし、公開スキーマ（各 `REQUEST_PROPERTY_SCHEMA`）と併せて各ホストの契約テストが正本同一参照を固定する（J-001 型のツール説明・試験条件の二重保守による更新漏れの再発防止構造）
+- 両ホストのツール説明（description）は共通原本の定数（`AGENTDEV_GH_TOOL_DESCRIPTION`、`AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION`）を単一参照とし、公開スキーマ（各 `REQUEST_PROPERTY_SCHEMA`）と併せて各ホストの契約テストが原本同一参照を固定する（J-001 型のツール説明・試験条件の二重保守による更新漏れの再発防止構造）
 
 ### Codex・Antigravity の GitHub 接続と保証範囲
 

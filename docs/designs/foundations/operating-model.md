@@ -71,7 +71,7 @@ REQ / Decision / Design / Implementation / Evidence の意味境界（What/Why/H
 
 成果物種別ごとの正式確定の独立性（REQ-105-009）。後続実装、Issue、PR の存在または完了を一律の確定条件とせず、要求・設計の各成果物の正式確定を成立させる。実装前の設計確定を設計成果物単独で成立させ、独立設計書を採用しない案件では設計文書の作成を確定条件としない。正式確定の構造判定（agentdev-artifact-semantics の finalize）は後続工程の成果物を要求しない。
 
-判定と正規の確定操作・確定状態の区別（REQ-105-010、REQ-105-011）。正式確定の構造判定（agentdev-artifact-semantics の finalize。判定器は副作用を持たず、designValidity は常に not-evaluated-by-this-tool、requirementSatisfaction は常に not-assessed-by-this-tool を返す）は判定であり確定操作を伴わない。判定結果（finalized: true 等）だけを根拠に確定状態を反映・完了扱いとしない。確定可否判断では、構造判定の成立（対応宣言・検証資料の実在と対応の成立）と、検証が実際に成立していること（機械検査結果、内容評価、検証証拠）を区別して扱い、上流との内容整合の確認を含める。構造的な成立や検証資料の存在だけを根拠に正式確定可能と判定しない。この内容評価は閉じた意味判断であり判定器へ組込まない（REQ-096 の判断方法3分類に従う）。
+構造事実の提供と正規の確定操作・確定状態の区別（REQ-105-010、REQ-105-011）。agentdev-artifact-semantics の finalize は、対応宣言・検証資料の実在と対応の成立という構造的成立とその証拠一覧の提供だけを行い、確定を表す判定値（finalized、confirmed）を返さない。判定器は副作用を持たず、designValidity は常に not-evaluated-by-this-tool、requirementSatisfaction は常に not-assessed-by-this-tool を返す。構造事実だけを根拠に確定状態を反映・完了扱いとしない。確定可否判断では、構造的成立（対応宣言・検証資料の実在と対応の成立）と、検証が実際に成立していること（機械検査結果、内容評価、検証証拠）を区別して扱い、上流との内容整合の確認を含める。構造的な成立や検証資料の存在だけを根拠に正式確定可能と判定しない。この確定可否判断は閉じた意味判断であり、Workflow 側（case-close の Design 確定フロー、工程駆動の確定権限）が所有し、判定器へ組込まない（REQ-096 の判断方法3分類に従う）。
 
 確定状態の反映は各成果物種別の既存状態規則が定める正規の確定経路で実行する。変更駆動では case-close の Design 確定フロー（docs/designs/commands/case-close.md「Design 状態評価の棚卸し制」）が draft から accepted への昇格と docs/designs/README.md status 列の同時更新を担い、Design 保存内部責務は accepted を付与しない。工程駆動では v51 工程駆動モデル（docs/designs/workflows/phase-driven-collaboration-model.md「実行主体と責務境界」）のとおり確定（Design の draft から accepted への昇格、Decision の状態遷移）の権限と経路を既存のまま維持し、経路別所有境界は v51 工程遷移・双経路併存モデルと整合させる。確定状態の反映では権限外の状態変更を行わず、既存の一覧・索引との整合を維持する。
 

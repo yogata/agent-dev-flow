@@ -16,7 +16,7 @@ updated: "2026-11-21"
 
 ## 目的
 
-`/agentdev/backlog-auto` 公開コマンド。backlog 整理サイクル（inspect-docs → 昇格3系統 → backlog-review）を1 回起動で実行する薄いオーケストレータの公開 interface を定義する。workflow 実装本体は `agentdev-workflow-backlog-auto` Workflow Skill が所有する。対象は、backlog 整理サイクルに加えて RU 一式の要件定義・実行・検証・統合・全体完了判定・パッチリリース作成への接続（一気通貫実行）まで拡張する。一気通貫実行の実行契約は REQ-114 が所有する。
+`/agentdev/backlog-auto` 公開コマンド。backlog 整理サイクル（inspect-docs → 昇格3系統 → backlog-review）を1 回起動で実行する薄いオーケストレータの利用者向け入口、引数の受渡し、Workflow Skill への委譲宣言を定義する。入出力契約と確認境界は対応する公開 Workflow Skill（`agentdev-workflow-backlog-auto`）が正規所有する。workflow 実装本体は `agentdev-workflow-backlog-auto` Workflow Skill が所有する。対象は、backlog 整理サイクルに加えて RU 一式の要件定義・実行・検証・統合・全体完了判定・パッチリリース作成への接続（一気通貫実行）まで拡張する。一気通貫実行の実行契約は REQ-114 が所有する。
 
 既存5処理（内部 workflow: inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review）は置換しない。backlog-auto は backlog-driven の要求入口であり、整理結果（RU）は req-define → case-auto へ接続する。
 
@@ -28,7 +28,7 @@ updated: "2026-11-21"
 
 inspect/promote 収束後、backlog-review/RU 生成後、req-define 完了後、case-auto バッチ投入の各境界で、成立した永続状態に対応するハンドオフを出力できる。入力集合または一式識別子、成立を裏付ける既存ファイルと `set-state`（作成済みの場合）、git の参照、関連 Issue/PR 番号、既存の再開入口を含める。子の詳細は [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) から必要な範囲だけ参照する。
 
-新規セッションでは既存の証拠と正規状態を突合し、未完了部分のみを冪等に継続する。昇格の合流、承認、一式完了判定、リリース条件を保ち、通常の一回起動に手動コマンド入力を追加しない。チェックポイントは終了済みの証拠でも、新しい工程状態の正本でもない。
+新規セッションでは既存の証拠と正規状態を突合し、未完了部分のみを冪等に継続する。昇格の合流、承認、一式完了判定、リリース条件を保ち、通常の一回起動に手動コマンド入力を追加しない。チェックポイントは終了済みの証拠でも、新しい工程状態の原本でもない。
 
 ## 出力
 

@@ -12,7 +12,7 @@ updated: 2026-11-18
 
 ## 目的
 
-inbox/ から正規化、分類、8軸評価、廃棄判定、既存対策確認、HITL 承認を経て採用済み成果物を生成する。
+inbox/ から正規化、分類、多軸評価、廃棄判定、既存対策確認、HITL 承認を経て採用済み成果物を生成する。
 `.opencode/` 直接反映は禁止。
 backlog-review 経由で RU 化する。
 
@@ -64,7 +64,7 @@ learning-promote は change_nature と併せて、observed_evidence（根拠と�
 
 ## 出力
 
-- `.agentdev/backlog/learning/evaluation-report.md`（8軸評価レポート）
+- `.agentdev/backlog/learning/evaluation-report.md`（評価レポート）
 - `.agentdev/backlog/learning/promoted/{category}-{name}.md`（採用済み成果物、フラット構造）
 - `.agentdev/backlog/learning/deferred/`（inbox 移動分追記）
 - `.agentdev/backlog/learning/inbox/`（処理済みエントリファイルの削除）
@@ -85,7 +85,7 @@ learning-promote は change_nature と併せて、observed_evidence（根拠と�
 - フェーズ2-5 Normalize→Classify→Evaluate→Dispose→HITL:
   - 正規化（inbox は全面、deferred は候補本文のみ）
   - 問題クラス分類
-  - 8軸評価
+  - 多軸評価
   - evaluation-report 生成
   - 廃棄判定（11カテゴリ + duplicate）+ 昇華可能性評価（現行は REQ-038 系）。無条件の自動 REQ 化を禁止し、昇華不能な知見は `deferred/` の living pool で維持する
   - 既存対策確認（既存対策優先、新規 X 化より既存 X へ反映）
@@ -101,7 +101,7 @@ learning-promote は change_nature と併せて、observed_evidence（根拠と�
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-010、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
 - workflow 実装本体（フェーズ構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-learning-promote`）が所有し、本 Design はこれらを複製しない。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（command 定義本文に soft guard 宣言節を持たない構成である）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
@@ -115,9 +115,9 @@ learning-promote は change_nature と併せて、observed_evidence（根拠と�
 
 本節は learning-promote における自律確定の判定位置とHITLフォールバックの実行詳細を所有する。判断確定の境界は REQ-096（ADF判断アーキテクチャ）の共通原則に従い、詳細判定表は responsibility-boundaries Design（ADF判断アーキテクチャ詳細基準節）が集約所有する（本 Design と Workflow Skill は同一内容を重複保持しない）。
 
-### 8軸評価・廃棄判定・昇華可能性・既存対策確認後の自律確定判定の挿入位置
+### 多軸評価・廃棄判定・昇華可能性・既存対策確認後の自律確定判定の挿入位置
 
-問題クラス分類、8軸評価、廃棄判定、昇華可能性、既存対策との関係の評価を経て、取得可能な根拠で処置を正規契約からの導出または委譲された裁量の範囲で確定できる学習項目はユーザー承認なしで確定する（REQ-038-002）。最終確定は、ユーザー判断が必要な項目についてのみユーザーの判断を挟む確定ステップを経る（REQ-038-002）。
+問題クラス分類、多軸評価、廃棄判定、昇華可能性、既存対策との関係の評価を経て、取得可能な根拠で処置を正規契約からの導出または委譲された裁量の範囲で確定できる学習項目はユーザー承認なしで確定する（REQ-038-002）。最終確定は、ユーザー判断が必要な項目についてのみユーザーの判断を挟む確定ステップを経る（REQ-038-002）。
 
 ### 部分自律確定の実行手順
 
@@ -154,14 +154,14 @@ deferred・未処理項目を自動削除しない既存の安全境界は維持
 
 - [backlog-review.md](backlog-review.md)（後続コマンド（RU 生成））
 - `agentdev-workflow-learning-promote` skill（workflow 実装本体）
-- `agentdev-learning-pipeline` skill（全判定基準、スコアリングルール、提示形式、承認フロー）
+- `agentdev-learning-pipeline` skill（全判定基準、意味評価の方針、提示形式、承認フロー）
 - `agentdev-learning-capture` skill（capture 層（独立スキル））
 - REQ-038（学習パイプライン（learning））
 
 ## adversarial-review 挿入境界（learning-promote）
 
 本節は learning-promote の review 挿入境界を正典として所有する（REQ-015-007）。
-共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件と停止条件、呼出失敗時取扱い）は `agentdev-adversarial-review` Design「adversarial-review caller integration 共通契約」節（REQ-014）が正規所有し、本節は再定義しない。
+共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件と停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review` が正規所有し、本節は再定義しない。
 本節は learning-promote 固有の発動条件、挿入位置、戻り先、evaluation-report 更新戻しループのみを所有する。
 
 ### 発動条件判定 Step と review 呼出 Step の分離（REQ-015-001/002/003）
@@ -177,7 +177,7 @@ learning-promote の統合は発動条件判定と review 呼出を分離する�
 learning-promote は adversarial-review を原則実行する（default-on、REQ-015-002）。
 発動条件は次のいずれも満たすこととする。
 
-- 判定対象（正規化済エントリ、問題クラス分類、8軸評価、廃棄判定、既存対策照合結果）が evaluation-report.md へ反映済みであること
+- 判定対象（正規化済エントリ、問題クラス分類、多軸評価、廃棄判定、既存対策照合結果）が evaluation-report.md へ反映済みであること
 - skip 条件（後述）に該当しないこと
 
 #### skip 条件（REQ-015-002、REQ-015-003）
@@ -192,7 +192,7 @@ skip 条件該当時は従来フローを維持する（REQ-015-003）。
 #### review 呼出 Step
 
 発動条件が成立した場合のみ、既存対策確認と判定結果提示の間に review 呼出を実行する。
-review 呼出は evaluation-report.md の判定結果（正規化、問題クラス分類、8軸評価、廃棄判定、既存対策照合）を review 対象として渡す。
+review 呼出は evaluation-report.md の判定結果（正規化、問題クラス分類、多軸評価、廃棄判定、既存対策照合）を review 対象として渡す。
 呼出失敗時（スキル不在、起動異常、timeout 等）は silent skip を禁止し、利用不能を報告した上で従来フローと既存 QG/HITL を維持する（REQ-014-010）。
 
 ### review 反映時の evaluation-report 更新戻しと関連 Step 再実行（REQ-015-007）
@@ -200,7 +200,7 @@ review 呼出は evaluation-report.md の判定結果（正規化、問題クラ
 review で accepted finding が提示され、呼出元が判定対象へ反映した場合、意味内容が変更されたときは evaluation-report.md の更新へ戻し、関連 Step を再実行する。
 手続きは次のとおり。
 
-1. accepted finding を判定対象（正規化結果、問題クラス分類、8軸評価、廃棄判定、既存対策照合）へ反映する（REQ-014-006）。反映は呼出元の責務であり、adversarial-review 自身は行わない
+1. accepted finding を判定対象（正規化結果、問題クラス分類、多軸評価、廃棄判定、既存対策照合）へ反映する（REQ-014-006）。反映は呼出元の責務であり、adversarial-review 自身は行わない
 2. 反映結果で evaluation-report.md を更新するため evaluation-report 生成へ戻る
 3. evaluation-report 生成（更新）→ 廃棄判定 → 既存対策確認 → 発動条件判定 → review 呼出の順に再実行する
 
@@ -224,5 +224,5 @@ handoff.md、promoted/ 等の成果物は review より後の工程で生成さ�
 |---|---|
 | learning-promote の発動条件、挿入位置、戻り先、evaluation-report 更新戻しループ | 本 Design（learning-promote command Design） |
 | 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、evaluation-report 更新戻しループの実装詳細） | `agentdev-learning-pipeline` domain skill Design（ACT-SPEC-013） |
-| 共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件、停止条件、呼出失敗時取扱い） | `agentdev-adversarial-review` Design（REQ-014） |
+| 共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件、停止条件、呼出失敗時取扱い） | 共通配布 Skill `agentdev-adversarial-review` |
 

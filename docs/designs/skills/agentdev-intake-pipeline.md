@@ -135,7 +135,7 @@ intake-promote が review 候補を確定する基準は次のとおり。
 
 ### 参照契約
 
-副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱いは adversarial-review Design「adversarial-review caller integration 共通契約」節（REQ-014）を正とし、本 Design は再定義しない。
+副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱いは共通配布 Skill `agentdev-adversarial-review` が正規所有する caller integration 共通契約を正とし、本 Design は再定義しない。
 intake-promote 本体は本節に従い候補判断と内部手続きを実行する。
 
 

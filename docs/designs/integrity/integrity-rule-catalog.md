@@ -203,7 +203,7 @@ AG-005 規則群（`lint_skills.ts`、RU-0018 / Issue #2179、PR #2184 で main 
 | description length 600 | hard | 単体 description が 600 文字を超過 |
 | description marker word / internal ID | hard | description への soft guard 等マーカー語または REQ-/DEC-/IR- 等内部 ID の混入 |
 | USE FOR 重複保持 | hard | description と本文（USE FOR 節）の重複保持 |
-| 後続トリガー語（AG-004） | hard | command-bound Workflow Skill の description における「単独起動」等後続トリガー語の欠落・不適合（command-bound のみ厳密検査） |
+| 後続トリガー語（AG-004） | hard | 単独起動防止の soft guard を維持する Workflow Skill（内部 lifecycle 段階、backlog 駆動）の description における「単独起動」等後続トリガー語の欠落・不適合（guard 維持対象のみ厳密検査） |
 | references 目次欠落 | hard | 300 行超の references ファイルにおける目次（TOC）欠落 |
 | 集約予算 350 | warn | description 平均 350 文字予算超過（N = `src/common/skills` 配下 SKILL.md ファイル数） |
 

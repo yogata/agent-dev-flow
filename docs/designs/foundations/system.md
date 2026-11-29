@@ -81,9 +81,9 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 
 ## Workflow Architecture Inventory
 
-各コマンドの分析カタログ（公開契約・主要処理段階・分岐・副作用・HITL・並列性・resume・durable state・Harness/Capability 依存・内部 workflow 構成の11分析軸）は、契約面を各 command Design、実装面を各 Workflow Skill Design が正規所有する。
+各コマンドの分析カタログ（公開契約・主要処理段階・分岐・副作用・HITL・並列性・resume・durable state・Harness/Capability 依存・内部 workflow 構成の11分析軸）は、公開操作の入出力契約と確認境界を除き、契約面を各 command Design、実装面を各 Workflow Skill Design が正規所有する。
 
-- public contract（入出力契約、副作用、HITL 境界、停止状態）→ command Design が正規文書、command 定義はその実行時投影。両者不一致時は command Design を正とする
+- public contract（入出力契約、副作用、HITL 境界、停止状態）→ 公開操作の入出力契約、利用者から見える重大な副作用・確認境界は対応する公開 Workflow Skill が正規文書、その他の public contract は command Design が正規文書、command 定義はその実行時投影。不一致時は各正規文書を正とする
 - workflow implementation（STEP、resume、並列性、durable state contract）→ Workflow Skill（`src/common/skills/agentdev-workflow-*/SKILL.md`。Design 登録は [../README.md](../README.md) の skill Design 一覧を参照）
 - 決定的処理・意味判断・Harness adapter・Project Extensions の責務分類 → [responsibility-boundaries.md](responsibility-boundaries.md)
 
@@ -123,7 +123,7 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 | 実装責務境界（判断方法・確定権限・HITL・Harness adapter・Project Extensions） | [responsibility-boundaries.md](responsibility-boundaries.md) |
 | runtime 実行（authority・直列化・冪等・fail-closed） | [runtime-execution-model.md](runtime-execution-model.md) |
 | durable state と再構成・恢復 | [durable-state-and-recovery.md](durable-state-and-recovery.md) |
-| 文書種別の基準境界・ライフサイクル・ディレクトリ配置規範・正本と投影 | [document-model.md](document-model.md) |
+| 文書種別の基準境界・ライフサイクル・ディレクトリ配置規範・原本と投影 | [document-model.md](document-model.md) |
 | 共通フォーマット規約（frontmatter・ID 体系・命名規則・URL 参照形式） | [patterns.md](patterns.md) |
 | 品質モデル（Quality/Verification/Evidence/Gate） | [quality-gate-model.md](../quality/quality-gate-model.md) |
 | 整合性契約・ルールカタログ・checker 実行契約 | [integrity-contracts.md](../integrity/integrity-contracts.md)、[integrity-rule-catalog.md](../integrity/integrity-rule-catalog.md)、[checker-execution-contracts.md](../integrity/checker-execution-contracts.md) |

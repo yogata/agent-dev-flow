@@ -78,10 +78,10 @@ GitHub版 / Local版等価性:
 
 操作カタログの完全列挙（20操作）は契約テストで固定し、対象外機能の追加を検出する。
 
-- agentdev-gh の操作一覧と定型入力検査の複数箇所管理（contracts.ts の名称配列と副作用分類、public-schema.ts の説明文列挙、specs-pr.ts・specs-release.ts・specs-issue.ts の定型入力検査）を、単一の正本へ一元化する（B3-5c）。操作の模擬追加で、正本1箇所の更新だけで全利用側へ反映されることを確認する。実装内部の変更箇所の数は合格基準としない
+- agentdev-gh の操作一覧と定型入力検査の複数箇所管理（contracts.ts の名称配列と副作用分類、public-schema.ts の説明文列挙、specs-pr.ts・specs-release.ts・specs-issue.ts の定型入力検査）を、単一の原本へ一元化する（B3-5c）。操作の模擬追加で、原本1箇所の更新だけで全利用側へ反映されることを確認する。実装内部の変更箇所の数は合格基準としない
 - 危険な操作が追加されないこと・操作種別・互換性の独立外部契約検査は現行のまま維持する
 - ローカル版 rules yaml（frontmatter・headings・labels・status）は操作用スキーマの記述にとどまらず、実行器が実行時に消費する機械可読定義として運用する（機械可読定義の記述と実行時の強制箇所の分離の解消、G-007）
-- 操作一覧と定型入力検査の正本は `src/common/tools/agentdev-gh/operation-catalog.ts` の `GH_TOOL_OPERATION_DEFINITIONS` 単一テーブルである（B3-5c・Epic #4026）。操作名称・副作用分類・入力フィールド宣言・not-a-record 様式を正本テーブルで所有し、`GH_TOOL_OPERATIONS` / `GH_TOOL_OPERATION_CATALOG` / 公開スキーマの enum と説明文 / specs の共通入力検査を派生させる。specs 登録（buildRequest / parseSuccess / verify の操作固有実装）は自動派生不可能な差分実装として正本テーブルの対象外である。共通入力検査の detail メッセージ文言は正本の定型形式へ正規化するが、機械契約（error code / field 名）は不変とする
+- 操作一覧と定型入力検査の原本は `src/common/tools/agentdev-gh/operation-catalog.ts` の `GH_TOOL_OPERATION_DEFINITIONS` 単一テーブルである（B3-5c・Epic #4026）。操作名称・副作用分類・入力フィールド宣言・not-a-record 様式を原本テーブルで所有し、`GH_TOOL_OPERATIONS` / `GH_TOOL_OPERATION_CATALOG` / 公開スキーマの enum と説明文 / specs の共通入力検査を派生させる。specs 登録（buildRequest / parseSuccess / verify の操作固有実装）は自動派生不可能な差分実装として原本テーブルの対象外である。共通入力検査の detail メッセージ文言は原本の定型形式へ正規化するが、機械契約（error code / field 名）は不変とする
 - ローカル版 rules yaml の実行時消費範囲（required フィールド、id パターン、role enum、forbidden フィールド、comment_seq minimum）は前書きの値域・必須・パターンの正である（G-007・Epic #4026）。`LocalIssueFrontmatter` の TS 型はコンパイル時契約として残置する。forbidden フィールド混入と required: true フィールド欠落の読取拒否（fail-closed）を実行時に強制する
 
 「third-party Skill 取得」操作契約:
@@ -121,7 +121,7 @@ Plugin / Hook の設定契約:
 
 ## v4 adapter 経由の harness 接続
 
-Custom Tool の操作契約（本 Design 既有）は、v4 では Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-036）を経由して harness へ接続する。現行の plugins/ による tool 登録配線（agentdev-gh-tool・agentdev-third-party-tool）がこの形態の OpenCode 実装例である。
+Custom Tool の操作契約（本 Design 既有）は、v4 では Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-073）を経由して harness へ接続する。現行の plugins/ による tool 登録配線（agentdev-gh-tool・agentdev-third-party-tool）がこの形態の OpenCode 実装例である。
 
 adapter の追加は必要になった時点で行い、未使用 adapter を先回りして実装しない。種別契約の正は REQ-052、操作契約の正は本 Design、境界定義の正は responsibility-boundaries が所有する。
 

@@ -192,14 +192,14 @@ agent 起動、background task、並列実行、context 管理は ADF 配布物�
 ## adversarial-review との委譲契約接続
 
 本節は adversarial-review caller integration（REQ-014）が委譲契約へ接続する際の適用を所有する。
-共通 caller integration 契約の正規所有者は adversarial-review Design であり（REQ-014-003）、本節は重複定義せず、委譲契約側からの接続のみを規定する。
+共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は重複定義せず、委譲契約側からの接続のみを規定する。
 REQ-003-011/012 の4状態契約（completed-pr/blocked/failed/delegation-unavailable）は維持し、adversarial-review 由来の結果は第5状態を増やさず既存状態へ折り畳む（REQ-014-012、lifecycle-state-machine Design）。
 
 ### 委譲種別と副作用境界
 
 adversarial-review は「委譲種別」の `semantic_review`（書き込み禁止型）として適用する。
 許可操作は `read_files`、`inspect_content`、`return_summary`、`return_evidence`、`return_artifact_body_when_requested` に限定し、`file_write`、`issue_pr_update`、`commit`、`push`、`user_confirmation` を forbidden とする（REQ-014-004）。
-レビュー結果保存用の新規正規 artifact 種別を導入せず、審議結果は呼出元へ中間成果として返却する（REQ-014-005、adversarial-review Design「副作用禁止と新規 artifact 非生成」節参照）。
+レビュー結果保存用の新規正規 artifact 種別を導入せず、審議結果は呼出元へ中間成果として返却する（REQ-014-005、共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節参照）。
 
 ### review 経路での parent_decision_required / decision_context 適用
 
@@ -243,7 +243,7 @@ adversarial-review の呼出失敗時（スキル不在、起動異常、timeout
 
 ### 正規所有者マトリックス参照
 
-本節と adversarial-review Design「正規所有者マトリックス」節（REQ-014-011）との間で意味の重複、矛盾を生じない。
+本節と REQ-014-011（正規所有者マトリックス）との間で意味の重複、矛盾を生じない。
 委譲契約の一般概念（委譲時最小契約、委譲種別、制約）は本 Design の既存節が正であり、adversarial-review 固有の適用のみを本節が所有する。
 
 ## 構造化文脈引き継ぎ（委譲時）の直列化契約

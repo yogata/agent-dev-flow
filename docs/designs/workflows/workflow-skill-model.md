@@ -8,26 +8,27 @@ updated: 2026-11-29
 <!-- ADF-COVERS(implementation): REQ-002-001, REQ-002-002, REQ-002-003, REQ-002-004, REQ-002-017, REQ-002-018, REQ-002-034 -->
 <!-- ADF-COVERS(implementation): REQ-027-001, REQ-027-002, REQ-027-003 -->
 <!-- ADF-COVERS(design): REQ-125-004, REQ-125-005, REQ-125-008 -->
+<!-- ADF-COVERS(design): REQ-002-001, REQ-027-002 -->
 
 # Workflow Skill Model
 
 ## 目的
 
 Command / Workflow Skill / Capability Skill の責務、依存方向、1:N分割基準、配置契約を定義する。
-DEC-010（責務3層分化と1:N分割原則）の実装詳細を正規所有する。
+DEC-076（責務3層分化と1:N分割原則）の実装詳細を正規所有する。
 本 Design は REQ-027-001 に基づき Capability Skill model（定義・配置・参照契約・1:N分割基準・依存方向）の正規所有者となる。
 REQ-027 は境界宣言のみを持ち、本節が詳細実装を正規所有する。
 
 ## Command 責務
 
-Command は利用者向け入口、入力契約、最終出力、利用者から見える重大な副作用・確認境界、Workflow Skill への
-委譲のみを正規所有する。workflow の工程一覧、STEP、内部順序、公開順序の要約を正規所有しない
-（REQ-002-001）。
+Command は利用者向け入口、引数の受渡し、Workflow Skill への委譲宣言を正規所有する。入出力契約（入力契約・最終出力）、
+利用者から見える重大な副作用・確認境界は正規所有せず、対応する公開 Workflow Skill が正規所有する
+（REQ-002-001）。workflow の工程一覧、STEP、内部順序、公開順序の要約を正規所有しない。
 
-- Command が記述するもの: 入口と引数、入力契約、最終出力、利用者から見える重大な副作用・確認境界、
-  Workflow Skill への委譲宣言、Command 固有の利用者向け境界（ID 付与なし）
-- Command が記述しないもの: 工程表、STEP 一覧、公開順序の要約、Workflow Skill の内部構造
-  （reference パス、STEP 識別子）、型由来の標準契約（継承により省略）、実装手順
+- Command が記述するもの: 入口と引数の受渡し、Workflow Skill への委譲宣言
+- Command が記述しないもの: 入力契約、最終出力、利用者から見える重大な副作用・確認境界（公開 Workflow Skill が
+  正規所有する。Command 単体では契約の全文を確認できない）、工程表、STEP 一覧、公開順序の要約、
+  Workflow Skill の内部構造（reference パス、STEP 識別子）、型由来の標準契約（継承により省略）、実装手順
 - Command は Workflow Skill 名レベルで委譲し、内部 STEP・reference パスへ依存しない（REQ-002-017 維持）
 
 ## Workflow Skill 責務
@@ -38,7 +39,9 @@ SKILL.md = control plane（STEP transition・STEP間参照）、STEP = resume po
 1:N 分割基準: 制御構造に実質差異がある場合に分割評価。
 operation 差だけの不必要分割は回避。
 
-Workflow Skill は workflow STEP を所有し、特定 Command の制御構造を持つ（REQ-002-001、REQ-002-002）。
+Workflow Skill は workflow STEP を所有し、特定 Command の制御構造を持つ（REQ-002-002）。
+公開操作に対応する Workflow Skill は、当該公開操作の業務契約（入出力契約、利用者から見える重大な副作用・確認境界）を正規所有する（REQ-002-001）。
+対応する Command からの起動と直接起動のいずれでも同一の業務契約が適用される。
 
 ### Workflow 型分類と標準構成（STEP model 対象型と対象外型）
 
@@ -49,7 +52,7 @@ Workflow Skill は STEP model の適用有無により次の4型に分類され�
 | 標準型 | req-define、case-open、case-ready、case-revise、case-run、case-close、case-auto、intake-promote、learning-promote、backlog-review、backlog-auto、inspect-promote | 対象 | 持つ（DEC-011） |
 | capture-only 型 | third-party-sync | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
 | read-only-diagnostic 型 | inspect-docs、inspect-skills | 対象外 | 持たない。工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する |
-| 対話操作完結型 | issue | 対象外 | 持たない。各操作が1完結単位であり、追跡Issue自体が durable state（管理単位・永続状態）であるため、中断時は同一指示から再実行して現在状態を再構成できる |
+| 対話操作完結型 | issue、migrate | 対象外 | 持たない。各操作が1完結単位であり、追跡Issue自体が durable state（管理単位・永続状態）であるため、中断時は同一指示から再実行して現在状態を再構成できる。migrate の移行操作は1完結単位であり、移行の実態（.agentdev/ 配下の配置）が durable state であるため、中断後の同一要求再実行では実在配置の再観測から現状を再構成する |
 
 read-only-diagnostic 型の SKILL.md は次の標準セクション構成を持つ。
 
@@ -63,7 +66,7 @@ capture-only 型も同様に型判定節と工程一覧を持ち、保存専用 
 
 ### 1:N 分割基準の適用実例（case-run）
 
-case-run は単一 Issue 実行へ収斂しており、Wave 実行制御（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動）は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-041）。
+case-run は単一 Issue 実行へ収斂しており、Wave 実行制御（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動）は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-075）。
 
 
 1:N 分割基準自体（制御構造の実質差異による分離）は維持され、本節は実例の記述を上記へ差し替えたものである。
@@ -75,10 +78,10 @@ case-run は単一 Issue 実行へ収斂しており、Wave 実行制御（Wave 
 ## Capability Skill 責務
 
 複数workflow で共通する能力を一次情報として所有する。
-workflow 固有STEP から横断抽出し、workflow 制御構造を持たない（REQ-002-003、REQ-027-001、DEC-010）。
+workflow 固有STEP から横断抽出し、workflow 制御構造を持たない（REQ-002-003、REQ-027-001、DEC-076）。
 
 Capability Skill は workflow STEP を所有しない。
-各 Workflow Skill が所有する STEP から名レベルで参照される宣言的定義と判断基準を提供する。決定的処理は script / Custom Tool として公開され、参照される（DEC-036）。
+各 Workflow Skill が所有する STEP から名レベルで参照される宣言的定義と判断基準を提供する。決定的処理は script / Custom Tool として公開され、参照される（DEC-073）。
 
 ### Capability Skill の判定基準
 
@@ -96,7 +99,7 @@ Capability Skill は workflow STEP を所有しない。
 ### Capability Skill の配置と命名
 
 - **配置**: `src/common/skills/agentdev-*/` 配下（REQ-002-008、REQ-002-019）
-- **原本と投影**: 原本は `src/common/skills/`、実行時投影先は `.opencode/skills/`（REQ-002-007。配備形態の正は DEC-049）
+- **原本と投影**: 原本は `src/common/skills/`、実行時投影先はスキルの入口投影 `.agents/skills/`（OpenCode の接続投影は `.opencode/`。REQ-002-007。配備形態の正は DEC-049）
 - **命名**: `agentdev-{機能領域名}` 形式を推奨する。`agentdev-workflow-*` プレフィックスは Capability Skill にも残存する（後述「workflow-* プレフィックスを持つ Capability Skill 的スキル」）。Workflow/Capability 区別は命名ではなく本節の判定基準に基づく。新規作成は機能領域名（`req-*`、`spec-*`、`intake-*`、`learning-*`、`git-*`、`gh-*`、`quality-gates` 等）を推奨する
 
 ### Capability Skill の参照契約（過剰共通 reference 化の回避）
@@ -156,9 +159,9 @@ checker 実装と本表は同一規則を反映し、乖離は検査で検出対
 
 case-open、case-ready、case-revise、case-run、case-close は内部工程であり（DEC-055）、公開コマンドがなくても Workflow Skill に分類する。
 
-## 決定論的処理との責務接続（DEC-036）
+## 決定論的処理との責務接続（DEC-073）
 
-Command / Workflow Skill / Capability Skill の3層構造（DEC-010）を維持したまま、決定的処理を次の責務分離で接続する（DEC-036、REQ-002-035）。意味判断 Skill と決定的処理 code の分類基準（判断方法3分類）の語彙正典は DEC-048 と [../foundations/responsibility-boundaries.md](../foundations/responsibility-boundaries.md)「v4 責務分類語彙の後継」節が所有し、本節は再掲しない。
+Command / Workflow Skill / Capability Skill の3層構造（DEC-076）を維持したまま、決定的処理を次の責務分離で接続する（DEC-073、REQ-002-035）。意味判断 Skill と決定的処理 code の分類基準（判断方法3分類）の語彙正典は DEC-048 と [../foundations/responsibility-boundaries.md](../foundations/responsibility-boundaries.md)「v4 責務分類語彙の後継」節が所有し、本節は再掲しない。
 
 | 層 | 責務 |
 |---|---|
@@ -170,9 +173,9 @@ Command / Workflow Skill / Capability Skill の3層構造（DEC-010）を維持�
 - Capability Skill は決定論的処理の公開操作契約を参照できる（例: `agentdev-artifact-validation` の公開検証契約、`agentdev-req-file-manager` の採番スクリプト）。決定的処理の実体は script / Custom Tool として公開・参照され、workflow の処理順序、分岐、停止条件の移管は行わず、それらは Workflow Skill が所有したまま参照する。
 - 決定論的処理は既存の script 種別（決定的でテスト可能な実行ロジック、`scripts/` 配下の TypeScript、I/O 契約: argv/stdin → stdout JSON）へ接続し、新たな層や成果物種別を導入しない。決定論的に処理できる事項を理由なく LLM の推論だけへ委ねない（REQ-002-035）。
 
-## Capability Skill 横断抽出（DEC-010 Inventory に基づく）
+## Capability Skill 横断抽出（DEC-076 Inventory に基づく）
 
-DEC-010 の Workflow Architecture Inventory が Capability Skill 横断抽出候補を裏付ける（AG-001）。
+DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候補を裏付ける（AG-001）。
 本節は候補の分類と既存 Capability Skill との対応を正規所有する。
 
 ### 共通 Capability 領域と既存 Capability Skill
@@ -219,12 +222,15 @@ Capability Skill → Capability Skill（名レベル参照、循環依存禁止�
 ## soft guard の二層様式
 
 Workflow Skill の単独起動防止（soft guard）は OpenCode 1.18.15 が skill 直接起動を機械的に防止できないため、宣言による様式で担保する。
-実効層は次の2層である。
+guard の適用対象は Workflow Skill の公開性で区分する（REQ-002-001、REQ-027-002）。
+公開操作に対応する 9 公開 Workflow Skill（req-define、case-auto、phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review、phase-transition、backlog-auto、migrate）は soft guard を持たず、直接起動できる。公開操作の集合の正は正規参照表（src/common/commands/agentdev/README.md）である。
+内部 lifecycle 5 Workflow Skill（case-open、case-ready、case-revise、case-run、case-close）と backlog 駆動 5 Workflow Skill（backlog-review、intake-promote、learning-promote、inspect-docs、inspect-promote）は単独起動防止の soft guard を維持する。
+guard を維持する Workflow Skill の実効層は次のとおりである。
 
-| 層 | 実装 | 全 Workflow Skill での実装有無 |
+| 層 | 実装 | guard 維持 Workflow Skill（10）での実装有無 |
 |---|---|---|
-| Skill 層 | Workflow Skill description の DO NOT USE FOR に置く簡潔なトリガー項（「単独起動（対応する /agentdev/* コマンド経由で利用すること）」） | 全18 Workflow Skill で実装（実効の主層・checker 実測 18 = 公開 command 13 + 内部 lifecycle 5） |
-| Command 層 | command 定義本文 workflow 節の soft guard 宣言節（grep 可能な `soft guard` マーカー） | 公開 8 Command（req-define、backlog-auto、case-auto、phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review、phase-transition）で実装。inspect / learning / intake 系 5 処理および backlog-review は backlog-auto が Workflow Skill として駆動する内部 workflow であり command 定義本文を持たず、Skill 層のみで実効する。公開コマンド集合の正は正規参照表（src/common/commands/agentdev/README.md）である |
+| Skill 層 | Workflow Skill description の DO NOT USE FOR に置く簡潔なトリガー項（「単独起動（対応する /agentdev/* コマンド経由で利用すること）」） | guard 維持対象の 10 Workflow Skill で実装（実効の主層） |
+| Command 層 | command 定義本文 workflow 節の soft guard 宣言節（grep 可能な `soft guard` マーカー） | guard 維持対象の 10 Workflow Skill は case-auto または backlog-auto が駆動する内部 workflow であり、対応する command 定義本文を持たない。Skill 層のみで実効する |
 
 マーカー語、内部 ID、運用規則の散文は description に置かない。
 
@@ -235,7 +241,7 @@ Command Design の delegated responsibility 記述は、当該 command の実効
 
 対象の本文は入口判定、必須ステップ順序、禁止事項、ゲート条件、詳細参照の発火条件とリンクを保持する。例外処理、復旧、稀なエッジケース、詳細例とテンプレートは、対応する `references/` に置き、該当時だけ読む。通常経路の一括読込や参照先への規範の置き忘れを生じさせない。
 
-`lint_skills` は frontmatter と分離した本文の UTF-8 バイト数を検査し、目安の上端 10 KB を超える場合を本文予算の警告として示す。既存の description の個別・集約予算と警告契約を変更せず、この警告を新たな工程停止条件にしない。正本と投影は現在の同期方式を維持する。全配布 `SKILL.md`（本文 10 KB 超および 200 行超の対象）に対し、公開節名（B2-1・B2-2）および必須規範を保持したまま `references/` へ詳細手順・長大表を分離する（REQ-125-013）。
+`lint_skills` は frontmatter と分離した本文の UTF-8 バイト数を検査し、目安の上端 10 KB を超える場合を本文予算の警告として示す。既存の description の個別・集約予算と警告契約を変更せず、この警告を新たな工程停止条件にしない。原本と投影は現在の同期方式を維持する。全配布 `SKILL.md`（本文 10 KB 超および 200 行超の対象）に対し、公開節名（B2-1・B2-2）および必須規範を保持したまま `references/` へ詳細手順・長大表を分離する（REQ-125-013）。
 
 ## artifact-contracts.md からの委譲
 
@@ -243,12 +249,12 @@ artifact-contracts.md の肥大化シグナル（500行超）に対応し、Work
 
 ## 反復規則の共通参照化と参照形式（B2-1・B2-2）
 
-- 同一規則の文言が複数の command・Workflow Skill・Capability Skill に反復して配置される場合、規則本文の正本を1箇所へ集約できる。集約先は既存の公開契約面（対象ファイル群が参照可能な既存 Capability Skill の公開契約、または既存の共通参照文書）とし、新規の公開コマンド・正規成果物・管理機構を新設しない
-- 集約は名レベル参照契約（REQ-002-017、REQ-027-001）と両立する形式で行う。各ファイルは対象範囲と呼出条件と正本への名レベル参照のみを保持し、正本側の skill 内部構造（references 内部パス、見出し、Section 名）へ直接依存しない。正本の配置変更は公開契約の変更として扱う
+- 同一規則の文言が複数の command・Workflow Skill・Capability Skill に反復して配置される場合、規則本文の原本を1箇所へ集約できる。集約先は既存の公開契約面（対象ファイル群が参照可能な既存 Capability Skill の公開契約、または既存の共通参照文書）とし、新規の公開コマンド・正規成果物・管理機構を新設しない
+- 集約は名レベル参照契約（REQ-002-017、REQ-027-001）と両立する形式で行う。各ファイルは対象範囲と呼出条件と原本への名レベル参照のみを保持し、原本側の skill 内部構造（references 内部パス、見出し、Section 名）へ直接依存しない。原本の配置変更は公開契約の変更として扱う
 - 集約対象は反復実体（同一規則の文言複製）に限定し、各工程固有の対象範囲・呼出条件は各ファイルに残す。集約前後で各工程の報告・出力に含まれる要素が同一であることを対比で証明する
 - 集約後の参照経路は静的に機械確認する（Command→SKILL.md→references の連鎖）。参照形態が異なる場合は形態ごとに代表的な実行経路を展開して適用を検証し、全経路の通し試験は要求しない
-- 配布後の環境で正本が参照先として実際に読み込めること（相対パス解決・配布対象への同梱）を検証する
+- 配布後の環境で原本が参照先として実際に読み込めること（相対パス解決・配布対象への同梱）を検証する
 - 障害対応知識（文字コード破壊・実行形態差等）は docs/knowledge/ を参照先とする条件付き参照へ整理でき、例外回復の規則は必要なときだけ参照される構造にできる。通常工程の常時手順が縮小しても障害時の回復手順へ到達できることを維持する
-- B2-1 の集約先選定と節構成の確定（Epic #4026）: 共通報告・Decision・自律確定規則の正本を lifecycle skill（agentdev-workflow-lifecycle）SKILL.md の「共通報告・Decision・自律確定規約（反復規則の単一正本）」節へ集約し、小節4種（完了報告の必須要素 / decision 成果物の役割と正本の優先度への参照 / promote 系操作の自律確定と HITL 境界 / inspect-* コマンド選択 routing）の節構成を確定した。節名は名レベル参照の識別子として使用する公開契約面であり、配置変更は公開契約の変更として扱う
-- B2-2 の集約先選定と節構成の確定（Epic #4026）: 文章品質・書込み規則の正本を同一 SKILL.md の「文章品質・書込み規約（反復規則の単一正本）」節へ集約し、小節2種（書込み guard の拒否対象・許可対象と拒否後の回復 / 障害対応知識の条件付き参照）の節構成と集約先選定を確定した。7工程拡張 rules は節名を名レベル参照の識別子として使用する
-- 書込み guard 3種の拒否対象・許可対象は、正本節の表形式で検出器の実効範囲と一致する運用契約として規定する（B2-2）。guard の lib 実装は検出対象と代表例で文面と一致させ、実装詳細の Design 反映を要求しない
+- B2-1 の集約先選定と節構成の確定（Epic #4026）: 共通報告・Decision・自律確定規則の原本を lifecycle skill（agentdev-workflow-lifecycle）SKILL.md の「共通報告・Decision・自律確定規約（反復規則の単一原本）」節へ集約し、小節4種（完了報告の必須要素 / decision 成果物の役割と基準の優先度への参照 / promote 系操作の自律確定と HITL 境界 / inspect-* コマンド選択 routing）の節構成を確定した。節名は名レベル参照の識別子として使用する公開契約面であり、配置変更は公開契約の変更として扱う
+- B2-2 の集約先選定と節構成の確定（Epic #4026）: 文章品質・書込み規則の原本を同一 SKILL.md の「文章品質・書込み規約（反復規則の単一原本）」節へ集約し、小節2種（書込み guard の拒否対象・許可対象と拒否後の回復 / 障害対応知識の条件付き参照）の節構成と集約先選定を確定した。7工程拡張 rules は節名を名レベル参照の識別子として使用する
+- 書込み guard 3種の拒否対象・許可対象は、原本節の表形式で検出器の実効範囲と一致する運用契約として規定する（B2-2）。guard の lib 実装は検出対象と代表例で文面と一致させ、実装詳細の Design 反映を要求しない

@@ -13,7 +13,7 @@ updated: "2026-11-21"
 ## 目的
 
 Learning pipeline（capture → promote）の共通知識。
-スキーマ、分類基準、評価ディメンション、prune 方針を定義する。
+スキーマ、分類基準、意味評価、prune 方針を定義する。
 
 ## 適用対象
 
@@ -24,7 +24,7 @@ Learning pipeline（capture → promote）の共通知識。
 
 - inbox entry スキーマ（13フィールド。見出しは `## YYYY-MM-DD: タイトル` 形式）。スキーマの詳細実体は `references/inbox-and-evaluation-schema.md` の Inbox Entry Schema が所有する
 - 問題クラス分類基準
-- 8軸評価ディメンション
+- 意味評価の方針（固定軸・点数採点を設けず、評価根拠を意味記述する。単一の重要観測も評価対象とする）
 - evaluation-report スキーマ
 - prune 方針（昇華時必須）
 - 処分区分（11処分区分 + duplicate）
@@ -33,7 +33,7 @@ Learning pipeline（capture → promote）の共通知識。
 
 ## 構造改善先分類
 
-learning pipeline は学びを保存するだけでなく、learning 固有の評価責務として、学習価値、問題クラス、8軸評価、change_nature、再発条件、知識としての保存適否（docs/knowledge/ 候補判定）、重複・陳腐化、保留要否を判定する（REQ-038-005）。
+learning pipeline は学びを保存するだけでなく、learning 固有の評価責務として、学習価値、問題クラス、多軸評価、change_nature、再発条件、知識としての保存適否（docs/knowledge/ 候補判定）、重複・陳腐化、保留要否を判定する（REQ-038-005）。
 既存 command / 既存 skill / 新規 skill / 新規 command を処分区分の先頭に置く分類、knowledge → skill、procedures → command、constraints → command/skill 等の固定的な反映先マッピングは持たない。処分区分は実現物種別を先頭前提にせず、learning 固有の評価結果（保存適否、重複・陳腐化、保留等）と、req-define へ引き渡す問題・根拠・望ましい状態・制約・既存事実の整備状況を中心に構成する。
 
 learning-promote は反映先を直接変更しない。
@@ -59,7 +59,7 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 ## 検証観点
 
 - 分類の整合性
-- 8軸スコアの精度
+- 意味評価の妥当性
 - スキーマ遵守
 - prune ポリシーの適用（昇華時必須）
 
@@ -74,13 +74,13 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 
 本節は learning-promote における review 候補判断基準と内部手続きを正典として所有する（ACT-SPEC-013、REQ-015-007）。
 learning-promote の発動条件、挿入位置、戻り先、Step 6 戻しループは learning-promote command Design「adversarial-review 挿入境界（learning-promote）」節が正規所有し、本節は再定義しない。
-共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件と停止条件、呼出失敗時取扱い）は `agentdev-adversarial-review` Design（REQ-014）が正規所有する。
+共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件と停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review` が正規所有する。
 本節は learning-promote が参照する本 skill 内部の候補判断、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細を所有する。
 
 ### 候補判断基準
 
 review 候補は learning-promote command Design「発動条件判定 Step」が定める条件を満たす場合に確定する。
-本 skill は候補確定に必要な入力（正規化結果、問題クラス分類、8軸評価スコア、廃棄判定、既存対策照合結果）を evaluation-report.md へ集約し、候補判断が evaluation-report.md のみを参照して完結するよう保証する。
+本 skill は候補確定に必要な入力（正規化結果、問題クラス分類、多軸評価、廃棄判定、既存対策照合結果）を evaluation-report.md へ集約し、候補判断が evaluation-report.md のみを参照して完結するよう保証する。
 候補判断基準は次のとおり。
 
 - ユーザーが review を明示要求していること（REQ-015-002）。明示要求がない場合は候補を確定しない
@@ -106,7 +106,7 @@ learning-promote は利用不能を報告し、従来フロー（Phase 5 ユー�
 
 #### evaluation-report 反映
 
-accepted finding は learning-promote が責任を持って判定対象（正規化結果、問題クラス分類、8軸評価スコア、廃棄判定、既存対策照合結果）へ反映する（REQ-014-006）。
+accepted finding は learning-promote が責任を持って判定対象（正規化結果、問題クラス分類、多軸評価、廃棄判定、既存対策照合結果）へ反映する（REQ-014-006）。
 adversarial-review 自身は反映を行わない。
 反映結果は evaluation-report.md へ集約し、Phase 5 の提示内容、Phase 6 の deferred 移動、Phase 6 の prune、promoted 成果物が反映後の evaluation-report.md と整合するよう維持する。
 
@@ -132,12 +132,12 @@ adversarial-review 自体を恒久的な統制ゲートとしない。
 |---|---|
 | learning-promote の発動条件、挿入位置、戻り先、Step 6 戻しループ（command 視点） | learning-promote command Design（ACT-SPEC-009） |
 | 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細） | 本 Design（agentdev-learning-pipeline domain skill Design、ACT-SPEC-013） |
-| 共通 caller integration 契約 | `agentdev-adversarial-review` Design（REQ-014） |
+| 共通 caller integration 契約 | 共通配布 Skill `agentdev-adversarial-review` |
 
 ## v4 責務分類
 
 ADF v4 の責務分類（正典: DEC-048、foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節）における本 Design の 3 区分（意味判断担当〔閉じた意味評価・開いた推論を所有〕/ 決定的処理委譲先 / 知識提供）。語彙の原本は foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節であり、本節はその確定値を記録する。
 
-- **意味判断担当**: learning evaluation（8 軸評価）
+- **意味判断担当**: learning evaluation（多軸評価の意味記述）
 - **決定的処理委譲先**: なし
 - **知識提供**: evaluation-report スキーマ・prune 方針

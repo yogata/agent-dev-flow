@@ -26,7 +26,7 @@ updated: "2026-11-18"
 本 Design が定義する case-run は公開 command ではなく内部 lifecycle 段階である。公開 UX は要求入口（req-define、backlog-auto）と標準実行コマンド case-auto へ収斂しており、本段階は case-auto の orchestration から駆動される。case-auto によるインライン実行の内部段階である点を含む。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
 ## 目的
 
-与えられた単一 Issue を実行担当サブエージェントへ委譲し、result を処理する。case-run は常に単一 Issue を処理し、Epic や Wave を処理対象とする実行契約は case-auto の orchestration が単一所有する（REQ-031-006、REQ-031-015、DEC-041）。
+与えられた単一 Issue を実行担当サブエージェントへ委譲し、result を処理する。case-run は常に単一 Issue を処理し、Epic や Wave を処理対象とする実行契約は case-auto の orchestration が単一所有する（REQ-031-006、REQ-031-015、DEC-075）。
 worktree前提、委譲、結果処理を責務とする。
 3フェーズ構成でべき等性、再開ポイントを提供する。
 case-run 本体は orchestration に専念し、実装実行そのものは行わない（REQ-011、v2:ADR-0128）。
@@ -49,7 +49,7 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 
 ## 入力
 
-- Issue番号またはURL（要件doc埋め込み済み）（単一 Issue 実行モード。case-run が受理するのは常に単一 Issue 入力であり、Epic Issue 入力経由の Wave 実行制御は case-auto の orchestration stage 3 へ移転済み（REQ-031-015、DEC-041）。Epic Issue 入力の扱いは現行実装に沿って case-auto 経由の正規呼出へ限定し、case-run 自身の Wave 構成読み取り・fan-out を行わない）
+- Issue番号またはURL（要件doc埋め込み済み）（単一 Issue 実行モード。case-run が受理するのは常に単一 Issue 入力であり、Epic Issue 入力経由の Wave 実行制御は case-auto の orchestration stage 3 へ移転済み（REQ-031-015、DEC-075）。Epic Issue 入力の扱いは現行実装に沿って case-auto 経由の正規呼出へ限定し、case-run 自身の Wave 構成読み取り・fan-out を行わない）
 - ブランチ名（自動生成または指定）
 
 ## 委譲結果サマリの受領
@@ -72,7 +72,7 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 
 処理段階（外部から意味のある順序）。
 各段階の詳細手順は Workflow Skill（`agentdev-workflow-case-run`）が正規情報源である。
-Workflow Skill は常に単一 Issue 実行（single workflow）として動作する。Wave 実行制御は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-041）。
+Workflow Skill は常に単一 Issue 実行（single workflow）として動作する。Wave 実行制御は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-075）。
 
 ### フェーズ判定（再開ポイント検出、実行モード分岐）
 

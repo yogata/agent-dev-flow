@@ -10,6 +10,7 @@ updated: "2026-11-26"
 <!-- ADF-COVERS(design): REQ-029-010, REQ-029-011 -->
 <!-- ADF-COVERS(design): REQ-029-001, REQ-029-002, REQ-029-003, REQ-029-004, REQ-029-005, REQ-029-006, REQ-029-007, REQ-029-008 -->
 <!-- ADF-COVERS(design): REQ-031-032 -->
+<!-- ADF-COVERS(design): REQ-009-009, REQ-009-045, REQ-050-010 -->
 
 <!-- ADF-COVERS(implementation): REQ-123-003（REQ-123-003 のスリム化編集の実装実体。ハブ化と重複排除・移管済み必須仕様の削除。REQ-123.md 冒頭 inline ADF-COVERS(design) 宣言と REQ-116 型 covers 宣言構成） -->
 # 配布依存境界 Design
@@ -19,7 +20,7 @@ updated: "2026-11-26"
 
 ## 目的
 
-配布依存境界の検証モデルを確立する。正規所有する内容は、producer 内部依存と consumer 解決可能依存の区別、配布テキスト成果物の対象定義、決定的判定と未分類扱い、generic と template の許容、ベースラインと個別承認例外の区別、誤検出の抑制、検査エラーの意味、各 projection の検査契約、事前書き込み gate と最終 gate の契約、archive 公開前検査、安定実装契約である（REQ-029、REQ-010-060、DEC-014）。
+配布依存境界の検証モデルを確立する。正規所有する内容は、producer 内部依存と consumer 解決可能依存の区別、配布テキスト成果物の対象定義、決定的判定と未分類扱い、generic と template の許容、ベースラインと個別承認例外の区別、誤検出の抑制、検査エラーの意味、各 projection の検査契約、事前書き込み gate と最終 gate の契約、公開前検査、安定実装契約である（REQ-029、REQ-010-060、DEC-014）。
 
 ## producer と distribution の意味モデル
 
@@ -40,8 +41,8 @@ distribution は consumer 環境へ配布されるテキスト成果物の集合
 配布対象のテキスト成果物（command 定義、skill 定義、template、script ソース、附属するテキスト形式の設定や README）すべてへ適用する。
 テキストと判定可能な成果物とバイナリと判定される成果物を決定的に区別し、判定不能なエントリは unclassified として gate-not-passed 扱いとする。
 検査対象の除外領域: 共通原本側 tests/ 配下（検出刺激用のサンプル文字列を含むテスト。Issue #2480）と、tools/<name>/local/ 配下（通常版の同期・インストールの配布対象から除外された Local 実装領域。REQ-009-016）は配布テキスト成果物の対象外とする。
-この除外は配布依存境界検査の走査対象からの除外（4 projection 共通）であり、manifest の監査期待対象（tests を含み、manifest 側は除外しない）と配布アーカイブ内容には影響しない。除外判定は候補ツリーの共通原本パス（src/common 基準の path segment 一致）で行い、link・archive-installed 投影では .opencode 写像の前の段階で適用する。
-repo-local plugin 原本（除外基準カノンにより consumer 配布全経路から除外される plugin。現行は agentdev-distribution-boundary-guard）は、source projection の原本検査対象には含めたまま、consumer 配布3投影（link・archive・archive-installed）の走査対象と監査期待対象から除外する。この除外リストは監査期待の独立性予約（I-004）どおり検査側が独立に保持し、除外基準カノンから導出しない。
+この除外は配布依存境界検査の走査対象からの除外（3 projection 共通）であり、manifest の監査期待対象（tests を含み、manifest 側は除外しない）には影響しない。除外判定は候補ツリーの共通原本パス（src/common 基準の path segment 一致）で行い、link 投影では .opencode 写像の前の段階で適用する。
+repo-local plugin 原本（除外基準カノンにより consumer 配布全経路から除外される plugin。現行は agentdev-distribution-boundary-guard）は、source projection の原本検査対象には含めたまま、consumer 配布投影（link）の走査対象と監査期待対象から除外する。この除外リストは監査期待の独立性予約（I-004）どおり検査側が独立に保持し、除外基準カノンから導出しない。
 
 ## 配布物本文の記述規則
 
@@ -60,9 +61,9 @@ distribution purity check は、distribution-bound artifact 内の producer 側�
 対象は配布テキスト成果物の全種別（command、skill、reference、tool、plugin / hook、template、runtime script、package 付随ファイル、その他 consumer distribution closure に含まれるテキスト成果物）とする。
 配布入力となる製品ソース自体を clean な状態で保持し、変換工程を通さない配布形態（link projection を含む）でも同一の clean 状態が維持される。
 
-正本参照の backtick パス運用: 配布 skill 間の正本参照は backtick パス（Markdown リンクなし）で記述する運用を正とする。配布先でのリンク破損を回避するため、配布物本文内の skill 間正本参照は Markdown リンクを使用しない。配布境界 checker の concrete path 検証（hits 0 確認）を併記し、backtick パス記述の運用が concrete path 検出の誤検出源にならないことを確認する（PR #4065 本文の記録にのみ存在した運用の Design 様式への正規化）。
+原本参照の backtick パス運用: 配布 skill 間の原本参照は backtick パス（Markdown リンクなし）で記述する運用を正とする。配布先でのリンク破損を回避するため、配布物本文内の skill 間原本参照は Markdown リンクを使用しない。配布境界 checker の concrete path 検証（hits 0 確認）を併記し、backtick パス記述の運用が concrete path 検出の誤検出源にならないことを確認する（PR #4065 本文の記録にのみ存在した運用の Design 様式への正規化）。
 
-相互参照パス解決可能性検査（候補設計と採否判断）: 配布物本文内の相互参照パスについて配布レイアウトでの実在解決を検査する汎用 checker の候補設計を次のとおり確定する。検出対象は配布テキスト成果物本文中の backtick 内パス参照（skill・command・reference 間の正本参照）とし、参照元ファイルの配置位置からの相対解決で実在性を判定する。Markdown リンク形式は backtick 運用違反の検出信号として区別して報告する。運用記述の誤検出除外は参照パスの先頭要素で機械区別する: src/、docs/、scripts/ 等の原本領域を指すパス記述は原本位置の案内記述として解決対象外とし、配布レイアウト内に解決される参照のみを検査する。採否判断: 本候補は採用とする（実装は別作業単位）。採用根拠は、backtick パス運用の正規化により参照形式が確定し機械検出の入力が安定したこと、配布先での参照破損は consumer 側でしか顕在化しないため公開前の機械検査が唯一の検出経路となることである。checker 実装単位は本節の区別規則（原本領域パスの案内記述扱い・相対解決）に従う。
+相互参照パス解決可能性検査（候補設計と採否判断）: 配布物本文内の相互参照パスについて配布レイアウトでの実在解決を検査する汎用 checker の候補設計を次のとおり確定する。検出対象は配布テキスト成果物本文中の backtick 内パス参照（skill・command・reference 間の原本参照）とし、参照元ファイルの配置位置からの相対解決で実在性を判定する。Markdown リンク形式は backtick 運用違反の検出信号として区別して報告する。運用記述の誤検出除外は参照パスの先頭要素で機械区別する: src/、docs/、scripts/ 等の原本領域を指すパス記述は原本位置の案内記述として解決対象外とし、配布レイアウト内に解決される参照のみを検査する。採否判断: 本候補は採用とする（実装は別作業単位）。採用根拠は、backtick パス運用の正規化により参照形式が確定し機械検出の入力が安定したこと、配布先での参照破損は consumer 側でしか顕在化しないため公開前の機械検査が唯一の検出経路となることである。checker 実装単位は本節の区別規則（原本領域パスの案内記述扱い・相対解決）に従う。
 
 ## 候補抽出から決定までのパイプライン
 
@@ -115,17 +116,15 @@ clean として通過させない（DEC-014 決定5）。
 
 ## projection の分離
 
-次の 4 projection を分離して検査する。
+次の 3 projection を分離して検査する。
 
 - source projection: 共通原本 src/common/（commands/skills/tools/guards）とホスト接続領域の plugin 原本 src/opencode/plugins/ など原本領域。
 - link projection: 通常の consumer リンクインストールで展開される配置先。
-- archive projection: release として具体化された配布アーカイブ。
-- archive-installed projection: archive を展開し install した状態。
+- release projection: 公開対象版（公開する tag/commit）の Git tree を一時領域へ具体化した投影。内容は `git archive` と等価であり、producer は ZIP 等の配布アーカイブを生成・管理しない。
 
 いずれかの projection で違反が残存する場合、全体を通過扱いにしない。
 
-通常 checkout 版の `scripts/install.ps1` と release archive 版の `scripts/install.ps1` は同名で併存する。
-trust root / manifest の検証は projection スコープで実施し、両者を区別して扱う（REQ-050-010、REQ-050-012）。
+trust root / manifest の検証は projection スコープで実施し、projection を区別して扱う（REQ-050-012）。
 
 ### 自己ホスト投影対称性検査の機械検査契約（runtime-package-boundary.md から移管〔REQ-123-003〕）
 
@@ -140,7 +139,7 @@ repo-local Plugin の自己ホスト投影対称性検査を機械検査契約�
 事前書き込み gate は執筆・編集経路で動作する fail-fast adapter であり、書き込み前に検出結果を反映する。
 最終 gate は REQ-010-060 が宣言する ADF 所有の保存・完了・release 経路での最終保証である。
 adapter を利用者または編集経路がバイパスしても、最終 gate で停止する。
-事前 gate を通過しても最終 gate を省略しない。
+事前 gate を通過しても、最終 gate を省略しない。release 経路の最終保証は、公開前の release projection 検査（「公開前検査」節）で実現する。
 
 作成時予防と事後検知の両面運用: 配布物の新規作成を委譲する実行系（case-run の委譲 context）は、
 配布物本文の記述規則（concrete-id・ADF-COVERS 宣言の本文直書き禁止、traceability sidecar への対応宣言
@@ -148,12 +147,13 @@ adapter を利用者または編集経路がバイパスしても、最終 gate 
 （check_distribution_boundary --profile source 等）は事後検知として両立し、予防観点の引き渡しは
 検知機構の代替にも検知機構の変更にもしない（REQ-031-032）。
 
-## archive 公開前検査
+## 公開前検査
 
-archive は公開前に検査する。
-違反が残存する場合は最終 archive と成功経路を残さない（DEC-014 決定7、REQ-009-045）。
+公開対象版は公開前に検査する。
+検査対象は release projection とする（「projection の分離」節）。producer は ZIP 等の配布アーカイブを生成・管理しない。GitHub が自動生成する source archive は producer が生成・管理しない成果物であり、検査対象外とする。
+違反が残存する場合は公開に進まず、公開を伴う成功経路を残さない（DEC-014 決定7、REQ-009-045）。
 
-検査は導入先で選択したエージェントの集合ごとに、欠落、余分な配置、内容不一致を個別に検出する。原本、収録、設置後の検査をエージェント別に拡張し、候補 archive のスクリプトを実行せずに検証する既存の境界を維持する（REQ-099-042）。
+検査は Release 草稿（release_create）の作成後、公開（release_publish）の前に実行し、検査の不合格と検査エラーのいずれも公開を妨げる（fail-closed）。検査の判定条件は信頼済み候補側（trusted-distribution-gate）と統一し、長行、ADF-COVERS 宣言、blob URL、除外後 0 件の通過拒否、tests/・Local 名による免除なしを共通の判定条件とする。検査対象集合を実配布集合と照合し、欠落、余分な配置、内容不一致を個別に検出する。候補 tree のスクリプトを実行せずに検証する既存の境界を維持する（REQ-099-042）。
 
 ## 安定実装契約
 
@@ -166,10 +166,9 @@ Epic 実装はこれに従う。
 - plugin からの相対 import は、移動後に想定モジュールパス（canonical detector `.opencode/skills/repo-agentdev-integrity/scripts/lib/distribution-boundary.ts`）へ src 配下から .opencode 配下への逆向き参照になる（REQ-018 テスト fallback 観点）。
 - 旧名称・旧パス（distribution-boundary-guard、`.opencode/plugins/distribution-boundary-guard.ts`）の残存は IR-055（runtime-unresolved-reference）の検出対象であり、 旧パス対照表（obsolete-vocabulary-map.yaml、削除済み）への登録運用は撤廃済みである。並存禁止は IR-055 の検出と case-close の最終検証で担保する。
 - 事前書き込み gate: OpenCode の `tool.execute.before` フック（サポート対象は `edit`、`write`、`apply_patch`）で構成する。adapter は prospective content を評価し、違反または検査エラー時に書き込みを block する。
-- archive 公開前検査の呼び出し点: `scripts/self/release/package-release-archive.ps1` が最終公開前に一時 archive を検証する。
-- archive-installed 検証の配置: 一時的な consumer/archive-install パスを用いて archive-installed projection を検証する。consumer 向け公開入口（scripts/install.ps1）へ新たな責務を追加しない。archive-installed 検証は consumer 向け公開入口を利用しない別経路を維持する（特定入口名への再刻印を避け、将来の入口再編で再度陳腐化しない一般化表現とする）。
+- 公開前検査の呼び出し点: release 経路が Release 草稿（release_create）作成後、公開操作（release_publish）の前に、公開対象版の Git OID 指定で `scripts/self/release/trusted-distribution-gate.ps1` を実行し、release projection を検証する。検査が失敗した場合は公開に進まない。
 - trust root / protected path と配布 manifest の対象パス: スクリプトパスを契約として保持する検証処理・テストは新構造（scripts/install.ps1、scripts/self-sync.ps1、scripts/consumer/ 配下、scripts/self/ 配下）へ追従させる。trust root / protected path は新しい信頼対象パスを保護し、移動後の旧パスのみを保護する状態にしない。公開入口の実行依存集合（scripts/consumer/common.ps1 等）が配布 manifest 対象に完全に含まれることを検証対象とする。
-- trusted-distribution-gate CLI（`trusted-distribution-gate/cli.ts`）の引数構文解析は `node:util.parseArgs` へ移行する。オプション間依存（`--profile release` 時の `--archive` 必須等）の意味検証は ADF 側に残留し、CLI の終了コード・stdout・stderr 契約は変更しない。移行契約の詳細は checker 共通実行契約 Design「再帰ファイル探索と CLI 引数解析の標準API移行」が定める。
+- trusted-distribution-gate CLI（`trusted-distribution-gate/cli.ts`）の引数構文解析は `node:util.parseArgs` へ移行する。オプション間依存（`--profile release` 時の検査対象指定必須等）の意味検証は ADF 側に残留し、CLI の終了コード・stdout・stderr 契約は変更しない。移行契約の詳細は checker 共通実行契約 Design「再帰ファイル探索と CLI 引数解析の標準API移行」が定める。
 
 ## 配布物依存スキルの src 昇格（REQ-002-001/002、v2:ADR-0134）
 
@@ -191,18 +190,18 @@ Epic 実装はこれに従う。
 | スキル | 区分 | 備考 |
 |--------|------|------|
 | `agentdev-*` 配下全件 | 配布物依存 | `src/common/skills/` 配下、`agentdev-*` グロブで自動 junction |
-| `repo-agentdev-integrity` | repo-local 専用 | `/repo/docs-check` 実行スキル。REQ-001 の `repo-*` carve-out 対象。cli.ts の正本は `src/common/skills/repo-agentdev-integrity/` 配下、`.opencode/skills/` 側は copy 投影として git 管理（DEC-065 決定3、REQ-002-020 の限定例外。IR-016 copy 投影整合、IR-068 copy_projections 登録突合で検査）。checker を呼び出す command は DEC-006 により repo-local command（`docs-check` 等）へ正規化済み |
+| `repo-agentdev-integrity` | repo-local 専用 | `/repo/docs-check` 実行スキル。REQ-001 の `repo-*` carve-out 対象。cli.ts の原本は `src/common/skills/repo-agentdev-integrity/` 配下、`.opencode/skills/` 側は copy 投影として git 管理（DEC-065 決定3、REQ-002-020 の限定例外。IR-016 copy 投影整合、IR-068 copy_projections 登録突合で検査）。checker を呼び出す command は DEC-006 により repo-local command（`docs-check` 等）へ正規化済み |
 
 ## repo-local Plugin の配布除外と自己ホスト投影（runtime-package-boundary.md から移管〔REQ-123-003〕）
 
 本節は runtime-package-boundary.md「Tools / Plugins の配布・投影」の repo-local Plugin 契約（REQ-002-045）を引き継ぐ。runtime-package-boundary.md は Custom Tool・Plugin / Hook を正規配布種別として扱う種別宣言（REQ-052）と公開入口を REQ-050-001 の定める4本に限定する規則（REQ-050-001、REQ-052-008）を維持する。
 
-- 原本配置原則は `src/opencode/plugins/<agentdev-name>/` 配下。consumer 配布系全経路（install、archive installer、package-release-archive）は repo-local 配布除外を実装し、3ファイルの列挙条件を同期する義務を持つ。除外機構は明示的除外リスト等とし、REQ-002-011 の repo-* prefix 方式は plugin に採用しない
+- 原本配置原則は `src/opencode/plugins/<agentdev-name>/` 配下。consumer 配布系全経路（install）は repo-local 配布除外を実装し、列挙条件を同期する義務を持つ。除外機構は明示的除外リスト等とし、REQ-002-011 の repo-* prefix 方式は plugin に採用しない
 - `scripts/self-sync.ps1` は repo-local Plugin を除外しない（自己ホスト投影を維持）。自己ホスト投影は canonical チェックアウト内部の source → projection 構成であり配布ではないため、配布除外機構の適用対象外である。textlint 検査基盤の保存済み結果（実行時データ）は配布対象外（Plugin 本体実装仕様が所有。DEC-065）
-- 配布除外規則の正本を1箇所に定め、各入口は正本の参照・導出で除外集合を決定し同一の除外集合に単一導出で一致することを検証する。検査側の監査期待値の独立性と検出パイプラインは本 Design「配布テキスト成果物の対象モデル」（監査期待の独立性予約 I-004）正規所有（REQ-029、DEC-014）
+- 配布除外規則の原本を1箇所に定め、各入口は原本の参照・導出で除外集合を決定し同一の除外集合に単一導出で一致することを検証する。検査側の監査期待値の独立性と検出パイプラインは本 Design「配布テキスト成果物の対象モデル」（監査期待の独立性予約 I-004）正規所有（REQ-029、DEC-014）
 
 ## 関連 Design と実装詳細の帰属
 
 - 検出シグナル、正規表現、exemption 条件、severity、gate 実行経路の詳細: IR-059 と integrity-rule-catalog.md、rule-ownership.md、req-impact-map.md の同期更新で整理する。
-- 各 projection の技術詳細（link 構成、install 手順、archive レイアウト）: runtime-package-boundary.md、integrity-contracts.md の各 UPDATE で反映する。
-- 関数署名、実装コード、内部データ表現: Epic 実装詳細。本 Design は安定実装契約（モジュールパス、plugin パス、フック種別、archive 検査呼び出し点）のみを正規所有する。
+- 各 projection の技術詳細（link 構成、install 手順）: runtime-package-boundary.md、integrity-contracts.md の各 UPDATE で反映する。
+- 関数署名、実装コード、内部データ表現: Epic 実装詳細。本 Design は安定実装契約（モジュールパス、plugin パス、フック種別、公開前検査呼び出し点）のみを正規所有する。

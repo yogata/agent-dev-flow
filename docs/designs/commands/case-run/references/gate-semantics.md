@@ -77,7 +77,7 @@ targeted docs guard（PR 単位の targeted 検査）は維持する。
 
 ### Epic Wave 実行モードの廃止（Wave 実行制御の case-auto 移転）
 
-Epic Wave 実行モード（case-run #epic）は実行契約から廃止された（REQ-031-015、DEC-041）。
+Epic Wave 実行モード（case-run #epic）は実行契約から廃止された（REQ-031-015、DEC-075）。
 Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動の制御は case-auto の orchestration stage 3 が単一所有する。case-run は与えられた単一 Issue の実装を単一委譲で実行し、case-run 経由で case-auto の管理外の実行枠（独立実行枠）を生成できない。
 同一 Wave 内の子 Issue 間の変更対象ファイル重複の実行時検出は case-auto の stage 3 実行制御が所有する（REQ-034-043）。case-run は委譲された単一 Issue の実行において、当該 Issue に関連する重複解消方針（変更対象分割・重複許容時の担当とマージ順序）を参照して実行し、変更対象集合が取得不能な場合は比較を省略せず検出不能として報告する責務を維持する（REQ-031-027）。
 
