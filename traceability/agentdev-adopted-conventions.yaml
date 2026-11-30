@@ -62,6 +62,7 @@ verification:
     - REQ-104-005
     - REQ-104-007
     - REQ-104-008
+    - REQ-104-009
   src/common/skills/agentdev-adopted-conventions/scripts/tests/judge.test.ts:
     - REQ-104-004
     - REQ-104-006
