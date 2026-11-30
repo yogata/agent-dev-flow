@@ -18,6 +18,7 @@
 // 持たず、repo-local 除外にも登録しない。
 
 import { formatConfigError, loadGuardConfig, type GuardConfigResult } from "./lib/config.ts";
+import type { EngineLoadResult } from "./lib/engine-bundle.ts";
 import { inspectFileWithReuse, prepareInspectionContext } from "./lib/inspect.ts";
 import { resolveProjectRoot, toRootRelative } from "./lib/project.ts";
 import {
@@ -79,19 +80,31 @@ export function makeGuardHooks(projectRoot: string): PluginHooks {
   };
 }
 
+/** guardOperation の注入点（テスト用の分離点。hook 内 1 回読みの共用に使う）。 */
+export type GuardOperationDeps = {
+  /** 設定の読込み（既定: loadGuardConfig）。hook 内で 1 回だけ呼ばれる。 */
+  readonly loadConfig?: (root: string) => GuardConfigResult;
+  /** プロジェクト用語辞書の発見（既定: discoverProjectPrh）。hook 内で 1 回だけ呼ばれる。 */
+  readonly discoverPrh?: (root: string) => ReturnType<typeof discoverProjectPrh>;
+  /** エンジン読込み（既定: vendor bundle の loadEngine）。 */
+  readonly loadEngineFn?: () => Promise<EngineLoadResult>;
+};
+
 /** 1 tool 呼び出しの検査。拒否理由（null なら許可）。 */
 export async function guardOperation(
   tool: string,
   args: Record<string, unknown>,
   projectRoot: string,
+  deps: GuardOperationDeps = {},
 ): Promise<string | null> {
-  // 1) 設定とプロジェクト用語辞書の読込み（hook ごと）。解釈不能・読込み不能は
-  //    対象外ファイルへの操作も含めて拒否する（fail-closed）。
-  const configResult: GuardConfigResult = loadGuardConfig(projectRoot);
+  // 1) 設定とプロジェクト用語辞書の読込み（hook ごとに 1 回だけ読み、対象判定と
+  //    検査条件に同一の結果を使う。検査の再読込みで条件が乖離しない）。
+  //    解釈不能・読込み不能は対象外ファイルへの操作も含めて拒否する（fail-closed）。
+  const configResult: GuardConfigResult = (deps.loadConfig ?? loadGuardConfig)(projectRoot);
   if (!configResult.ok) {
     return formatConfigError(configResult);
   }
-  const projectPrh = discoverProjectPrh(projectRoot);
+  const projectPrh = (deps.discoverPrh ?? discoverProjectPrh)(projectRoot);
   if (!projectPrh.ok) {
     return formatProjectPrhError(projectPrh);
   }
@@ -130,7 +143,11 @@ export async function guardOperation(
   //    再利用は同一入力に対する同一判定の再現であり、合格判断の継承ではない）
   let prepared: Awaited<ReturnType<typeof prepareInspectionContext>>;
   try {
-    prepared = await prepareInspectionContext(projectRoot);
+    prepared = await prepareInspectionContext(projectRoot, {
+      loadConfig: () => configResult,
+      discoverPrh: () => projectPrh,
+      ...(deps.loadEngineFn !== undefined ? { loadEngineFn: deps.loadEngineFn } : {}),
+    });
   } catch (e) {
     return `agentdev-textlint-guard: inspection preparation crashed (${e instanceof Error ? e.message : String(e)}); blocked per fail-closed`;
   }
