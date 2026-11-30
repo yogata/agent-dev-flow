@@ -44,4 +44,4 @@ export type {
 } from "./contracts.ts";
 export { PROVENANCE_FILENAME, classifyExisting } from "./acquisition.ts";
 export { resolveSourceUrl } from "./source-url.ts";
-export { parseDeclaration, resolveDeclarationPath, validateSkillName } from "./declaration.ts";
+export { resolveDeclarationPath } from "./declaration.ts";
