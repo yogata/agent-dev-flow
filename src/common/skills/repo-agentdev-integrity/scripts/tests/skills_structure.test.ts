@@ -290,3 +290,56 @@ describe("REQ-018-003 / REQ-018-004: third-party tolerated placements (INSPECTIO
     }
   });
 });
+
+// 意味評価契約（learning-pipeline Design 意味評価条項への配布物追従）の保持を検査する。
+// verification 宣言なし: REQ-038-002/005 は policy.yaml 任意維持 (恒続的な検証手段の宣言なし) であり、
+// 本試験は語彙移行の部分検査のため恒続的な全文検証宣言の対象にしない。
+describe("意味評価契約: 固定軸・点数採点を設けず、評価根拠を意味記述し、単一の重要観測も評価対象とする", () => {
+  const readSkillFile = (relParts: string[]): string | null => {
+    const p = path.join(SKILLS_DIR, ...relParts);
+    if (!fs.existsSync(p)) return null;
+    return fs.readFileSync(p, "utf-8");
+  };
+  for (const relParts of [
+    ["agentdev-learning-pipeline", "SKILL.md"],
+    ["agentdev-learning-pipeline", "references", "inbox-and-evaluation-schema.md"],
+    ["agentdev-intake-pipeline", "references", "intake-promotion.md"],
+  ]) {
+    describe(relParts.join("/"), () => {
+      const content = readSkillFile(relParts);
+      if (content === null) return;
+      it("固定軸・点数採点を設けない旨を含む", () => {
+        expect(content.includes("固定軸・点数採点を設けず")).toBe(true);
+      });
+      it("評価根拠を意味記述する旨を含む", () => {
+        expect(content.includes("意味記述")).toBe(true);
+      });
+      it("単一の観測も評価対象とする旨を含む", () => {
+        expect(content.includes("単一の")).toBe(true);
+        expect(content.includes("評価対象とする")).toBe(true);
+      });
+      it("点数採点語（8軸・加重合計・1-5スケール・発生件数）を含まない", () => {
+        expect(content.includes("8軸")).toBe(false);
+        expect(content.includes("加重合計")).toBe(false);
+        expect(content.includes("1-5スケール")).toBe(false);
+        expect(content.includes("発生件数")).toBe(false);
+      });
+    });
+  }
+  for (const relParts of [
+    ["agentdev-workflow-learning-promote", "SKILL.md"],
+    ["agentdev-workflow-learning-promote", "references", "analysis-and-review.md"],
+    ["agentdev-workflow-learning-promote", "references", "hitl-and-persistence.md"],
+  ]) {
+    describe(relParts.join("/"), () => {
+      it("learning-promote workflow の評価記述は意味評価へ移行している（採点語を含まない）", () => {
+        const content = readSkillFile(relParts);
+        expect(content).not.toBeNull();
+        expect(content!.includes("8軸")).toBe(false);
+        expect(content!.includes("加重合計")).toBe(false);
+        expect(content!.includes("1-5スケール")).toBe(false);
+        expect(content!.includes("発生件数")).toBe(false);
+      });
+    });
+  }
+});
