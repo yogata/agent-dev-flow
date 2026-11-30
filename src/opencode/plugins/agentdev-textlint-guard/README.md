@@ -12,7 +12,7 @@ Plugin と最終検査は同一の共通基盤（`lib/`）を呼び出す。プ�
 | モジュール | 責務 |
 |---|---|
 | `lib/project.ts` | プロジェクト解決（`input.worktree` 第一候補、`input.directory`、`input.project.worktree` の代替候補。Plugin の配置場所をプロジェクトルートに使わない） |
-| `lib/config.ts` | 設定読込みと検証（固定パス `.agentdev/config/plugins/agentdev-textlint-guard.yaml`、`version: 1` + `additional_targets` 文字列配列のみ。設定なしは標準対象だけの正常状態。hook ごとに mtime で変更検知し再起動なしに反映） |
+| `lib/config.ts` | 設定読込みと検証（固定パス `.agentdev/config/plugins/agentdev-textlint-guard.yaml`、`version: 1` + `additional_targets` 文字列配列のみ。設定なしは標準対象だけの正常状態。hook ごとに内容（本文ハッシュ）で変更検知し再起動なしに反映） |
 | `lib/targets.ts` | 対象解決（標準対象 `docs/**` 配下の `.md` + 追加対象の加算。ルート外参照は拒否） |
 | `lib/rules.ts` | 規則構成（プリセットのフラット化、規則ごとの severity、prh 標準辞書とプロジェクト辞書の追加合成） |
 | `lib/engine-bundle.ts` | 依存成果物（導入時に再生成した engine bundle と kuromoji 辞書）の読込み。vendor 欠落の検知時に依存生成手順の案内を含むエラーを返す |

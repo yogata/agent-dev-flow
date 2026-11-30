@@ -157,6 +157,21 @@ describe("loadGuardConfig（ファイル読込みとキャッシュ）", () => {
     if (repaired.ok) expect(repaired.config.additionalTargets).toEqual(["notes/**/*.md"]);
   });
 
+  test("同じ mtime と size のまま本文が変わった変更を検知する（内容ハッシュ判定）", () => {
+    const root = makeProject();
+    const configPath = configPathFor(root);
+    writeConfig(root, "version: 1\nadditional_targets:\n  - notes/**/*.md\n");
+    const first = loadGuardConfig(root);
+    expect(first.ok).toBe(true);
+    const before = fs.statSync(configPath);
+    // 同じバイト長の別内容を書き、mtime を書き戻す（旧実装の mtime+size 鍵では見落とされる形）
+    writeConfig(root, "version: 1\nadditional_targets:\n  - extra/**/*.md\n");
+    fs.utimesSync(configPath, before.atime, before.mtime);
+    const second = loadGuardConfig(root);
+    expect(second.ok).toBe(true);
+    if (second.ok) expect(second.config.additionalTargets).toEqual(["extra/**/*.md"]);
+  });
+
   test("設定削除で標準対象だけの正常状態へ戻る", () => {
     const root = makeProject();
     writeConfig(root, "version: 1\nadditional_targets: []\n");

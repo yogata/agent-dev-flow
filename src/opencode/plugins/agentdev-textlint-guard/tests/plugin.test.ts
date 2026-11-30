@@ -11,10 +11,12 @@ import { describe, expect, test, beforeEach } from "bun:test";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { invalidateConfigCache, configPathFor } from "../lib/config.ts";
+import { invalidateConfigCache, configPathFor, loadGuardConfig } from "../lib/config.ts";
+import { discoverProjectPrh } from "../lib/terminology.ts";
 import {
   GUARDED_TOOLS,
   GuardBlockError,
+  type GuardOperationDeps,
   guardOperation,
   makeGuardHooks,
   default as pluginModule,
@@ -45,8 +47,13 @@ beforeEach(() => {
   invalidateConfigCache();
 });
 
-async function expectBlocked(tool: string, args: Record<string, unknown>, root: string): Promise<string> {
-  const detail = await guardOperation(tool, args, root);
+async function expectBlocked(
+  tool: string,
+  args: Record<string, unknown>,
+  root: string,
+  deps: GuardOperationDeps = {},
+): Promise<string> {
+  const detail = await guardOperation(tool, args, root, deps);
   expect(detail).not.toBeNull();
   return detail ?? "";
 }
@@ -287,6 +294,57 @@ describe("ADF 本体の追加対象と特例分岐禁止（TS-007）", () => {
       expect(text.includes("agent-dev-flow")).toBe(false);
       expect(/isAdfRepository|adfRepo|repositoryName/.test(text)).toBe(false);
     }
+  });
+});
+
+describe("設定と辞書の hook 内 1 回読みと準備失敗（TS-020）", () => {
+  test("guard は 1 hook で設定を 1 回だけ読み、対象判定と検査条件に同一の結果を使う", async () => {
+    const root = makeProject({ "docs/a.md": CLEAN });
+    let loadCount = 0;
+    const deps: GuardOperationDeps = {
+      loadConfig: (r) => {
+        loadCount += 1;
+        return loadGuardConfig(r);
+      },
+    };
+    expect(await guardOperation("write", { filePath: path.join(root, "docs", "b.md"), content: CLEAN }, root, deps)).toBeNull();
+    expect(loadCount).toBe(1);
+  });
+
+  test("guard は 1 hook でプロジェクト用語辞書を 1 回だけ発見する", async () => {
+    const root = makeProject({ "docs/a.md": CLEAN });
+    let discoverCount = 0;
+    const deps: GuardOperationDeps = {
+      discoverPrh: (r) => {
+        discoverCount += 1;
+        return discoverProjectPrh(r);
+      },
+    };
+    expect(await guardOperation("write", { filePath: path.join(root, "docs", "b.md"), content: CLEAN }, root, deps)).toBeNull();
+    expect(discoverCount).toBe(1);
+  });
+
+  test("エンジン bundle が読めない場合は検査を起動せず拒否する（fail-closed）", async () => {
+    const root = makeProject({ "docs/a.md": CLEAN });
+    const detail = await expectBlocked(
+      "write",
+      { filePath: path.join(root, "docs", "b.md"), content: CLEAN },
+      root,
+      { loadEngineFn: async () => ({ ok: false, detail: "engine bundle is missing (regenerate vendor dependencies)" }) },
+    );
+    expect(detail).toContain("engine bundle is missing");
+    expect(detail).toContain("blocked per fail-closed");
+  });
+
+  test("プロジェクト用語辞書が読めない場合は拒否する（fail-closed）", async () => {
+    const root = makeProject({ "docs/a.md": CLEAN });
+    const detail = await expectBlocked(
+      "write",
+      { filePath: path.join(root, "docs", "b.md"), content: CLEAN },
+      root,
+      { discoverPrh: () => ({ ok: false, prhPath: "prh.yml", detail: "cannot read project prh dictionary" }) },
+    );
+    expect(detail).toContain("cannot read project prh dictionary");
   });
 });
 

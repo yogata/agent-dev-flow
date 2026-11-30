@@ -63,7 +63,7 @@ describe("Senpi 編集操作: 正常操作の許可（誤拒否 0 件）", () =>
     );
     const verdict = evaluateSenpiEditOperation(
       "edit",
-      { path: DISTRIBUTED_COMMAND_PATH, oldString: "ADR-0135", newString: "REQ-{NNNN}" },
+      { path: DISTRIBUTED_COMMAND_PATH, oldString: "ADR-0135", newString: "REQ-{NNNN}", replaceAll: false },
       env,
     );
     expect(verdict.outcome).toBe("allow");
@@ -98,7 +98,7 @@ describe("Senpi 編集操作: guard 拒否（違反検出）", () => {
     );
     const verdict = evaluateSenpiEditOperation(
       "edit",
-      { path: DISTRIBUTED_SKILL_PATH, oldString: "body", newString: "ref ADR-0135" },
+      { path: DISTRIBUTED_SKILL_PATH, oldString: "body", newString: "ref ADR-0135", replaceAll: false },
       env,
     );
     expect(verdict.outcome).toBe("block");
@@ -139,7 +139,7 @@ describe("Senpi 編集操作: 検査不能の成功扱いなし（fail-closed）
     const env = makeEnvWithCurrentFiles(new Map());
     const verdict = evaluateSenpiEditOperation(
       "edit",
-      { path: DISTRIBUTED_SKILL_PATH, oldString: "a", newString: "b" },
+      { path: DISTRIBUTED_SKILL_PATH, oldString: "a", newString: "b", replaceAll: false },
       env,
     );
     expect(verdict.outcome).toBe("block");
@@ -218,7 +218,7 @@ describe("拒否時の副作用なし（TS-007: fs 書込み API 呼出 0 件）
       evaluateSenpiEditOperation("unknown_tool", { path: "a.md", content: "x" }, env).outcome,
       evaluateSenpiEditOperation(
         "edit",
-        { path: DISTRIBUTED_SKILL_PATH, oldString: "body", newString: "ref ADR-0135" },
+        { path: DISTRIBUTED_SKILL_PATH, oldString: "body", newString: "ref ADR-0135", replaceAll: false },
         env,
       ).outcome,
       evaluateSenpiRawWriteCommand({ command: "gh pr merge 7" }).outcome,

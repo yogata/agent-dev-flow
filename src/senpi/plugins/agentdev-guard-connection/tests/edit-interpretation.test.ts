@@ -50,14 +50,10 @@ describe("tool 名と編集意味論種別の対応", () => {
     }
   });
 
-  test("partial-replace の省略可能パラメータは edit 契約の既定値に正準化される", () => {
+  test("partial-replace が要求する意味論パラメータの欠落は検査不能になる", () => {
     const r = interpretSenpiEditOperation("edit", { path: "a.md" });
-    expect(r.ok).toBe(true);
-    if (r.ok && r.operation.kind === "partial-replace") {
-      expect(r.operation.oldString).toBe("");
-      expect(r.operation.newString).toBe("");
-      expect(r.operation.replaceAll).toBe(false);
-    }
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.detail).toContain("oldString");
   });
 });
 
@@ -72,19 +68,17 @@ describe("REQ-099-013: 入力キーの機械的な変更だけで編集意味論
     if (!r.ok) expect(r.detail).toContain("content");
   });
 
-  test("full-replace の content は partial-replace の意味論パラメータとして消費されない", () => {
+  test("full-replace の content は partial-replace の意味論パラメータとして消費されず、要求パラメータの欠落は検査不能になる", () => {
     const r = interpretSenpiEditOperation("edit", {
       path: "a.md",
       content: "# replaced whole file\n",
     });
-    expect(r.ok).toBe(true);
-    if (r.ok) {
-      expect(r.operation.kind).toBe("partial-replace");
-      if (r.operation.kind === "partial-replace") {
-        // content は edit の意味論パラメータではない。完成予定全文は
-        // 共通判定側が現行内容と oldString/newString から再構成する。
-        expect(JSON.stringify(r.operation)).not.toContain("# replaced whole file");
-      }
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      // content は edit の意味論パラメータではない。欠落しているのは
+      // partial-replace が要求する oldString である。
+      expect(r.detail).toContain("oldString");
+      expect(r.detail).not.toContain("content");
     }
   });
 
@@ -110,13 +104,25 @@ describe("REQ-099-013: 入力キーの機械的な変更だけで編集意味論
 describe("検査不能（fail-closed の入力）", () => {
   test.each([
     ["不明 tool 名", "move_file", { path: "a.md", content: "x" }, "unknown edit operation"],
+    ["prototype 由来の名前 constructor", "constructor", { path: "a.md", oldString: "x", newString: "y" }, "unknown edit operation"],
+    ["prototype 由来の名前 toString", "toString", { path: "a.md", oldString: "x", newString: "y" }, "unknown edit operation"],
+    ["prototype 由来の名前 valueOf", "valueOf", { path: "a.md", oldString: "x", newString: "y" }, "unknown edit operation"],
+    ["prototype 由来の名前 hasOwnProperty", "hasOwnProperty", { path: "a.md", oldString: "x", newString: "y" }, "unknown edit operation"],
+    ["prototype 由来の名前 __proto__", "__proto__", { path: "a.md", oldString: "x", newString: "y" }, "unknown edit operation"],
     ["path 欠落", "write", { content: "x" }, "target path"],
     ["path が非 string", "write", { path: 123, content: "x" }, "target path"],
     ["path が空文字", "write", { path: "", content: "x" }, "target path"],
     ["write で content 欠落", "write", { path: "a.md" }, "content"],
     ["write で content が非 string", "write", { path: "a.md", content: 42 }, "content"],
+    ["write で content が空文字", "write", { path: "a.md", content: "" }, "content"],
+    ["edit で oldString 欠落", "edit", { path: "a.md", newString: "y" }, "oldString"],
+    ["edit で oldString が空文字", "edit", { path: "a.md", oldString: "", newString: "y" }, "oldString"],
+    ["edit で newString 欠落", "edit", { path: "a.md", oldString: "x" }, "newString"],
+    ["edit で newString が空文字", "edit", { path: "a.md", oldString: "x", newString: "" }, "newString"],
+    ["edit で replaceAll が無効型", "edit", { path: "a.md", oldString: "x", newString: "y", replaceAll: "yes" }, "replaceAll"],
     ["apply_patch で patchText 欠落", "apply_patch", { path: "a.md" }, "patch text"],
     ["apply_patch で patchText が非 string", "apply_patch", { patchText: 7 }, "patch text"],
+    ["apply_patch で patchText が空文字", "apply_patch", { patchText: "" }, "patch text"],
   ])("%s は検査不能になる", (_label, tool, args, expectedDetailPart) => {
     const r = interpretSenpiEditOperation(tool as string, args as Record<string, unknown>);
     expect(r.ok).toBe(false);

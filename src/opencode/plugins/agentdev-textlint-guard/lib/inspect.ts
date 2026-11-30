@@ -32,6 +32,8 @@ import {
 export interface InspectEnvironment {
   /** 設定の読込み（既定: 対象プロジェクトルートの固定パス）。 */
   readonly loadConfig?: (root: string) => GuardConfigResult;
+  /** プロジェクト用語辞書の発見（既定: discoverProjectPrh）。guard 経路は hook 内で 1 回読んだ結果を渡す。 */
+  readonly discoverPrh?: (root: string) => ReturnType<typeof discoverProjectPrh>;
   /** エンジン読込み（既定: vendored bundle）。 */
   readonly loadEngineFn?: () => Promise<EngineLoadResult>;
   /** 規則合成（既定: composeRuleDescriptors）。テストで差し替え可能。 */
@@ -58,7 +60,7 @@ export async function prepareInspection(root: string, env: InspectEnvironment = 
   if (!configResult.ok) {
     return { ok: false, detail: formatConfigError(configResult) };
   }
-  const projectPrh = discoverProjectPrh(root);
+  const projectPrh = (env.discoverPrh ?? discoverProjectPrh)(root);
   if (!projectPrh.ok) {
     return { ok: false, detail: formatProjectPrhError(projectPrh) };
   }
