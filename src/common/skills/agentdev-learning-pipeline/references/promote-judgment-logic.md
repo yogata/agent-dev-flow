@@ -3,29 +3,29 @@
 <!-- 元コマンド: learning-promote.md -->
 <!-- 抽出日: 2026-06-07 -->
 
-learning-promote コマンドの Steps における判定ロジック（旧フォーマット正規化、問題クラス分類、8軸評価、廃棄判定、HITL承認）を定義する。
+learning-promote コマンドの Steps における判定ロジック（schema 正規化、問題クラス分類、多軸評価、廃棄判定、HITL承認）を定義する。
 
-## Phase 2: 内部正規化（旧フォーマット正規化）
+## Phase 2: 内部正規化（schema 正規化）
 
-読込と旧フォーマット正規化（2フェーズ読込）:
+読込と schema 正規化（2フェーズ読込）:
 
 - inbox.md と deferred.md の読込は、プールサイズに依存しない突合スコープで行う。第1フェーズのインデックススキャンでエントリ一覧を取得し、第2フェーズで判定対象の候補を絞り込む
 - 候補0件または判定が曖昧なエントリは、全面読みフォールバックの対象とする
-- **旧フォーマット正規化**を必ず実施。スキーマとマッピングは `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）を参照
+- **schema 正規化**を必ず実施。schema は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）を参照
 - 正規化は解析時のみ適用し、元ファイル（inbox.md/ deferred.md）の内容は書き換えない
-- 旧フォーマットパース失敗時 → 当該エントリをスキップし警告を出力。処理は継続
+- schema に存在しないフィールドや欠損フィールドは空文字として扱う（推測補完はしない）。読み取れないエントリ（見出し・エントリ区切りの不整合等）は当該エントリをスキップし警告を出力。処理は継続
 
-## Phase 3: 内部分類 + 8軸評価
+## Phase 3: 内部分類 + 多軸評価
 
 ### 問題クラス分類
 
 - 分類基準は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（問題クラス分類基準）を参照
-- テーマクラスタリングではなく、**問題クラス**（根本原因 + 再発条件 + 予防策が同じ単位）で分類する
+- テーマクラスタリングではなく、**問題クラス**（根本原因 + 再発条件 + 予防策が同じ単位）で分類する。単独のエントリも1つの問題クラスとして評価対象とする
 
-### 8軸評価スコアリング
+### 多軸評価
 
-- 評価ディメンションとスコア基準は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（8軸評価ディメンション）を参照
-- 各問題クラスに対して8軸で評価（各1-5スケール）し、加重合計スコア（満点40）を算出
+- 評価の方針は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（意味評価の方針）を参照
+- 固定軸・点数採点を設けず、評価観点を対象に応じて動的に選択し、評価根拠を意味記述する。単一の重要観測も評価対象とする
 
 ### evaluation-report.md の生成、更新
 
@@ -51,7 +51,7 @@ learning-promote コマンドの Steps における判定ロジック（旧フ�
 
 本 Phase は learning-promote における review 候補判断と内部手続きの実装詳細を提供する。
 learning-promote の発動条件、挿入位置、戻り先、Step 6 戻しループは learning-promote command Design「adversarial-review 挿入境界（learning-promote）」節と `agentdev-learning-pipeline` Design「adversarial-review 候補判断と内部挿入」節が正規所有し、本 Phase は再定義しない。
-共通 caller integration 契約は `agentdev-adversarial-review` Design が正規所有する。
+共通 caller integration 契約は共通配布 Skill `agentdev-adversarial-review` が正規所有する。
 
 ### 候補判断（Step 8-R1）
 
@@ -85,7 +85,7 @@ unresolved は既存の HITL（Phase 5 ユーザー承認）または blocker �
 
 ### ユーザーへの判定結果提示
 
-- 判定結果を表形式で提示（クラスタ/ テーマ/ 8軸評価スコア/ 廃棄判定/ 既存対策/ 理由）
+- 判定結果を表形式で提示（クラスタ/ テーマ/ 多軸評価の評価根拠/ 廃棄判定/ 既存対策/ 理由）
 - 統計サマリ（昇華対象、保留、却下、重複の件数）を併記
 - アーカイブ移動の承認もあわせて求める
 
@@ -95,5 +95,5 @@ unresolved は既存の HITL（Phase 5 ユーザー承認）または blocker �
 - 判定の変更指示があれば廃棄判定、既存対策確認を再実行
 - 承認したクラスタのみ処理
 - 承認しない → 「昇華をキャンセルしました」と報告して終了
-- **自律確定の境界**: 問題クラス分類、8軸評価、廃棄判定、昇華可能性、既存対策との関係から取得可能な根拠で処置を一意に確定できるクラスタはユーザー承認なしで確定し、ユーザー判断が必要なクラスタのみ本 Phase の承認対象とする
+- **自律確定の境界**: 問題クラス分類、多軸評価、廃棄判定、昇華可能性、既存対策との関係から取得可能な根拠で処置を一意に確定できるクラスタはユーザー承認なしで確定し、ユーザー判断が必要なクラスタのみ本 Phase の承認対象とする
 
