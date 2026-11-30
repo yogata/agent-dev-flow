@@ -61,6 +61,8 @@ implementation:
     - REQ-004-079
   src/common/skills/agentdev-req-analysis/references/wall-methodology.md:
     - REQ-004-078
+  src/common/skills/agentdev-req-structure-diagnostics/references/req-structure-review.md:
+    - REQ-001-044
   src/common/skills/agentdev-design-file-manager/references/target-area-matching.md:
     - REQ-004-058
     - REQ-004-061

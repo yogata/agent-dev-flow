@@ -28,6 +28,7 @@ implementation:
     - REQ-094-006
     - REQ-094-010
     - REQ-094-011
+    - REQ-001-044
     - REQ-004-078
     - REQ-004-079
   src/common/skills/agentdev-workflow-case-open/references/handoff.md:

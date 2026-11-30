@@ -32,7 +32,7 @@ inspect-docs command が実行する docs 横断診断のうち、専門診断�
 
 ### 2. 専門診断の再定義禁止
 
-本スキルの references には専門診断の判定ロジック（SPLIT シグナル閾値、REQ 参照 ID 整合性の具体的検出手順、文章表層規則（textlint 規則構成）等）を再定義しない。
+本スキルの references には専門診断の判定ロジック（SPLIT シグナルの意味評価、REQ 参照 ID 整合性の具体的検出手順、文章表層規則（textlint 規則構成）等）を再定義しない。
 必要な情報は委譲先 skill の reference を参照するか、委譲時に必要な入力（対象ファイル、シグナル概要）を引き渡す。
 
 ### 3. 委譲時の入力引き渡し
@@ -96,7 +96,7 @@ inspect-docs Workflow Skill（`agentdev-workflow-inspect-docs`）の各工程は
 
 | 検査能力 | 専門領域 | 本スキルとの境界 |
 |-------|----------|------------------|
-| `agentdev-req-structure-diagnostics` | REQ 固有 SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断、REQ 参照 ID 整合性、配布物統合性、Design 三層構造 | 本スキルは横断スキャン、シグナル抽出、ルーティングのみ。判定ロジック、シグナル閾値、出力 schema（7フィールド）は再定義しない |
+| `agentdev-req-structure-diagnostics` | REQ 固有 SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断、REQ 参照 ID 整合性、配布物統合性、Design 三層構造 | 本スキルは横断スキャン、シグナル抽出、ルーティングのみ。判定ロジック、シグナルの意味評価、出力 schema（7フィールド）は再定義しない |
 | 共通 textlint 基盤（`agentdev-textlint-guard`） | 文章表層品質の検査（標準規則とプロジェクト用語 prh 辞書） | 本スキルは文章表層検査を保持しない。docs 横断の意味診断に限定する |
 
 境界違反を検出した場合（本スキルが専門診断を再定義している、専門 skill が横断編成を所有している等）は stop-and-fix で即時修正する。

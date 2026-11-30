@@ -49,7 +49,7 @@ description: Provides requirement analysis methods with quality criteria and Dec
 3. evidence-first で証拠ベース解決を優先し、ユーザー質問は最後（1問1論点）
 4. 回答を5種（Confirmed/ Inferred/ Unknown/ User Decision/ Out of Scope）に分類し、Confirmed のみ要件docへ射影
 5. 状態要件に REQ/Design 境界判定を適用し、Design候補を `draft-meta.spec-candidates` へ分離
-6. REQ 健全性メトリクスで SPLIT 予兆を計測し `draft-meta.split-forecast` に記録
+6. REQ 健全性メトリクスを補助情報として計上し、SPLIT 予兆を意味評価して `draft-meta.split-forecast` に記録
 7. 変更誘発境界リスク分析により5観点境界から case-specific risk を導出し、test strategy 定義の入力として提示する
 8. test strategy 定義時に検証手段の質基準（production-equivalent verification）を適用し、検証手段が対象リスクに関係する実行・依存・環境境界を十分再現することを確認する
 
@@ -70,7 +70,7 @@ description: Provides requirement analysis methods with quality criteria and Dec
 |---|---|
 | 要件展開の観点、完了条件、境界条件、必達要件記述、要件行の品質観点（要件性チェックリスト、1行1関心、肯定文主文、粒度、配置妥当性）、状態要件/反映作業分離、REQ/Design 境界判定基準、チェックボックス品質基準、Decision 閾値判定ブリッジ、分析フレーム選択、両面分析規定、変更誘発境界リスク分析、構成変更とタスク依存の相互作用確認、検証手段の質基準が必要な場合 | [references/analysis-viewpoints.md](references/analysis-viewpoints.md) |
 | 壁打ちメソドロジー詳細（未決分岐の抽出と整理、質問運用ルール、回答分類と反映、Unknown 取扱い、既存メソドロジー再構造化、既存REQ/Decision の定量的照合、サブエージェント調査委譲スコープ絞り込み、APPEND precedent 利用）が必要な場合 | [references/wall-methodology.md](references/wall-methodology.md) |
-| req-define 詳細ゲート（分類ゲート、Design候補抽出、文書分類妥当性検証、SPLIT 予兆計算、Decision 禁止ゲート、複数RU処理、Epic規模記録）を実行する場合 | [references/req-define-detailed-gates.md](references/req-define-detailed-gates.md) |
+| req-define 詳細ゲート（分類ゲート、Design候補抽出、文書分類妥当性検証、SPLIT 予兆の意味評価、Decision 禁止ゲート、複数RU処理、Epic規模記録）を実行する場合 | [references/req-define-detailed-gates.md](references/req-define-detailed-gates.md) |
 | req-define Step1 セッションコンテキスト検知手順が必要な場合 | [references/session-context-detection.md](references/session-context-detection.md) |
 | サブエージェント調査委譲スコープ絞り込みの詳細（キーワード抽出、glob/grep 前処理、priority targets 構築）が必要な場合 | [references/investigation-scope-refinement.md](references/investigation-scope-refinement.md) |
 | test strategy の数値閾値記述ガイドが必要な場合 | [references/test-strategy-numeric-threshold-guide.md](references/test-strategy-numeric-threshold-guide.md) |

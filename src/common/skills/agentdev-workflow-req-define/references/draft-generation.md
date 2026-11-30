@@ -200,7 +200,7 @@ STEP-6 の構造化 `draft-data` 形式（`# draft-data` fenced YAML block）で
 次コマンド実行を確定の意思表示として扱う。
 
 各副ステップ（複数RU同時入力受付、統合/分離判定、操作単位ごとの出力生成、Epic 規模検出時の記録、Wave 候補/依存関係の記録、OU 構造検証）の詳細、委譲接続点は `agentdev-req-analysis` を参照。
-統合/分離判定では生成ドラフト自身の健全性メトリクス（要件行数、関心分類数、成果物種別数）を計測し、`agentdev-req-structure-diagnostics` の SPLIT 定量閾値で SPLIT シグナルを算出して合意内容に反映する（新規 CREATE ドラフトで要件行数が 51 行超の場合は SPLIT 要否をユーザーへ提案）。
+統合/分離判定では生成ドラフト自身の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、`agentdev-req-structure-diagnostics` の SPLIT 観点に基づいて SPLIT 要否を自律的意味評価で判断して合意内容に反映する（機械的な点数・閾値・合計点による判定を行わない）。SPLIT 候補と評価した場合は検出シグナルの意味的根拠を添えてユーザーへ提案する。
 
 ### Result
 
@@ -208,7 +208,7 @@ STEP-6 の構造化 `draft-data` 形式（`# draft-data` fenced YAML block）で
 
 ### Evidence
 
-- 提示済み draft、SPLIT シグナル算出結果（該当時）
+- 提示済み draft、SPLIT 予兆の意味評価結果（該当時）
 
 ### Completion Verification
 
@@ -266,7 +266,7 @@ work_type・scale に応じた種別の完了報告を出力する。
 
 ## 関連 Capability Skill
 
-- `agentdev-req-analysis`: detailed gates、SPLIT シグナル算出
+- `agentdev-req-analysis`: detailed gates、SPLIT 予兆の意味評価
 - `agentdev-workflow-lifecycle`: work_type・Scale 判定
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）

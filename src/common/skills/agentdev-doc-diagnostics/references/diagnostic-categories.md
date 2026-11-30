@@ -16,7 +16,7 @@ inspect-docs command が実行する docs 横断診断のカテゴリ定義と�
 | Design 状態乖離 DRIFT | draft Design のうち、その `ADF-COVERS` の implementation 宣言がカバーする REQ の実装・検証 Case が完了済みであるにもかかわらず状態評価されないままのものがないか | 本スキル直接判定（判定基準の原本は `agentdev-doc-diagnostics` Design「Design 状態乖離 DRIFT 診断観点」節。時間ベースの draft 放置検出と判定基準を分離） |
 | Decision 状態乖離 DRIFT | frontmatter status が proposed の Decision のうち、`related_reqs` 宣言が示す関連 REQ の実装 Case が進行しているにもかかわらず受理評価されないままのものがないか | 本スキル直接判定（判定基準の原本は `agentdev-doc-diagnostics` Design「Decision 状態乖離 DRIFT 診断観点」節。Design 状態乖離 DRIFT とは観点として分離） |
 
-各カテゴリの検出シグナル、シグナル閾値、判定ルールの詳細はルーティング先の専門 skill が所有する。
+各カテゴリの検出シグナル、シグナルの意味評価、判定ルールの詳細はルーティング先の専門 skill が所有する。
 本スキルは「どのカテゴリを横断的にスキャンするか」「どの専門 skill へルーティングするか」のみを定義する。
 
 ## 廃止 REQ/Design 由来記述残置
@@ -84,11 +84,11 @@ inspect-docs command が実行する docs 横断診断のカテゴリ定義と�
 
 - 複数 REQ を横断比較し、関心の重複、境界の曖昧さを検出する
 - 1 REQ に複数の関心対象、複数成果物種別、複数 command family、複数 lifecycle 段階が混在していないかを走査する
-- 要件行数、関心分類数、成果物種別数の定量閾値は `agentdev-req-structure-diagnostics`（SPLIT 定量閾値）が所有する
+- 要件行数、関心分類数、成果物種別数の定量化は補助情報として計上し、SPLIT 要否の判断は `agentdev-req-structure-diagnostics` が正規所有する意味評価で行う
 
 ### ルーティング先
 
-SPLIT 観点の判定ロジック、シグナル閾値（1シグナルは觀察メモ、2シグナル以上は検出事項 等）、出力 schema（7フィールド）は `agentdev-req-structure-diagnostics` が所有する。
+SPLIT 観点の判定ロジック、シグナルの意味評価、出力 schema（7フィールド）は `agentdev-req-structure-diagnostics` が所有する。
 本スキルは横断比較によるシグナル候補抽出とルーティングのみを行う。
 
 ## 横断契約矛盾

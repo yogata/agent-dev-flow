@@ -19,7 +19,7 @@
 
 1. SSoT 再構成: `docs/requirements/<REQ-*>.md` 実ファイル列挙（副次的に `docs/decisions/<DEC-*>.md`）、AGENTS.md 等の文書記載レンジ
 2. identifier 保持: REQ-ID、DEC-ID
-3. 最小 scalar: SPLIT シグナル算出値（要件行数、関心分類数、成果物種別数）
+3. 最小 scalar: SPLIT 予兆の補助情報（要件行数、関心分類数、成果物種別数）
 4. runtime artifact: STEP-2 の合意内容（draft-data 下書き）
 
 ### Preconditions
@@ -30,11 +30,11 @@
 
 - `agentdev-req-file-manager` の照合方法論に従って実行する。CREATE 前に APPEND/UPDATE 候補を必ず評価する。複数ファイルの横断読込・検索を伴う照合探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、判断主体は対象パスが確定している単一ファイルの限定的確認のみ直接実行して操作分類を確定する。操作分類は要求の持続的な目的・関心と既存REQの目的・所有範囲との対応を主軸とし、作業種別・実装部品の一致・入力体裁だけでの統合判断やREQ変更要否の決定をしない。既存の要件行の規定だけで要求が成立する場合は変更不要（REQ操作なし）とし、所有先を一意に決定できない場合は保留して候補と不足を報告する（判定基準と正規情報の取得・取り扱いの詳細は `agentdev-req-file-manager` の照合方法論参照）。要件の分割が必要な場合は保存操作ではなく requirements review 候補として扱う。操作分類結果とその根拠は `draft-data` の `artifact_actions` に記録する
 - **定量的データ検証**: `glob docs/requirements/<REQ-*>.md`（および副次的に `glob docs/decisions/<DEC-*>.md`）による全件存在確認・実ファイル列挙の機械処理を維持した上で、複数読込や照合前処理を伴う探索は読取専用の探索サブエージェントが実行し、AGENTS.md 等の文書記載レンジとの乖離を確認する。実行側で解消できる乖離（列挙手段の過不足等）は解消する。正規情報の取得異常（インデックス掲載 REQ の実ファイル不在など、実行側で解消できない乖離）は解消対象とせず、`agentdev-req-file-manager` 照合方法論「正規情報の取得と取り扱い」の保留規律（取得失敗が照合・操作分類の判断に必要な場合の操作分類確定禁止・補完禁止）に従って候補と不足している判断材料を報告する（詳細は `agentdev-req-analysis` 参照）
-- **SPLIT 予兆計測（既存REQ）**: APPEND/UPDATE 対象の既存 REQ の健全性メトリクス（要件行数、関心分類数、成果物種別数）を計測し、`agentdev-req-structure-diagnostics` の SPLIT 定量閾値で SPLIT シグナルを算出する。合計 2 以上の場合、APPEND 実施前にユーザーへ SPLIT 要否を提案する。計測対象は当該 REQ の要件テーブル行（`^| REQ-NNNN-MMM |`）
+- **SPLIT 予兆の意味評価（既存REQ）**: APPEND/UPDATE 対象の既存 REQ の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、`agentdev-req-structure-diagnostics` の SPLIT 観点のシグナル検出に基づいて SPLIT 要否を自律的意味評価で判断する。機械的な点数・閾値・合計点による判定を行わない。SPLIT 候補と評価した場合は検出シグナルの意味的根拠を添えて APPEND 実施前にユーザーへ SPLIT 要否を提案する。計測対象は当該 REQ の要件テーブル行（`^| REQ-NNNN-MMM |`）
 
 ### Result
 
-- 操作分類結果（CREATE / APPEND / UPDATE 候補、SPLIT 候補）、SPLIT シグナル算出結果
+- 操作分類結果（CREATE / APPEND / UPDATE 候補、SPLIT 候補）、SPLIT 予兆の意味評価結果と補助情報
 
 ### Evidence
 
