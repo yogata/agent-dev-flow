@@ -27,7 +27,7 @@ REQ 内の内部実装方式（cleanup モデルの対象カテゴリ）の残�
 
 | ファイル | 内容 |
 |----------|------|
-| `references/req-structure-review.md` | REQ参照ID整合性確認、第一参照導線確認、現行/廃止/世代境界確認、Design分離基準違反検出、配布物 ID 汚染検出、配布物統合性検出（構文健全性、文意保持、責務整合、NG 分類、docs-spec-rebuild-integrity Design 準拠）、Design 三層構造の整合性検出、HOW 除去後の acceptance-criteria 順位検証、6観点診断（観点、検出シグナル、シグナル閾値）、未処理成果物確認、診断結果の出力（問題候補出力スキーマ7フィールド） |
+| `references/req-structure-review.md` | REQ参照ID整合性確認、第一参照導線確認、現行/廃止/世代境界確認、Design分離基準違反検出、配布物 ID 汚染検出、配布物統合性検出（構文健全性、文意保持、責務整合、NG 分類、docs-spec-rebuild-integrity Design 準拠）、Design 三層構造の整合性検出、HOW 除去後の acceptance-criteria 順位検証、6観点診断（観点、検出シグナル、シグナルの意味評価）、未処理成果物確認、診断結果の出力（問題候補出力スキーマ7フィールド） |
 
 ## See Also
 

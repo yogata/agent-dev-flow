@@ -9,7 +9,7 @@ req-define が要件 doc を生成する際の詳細ゲートを定義する。
 - [変更影響候補抽出](#変更影響候補抽出)
 - [分類ゲート](#分類ゲート)
 - [文書分類妥当性検証](#文書分類妥当性検証)
-- [SPLIT 予兆計算](#split-予兆計算)
+- [SPLIT 予兆の意味評価](#split-予兆の意味評価)
 - [Decision 禁止ゲート](#decision-禁止ゲート)
 - [Decision 判断根拠の記録](#decision-判断根拠の記録)
 - [複数 RU 処理](#複数-ru-処理)
@@ -68,16 +68,18 @@ REQ 要件行として残った各行について、Design 分離基準違反の
 
 サブエージェントへ委譲する場合は Design 残留候補と根拠のみを返し、親エージェントが移送判断を確定する。
 
-## SPLIT 予兆計算
+## SPLIT 予兆の意味評価
 
-Step 3-2（既存REQ）および Step 10-2（生成ドラフト）で REQ 健全性メトリクスを計測し、`draft-meta.split-forecast` に SPLIT 予兆を記録する。
-閾値の正は `agentdev-req-structure-diagnostics` の SPLIT 定量閾値とする。
+Step 3-2（既存REQ）および Step 10-2（生成ドラフト）で REQ 健全性メトリクスを計測し、`draft-meta.split-forecast` に SPLIT 予兆の意味評価を記録する。
+SPLIT 要否の判断は担当エージェントの自律的意味評価で行い、機械的な点数・閾値・合計点による判定を行わない。
 
-### 計測手順
+### 補助情報の計測手順
 
-1. **要件行数**: 対象 REQ（または生成ドラフトの要件テーブル）の `^| REQ-NNNN-\d{3} |` に一致する行数を計測する。
+要件行数、関心分類数、成果物種別数の定量化は補助情報として計上する。それだけで SPLIT を判定しない。
+
+1. **要件行数**: 対象 REQ（または生成ドラフトの要件テーブル）の `^| REQ-NNNN-\d{3} |` に一致する行数を計上する。
 目的、適用範囲セクションの散文は除外する。
-2. **関心分類数**: 以下4シグナルの検出数を集計する（`agentdev-req-structure-diagnostics` スキルの SPLIT 観点に準拠）:
+2. **関心分類**: 以下のシグナルを検出する（`agentdev-req-structure-diagnostics` スキルの SPLIT 観点に準拠）:
  - 関心対象（要件の主題となる対象領域）の複数混在
  - 複数成果物種別の混在（command + skill + template 等）
  - 複数 command family の混在
@@ -85,16 +87,11 @@ Step 3-2（既存REQ）および Step 10-2（生成ドラフト）で REQ 健全
 3. **成果物種別数**: req-impact-map.md（IR frontmatter の AUTOGEN 導出対応表・正規配置は req-impact-map.md 冒頭の配置記述を参照）の対応記録、または要件本文の対象成果物記述から集計する。
 新規 CREATE のドラフトで影響マップに未載の場合は要件本文から推定する。
 
-### シグナル算出
+### 意味評価と記録
 
-| メトリクス | 閾値 | SPLIT シグナル |
-|---|---|---|
-| 要件行数 | 0〜50/ 51〜80/ 81+ | +0/ +1/ +2 |
-| 関心分類数 | 0〜1/ 2+ | +0/ +1 |
-| 成果物種別数 | 1〜2/ 3+ | +0/ +1 |
-| Design分離基準違反（high-specificity） | 0/ 1以上 | +0/ +1（安定契約例外は対象外） |
-
-合計シグナルに基づく推奨アクション: 0〜1 → no-action/APPEND、2 → SPLIT 検討、3+ → SPLIT 推奨。
+検出したシグナルの累積、または深刻な単一シグナル（例: 明白に無関係な関心の混在、Design分離基準違反〔安定契約例外は対象外〕）を根拠に SPLIT 候補とみなすかを意味評価で判断する。
+SPLIT 候補とみなした場合、req-define は検出シグナルの意味的根拠と併記してユーザーへ SPLIT 要否を提示する。
+APPEND を継続する場合も、その判断根拠をドラフトに明記する。
 
 ### `draft-meta.split-forecast` 構造
 
@@ -102,23 +99,14 @@ Step 3-2（既存REQ）および Step 10-2（生成ドラフト）で REQ 健全
 split-forecast:
   target: "REQ-{NNNN}"      # 既存REQ ID、または "draft" / "new"
   metrics:
-    requirement_lines: 84
+    requirement_lines: 84      # 補助情報
     concern_classifications: 2
     artifact_types: 1
-    spec_separation_violations: 0
   signals:
-    requirement_lines: 2     # 81+ → +2
-    concern_classifications: 1  # 2+ → +1
-    artifact_types: 0        # 1-2 → +0
-    spec_separation: 0
-  total: 3
-  recommended_action: "SPLIT推奨"
-  thresholds_ref: "req-structure-review SPLIT 定量閾値"
+    concern_mixing: "関心対象XとYの混在（根拠の要約）"   # 検出シグナルの意味的根拠
+  assessment: "シグナルの累積と関心境界の不明瞭さから SPLIT 候補と評価"   # 意味評価の要約
+  proposal: "SPLIT 要否をユーザーへ提示"               # ユーザー提示の要否と内容
 ```
-
-推奨アクションが SPLIT 検討（合計2）以上の場合、req-define はユーザーへ SPLIT 要否を提示する。
-APPEND を継続する場合はその理由をドラフトに明記する。
-新規 CREATE のドラフトで要件行数が 51 行を超える場合も肥大化傾向としてユーザーへ提案する。
 
 ## Decision 禁止ゲート
 

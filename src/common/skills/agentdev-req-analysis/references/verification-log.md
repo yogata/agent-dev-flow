@@ -23,13 +23,7 @@ dangling 参照（参照先ファイル不在）を検出した場合は本ロ�
 ### `references/req-define-detailed-gates.md` 内容完結性
 
 - **行数**: 163 行（申告どおり）
-- **SPLIT 予兆計算ロジック**（L60〜L110）の構成要素:
- - `### 計測手順`（L65）: 要件行数、関心分類数、成果物種別数の 3 手順を完備
- - `### シグナル算出`（L77）: 4 メトリクス × 閾値 × シグナル値の算出表を完備
- - `### draft-meta.split-forecast 構造`（L88）: YAML 構造例（target, metrics, signals, total, recommended_action, thresholds_ref）を完備
-
-3 要素すべてが網羅されており、内容は完結している。
-SKILL.md L288 の参照は有効。
+- SPLIT 予兆の意味評価・記録構造を含む詳細ゲート本文の網羅を確認。
 
 ### 備考
 
