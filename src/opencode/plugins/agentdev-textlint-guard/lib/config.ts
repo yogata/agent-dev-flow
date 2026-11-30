@@ -6,7 +6,7 @@
 // - 構文・型・バージョン・許可項目・ルート内パスの妥当性を検証する
 // - 不正な設定はエラー詳細（原因と設定パス）を返し、呼出側は write/edit/apply_patch を
 //   対象外ファイルへの操作も含めて拒否する（fail-closed）
-// - 設定は hook ごとに mtime で変更を検知し、修復後の次回操作から再起動なしに反映する
+// - 設定は hook ごとに内容（本文ハッシュ）で変更を検知し、修復後の次回操作から再起動なしに反映する
 // - 設定ファイル自身の修復だけを許可する例外は設けない
 //
 // YAML 解析は依存ゼロのサブセットパーサーとする（本設定スキーマは
@@ -15,6 +15,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { sha256Hex } from "./hash.ts";
 
 export const CONFIG_RELATIVE_PATH = ".agentdev/config/plugins/agentdev-textlint-guard.yaml";
 export const CONFIG_VERSION = 1;
@@ -33,14 +34,17 @@ export function configPathFor(root: string): string {
 }
 
 interface CachedConfig {
-  readonly mtimeMs: number;
-  readonly size: number;
+  readonly contentHash: string;
   readonly result: GuardConfigResult;
 }
 
 let cache: { readonly key: string; readonly entry: CachedConfig } | null = null;
 
-/** 設定の読込み（hook ごとの変更検知つきキャッシュ）。テストはこのキャッシュを明示的に無効化できる。 */
+/**
+ * 設定の読込み（hook ごとの変更検知つきキャッシュ）。キャッシュの有効性は
+ * mtime・size ではなく本文の内容ハッシュで判定する（同じ mtime と size のまま
+ * 本文が変わった変更を見落とさない）。テストはこのキャッシュを明示的に無効化できる。
+ */
 export function loadGuardConfig(root: string): GuardConfigResult {
   const configPath = configPathFor(root);
   let stat: fs.Stats | null = null;
@@ -52,16 +56,18 @@ export function loadGuardConfig(root: string): GuardConfigResult {
     cache = null;
     return result;
   }
-  if (
-    cache !== null &&
-    cache.key === configPath &&
-    cache.entry.mtimeMs === stat.mtimeMs &&
-    cache.entry.size === stat.size
-  ) {
+  let text: string;
+  try {
+    text = fs.readFileSync(configPath, "utf8");
+  } catch (e) {
+    return readFailure(configPath, e);
+  }
+  const contentHash = sha256Hex(text);
+  if (cache !== null && cache.key === configPath && cache.entry.contentHash === contentHash) {
     return cache.entry.result;
   }
-  const result = readAndValidate(configPath, stat);
-  cache = { key: configPath, entry: { mtimeMs: stat.mtimeMs, size: stat.size, result } };
+  const result = validateParsedConfig(configPath, stat, text);
+  cache = { key: configPath, entry: { contentHash, result } };
   return result;
 }
 
@@ -70,7 +76,7 @@ export function invalidateConfigCache(): void {
   cache = null;
 }
 
-function readAndValidate(configPath: string, stat: fs.Stats): GuardConfigResult {
+function validateParsedConfig(configPath: string, stat: fs.Stats, text: string): GuardConfigResult {
   if (!stat.isFile()) {
     return {
       ok: false,
@@ -78,12 +84,6 @@ function readAndValidate(configPath: string, stat: fs.Stats): GuardConfigResult 
       configPath,
       detail: `config path is not a regular file (${configPath})`,
     };
-  }
-  let text: string;
-  try {
-    text = fs.readFileSync(configPath, "utf8");
-  } catch (e) {
-    return readFailure(configPath, e);
   }
   const parsed = parseConfigYaml(text);
   if (!parsed.ok) {
