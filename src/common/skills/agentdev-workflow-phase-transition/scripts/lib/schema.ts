@@ -11,6 +11,8 @@ export interface TransitionRecord {
   readonly key: string;
   /** Work scope identifier. Guards against writing into a different scope. */
   readonly scope: string;
+  /** Target version identifier. Guards against mixing records of a different target version. */
+  readonly targetVersion: string;
   /** Phase recorded as completed (becomes a past phase). */
   readonly fromPhase: string;
   /** Resolved successor phase chosen by the user; null for a terminal transition (no successor exists). */
@@ -37,6 +39,7 @@ export function parseTransitionRecord(value: unknown): ParseResult {
   const raw = value as Record<string, unknown>;
   if (!isNonEmptyString(raw["key"])) return { ok: false, reason: "key is required (non-empty string)" };
   if (!isNonEmptyString(raw["scope"])) return { ok: false, reason: "scope is required (non-empty string)" };
+  if (!isNonEmptyString(raw["targetVersion"])) return { ok: false, reason: "targetVersion is required (non-empty string)" };
   if (!isNonEmptyString(raw["fromPhase"])) return { ok: false, reason: "fromPhase is required (non-empty string)" };
   if (raw["toPhase"] !== null && !isNonEmptyString(raw["toPhase"])) {
     return { ok: false, reason: "toPhase is required (non-empty string, or null for a terminal transition)" };
@@ -45,7 +48,7 @@ export function parseTransitionRecord(value: unknown): ParseResult {
     return { ok: false, reason: "recordedAt is required (ISO8601 string)" };
   }
   const extraKeys = Object.keys(raw).filter(
-    (k) => k !== "key" && k !== "scope" && k !== "fromPhase" && k !== "toPhase" && k !== "recordedAt",
+    (k) => k !== "key" && k !== "scope" && k !== "targetVersion" && k !== "fromPhase" && k !== "toPhase" && k !== "recordedAt",
   );
   if (extraKeys.length > 0) {
     return { ok: false, reason: `unknown fields are not allowed: ${extraKeys.join(", ")}` };
@@ -55,6 +58,7 @@ export function parseTransitionRecord(value: unknown): ParseResult {
     record: {
       key: raw["key"],
       scope: raw["scope"],
+      targetVersion: raw["targetVersion"],
       fromPhase: raw["fromPhase"],
       toPhase: raw["toPhase"] as string | null,
       recordedAt: raw["recordedAt"],
