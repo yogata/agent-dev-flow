@@ -1,6 +1,6 @@
 ---
 name: agentdev-artifact-semantics
-description: "Deterministic assessment of artifact semantics and phase formalization. USE FOR: classifying artifact roles, adopted-convention resolution with migration default, assessing design basis, judging phase finalization and requirement satisfaction. DO NOT USE FOR: covers-relation analysis (agentdev-traceability), design validity judgment, editing REQ/Decision/Design files, workflow orchestration."
+description: "Deterministic assessment of artifact semantics and phase formalization. USE FOR: classifying artifact roles, assessing design basis against the single adopted-conventions resolution, providing structural establishment and evidence lists for phase formalization. DO NOT USE FOR: covers-relation analysis (agentdev-traceability), adopted-convention resolution (agentdev-adopted-conventions), design validity judgment, finalization decision values, editing REQ/Decision/Design files, workflow orchestration."
 ---
 
 # agentdev-artifact-semantics
@@ -37,21 +37,24 @@ description: "Deterministic assessment of artifact semantics and phase formaliza
 
 ## 採用規約の解決と移行期デフォルト
 
-設計根拠の判定基準は、プロジェクトが採用した規約から解決する。解決は単一経路である。
+設計根拠の判定基準は、採用規約機構の解決器（resolve の公開操作契約）が返す単一の有効規約解決から
+消費する。本判定器は独自の規約解決経路を所有せず、解決結果の語彙（adopted / transition-default /
+unresolvable）を出力へそのまま投影する。判定器ごとの別解決・別フォールバックを作らない。
 
-1. **採用宣言の確認**: `--adopted` で採用宣言 YAML を指定した場合、その宣言を正規の
-   採用規約として解決する
-2. **移行期デフォルト**: 採用宣言が指定されない場合、プロジェクトが規約の採用宣言を
-   行うまでの間、現に実効している工程・成果物の運用を採用済み規約として扱う
-   （移行期デフォルト）。本判定器の移行期デフォルトは、現行要件行への design 対応を
-   原則必須とする運用と、独立 Design 文書の存在を一律の必須条件としない運用の双方が
-   実効している状態を反映し、`independentDesignRequired: true` かつ
-   `alternativeDesignBasisAllowed: true` である
-3. **接続の終了**: 採用宣言が行われた後は採用宣言を正規基準として解決し、移行期
-   デフォルトを判定に使用しない
-
-採用宣言が指定されたが読取・解析に失敗した場合、移行期デフォルトへフォールバックせず
-fail-closed で失敗する（解決不能な規約で判定を下さない）。
+1. **採用宣言の確認**: 対象 root の正規配置先（`.agentdev/adopted-conventions.yaml`）の採用宣言を
+   解決器が解決する。宣言がある場合はそれを正規の採用規約として解決し、必須成果物の宣言が
+   判定基準の投影になる（独立設計書型の必須成果物があれば独立設計書必須、それ以外の型の
+   必須成果物があれば代替成果物型の根拠を認める）
+2. **移行期デフォルト**: 採用宣言が存在しない場合、同一の解決手順の不在時分支が移行期デフォルトへ
+   接続する。プロジェクトが規約の採用宣言を行うまでの間、現に実効している運用を採用済み規約として
+   扱う。本判定器の移行期デフォルトの解釈は、現行要件行への design 対応を原則必須とする運用と、
+   独立 Design 文書の存在を一律の必須条件としない運用の双方が実効している状態であり、
+   `independentDesignRequired: true` かつ `alternativeDesignBasisAllowed: true` として反映する
+3. **判断留保**: 解決が実行不能な場合（読取不能、schema 不適合、循環・不正日付・パス脱出の拒否）は
+   判断留保（unresolvable）を返し、解決を実行せず、移行期デフォルトへ自動降格しない。
+   構造的な判定も下さない（判定の入力が揃っていないため）
+4. **接続の終了**: 採用宣言が行われた後は採用宣言を正規基準として解決し、移行期デフォルトを
+   判定に使用しない
 
 ## 設計責務の判定
 
@@ -63,55 +66,64 @@ fail-closed で失敗する（解決不能な規約で判定を下さない）�
   対応宣言。代替成果物型は、採用規約（または移行期デフォルト）が認める場合に限り
   有効である
 
-判定の出力は次のとおり。
+判定の出力は構造的事実と証拠一覧であり、確定を表す判定値を含まない。
 
 | 出力 | 条件 |
 |---|---|
-| confirmed（independent-design） | 実在する独立 Design 文書型の宣言がある |
-| confirmed（alternative-artifact） | 独立設計書型の宣言が無く、実在する代替成果物型の宣言があり、規約が代替を認める |
-| missing（alternative-basis-not-allowed-by-conventions） | 実在する宣言が代替成果物型のみで、規約が代替を認めない |
-| missing（declared-artifact-not-found） | 宣言はあるが参照先成果物が実在しない（宣言の存在だけを根拠に合格にしない） |
-| missing（no-design-basis-declaration） | 宣言が無い（独立設計書を必須成果物として採用した場合、この欠落を見逃さない） |
+| 独立設計書型の宣言一覧 | 実在する独立 Design 文書型の design 役割対応宣言 |
+| 代替成果物型の宣言一覧 | 実在する独立設計書型以外の design 役割対応宣言 |
+| 未解決の宣言一覧 | 宣言はあるが参照先成果物が実在しない（根拠に数えない） |
+| missingReason（no-design-basis-declaration） | 宣言が無い（独立設計書を必須成果物として採用した場合、この欠落を見逃さない） |
+| missingReason（declared-artifact-not-found） | 宣言はあるが参照先成果物が実在しない（宣言の存在だけを根拠に合格にしない） |
+| missingReason（alternative-basis-not-allowed-by-conventions） | 実在する宣言が代替成果物型のみで、解決結果が代替型の必須成果物を含まない（認めない） |
+| basis（unresolvable）＋ reason ＋ issues | 解決が判断留保のとき。構造的な判定は下さない |
+
+根拠が存在する場合（宣言一覧に実在する宣言があり missingReason が出力されない）は、
+構造的な根拠の在処の機械事実である。根拠の確定と設計の妥当性の判断は Workflow 側が
+行う（本判定器は確定値を出力しない）。
 
 **設計妥当性の非合格構造保証**: 本判定器は designValidity として常に
 `not-evaluated-by-this-tool` を返す。対応宣言の存在や参照先成果物の存在・コードの存在は、
 設計の妥当性の合格根拠にならない。妥当性は、設計内容と根拠を確認する別手続き
 （閉じた意味判断）で行う。
 
-## 工程別正式確定と別判定
+## 工程別正式確定の構造的成立と別判定
 
-各工程の成果物は、次の条件をすべて満たすとき、後続工程を待たずに正式確定できる
-（finalized: true）。
+本判定器は、工程別の正式確定について構造的成立とその証拠一覧を提供する。確定を表す
+判定値（finalized、confirmed）は返さず、正式確定可否の意味判断は Workflow 側が所有する
+（機械事実の提供と意味判断の分離）。
 
-1. 成果物が実在する
-2. 成果物が当該工程の意味役割を所有する（宣言または配置規約で解決できる）
-3. 上流整合: 指定した上流要求行が現行要件として存在し、かつ成果物への対応宣言が存在する
-4. 必要な検証の成立: 指定した検証根拠が実在し、検証の意味役割を持つ
+提供する構造的成立の機械事実:
 
-条件が1つでも欠ければ finalized は false になる（上流・検証の未指定は確定させない、
-fail-closed）。
+1. 成果物が実在する（artifactExists）
+2. 成果物が当該工程の意味役割を所有する（宣言または配置規約で解決できる。roleOwned）
+3. 上流整合: 指定した上流要求行が現行要件として存在し、かつ成果物への対応宣言が
+   存在する（upstreamAlignment。対応宣言の解析は coverage 報告の消費）
+4. 必要な検証の成立: 指定した検証根拠が実在し、検証の意味役割を持つ（verificationEvidence）
 
-**判定は確定操作を伴わない**: finalized 判定は判定であり確定操作を伴わない。本判定器は
-読み取り専用で副作用を持たず、判定の実行によって成果物の frontmatter、一覧、索引の
-状態は変化しない。finalized: true を得た成果物は、各成果物種別の既存状態規則が定める
-正規の確定経路での確定操作によって初めて確定済みの状態へ反映される（変更駆動では
-case-close の Design 確定フロー、工程駆動では工程駆動モデルが定める確定権限と経路）。
-判定結果だけを根拠に確定済みと反映せず、権限外の状態変更を行わない。
+上流・検証の未指定は構造的成立の機械事実として空の整合・未解決として現れる
+（確定可否の入力が揃っていないことを隠さない、fail-closed）。
 
-**証拠評価の区分**: finalized 判定は、対応宣言・検証資料の実在と対応の成立という
-構造的成立の判定である。上流との内容整合および必要な検証が実際に成立していること
-（検証実態）は判定対象に含まれない。確定可否の判断では、構造的成立（finalized 判定の
-対象）と検証実態（機械検査結果、内容評価、検証証拠）を区別して評価し、構造的成立また
-は資料の存在だけを根拠に正式確定可能と判断しない。内容評価は閉じた意味判断であり
-判定器へ組込まない。
+**判定は確定操作を伴わない**: 本判定器は読み取り専用で副作用を持たず、判定の実行に
+よって成果物の frontmatter、一覧、索引の状態は変化しない。構造的成立の機械事実は、
+各成果物種別の既存状態規則が定める正規の確定経路での確定操作（変更駆動では
+case-close の Design 確定フロー、工程駆動では工程駆動モデルが定める確定権限と経路）と、
+確定可否の意味判断を経て初めて確定済みの状態へ反映される。機械事実だけを根拠に
+確定済みと反映せず、権限外の状態変更を行わない。
+
+**証拠評価の区分**: 提供する機械事実は、対応宣言・検証資料の実在と対応の成立という
+構造的成立である。上流との内容整合および必要な検証が実際に成立していること
+（検証実態）は判定対象に含まれない。確定可否の判断では、構造的成立と検証実態を
+区別して評価し、構造的成立または資料の存在だけを根拠に正式確定可能と判断しない。
+内容評価は閉じた意味判断であり判定器へ組込まない。
 
 **別判定の構造保証**: 本判定器は requirementSatisfaction として常に
 `not-assessed-by-this-tool` を返す。正式確定と最終的な要求充足は別判定であり、
 設計成果物の正式確定をもって最終的な要求充足済みと判定しない。要求充足の最終判定は、
 後続工程（実装・検証）の結果を入力に別手続きで行う。
 
-**確定と工程遷移の区別**: finalized 判定は工程遷移および工程全体の完了を自動的に
-認定しない。成果物の確定と工程遷移は別々に判定でき、工程遷移は利用者判断による
+**確定と工程遷移の区別**: 構造的成立の機械事実は工程遷移および工程全体の完了を
+自動的に認定しない。成果物の確定と工程遷移は別々に判定でき、工程遷移は利用者判断による
 遷移操作で行う。
 
 ## 責務境界
@@ -119,8 +131,8 @@ case-close の Design 確定フロー、工程駆動では工程駆動モデル�
 | 関心 | 正規所有 |
 |---|---|
 | 対応宣言（covers）の解析・coverage・check | agentdev-traceability（本判定器は coverage CLI 出力を消費する） |
-| 採用規約の宣言・保存・解決の構造（規範） | 採用規約機構の基盤 Design（採用規約機構を所有する領域） |
-| 本判定器が所有する | 意味役割の決定的分類、移行期デフォルトを含む採用規約の解決、設計根拠の欠落判定、工程別正式確定と要求充足の別判定 |
+| 採用規約の宣言・保存・解決の構造（規範と機械的解決器） | 採用規約機構の基盤 Design と agentdev-adopted-conventions（本判定器は単一の有効規約解決を消費する） |
+| 本判定器が所有する | 意味役割の決定的分類、単一の有効規約解決の消費と構造事実への投影、設計根拠の欠落検出、工程別正式確定の構造的成立と証拠一覧の提供 |
 | 設計内容の妥当性の判断 | 本判定器の対象外（閉じた意味判断。別手続き） |
 | REQ/Decision/Design ファイルの作成・更新 | 各ファイル管理能力（本判定器は読み取り専用） |
 
@@ -131,8 +143,8 @@ case-close の Design 確定フロー、工程駆動では工程駆動モデル�
 | 操作 | 入力 | 出力（主要フィールド） |
 |---|---|---|
 | classify | --root, --files | files[].roles（宣言優先・複数役割可・unclassified 報告） |
-| design-basis | --root, --req, --coverage-report-file, --adopted（省略時は移行期デフォルト） | designBasis（confirmed/missing）、basisKind、missingReason、designValidity（常に not-evaluated-by-this-tool） |
-| finalize | --root, --artifact, --phase, --upstream, --verification, --coverage-report-file | finalized、upstreamAlignment、verificationEvidence、requirementSatisfaction（常に not-assessed-by-this-tool） |
+| design-basis | --root, --req, --coverage-report-file（採用規約の解決は対象 root の正規配置先から解決器が行う） | basis（解決結果の語彙 adopted / transition-default / unresolvable）、independentDesignRequired、alternativeDesignBasisAllowed、宣言一覧、missingReason、designValidity（常に not-evaluated-by-this-tool） |
+| finalize | --root, --artifact, --phase, --upstream, --verification, --coverage-report-file | 構造的成立（artifactExists、roleOwned、upstreamAlignment、verificationEvidence）、requirementSatisfaction（常に not-assessed-by-this-tool） |
 
 coverage 報告は事前に `agentdev-traceability` の coverage CLI（--req または --artifact）を
 実行し、stdout JSON をファイルへ退避して渡す。

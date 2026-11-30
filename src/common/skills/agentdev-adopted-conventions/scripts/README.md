@@ -10,6 +10,7 @@ scripts/
 ├── tsconfig.json
 ├── lib/
 │   ├── schema.ts       # 採用宣言 schema 型と検証（silent skip 禁止、継承義務 fail-closed）
+│   ├── constraints.ts  # 値制約検証（ISO 8601 実在日付、パス脱出、参照関係の循環。いずれも受理しない）
 │   ├── parse.ts        # 採用宣言の読み込み（YAML 標準 API 委譲、absent / unreadable / invalid を区別）
 │   ├── resolve.ts      # 解決手順（採用宣言の確認 → 基準の特定、移行期デフォルト接続）
 │   ├── judge.ts        # 判定規則（誤判定禁止・省略合格禁止、根拠確認の機械的部分）

@@ -1,6 +1,6 @@
 ---
 name: agentdev-adopted-conventions
-description: "Deterministic resolver for adopted conventions (processes, relations). USE FOR: resolving adopted processes and artifacts, presence judgment ignoring un-adopted refs, blocking pass-by-absence, obligations across splits/mergers, end-to-end execution from a duty model. DO NOT USE FOR: authoring declarations, system-model design, progress management, workflow orchestration, traceability coverage."
+description: "Deterministic resolver for adopted conventions (processes, relations). USE FOR: resolving adopted processes and artifacts, presence judgment ignoring un-adopted refs, blocking pass-by-absence, rejecting cyclic references / invalid ISO 8601 dates / escaping paths (fail-closed), obligations across splits/mergers, end-to-end execution from a duty model. DO NOT USE FOR: authoring declarations, system-model design, progress management, workflow orchestration, traceability coverage."
 ---
 
 # agentdev-adopted-conventions
@@ -27,7 +27,7 @@ description: "Deterministic resolver for adopted conventions (processes, relatio
 
 採用宣言は対象プロジェクトの root から到達できる正規ファイルとして保存する。既定の配置先は `.agentdev/adopted-conventions.yaml` である（`--file` で上書き可能）。会話・記憶・一時コンテキストを保存先としない。
 
-宣言には採用の適用開始点（`adoptedAt`）と 3 構成要素（`processes`、`requiredArtifacts`、`exclusions`）を含める。schema の詳細は本ディレクトリの scripts/lib/schema.ts の実装が正であり、未知キー・参照不整合・継承義務欠落は silent skip せず検出する。
+宣言には採用の適用開始点（`adoptedAt`。ISO 8601 で解釈でき実在する日付）と 3 構成要素（`processes`、`requiredArtifacts`、`exclusions`）を含める。schema の詳細は本ディレクトリの scripts/lib/schema.ts の実装が正であり、未知キー・参照不整合・継承義務欠落・参照関係の循環・不正日付・ルート外参照パスは silent skip せず検出する（いずれも受理しない）。
 
 工程の分割・統合（再構成）を宣言する場合（`restructuredFrom`）、元の要求・制約・受け入れ条件・検証義務の継承宣言（`inheritsObligations`）が必須である。継承宣言なし・空宣言の再構成は schema 違反として拒否する（fail-closed）。
 
@@ -38,8 +38,12 @@ description: "Deterministic resolver for adopted conventions (processes, relatio
 解決は次の 3 段階である。
 
 1. **採用宣言の確認**: 宣言が存在する場合はそれを正規の採用規約として解決する。存在しない場合は移行期デフォルトへ接続する（次節）。読取不能・schema 不適合の場合は解決を実行不能とする（判定を下さず判断留保。全要件の不存在や全工程の省略として解釈しない）
-2. **基準の特定**: 採用規約から、対象作業に適用される採用済み工程・工程間関係・必須成果物を特定する。参照モデル（未採用の例示）は基準の特定の入力にしない
-3. **判定**: 特定した必須成果物を判定基準として、対象作業の成果物の有無と成立根拠を判定する
+2. **fail-closed の 3 事例の拒否**: 解決の実行前に次を検査し、いずれも受理しない（解決を実行せず判断留保。移行期デフォルトへ自動降格しない）
+   - **循環の拒否**: 採用宣言の参照関係（`requires`・`restructuredFrom` による宣言が別の宣言を参照する関係）に循環を検出した場合、解決を実行しない
+   - **不正日付の拒否**: 採用宣言の適用開始点等の日付が ISO 8601 形式で解釈できない、または実在しない日付（例: 月 13、存在しない日）である場合、受理しない
+   - **パス脱出の拒否**: 採用宣言が参照するパス（必須成果物の path、除外宣言の artifact）が対象リポジトリのルート外を指す場合（正規化後のパスで判定。.. セグメント、絶対パス、UNC、ドライブ文字、URL 形式）、受理しない
+3. **基準の特定**: 採用規約から、対象作業に適用される採用済み工程・工程間関係・必須成果物を特定する。参照モデル（未採用の例示）は基準の特定の入力にしない
+4. **判定**: 特定した必須成果物を判定基準として、対象作業の成果物の有無と成立根拠を判定する
 
 ## 移行期デフォルトとの接続
 
