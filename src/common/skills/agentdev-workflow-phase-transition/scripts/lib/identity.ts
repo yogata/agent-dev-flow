@@ -7,16 +7,18 @@ import { readFile } from "node:fs/promises";
 
 export interface PhaseIdentity {
   readonly project: string;
+  readonly targetVersion: string;
   readonly currentPhase: string;
 }
 
 export type IdentityCheckResult =
-  | { ok: true; project: "match"; currentPhase: "match-toPhase" | "match-fromPhase" }
+  | { ok: true; project: "match"; targetVersion: "match"; currentPhase: "match-toPhase" | "match-fromPhase" }
   | { ok: false; reasons: string[] };
 
 /** Parse the flat `key: value` identity YAML. Unknown keys are ignored; quoted values are unquoted. */
 export function parseIdentity(text: string): PhaseIdentity {
   let project = "";
+  let targetVersion = "";
   let currentPhase = "";
   for (const rawLine of text.split(/\r?\n/)) {
     const match = /^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$/.exec(rawLine.trim());
@@ -26,11 +28,13 @@ export function parseIdentity(text: string): PhaseIdentity {
     const value = unquote((match[2] ?? "").trim());
     if (match[1] === "project") {
       project = value;
+    } else if (match[1] === "target_version") {
+      targetVersion = value;
     } else if (match[1] === "current_phase") {
       currentPhase = value;
     }
   }
-  return { project, currentPhase };
+  return { project, targetVersion, currentPhase };
 }
 
 function unquote(value: string): string {
@@ -46,16 +50,23 @@ function unquote(value: string): string {
  * mismatch is a hold, and resolving the conflict is the user's judgment.
  * - project must equal the recorded scope (an empty project cannot
  *   confirm the same project and is reported, never treated as a match).
+ * - target_version must equal the recorded targetVersion (an empty value
+ *   cannot confirm the same version and is reported, never treated as a match).
  * - current_phase legitimately equals toPhase right after a transition, or
  *   fromPhase while the next phase is not yet finalized; a terminal record
  *   (toPhase null) can only match fromPhase. Anything else is a mismatch.
  */
-export function checkIdentityAgainstRecord(identity: PhaseIdentity, record: { scope: string; fromPhase: string; toPhase: string | null }): IdentityCheckResult {
+export function checkIdentityAgainstRecord(identity: PhaseIdentity, record: { scope: string; targetVersion: string; fromPhase: string; toPhase: string | null }): IdentityCheckResult {
   const reasons: string[] = [];
   if (identity.project.length === 0) {
     reasons.push("identity project is empty; the same project as the recorded scope cannot be confirmed");
   } else if (identity.project !== record.scope) {
     reasons.push(`identity project (${identity.project}) differs from the recorded transition scope (${record.scope}); resolving the difference is the user's judgment, not an automatic resolution`);
+  }
+  if (identity.targetVersion.length === 0) {
+    reasons.push("identity target_version is empty; the same target version as the recorded transition cannot be confirmed");
+  } else if (identity.targetVersion !== record.targetVersion) {
+    reasons.push(`identity target_version (${identity.targetVersion}) differs from the recorded transition targetVersion (${record.targetVersion}); resolving the difference is the user's judgment, not an automatic resolution`);
   }
   const phaseCandidates = record.toPhase === null ? [record.fromPhase] : [record.fromPhase, record.toPhase];
   if (!phaseCandidates.includes(identity.currentPhase)) {
@@ -67,6 +78,7 @@ export function checkIdentityAgainstRecord(identity: PhaseIdentity, record: { sc
   return {
     ok: true,
     project: "match",
+    targetVersion: "match",
     currentPhase: identity.currentPhase === record.toPhase ? "match-toPhase" : "match-fromPhase",
   };
 }
