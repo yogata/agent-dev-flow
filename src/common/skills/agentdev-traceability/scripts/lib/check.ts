@@ -250,7 +250,11 @@ export function runChecks(
     }
     if (
       !optionalReqIds.has(reqId) &&
-      !scan.declarations.some((d) => d.role === "verification" && d.reqIds.includes(reqId))
+      // 導出された検証対応は対応関係の存在に留まり、欠落の解消根拠にしない
+      // （充足根拠は宣言された検証手段の手動対応宣言に限る）。
+      !scan.declarations.some(
+        (d) => d.source !== "derived" && d.role === "verification" && d.reqIds.includes(reqId),
+      )
     ) {
       missingVerification.push({ reqId });
     }
