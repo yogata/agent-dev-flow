@@ -111,8 +111,3 @@ if (import.meta.main) {
   console.log(result.output);
   process.exit(result.exitCode);
 }
-
-/** JSON 出力用の公開関数（テスト・本体側の保存・完了・品質検査からの利用入口）。 */
-export function finalGateJsonPayload(outcome: InspectionOutcome): string {
-  return JSON.stringify({ ok: outcome.hardCount === 0, outcome }, null, 2);
-}

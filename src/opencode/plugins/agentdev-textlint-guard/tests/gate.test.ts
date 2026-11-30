@@ -12,6 +12,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { invalidateConfigCache, configPathFor } from "../lib/config.ts";
 import { inspectAllTargetFiles, inspectText, prepareInspection } from "../lib/inspect.ts";
+import { projectPrhPathFor } from "../lib/terminology.ts";
 import { runFinalGate } from "../gate.ts";
 
 const VIOLATING = "# 見出し\n\n半角カナ\uFF71\uFF72\uFF73が混入している。\n";
@@ -100,10 +101,10 @@ describe("bypass 検出（外部書込み）", () => {
     expect(gate.output).toContain("PASS");
   });
 
-  test("検査不能は不合格（対象ファイル読取不能を除く通常経路では発生しない状態を作って確認）", async () => {
+  test("設定不正プロジェクトでは最終検査も不合格を返す", async () => {
     // エンジン bundle が読めない状態は unit test で再現困難なため、
-    // ここでは最終検査が「検査不能 = 不合格」であることを準備失敗経路で確認する:
-    // 設定不正プロジェクトでは最終検査も不合格を返す。
+    // ここでは最終検査が「検査不能 = 不合格」であることを準備失敗経路で確認する。
+    // エンジン欠落の失敗点は result-store.test.ts が、辞書の失敗点は次の試験が担う。
     const root = makeProject({ "docs/a.md": CLEAN });
     const configAbs = configPathFor(root);
     fs.mkdirSync(path.dirname(configAbs), { recursive: true });
@@ -112,6 +113,14 @@ describe("bypass 検出（外部書込み）", () => {
     expect(gate.exitCode).toBe(1);
     expect(gate.output).toContain("FAIL");
     expect(gate.output).toContain("config");
+  });
+
+  test("プロジェクト用語辞書が読めない状態でも最終検査は不合格になる（検査不能を成功扱いしない）", async () => {
+    const root = makeProject({ "docs/a.md": CLEAN });
+    fs.mkdirSync(projectPrhPathFor(root), { recursive: true });
+    const gate = await runFinalGate(["--root", root]);
+    expect(gate.exitCode).toBe(1);
+    expect(gate.output).toContain("FAIL");
   });
 
   test("追加対象も最終検査の全件列挙に入る", async () => {
