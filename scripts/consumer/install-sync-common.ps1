@@ -943,11 +943,13 @@ function Show-RuntimeDiagnostics {
 # --- Third-party Skill drift detection ---
 
 # 宣言ファイル（src/third-party/skills.yaml、不在時は .agentdev/third-party/skills.yaml
-# の2候補解決）と .opencode/skills/<name>/ の配置（SKILL.md と provenance マーカー）の
-# 突合。宣言ファイルが解決できない環境は検査対象外として正常扱いし、宣言済みで配置が
-# 欠落する場合は ERROR 停止（終了コード 7）して取得機構 CLI を案内する。取得と
+# の2候補解決）と各ホストの third-party Skill 配置先（OpenCode: .opencode/skills、
+# Senpi: .senpi/skills）の <name>/（SKILL.md と provenance マーカー）との突合。宣言
+# ファイルが解決できない環境は検査対象外として正常扱いし、宣言済みで配置が欠落する
+# 場合は ERROR 停止（終了コード 7）して取得手段をホスト別に案内する。取得と
 # network access は呼び出し元スクリプトが行わない。name 列挙の抽出に限定し、宣言の
-# 構文検証は取得機構のパーサーを正本とする。archive installer（Windows PowerShell 5.1
+# 構文検証は取得機構のパーサーを正本とする。重複する name は列挙の確定を妨げる
+# ため fail-closed で停止する。archive installer（Windows PowerShell 5.1
 # で自己完結して動作する投影版）の同名検知は本モジュールへ統合できないため、
 # 当該入口とは検知内容の同期を維持すること。
 $ThirdPartyDeclRelCandidates = @('src\third-party\skills.yaml', '.agentdev\third-party\skills.yaml')
@@ -968,9 +970,13 @@ function Get-ThirdPartyDeclaredNames {
         if (-not $inSkills) {
             if ($t -match '^skills:\s*(.*)$') {
                 $rest = $Matches[1].Trim()
-                if ($rest -eq '') { $inSkills = $true }
+                if ($rest -eq '') {
+                    # block 形式（後続の - name: 行で列挙）。列挙が 1 件もない場合
+                    # YAML では null に解釈されるため、EOF 判定で fail-closed とする。
+                    $inSkills = $true
+                }
                 elseif ($rest -eq '[]') { return @() }
-                else { throw "unsupported skills value in declaration: $rest" }
+                else { throw "unsupported skills value in declaration: skills must be an array (got: $rest)" }
             } elseif (-not $t.StartsWith('schema_version:')) {
                 throw "unsupported declaration line: $t"
             }
@@ -982,6 +988,14 @@ function Get-ThirdPartyDeclaredNames {
         } elseif (-not ($t.StartsWith('source:') -or $t.StartsWith('-'))) {
             throw "unsupported declaration line: $t"
         }
+    }
+    if ($inSkills -and $names.Count -eq 0) {
+        throw "unsupported skills value in declaration: skills must be an array (no entries under skills:)"
+    }
+    $duplicates = @($names | Group-Object | Where-Object { $_.Count -gt 1 })
+    if ($duplicates.Count -gt 0) {
+        $duplicateNames = ($duplicates | ForEach-Object { $_.Name }) -join ', '
+        throw "duplicate skill name in declaration: $duplicateNames"
     }
     return $names
 }
@@ -1016,7 +1030,7 @@ function Invoke-ThirdPartyDriftCheck {
         }
     }
     if ($missing.Count -gt 0) {
-        Write-Host "導入手順: 取得機構の CLI で third-party Skill を取得してください: $CliCommandHint"
+        Write-Host "導入手順: 取得機構で third-party Skill を取得してください: $CliCommandHint"
         exit $ThirdPartyDriftExitCode
     }
 }

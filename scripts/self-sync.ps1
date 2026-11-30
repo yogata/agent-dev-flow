@@ -339,9 +339,14 @@ if ($ResolvedHosts -contains 'opencode') {
     }
 }
 
-# third-party Skill drift 検知（OpenCode 配置対象時のみ）
+# third-party Skill drift 検知（選択された配置対象ホストごとに実施。
+# OpenCode は .opencode\skills、Senpi は Senpi 向け skillsRoot（.senpi\skills）を
+# 検査対象とする。third-party Skill 管理 Design「ホスト別の取得先と欠落検査・復旧案内」節）
 if ($ResolvedHosts -contains 'opencode') {
     Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir $SkillsDir -CliCommandHint 'bun src/common/tools/agentdev-third-party/cli.ts'
+}
+if ($ResolvedHosts -contains 'senpi') {
+    Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir (Join-Path $RepoRoot '.senpi\skills') -CliCommandHint 'Custom Tool agentdev_third_party（Senpi 向け接続）'
 }
 
 # ============================================================
