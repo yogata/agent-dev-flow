@@ -60,7 +60,7 @@ accepted finding の審議対象への反映は呼出元の責務である。
 
 反映後に審議対象の意味内容が変更された場合、呼出元は必要な既存検証（REQ/Decision/Design 整合性再確認、targeted docs guard、QG 等）を再実行する。
 意味内容変更から新たな本質的争点が生じ得る場合のみ再 review を発動でき、新証拠、新前提、異なる failure condition、未評価範囲のいずれも伴わない同一 finding の再起票を禁止する。
-再 review 停止条件4点は adversarial-review Design を正とする。
+再 review 停止条件4点は共通配布 Skill `agentdev-adversarial-review` を正とする。
 
 ## blocked 遷移（case-run adapter 委譲内）
 
@@ -119,7 +119,7 @@ skip 条件該当で非発動とする場合、呼出元は判定理由を必須
 - unresolved な本質的争点なしの確認
 
 非発動と判定した場合、呼出元は上記3要素を検討し、結果を判定理由とともに同一記録先へ記録する。
-発動条件と審議プロトコルの正（adversarial-review Design）は本節で変更しない。
+発動条件と審議プロトコルの正（共通配布 Skill `agentdev-adversarial-review`）は本節で変更しない。
 
 ## 副作用境界と委譲契約
 
@@ -130,7 +130,7 @@ adversarial-review は delegation-contracts Design の `semantic_review`（書�
 
 ## 参照契約
 
-共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は adversarial-review Design「adversarial-review caller integration 共通契約」節が正とする。
+共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節が正とする。
 本ファイルはこれらを再定義しない。
 case-run adapter 委譲内では、挿入境界（委譲内実施、STEP-S4 投影、実装方針限定、blocked 遷移）は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節が正であり、adapter 委譲内の内部手続き（実装方針形成、review 呼出、結果反映、blocked 遷移）の詳細は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節が正とする。
 case-open、req-define の各 caller は、共通実行手続を本ファイルへ参照し、caller 固有の挿入境界、審議対象、戻り先、記録先等は各 caller の参照ファイル（`.agents/skills/agentdev-workflow-case-open/references/adversarial-review-integration.md`、`.agents/skills/agentdev-workflow-req-define/references/adversarial-review-integration.md`）を正とする。
