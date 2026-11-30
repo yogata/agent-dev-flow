@@ -405,20 +405,24 @@ function writeThirdPartyDeclaration(root: string, name: string): void {
 }
 
 function placeThirdPartySkill(root: string, name: string): void {
-  const skillDir = path.join(root, ".opencode", "skills", name);
-  fs.mkdirSync(skillDir, { recursive: true });
-  fs.writeFileSync(path.join(skillDir, "SKILL.md"), "# third-party skill\n", "utf-8");
-  fs.writeFileSync(
-    path.join(skillDir, ".agentdev-third-party.json"),
-    `${JSON.stringify({
-      tool: "agentdev_third_party",
-      name,
-      source: "https://github.com/owner/repo/tree/0000000000000000000000000000000000000000/skills/x",
-      profile: "directory",
-      acquiredAt: "2026-10-01T00:00:00.000Z",
-    })}\n`,
-    "utf-8",
-  );
+  // drift 検知は選択対象ホストごとに skillsRoot を検査するため、
+  // 既定選択（opencode + senpi）の両 skillsRoot に配置する。
+  for (const skillsRootRel of [path.join(".opencode", "skills"), path.join(".senpi", "skills")]) {
+    const skillDir = path.join(root, skillsRootRel, name);
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, "SKILL.md"), "# third-party skill\n", "utf-8");
+    fs.writeFileSync(
+      path.join(skillDir, ".agentdev-third-party.json"),
+      `${JSON.stringify({
+        tool: "agentdev_third_party",
+        name,
+        source: "https://github.com/owner/repo/tree/0000000000000000000000000000000000000000/skills/x",
+        profile: "directory",
+        acquiredAt: "2026-10-01T00:00:00.000Z",
+      })}\n`,
+      "utf-8",
+    );
+  }
 }
 
 describe("scripts behavior / third-party skill drift detection", () => {

@@ -21,7 +21,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { AcquisitionProfile, PlannedTarget } from "./contracts.ts";
-import { RESERVED_SKILL_PREFIXES } from "./declaration.ts";
+import { RESERVED_NAME_PREFIXES } from "../../../third-party/lib/skills_declaration.ts";
 import { resolveSourceUrl, type ResolvedSource } from "./source-url.ts";
 import { buildContentsApiUrl, buildRawFileUrl, type SourceFetcher } from "./transport.ts";
 
@@ -128,7 +128,7 @@ export async function planTarget(
   name: string,
   source: string,
 ): Promise<PlanOutcome> {
-  for (const prefix of RESERVED_SKILL_PREFIXES) {
+  for (const prefix of RESERVED_NAME_PREFIXES) {
     if (name.startsWith(prefix)) {
       return {
         ok: false,
@@ -190,6 +190,9 @@ function validateRelativePath(relativePath: string): string | null {
   for (const segment of relativePath.split("/")) {
     if (segment === "." || segment === ".." || segment.length === 0) {
       return `unsafe path segment in relative path: ${relativePath}`;
+    }
+    if (segment.includes(":")) {
+      return `unsafe path segment in relative path (drive letter or stream suffix): ${relativePath}`;
     }
   }
   return null;
@@ -402,17 +405,18 @@ export async function acquireTarget(
     }
   }
 
-  const provenance: ProvenanceRecord = {
-    tool: "agentdev_third_party",
-    name,
-    source,
-    profile: resolved.profile,
-    acquiredAt: env.now().toISOString(),
-  };
-
   // 配置: 管理対象の既存配置は削除してから staging 内容で置換する。
+  // provenance の生成を含む書込系列の全段階が復元対象である（いずれかで
+  // 失敗した場合、開始前状態へ復元して placement-failed として報告する）。
   let placementOutcome: { ok: true } | { ok: false; detail: string };
   try {
+    const provenance: ProvenanceRecord = {
+      tool: "agentdev_third_party",
+      name,
+      source,
+      profile: resolved.profile,
+      acquiredAt: env.now().toISOString(),
+    };
     if (existing === "managed") {
       await fs.rm(placementPath, { recursive: true, force: true });
     } else {

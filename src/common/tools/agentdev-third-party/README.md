@@ -53,7 +53,7 @@ consumer 環境での導入手順（`.agentdev/third-party/skills.yaml` の作�
 ## 登録構造と実装
 
 - `index.ts` が Tool 名・公開契約・実行ゲートを単一の登録単位へ接続する
-- `declaration.ts` が宣言ファイル（`src/third-party/skills.yaml`、配布成果物種別ではない宣言ファイル）を読む。解釈不能な宣言は取得を実行しない（fail-closed）
+- `declaration.ts` が宣言ファイル（`src/third-party/skills.yaml`、配布成果物種別ではない宣言ファイル）の2候補解決と読み込みを担い、宣言の妥当性判断（構文、構造、name と source の検証、重複名）は宣言パーサー原本（`src/third-party/lib/skills_declaration.ts`）へ委譲する。空配列は正常 0 件として扱い、違反宣言は取得を実行しない（fail-closed）
 - `source-url.ts` が source URL 形式判定を、`transport.ts` が取得トランスポート境界（GitHub 実装）を所有する。テストは baseUrl を差し替えたローカル mock（`tests/mock-source.ts`）を使用する
 - 登録 Plugin（`src/opencode/plugins/agentdev-third-party-tool/`）が custom tool `agentdev_third_party` を OpenCode の実行時へ登録する
 

@@ -970,10 +970,15 @@ if ($ResolvedHosts -contains 'opencode' -and $Mode -ne 'check' -and -not (Test-T
 
 # third-party Skill drift 検知（全モード共通。宣言済みで配置欠落は ERROR 停止し、
 # 宣言ファイルが解決できない環境は検査対象外として正常扱いする）。
-# OpenCode 配置対象を含む場合のみ実施する（宣言と .opencode/skills の配置突合は
-# OpenCode 導入の依存であり、OpenCode を配置しない導入では要求しない。REQ-099-041）
+# 選択された配置対象ホストごとに実施する（宣言と third-party Skill 配置先の突合は
+# 各ホスト導入の依存であり、選択されないホストでは要求しない）。
+# OpenCode は .opencode\skills、Senpi は Senpi 向け skillsRoot（.senpi\skills）を
+# 検査対象とする（third-party Skill 管理 Design「ホスト別の取得先と欠落検査・復旧案内」節）。
 if ($ResolvedHosts -contains 'opencode') {
     Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir $SkillsDir -CliCommandHint 'bun .opencode/tools/agentdev-third-party/cli.ts'
+}
+if ($ResolvedHosts -contains 'senpi') {
+    Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir (Join-Path $RepoRoot '.senpi\skills') -CliCommandHint 'Custom Tool agentdev_third_party（Senpi 向け接続）'
 }
 
 # LocalMode requires the local redirect target (Local 実装 Tool) to exist

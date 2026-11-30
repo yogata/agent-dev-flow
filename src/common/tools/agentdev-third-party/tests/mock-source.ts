@@ -18,6 +18,11 @@ export interface MockSourceSpec {
   readonly gistFiles?: ReadonlyMap<string, string>;
   readonly gistUser?: string;
   readonly gistId?: string;
+  /**
+   * ディレクトリ一覧に混ぜる symlink エントリ（GitHub tree の symlink 相当。
+   * type: "symlink" として返す。実体の取得は行わない）。
+   */
+  readonly symlinkEntries?: ReadonlyArray<{ readonly dir: string; readonly name: string }>;
 }
 
 export interface MockSourceServer {
@@ -70,6 +75,10 @@ export async function startMockGitHubSource(spec: MockSourceSpec): Promise<MockS
           const rest = dirPath.slice(prefix.length);
           if (rest.includes("/")) continue;
           entries.push({ name: rest, path: dirPath, type: "dir" });
+        }
+        for (const symlink of spec.symlinkEntries ?? []) {
+          if (symlink.dir !== dirParam) continue;
+          entries.push({ name: symlink.name, path: `${dirParam}/${symlink.name}`, type: "symlink" });
         }
         return new Response(JSON.stringify(entries), { status: 200, headers: JSON_HEADERS });
       }

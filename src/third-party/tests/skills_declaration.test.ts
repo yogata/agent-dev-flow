@@ -165,6 +165,25 @@ describe("validateSkillsDeclaration (schema: name + source only)", () => {
     expect(loadSkillsDeclaration(emptySource).ok).toBe(false);
   });
 
+  test("rejects non-https sources (fetch not executed)", () => {
+    const httpSource = validDoc("example-skill", "http://example.com/example-skill/SKILL.md");
+    expect(loadSkillsDeclaration(httpSource).ok).toBe(false);
+    const ftpSource = validDoc("example-skill", "ftp://example.com/SKILL.md");
+    expect(loadSkillsDeclaration(ftpSource).ok).toBe(false);
+  });
+
+  test("rejects duplicate names (fetch not executed)", () => {
+    const doc =
+      `schema_version: "1.0"\nskills:\n` +
+      `  - name: example-skill\n    source: https://example.com/a/SKILL.md\n` +
+      `  - name: example-skill\n    source: https://example.com/b/SKILL.md\n`;
+    const result = loadSkillsDeclaration(doc);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.violations.some((v) => v.message.includes("duplicate"))).toBe(true);
+    }
+  });
+
   test("fail-closed: returns no entries when one entry violates constraints among valid ones", () => {
     const doc = `schema_version: "1.0"\nskills:\n  - name: valid-skill\n    source: https://example.com/a/SKILL.md\n  - name: agentdev-impostor\n    source: https://example.com/b/SKILL.md\n`;
     const result = loadSkillsDeclaration(doc);

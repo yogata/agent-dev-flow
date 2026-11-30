@@ -137,7 +137,7 @@ consumer リポジトリで third-party Skill を導入する手順は次の2段
 
 CLI は取得結果を読み戻しで検証してから成功を返す（fail-closed）。宣言ファイルが両候補とも存在しない環境では、CLI は取得しない。作成先を案内して停止する。導入済み Skill の更新は CLI の再実行で行う。
 
-installer（`scripts/install.ps1`）は宣言済み Skill が `.opencode/skills/<name>/` へ配置済みであることを検査する。宣言済みで配置が欠落する場合は終了コード 7 で停止するため、上記の CLI を実行してから installer を再実行する。宣言ファイルが両候補とも存在しない環境では、この検査を飛ばして正常に完了する（third-party Skill の前提がない環境として扱う）。
+installer（`scripts/install.ps1`）は宣言済み Skill が選択された配置対象ホストの skillsRoot へ配置済みであることを検査する（OpenCode は `.opencode/skills/<name>/`、Senpi は `.senpi/skills/<name>/`）。宣言済みで配置が欠落する場合は終了コード 7 で停止するため、選択されたホストの取得手段を実行してから installer を再実行する。宣言ファイルが両候補とも存在しない環境では、この検査を飛ばして正常に完了する（third-party Skill の前提がない環境として扱う）。
 
 ## 終了コード
 
