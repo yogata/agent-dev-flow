@@ -22,6 +22,8 @@ intake-promote が `.agentdev/backlog/intake/inbox/` 内の item を review、�
 - 対応方針の方向性
 - intake ではなく learning に分けるべきか
 
+評価は固定軸・点数採点を設けず、評価根拠を意味記述する。単一の観測 item も他の item と同様に評価対象とする（観測数を評価の成立条件、処分優先度の入力にしない）。上記の観点は意味評価で考慮する観点の例であり、対象に応じて動的に選択する。点数付けを行わず、観点の全項目実行を評価の成立条件としない。
+
 learning 分岐は `agentdev-workflow-orchestration` の intake/learning 境界判定を参照する。
 具体的な修正対象がなく再発防止知見のみの場合は learning に委ねる。
 
@@ -107,6 +109,6 @@ intake-promote は利用不能を報告した上で従来フローと既存 QG/H
 
 ### 参照契約
 
-挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は adversarial-review Design「adversarial-review caller integration 共通契約」節が正とする。
+挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節が正とする。
 本ファイルはこれらを再定義しない。
 

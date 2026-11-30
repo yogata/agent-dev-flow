@@ -27,7 +27,7 @@
   3. **ユーザー明示指示時**: ユーザーが review の実施を明示的に指示した場合は通常のユーザー指示としてその場で実行する。専用の検出、専用フラグ、Issue 本文への専用保存、後工程への専用伝播、skip 条件の専用上書き処理を持たない。ただし review 対象（手動分類対象）が存在しない場合は発動しない
   4. **review 呼出**: 手動分類対象の検出事項と暫定分類結果を入力コンテキストとして adversarial-review を呼び出す。
 adversarial-review は任意助言手段であり、必須工程、QG、承認ゲート、統制ゲートとして導入しない。
-共通契約（入力コンテキスト、返却契約、呼出失敗時取扱い、再 review 条件、停止条件4点）は adversarial-review Design を正とし、本 STEP は再定義しない
+共通契約（入力コンテキスト、返却契約、呼出失敗時取扱い、再 review 条件、停止条件4点）は共通配布 Skill `agentdev-adversarial-review` を正とし、本 STEP は再定義しない
   5. **結果反映**: accepted finding を暫定分類結果へ反映する。反映で暫定分類の意味内容が変更された場合、STEP-3（検出事項分類）へ戻し再分類する
 - **Result**: review 結果反映済みの暫定分類、または unresolved 停止、または従来フロー継続
 - **Evidence**: review 呼出の実行記録、accepted finding の反映記録

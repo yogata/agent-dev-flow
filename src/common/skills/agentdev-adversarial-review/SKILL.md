@@ -18,7 +18,7 @@ caller 統合要件が対象と定める command では adversarial-review を�
 skip 条件は当該経路の正規所有者が明示的かつ判定可能に定義し、skip 判断のためだけに新規 HITL / 承認点を追加せず、skip 対象でもユーザー明示要求時は実行する（caller 統合共通契約の skip policy 条項）。
 ただし新規必須工程、QG、承認ゲート、統制ゲートとして導入せず、QG-1〜QG-4、既存 HITL を代替せず、新しい恒久統制ゲートとしない（caller 統合共通契約の導入禁止・QG/HITL 非代替条項と恒久統制ゲート化禁止条項）。
 副作用権限（commit、push、merge、ファイル保存、Issue と PR の作成・更新・コメント、レビュー結果の自動適用、ユーザー承認）を代行しない（対論型レビュー審議契約の副作用権限非代行条項）。
-発動契約の詳細は Design「発動契約」を正とする。
+発動契約の詳細は本節を正とする。
 
 ## 審議上の3論理的役割
 
@@ -41,7 +41,7 @@ Reviewer と Reviewee の双方が自身の以前の主張を撤回、限定、�
 
 評価前に対象、目的、制約、技術領域、想定失敗条件に応じたレビュー戦略を構成する。
 固定された観点集合の全項目実行をレビュー成立条件、完了条件としない。
-戦略の構成要素（何を疑うか、どの立場から評価するか、どの既存知見・方法論を使うか、何を証拠とするか、どの意味単位へ分解して検証するか）は Design「動的レビュー戦略」が所有する。
+戦略の構成要素（何を疑うか、どの立場から評価するか、どの既存知見・方法論を使うか、何を証拠とするか、どの意味単位へ分解して検証するか）は本節が所有する。
 
 レビュー戦略自体も未検証の判断として扱い、Reviewer と Reviewee が不足、過剰、誤適用、前提不成立を指摘できる（戦略メタ反証）。
 審議中に新しい証拠や争点が生じた場合、観点、立場、方法論を追加、削除、再構成できる。
@@ -69,7 +69,7 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 各 stream は初期 finding 生成完了前に兄弟 stream の finding を参照しない。
 対象・目的・制約・確定済み review strategy は共有を許容する。
 初期 challenge 完了後に finding を統合し、duplicate を整理して counter-challenge / convergence へ進む。
-独立 stream、finding lifecycle、semantic stagnation 制御の詳細は Design「challenge 段階」「finding lifecycle」「審議進展の意味状態判定と semantic stagnation 制御」を正とする。
+独立 stream、finding lifecycle、semantic stagnation 制御の詳細は [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) の該当節を正とする。
 
 対称的相互反証、戦略メタ反証、争点状態遷移、finding と正規結果の形式、本質的争点と非本質的批判の判定、自律審議とユーザー質問、サブエージェント利用と重複統合、完了条件、出力契約の詳細手続きは [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) に置く。
 
@@ -81,14 +81,14 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 レビュー結果保存用の新しい正規成果物種別を導入しない。
 QG-1〜QG-4 を代替せず、通常のコードレビュー、テスト、機械的検査を代替せず、inspect-docs/inspect-skills の診断を代替しない。
 すべての要件作成工程、計画作成工程への強制適用を行わない。
-詳細は Design「副作用境界」「QG、通常レビュー、診断との責務分界」を正とする。
+詳細は本節を正とする。
 
 ## caller integration 共通契約
 
-本スキルは caller 統合要件が定める7コマンド（req-define、inspect-promote、intake-promote、learning-promote、backlog-review、case-open、case-run）および case-auto（停止伝播のみ、caller 統合要件の case-auto 停止伝播条項）からの caller integration に対し、Design「adversarial-review caller integration 共通契約」節（caller 統合共通契約の Design 正規所有）が定める共通契約に従う。
-共通契約の正規所有者は Design であり、本 SKILL.md は重複定義しない（caller 統合共通契約の Design 正規所有・一つの意味の一つの正本への集約条項）。
+本スキルは caller 統合要件が定める7コマンド（req-define、inspect-promote、intake-promote、learning-promote、backlog-review、case-open、case-run）および case-auto（停止伝播のみ、caller 統合要件の case-auto 停止伝播条項）からの caller integration に対し、本 Skill が正規所有する caller integration 共通契約（本節）に従う。
+caller integration 共通契約の正規所有者は本 Skill であり、本節が契約本文を所有する（caller 統合共通契約の正規所有条項。呼出元は本節を参照し、重複定義しない）。
 
-呼出元と本スキルの主な契約（詳細は Design を正とする）:
+呼出元と本スキルの主な契約（本節を正とする）:
 
 | 契約 | 要件 | 概要 |
 |---|---|---|

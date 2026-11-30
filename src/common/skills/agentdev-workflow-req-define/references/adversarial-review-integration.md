@@ -3,7 +3,7 @@
 > 本 reference は `agentdev-workflow-req-define` SKILL.md の STEP-8 詳細である。
 > req-define の adversarial-review 挿入境界を提供する。
 > 挿入境界の正規所有者は req-define command Design（extension 経由）「adversarial-review 挿入境界（req-define）」節であり、本 reference は実行時詳細である。
-> 発動条件判定、review 呼出、結果反映、unresolved 処理の一般形、呼出失敗時取扱い等の共通実行手続の正本は `.agents/skills/agentdev-case-run-execution-adapter/references/adversarial-review-integration.md` である。本 reference は req-define 固有の適用内容のみを保持し、共通契約の意味所有は adversarial-review Design「adversarial-review caller integration 共通契約」節が維持する。
+> 発動条件判定、review 呼出、結果反映、unresolved 処理の一般形、呼出失敗時取扱い等の共通実行手続の正本は `.agents/skills/agentdev-case-run-execution-adapter/references/adversarial-review-integration.md` である。本 reference は req-define 固有の適用内容のみを保持し、共通契約の意味所有は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節が維持する。
 
 ## STEP-8: adversarial-review
 

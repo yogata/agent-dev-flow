@@ -131,7 +131,7 @@ case-auto は受領した decision_context をまず STEP-6（bounded parent dec
 - **自走停止**: STEP-6 で上位合意矛盾・新規ユーザー判断事項に分類された場合のみ、当該 execution_unit のみ停止。他 ready 対象は継続（部分停止、STEP-3 Wave 反復制御）
 - **ユーザー提示**: decision_context をユーザーへ提示し判断を待機
 - **resume point**: case-run 起源は当該 Issue の case-run 再開ポイント（準備フェーズ、実装フェーズ、提出フェーズのいずれか）、工程委譲起源は当該工程の委譲起点
-- **再開**: ユーザー判断解決後、resume point から再開。adversarial-review 再発動要否は adversarial-review Design「再 review 条件」「再 review 停止条件」に従い case-auto は独自判断しない
+- **再開**: ユーザー判断解決後、resume point から再開。adversarial-review 再発動要否は共通配布 Skill `agentdev-adversarial-review` の再 review 条項・停止条件条項に従い case-auto は独自判断しない
 
 case-auto は停止伝播受領において review 直接起動、finding 解釈、採否、再評価を行わない。
 これらは下位 command の責務であり、case-auto は伝播と再開のみを担う。

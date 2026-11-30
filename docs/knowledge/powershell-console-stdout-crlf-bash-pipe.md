@@ -27,7 +27,7 @@ PowerShell の `[Console]::WriteLine` は行末に CRLF を出力する。LF 前
 ## 根拠
 
 - TS-004 導入検証の HKCU 環境変数列挙実測（Case #3080 case-run 実行中）: 列挙エントリのデコード失敗（14変数中13エントリ）を検知、`[Console]::OpenStandardOutput()` への LF 付きバイト直書き修正で 0 malformed に解消（PR #3082 検証差分）。
-- learning クラス2（2026-09-24 評価、問題クラス2。8軸評価 26/40、project knowledge（category 4）として新規知識化確定）。
+- learning クラス2（2026-09-24 評価、問題クラス2。多軸評価（意味記述）で project knowledge（category 4）として新規知識化確定）。
 
 ## 関連知識
 

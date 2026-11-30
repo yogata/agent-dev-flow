@@ -419,8 +419,8 @@ Reviewer と Reviewee は双方とも、必要に応じて複数のサブエー�
 
 ## 呼出元との契約
 
-本プロトコルは adversarial-review Design「adversarial-review caller integration 共通契約」節が定める共通契約に従う。
-共通契約の正規所有者は Design であり、本ファイルは審議プロトコル実装の観点からの補完のみを提供する。
+本プロトコルは本 Skill が正規所有する caller integration 共通契約（SKILL.md「caller integration 共通契約」節）に従う。
+共通契約の正規所有者は SKILL.md「caller integration 共通契約」節であり、本節は審議プロトコル実装の観点から手続きを所有する。
 
 ### 再 review の発動と停止
 
