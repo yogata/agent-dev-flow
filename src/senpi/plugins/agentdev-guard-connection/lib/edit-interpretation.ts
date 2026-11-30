@@ -16,16 +16,39 @@
 // Senpi 実ランタイムの tool 名・引数形式は Wave 3 の全組合せ試験で確定する。
 // 変更点は本モジュールの対応表と解釈のみに局所化する。
 //
-// 引数の型解析（path/filakePath 表記差吸収・欠落/非文字列の undefined 正直返し）は
-// 共通部（agentdev-textlint-guard lib/edit-semantics.ts・PR 4043 で切り出し済み）を
-// 参照して利用する（Case #4087・RU-0295 収束。解析結果の消費方法〔検査不能への変換・
-// SenpiEditOperation 正準化・oldString/newString 欠落の空文字列正準化・replaceAll
-// 無効型の黙認〕が本モジュールの固有条件）。
-import {
-  parseApplyPatchToolArgs,
-  parseEditToolArgs,
-  parseWriteToolArgs,
-} from "../../../../opencode/plugins/agentdev-textlint-guard/lib/edit-semantics.ts";
+// 引数の型解析（path/filePath 表記差吸収）は、ホスト接続側が当該ホストの
+// 編集操作の意味論を解釈する分離原則に従い、本解釈レイヤが自己所有する
+//（OpenCode 接続領域の解析器は参照しない。本接続の OpenCode 接続領域への
+// import は 0 件である）。
+//
+// 検査不能契約（fail-closed）:
+// - tool 名は対応表の所有プロパティのみを受理する（prototype 由来の名前は
+//   不明 tool 名として拒否する）
+// - 各意味論種別が要求する意味論パラメータの欠落・空文字列・不正な型は
+//   検査不能（ok: false）とする。解釈できない操作に ok: true を返さない
+
+// ---------------------------------------------------------------------------
+// 引数の型解析（Senpi 編集操作の入力）
+// ---------------------------------------------------------------------------
+//
+// `path` は `filePath` の legacy alias であり、存在する場合は優先する。
+// 欠落・非文字列・空文字列は undefined として正直に返し、受理判断は
+// 本モジュールの解釈契約が行う。
+
+function readPathArg(args: Record<string, unknown>): string | undefined {
+  const raw = args["path"] !== undefined ? args["path"] : args["filePath"];
+  return typeof raw === "string" && raw.length > 0 ? raw : undefined;
+}
+
+function readStringArg(args: Record<string, unknown>, key: string): string | undefined {
+  const raw = args[key];
+  return typeof raw === "string" && raw.length > 0 ? raw : undefined;
+}
+
+function readBooleanArg(args: Record<string, unknown>, key: string): boolean | undefined {
+  const raw = args[key];
+  return typeof raw === "boolean" ? raw : undefined;
+}
 
 export type EditOperationKind =
   | "full-replace"
@@ -61,57 +84,52 @@ export type InterpretationResult =
   | { readonly ok: true; readonly operation: SenpiEditOperation }
   | { readonly ok: false; readonly detail: string };
 
-/**
- * Senpi 編集操作の入力を編集意味論へ解釈する。
- *
- * 検査不能（ok: false）は呼出側で fail-closed の拒否として扱う。
- * 意味論種別が要求しないキーは意味論パラメータとして消費されない
-
- */
+/** Senpi 編集操作の入力を編集意味論へ解釈する。検査不能（ok: false）は呼出側で fail-closed の拒否として扱う。 */
 export function interpretSenpiEditOperation(
   tool: string,
   args: Record<string, unknown>,
 ): InterpretationResult {
-  const semantics = TOOL_SEMANTICS[tool];
+  const semantics = Object.hasOwn(TOOL_SEMANTICS, tool) ? TOOL_SEMANTICS[tool] : undefined;
   if (semantics === undefined) {
     return { ok: false, detail: `unknown edit operation tool name (${tool})` };
   }
-  if (semantics === "patch-apply") {
-    // 消費方法（Senpi 固有条件）: 共通解析の undefined を検査不能へ変換する。
-    const patchText = parseApplyPatchToolArgs(args).patchText;
-    if (patchText === undefined) {
-      return { ok: false, detail: "patch-apply requires a string patch text" };
+  switch (semantics) {
+    case "patch-apply": {
+      const patchText = readStringArg(args, "patchText");
+      if (patchText === undefined) {
+        return { ok: false, detail: "patch-apply requires a non-empty string patch text" };
+      }
+      return { ok: true, operation: { kind: "patch-apply", patchText } };
     }
-    return { ok: true, operation: { kind: "patch-apply", patchText } };
-  }
-  if (semantics === "full-replace") {
-    const write = parseWriteToolArgs(args);
-    // 消費方法（Senpi 固有条件）: filePath・content の欠落/非文字列は検査不能へ変換する。
-    if (write.filePath === undefined || write.content === undefined) {
-      return {
-        ok: false,
-        detail:
-          write.filePath === undefined
-            ? "target path is missing or not a string"
-            : "full-replace requires a string content",
-      };
+    case "full-replace": {
+      const filePath = readPathArg(args);
+      if (filePath === undefined) {
+        return { ok: false, detail: "target path is missing, empty, or not a string" };
+      }
+      const content = readStringArg(args, "content");
+      if (content === undefined) {
+        return { ok: false, detail: "full-replace requires a non-empty string content" };
+      }
+      return { ok: true, operation: { kind: "full-replace", filePath, content } };
     }
-    return { ok: true, operation: { kind: "full-replace", filePath: write.filePath, content: write.content } };
+    case "partial-replace": {
+      const filePath = readPathArg(args);
+      if (filePath === undefined) {
+        return { ok: false, detail: "target path is missing, empty, or not a string" };
+      }
+      const oldString = readStringArg(args, "oldString");
+      if (oldString === undefined) {
+        return { ok: false, detail: "partial-replace requires a non-empty string oldString" };
+      }
+      const newString = readStringArg(args, "newString");
+      if (newString === undefined) {
+        return { ok: false, detail: "partial-replace requires a non-empty string newString" };
+      }
+      const replaceAll = readBooleanArg(args, "replaceAll");
+      if (replaceAll === undefined) {
+        return { ok: false, detail: "partial-replace requires a boolean replaceAll" };
+      }
+      return { ok: true, operation: { kind: "partial-replace", filePath, oldString, newString, replaceAll } };
+    }
   }
-  const edit = parseEditToolArgs(args);
-  // 消費方法（Senpi 固有条件）: oldString/newString の欠落・非文字列は空文字列へ正準化し、
-  // replaceAll の無効型は false へ正準化する。filePath の欠落・非文字列・空のみ検査不能へ変換する。
-  if (edit.filePath === undefined) {
-    return { ok: false, detail: "target path is missing or not a string" };
-  }
-  return {
-    ok: true,
-    operation: {
-      kind: "partial-replace",
-      filePath: edit.filePath,
-      oldString: edit.oldString ?? "",
-      newString: edit.newString ?? "",
-      replaceAll: edit.replaceAll ?? false,
-    },
-  };
 }
