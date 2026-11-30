@@ -21,13 +21,6 @@ import {
   type ArtifactContent,
 } from "../lib/reflection.ts";
 
-interface ItemInput {
-  readonly id: string;
-  readonly title: string;
-  readonly bodyDigest: string;
-  readonly body: string;
-}
-
 function parseItemInputs(value: unknown): readonly AdoptedItem[] {
   if (!Array.isArray(value)) {
     throw new Error("items は配列である必要がある");

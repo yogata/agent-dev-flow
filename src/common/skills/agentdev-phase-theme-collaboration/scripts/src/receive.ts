@@ -16,6 +16,7 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs, printJson, fail, requireFlag } from "../lib/cli.ts";
 import { receiveReturnInput, loadPriorRecord, type PriorDigestTable } from "../lib/receive.ts";
+import { type ReceiveResult } from "../lib/schema.ts";
 import { parseReceivedRecordText } from "../lib/received-record.ts";
 import { priorDigestsFromReceivedRecord } from "../lib/reflection.ts";
 
