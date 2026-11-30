@@ -9,12 +9,28 @@ implementation:
     - REQ-097-003
   src/common/tools/agentdev-third-party/declaration.ts:
     - REQ-097-004
+  src/common/tools/agentdev-third-party/acquisition.ts:
+    - REQ-002-042
+  src/third-party/lib/skills_declaration.ts:
+    - REQ-002-042
   src/third-party/skills.yaml:
     - REQ-097-002
 verification:
   README-INSTALL.md:
     - REQ-097-001
     - REQ-099-043
+  src/third-party/tests/skills_declaration.test.ts:
+    - REQ-002-042
+  src/common/tools/agentdev-third-party/tests/declaration-consistency.test.ts:
+    - REQ-097-002
+    - REQ-097-003
+    - REQ-097-004
+  src/common/tools/agentdev-third-party/tests/acquisition.test.ts:
+    - REQ-002-042
+  src/common/tools/agentdev-third-party/tests/engine.test.ts:
+    - REQ-002-042
   src/common/tools/agentdev-third-party/tests/cli.test.ts:
     - REQ-097-003
     - REQ-097-004
+  scripts/self/release/third-party-drift-check.Tests.ps1:
+    - REQ-097-002
