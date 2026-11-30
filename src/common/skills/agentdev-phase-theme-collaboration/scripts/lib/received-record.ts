@@ -9,11 +9,14 @@
  * - ファイル名・連番の決定は既存ファイル名一覧に対する線形走査（O(n)）である
  */
 
+import { digestBody, normalizeBody, normalizeInput } from "./receive.ts";
 import {
   isAdoptionBasisKind,
   isProvenanceKind,
+  parseReceivedRecordMeta,
   type AdoptionBasisKind,
   type ProvenanceKind,
+  type ReceivedRecordMeta,
 } from "./schema.ts";
 
 /**
@@ -105,6 +108,7 @@ export function buildReceivedRecord(
   }
   const question = input.question ?? null;
   const references = input.references ?? [];
+  const bodyDigest = digestBody(normalizeBody(normalizeInput(input.body).split("\n")));
   const frontmatter = [
     "---",
     `receivedAt: ${input.receivedAt}`,
@@ -114,9 +118,32 @@ export function buildReceivedRecord(
     `references: [${references.map((reference) => quoteYamlString(reference)).join(", ")}]`,
     `provenance: ${input.provenance}`,
     `adoptionBasis: ${input.adoptionBasis ?? "null"}`,
+    `bodyDigest: ${bodyDigest}`,
     "---",
   ].join("\n");
   const fileName = resolveReceivedFileName(input.existingFileNames ?? [], input.receivedAt, theme);
   const bodyPart = input.body.endsWith("\n") || input.body.length === 0 ? input.body : `${input.body}\n`;
   return { fileName, content: `${frontmatter}\n\n${bodyPart}` };
+}
+
+/** 受領記録ファイルの解析結果（frontmatter と本文）。 */
+export interface ParsedReceivedRecord {
+  readonly meta: ReceivedRecordMeta;
+  readonly body: string;
+}
+
+/**
+ * 受領記録ファイル（frontmatter + 本文）を解析する（fail-closed）。
+ * frontmatter の欠落・破損は silent skip せず例外で拒否する
+ * （破損した受領記録を受領済み知見として扱わないため）。
+ */
+export function parseReceivedRecordText(text: string, file: string): ParsedReceivedRecord {
+  const match = /^---\n([\s\S]*?)\n---/.exec(text);
+  if (match === null || match[1] === undefined) {
+    throw new Error(`${file}: 受領記録の frontmatter が検出できない`);
+  }
+  const parsed: unknown = Bun.YAML.parse(match[1]);
+  const meta = parseReceivedRecordMeta(parsed, file);
+  const rest = text.slice(match[0].length).replace(/^\n+/, "");
+  return { meta, body: rest };
 }
