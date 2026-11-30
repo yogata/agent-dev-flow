@@ -10,6 +10,7 @@ import { parseSuccessorInput, resolveSuccessor } from "../lib/successor.ts";
 const baseRecord = {
   key: "transition-20261013-001",
   scope: "work-scope-a",
+  targetVersion: "v5.1",
   fromPhase: "requirements",
   toPhase: "design",
   recordedAt: "2026-10-13T09:00:00Z",
@@ -284,29 +285,29 @@ describe("resolveSuccessor", () => {
 
 describe("identity check at the re-acquisition entry (REQ-111-023)", () => {
   test("parses the flat identity file with quoted values", () => {
-    const identity = parseIdentity('project: "work-scope-a"\ntarget_version: ""\ncurrent_phase: "design"\n');
-    expect(identity).toEqual({ project: "work-scope-a", currentPhase: "design" });
+    const identity = parseIdentity('project: "work-scope-a"\ntarget_version: "v5.1"\ncurrent_phase: "design"\n');
+    expect(identity).toEqual({ project: "work-scope-a", targetVersion: "v5.1", currentPhase: "design" });
   });
 
   test("matches a post-transition identity (current_phase equals toPhase)", () => {
     const check = checkIdentityAgainstRecord(
-      { project: "work-scope-a", currentPhase: "design" },
+      { project: "work-scope-a", targetVersion: "v5.1", currentPhase: "design" },
       baseRecord,
     );
-    expect(check).toEqual({ ok: true, project: "match", currentPhase: "match-toPhase" });
+    expect(check).toEqual({ ok: true, project: "match", targetVersion: "match", currentPhase: "match-toPhase" });
   });
 
   test("matches a pre-finalized identity (current_phase equals fromPhase)", () => {
     const check = checkIdentityAgainstRecord(
-      { project: "work-scope-a", currentPhase: "requirements" },
+      { project: "work-scope-a", targetVersion: "v5.1", currentPhase: "requirements" },
       baseRecord,
     );
-    expect(check).toEqual({ ok: true, project: "match", currentPhase: "match-fromPhase" });
+    expect(check).toEqual({ ok: true, project: "match", targetVersion: "match", currentPhase: "match-fromPhase" });
   });
 
   test("holds a different project (opN-b class: another project inheriting the recorded transition)", () => {
     const check = checkIdentityAgainstRecord(
-      { project: "work-scope-z unrelated tool", currentPhase: "design" },
+      { project: "work-scope-z unrelated tool", targetVersion: "v5.1", currentPhase: "design" },
       baseRecord,
     );
     expect(check.ok).toBe(false);
@@ -316,7 +317,7 @@ describe("identity check at the re-acquisition entry (REQ-111-023)", () => {
   });
 
   test("holds an empty project instead of treating it as a match", () => {
-    const check = checkIdentityAgainstRecord({ project: "", currentPhase: "design" }, baseRecord);
+    const check = checkIdentityAgainstRecord({ project: "", targetVersion: "v5.1", currentPhase: "design" }, baseRecord);
     expect(check.ok).toBe(false);
     if (!check.ok) {
       expect(check.reasons[0]).toContain("project is empty");
@@ -325,7 +326,7 @@ describe("identity check at the re-acquisition entry (REQ-111-023)", () => {
 
   test("holds a current_phase matching neither fromPhase nor toPhase", () => {
     const check = checkIdentityAgainstRecord(
-      { project: "work-scope-a", currentPhase: "implementation" },
+      { project: "work-scope-a", targetVersion: "v5.1", currentPhase: "implementation" },
       baseRecord,
     );
     expect(check.ok).toBe(false);
@@ -336,13 +337,13 @@ describe("identity check at the re-acquisition entry (REQ-111-023)", () => {
 
   test("a terminal record (toPhase null) only matches fromPhase", () => {
     const terminal = { ...baseRecord, toPhase: null };
-    expect(checkIdentityAgainstRecord({ project: "work-scope-a", currentPhase: "requirements" }, terminal).ok).toBe(true);
-    expect(checkIdentityAgainstRecord({ project: "work-scope-a", currentPhase: "design" }, terminal).ok).toBe(false);
+    expect(checkIdentityAgainstRecord({ project: "work-scope-a", targetVersion: "v5.1", currentPhase: "requirements" }, terminal).ok).toBe(true);
+    expect(checkIdentityAgainstRecord({ project: "work-scope-a", targetVersion: "v5.1", currentPhase: "design" }, terminal).ok).toBe(false);
   });
 
   test("does not auto-resolve a label-only difference (exact string comparison)", () => {
     const check = checkIdentityAgainstRecord(
-      { project: "work-scope-a (tool)", currentPhase: "design" },
+      { project: "work-scope-a (tool)", targetVersion: "v5.1", currentPhase: "design" },
       baseRecord,
     );
     expect(check.ok).toBe(false);
