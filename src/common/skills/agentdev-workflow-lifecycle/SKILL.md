@@ -131,7 +131,7 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 
 ### inspect 系診断の選択 routing
 
-変更ファイル種別に基づき、実行する診断を選ぶ。docs の意味診断は inspect-docs workflow（backlog-auto stage 1）が、配布物（`.opencode/commands/agentdev/`、`.opencode/skills/agentdev-*/`）の構文健全性・責務整合は docs-check・検証エンジンの機械検査が担う（Capability Skill `agentdev-inspect-skills` の診断観点は機械検査を補完する知識源）。変更範囲に応じて振り分けることで重複検出を防ぐ。
+変更ファイル種別に基づき、実行する診断を選ぶ。docs の意味診断は inspect-docs workflow（backlog-auto stage 1）が、配布物（`.opencode/commands/agentdev/`、`.agents/skills/agentdev-*/`）の構文健全性・責務整合は docs-check・検証エンジンの機械検査が担う（Capability Skill `agentdev-inspect-skills` の診断観点は機械検査を補完する知識源）。変更範囲に応じて振り分けることで重複検出を防ぐ。
 
 | 変更ファイル種別 | 実行診断 |
 |------|------|

@@ -52,6 +52,11 @@ implementation:
     - REQ-125-008
     - REQ-125-009
     - REQ-125-010
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
+    - REQ-125-012
   src/common/commands/agentdev/case-auto.md:
     - REQ-094-001
     - REQ-094-002
@@ -62,6 +67,10 @@ implementation:
     - REQ-125-002
     - REQ-125-003
     - REQ-125-009
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-case-auto/references/finite-execution.md:
     - REQ-125-004
   src/common/skills/agentdev-workflow-case-auto/references/preparation.md:
@@ -119,6 +128,7 @@ implementation:
     - REQ-034-048
     - REQ-061-039
     - REQ-041-017
+    - REQ-125-012
   src/common/skills/agentdev-workflow-case-auto/references/stop-and-decision-resolution.md:
     - REQ-032-038
     - REQ-096-001
@@ -140,6 +150,7 @@ verification:
     - REQ-125-003
     - REQ-125-009
     - REQ-125-010
+    - REQ-125-012
   src/common/skills/agentdev-workflow-case-auto/SKILL.md:
     - REQ-111-006
     - REQ-111-007

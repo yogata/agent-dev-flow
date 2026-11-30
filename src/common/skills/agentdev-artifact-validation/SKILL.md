@@ -62,13 +62,13 @@ description: Owns document-type-crosscutting deterministic verification scripts,
 
 ```bash
 # bun 経由で直接実行（command は bash 経由で呼び出し）
-bun .opencode/skills/agentdev-artifact-validation/scripts/src/check-frontmatter-consistency.ts docs/requirements req
+bun .agents/skills/agentdev-artifact-validation/scripts/src/check-frontmatter-consistency.ts docs/requirements req
 
 # stdin JSON 入力
-echo '{"id":"REQ-{NNNN}","files":["docs/requirements<README>.md"]}' | bun .opencode/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
+echo '{"id":"REQ-{NNNN}","files":["docs/requirements<README>.md"]}' | bun .agents/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
 
 # テスト実行
-cd .opencode/skills/agentdev-artifact-validation/scripts && bun test
+cd .agents/skills/agentdev-artifact-validation/scripts && bun test
 ```
 
 ### 保存内部責務からの呼び出し

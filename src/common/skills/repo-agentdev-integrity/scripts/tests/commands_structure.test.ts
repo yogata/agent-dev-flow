@@ -48,7 +48,6 @@ const CMD_DIR = fs.existsSync(RUNTIME_CMD_DIR) &&
   fs.readdirSync(RUNTIME_CMD_DIR).some((f) => f.endsWith(".md"))
   ? RUNTIME_CMD_DIR
   : SOURCE_CMD_DIR;
-const SKILLS_DIR = path.join(REPO_ROOT, ".opencode", "skills");
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -106,16 +105,6 @@ function getCommandFiles(): string[] {
     .sort();
 }
 
-function getSkillDirs(): Set<string> {
-  if (!fs.existsSync(SKILLS_DIR)) return new Set();
-  return new Set(
-    fs
-      .readdirSync(SKILLS_DIR, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name),
-  );
-}
-
 // ─── REQ-0030-001: Command frontmatter required fields ───────────────────────
 
 describe("REQ-0030-001: Command frontmatter required fields", () => {
@@ -152,22 +141,53 @@ describe("REQ-0030-001: Command frontmatter required fields", () => {
   }
 });
 
-// ─── REQ-0030-002: Steps section structure ───────────────────────────────────
+// ─── REQ-0030-002: Delegation declaration structure ──────────────────────────
 
-describe("REQ-0030-002: Steps section structure", () => {
+describe("REQ-0030-002: Delegation declaration structure", () => {
   const cmdFiles = getCommandFiles();
 
   for (const file of cmdFiles) {
     describe(`command file: ${file}`, () => {
       const content = fs.readFileSync(path.join(CMD_DIR, file), "utf-8");
 
-      it("has Step, Phase, or Input section heading", () => {
-        // 実コマンドの一般的なセクション見出し: ## Step, ## Phase, ## Input,
-        // ## 入力, ## 手順, ## フェーズ。これらのいずれかが存在すること。
-        const hasStructure =
-          /(^##\s+(Step|Phase|Input|入力|手順|フェーズ))/m.test(content);
-        expect(hasStructure).toBe(true);
+      it("delegates to the dedicated Workflow Skill via the workflow section", () => {
+        // thin Command モデル（workflow-skill-model Design「Command 責務」節）:
+        // Command は入口と引数の受渡し、Workflow Skill への委譲宣言のみを持ち、
+        // 入出力契約・確認境界・不変条件・ガードレールの業務契約は委譲先 Skill が
+        // 正規所有する。旧「入力節の存在」検査は入出力契約の Command 側所有を
+        // 固定する検査であり、thin Command モデルの委譲宣言検査へ置き換えた。
+        const base = file.replace(/\.md$/, "");
+        const dispatch = new RegExp(
+          "agentdev-workflow-" + base.replace(/[^a-z0-9-]/g, "") + "\\b",
+        );
+        expect(dispatch.test(content)).toBe(true);
+        expect(content).toMatch(/(^##\s+workflow\s*$)/m);
+      });
+
+      it("has no invariant/rail contract sections (thin Command)", () => {
+        expect(extractSection(content, "不変条件").length).toBe(0);
+        expect(extractSection(content, "ガードレール").length).toBe(0);
+        expect(extractSection(content, "入力").length).toBe(0);
+        expect(extractSection(content, "出力").length).toBe(0);
       });
     });
   }
 });
+
+function extractSection(content: string, heading: string): string {
+  const body = content.split("---").slice(2).join("---");
+  const lines = body.split("\n");
+  let inSection = false;
+  const sectionLines: string[] = [];
+  for (const line of lines) {
+    if (line.startsWith("## ") || line.startsWith("### ")) {
+      if (inSection) break;
+      if (line === `## ${heading}` || line.startsWith(`## ${heading} `)) {
+        inSection = true;
+      }
+      continue;
+    }
+    if (inSection) sectionLines.push(line);
+  }
+  return sectionLines.join("\n").trim();
+}

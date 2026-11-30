@@ -130,7 +130,7 @@ Case Issue 本文テンプレートに、工程記録の「進行状況」「結
 テンプレートファイルは以下のパスに配置される:
 
 ```
-.opencode/skills/agentdev-workflow-templates/templates/
+.agents/skills/agentdev-workflow-templates/templates/
 ```
 
 ## 選定ルール

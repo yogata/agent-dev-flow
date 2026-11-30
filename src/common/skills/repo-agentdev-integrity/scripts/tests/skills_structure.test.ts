@@ -18,7 +18,9 @@ function findRepoRoot(start: string): string {
   return path.resolve(start);
 }
 const REPO_ROOT = findRepoRoot(SCRIPT_DIR);
-const PROJECTION_SKILLS_DIR = path.join(REPO_ROOT, ".opencode", "skills");
+// 入口投影の正は .agents/skills（multi-host-canonical-model Design「投影モデル」節）。
+// ホスト別の複製入口投影 (.opencode/skills/agentdev-*) は配置しない。
+const PROJECTION_SKILLS_DIR = path.join(REPO_ROOT, ".agents", "skills");
 const SOURCE_SKILLS_DIR = path.join(REPO_ROOT, "src", "common", "skills");
 const SKILL_PROJECTION_MANIFEST_PATH = path.join(
   REPO_ROOT,
@@ -32,6 +34,33 @@ const SKILL_PROJECTION_MANIFEST_PATH = path.join(
 const SKILLS_DIR = fs.existsSync(path.join(PROJECTION_SKILLS_DIR, "agentdev-workflow-templates"))
   ? PROJECTION_SKILLS_DIR
   : SOURCE_SKILLS_DIR;
+// soft guard の契約対象区分（workflow-skill-model Design「soft guard の二層様式」節）。
+// 公開 9 は soft guard なし直接起動可、内部 10 は description DO NOT USE FOR の
+// 簡潔トリガー項を維持する。agentdev-workflow-* プレフィックスの Capability Skill
+// 的 4 スキルは workflow skill 公開性区分の対象外。
+const PUBLIC_WORKFLOW_SKILLS = new Set([
+  "agentdev-workflow-req-define",
+  "agentdev-workflow-case-auto",
+  "agentdev-workflow-phase-tasks-create",
+  "agentdev-workflow-phase-tasks-update",
+  "agentdev-workflow-phase-artifacts-update",
+  "agentdev-workflow-phase-review",
+  "agentdev-workflow-phase-transition",
+  "agentdev-workflow-backlog-auto",
+  "agentdev-workflow-migrate",
+]);
+const SOFT_GUARD_WORKFLOW_SKILLS = new Set([
+  "agentdev-workflow-case-open",
+  "agentdev-workflow-case-ready",
+  "agentdev-workflow-case-revise",
+  "agentdev-workflow-case-run",
+  "agentdev-workflow-case-close",
+  "agentdev-workflow-backlog-review",
+  "agentdev-workflow-intake-promote",
+  "agentdev-workflow-learning-promote",
+  "agentdev-workflow-inspect-docs",
+  "agentdev-workflow-inspect-promote",
+]);
 // third-party 取得機構経由で配置された投影物のうち、skill-projection-manifest の
 // third_party_skills 宣言（third-party 由来であることの宣言）に登録済みのものは
 // 検査許容（INSPECTION-TOLERATED、IR-068 exemption、DEC-023 accepted、REQ-018-003）とする。
@@ -207,6 +236,32 @@ describe("REQ-0030-004: Skill USE FOR / DO NOT USE FOR sections and See Also ref
     });
   }
 });
+describe("workflow skill soft guard publicness (workflow-skill-model Design「soft guard の二層様式」節)", () => {
+  const skillBody = (dirName: string): string | null => {
+    const p = path.join(SKILLS_DIR, dirName, "SKILL.md");
+    if (!fs.existsSync(p)) return null;
+    return fs.readFileSync(p, "utf-8");
+  };
+  for (const dirName of PUBLIC_WORKFLOW_SKILLS) {
+    it(`public workflow skill ${dirName} has no soft guard trigger in description`, () => {
+      const content = skillBody(dirName);
+      expect(content).not.toBeNull();
+      const fm = parseSkillFrontmatter(content!);
+      const desc = fm?.["description"] ?? "";
+      expect(desc.includes("単独起動")).toBe(false);
+    });
+  }
+  for (const dirName of SOFT_GUARD_WORKFLOW_SKILLS) {
+    it(`soft guard workflow skill ${dirName} keeps the trigger item in description`, () => {
+      const content = skillBody(dirName);
+      expect(content).not.toBeNull();
+      const fm = parseSkillFrontmatter(content!);
+      const desc = fm?.["description"] ?? "";
+      expect(desc.includes("単独起動")).toBe(true);
+    });
+  }
+});
+
 describe("REQ-018-003 / REQ-018-004: third-party tolerated placements (INSPECTION-TOLERATED)", () => {
   it("third-party declared placements are tolerated out of ADF skill structure contract checks", () => {
     for (const name of toleratedThirdPartySkills) {

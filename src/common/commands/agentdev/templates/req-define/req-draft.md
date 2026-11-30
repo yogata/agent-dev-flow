@@ -55,17 +55,17 @@ artifact_actions:
     operation: create           # req / decision / design とも create / append / update の3値（別名は持たない）
     target: new:{topic-slug}    # REQ/Decision: file path または new:{slug}。Design は target_design 構造化推奨
     target_area: # artifact: design の場合、operation: update では必須（対象セクション見出し）。operation: create、operation: append（anchor 指定時）、req/decision では任意
-    source_items: [AG-{NNN}, AG-{NNN}] # 対応する agreed_item ID の list
+    source_items: ["AG-{NNN}", "AG-{NNN}"] # 対応する agreed_item ID の list
     content: |                  # 保存対象の full text
       {保存対象の本文}
   - id: ACT-DEC-{NNN}
     artifact: decision
     operation: create
     target: new:{topic-slug}
-    source_items: [AG-{NNN}]
+    source_items: ["AG-{NNN}"]
     content: |
       {保存対象の本文}
-- id: ACT-DESIGN-{NNN}            # Design 保存対象（artifact: design）は case-ready が適用する
+  - id: ACT-DESIGN-{NNN}          # Design 保存対象（artifact: design）は case-ready が適用する
     artifact: design
     operation: create           # create / append / update の3値（spec-create 等の旧別名、design-create 等の新別名は出力しない・受理しない）
     target_design:                # Design 操作は target_design 構造化推奨（operation, domain, slug）。target: file path との併用も可
@@ -73,7 +73,7 @@ artifact_actions:
       domain: foundations       # docs/designs/{domain}/ の domain（foundations/responsibilities/quality/integrity/local/authoring/commands/skills/workflows）
       slug: {topic-slug}        # ファイル名 slug（docs/designs/{domain}/{slug}.md を作成）
     target_area: # operation: create では任意、operation: update では必須（対象セクション見出し）、operation: append では anchor 見出し（placement: tail / after_anchor / before_anchor を併記可）
-    source_items: [AG-{NNN}]
+    source_items: ["AG-{NNN}"]
     content: |
       {保存対象の本文}
 
@@ -124,8 +124,8 @@ realization_actions:
     responsibility: {変更すべき正規所有責務の本文}
     ownership_hints: []         # 正規所有先・変更対象の手掛かりの自由形式 list（ドメイン中立）
     intent: {変更意図の本文}
-    verification_refs: [TS-{NNN}] # 対応する test_strategy 項目 ID（TS-*）の list
-    source_items: [AG-{NNN}]    # 対応する agreed_item ID（AG-*）の list
+    verification_refs: ["TS-{NNN}"] # 対応する test_strategy 項目 ID（TS-*）の list
+    source_items: ["AG-{NNN}"]  # 対応する agreed_item ID（AG-*）の list
 
 # review_dispositions: 採否判断（covered / rejected 等）の記録。optional soft-contract
 # 欠落時に後続工程は draft を拒否しない（後方互換）。covered 項目だけで Issue/PR を作成しない方針を維持する

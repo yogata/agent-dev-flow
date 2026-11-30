@@ -171,7 +171,7 @@ Decision 番号採番は決定的スクリプトで実行する（artifact-contr
 実行方法:
 
 ```bash
-bun .opencode/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts docs/decisions
+bun .agents/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts docs/decisions
 ```
 
 本スクリプトは self-contained であり、兄弟 skill の lib を直接参照しない（artifact-contracts Design「Script 所有権と委譲契約」準拠）。

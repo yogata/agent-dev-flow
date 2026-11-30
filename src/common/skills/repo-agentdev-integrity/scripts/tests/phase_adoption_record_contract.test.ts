@@ -63,11 +63,10 @@ describe("直接採用の採否記録の保存先契約（REQ-110-040）", () =>
     expect(readme).toContain("| `decision-log/` | 直接採用の採否記録（1採用1ファイル） |");
   });
 
-  test("phase-artifacts-update command が採否記録の保存先と証跡規律を規定する", () => {
-    const command = read("src", "common", "commands", "agentdev", "phase-artifacts-update.md");
-    expect(command).toContain("`.agentdev/project/decision-log/` へ1採用1ファイルで保存");
-    expect(command).toContain("受領記録と同じ証跡規律");
-  });
+  // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+  // 採否記録の保存先と証跡規律の契約は workflow skill が正規所有するため、
+  // command 本文を pin する検査は撤去し、Skill 側の検査（本 describe 1 つ目の test）で
+  // REQ-110-040 の検証対応を維持する。
 
   test("様式と機械生成の所有（Capability Skill）と保存責務分界が規定される", () => {
     const capability = read(
@@ -116,19 +115,15 @@ describe("領域契約文書の配布テンプレート非破壊実体化（REQ-
       );
       expect(sec.length, `${skillName} の非破壊実体化節が存在すること`).toBeGreaterThan(0);
       expect(sec).toContain("存在しない場合のみ");
-      expect(sec).toContain("`.opencode/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`");
+      expect(sec).toContain("`.agents/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`");
       expect(sec).toContain("上書きしない");
       expect(sec).toContain("テンプレートと一致させる");
       expect(sec).toContain("検査失敗として扱わない");
     }
   });
 
-  test("対応する command 契約が既存領域契約文書の非上書きを規定する", () => {
-    for (const commandName of ["phase-tasks-create", "phase-tasks-update", "phase-artifacts-update"]) {
-      const command = read("src", "common", "commands", "agentdev", `${commandName}.md`);
-      expect(command, `${commandName} の領域契約文書非上書き規定`).toContain("上書きしない");
-    }
-  });
+  // 領域契約文書の非上書き規定も workflow skill 側へ移管（前述の thin Command 追随と同じ根拠）。
+  // Skill 側の検査（「初回保存経路の workflow skill が非破壊実体化を規定する」）で REQ-110-041 を維持する。
 
   test("Capability Skill がテンプレート正本と実体化契約を所有する", () => {
     const capability = read(

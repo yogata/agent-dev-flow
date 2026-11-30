@@ -51,14 +51,17 @@ const targetFiles: Array<{ name: string; content: string }> = [
 ];
 
 describe("req-define 探索・前処理委譲の責務境界", () => {
-  test("command と workflow skill が探索・前処理の委譲と単一ファイル限定確認を規定する", () => {
-    for (const doc of [reqDefineCommand, reqDefineSkill]) {
-      expect(doc).toContain("読取専用の探索サブエージェントへ委譲");
-      expect(doc).toContain("対象パスが確定している単一ファイルの限定的確認");
-      expect(doc).toContain("全件の存在確認を機械処理として維持");
-      expect(doc).toContain("完全列挙をキーワード検索で代替せず");
-      expect(doc).toContain("調査優先対象をヒントとして扱う");
-    }
+  // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+  // 探索・前処理委譲と判断主体の保持は workflow skill が正規所有するため、
+  // command 本文を pin する検査は Skill 側 pin へ統合した（同 describe 内の
+  // Skill 検査が REQ の検証対応を維持する）。
+  test("workflow skill が探索・前処理の委譲と単一ファイル限定確認を規定する", () => {
+    const doc = reqDefineSkill;
+    expect(doc).toContain("読取専用の探索サブエージェントへ委譲");
+    expect(doc).toContain("対象パスが確定している単一ファイルの限定的確認");
+    expect(doc).toContain("全件の存在確認を機械処理として維持");
+    expect(doc).toContain("完全列挙をキーワード検索で代替せず");
+    expect(doc).toContain("調査優先対象をヒントとして扱う");
   });
 
   test("references 群も探索サブエージェントへの委譲と単一ファイル限定確認を規定する", () => {
@@ -83,8 +86,8 @@ describe("探索サマリ返却契約と生本文持ち込み禁止", () => {
     "副作用なしの旨",
   ];
 
-  test("command / workflow skill / references が 7 項目と禁止事項を明記する", () => {
-    for (const doc of [reqDefineCommand, reqDefineSkill, requirementDev, detailedGates, scopeRefinement]) {
+  test("workflow skill / references が 7 項目と禁止事項を明記する", () => {
+    for (const doc of [reqDefineSkill, requirementDev, detailedGates, scopeRefinement]) {
       for (const field of summaryFields) {
         expect(doc).toContain(field);
       }
@@ -97,8 +100,6 @@ describe("探索サマリ返却契約と生本文持ち込み禁止", () => {
 
 describe("判断主体の保持と単独工程独立完了", () => {
   test("壁打ち・Decision受理・draft確定保存の保持と独立完了文言が維持される", () => {
-    expect(reqDefineCommand).toContain("要件確定のみの単独工程の独立完了");
-    expect(reqDefineCommand).toContain("壁打ち対話、要件の人間判断、Decision 受理判断、最終的な `req-draft` の確定と保存を保持");
     expect(reqDefineSkill).toContain("要件確定のみの単独工程の独立完了");
     expect(reqDefineSkill).toContain("壁打ち対話、要件の人間判断、Decision 受理判断、最終的な `req-draft` の確定と保存は判断主体が保持");
   });

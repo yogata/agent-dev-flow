@@ -22,7 +22,7 @@ AgentDevFlow を構成する成果物の種別、配置、ライフサイクル�
 | 成果物 | 格納先 | 役割 |
 |--------|--------|------|
 | Command | `src/common/commands/agentdev/`（実行時: `.opencode/commands/agentdev/`） | 実行手順の一次参照（ステップ番号、入出力契約） |
-| Skill | `src/common/skills/agentdev-*`（実行時: `.opencode/skills/agentdev-*`） | 判定基準、共通知識、宣言的ルールの一次参照 |
+| Skill | `src/common/skills/agentdev-*`（実行時: `.agents/skills/agentdev-*`） | 判定基準、共通知識、宣言的ルールの一次参照 |
 | Template | Skill 配下 `templates/` | Issue/PR 本文の出力構造とプレースホルダー |
 | Script | Skill 配下 `scripts/` | ガードレール、検査、補助処理の実行可能ロジック |
 | リポジトリ専用 Command | `.opencode/commands/repo/`（原本なし、配置先のみ） | AgentDevFlow 本体リポジトリ専用コマンド（DEC-001）。配布対象外 |

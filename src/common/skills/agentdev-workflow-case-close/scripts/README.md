@@ -46,13 +46,13 @@ post-merge の `reclamation.closeAcceptanceRecord` 指定時は、CLI runner が
 
 ```bash
 # 型チェック（skill の scripts ディレクトリを cwd として起動）
-cd .opencode/skills/agentdev-workflow-case-close/scripts && bun run typecheck
+cd .agents/skills/agentdev-workflow-case-close/scripts && bun run typecheck
 
 # 通常実行（repo root を cwd として起動）
-bun .opencode/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json>
+bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json>
 
 # 検証専用経路
-bun .opencode/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> --validate-input
+bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> --validate-input
 ```
 
 worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従い、ソース側の同等パスから実行する。

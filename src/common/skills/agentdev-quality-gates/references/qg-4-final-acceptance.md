@@ -191,7 +191,7 @@ case-open は Root Case 確立時に完了条件を確定しない。
 ```
 ## 完了条件（識別子中心）
 
-- [ ] `agentdev-workflow-case-run` Workflow Skill（`.opencode/skills/agentdev-workflow-case-run/SKILL.md`）に staleness check Step が追加されていること
+- [ ] `agentdev-workflow-case-run` Workflow Skill（`.agents/skills/agentdev-workflow-case-run/SKILL.md`）に staleness check Step が追加されていること
 - [ ] 解消対象の NG 違反が解消されていること
 - [ ] IR 違反が 0 件であること（参考: 現行 3 件）
 ```
@@ -384,7 +384,7 @@ bun test ./.opencode/plugins/ ./scripts/ >stdout-3.log 2>stderr-3.log
 環境ラベルは次の3要素で構成する。
 
 - **実行環境**: worktree root または main root の別とパス
-- **junction 伝播状態**: worktree では `.opencode/skills/agentdev-*` junction の未伝播、main では junction 構成の鮮度（未再構築の stale junction 有無）
+- **junction 伝播状態**: worktree では `.agents/skills/agentdev-*` junction の未伝播、main では junction 構成の鮮度（未再構築の stale junction 有無）
 - **依存パッケージ状態**: gitignore 対象 node_modules の伝播状態と `bun install` の要否・実施済み否か
 
 採取手順（各実行の直前に採取し、実行記録と同じ PR 本文セクションへ記録する）:

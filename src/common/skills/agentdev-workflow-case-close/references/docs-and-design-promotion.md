@@ -48,8 +48,8 @@ Design 状態評価（棚卸し制、STEP-3-2）を実行する。PR 本文の `
 当該 PR が次のいずれかを変更した場合、検証エンジン（`cli.ts`）の extensions 整合性検査を実行し、違反がないことを確認する（`<integrity-skill-root>` は OpenCode 導入時は `.opencode/skills/<integrity-detector-skill>`、OpenCode 非選択の Codex / Antigravity / Senpi 導入時は `.agents/agentdev/common/skills/<integrity-detector-skill>`、本体リポジトリでは `src/common/skills/<integrity-detector-skill>` に解決する）。
 
 - `src/common/commands/agentdev/**/*.md`（または `.opencode/commands/agentdev/**/*.md`）
-- `src/common/skills/agentdev-*/SKILL.md`（または `.opencode/skills/agentdev-*/SKILL.md` / `.agents/skills/agentdev-*/SKILL.md`）
-- `src/common/skills/agentdev-*/references/**/*.md`（または `.opencode/skills/agentdev-*/references/**/*.md` / `.agents/skills/agentdev-*/references/**/*.md`）
+- `src/common/skills/agentdev-*/SKILL.md`（または `.agents/skills/agentdev-*/SKILL.md`）
+- `src/common/skills/agentdev-*/references/**/*.md`（または `.agents/skills/agentdev-*/references/**/*.md`）
 - `.agentdev/extensions/**`
 
 違反時はマージを停止し、違反内容と原因分類を報告する。修正の実行は本検査が所有せず、正規所有工程（case-run 差し戻し後の修正）へ任せる。人間判断への引き上げ条件に該当する場合のみユーザー判断へ。
@@ -100,7 +100,7 @@ trigger 条件は detector の `--profile source` が分類する配布ソース
 
 #### link profile の worktree 実行時の扱い
 
-link profile（`.opencode/**` 配下の link projection 走査）は、worktree 実行では構造的に検証不能である。worktree には `.opencode/skills/agentdev-*` の junction が伝播せず、scan 対象が 0 件になるためである。
+link profile（`.opencode/**` 配下の link projection 走査）は、worktree 実行では構造的に検証不能である。worktree には `.agents/skills/agentdev-*` の junction が伝播せず、scan 対象が 0 件になるためである。
 
 - **無効分類の記録**: worktree で link profile を実行した場合、その結果は無効分類として記録する。scan 対象 0 件の実行を clean 扱いや暗黙の検査省略として採用しない。実行環境ラベル（実行環境、junction 伝播状態）を実行記録へ付す
 - **main root での再実行採用**: case-close STEP-3 を main root で実行する時点で link profile を再実行し、その結果を採用する

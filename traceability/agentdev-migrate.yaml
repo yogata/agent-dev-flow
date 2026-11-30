@@ -4,10 +4,18 @@ implementation:
     - REQ-126-002
     - REQ-126-007
     - REQ-126-008
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-migrate/SKILL.md:
     - REQ-126-002
     - REQ-126-007
     - REQ-126-008
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-migrate/references/version-deltas.md:
     - REQ-126-002
     - REQ-126-005

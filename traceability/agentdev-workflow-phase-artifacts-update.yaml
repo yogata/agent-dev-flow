@@ -44,6 +44,10 @@ implementation:
     - REQ-111-032
     - REQ-117-008
     - REQ-125-004
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-phase-artifacts-update/references/input-and-records.md:
     - REQ-125-004
   src/common/skills/agentdev-workflow-phase-artifacts-update/references/restructure-and-revise.md:
@@ -75,6 +79,10 @@ implementation:
     - REQ-111-030
     - REQ-111-031
     - REQ-111-032
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
 verification:
   src/common/skills/agentdev-workflow-phase-artifacts-update/SKILL.md:
     - REQ-106-012

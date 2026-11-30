@@ -51,7 +51,7 @@ const CMD_DIR = fs.existsSync(RUNTIME_CMD_DIR) &&
   : SOURCE_CMD_DIR;
 const RUNTIME_TEMPLATES_DIR = path.join(
   REPO_ROOT,
-  ".opencode",
+  ".agents",
   "skills",
   "agentdev-workflow-templates",
   "templates",

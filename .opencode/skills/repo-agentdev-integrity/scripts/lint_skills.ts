@@ -36,6 +36,7 @@ import {
   WORKFLOW_TRIGGER_ITEM,
   WORKFLOW_TRIGGER_ITEM_FULL_FORM,
   listCommandBoundWorkflowSkills,
+  listSoftGuardWorkflowSkills,
   parseSkillFrontMatterFields,
 } from "../lib/workflow_trigger.ts";
 
@@ -120,6 +121,7 @@ function lintDescriptionAg005(
   frontMatter: FrontMatter | null,
   content: string,
   workflowBound: Set<string>,
+  softGuardBound: Set<string>,
 ): CheckResult[] {
   const results: CheckResult[] = [];
   const desc = frontMatter?.description ?? "";
@@ -238,8 +240,31 @@ function lintDescriptionAg005(
     );
   }
 
-  // AG-004 簡潔トリガー項の肯定検証（command-bound Workflow Skill のみ）。
+  // AG-004 簡潔トリガー項と soft guard の二層様式（workflow-skill-model Design
+  // 「soft guard の二層様式」節）。公開 9（command-bound）は soft guard を持たず
+  // 直接起動できる。内部 10（soft guard 維持 Workflow Skill）は description の
+  // DO NOT USE FOR に簡潔トリガー項を維持する（実効の主層）。
   if (workflowBound.has(dirName)) {
+    if (desc.includes(WORKFLOW_TRIGGER_ITEM)) {
+      results.push(
+        ng(
+          AG005_CATEGORY,
+          "workflow trigger item",
+          `public Workflow Skill description declares the soft guard trigger item "${WORKFLOW_TRIGGER_ITEM_FULL_FORM}"; public Workflow Skills are directly invocable without soft guard (workflow-skill-model Design「soft guard の二層様式」節)`,
+          dirName,
+        ),
+      );
+    } else {
+      results.push(
+        ok(
+          AG005_CATEGORY,
+          "workflow trigger item",
+          `${dirName} description has no soft guard trigger item (public Workflow Skill, directly invocable)`,
+          dirName,
+        ),
+      );
+    }
+  } else if (softGuardBound.has(dirName)) {
     if (desc.includes(WORKFLOW_TRIGGER_ITEM)) {
       results.push(
         ok(
@@ -254,7 +279,7 @@ function lintDescriptionAg005(
         ng(
           AG005_CATEGORY,
           "workflow trigger item",
-          `Workflow Skill description lacks the concise trigger item "${WORKFLOW_TRIGGER_ITEM_FULL_FORM}" in DO NOT USE FOR (AG-004)`,
+          `soft guard Workflow Skill description lacks the concise trigger item "${WORKFLOW_TRIGGER_ITEM_FULL_FORM}" in DO NOT USE FOR (AG-004、workflow-skill-model Design「soft guard の二層様式」節)`,
           dirName,
         ),
       );
@@ -547,7 +572,7 @@ function lintSkill(
 
   // Detect self-referential resource file paths (the skill referencing a file in
   // its OWN scripts/references/templates subdir). The leading negative
-  // lookbehind excludes cross-skill paths (.opencode/skills/agentdev-X/... or
+  // lookbehind excludes cross-skill paths (.agents/skills/agentdev-X/... or
   // .../agentdev-X/templates/) and bare concept mentions, so only genuine
   // self-claims are validated. Placeholder paths with {...} are skipped.
   // Mirrors SCRIPT_TEMPLATE_REF_PATTERNS in check_integrity.ts.
@@ -716,6 +741,7 @@ function main(): void {
   // を用いる。
   const agScanDir = fs.existsSync(sourceSkillsDir) ? sourceSkillsDir : skillsDir;
   const workflowBound = listCommandBoundWorkflowSkills(repoRoot);
+  const softGuardBound = listSoftGuardWorkflowSkills(repoRoot);
   let agTotalChars = 0;
   let agSkillCount = 0;
   if (fs.existsSync(agScanDir)) {
@@ -729,7 +755,7 @@ function main(): void {
         agTotalChars += frontMatter.description.length;
       }
       allResults.push(
-        ...lintDescriptionAg005(sd.name, frontMatter, content, workflowBound),
+        ...lintDescriptionAg005(sd.name, frontMatter, content, workflowBound, softGuardBound),
       );
       allResults.push(...lintReferencesTocAg005(sd.fullPath, sd.name));
       const body = content.replace(/^\uFEFF?---\r?\n[\s\S]*?(?<=\n)---(?:\r?\n|$)/, "");

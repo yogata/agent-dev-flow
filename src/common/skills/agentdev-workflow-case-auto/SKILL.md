@@ -1,11 +1,23 @@
 ---
 name: agentdev-workflow-case-auto
-description: "case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close（例外経路: case-revise → case-ready 経由）の自走 orchestration、orchestration stage モデル、クリーンアップ検証ゲート、stage 3 スロット型キュー制御、HITL question スキップ可能キュー、bounded parent decision resolution、コンフリクト解消 Level 2/3、停止理由分類、adversarial-review 由来の停止伝播、Root Case 再開入口（req-define）停止、v5 有限実行モード契約（責務分割・小規模連続実行・設計確定独立終了・移行期区別）、結果集約を所有する。USE FOR: case-auto 実行時の workflow 制御（入力解決・工程分岐・orchestration・停止検出・停止理由分類）。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close（例外経路: case-revise → case-ready 経由）の自走 orchestration、orchestration stage モデル、クリーンアップ検証ゲート、stage 3 スロット型キュー制御、HITL question スキップ可能キュー、bounded parent decision resolution、コンフリクト解消、停止理由分類、adversarial-review 由来の停止伝播、Root Case 再開入口（req-define）停止、v5 有限実行モード契約、結果集約を所有する。USE FOR: case-auto 実行時の workflow 制御（入力解決・工程分岐・orchestration・停止検出・停止理由分類）。DO NOT USE FOR: 下位 workflow（case-open / case-ready / case-revise / case-run / case-close）の工程固有の詳細手順の所有（各 Workflow Skill が正規所有）、req-define の壁打ち対話の自動化。"
 ---
 
 # case-auto workflow スキル
 
 Issue 番号・URL、要件doc・明示パス、セッション指定を解決し、case-open → case-ready → case-run → case-close を駆動する。再合意済み Definition の反映では case-open の代わりに case-revise を起動する。Root Case・成果物・PR・統合結果を報告する。各工程の正規契約は下位スキルが所有する。
+
+## 入力
+
+- 要件doc（標準導線は req-define 完了直後の単一要件doc 起動 / 引数なし時は `.agentdev/drafts/req-draft-*.md` 全件処理がデフォルト / 明示パス指定 / セッション指定キーワードによるセッション内要件doc参照。暗黙判断廃止、構造化 `draft-data` 形式）
+- Issue番号（数値）または Issue URL: 既存 Root Case から継続工程（case-ready / case-run / case-close）を解決して自走する場合。Root Case の正規状態、Epic 実行構成、既存成果物、実行の生存状況の照合で通常経路と例外経路を解決し、再合意済み Definition 変更の未適用が確認された場合は例外経路 case-revise → case-ready を駆動する
+- 実行モード指定（省略時は v4 標準モード）: v5 有限実行モード（v5 小規模連続実行モード / v5 設計確定モード / 確定済み設計からの実装接続）を指定できる。モード契約の正は本スキル「v5 有限実行モード」節が所有する
+
+## 出力
+
+- Root Case（GitHub Issue）+ 実装済みブランチ + PR + マージ済み + クローズ済み（REQ/Decision/Design の保存は case-ready / case-revise の内部責務として実行）
+- 工程に応じた各工程の出力（工程分岐は本スキルが所有）
+- v5 有限実行モード時: 小規模連続実行モードは PR と結果報告（Root Case / Epic / Issue を生成しない）。設計確定モードは確定済み設計（設計PR・canonical Definition）と完了報告。実行記録には採用モードを区別して記録する
 
 | STEP | 判定・実行 | 詳細 |
 |---|---|---|
@@ -58,6 +70,14 @@ stage 内は独立対象を並列処理し、競合する共有書込みと OU �
 ## 共通制約
 
 編集は対象 worktree に限る。repo 内の変更のみ自走し、migration 実行・deploy/apply・クラウドや外部SaaS の変更・課金・権限・認証情報・外部データ・通知送信は対象外。remote branch 削除は当該実行で作成したものに限る。Wave 反復で Epic 本文は直接変更しない。取りまとめ反映のみ case-close と同じ per-Epic 排他制御・局所直列化の下で `agentdev-epic-tracker` を使う。Issue 構造は case-ready の確定結果を使い、親は委譲結果のみを保持する。委譲工程の結果の返却本文は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリを上限目安 3〜4 KB 以内（UTF-8）で受領し、長大な詳細は退避先（PR 本文・Issue コメント等）のパス/URL 参照で到達する。必要なゲート判定は退避先の原文・証拠を参照して行う。
+
+**case-open 前の req_draft 読込境界**: case-open 前だけ req_draft を orchestration pre-reader として読み込み、case-ready 成功後は invalid post-case reader として req_draft を読まない。case-ready 成功後の停止、再開、完了処理は Issue と Epic（実行構成表含む）だけで成立させる。
+
+**既存成果物の前置ガード**: 各工程の起動時に前置ガードとして git log で当該工程成果物の既存 commit を確認する。成果物が既に commit 済みの場合は配置検証のみで pass 判定する配置検証モードへ切替え、同一成果物の二重 commit と内容衝突を予防する。未 commit の場合は通常経路で当該工程を実行する。
+
+**未コミット変更の帰属確認**: 子 task bg task 破棄検知時の回復で、未コミット変更の帰属が確認できない場合に強制 commit は行わない。整合確認できない場合は当該子 task を `blocked` とし、「未コミット変更の帰属不明」（停止条件の1つ）として報告する。
+
+**パス参照の解釈**: 既存コマンド定義内のパス参照は記述された通りに解釈し、source path を実行時パスに読み替えて使用しない。委譲先コマンドの実行時 Read/ Glob へ source path 固定参照を含めない。
 
 **直接実行の基準**: 親オーケストレータ（case-auto と工程委譲された各工程セッション）が直接実行する調査・検査は、対象パスが確定している単一ファイルの限定的確認、または一〜二回の軽量な状態確認コマンドに限定する。複数ファイルの横断読込、広域検索、原因調査、複数ファイルの修正、マージ後検証一式はサブエージェントへ委譲して実行する。単一ファイルの小規模確認や一〜二回のコマンドで完結する調査・検査のために新規サブエージェントは起動しない。既存契約で必須の委譲・独立検証（工程委譲、実装実行委譲、品質ゲート等）にはこの基準を適用せず、必須委譲を省略しない（契約の正は委譲契約 Design「親セッション向け委譲結果サマリ」節）
 

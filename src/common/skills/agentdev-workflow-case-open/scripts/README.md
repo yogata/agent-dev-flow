@@ -113,10 +113,10 @@ git 作業状態・対象ファイル群の整合・滞留キュー・GitHub 状
 
 ```bash
 # 型チェック（skill の scripts ディレクトリを cwd として起動）
-cd .opencode/skills/agentdev-workflow-case-open/scripts && bun run typecheck
+cd .agents/skills/agentdev-workflow-case-open/scripts && bun run typecheck
 
 # 検査実行（repo root を cwd として起動）
-bun .opencode/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> --root <repo-root>
+bun .agents/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> --root <repo-root>
 ```
 
 worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従い、ソース側の同等パスから実行する。

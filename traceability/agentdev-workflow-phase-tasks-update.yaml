@@ -15,6 +15,10 @@ implementation:
     - REQ-111-029
     - REQ-111-030
     - REQ-111-031
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/commands/agentdev/phase-tasks-update.md:
     - REQ-110-003
     - REQ-110-004
@@ -30,6 +34,10 @@ implementation:
     - REQ-111-029
     - REQ-111-030
     - REQ-111-031
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
 verification:
   src/common/skills/agentdev-workflow-phase-tasks-update/SKILL.md:
     - REQ-110-003

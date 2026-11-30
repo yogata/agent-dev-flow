@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-req-define
-description: "req-define command の workflow 実装本体。セッションコンテキスト検知・入力解決から壁打ち対話、既存REQ照合、要件展開、Decision判断、要件doc（draft-data）生成、work_type・Scale 判定、adversarial-review、ドラフト保存、要件doc確認、完了報告までの対話型 workflow 制御を所有する。USE FOR: req-define 実行時の workflow 制御（対話開始・HITL・blocked・resume・draft 生成）。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "req-define command の workflow 実装本体。セッションコンテキスト検知・入力解決から壁打ち対話、既存REQ照合、要件展開、Decision判断、要件doc（draft-data）生成、work_type・Scale 判定、adversarial-review、ドラフト保存、要件doc確認、完了報告までの対話型 workflow 制御を所有する。USE FOR: req-define 実行時の workflow 制御（対話開始・HITL・blocked・resume・draft 生成）。DO NOT USE FOR: 実装実行・Issue 作成・PR 作成（case-auto とその内部 lifecycle の責務）、正規成果物（REQ/Decision/Design）の直接保存（Definition 保存は case-ready / case-revise の内部責務）。"
 ---
 
 
@@ -21,6 +21,7 @@ req-define command は公開 interface（入出力契約・ガードレール）
 - ユーザーが明示した入力ファイル（設計メモ、調査メモ、RU `.agentdev/backlog/req-units/RU-*.md` 等、参照専用）
 - エラー・障害入力では、現象理解 → 原因分析 → 期待状態 → 影響分析 → 要求化の必要性の評価経路を経て REQ/Decision/Design へ接続する（`standard-lifecycle` Design「req-define の入力意味と要件化責務」節）
 - Definition 保存内部責務の SPLIT 検出時の検出事項、inspect-skills 診断結果の検出事項
+- promoted 成果物（`.agentdev/backlog/intake/promoted/`、`.agentdev/backlog/learning/promoted/`）は backlog-review による RU 化を経由して参照する
 
 ## 出力
 
@@ -68,7 +69,7 @@ req-define workflow は次の11 STEP で構成する。
 
 ### 終了条件（termination）
 
-- 正常終了: STEP-11 の完了報告出力まで（1 回の req-define セッションで巨大な複数案件や連続実行を抱え込まず、`draft` の保存をもって独立して完了する。要件確定のみの単独工程の独立完了。次コマンド実行を確定の意思表示として扱う）
+- 正常終了: STEP-11 の完了報告出力まで（1 回の req-define セッションで巨大な複数案件や連続実行を抱え込まず、`draft` の保存をもって独立して完了する。要件確定のみの単独工程の独立完了。利用者が要件確定のみを求めた場合は、要件doc（draft）の確定をもって完了とし、後続実装・Issue・PR を一律に要求しない。case-auto 起動は利用者の判断で行う。次コマンド実行を確定の意思表示として扱う）
 - 停止終了: 有効な Requirement Source 構成不能、`agentdev_handoff: true` による前工程引き継ぎ整理、STEP-8 で未解決のユーザー判断事項が残る場合（STEP-9 へ進まない）
 - 実装コードは一切書かない（壁打ちフェーズ、command 不変条件）
 
@@ -84,7 +85,7 @@ req-define workflow は次の11 STEP で構成する。
 - `agentdev-adversarial-review`: req-define の review 呼出
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）
 - `agentdev-traceability`: トレーサビリティ能力（coverage、impact。既存の明示的な対応関係と変更影響候補の確認。fail-open）
-- 定型状態確認集約（case-open スキル配下の読取専用の単一実装。実行時パス `.opencode/skills/agentdev-workflow-case-open/scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
+- 定型状態確認集約（case-open スキル配下の読取専用の単一実装。実行時パス `.agents/skills/agentdev-workflow-case-open/scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
 
 ## トレーサビリティ能力の利用
 
@@ -117,6 +118,12 @@ req-define workflow は次の11 STEP で構成する。
 
 - **壁打ちフェーズのみ**: 実装コードを書かない。`.agentdev/drafts/**` のみ作成・編集を許可する
 - **参照専用入力**: ユーザーが明示した入力ファイル、RU、promoted 成果物は変更・削除しない。RU の削除は case-ready が draft と同一タイミング（case-ready 成功後）で実行する
+- **人間判断と委譲された裁量の分離**: 人間に留保された判断（新しい目的、価値、優先順位、対象範囲、外部契約、受け入れ条件の確定を要するもの）は壁打ち対話で確定し、合意済み要件の draft-data への構造化、関連文書の探索、テンプレート準拠の整形等は委譲された裁量として処理する
+- **実現面確定の先送り禁止**: 実現面（正規所有責務を持つ既存実体・成果物）と Design 面の両面を分析し、どの実現面を変更すべきかの確定を後続工程へ先送りしない。コードレベルの作業計画は後続工程の責務とする
+- **実現面の変更方針の出力**: 実現面の変更がある場合は、正規所有責務、変更すべき実現面、変更意図、検証との対応を `realization_actions` セクションへ構造化して出力する。`realization_actions` は `artifact_actions` と分離した独立構造とし、成果物種別を固定 enum としないドメイン中立契約とする
+- **Design 操作の分離**: Design 分離基準に該当する要件行は `artifact_actions`（`artifact: design`）へ分離する（安定契約例外は除く）。test strategy 項目は verification（検証手順）・pass_criteria（合格基準）・on_failure（不合格時の処置）の3要素を欠落なく持ち、欠落項目は保存前に品質ゲート fail として扱う
+- **docs 参照の限定**: docs/ の参照は、明示入力ファイル・要件文書の参照・変更影響候補抽出と Decision 判断に必要な限定探索の3経路に限定する
+- **関連ドキュメントの特定**: 関連ドキュメントの特定（探索サブエージェントへの委譲を含む）は本スキルが担い、ユーザーへの個別ファイル列挙の依頼は省く
 - **draft-data 形式**: 出力は構造化 `draft-data`（`# draft-data` fenced YAML block）。`operation_units` を出力し、`execution_groups` は出力しない。`workflow_route` は派生値として保存しない（後続工程の分岐は `artifact_actions` の存在で決定）
 - **Issue 階層非決定**: req-define は Issue 階層を決定しない。`depends_on` は case-open の execution_unit 構成が使用する依存情報であり、最終 Issue 構成は case-open が決定する
 - **session由来RU 消費契約**: 正規原本（一時成果物ライフサイクル要件 + artifact-contracts Design）へ委譲し、本スキルで再定義しない

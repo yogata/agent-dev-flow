@@ -18,7 +18,7 @@
 - **検出源の限定**: canonical Definition（確定済み execution contract が宣言する変更対象成果物と対象要件行）と、未クローズ Case 群の宣言（Issue 本文の execution contract 系セクション）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わない
 - **スキャン範囲**: 未クローズ Case 群の全体とする。時間窓による狭域化はしない
 - **機械的比較の実行**: 検出源を検査入力 JSON に組み、共有エンジンを実行する:
-  `bun .opencode/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> --root <repo-root>`
+  `bun .agents/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> --root <repo-root>`
   （投影先パスから実行する。worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従う。入力 JSON の構成は当該 `scripts/README.md` 参照）
 - **検出条件**: (a) canonical Definition と未クローズ Case 群の変更対象成果物の同一パス重複、(b) 2 以上の Case の対象要件行が同一共有領域（トレーサビリティポリシー、AUTOGEN 対象索引、対応関係領域等）への未登録行を含む重複需要
 - **共有領域の解決**: 共有領域は「複数 Case から新規行登録需要が発生し得る共有ポリシー・索引・対応関係領域」として一般化して扱い、プロジェクト側の解決は project-extensions の既存の拡張点（workflow-extension の context 等）で行う。条件 (b) の検出では解決した正規成果物実ファイルの現行登録状態を機械的に読み取る（エンジンの共有領域読取による）

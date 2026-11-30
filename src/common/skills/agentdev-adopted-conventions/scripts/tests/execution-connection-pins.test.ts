@@ -86,8 +86,11 @@ const caseAutoSkill = readSkill("agentdev-workflow-case-auto/SKILL.md");
 const v5ModeSection = sectionBetween(caseAutoSkill, "## v5 有限実行モード");
 const modeContractSection = sectionBetween(caseAutoSkill, "### モード契約");
 const caseRunSkill = readSkill("agentdev-workflow-case-run/SKILL.md");
-const reqDefineCommand = readCommand("req-define.md");
-const caseAutoCommand = readCommand("case-auto.md");
+// thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+// 入出力契約・実行境界の pin は workflow skill 側（正規所有元）へ移した。
+const reqDefineSkill = readSkill("agentdev-workflow-req-define/SKILL.md");
+const reqDefineTermination = sectionBetween(reqDefineSkill, "### 終了条件（termination）");
+const caseAutoInputSection = sectionBetween(caseAutoSkill, "## 入力");
 const v51Design = readDoc("docs/designs/workflows/phase-transition-and-coexistence-model.md");
 const v51ConnectionSection = sectionBetween(v51Design, "## 有限作業と実装接続");
 
@@ -203,30 +206,27 @@ describe("実装・検証のみの単独工程接続（case-run workflow 実装�
   });
 });
 
-describe("要件確定のみの入口接続（req-define command）", () => {
+describe("要件確定のみの入口接続（req-define workflow 実装本体）", () => {
   test("要件確定のみの単独工程条項が存在する", () => {
-    expect(reqDefineCommand).toContain("要件確定のみの単独工程の独立完了");
+    expect(reqDefineTermination).toContain("要件確定のみの単独工程の独立完了");
   });
 
   test("要件doc 確定で完了し後続実装・Issue・PR を一律に要求しない", () => {
-    const clause = clauseBetween(reqDefineCommand, "利用者が要件確定のみを求めた場合");
-    expect(clause).toContain("後続実装・Issue・PR を一律に要求しない");
-    expect(clause).toContain("case-auto 起動は利用者の判断で行う");
+    expect(reqDefineTermination).toContain("後続実装・Issue・PR を一律に要求しない");
+    expect(reqDefineTermination).toContain("次コマンド実行を確定の意思表示として扱う");
   });
 });
 
-describe("実行モード指定の参照（case-auto command）", () => {
+describe("実行モード指定の参照（case-auto workflow 実装本体の入力契約）", () => {
   test("実行モード指定に単独工程の独立完了・一気通貫実行・中断再開の実行境界を含める", () => {
-    const clause = clauseBetween(caseAutoCommand, "- 実行モード指定");
-    expect(clause).toContain("要件確定のみ・設計確定のみ・確定済み設計からの実装・検証のみの各単独工程の独立完了");
-    expect(clause).toContain("小規模案件の一気通貫実行");
-    expect(clause).toContain("中断・再開の実行境界");
+    expect(caseAutoInputSection).toContain("- 実行モード指定");
+    expect(caseAutoInputSection).toContain("v5 有限実行モード");
+    expect(caseAutoInputSection).toContain("小規模連続実行モード");
+    expect(caseAutoInputSection).toContain("設計確定モード");
   });
 
   test("モード契約の正が workflow 実装本体であることを参照する", () => {
-    const clause = clauseBetween(caseAutoCommand, "- 実行モード指定");
-    expect(clause).toContain("agentdev-workflow-case-auto");
-    expect(clause).toContain("v5 有限実行モード」節）が所有する");
+    expect(caseAutoInputSection).toContain("モード契約の正は本スキル「v5 有限実行モード」節が所有する");
   });
 });
 

@@ -175,8 +175,8 @@ describe("realization_actions template section (REQ-008-060)", () => {
   test("id uses the RA-NNN identifier shape and verification_refs refer to TS-* items", () => {
     const section = extractTopLevelSection(yaml, "realization_actions").body.join("\n");
     expect(section).toMatch(/-\s+id:\s+RA-\{NNN\}/);
-    expect(section).toMatch(/verification_refs:\s+\[TS-\{NNN\}\]/);
-    expect(section).toMatch(/source_items:\s+\[AG-\{NNN\}\]/);
+    expect(section).toMatch(/verification_refs:\s+\["TS-\{NNN\}"\]/);
+    expect(section).toMatch(/source_items:\s+\["AG-\{NNN\}"\]/);
   });
 
   test("carries the soft-contract note (DEC-003): absence must not be rejected downstream", () => {

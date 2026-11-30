@@ -18,7 +18,7 @@ import type {
 import { resolvePathArgument } from "../lib/cross_dependency_types.ts";
 import { inspectCrossDependencies } from "../lib/cross_dependency_engine.ts";
 
-const USAGE = `usage: bun .opencode/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> [--root <dir>]
+const USAGE = `usage: bun .agents/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> [--root <dir>]
   --input  検査入力 JSON（検出源、未クローズ Case 群の宣言、共有領域定義）
   --root   共有領域ファイル相対パスの解決基準ディレクトリ（省略時 cwd）`;
 

@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-migrate
-description: "migrate command workflow。.agentdev/ の構成を配布版の正規構造へ移行する実装本体。版別差分仕様と正規構造一覧に基づく推論移行、旧構造痕跡の検知、削除判断のユーザー確認、決定論的事後検証を制御する。USE FOR: migrate 実行時の版差分と旧痕跡の検知、適用する差分仕様の解決、データ引き継ぎの実行、install.ps1 -Mode check による決定論的検証。DO NOT USE FOR: チェックアウトの取得・更新とプロジェクション配置（install.ps1 の責務）、通常ワークフローの実行、REQ/Decision/Design 等の正規成果物の内容変換、単独起動（対応する /agentdev/migrate コマンド経由で利用すること）。"
+description: "migrate command workflow。.agentdev/ の構成を配布版の正規構造へ移行する実装本体。版別差分仕様と正規構造一覧に基づく推論移行、旧構造痕跡の検知、削除判断のユーザー確認、決定論的事後検証を制御する。USE FOR: migrate 実行時の版差分と旧痕跡の検知、適用する差分仕様の解決、データ引き継ぎの実行、install.ps1 -Mode check による決定論的検証。DO NOT USE FOR: チェックアウトの取得・更新とプロジェクション配置（install.ps1 の責務）、通常ワークフローの実行、REQ/Decision/Design 等の正規成果物の内容変換。"
 ---
 
 # migrate workflow スキル
@@ -56,3 +56,12 @@ version-deltas.md に記述のない旧構造を観測した場合は、それ�
 
 移行先の正規構造は references/target-structure.md を正本とする。
 本ファイルは配布版が正とする構造の一覧であり、個別プロジェクトの永続・非永続境界の記述は適用先の .agentdev/README.md が担う。両者の役割を混同せず、移行は構造一覧に従う。移行で更新されずに残る文書と、ユーザーが更新する範囲に必要な旧名称と現行名称の対応は、references/version-deltas.md の「移行で更新されない文書」に従い、結果報告で案内する。
+
+## 共通制約
+
+- install.ps1 と通常コマンドに移行処理・互換シムを持たせない（移行は本スキルが単独所有する）
+- 旧パスへのフォールバック読み書きを行わない
+- 情報損失を伴う削除をユーザー確認なしに実行しない
+- REQ、Decision、Design 等の正規成果物の内容を変換しない
+- 検証不成立を成功として報告しない
+- 本操作は単独で起動でき、他のコマンドを前置しない。通常ワークフローの初期化に依存しない
