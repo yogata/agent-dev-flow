@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-review
-description: "phase-review command workflow。現在の正規成果物群・既定要求・検証証拠を照合する独立レビューと、工程全体像の再構成出力の実装本体。独立レビューは所見を確定違反・証拠不足・推測・未採用改善候補の4区分で提示し、工程全体像は採用済み事項・必要な上流前提・未決事項を区別した閲覧像として導出する。工程の完了を認定せず、閲覧像を第二の正本として保存しない。USE FOR: phase-review 実行時の照合対象解決、所見区分判定、工程全体像の再構成出力、提示形式の適用。DO NOT USE FOR: 正規成果物の更新、所見の intake/learning 自動投入、工程完了の認定、遷移操作（agentdev-workflow-phase-transition）、テーマ形成・更新・成果物反映（各 phase-tasks/phase-artifacts workflow）、単独起動（対応する /agentdev/phase-review コマンド経由で利用すること）。"
+description: "phase-review command workflow。現在の正規成果物群・既定要求・検証証拠を照合する独立レビューと、工程全体像の再構成出力の実装本体。独立レビューは所見を確定違反・証拠不足・推測・未採用改善候補の4区分で提示し、工程全体像は採用済み事項・必要な上流前提・未決事項を区別した閲覧像として導出する。工程の完了を認定せず、閲覧像を第二の正本として保存しない。USE FOR: phase-review 実行時の照合対象解決、所見区分判定、工程全体像の再構成出力、提示形式の適用。DO NOT USE FOR: 正規成果物の更新、所見の intake/learning 自動投入、工程完了の認定、遷移操作（agentdev-workflow-phase-transition）、テーマ形成・更新・成果物反映（各 phase-tasks/phase-artifacts workflow）。"
 ---
 
 # phase-review workflow スキル
@@ -115,6 +115,7 @@ resume point / export / import を持たない。工程一覧のラベルは順�
 
 - 正規成果物（Decision、REQ、Design 等）を直接更新しない
 - decision 成果物の役割と正本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と正本の優先度への参照」を正本として参照する（定義本文は複製しない）
+- 本操作は単独で起動でき、他の工程操作や遷移操作を前置しない
 - レビューを工程完了の必須ゲートとせず、レビューの深さの必須基準を設けない
 - 閲覧像を第二の正本として保存しない
 - ユーザー合意が必要な設計判断を代理確定しない

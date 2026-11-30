@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-transition
-description: "phase-transition command workflow。利用者判断による工程遷移の実装本体。採用済み工程関係から後続工程を解決し、遷移を .agentdev/ 配下の遷移記録へ一度だけ保存し、取消時は現在工程を維持する。中断後の同一要求再実行では確定した遷移だけを復元する。USE FOR: phase-transition 実行時の遷移判断受領、後続0/1/複数の解決、前置複数の既知義務収集、遷移記録の保存・復元・二重実行防止。DO NOT USE FOR: 遷移判断の代理確定、正規成果物の更新、テーマ形成（phase-review は独立レビュー）、単独起動（対応する /agentdev/phase-transition コマンド経由で利用すること）。"
+description: "phase-transition command workflow。利用者判断による工程遷移の実装本体。採用済み工程関係から後続工程を解決し、遷移を .agentdev/ 配下の遷移記録へ一度だけ保存し、取消時は現在工程を維持する。中断後の同一要求再実行では確定した遷移だけを復元する。USE FOR: phase-transition 実行時の遷移判断受領、後続0/1/複数の解決、前置複数の既知義務収集、遷移記録の保存・復元・二重実行防止。DO NOT USE FOR: 遷移判断の代理確定、正規成果物の更新、テーマ形成（phase-review は独立レビュー）。"
 ---
 
 # phase-transition workflow スキル
@@ -147,7 +147,7 @@ Local 版で遷移後の作業が実装作業を伴う場合は、実装接続�
 | `scripts/src/apply.ts` | 遷移記録の保存（冪等） | `--dir`、`--input`（遷移記録 JSON パス。`-` で stdin） | 保存結果（新規記録・既存検出を区別した JSON） |
 | `scripts/src/resolve-successor.ts` | 後続候補の判別 | `--input`（候補 JSON パス。`-` で stdin） | 終端・一意・複数の判別結果（JSON） |
 
-実行は bun 起点で `bun ./.opencode/skills/agentdev-workflow-phase-transition/scripts/src/apply.ts ...` 形式（配布投影側）または原本パス直指定で実行する。script の I/O 契約の詳細は `scripts/README.md` を参照する。
+実行は bun 起点で `bun ./.agents/skills/agentdev-workflow-phase-transition/scripts/src/apply.ts ...` 形式（配布投影側）または原本パス直指定で実行する。script の I/O 契約の詳細は `scripts/README.md` を参照する。
 
 ## 共通制約
 

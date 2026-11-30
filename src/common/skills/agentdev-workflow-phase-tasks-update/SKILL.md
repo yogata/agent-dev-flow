@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-tasks-update
-description: "phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止を、テーマ正本の初回形成の前後を問わず独立して実行する実装本体。統合・廃止では継続対象の未決を後継テーマへ引き継ぎ、旧新対応を保持し、実質的な変更がない同一入力の再実行で不当な再編や変更報告を増やさない。USE FOR: phase-tasks-update 実行時のテーマ更新適用、未決事項の引継ぎ、旧テーマ識別の後継解決、外部検討中テーマの改名・分割・統合後の安全な再接続。DO NOT USE FOR: 工程初回の参考テーマ形成（agentdev-workflow-phase-tasks-create）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）、単独起動（対応する /agentdev/phase-tasks-update コマンド経由で利用すること）。"
+description: "phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止を、テーマ正本の初回形成の前後を問わず独立して実行する実装本体。統合・廃止では継続対象の未決を後継テーマへ引き継ぎ、旧新対応を保持し、実質的な変更がない同一入力の再実行で不当な再編や変更報告を増やさない。USE FOR: phase-tasks-update 実行時のテーマ更新適用、未決事項の引継ぎ、旧テーマ識別の後継解決、外部検討中テーマの改名・分割・統合後の安全な再接続。DO NOT USE FOR: 工程初回の参考テーマ形成（agentdev-workflow-phase-tasks-create）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）。"
 ---
 
 # phase-tasks-update workflow スキル
@@ -94,7 +94,7 @@ resume point / export / import を持たない。各更新操作が1完結単位
 
 ## 領域契約文書の非破壊実体化
 
-保存（テーマ正本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（`.opencode/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`）から実体化する。
+保存（テーマ正本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（`.agents/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`）から実体化する。
 
 - 実体化は既存の領域契約文書を上書きしない。既存の場合は現行内容を維持し、再編や値の追加を行わない
 - 実体化の内容はテンプレートと一致させる。テンプレート更新を既存の実体へさかのぼって適用しない
@@ -111,6 +111,11 @@ resume point / export / import を持たない。各更新操作が1完結単位
 ## 共通制約
 
 - 正規成果物（Decision、REQ、Design 等）を直接更新しない（テーマ正本は `.agentdev/project/` 配下の domain state である）
+- 領域契約文書（`.agentdev/project/README.md`）を既存の場合は上書きしない（不在時の初回保存での配布テンプレート実体化を含め、非破壊に維持する）
+- 対象を一意に解決できない場合はテーマ正本へ書込まず、候補と不足を報告する
+- 別取組へ、別版の工程や未決テーマを無条件に引き継がない
+- ユーザー合意が必要な設計判断を代理確定しない
+- 本操作は単独で起動でき、テーマ形成や他の工程操作を前置しない
 - decision 成果物の役割と正本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と正本の優先度への参照」を正本として参照する（定義本文は複製しない）
 - 未決事項を自動解消済みとして扱わない
 - テーマと Issue・成果物の一対一対応を強制しない
