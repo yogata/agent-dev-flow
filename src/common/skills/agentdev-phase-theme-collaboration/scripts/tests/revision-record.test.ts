@@ -72,6 +72,23 @@ describe("影響評価の入力の抽出（summarizeReliedDiffReport）", () => 
     expect(state.note.length).toBeGreaterThan(0);
   });
 
+  test("比較範囲は解決済みでも fullyPropagated が undetermined なら未取得として扱う（unverified 残存の完了除外）", () => {
+    const state = summarizeReliedDiffReport({
+      mode: "relied-diff",
+      reliedCommit: RESOLVED_IMPACT.reliedCommit,
+      headCommit: RESOLVED_IMPACT.headCommit,
+      comparisonRange: RESOLVED_IMPACT.comparisonRange,
+      basisNote: null,
+      impacts: [],
+      downstream: null,
+      evidence: { status: "confirmed", freshPaths: [], stalePaths: [], note: "" },
+      fullyPropagated: "undetermined",
+      emptyResult: false,
+    });
+    expect(state.resolved).toBe(false);
+    expect(state.note).toContain("完了側に含めない");
+  });
+
   test("mode が relied-diff でない入力は例外（fail-closed）", () => {
     expect(() => summarizeReliedDiffReport({ mode: "other" })).toThrow();
     expect(() => summarizeReliedDiffReport("not-an-object")).toThrow();
@@ -117,6 +134,27 @@ describe("改訂実行記録の生成（buildRevisionRecord）", () => {
     expect(record.excludedFromCompletion.length).toBe(0);
     expect(record.resumeTargets.length).toBe(0);
     expect(record.items.every((entry) => entry.completed)).toBe(true);
+  });
+
+  test("日本語・空白パスの下流対象も実パスのままで記録され判定が変質しない", () => {
+    const record = buildRevisionRecord({
+      recordedAt: RECORDED_AT,
+      impactInput: RESOLVED_IMPACT,
+      items: [
+        item({ path: "docs/designs/workflows/見出し.md" }),
+        item({
+          path: "docs/designs/workflows/空白 パス名.md",
+          outcome: "no-update",
+          reason: "現行上流と整合する根拠（対象節の現行本文と上流版の照合）を確認した",
+          verification: null,
+        }),
+      ],
+      approval: "利用者の明示指示",
+      notices: [],
+    });
+    expect(record.completion).toBe("completed");
+    expect(record.items.map((entry) => entry.path)).toContain("docs/designs/workflows/見出し.md");
+    expect(record.items.map((entry) => entry.path)).toContain("docs/designs/workflows/空白 パス名.md");
   });
 
   test("未確認の対象は完了側から除外され incomplete", () => {

@@ -46,14 +46,14 @@ const SECRET_PATTERNS: readonly { readonly label: string; readonly pattern: RegE
 export function checkHandoff(text: string): HandoffCheckResult {
   const present = new Set<string>();
   const findings: HandoffFinding[] = [];
+  const lines = text.split("\n");
   for (const section of REQUIRED_SECTIONS) {
-    if (!text.includes(`## ${section}`)) {
+    if (!sectionHasBody(lines, section)) {
       findings.push({ kind: "missing-section", detail: `必須セクション「${section}」が存在しない`, line: null });
     } else {
       present.add(section);
     }
   }
-  const lines = text.split("\n");
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (line === undefined) continue;
@@ -76,4 +76,24 @@ export function checkHandoff(text: string): HandoffCheckResult {
     result: secretFindings.length > 0 ? "findings" : "ok",
     sections: [...present],
   };
+}
+
+/**
+ * セクションが「行頭の見出し行 + 実質本文（次の見出し行までの非空行）」を備えるか確認する。
+ * 空見出し（見出し行のみで本文がない）や、行頭の見出し行として現れない本文中の
+ * 偶然の見出し語は成立としない（実質的内容の確認を機械的に要求する）。
+ */
+function sectionHasBody(lines: readonly string[], section: string): boolean {
+  const heading = `## ${section}`;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    if (!line.startsWith(heading)) continue;
+    for (let bodyIndex = index + 1; bodyIndex < lines.length; bodyIndex += 1) {
+      const bodyLine = lines[bodyIndex]!;
+      if (bodyLine.startsWith("#")) break;
+      if (bodyLine.trim().length > 0) return true;
+    }
+    return false;
+  }
+  return false;
 }

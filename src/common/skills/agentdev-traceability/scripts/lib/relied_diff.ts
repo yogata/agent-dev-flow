@@ -112,6 +112,57 @@ function toForwardSlash(value: string): string {
   return value.replaceAll("\\", "/");
 }
 
+// git が C スタイル引用内で使うエスケープ（quote.c の quote_c_style）。
+const C_STYLE_ESCAPES = new Map<string, number>([
+  ["a", 0x07],
+  ["b", 0x08],
+  ["f", 0x0c],
+  ["n", 0x0a],
+  ["r", 0x0d],
+  ["t", 0x09],
+  ["v", 0x0b],
+  ['"', 0x22],
+  ["\\", 0x5c],
+]);
+
+/**
+ * git が出力するパスの C スタイル引用を解除して実パスへ復号する。
+ *
+ * 既定の core.quotePath=true では、非 ASCII・制御文字・二重引用符・バックスラッシュを
+ * 含むパスが `"...346\225\234..."` 形式（8 進エスケープはバイト値）で引用されて出力される。
+ * 8 進エスケープはバイト列へ戻してから UTF-8 で復号し、引用符と残りの C エスケープ
+ * （\a \b \f \n \r \t \v \" \\）を解除する。引用されていない行（純 ASCII・空白のみの
+ * パス等）はそのまま返す。パスを引用させるか否かは内部配置の選択であり、
+ * agentdev-traceability Design「relied-diff」節はパスの符号化を規定しない。
+ */
+export function unquoteGitPath(raw: string): string {
+  if (!raw.startsWith('"') || raw.length < 2 || !raw.endsWith('"')) return raw;
+  const body = raw.slice(1, -1);
+  const bytes: number[] = [];
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i]!;
+    if (ch !== "\\") {
+      bytes.push(...new TextEncoder().encode(ch));
+      continue;
+    }
+    const octal = body.slice(i + 1, i + 4);
+    if (/^[0-3][0-7][0-7]$/.test(octal)) {
+      bytes.push(parseInt(octal, 8));
+      i += 3;
+      continue;
+    }
+    const escaped = C_STYLE_ESCAPES.get(body[i + 1] ?? "");
+    if (escaped !== undefined) {
+      bytes.push(escaped);
+      i += 1;
+      continue;
+    }
+    bytes.push(...new TextEncoder().encode(body[i + 1] ?? "\\"));
+    i += 1;
+  }
+  return new TextDecoder().decode(Uint8Array.from(bytes));
+}
+
 /** git コマンドを実行する。実行不能（git 不在・非 git リポジトリ等）は ok: false で返す。 */
 export function runGit(
   root: string,
@@ -155,7 +206,7 @@ export function listTouchedPaths(root: string, from: string, to: string): Readon
   if (!result.ok) return null;
   const touched = new Set<string>();
   for (const line of result.stdout.split(/\r?\n/)) {
-    const p = line.trim();
+    const p = unquoteGitPath(line.trim());
     if (p.length > 0) touched.add(toForwardSlash(p));
   }
   return touched;
@@ -176,13 +227,13 @@ export function parseNameStatus(
     const status = parts[0] ?? "";
     if (status.startsWith("R") || status.startsWith("C")) {
       // R100\t<old>\t<new> / C<score>\t<old>\t<new>
-      const oldPath = toForwardSlash(parts[1] ?? "");
-      const newPath = toForwardSlash(parts[2] ?? "");
+      const oldPath = toForwardSlash(unquoteGitPath(parts[1] ?? ""));
+      const newPath = toForwardSlash(unquoteGitPath(parts[2] ?? ""));
       if (newPath.length > 0) entries.push({ path: newPath, kind: "renamed", peer: oldPath });
       if (oldPath.length > 0) entries.push({ path: oldPath, kind: "renamed-from", peer: newPath });
       continue;
     }
-    const path = toForwardSlash(parts[1] ?? "");
+    const path = toForwardSlash(unquoteGitPath(parts[1] ?? ""));
     if (path.length === 0) continue;
     if (status === "A") entries.push({ path, kind: "added" });
     else if (status === "M") entries.push({ path, kind: "modified" });

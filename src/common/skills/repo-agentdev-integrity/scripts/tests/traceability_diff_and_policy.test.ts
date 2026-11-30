@@ -19,8 +19,10 @@ import {
   classifyDownstream,
   classifyEvidenceIntegration,
   classifyPathImpact,
+  diffNameStatus,
   judgePropagationCompletion,
   listTouchedPaths,
+  unquoteGitPath,
 } from "../../../../skills/agentdev-traceability/scripts/lib/relied_diff.ts";
 import type { PathGitFacts } from "../../../../skills/agentdev-traceability/scripts/lib/relied_diff.ts";
 import {
@@ -843,6 +845,16 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
   let commitD = "";
   let brokenA = "";
   let brokenC = "";
+  let jaA = "";
+  let jaB = "";
+  let jaC = "";
+  let jaD = "";
+
+  // 日本語（非 ASCII）・空白を含むパス。git の既定 core.quotePath=true では非 ASCII が
+  // 8 進エスケープ付きの C スタイル引用で出力されるため、解決は引用解除を含む。
+  const ROOT_JA = join(TEMP_BASE, `${RUN_ID}-ja`);
+  const JA_PATH = "上流/見出し.md";
+  const SPACE_PATH = "空白 パス名.md";
 
   beforeAll(() => {
     mkdirSync(ROOT, { recursive: true });
@@ -884,11 +896,35 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
     const objectPath = join(ROOT_BROKEN, ".git", "objects", treeSha.slice(0, 2), treeSha.slice(2));
     if (!existsSync(objectPath)) throw new Error(`broken fixture: loose object not found: ${treeSha}`);
     rmSync(objectPath);
+
+    // 日本語・空白パスのフィクスチャ: jaA（日本語 v1 + 空白 v1 を同一コミット）→
+    // jaB（日本語 v2 中間）→ jaC（日本語 v1 へ戻し）→ jaD（空白 v2）。
+    // core.quotePath は設定しない（既定 true）で、git の既定出力での動作を検証する。
+    mkdirSync(ROOT_JA, { recursive: true });
+    execFileSync("git", ["-C", ROOT_JA, "init"], { encoding: "utf-8" });
+    gitJa(["config", "user.name", "test"]);
+    gitJa(["config", "user.email", "test@example.invalid"]);
+    gitJa(["config", "commit.gpgsign", "false"]);
+    gitJa(["config", "core.autocrlf", "false"]);
+    mkdirSync(join(ROOT_JA, JA_PATH, ".."), { recursive: true });
+    writeFileSync(join(ROOT_JA, JA_PATH), "ja v1\n", "utf-8");
+    writeFileSync(join(ROOT_JA, SPACE_PATH), "space v1\n", "utf-8");
+    execFileSync("git", ["-C", ROOT_JA, "add", JA_PATH, SPACE_PATH], { encoding: "utf-8" });
+    execFileSync("git", ["-C", ROOT_JA, "commit", "-m", "jaA"], { encoding: "utf-8" });
+    jaA = execFileSync("git", ["-C", ROOT_JA, "rev-parse", "HEAD"], { encoding: "utf-8" }).trim();
+    jaB = commitFile(JA_PATH, "ja v2", "jaB intermediate", ROOT_JA);
+    jaC = commitFile(JA_PATH, "ja v1", "jaC revert", ROOT_JA);
+    jaD = commitFile(SPACE_PATH, "space v2", "jaD space change", ROOT_JA);
   });
+
+  function gitJa(args: readonly string[]): string {
+    return execFileSync("git", ["-C", ROOT_JA, ...args], { encoding: "utf-8" });
+  }
 
   afterAll(() => {
     rmSync(ROOT, { recursive: true, force: true });
     rmSync(ROOT_BROKEN, { recursive: true, force: true });
+    rmSync(ROOT_JA, { recursive: true, force: true });
   });
 
   describe("relied-diff CLI（依拠版指定）", () => {
@@ -1010,6 +1046,76 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
       );
       expect(createRun.downstream.classification).toBe("create");
       expect(createRun.fullyPropagated).toBe("no");
+    });
+  });
+
+  describe("relied-diff 日本語・空白パスの解決（8 進エスケープ対応）", () => {
+    it("TS-012-a: 日本語パスが引用符・エスケープを含まない実パスで解決され update と分類される", () => {
+      const { stdout, exitCode } = runCli(["--relied", jaB, "--head", jaC], ROOT_JA);
+      expect(exitCode).toBe(0);
+      const report = JSON.parse(stdout);
+      const u = report.impacts.find((i: { path: string }) => i.path === JA_PATH);
+      expect(u).toBeDefined();
+      expect(u.path).toBe(JA_PATH);
+      expect(u.path).not.toContain('"');
+      expect(u.classification).toBe("update");
+      expect(u.reliedBlob).not.toBeNull();
+      expect(u.headBlob).not.toBeNull();
+      expect(u.reliedBlob).not.toBe(u.headBlob);
+    });
+
+    it("TS-012-c: 日本語パスの中間戻しでも propagationRequired が立つ（正味差分ゼロでも後続へ引き継ぐ）", () => {
+      const { stdout } = runCli(["--relied", jaA, "--head", jaC], ROOT_JA);
+      const report = JSON.parse(stdout);
+      const u = report.impacts.find((i: { path: string }) => i.path === JA_PATH);
+      expect(u.classification).toBe("up-to-date");
+      expect(u.reliedBlob).toBe(u.headBlob);
+      expect(u.intermediateTouched).toBe(true);
+      expect(u.propagationRequired).toBe(true);
+    });
+
+    it("TS-012-b: 空白パスが実パスとして解決され update と分類される", () => {
+      const { stdout } = runCli(["--relied", jaA, "--head", jaD], ROOT_JA);
+      const report = JSON.parse(stdout);
+      const s = report.impacts.find((i: { path: string }) => i.path === SPACE_PATH);
+      expect(s).toBeDefined();
+      expect(s.path).toBe(SPACE_PATH);
+      expect(s.classification).toBe("update");
+    });
+
+    it("TS-012-a: git log 由来の候補と git diff 由来の候補が同じ実パス文字列になる", () => {
+      const touched = listTouchedPaths(ROOT_JA, jaA, jaC);
+      if (!touched) throw new Error("git log 由来の候補取得に失敗した");
+      expect(touched.has(JA_PATH)).toBe(true);
+      const ns = diffNameStatus(ROOT_JA, jaB, jaC);
+      if (!ns) throw new Error("git diff 由来の候補取得に失敗した");
+      const nsPaths = ns.map((e) => e.path);
+      expect(nsPaths).toContain(JA_PATH);
+      expect(nsPaths.every((p) => !p.includes('"'))).toBe(true);
+      expect([...touched].every((p) => !p.includes('"'))).toBe(true);
+    });
+
+    it("TS-012-b: --paths で日本語パスを指定しても実パスで正しく分類される", () => {
+      const { stdout } = runCli(["--relied", jaB, "--head", jaC, "--paths", JA_PATH], ROOT_JA);
+      const report = JSON.parse(stdout);
+      const u = report.impacts.find((i: { path: string }) => i.path === JA_PATH);
+      expect(u).toBeDefined();
+      expect(u.classification).toBe("update");
+    });
+
+    it("TS-012-a: 引用解除は 8 進エスケープをバイト列へ戻して UTF-8 で復号する", () => {
+      const encoded = `"${[...new TextEncoder().encode(JA_PATH)]
+        .map((b) => `\\${b.toString(8).padStart(3, "0")}`)
+        .join("")}"`;
+      expect(unquoteGitPath(encoded)).toBe(JA_PATH);
+    });
+
+    it("TS-012-b: 引用解除は引用なし行をそのまま返し、C エスケープのみを解除する", () => {
+      expect(unquoteGitPath("plain.md")).toBe("plain.md");
+      expect(unquoteGitPath(SPACE_PATH)).toBe(SPACE_PATH);
+      expect(unquoteGitPath('"a\\tb.md"')).toBe("a\tb.md");
+      expect(unquoteGitPath('"a\\\\b.md"')).toBe("a\\b.md");
+      expect(unquoteGitPath('"a\\"b.md"')).toBe('a"b.md');
     });
   });
 

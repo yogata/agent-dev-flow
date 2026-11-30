@@ -20,6 +20,7 @@ scripts/
 │   ├── inventory.ts          # 棚卸し（直接走査での宣言外候補発見、advisory）
 │   ├── reuse.ts              # 証拠再利用の構造的適用可否確認（合格判定なし、manualConfirmation 明示）
 │   ├── derivations.ts        # 対応宣言の導出機構（traceability/derivations.yaml の導出規約に基づく検証対応の決定的導出）
+│   ├── relied_diff.ts        # 依拠版に基づく差分・変更影響・増分更新の決定論的エンジン（git 出力パスの引用解除を含む）
 │   └── cli_utils.ts          # argv 解析、JSON 出力、エラー終了
 └── src/
     ├── coverage.ts       # CLI: coverage
@@ -28,6 +29,7 @@ scripts/
     ├── links.ts          # CLI: links（隣接工程間対応の双方向追跡）
     ├── inventory.ts      # CLI: inventory（棚卸し）
     ├── reuse.ts          # CLI: reuse（証拠再利用確認）
+    ├── relied-diff.ts    # CLI: relied-diff（依拠版に基づく差分・変更影響・増分更新）
     └── derivations.ts    # CLI: derivations（導出実行と重複・矛盾の決定的検出、恒常 checker）
 ```
 
@@ -92,7 +94,7 @@ bun src/derivations.ts --root <repo-root>
 |---|---|
 | `src/coverage.ts` | 要件起点: 役割付き対応関係の全件（`relations`, `counts`, `truncated: false`）/ 成果物起点: 当該成果物の対応要件（`relations`, `emptyResult`） |
 | `src/impact.ts` | 要件起点: 再確認候補 / 成果物起点: `viaRequirements` + `recheckCandidates`。空結果は `emptyResult: true` と `note`（影響なしの証明ではない旨）で明示 |
-| `src/relied-diff.ts` | 依拠版に基づく影響分類（`impacts` の4区分 `update` / `up-to-date` / `create` / `unverified` と根拠 `basis`、中間変更の伝播対象 `propagationRequired`）、下流不在の `create`（`downstream`）、再利用証拠の上流整合（`evidence`）、全体反映完了判定（`fullyPropagated`: yes / no / undetermined）。比較基準（依拠版）を特定できない場合は分類を実行せず `fullyPropagated: undetermined` を返す（根拠なしに「影響なし」・「完了」と判定しない） |
+| `src/relied-diff.ts` | 依拠版に基づく影響分類（`impacts` の4区分 `update` / `up-to-date` / `create` / `unverified` と根拠 `basis`、中間変更の伝播対象 `propagationRequired`）、下流不在の `create`（`downstream`）、再利用証拠の上流整合（`evidence`）、全体反映完了判定（`fullyPropagated`: yes / no / undetermined）。比較基準（依拠版）を特定できない場合は分類を実行せず `fullyPropagated: undetermined` を返す（根拠なしに「影響なし」・「完了」と判定しない）。`impacts` 等のパスは git 出力の C スタイル引用（8 進エスケープは UTF-8 で復号）を解除した実パスで返す |
 | `src/check.ts` | 12種検査の `checks`（項目ごと pass / fail と findings）、`summary`、`structuralOnly: true`（構造検査のみの明示） |
 | `src/derivations.ts` | 導出された対応宣言（`derivedDeclarations`）、導出機構の issues（`derivationIssues`）、導出結果と手動宣言の重複・矛盾検査結果（`conflicts`）、`summary`。検出ありで終了コード 2 |
 | `src/links.ts` | 当該成果物の `upstream`（下流→上流）と `downstream`（上流→下流・逆引き）の双方向列挙。固定 1 ホップ。空結果は `emptyResult` と `note` |
