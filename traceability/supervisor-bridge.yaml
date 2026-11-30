@@ -4,10 +4,12 @@ implementation:
     - REQ-091-001
     - REQ-091-002
     - REQ-091-005
+    - REQ-050-009
   scripts/self/supervisor-bridge/opencode:
     - REQ-091-001
     - REQ-091-002
     - REQ-091-005
+    - REQ-050-009
   docs/guides/supervisor-credential-bridge.md:
     - REQ-091-003
     - REQ-091-005
@@ -29,6 +31,10 @@ verification:
     - REQ-091-003
   docs/knowledge/supervisor-bridge-credential-supply.md:
     - REQ-091-005
+  scripts/self/supervisor-bridge/ocenv.test.ts:
+    - REQ-091-002
+  scripts/self/supervisor-bridge/test-fixture-body.sh:
+    - REQ-091-002
   .opencode/skills/repo-agentdev-integrity/scripts/check_knowledge_docs.ts:
     - REQ-010-078
     - REQ-091-004

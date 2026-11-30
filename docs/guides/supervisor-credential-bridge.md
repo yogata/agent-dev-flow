@@ -76,6 +76,25 @@ test -x "$OPENCODE_BODY" && echo exists
    env -u CLOUDFLARE_ACCOUNT_ID -u CLOUDFLARE_API_TOKEN opencode --version
    ```
 
+3. 値保全の境界条件確認（ocenv の試験と同じ確認内容を手作業で再現する）。合成値を使い、credential 本体は設定しない:
+
+   ```bash
+   # (1) 等号を含む値が完全に引き渡されること
+   setx OCB_TEST_VALUE "a=b=c"
+   env -u OCB_TEST_VALUE ocenv bash -c 'echo "[$OCB_TEST_VALUE]"'
+   # 期待: [a=b=c]
+
+   # (2) 既に設定済みの変数（空文字列を含む）は上書きされないこと
+   OCB_TEST_VALUE=parent-value ocenv bash -c 'echo "[$OCB_TEST_VALUE]"'
+   # 期待: [parent-value]
+
+   # (3) 列挙の失敗では実行先を起動せず終了コード 1 で停止すること（fail-closed）
+   PATH=/usr/bin ~/bin/ocenv bash -c 'echo should-not-run'; echo "exit=$?"
+   # 期待: exit=1 と fail-closed のメッセージ出力（should-not-run は出ない）
+   ```
+
+   値の末尾改行の保持、ocenv 内部変数名との衝突名の供給、不正な変数名・不正な列挙エントリの除外は、リポジトリの `scripts/self/supervisor-bridge/` 配下の試験（ocenv.test.ts）が機械的に確認する。手動確認の代わりに同試験の実行でもよい。
+
 
 
 ## 失敗署名と対処
@@ -84,7 +103,8 @@ test -x "$OPENCODE_BODY" && echo exists
 |---|---|---|
 | `command -v opencode` が shim 以外（本体直、Windows 側 `opencode.exe` 等）を返す | shim のサイレント bypass。PATH の優先順位で shim より先に本体が解決されている | PATH で shim 配置ディレクトリ（`~/bin` 等）が本体より先に来ているか確認する。Supervisor の spawn コンテキストの PATH も同様に確認する |
 | shim 実行で本体が起動せず失敗する | opencode 本体パス不一致。`OPENCODE_BODY` が実在しないパスを指している | `test -x "$OPENCODE_BODY"` で本体の実在を確認し、実体のパスに調整する（bun のグローバル導入先は `bun pm bin -g` で確認できる） |
-| `ocenv: failed to enumerate HKCU\Environment` が出力され終了コード 1 | HKCU\Environment の列挙失敗（fail-closed 動作。対象コマンドは実行されていない） | powershell.exe が実行可能か、レジストリ読取権限があるかを確認する |
+| `ocenv: failed to enumerate HKCU\Environment` が出力され終了コード 1 | HKCU\Environment の列挙失敗（fail-closed 動作。対象コマンドは実行されていない）。powershell.exe が見つからない場合・キーが開けない場合・powershell.exe が異常終了した場合を含む | powershell.exe が実行可能か（PATH に含まれるか）、レジストリ読取権限があるかを確認する |
+| `ocenv: skipping entry with invalid variable name` / `ocenv: skipping malformed enumeration entry` が出力される | レジストリ側の一部エントリが不正（変数名として無効、列挙データの符号化不整合）。当該エントリは供給されず、正常なエントリの供給と実行先の起動は継続する | 対象の変数名が英数字と `_` で始まり英数字と `_` のみで構成されているか、レジストリの値を確認する |
 
 ### 再確認トリガ
 
