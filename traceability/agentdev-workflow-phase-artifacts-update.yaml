@@ -29,6 +29,7 @@ implementation:
     - REQ-110-023
     - REQ-110-024
     - REQ-110-025
+    - REQ-110-032
     - REQ-110-033
     - REQ-110-034
     - REQ-110-035
@@ -50,6 +51,9 @@ implementation:
     - REQ-002-041
   src/common/skills/agentdev-workflow-phase-artifacts-update/references/input-and-records.md:
     - REQ-125-004
+    - REQ-110-009
+    - REQ-110-021
+    - REQ-110-025
   src/common/skills/agentdev-workflow-phase-artifacts-update/references/restructure-and-revise.md:
     - REQ-125-004
   src/common/commands/agentdev/phase-artifacts-update.md:
