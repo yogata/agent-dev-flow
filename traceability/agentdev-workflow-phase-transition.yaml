@@ -47,6 +47,7 @@ implementation:
     - REQ-002-041
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/schema.ts:
     - REQ-111-019
+    - REQ-111-021
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/store.ts:
     - REQ-111-003
     - REQ-111-019
@@ -56,6 +57,7 @@ implementation:
   src/common/skills/agentdev-workflow-phase-transition/scripts/src/lookup.ts:
     - REQ-111-023
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/identity.ts:
+    - REQ-111-021
     - REQ-111-023
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/successor.ts:
     - REQ-111-004
@@ -101,3 +103,6 @@ verification:
     - REQ-111-022
     - REQ-111-023
     - REQ-126-005
+  src/common/skills/agentdev-workflow-phase-transition/scripts/tests/transition-target-and-concurrency.test.ts:
+    - REQ-111-021
+    - REQ-111-023
