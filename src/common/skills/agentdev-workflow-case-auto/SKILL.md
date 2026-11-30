@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-auto
-description: "case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close（例外経路: case-revise → case-ready 経由）の自走 orchestration、orchestration stage モデル、クリーンアップ検証ゲート、stage 3 スロット型キュー制御、HITL question スキップ可能キュー、bounded parent decision resolution、コンフリクト解消 Level 2/3、停止理由分類、adversarial-review 由来の停止伝播、Root Case 再開入口（req-define）停止、v5 有限実行モード契約（責務分割・小規模連続実行・設計確定独立終了・移行期区別）、結果集約を所有する。USE FOR: case-auto 実行時の workflow 制御（入力解決・工程分岐・orchestration・停止検出・停止理由分類）。DO NOT USE FOR: 下位 workflow（case-open / case-ready / case-revise / case-run / case-close）の工程固有の詳細手順の所有（各 Workflow Skill が正規所有）、req-define の壁打ち対話の自動化。"
+description: "case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close（例外経路: case-revise → case-ready 経由）の自走 orchestration、orchestration stage モデル、クリーンアップ検証ゲート、stage 3 スロット型キュー制御、HITL question スキップ可能キュー、bounded parent decision resolution、コンフリクト解消、停止理由分類、adversarial-review 由来の停止伝播、Root Case 再開入口（req-define）停止、v5 有限実行モード契約、結果集約を所有する。USE FOR: case-auto 実行時の workflow 制御（入力解決・工程分岐・orchestration・停止検出・停止理由分類）。DO NOT USE FOR: 下位 workflow（case-open / case-ready / case-revise / case-run / case-close）の工程固有の詳細手順の所有（各 Workflow Skill が正規所有）、req-define の壁打ち対話の自動化。"
 ---
 
 # case-auto workflow スキル
