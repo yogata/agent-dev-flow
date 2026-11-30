@@ -37,13 +37,6 @@ function readSkill(): string {
   );
 }
 
-function readCommand(): string {
-  return fs.readFileSync(
-    path.join(REPO_ROOT, "src", "common", "commands", "agentdev", "backlog-auto.md"),
-    "utf-8",
-  );
-}
-
 describe("工程境界チェックポイントとハンドオフの pin", () => {
   test("SKILL.md に各工程境界のハンドオフ出力と構成要素が明文化されている", () => {
     const skill = readSkill();
@@ -60,15 +53,10 @@ describe("工程境界チェックポイントとハンドオフの pin", () => 
     expect(skill).toContain("チェックポイントは終了済みの証拠でも、新しい工程状態の正本でもない");
   });
 
-  test("公開 command 定義に工程境界チェックポイント節が投影されている", () => {
-    const command = readCommand();
-    expect(command).toContain("## 工程境界チェックポイント");
-    expect(command).toContain("各工程境界で、成立した永続状態に対応するハンドオフを出力できる");
-    expect(command).toContain("入力集合または一式識別子、成立を裏付ける既存ファイルと set-state（作成済みの場合）、git の参照、関連 Issue/PR 番号、既存の再開入口を含める");
-    expect(command).toContain("未完了部分のみを冪等に継続する");
-    expect(command).toContain("チェックポイントは終了済みの証拠でも、新しい工程状態の正本でもない");
-    expect(command).toContain("「工程・投入境界のチェックポイントとハンドオフ」節");
-  });
+  // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+  // 工程境界チェックポイントの契約は workflow skill が正規所有するため、
+  // command 本文への投影を pin する検査は撤去し、上の SKILL.md pin 2 test で
+  // 同一命題の検証対応を維持する。
 
   test("既存の再開プロトコルと一式再開経路は維持されている", () => {
     const skill = readSkill();

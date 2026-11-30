@@ -56,85 +56,88 @@ const END_TO_END = read(path.join(SKILL_DIR, "references", "end-to-end-execution
 const FAN_IN = read(path.join(SKILL_DIR, "references", "fan-in-and-reporting.md"));
 
 // ---------------------------------------------------------------------------
-// pin: コマンド定義（公開 interface の拡張）
+// pin: コマンド定義（thin Command モデル。入口・委譲宣言の pin）と
+// SKILL.md（業務契約の正規所有元。入出力・副作用・HITL 境界・停止条件・
+// 不変条件・ガードレールは workflow skill 側へ移管された）
 // ---------------------------------------------------------------------------
 
-describe("コマンド定義の公開 interface 拡張 pin", () => {
+describe("コマンド定義の公開 interface pin（thin Command モデル）", () => {
   test("description が一気通貫実行（要件定義〜パッチリリース作成接続）を宣言している", () => {
     expect(COMMAND).toContain("一気通貫実行");
     expect(COMMAND).toContain("要件定義・実行・検証・統合・一式全体の完了判定・パッチリリース作成までを1回の起動で接続実行");
   });
 
-  test("次工程開始のためだけの手動コマンド入力を要求しないことが明文化されている", () => {
-    expect(COMMAND).toContain("次工程開始のためだけの手動コマンド入力を要求しない");
+  test("workflow 節が workflow 実装本体への委譲と子ワークフロー接続の権威割当を宣言している", () => {
+    expect(COMMAND).toContain("本コマンドは workflow 実装本体を `agentdev-workflow-backlog-auto` スキルへ委譲する");
+    expect(COMMAND).toContain("子ワークフロー（inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review、req-define、case-auto）の駆動の権威情報源と読込主体の割当ても同スキルの制御平面が所有する");
   });
 
-  test("出力に一気通貫の実行結果報告（全体完了判定結果、リリース結果または保留理由、再開経路）が宣言されている", () => {
-    expect(COMMAND).toContain("一気通貫の実行結果報告（工程別結果、全体完了判定結果、リリース結果または保留理由、再開経路を含む共通実行契約形式）");
-  });
-
-  test("副作用に set-state とリリース時の git タグ作成・push と追加公開成果物の対応が宣言されている", () => {
-    expect(COMMAND).toContain("set-state の作成・更新（`.agentdev/` 配下、req-units と draft の配置外）");
-    expect(COMMAND).toContain("git タグ作成・push（リリース時。版番号・リリース条件・公開操作はパッチリリース規則の Decision に従う）");
-    expect(COMMAND).toContain("追加公開成果物の対応（ADF本体では GitHub Release の草稿作成・読み戻しと、公開権限の確認で利用者が公開を明示承認した場合の公開（カタログ内操作 release_publish。承認根拠必須・draft 解除のみ）までを Custom Tool カタログ経路で実行する");
-    expect(COMMAND).toContain("公開は利用者が草稿作成とは別に明確に認めた場合に限る）");
-  });
-
-  test("HITL 境界節が既存境界の維持と一気通貫実行の利用者判断境界（基準点・リリース条件・公開権限）を宣言している", () => {
-    expect(COMMAND).toContain("## HITL 境界");
-    expect(COMMAND).toContain("既存境界の自動化は行わない");
-    expect(COMMAND).toContain("開始時基準点確認（初期状態・到達不能正式タグの場合の停止）、リリース条件確認、公開権限確認");
-  });
-
-  test("停止条件節が一気通貫実行の停止条件（基準点確定不能、完遂済み・リリース保留、公開途中失敗）を宣言している", () => {
-    expect(COMMAND).toContain("## 停止条件");
-    expect(COMMAND).toContain("基準点確定不能（初期状態・到達不能正式タグを含む）、要件定義・実行の blocking 停止伝播、全体完遂不成立");
-    expect(COMMAND).toContain("リリース条件・権限不成立（完遂済み・リリース保留として報告）、公開途中失敗（読み戻し再開可能な状態で報告）");
-  });
-
-  test("workflow 節が req-define と case-auto を子ワークフロー接続として宣言している", () => {
-    expect(COMMAND).toContain("backlog-review、req-define、case-auto）の権威情報源と読込主体の割当ても同スキルの制御平面（control plane）が所有する");
-  });
-
-  test("不変条件に一式対象の限定と単一写像と並列維持が明文化されている", () => {
-    expect(COMMAND).toContain("一気通貫実行の対象は backlog-review で承認確定した RU 一式に限定し、一式と無関係な既存 RU・ドラフト・Issue を取り込まない");
-    expect(COMMAND).toContain("単一の req-define 実行（入力は一式 RU の明示列挙）で処理して単一の要件doc に確定し");
-    expect(COMMAND).toContain("当該要件doc を明示指定した単一の case-auto 実行として接続する。引数なし全件処理と個別ドラフトごとの複数 case-auto 起動を用いない");
-    expect(COMMAND).toContain("一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
-  });
-
-  test("不変条件に完遂判定の厳格化（Issue 終了・PR merge のみで完遂としない）が明文化されている", () => {
-    expect(COMMAND).toContain("個別の Issue 終了・PR merge のみで完遂としない");
-  });
-
-  test("不変条件に基準点確定と完遂前のタグ・リリース不在と差分突合が明文化されている", () => {
-    expect(COMMAND).toContain("一式の実行開始時に最後の正式リリース（版番号規則はパッチリリース規則の Decision に従う）と開始時点のコミット ID を確定し、一式全体の完遂前に新規のタグ・リリースを作成しない");
-    expect(COMMAND).toContain("完遂後はタグ付与前に差分と一式分の実変更の突合を行い、無関係コミットの混入を検出した場合は報告して利用者判断を求める");
-  });
-
-  test("不変条件に異常系（対象なし・初期番号非決定・公開不能）と読み戻し再開が明文化されている", () => {
-    expect(COMMAND).toContain("RU 0 件またはリリース対象となる実変更がない場合はリリースを作成せず報告する");
-    expect(COMMAND).toContain("初期バージョン番号を決定せず停止して利用者判断を求める");
-    expect(COMMAND).toContain("公開方式・権限・環境が不足する場合も対象と理由を報告し、リリース完了としない");
-    expect(COMMAND).toContain("タグの移動・再作成、第二のパッチ番号の消費なしに未完了部分から再開する");
-  });
-
-  test("不変条件に中断再開と完遂済み Case からの再開が明文化されている", () => {
-    expect(COMMAND).toContain("中断・再実行時は set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
-    expect(COMMAND).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出して全体完了判定以降の段階から再開できる");
-  });
-
-  test("ガードレールの自動起動除外リストが見直され、接続工程の委譲経由起動と判断境界の自動化禁止が宣言されている", () => {
-    expect(COMMAND).toContain("capture 系（learning-capture、intake capture）と inspect-skills 相当の診断を自動起動しない");
-    expect(COMMAND).toContain("req-define と case-auto は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する");
-    expect(COMMAND).toContain("接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は case-auto 実行の内部責務）");
-    expect(COMMAND).toContain("req-define の壁打ち・承認境界、backlog-review の RU 承認、リリース条件・公開権限の確認を自動化しない");
-    expect(COMMAND).toContain("版番号の major/minor 自動判定、同一実行での二つの版番号の消費、既存タグの移動、本番環境への自動配備を行わない");
+  test("業務契約は委譲先 workflow skill が正規所有する旨が宣言されている", () => {
+    // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+    // 入出力契約・確認境界・不変条件・ガードレールの pin は SKILL.md 側の pin へ移管した。
+    expect(COMMAND).toContain("入出力契約、利用者から見える重大な副作用・確認境界、不変条件、ガードレールを含む業務契約は同スキルが正規所有する");
   });
 
   test("コマンドリファレンスの backlog-auto 行が一気通貫実行の自動接続を案内している", () => {
     expect(COMMAND_README).toContain("一気通貫の実行結果報告（全体完了判定結果、リリース結果または保留理由）");
     expect(COMMAND_README).toContain("が一気通貫実行として自動接続される（利用者判断境界は維持。手動の `/agentdev/req-define` 起動も従来どおり利用可能）");
+  });
+});
+
+describe("SKILL.md の業務契約 pin（thin Command モデル移管分）", () => {
+  test("出力に一気通貫の実行結果報告（全体完了判定結果、リリース結果または保留理由、再開経路）が宣言されている", () => {
+    expect(SKILL).toContain("一気通貫の実行結果報告");
+  });
+
+  test("副作用に set-state とリリース時の git タグ作成・push と追加公開成果物の対応が宣言されている", () => {
+    expect(SKILL).toContain("set-state の作成・更新");
+    expect(SKILL).toContain("git タグ作成・push、Release 草稿作成・読み戻し、明示承認時の公開（承認根拠必須）");
+  });
+
+  test("HITL 境界と一気通貫実行の利用者判断境界（基準点・リリース条件・公開権限）が宣言されている", () => {
+    expect(SKILL).toContain("**HITL 境界の維持**");
+    expect(SKILL).toContain("既存境界の自動化は行わない");
+    expect(SKILL).toContain("**一気通貫実行の利用者判断境界**: 開始時基準点確認（初期状態・到達不能正式タグの場合の停止）、リリース条件確認、公開権限確認");
+    expect(SKILL).toContain("**手動入力の要求抑制**: 既存の利用者判断境界は維持しつつ、次工程開始のためだけの手動コマンド入力を要求しない");
+  });
+
+  test("停止条件（基準点確定不能、完遂済み・リリース保留、公開途中失敗）が依存と分岐に宣言されている", () => {
+    expect(SKILL).toContain("**基準点確定不能経路**");
+    expect(SKILL).toContain("**リリース保留経路**");
+    expect(SKILL).toContain("**公開途中失敗経路**");
+  });
+
+  test("一式対象の限定と単一写像と並列維持が共通制約に明文化されている", () => {
+    expect(SKILL).toContain("**一式対象の限定**: 当該実行で承認確定した RU 一式に限定し、無関係な既存 RU・ドラフト・Issue を取り込まない");
+    expect(SKILL).toContain("**単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定の単一 case-auto 実行で接続。引数なし全件処理と複数起動を用いない");
+    expect(SKILL).toContain("**並列実行の維持**: 一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
+  });
+
+  test("完遂判定の厳格化（Issue 終了・PR merge のみで完遂としない）が明文化されている", () => {
+    expect(SKILL).toContain("**完遂判定の厳格化**: set-state のスナップショットと対応表を正とする突合と検証結果の成立でのみ判定し、個別の Issue 終了・PR merge のみで完遂としない");
+  });
+
+  test("基準点確定と完遂前のタグ・リリース不在と差分突合が明文化されている", () => {
+    expect(SKILL).toContain("**版管理の境界**: 実行開始時に基準点を確定し、完遂前にタグ・リリースを作成しない。タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
+    expect(SKILL).toContain("**版基準点の突合**: 完遂後はタグ付与前に差分と一式分の実変更の突合を行い、無関係コミットの混入を検出した場合は報告して利用者判断を求める");
+  });
+
+  test("異常系（対象なし・初期番号非決定・公開不能）と読み戻し再開が明文化されている", () => {
+    expect(SKILL).toContain("**対象なしの正常扱い**: promoted 0件でも backlog-review を実行する。一式 RU が 0 件の場合は一気通貫実行（stage 4〜7）を開始せず、リリースを作成せずその旨を報告する");
+    expect(SKILL).toContain("**初期バージョンの停止境界**: 正式なバージョン基準がなく採用済み初期バージョン規則も確認できない場合は、初期バージョン番号を決定せず停止して利用者判断を求める。公開方式・権限・環境が不足する場合も対象と理由を報告し、リリース完了としない");
+    expect(SKILL).toContain("**公開途中失敗の再開**: 公開途中の失敗・中断時は既存結果を読み戻し、タグの移動・再作成、第二のパッチ番号の消費なしに未完了部分から再開する");
+  });
+
+  test("中断再開と完遂済み Case からの再開が明文化されている", () => {
+    expect(SKILL).toContain("**一式再開**: STEP-7〜11 の中断時は set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
+    expect(SKILL).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない");
+  });
+
+  test("接続工程の委譲経由起動と判断境界の自動化禁止と自動起動除外が宣言されている", () => {
+    expect(SKILL).toContain("**接続工程の起動境界**: req-define と case-auto は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する。接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は case-auto 実行の内部責務）");
+    expect(SKILL).toContain("**capture 起動の限定**: capture 系（learning-capture、intake capture）と inspect-skills 相当の診断を自動起動しない");
+    expect(SKILL).toContain("壁打ち・承認、RU 承認、リリース条件・公開権限の確認を自動化しない");
+    expect(SKILL).toContain("**版管理の境界**: 実行開始時に基準点を確定し、完遂前にタグ・リリースを作成しない。タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
   });
 });
 

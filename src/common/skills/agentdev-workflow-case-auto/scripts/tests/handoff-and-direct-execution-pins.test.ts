@@ -54,13 +54,6 @@ function readSkill(): string {
   );
 }
 
-function readCommand(): string {
-  return fs.readFileSync(
-    path.join(REPO_ROOT, "src", "common", "commands", "agentdev", "case-auto.md"),
-    "utf-8",
-  );
-}
-
 describe("工程・投入境界のハンドオフの pin", () => {
   test("SKILL.md にハンドオフ節（引き渡し要素と新規セッション再開）が明文化されている", () => {
     const skill = readSkill();
@@ -73,13 +66,10 @@ describe("工程・投入境界のハンドオフの pin", () => {
     expect(skill).toContain("「親セッション向け委譲結果サマリ」を用いる");
   });
 
-  test("公開 command 定義に工程・投入境界のハンドオフ節が投影されている", () => {
-    const command = readCommand();
-    expect(command).toContain("## 工程・投入境界のハンドオフ");
-    expect(command).toContain("起動時対象の安定識別子、Root Case、関連 Issue/PR 番号、適用可能な `.agentdev/` 状態ファイルと git 側の参照、再開入口を引き渡す");
-    expect(command).toContain("完了済み対象を再実行せず、稼働中のタスクを二重起動しない。case-ready 後の再開は削除された draft/RU に依存しない");
-    expect(command).toContain("固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない");
-  });
+  // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
+  // ハンドオフ・直接実行基準の契約は workflow skill が正規所有するため、
+  // command 本文への投影を pin する検査 2 件は撤去し、上の SKILL.md pin で
+  // 同一命題の検証対応を維持する。
 });
 
 describe("直接実行の基準と生ログ読戻し抑止の pin", () => {
@@ -98,13 +88,6 @@ describe("直接実行の基準と生ログ読戻し抑止の pin", () => {
     expect(skill).toContain("**生ログ読戻し抑止**");
     expect(skill).toContain("子セッションの生ログ（詳細な実行履歴）");
     expect(skill).toContain("委譲結果サマリに記録された参照（退避先のパス、PR の URL、テスト結果の件数など）と正規証拠との突合によって行い");
-  });
-
-  test("公開 command 定義に直接実行上限と5種の委譲対象が投影されている", () => {
-    const command = readCommand();
-    expect(command).toContain("対象パスが確定している単一ファイルの限定的確認または一〜二回の軽量な状態確認コマンドに限定し");
-    expect(command).toContain("複数ファイルの横断読込、広域検索、原因調査、複数ファイルの修正、マージ後検証一式はサブエージェントへ委譲する");
-    expect(command).toContain("新規のサブエージェントを起動せず、既存契約で必須の委譲・独立検証にはこの基準を適用しない");
   });
 });
 
