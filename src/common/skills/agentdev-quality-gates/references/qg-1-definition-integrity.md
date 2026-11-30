@@ -25,7 +25,7 @@
 
 | コマンド | 配置ステップ | 対象成果物 |
 |---------|-------------|-----------|
-| req-define | STEP-3（既存REQ照合、SPLIT予兆計測）〜STEP-10（要件doc確認、ドラフトSPLIT予兆計測） | 要件doc draft（`.agentdev/drafts/req-draft-*.md`） |
+| req-define | STEP-3（既存REQ照合、SPLIT予兆の意味評価）〜STEP-10（要件doc確認、ドラフトSPLIT予兆の意味評価） | 要件doc draft（`.agentdev/drafts/req-draft-*.md`） |
 | case-ready / case-revise | Definition 保存・確定 | REQ ファイル（`docs/requirements/<REQ-*>.md`）、Decision ファイル（`docs/decisions/<DEC-*>.md`） |
 
 ## 検査観点
@@ -89,12 +89,12 @@ Design 等に配置すべきと判定された要件行候補が、ドラフト�
 
 ### 8. SPLIT 予兆の記録
 
-既存 REQ を APPEND/UPDATE 対象とする場合、または生成ドラフトの要件行数が 51 行を超える場合、`draft-meta.split-forecast`（target、metrics、signals、total、recommended_action、thresholds_ref）が記録されているか。
-閾値の正は `agentdev-req-structure-diagnostics` の SPLIT 定量閾値とする。
+既存 REQ を APPEND/UPDATE 対象とする場合、または生成ドラフトで SPLIT 候補を評価した場合、`draft-meta.split-forecast`（target、metrics〔補助情報〕、signals〔意味的根拠〕、assessment、proposal）が記録されているか。
+SPLIT 要否の判断は担当エージェントの自律的意味評価で行い、機械的な点数・閾値・合計点による判定を行わない。
 
-- **fail**: 記録すべき SPLIT 予兆（要件行数 51+、関心分類数 2+、成果物種別数 3+ のいずれか）があるのに `draft-meta.split-forecast` が未記録。
-- **warn**: split-forecast は記録されているが推奨アクション（SPLIT 検討、SPLIT 推奨）に対するユーザー応答が未確認。
-- **pass**: SPLIT 予兆がない、または split-forecast が記録され推奨アクションがユーザーに提示されている。
+- **fail**: 検出したシグナルの累積または深刻な単一シグナルから SPLIT 候補と評価すべき状況があるのに `draft-meta.split-forecast` が未記録。
+- **warn**: split-forecast は記録されているが proposal に基づくユーザー提示への応答が未確認。
+- **pass**: SPLIT 予兆がない、または split-forecast が記録され SPLIT 要否の提案がユーザーに提示されている。
 
 ### 9. auto_gate完全性
 
