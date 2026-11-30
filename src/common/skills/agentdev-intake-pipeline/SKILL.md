@@ -33,7 +33,7 @@ intake-from-github と intake-promote コマンドの知識ベースである。
 | default-on と skip 条件 | caller 統合要件・default-on 条項 | 原則発動。skip 条件（重複確実等）該当時は省略して従来フローを継続。ユーザー明示指示は通常の指示としてその場で実行する（専用の検出・フラグ・保存・伝播を持たない） |
 | 条件非該当時の従来フロー維持 | caller 統合要件・skip 時従来フロー継続条項 | 条件非該当時は従来フローを維持 |
 
-挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は adversarial-review Design「adversarial-review caller integration 共通契約」節（caller 統合共通契約の Design 正規所有）が正とする。
+挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（caller 統合共通契約の正規所有条項）が正とする。
 
 ## STEP model 連携（Capability Skill 横断抽出契約、責務3層分化と1:N分割原則）
 
