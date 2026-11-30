@@ -106,8 +106,6 @@ implementation:
     - REQ-004-071
     - REQ-004-072
     - REQ-004-078
-  src/common/skills/agentdev-workflow-req-define/scripts/tests/important-change-notification-pins.test.ts:
-    - REQ-108-024
   src/common/commands/agentdev/req-define.md:
     - REQ-004-078
     - REQ-004-079

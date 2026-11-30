@@ -119,8 +119,12 @@ function deriveGateFacts(root: string, known: readonly string[], target: readonl
     verificationPolicy: policy,
   });
 
+  // 導出された検証対応は対応関係の存在に留まり、ゲート導出の充足根拠にしない
+  // （check の missing-verification 計上と同一の判定対象 = 手動宣言のみ）。
   const hasVerification = (id: string): boolean =>
-    scan.declarations.some((d) => d.role === "verification" && d.reqIds.includes(id));
+    scan.declarations.some(
+      (d) => d.source !== "derived" && d.role === "verification" && d.reqIds.includes(id),
+    );
   const isRegistered = (id: string): boolean => policy.optionalReqIds.has(id);
   const stateOf = (id: string): RowState => {
     if (isRegistered(id)) return "optional";

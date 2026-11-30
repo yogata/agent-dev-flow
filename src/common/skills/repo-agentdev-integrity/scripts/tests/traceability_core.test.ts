@@ -949,6 +949,36 @@ describe("対応宣言導出機構", () => {
       const derived = scan.declarations.filter((d) => d.source === "derived");
       expect(derived.some((d) => d.file === "tests/derived.test.ts")).toBe(true);
     });
+
+  });
+
+  describe("導出宣言の充足根拠禁止境界（REQ-012-061）", () => {
+    // 手動 verification 宣言を持たない導出専用 fixture（sidecar 宣言なし）。
+    const DERIVED_ONLY_ROOT = join(TEMP_BASE, `trace-derived-only-${crypto.randomUUID().slice(0, 8)}`);
+    beforeAll(() => {
+      writeFixture(DERIVED_ONLY_ROOT, "traceability/derivations.yaml", DERIVATIONS_YAML);
+      writeFixture(DERIVED_ONLY_ROOT, "src/lib/target.ts", TARGET_TS);
+      writeFixture(DERIVED_ONLY_ROOT, "tests/derived.test.ts", DERIVED_TEST_TS);
+    });
+    afterAll(() => {
+      rmSync(DERIVED_ONLY_ROOT, { recursive: true, force: true });
+    });
+
+    it("導出宣言のみの行は required 判定では missing-verification に計上される（REQ-012-061）", () => {
+      // 導出された verification 対応は対応関係として存在するに留まり、検証対応必須行の
+      // 充足根拠にしない。手動 verification 宣言のない行は policy が required と判定する
+      // 限り missing-verification に計上され、導出宣言だけでは解消されない。
+      const scan = scanCorpus(DERIVED_ONLY_ROOT);
+      const known = ["REQ-012-060", "REQ-012-061"];
+      expect(
+        scan.declarations.some(
+          (d) => d.source !== "derived" && d.role === "verification" && d.reqIds.some((r) => known.includes(r)),
+        ),
+      ).toBe(false);
+      expect(scan.derivedDeclarations.length).toBeGreaterThan(0);
+      const report = runChecks(scan, known, { completenessReqIds: known });
+      expect(report.checks["missing-verification"].findings.map((f) => f.reqId)).toEqual(known);
+    });
   });
 
   describe("代表する変更の模擬：ファイル新設・改名で手動更新が不要になること（REQ-012-060）", () => {
@@ -1060,15 +1090,16 @@ describe("対応宣言導出機構", () => {
     it("検証対応要否は導出せず policy が所有する（導出対象は対応宣言のみ）", () => {
       // policy.yaml が不在の fixture では、検証対応要否の判定は「未登録 = 必須」
       // の正規状態として解決される（REQ-012-051）。導出された verification 対応は
-      // missing-verification の計上から該当行を外すが、要否の判定自体は policy が
-      // 所有する。導出は対応宣言のみを提供し、要否を代行しないことの確認
-      // （REQ-012-030・REQ-012-051・REQ-012-060）。
+      // 対応関係の存在に留まり、missing-verification の解消根拠にならない。手動
+      // verification 宣言のない行は required 判定で計上され続け、要否の判定自体は
+      // policy が所有する。導出は対応宣言のみを提供し、要否を代行しないことの確認
+      // （REQ-012-030・REQ-012-051・REQ-012-060・REQ-012-061）。
       const scan = scanCorpus(ROOT);
       const policy = resolveVerificationPolicyFromRoot(ROOT, KNOWN);
       expect(policy.unavailable).toBe(false);
       const report = runChecks(scan, KNOWN, { verificationPolicy: policy });
       const missingVerification = report.checks["missing-verification"].findings.map((f) => f.reqId);
-      expect(missingVerification).toEqual(["REQ-107-003"]);
+      expect(missingVerification).toEqual(["REQ-012-060", "REQ-012-061", "REQ-107-003"]);
     });
   });
 });
