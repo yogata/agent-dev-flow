@@ -223,7 +223,7 @@ export interface ReceivedRecordMeta {
    */
   readonly adoptionBasis: AdoptionBasisKind | null;
   /**
-   * 受領本文の正規化 digest（正規化本文の SHA-256）。
+   * 受領本文を正規化した固定長ダイジェスト。
    * 受領記録・採否記録・戻り入力の同一性識別に使う（証跡規律の bodyDigest による同一性識別）。
    * 旧様式の記録では欠落し null になる。
    */
