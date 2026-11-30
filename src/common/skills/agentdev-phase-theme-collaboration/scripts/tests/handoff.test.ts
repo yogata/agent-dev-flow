@@ -55,6 +55,26 @@ describe("持出し文書の構成検証", () => {
     expect(result.missing.some((detail) => detail.includes("目的"))).toBe(true);
   });
 
+  test("小見出し行だけのセクション本文（実質内容なし）は成立としない", () => {
+    const text = [
+      "## 目的",
+      "### 番外の小見出し",
+      "",
+      "## 問い",
+      "テーマAを分割する場合、判断材料として何を先に確定すべきか。",
+      "",
+      "## 前提",
+      "現行の正規成果物として REQ-110 の範囲契約が有効である。",
+      "",
+      "## 参照元",
+      "docs/designs/workflows/ の工程駆動コラボレーションモデル設計。",
+      "",
+    ].join("\n");
+    const result = checkHandoff(text);
+    expect(result.complete).toBe(false);
+    expect(result.missing.some((detail) => detail.includes("目的"))).toBe(true);
+  });
+
   test("本文中の偶然の見出し語（行頭の見出し行として現れない語）だけでは成立としない", () => {
     const text =
       "冒頭に ## 目的 と ## 問い と ## 前提 と ## 参照元 の語を含む文章である。\n\n" +

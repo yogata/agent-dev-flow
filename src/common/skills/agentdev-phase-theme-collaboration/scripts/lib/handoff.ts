@@ -90,7 +90,7 @@ function sectionHasBody(lines: readonly string[], section: string): boolean {
     if (!line.startsWith(heading)) continue;
     for (let bodyIndex = index + 1; bodyIndex < lines.length; bodyIndex += 1) {
       const bodyLine = lines[bodyIndex]!;
-      if (bodyLine.startsWith("## ")) break;
+      if (bodyLine.startsWith("#")) break;
       if (bodyLine.trim().length > 0) return true;
     }
     return false;
