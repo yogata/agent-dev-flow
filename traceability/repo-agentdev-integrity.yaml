@@ -20,6 +20,9 @@ implementation:
   src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts:
     - REQ-010-082
     - REQ-125-005
+  src/common/skills/repo-agentdev-integrity/rules/ir-068.ts:
+    - REQ-018-003
+    - REQ-002-020
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_core.test.ts:
     - REQ-123-002
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_diff_and_policy.test.ts:
@@ -54,6 +57,12 @@ verification:
   src/common/skills/repo-agentdev-integrity/scripts/tests/lint_skills.test.ts:
     - REQ-125-005
     - REQ-125-004
+    - REQ-027-002
+  src/common/skills/repo-agentdev-integrity/scripts/tests/workflow_trigger.test.ts:
+    - REQ-002-003
+    - REQ-002-008
+    - REQ-002-017
+    - REQ-027-002
   src/common/skills/repo-agentdev-integrity/scripts/rules/untracked-residue.test.ts:
     - REQ-010-084
   src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts:

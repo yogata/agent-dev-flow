@@ -20,6 +20,10 @@ implementation:
     - REQ-111-033
     - REQ-111-034
     - REQ-111-035
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/commands/agentdev/phase-transition.md:
     - REQ-111-002
     - REQ-111-003
@@ -37,6 +41,10 @@ implementation:
     - REQ-111-029
     - REQ-111-030
     - REQ-111-034
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/schema.ts:
     - REQ-111-019
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/store.ts:

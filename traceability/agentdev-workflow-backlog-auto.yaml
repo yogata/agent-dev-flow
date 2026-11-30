@@ -44,6 +44,10 @@ implementation:
     - REQ-125-002
     - REQ-125-004
     - REQ-125-008
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/commands/agentdev/backlog-auto.md:
     - REQ-114-001
     - REQ-114-010
@@ -54,6 +58,10 @@ implementation:
     - REQ-114-017
     - REQ-124-001
     - REQ-125-002
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-backlog-auto/tests/fixtures/applied-projects/adf-self/manifest.json:
     - REQ-114-013
   src/common/skills/agentdev-workflow-backlog-auto/tests/fixtures/applied-projects/github-connected/manifest.json:

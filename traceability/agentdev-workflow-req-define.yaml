@@ -84,6 +84,10 @@ implementation:
     - REQ-111-018
     - REQ-110-033
     - REQ-125-006
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
   src/common/skills/agentdev-workflow-req-define/references/requirement-development.md:
     - REQ-004-070
     - REQ-004-078
@@ -108,6 +112,10 @@ implementation:
     - REQ-096-023
     - REQ-096-024
     - REQ-108-025
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
 verification:
   docs/designs/commands/req-define.md:
     - REQ-021-029
@@ -132,6 +140,7 @@ verification:
   src/common/skills/agentdev-workflow-req-define/scripts/tests/exploration-offload-pins.test.ts:
     - REQ-004-078
     - REQ-004-079
+    - REQ-005-013
   src/common/skills/agentdev-workflow-req-define/scripts/tests/important-change-notification-pins.test.ts:
     - REQ-108-014
     - REQ-108-015
