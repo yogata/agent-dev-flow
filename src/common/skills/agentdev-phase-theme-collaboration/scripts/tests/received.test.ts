@@ -278,4 +278,20 @@ describe("由来と採用根拠の区別（REQ-110-029・読み出し側）", ()
     expect(meta.adoptionBasis).toBeNull();
     expect(meta.adoptionBasis !== null).toBe(false);
   });
+
+  test("プロジェクト固有追記フィールドを含む受領記録でも必要な契約に到達でき、固有情報を読み替えない", () => {
+    const meta = parseReceivedRecordMeta(
+      {
+        receivedAt: "2026-10-13T09:00:00Z",
+        theme: "THEME-001",
+        purpose: "目的",
+        projectSpecific: { note: "プロジェクト固有の追記" },
+      },
+      "extended.md",
+    );
+    expect(meta.receivedAt).toBe("2026-10-13T09:00:00Z");
+    expect(meta.theme).toBe("THEME-001");
+    expect(meta.purpose).toBe("目的");
+    expect("projectSpecific" in meta).toBe(false);
+  });
 });
