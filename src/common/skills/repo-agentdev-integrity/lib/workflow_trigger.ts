@@ -58,7 +58,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 /**
- * AG-004 簡潔トリガー項の検出語（command-bound Workflow Skill の frontmatter
+ * AG-004 簡潔トリガー項の検出語（soft guard 維持 Workflow Skill の frontmatter
  * description が DO NOT USE FOR で宣言すべき項の検出語）。
  */
 export const WORKFLOW_TRIGGER_ITEM = "単独起動";
@@ -79,11 +79,11 @@ export function commandBoundWorkflowSkillName(commandBase: string): string {
 }
 
 /**
- * command-bound Workflow Skill 対象集合（AG-004 簡潔トリガー項の肯定検査対象）。
+ * command-bound Workflow Skill 対象集合（公開 9。soft guard なし直接起動対象）。
  *
  * Workflow Skill = agentdev-workflow-{X} where src/common/commands/agentdev/{X}.md
  * exists（README.md 除外）。deriveSkillClassification とは別の集合であり、
- * 内部 lifecycle command（case-*）を含まない（AG-004 対象は公開 command 結びのみ）。
+ * 内部 lifecycle command（case-*）を含まない（公開 command 結びのみ）。
  */
 export function listCommandBoundWorkflowSkills(repoRoot: string): Set<string> {
   const bound = new Set<string>();
@@ -94,6 +94,43 @@ export function listCommandBoundWorkflowSkills(repoRoot: string): Set<string> {
     bound.add(commandBoundWorkflowSkillName(f.replace(/\.md$/, "")));
   }
   return bound;
+}
+
+/**
+ * agentdev-workflow-* プレフィックスを持つ Capability Skill 的スキルの名簿
+ * （workflow-skill-model Design「workflow-* プレフィックスを持つ Capability Skill
+ * 的スキル」節の投影）。soft guard の契約対象（Workflow Skill の公開性区分）から
+ * 除くための名簿であり、Workflow/Capability 区別自体の正は同節である。
+ */
+export const CAPABILITY_WORKFLOW_PREFIX_SKILLS: ReadonlySet<string> = new Set([
+  "agentdev-workflow-lifecycle",
+  "agentdev-workflow-routing",
+  "agentdev-workflow-orchestration",
+  "agentdev-workflow-templates",
+]);
+
+/**
+ * soft guard 維持 Workflow Skill 対象集合（内部 10）。
+ *
+ * src/common/skills 配下の agentdev-workflow-* のうち、公開 command 結び
+ * （command-bound）でなく、Capability Skill 的スキル（上記名簿）でもないもの。
+ * description の DO NOT USE FOR に簡潔トリガー項（WORKFLOW_TRIGGER_ITEM）を
+ * 維持する契約の検査対象である（workflow-skill-model Design「soft guard の
+ * 二層様式」節）。
+ */
+export function listSoftGuardWorkflowSkills(repoRoot: string): Set<string> {
+  const softGuard = new Set<string>();
+  const srcSkillsDir = path.join(repoRoot, "src", "common", "skills");
+  if (!fs.existsSync(srcSkillsDir)) return softGuard;
+  const bound = listCommandBoundWorkflowSkills(repoRoot);
+  for (const d of fs.readdirSync(srcSkillsDir)) {
+    if (!fs.statSync(path.join(srcSkillsDir, d)).isDirectory()) continue;
+    if (!d.startsWith("agentdev-workflow-")) continue;
+    if (bound.has(d)) continue;
+    if (CAPABILITY_WORKFLOW_PREFIX_SKILLS.has(d)) continue;
+    softGuard.add(d);
+  }
+  return softGuard;
 }
 
 /**

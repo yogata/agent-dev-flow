@@ -44,7 +44,8 @@ const REPO_ROOT = findRepoRoot(SCRIPT_DIR);
 const PROJECTION_CMD_DIR = path.join(REPO_ROOT, ".opencode", "commands", "agentdev");
 const SOURCE_CMD_DIR = path.join(REPO_ROOT, "src", "common", "commands", "agentdev");
 const CMD_DIR = fs.existsSync(PROJECTION_CMD_DIR) ? PROJECTION_CMD_DIR : SOURCE_CMD_DIR;
-const PROJECTION_SKILLS_DIR = path.join(REPO_ROOT, ".opencode", "skills");
+// 入口投影の正は .agents/skills（multi-host-canonical-model Design「投影モデル」節）。
+const PROJECTION_SKILLS_DIR = path.join(REPO_ROOT, ".agents", "skills");
 const SOURCE_SKILLS_DIR = path.join(REPO_ROOT, "src", "common", "skills");
 const SKILLS_DIR = fs.existsSync(path.join(PROJECTION_SKILLS_DIR, "agentdev-workflow-templates"))
   ? PROJECTION_SKILLS_DIR
@@ -358,20 +359,21 @@ describe("REQ-0030-009: E2E workflow tests for all commands", () => {
     describe(`E2E: ${cmdName}`, () => {
       const fm = parseFrontmatter(content);
 
-      it("has Input section defining expected inputs", () => {
+      it("has no Input contract section (thin Command: 契約は対応 Workflow Skill が正規所有)", () => {
+        // thin Command モデル（workflow-skill-model Design「Command 責務」節）:
+        // Command は入力契約を正規所有せず、対応 Workflow Skill が所有する。
         const inputSection = extractSection(content, "入力");
-        expect(inputSection.length).toBeGreaterThan(0);
+        expect(inputSection.length).toBe(0);
       });
 
-      it("has Output section defining expected outputs", () => {
+      it("has no Output contract section (thin Command: 契約は対応 Workflow Skill が正規所有)", () => {
         const outputSection = extractSection(content, "出力");
-        expect(outputSection.length).toBeGreaterThan(0);
+        expect(outputSection.length).toBe(0);
       });
 
-      it("has Steps section with numbered or phased structure", () => {
-        // thin Command モデルは工程一覧を ## workflow セクション内の前出出力検証表（STEP-N ラベル）で表現する。
-        // 旧 `### Step N` 見出し列挙・`工程-N` ラベルは AG-023 様式是正で廃止（check_command_format.ts 違反対象）。case-run の Phase 見出しのみ許容
-        const hasSteps = /(^###\s+Phase)|(^##\s+workflow\s*$)/m.test(content);
+      it("delegates to the dedicated Workflow Skill via the workflow section", () => {
+        // thin Command モデルは ## workflow 節の委譲宣言で表現する。
+        const hasSteps = /(^##\s+workflow\s*$)/m.test(content);
         expect(hasSteps).toBe(true);
       });
 
@@ -400,23 +402,40 @@ describe("REQ-0030-009: E2E workflow tests for all commands", () => {
     });
   }
 
+  // ─── Workflow Skill contract ownership ───────────────────────────────────
+
+  describe("Workflow Skill contract ownership for complex commands", () => {
+    // thin Command モデル: 入出力契約・確認境界・ガードレールの業務契約は
+    // 対応する公開 Workflow Skill が正規所有する（REQ-002-001）。
+    const commandsWithGuardrails = ["req-define", "case-auto", "backlog-auto"];
+    for (const cmdName of commandsWithGuardrails) {
+      const skillName = `agentdev-workflow-${cmdName}`;
+      const skillMdPath = path.join(SKILLS_DIR, skillName, "SKILL.md");
+      it(`${skillName} owns the contract sections (入力/出力) and constraint boundary`, () => {
+        expect(fs.existsSync(skillMdPath)).toBe(true);
+        const content = fs.readFileSync(skillMdPath, "utf-8");
+        expect(content).toMatch(/^## 入力$/m);
+        expect(content).toMatch(/^## 出力$/m);
+        expect(content).toMatch(/^## (共通制約|副作用)/m);
+      });
+    }
+  });
+
   // ─── Pipeline continuity ─────────────────────────────────────────────────
 
   describe("Pipeline continuity: req/case pipeline", () => {
-    it("req-define output matches case-auto input expectations", () => {
-      // Case #2981（DEC-033）: case-* 5 commands は内部 lifecycle 段階として削除済み。
-      // 公開経路の連続性は req-define（手動要求入口）→ case-auto（標準実行コマンド）で検査する。
-      const reqDefine = commands.get("req-define");
-      const caseAuto = commands.get("case-auto");
-      expect(reqDefine).toBeDefined();
-      expect(caseAuto).toBeDefined();
-      if (reqDefine && caseAuto) {
-        const reqDefineOutput = extractSection(reqDefine, "出力");
-        const caseAutoInput = extractSection(caseAuto, "入力");
-        expect(reqDefineOutput).toContain(".agentdev/drafts");
-        expect(caseAutoInput).toContain("req-define");
-        expect(caseAutoInput).toContain(".agentdev/drafts/req-draft-*.md");
-      }
+    it("req-define Skill output matches case-auto Skill input expectations", () => {
+      // thin Command モデル: 入出力契約は対応 Workflow Skill が正規所有するため、
+      // pipeline 連続性は Skill 側の契約で検査する。
+      const reqDefineSkill = path.join(SKILLS_DIR, "agentdev-workflow-req-define", "SKILL.md");
+      const caseAutoSkill = path.join(SKILLS_DIR, "agentdev-workflow-case-auto", "SKILL.md");
+      expect(fs.existsSync(reqDefineSkill)).toBe(true);
+      expect(fs.existsSync(caseAutoSkill)).toBe(true);
+      const reqDefine = fs.readFileSync(reqDefineSkill, "utf-8");
+      const caseAuto = fs.readFileSync(caseAutoSkill, "utf-8");
+      expect(reqDefine).toContain(".agentdev/drafts");
+      expect(caseAuto).toContain("req-define");
+      expect(caseAuto).toContain(".agentdev/drafts/req-draft-*.md");
     });
   });
 
@@ -445,12 +464,13 @@ describe("REQ-0030-009: E2E workflow tests for all commands", () => {
   describe("Guardrail completeness for complex commands", () => {
     const commandsWithGuardrails = ["req-define", "case-auto", "backlog-auto"];
     for (const cmdName of commandsWithGuardrails) {
-      it(`${cmdName} has Guardrails section`, () => {
-        const content = commands.get(cmdName);
-        expect(content).toBeDefined();
-        if (content) {
-          expect(content).toMatch(/## ガードレール/);
-        }
+      const skillName = `agentdev-workflow-${cmdName}`;
+      it(`${skillName} has the constraint boundary section`, () => {
+        const content = fs.readFileSync(
+          path.join(SKILLS_DIR, skillName, "SKILL.md"),
+          "utf-8",
+        );
+        expect(content).toMatch(/## (共通制約|副作用)/);
       });
     }
   });

@@ -12,10 +12,12 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import {
+  CAPABILITY_WORKFLOW_PREFIX_SKILLS,
   WORKFLOW_TRIGGER_ITEM,
   WORKFLOW_TRIGGER_ITEM_FULL_FORM,
   commandBoundWorkflowSkillName,
   listCommandBoundWorkflowSkills,
+  listSoftGuardWorkflowSkills,
   parseSkillFrontMatterFields,
 } from "../../lib/workflow_trigger.ts";
 
@@ -50,6 +52,42 @@ describe("正本資産の値と導出挙動", () => {
       new Set(["agentdev-workflow-demo"]),
     );
     expect(listCommandBoundWorkflowSkills(path.join(root, "missing"))).toEqual(
+      new Set(),
+    );
+  });
+
+  test("CAPABILITY_WORKFLOW_PREFIX_SKILLS 名簿は Design 節の4スキルを固定する", () => {
+    expect(CAPABILITY_WORKFLOW_PREFIX_SKILLS).toEqual(
+      new Set([
+        "agentdev-workflow-lifecycle",
+        "agentdev-workflow-routing",
+        "agentdev-workflow-orchestration",
+        "agentdev-workflow-templates",
+      ]),
+    );
+  });
+
+  test("listSoftGuardWorkflowSkills: command-bound と Capability 名簿を除外して内部 workflow skill を導出", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "wf-trigger-lib-"));
+    ROOTS.push(root);
+    const cmdDir = path.join(root, "src", "common", "commands", "agentdev");
+    const skillsDir = path.join(root, "src", "common", "skills");
+    fs.mkdirSync(cmdDir, { recursive: true });
+    fs.mkdirSync(skillsDir, { recursive: true });
+    fs.writeFileSync(path.join(cmdDir, "demo.md"), "# demo");
+    for (const name of [
+      "agentdev-workflow-demo",
+      "agentdev-workflow-case-run",
+      "agentdev-workflow-lifecycle",
+      "agentdev-workflow-templates",
+    ]) {
+      fs.mkdirSync(path.join(skillsDir, name), { recursive: true });
+    }
+    fs.writeFileSync(path.join(skillsDir, "not-a-skill.txt"), "n");
+    expect(listSoftGuardWorkflowSkills(root)).toEqual(
+      new Set(["agentdev-workflow-case-run"]),
+    );
+    expect(listSoftGuardWorkflowSkills(path.join(root, "missing"))).toEqual(
       new Set(),
     );
   });

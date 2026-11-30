@@ -18,9 +18,10 @@ function findRepoRoot(start: string): string {
   return path.resolve(start);
 }
 const REPO_ROOT = findRepoRoot(SCRIPT_DIR);
+// 入口投影の正は .agents/skills（multi-host-canonical-model Design「投影モデル」節）。
 const PROJECTION_TEMPLATES_DIR = path.join(
   REPO_ROOT,
-  ".opencode",
+  ".agents",
   "skills",
   "agentdev-workflow-templates",
   "templates",
@@ -80,8 +81,7 @@ const templateFiles = getTemplateFiles();
 describe("REQ-0030-005: Template frontmatter required fields and required sections", () => {
   it("template files exist in agentdev-workflow-templates/templates/", () => {
     expect(templateFiles.length).toBeGreaterThan(0);
-  });
-  for (const file of templateFiles) {
+  });  for (const file of templateFiles) {
     describe(`template: ${file}`, () => {
       const content = fs.readFileSync(path.join(TEMPLATES_DIR, file), "utf-8");
       if (TEMPLATES_WITH_FRONTMATTER.includes(file)) {
@@ -108,4 +108,37 @@ describe("REQ-0030-005: Template frontmatter required fields and required sectio
       });
     });
   }
+});
+
+describe("req-draft template YAML parseability (TS-003 draft-data contract)", () => {
+  const reqDraftPath = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "commands",
+    "agentdev",
+    "templates",
+    "req-define",
+    "req-draft.md",
+  );
+
+  it("req-draft.md exists in the templates directory", () => {
+    expect(fs.existsSync(reqDraftPath)).toBe(true);
+  });
+
+  it("frontmatter parses as YAML", () => {
+    const content = fs.readFileSync(reqDraftPath, "utf-8");
+    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    expect(fmMatch).not.toBeNull();
+    expect(() => Bun.YAML.parse(fmMatch![1])).not.toThrow();
+  });
+
+  it("# draft-data fenced YAML block parses as YAML", () => {
+    const content = fs.readFileSync(reqDraftPath, "utf-8");
+    const yamlMatch = content.match(
+      /# draft-data\r?\n\r?\n```yaml\r?\n([\s\S]*?)\r?\n```/,
+    );
+    expect(yamlMatch).not.toBeNull();
+    expect(() => Bun.YAML.parse(yamlMatch![1])).not.toThrow();
+  });
 });

@@ -563,14 +563,28 @@ describe("lint_skills.ts", () => {
             name: "agentdev-workflow-wfmissing",
             content: skillMd(
               "agentdev-workflow-wfmissing",
-              `Workflow skill without the trigger item. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(430)}`,
+              `Public workflow skill without the standalone-launch trigger item. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(430)}`,
             ),
           },
           {
             name: "agentdev-workflow-wfpresent",
             content: skillMd(
               "agentdev-workflow-wfpresent",
-              `Workflow skill with the trigger item 単独起動（対応する /agentdev/* コマンド経由で利用すること）. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(400)}`,
+              `Public workflow skill with the standalone-launch trigger item 単独起動（対応する /agentdev/* コマンド経由で利用すること）. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(400)}`,
+            ),
+          },
+          {
+            name: "agentdev-workflow-case-open",
+            content: skillMd(
+              "agentdev-workflow-case-open",
+              `Internal workflow skill keeping the trigger item 単独起動（対応する /agentdev/* コマンド経由で利用すること）. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(400)}`,
+            ),
+          },
+          {
+            name: "agentdev-workflow-case-ready",
+            content: skillMd(
+              "agentdev-workflow-case-ready",
+              `Internal workflow skill without the trigger item. USE FOR: tests. DO NOT USE FOR: standalone use. ${pad(430)}`,
             ),
           },
           {
@@ -620,7 +634,7 @@ describe("lint_skills.ts", () => {
       const okLen = report.results.filter(
         (r) => r.check === "description length 600" && r.level === "ok",
       );
-      expect(okLen.length).toBe(7); // ok + marker + id + double + wfmissing + wfpresent + toc
+      expect(okLen.length).toBe(9); // ok + marker + id + double + wfmissing + wfpresent + case-open + case-ready + toc
     });
 
     it("detects soft guard marker word in description", async () => {
@@ -630,7 +644,7 @@ describe("lint_skills.ts", () => {
       const found = report.results.filter(
         (r) => r.check === "description marker word",
       );
-      expect(found.length).toBe(9); // 1 ng + 8 ok
+      expect(found.length).toBe(11); // 1 ng + 10 ok
       const ng = found.filter((r) => r.level === "ng");
       expect(ng.length).toBe(1);
       expect(ng[0].file).toBe("agentdev-ag-marker");
@@ -664,19 +678,26 @@ describe("lint_skills.ts", () => {
       expect(ng[0].message).toContain("## DO NOT USE FOR");
     });
 
-    it("affirmatively checks the workflow trigger item for command-bound Workflow Skills only", async () => {
+    it("checks the soft guard trigger item per workflow skill publicness (public 9 without, internal 10 with)", async () => {
       const result = await runScript(agEnv.scriptPath, ["--json"]);
       const report: JsonReport = JSON.parse(result.stdout);
 
       const found = report.results.filter(
         (r) => r.check === "workflow trigger item",
       );
-      expect(found.length).toBe(2); // only wfmissing / wfpresent are command-bound
+      // wfmissing / wfpresent は command-bound (public)、case-open / case-ready は soft guard 維持 (internal)
+      expect(found.length).toBe(4);
       const ng = found.filter((r) => r.level === "ng");
-      expect(ng.length).toBe(1);
-      expect(ng[0].file).toBe("agentdev-workflow-wfmissing");
-      const okResult = found.find((r) => r.level === "ok");
-      expect(okResult?.file).toBe("agentdev-workflow-wfpresent");
+      expect(ng.length).toBe(2);
+      expect(ng.map((r) => r.file).sort()).toEqual([
+        "agentdev-workflow-case-ready",
+        "agentdev-workflow-wfpresent",
+      ]);
+      const okResults = found.filter((r) => r.level === "ok");
+      expect(okResults.map((r) => r.file).sort()).toEqual([
+        "agentdev-workflow-case-open",
+        "agentdev-workflow-wfmissing",
+      ]);
     });
 
     it("detects references over 300 lines without a TOC and accepts ones with a TOC", async () => {
@@ -703,8 +724,8 @@ describe("lint_skills.ts", () => {
       );
       expect(found.length).toBe(1);
       expect(found[0].level).toBe("warning");
-      expect(found[0].message).toContain("N=9");
-      expect(found[0].message).toContain("350*9");
+      expect(found[0].message).toContain("N=11");
+      expect(found[0].message).toContain("350*11");
       expect(report.summary).toBeDefined();
       expect(result.exitCode).toBe(1);
       expect(report.summaryNotes?.join("\n")).toContain("漸進回収");

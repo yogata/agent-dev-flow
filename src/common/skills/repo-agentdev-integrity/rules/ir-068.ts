@@ -1,7 +1,9 @@
 // rules/ir-068.ts — skill-projection-manifest。
 // ルール詳細: docs/designs/integrity/rules/IR-068-skill-projection-manifest.md
-// manifest ↔ src/common/skills 突合、junction 投影突合（worktree は skip）、
+// manifest ↔ src/common/skills 突合、入口投影突合（.agents/skills。junction 実在時のみ）、
 // copy_projections 登録の実在突合（IR-016 が内容突合を専担）。
+// 入口投影の配置契約の正は multi-host-canonical-model Design「投影モデル」節
+// （入口投影は .agents/skills へ統一。ホスト別の複製入口投影 .opencode/skills/agentdev-* は配置しない）。
 
 import type {
   IntegrityContext,
@@ -13,15 +15,17 @@ import {
   loadProjectionManifest,
 } from "./projection-manifest.ts";
 
+const ENTRY_PROJECTION_SKILLS_REL = ".agents/skills";
+
 function listProjectionSkillEntries(ctx: IntegrityContext): {
   resolvable: Set<string>;
   broken: string[];
 } {
   const resolvable = new Set<string>();
   const broken: string[] = [];
-  for (const name of ctx.listDir(".opencode/skills")) {
+  for (const name of ctx.listDir(ENTRY_PROJECTION_SKILLS_REL)) {
     if (name.startsWith("repo-")) continue;
-    if (ctx.readRaw(`.opencode/skills/${name}`) !== null) {
+    if (ctx.readRaw(`${ENTRY_PROJECTION_SKILLS_REL}/${name}`) !== null) {
       broken.push(name);
       continue;
     }
@@ -35,10 +39,11 @@ export const ir068: IntegrityRule = {
   slug: "skill-projection-manifest",
   title: "skill-projection-manifest",
   description:
-    "manifest ↔ src/common/skills の突合、junction 投影突合、copy 投影登録の実在突合を検査データ（skill-projection-manifest.yaml）で実施する。",
+    "manifest ↔ src/common/skills の突合、入口投影（.agents/skills）突合、copy 投影登録の実在突合を検査データ（skill-projection-manifest.yaml）で実施する。",
   relatedReqs: ["REQ-010-068", "REQ-018-002"],
   targetGlobs: [
     ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml",
+    ".agents/skills/**",
     ".opencode/skills/**",
   ],
   globalScan: true,
@@ -94,17 +99,17 @@ export const ir068: IntegrityRule = {
     }
 
     const { resolvable: projSet, broken: brokenProj } = listProjectionSkillEntries(ctx);
-    // worktree 等（.opencode/skills に junction が未伝播で非 repo-* エントリが存在しない場合）は
-    // junction 投影突合をスキップする（skill-projection-manifest.yaml の契約に準拠）。
+    // 入口投影 (.agents/skills) に非 repo-* エントリが存在しない環境（fresh worktree、
+    // junction 未伝播、REQ-018）では入口投影突合をスキップする（skill-projection-manifest.yaml の契約に準拠）。
     if (projSet.size > 0 || brokenProj.length > 0) {
       for (const name of [...srcSet].sort()) {
         if (!projSet.has(name)) {
           violations.push({
             ruleId: "IR-068",
             severity: "error",
-            filePath: ".opencode/skills",
-            message: `Skill '${name}' exists in src/common/skills but is missing from .opencode/skills projection (IR-068)`,
-            remediationHint: `rebuild junctions (scripts/install.ps1 -Mode apply) or create .opencode/skills/${name}`,
+            filePath: ENTRY_PROJECTION_SKILLS_REL,
+            message: `Skill '${name}' exists in src/common/skills but is missing from .agents/skills entry projection (IR-068)`,
+            remediationHint: `rebuild junctions (scripts/install.ps1 -Mode apply) or create .agents/skills/${name}`,
           });
         }
       }
@@ -114,9 +119,9 @@ export const ir068: IntegrityRule = {
           violations.push({
             ruleId: "IR-068",
             severity: "error",
-            filePath: `.opencode/skills/${name}`,
-            message: `Skill '${name}' exists in .opencode/skills projection but not in src/common/skills (stale junction, IR-068)`,
-            remediationHint: "remove the stale junction .opencode/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
+            filePath: `${ENTRY_PROJECTION_SKILLS_REL}/${name}`,
+            message: `Skill '${name}' exists in .agents/skills entry projection but not in src/common/skills (stale entry, IR-068)`,
+            remediationHint: "remove the stale entry .agents/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
           });
         }
       }
@@ -124,9 +129,9 @@ export const ir068: IntegrityRule = {
         violations.push({
           ruleId: "IR-068",
           severity: "error",
-          filePath: `.opencode/skills/${name}`,
-          message: `Projection entry '${name}' exists under .opencode/skills but does not resolve to a directory (broken junction or stray entry, IR-068)`,
-          remediationHint: "remove the stale junction .opencode/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
+          filePath: `${ENTRY_PROJECTION_SKILLS_REL}/${name}`,
+          message: `Projection entry '${name}' exists under .agents/skills but does not resolve to a directory (broken junction or stray entry, IR-068)`,
+          remediationHint: "remove the stale entry .agents/skills/" + name + " (rebuild via scripts/install.ps1 -Mode apply)",
         });
       }
     }

@@ -557,12 +557,72 @@ describe("IR-068: skill-projection-manifest", () => {
           "copy_projections:\n  - canonical: src/common/skills/repo-agentdev-integrity\n    projection: .opencode/skills/repo-agentdev-integrity\n",
         ),
         "src/common/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
-        ".opencode/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
         "src/common/skills/repo-agentdev-integrity/engine/types.ts": "export const a = 1;\n",
         ".opencode/skills/repo-agentdev-integrity/engine/types.ts": "export const a = 1;\n",
       },
       [],
       ["src/common/skills", ".opencode/skills"],
+    );
+    expect(ir068.check(ctx)).toEqual([]);
+  });
+
+  test("異常系: 入口投影 (.agents/skills) に src 側に無い非 repo-* スキルが残存する場合は違反", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestYaml(""),
+        "src/common/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+        ".agents/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+        ".agents/skills/agentdev-stale/SKILL.md": skillMd("agentdev-stale"),
+      },
+      [],
+      ["src/common/skills", ".agents/skills"],
+    );
+    const violations = ir068.check(ctx);
+    expect(
+      violations.some(
+        (v) =>
+          v.filePath === ".agents/skills/agentdev-stale" &&
+          v.message.includes("not in src/common/skills"),
+      ),
+    ).toBe(true);
+  });
+
+  test("異常系: 入口投影に src の全スキルが存在しない場合は projection-missing の違反", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestYaml(""),
+        "src/common/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+        "src/common/skills/agentdev-other/SKILL.md": skillMd("agentdev-other"),
+        ".agents/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+      },
+      [],
+      ["src/common/skills", ".agents/skills"],
+    );
+    const violations = ir068.check(ctx);
+    expect(
+      violations.some(
+        (v) =>
+          v.filePath === ".agents/skills" &&
+          v.message.includes("agentdev-other") &&
+          v.message.includes("missing from .agents/skills"),
+      ),
+    ).toBe(true);
+  });
+
+  test("正常系: 入口投影に src の全スキルがある場合は違反 0", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestYaml(""),
+        "src/common/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+        ".agents/skills/agentdev-sample/SKILL.md": skillMd("agentdev-sample"),
+      },
+      [],
+      ["src/common/skills", ".agents/skills"],
     );
     expect(ir068.check(ctx)).toEqual([]);
   });
