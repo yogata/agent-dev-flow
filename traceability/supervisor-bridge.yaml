@@ -4,10 +4,12 @@ implementation:
     - REQ-091-001
     - REQ-091-002
     - REQ-091-005
+    - REQ-050-009
   scripts/self/supervisor-bridge/opencode:
     - REQ-091-001
     - REQ-091-002
     - REQ-091-005
+    - REQ-050-009
   docs/guides/supervisor-credential-bridge.md:
     - REQ-091-003
     - REQ-091-005
