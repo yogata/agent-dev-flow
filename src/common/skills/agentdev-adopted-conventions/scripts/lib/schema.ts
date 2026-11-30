@@ -11,6 +11,10 @@
 // - 工程・成果物の分割・統合（再構成）では、元の要求・制約・受け入れ条件・
 //   検証義務の継承宣言を必須とする（fail-closed。継承宣言なしの再構成は schema 違反）
 // - schema 不適合・未知キーを黙って読み飛ばさない（silent skip 禁止）
+// - 循環・不正日付・パス脱出は解決の実行前に検査し、いずれも受理しない
+//   （fail-closed。解決を実行せず判断留保とし、移行期デフォルトへ自動降格しない）
+
+import { findProcessReferenceCycle, isEscapingArtifactPath, isRealIso8601Date } from "./constraints.ts";
 
 /** 採用宣言の version 固定値。schema 変更時は後方互換の判断を伴う別 version とする。 */
 export const CONVENTIONS_VERSION = "adopted-conventions-v1";
@@ -196,6 +200,10 @@ function parseRequiredArtifact(value: unknown, path: string, issues: SchemaIssue
     issues.push({ path: `${path}.purpose`, detail: "非空文字列（成立条件の説明）" });
   }
   if (!isNonEmptyString(process) || !isNonEmptyString(artifactPath)) return null;
+  if (isEscapingArtifactPath(artifactPath)) {
+    issues.push({ path: `${path}.path`, text: artifactPath, detail: "パスが対象リポジトリのルート外を指す、または相対パスでない（.. セグメント・絶対パス・UNC・ドライブ文字・URL 形式は受理しない）" });
+    return null;
+  }
   const purpose = isNonEmptyString(purposeRaw) ? purposeRaw : undefined;
   return {
     process,
@@ -223,6 +231,10 @@ function parseExclusion(value: unknown, path: string, issues: SchemaIssue[]): Ex
     issues.push({ path: `${path}.reason`, detail: "必須の非空文字列（採用外・省略の根拠。空の根拠は除外宣言として不成立）" });
   }
   if (!isNonEmptyString(process) || !isNonEmptyString(artifact) || !isNonEmptyString(reason)) return null;
+  if (isEscapingArtifactPath(artifact)) {
+    issues.push({ path: `${path}.artifact`, text: artifact, detail: "パスが対象リポジトリのルート外を指す、または相対パスでない（.. セグメント・絶対パス・UNC・ドライブ文字・URL 形式は受理しない）" });
+    return null;
+  }
   return { process, artifact: artifact.replace(/\\/g, "/"), reason };
 }
 
@@ -237,9 +249,14 @@ export function validateConventions(value: unknown): ConventionsValidationResult
   if (version !== CONVENTIONS_VERSION) {
     issues.push({ path: "version", text: typeof version === "string" ? version : String(version), detail: `version は ${CONVENTIONS_VERSION} 固定` });
   }
-  const adoptedAt = isNonEmptyString(value["adoptedAt"]) ? value["adoptedAt"] : null;
-  if (adoptedAt === null) {
+  const adoptedAtRaw = isNonEmptyString(value["adoptedAt"]) ? value["adoptedAt"] : null;
+  let adoptedAt: string | null = null;
+  if (adoptedAtRaw === null) {
     issues.push({ path: "adoptedAt", detail: "必須の非空文字列（採用の適用開始点。ISO 8601 日付）" });
+  } else if (!isRealIso8601Date(adoptedAtRaw)) {
+    issues.push({ path: "adoptedAt", text: adoptedAtRaw, detail: "ISO 8601 で解釈できない、または実在しない日付である（例: 月 13、存在しない日）。受理しない" });
+  } else {
+    adoptedAt = adoptedAtRaw;
   }
   const processesRaw = value["processes"];
   if (processesRaw !== undefined && !Array.isArray(processesRaw)) {
@@ -304,6 +321,10 @@ export function validateConventions(value: unknown): ConventionsValidationResult
     if (!artifactKeys.has(`${exclusion.process}\n${exclusion.artifact}`)) {
       issues.push({ path: `exclusions[${index}]`, text: `${exclusion.process}:${exclusion.artifact}`, detail: "除外対象が必須成果物（requiredArtifacts）に存在しない。採用外・省略の明示は必須成果物の宣言に対してのみ成立する" });
     }
+  }
+  const cycle = findProcessReferenceCycle(processes);
+  if (cycle !== null) {
+    issues.push({ path: "processes", text: cycle.join(" -> "), detail: "採用宣言の参照関係（requires・restructuredFrom）に循環がある。解決を実行しない" });
   }
   if (issues.length > 0 || adoptedAt === null) {
     return { declarations: null, issues };
