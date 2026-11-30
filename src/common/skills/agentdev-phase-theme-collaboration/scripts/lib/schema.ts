@@ -222,6 +222,12 @@ export interface ReceivedRecordMeta {
    * provenance を根拠にしない。旧様式・未採用の記録では null。
    */
   readonly adoptionBasis: AdoptionBasisKind | null;
+  /**
+   * 受領本文を正規化した固定長ダイジェスト。
+   * 受領記録・採否記録・戻り入力の同一性識別に使う（証跡規律の bodyDigest による同一性識別）。
+   * 旧様式の記録では欠落し null になる。
+   */
+  readonly bodyDigest: string | null;
 }
 
 /**
@@ -255,6 +261,14 @@ export function parseReceivedRecordMeta(value: unknown, file: string): ReceivedR
   if (adoptionBasis !== null && !isAdoptionBasisKind(adoptionBasis)) {
     throw new Error(`${file}: 受領記録の adoptionBasis が不正: ${String(adoptionBasis)}`);
   }
+  const bodyDigest = record["bodyDigest"];
+  if (
+    bodyDigest !== null &&
+    bodyDigest !== undefined &&
+    (typeof bodyDigest !== "string" || !/^[0-9a-f]{64}$/.test(bodyDigest))
+  ) {
+    throw new Error(`${file}: 受領記録の bodyDigest が不正: ${String(bodyDigest)}`);
+  }
   return {
     receivedAt: record["receivedAt"],
     theme: record["theme"],
@@ -263,5 +277,6 @@ export function parseReceivedRecordMeta(value: unknown, file: string): ReceivedR
     references: Array.isArray(references) ? references.filter((r): r is string => typeof r === "string") : [],
     provenance,
     adoptionBasis,
+    bodyDigest: typeof bodyDigest === "string" ? bodyDigest : null,
   };
 }

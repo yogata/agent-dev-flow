@@ -16,6 +16,7 @@ import {
   computeCounts,
   isProvenanceKind,
   parseReceiveResult,
+  type Disposition,
   type ProvenanceKind,
   type ReceiveEntry,
   type ReceiveResult,
@@ -75,30 +76,36 @@ function resolveEntryProvenance(spec: ProvenanceSpec, id: string, title: string)
   return spec.byKey.get(id) ?? spec.byKey.get(title) ?? spec.default;
 }
 
+/** prior 索引の1要素。エントリ本文の digest と、そのエントリに確定した採否。 */
+interface PriorIndexEntry {
+  readonly digest: string;
+  readonly disposition: Disposition;
+}
+
 /**
- * prior 記録から重複判定用の本文ダイジェスト表（key → bodyDigest）を構築する（O(n)）。
- * 判定対象は受理が確定したエントリ（accepted / rejected-invalid）に限る。加えて、
+ * prior 記録から重複判定用の索引（key → digest と確定採否）を構築する（O(n)）。
+ * 判定対象は本文ダイジェストを持つ全エントリ（not-adopted を含む）である:
+ * 不採用として記録した本文の再投入を黙って新規として再処理しないためである。
  * 本文ダイジェストを持たないエントリ（旧様式）は重複判定の対象にしない:
  * 内容同一性を確認できない入力を同一内容と断定して除外しないためである。
  */
-function buildPriorBodyDigests(prior: ReceiveResult): ReadonlyMap<string, string> {
-  const digests = new Map<string, string>();
+function buildPriorIndex(prior: ReceiveResult): ReadonlyMap<string, PriorIndexEntry> {
+  const index = new Map<string, PriorIndexEntry>();
   for (const entry of prior.entries) {
-    if (entry.disposition !== "accepted" && entry.disposition !== "rejected-invalid") continue;
     if (entry.bodyDigest === null) continue;
-    digests.set(`${entry.id}\u0000${entry.title}`, entry.bodyDigest);
+    index.set(`${entry.id}\u0000${entry.title}`, { digest: entry.bodyDigest, disposition: entry.disposition });
   }
-  return digests;
+  return index;
 }
 
-interface RawEntry {
+export interface RawEntry {
   readonly id: string | null;
   readonly title: string;
   readonly body: readonly string[];
 }
 
 /** 見出し行でエントリを分割する（単一走査。抽出した行は保持のみで再走査しない）。 */
-function extractEntries(text: string): readonly RawEntry[] {
+export function extractEntries(text: string): readonly RawEntry[] {
   const entries: RawEntry[] = [];
   let current: { id: string | null; title: string; body: string[] } | null = null;
   let ordinal = 0;
@@ -121,39 +128,98 @@ function extractEntries(text: string): readonly RawEntry[] {
   return entries;
 }
 
-function joinNonEmpty(lines: readonly string[]): string {
-  return lines.map((line) => line.trim()).filter((line) => line.length > 0).join("\n");
+/**
+ * 重複判定・内容照合に使う本文の正規化（digest と行集合照合の共通規則）。
+ * - 行末の空白は除去する（意味を持たない視覚的空白）
+ * - 行頭の空白（インデント）は保持する（ネスト構造・コードの差は意味のある差として扱う）
+ * - 実質空の行は除去する（空行のみの差は意味のない差として扱う）
+ */
+export function normalizeBody(lines: readonly string[]): string {
+  return lines.map((line) => line.replace(/\s+$/, "")).filter((line) => line.length > 0).join("\n");
+}
+
+/**
+ * 受領記録から構築した重複判定表（--prior-received の機械様式）。
+ * 受領記録（received/ の恒久実ファイル）から再算出したエントリごとの
+ * 本文 digest を保持する。採否記録（ReceiveResult JSON）の恒久保存経路に
+ * 依存せず、実際に確定した受領状態を読み直すための入力である。
+ */
+export interface PriorDigestTable {
+  readonly kind: "received-record-digests";
+  /** key: `${id}\u0000${title}`、value: エントリ本文の正規化 digest。 */
+  readonly digests: ReadonlyMap<string, string>;
+  /** 証跡用の参照ラベル（照合した受領記録の識別）。 */
+  readonly label: string;
+}
+
+/**
+ * 明示採用指示を1エントリへ解決する（O(n)・fail-closed）。
+ * 1つの指示が複数のエントリ（同 id・同表題、または id と表題の交差一致）に
+ * 対応するときは一括採用となるため判断不能として例外で拒否する。
+ * 該当エントリが0件の指示は解決せず、既存の missing 突合（受理後）で拒否する。
+ */
+function resolveAdoptionTargets(
+  rawEntries: readonly RawEntry[],
+  adoptIds: readonly string[],
+): ReadonlyMap<string, string> {
+  const byId = new Map<string, string[]>();
+  const byTitle = new Map<string, string[]>();
+  for (const raw of rawEntries) {
+    const entryKey = `${raw.id ?? ""}\u0000${raw.title}`;
+    byId.set(raw.id ?? "", [...(byId.get(raw.id ?? "") ?? []), entryKey]);
+    byTitle.set(raw.title, [...(byTitle.get(raw.title) ?? []), entryKey]);
+  }
+  const targets = new Map<string, string>();
+  for (const adopt of adoptIds) {
+    const matches = new Set([...(byId.get(adopt) ?? []), ...(byTitle.get(adopt) ?? [])]);
+    if (matches.size >= 2) {
+      throw new Error(`明示採用指示が複数のエントリに対応するため一括採用となり判断不能（fail-closed）: ${adopt}`);
+    }
+    const single = matches.values().next();
+    if (!single.done && single.value !== undefined) {
+      targets.set(adopt, single.value);
+    }
+  }
+  return targets;
 }
 
 /**
  * 戻り入力を受理し、採否記録を生成する（単一の線形走査）。
  *
  * @param rawText 戻り入力の生テキスト（貼付・ファイルのいずれも正規化済みであること）
- * @param adoptIds 利用者の明示採用指示（エントリ id または見出しタイトル）
- * @param prior 照合する既存受領記録（再投入時。重複エントリの検出に使う）
+ * @param adoptIds 利用者の明示採用指示（エントリ id または見出しタイトル。各指示は1エントリに一意に解決される）
+ * @param prior 照合する既存記録（再投入時。採否記録または受領記録から構築した判定表。重複エントリの検出に使う）
  * @param priorLabel 既存受領記録の参照ラベル（証跡用。省略可）
  * @param provenanceSpecs 由来指定（`<kind>` または `<id|title>=<kind>`。省略可）
  */
 export function receiveReturnInput(
   rawText: string,
   adoptIds: readonly string[],
-  prior: ReceiveResult | null,
+  prior: ReceiveResult | PriorDigestTable | null,
   priorLabel: string | null = null,
   provenanceSpecs: readonly string[] = [],
 ): ReceiveResult {
   const provenance = resolveProvenanceSpecs(provenanceSpecs);
   const text = normalizeInput(rawText);
-  const adopted = new Set(adoptIds);
-  // 重複判定は「受理が確定したエントリ」かつ「本文ダイジェストで内容同一性を
-  // 確認できるもの」に限る（buildPriorBodyDigests 参照）。同識別子・同表題でも
-  // 本文が相違する入力を同一と断定して除外しない。
-  const priorDigests = prior === null ? new Map<string, string>() : buildPriorBodyDigests(prior);
+  // 重複判定は「本文ダイジェストで内容同一性を確認できる prior エントリ」に限る
+  // （buildPriorIndex 参照。不採用記録を含む）。同識別子・同表題でも本文が
+  // 相違する入力を同一と断定して除外しない。
+  const priorIndex = prior === null
+    ? new Map<string, PriorIndexEntry>()
+    : "entries" in prior
+      ? buildPriorIndex(prior)
+      : new Map([...prior.digests].map(([key, digest]) => [key, { digest, disposition: "not-adopted" as Disposition }]));
   const entries: ReceiveEntry[] = [];
   const rawEntries = extractEntries(text);
+  // 採用指示 → エントリ鍵 の解決結果を、ループ内の鍵照合用に エントリ鍵 → 指示 へ反転する。
+  const adoptTargetsByEntry = new Map<string, string>();
+  for (const [adopt, entryKey] of resolveAdoptionTargets(rawEntries, adoptIds)) {
+    adoptTargetsByEntry.set(entryKey, adopt);
+  }
   for (const raw of rawEntries) {
     const key = `${raw.id}\u0000${raw.title}`;
-    const selfReportDetected = SELF_REPORT_PATTERN.test(joinNonEmpty(raw.body));
-    const body = joinNonEmpty(raw.body);
+    const selfReportDetected = SELF_REPORT_PATTERN.test(normalizeBody(raw.body));
+    const body = normalizeBody(raw.body);
     const entryProvenance = resolveEntryProvenance(provenance, raw.id ?? "", raw.title);
     if (body.length === 0) {
       entries.push({
@@ -170,8 +236,25 @@ export function receiveReturnInput(
       continue;
     }
     const digest = digestBody(body);
-    const priorDigest = priorDigests.get(key);
-    if (priorDigest !== undefined && priorDigest === digest) {
+    const priorEntry = priorIndex.get(key);
+    const adoptLabel = adoptTargetsByEntry.get(key);
+    if (priorEntry !== undefined && priorEntry.digest === digest) {
+      // 同一本文の再投入。前回不採用の本文への新たな明示採用指示は採否の変化として
+      // 明示的に処理する（重複除外で採用判断を失わせない）。
+      if (priorEntry.disposition === "not-adopted" && adoptLabel !== undefined) {
+        entries.push({
+          id: raw.id ?? "",
+          title: raw.title,
+          disposition: "accepted",
+          basis: "user-explicit",
+          selfReportDetected,
+          reason: null,
+          bodyDigest: digest,
+          updatedFromPrior: false,
+          provenance: entryProvenance,
+        });
+        continue;
+      }
       entries.push({
         id: raw.id ?? "",
         title: raw.title,
@@ -186,8 +269,8 @@ export function receiveReturnInput(
       continue;
     }
     // 同識別子・同表題で本文が相違する入力は同一と断定せず、新たな受理・採否の対象とする。
-    const updatedFromPrior = priorDigest !== undefined && priorDigest !== digest;
-    if (adopted.has(raw.id ?? "") || adopted.has(raw.title)) {
+    const updatedFromPrior = priorEntry !== undefined && priorEntry.digest !== digest;
+    if (adoptLabel !== undefined) {
       entries.push({
         id: raw.id ?? "",
         title: raw.title,
@@ -237,7 +320,9 @@ export function receiveReturnInput(
     normalization: "newline-unified",
     entries,
     counts: computeCounts(entries),
-    priorReference: prior === null ? null : (priorLabel ?? "prior"),
+    priorReference: prior === null
+      ? null
+      : priorLabel ?? ("kind" in prior ? prior.label : "prior"),
   };
 }
 

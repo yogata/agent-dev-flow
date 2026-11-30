@@ -53,7 +53,7 @@ describe("テーマ一覧の導出", () => {
     expect(list.length).toBe(3);
     expect(list.map((entry) => entry.id)).toEqual(["THEME-001", "THEME-002", "THEME-003"]);
     expect(list[0]?.status).toBe("deprecated");
-    expect(list[0]?.successor).toBe("THEME-003");
+    expect(list[0]?.successors).toEqual(["THEME-003"]);
     expect(list[0]?.pendingRefs).toEqual(["PEND-001"]);
     expect(list[2]?.status).toBe("active");
   });
@@ -75,8 +75,8 @@ describe("旧新対応の解決", () => {
     const resolution = resolveOldId(parseThemes(THEMES), "THEME-001");
     expect(resolution.status).toBe("resolved");
     if (resolution.status === "resolved") {
-      expect(resolution.chain).toEqual(["THEME-001", "THEME-003"]);
-      expect(resolution.resolvedId).toBe("THEME-003");
+      expect(resolution.resolvedIds).toEqual(["THEME-003"]);
+      expect(resolution.branches[0]?.path).toEqual(["THEME-001", "THEME-003"]);
     }
   });
 
@@ -85,9 +85,35 @@ describe("旧新対応の解決", () => {
     const resolution = resolveOldId(parseThemes(chained), "THEME-010");
     expect(resolution.status).toBe("resolved");
     if (resolution.status === "resolved") {
-      expect(resolution.resolvedId).toBe("THEME-012");
-      expect(resolution.chain).toEqual(["THEME-010", "THEME-011", "THEME-012"]);
+      expect(resolution.resolvedIds).toEqual(["THEME-012"]);
     }
+  });
+
+  test("1旧 → 2新の分割では全ての後継が旧識別の解決から到達できる", () => {
+    const split = `## THEME-020: 分割元テーマ\n\n- 状態: deprecated\n- 後継: THEME-021 と THEME-022 に分割\n\n## THEME-021: 分割先A\n\n- 状態: active\n\n## THEME-022: 分割先B\n\n- 状態: active\n`;
+    const resolution = resolveOldId(parseThemes(split), "THEME-020");
+    expect(resolution.status).toBe("resolved");
+    if (resolution.status === "resolved") {
+      expect(resolution.resolvedIds).toEqual(["THEME-021", "THEME-022"]);
+      expect(resolution.branches.map((branch) => branch.outcome)).toEqual(["active", "active"]);
+    }
+  });
+
+  test("分割の一部の後継が解決できない場合、到達した現行と到達不能な枝を区別して報告する", () => {
+    const partial = `## THEME-030: 分割元テーマ\n\n- 状態: deprecated\n- 後継: THEME-031 と THEME-999 に分割\n\n## THEME-031: 分割先A\n\n- 状態: active\n`;
+    const resolution = resolveOldId(parseThemes(partial), "THEME-030");
+    expect(resolution.status).toBe("partial");
+    if (resolution.status === "partial") {
+      expect(resolution.resolvedIds).toEqual(["THEME-031"]);
+      expect(resolution.unresolvable.map((branch) => branch.outcome)).toEqual(["unknown"]);
+    }
+  });
+
+  test("統合（2旧 → 1新）の解決を維持する", () => {
+    const merged = `## THEME-040: 旧テーマA\n\n- 状態: deprecated\n- 後継: THEME-042\n\n## THEME-041: 旧テーマB\n\n- 状態: deprecated\n- 後継: THEME-042\n\n## THEME-042: 統合先\n\n- 状態: active\n`;
+    const sections = parseThemes(merged);
+    expect(resolveOldId(sections, "THEME-040")).toMatchObject({ status: "resolved", resolvedIds: ["THEME-042"] });
+    expect(resolveOldId(sections, "THEME-041")).toMatchObject({ status: "resolved", resolvedIds: ["THEME-042"] });
   });
 
   test("後継を持たない旧テーマは terminal として区別する", () => {
@@ -102,8 +128,8 @@ describe("旧新対応の解決", () => {
   });
 
   test("後継参照の循環は cycle として解決せず報告する（fail-closed）", () => {
-    const cyclic = `## THEME-030: 循環A\n\n- 状態: deprecated\n- 後継: THEME-031\n\n## THEME-031: 循環B\n\n- 状態: deprecated\n- 後継: THEME-030\n`;
-    const resolution = resolveOldId(parseThemes(cyclic), "THEME-030");
+    const cyclic = `## THEME-050: 循環A\n\n- 状態: deprecated\n- 後継: THEME-051\n\n## THEME-051: 循環B\n\n- 状態: deprecated\n- 後継: THEME-050\n`;
+    const resolution = resolveOldId(parseThemes(cyclic), "THEME-050");
     expect(resolution.status).toBe("cycle");
   });
 });

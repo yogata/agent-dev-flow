@@ -11,16 +11,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs, printJson, fail, requireFlag } from "../lib/cli.ts";
-import { parseReceivedRecordMeta, type ReceivedRecordMeta } from "../lib/schema.ts";
-
-function parseFrontmatter(text: string, file: string): ReceivedRecordMeta {
-  const match = /^---\n([\s\S]*?)\n---/.exec(text);
-  if (match === null || match[1] === undefined) {
-    throw new Error(`${file}: 受領記録の frontmatter が検出できない`);
-  }
-  const parsed: unknown = Bun.YAML.parse(match[1]);
-  return parseReceivedRecordMeta(parsed, file);
-}
+import { parseReceivedRecordText } from "../lib/received-record.ts";
 
 const args = parseArgs(process.argv.slice(2));
 const dir = requireFlag(args, "dir");
@@ -31,8 +22,8 @@ try {
   const records = [];
   for (const entry of entries) {
     const file = join(dir, entry);
-    const meta = parseFrontmatter(await readFile(file, "utf8"), entry);
-    records.push({ file: entry, ...meta });
+    const parsed = parseReceivedRecordText(await readFile(file, "utf8"), entry);
+    records.push({ file: entry, ...parsed.meta });
   }
   const filtered = themeFilter === null ? records : records.filter((record) => record.theme === themeFilter);
   const withAdoption = filtered.map((record) => ({ ...record, adopted: record.adoptionBasis !== null }));

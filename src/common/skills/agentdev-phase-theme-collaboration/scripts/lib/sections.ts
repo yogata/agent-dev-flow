@@ -10,7 +10,8 @@ export interface ThemeSection {
   readonly id: string;
   readonly name: string;
   readonly status: string;
-  readonly successor: string | null;
+  /** 後継テーマの識別（分割時は複数。統合・廃止時は 0..1）。 */
+  readonly successors: readonly string[];
   readonly pendingRefs: readonly string[];
   readonly adoptionBasis: string | null;
   readonly detail: string;
@@ -28,7 +29,7 @@ export interface ThemeListEntry {
   readonly id: string;
   readonly name: string;
   readonly status: string;
-  readonly successor: string | null;
+  readonly successors: readonly string[];
   readonly pendingRefs: readonly string[];
 }
 
@@ -89,7 +90,7 @@ export function parseThemes(text: string): readonly ThemeSection[] {
       id: raw.id,
       name: raw.name,
       status: fields.get("状態") ?? "",
-      successor: successor !== null && successor.length > 0 ? extractThemeId(successor) : null,
+      successors: successor !== null && successor.length > 0 ? extractThemeIds(successor) : [],
       pendingRefs,
       adoptionBasis: adoptionBasisField,
       detail,
@@ -98,10 +99,16 @@ export function parseThemes(text: string): readonly ThemeSection[] {
   return sections;
 }
 
-/** 後継フィールドの自由記述からテーマ識別を抽出する。 */
-function extractThemeId(value: string): string | null {
-  const match = /THEME-\d+/.exec(value);
-  return match !== null ? match[0] : null;
+/**
+ * 後継フィールドの自由記述から後継テーマ識別をすべて抽出する（出現順・重複除去）。
+ * 分割（1つの旧テーマから複数の後継）では全後継を抽出する。
+ */
+function extractThemeIds(value: string): readonly string[] {
+  const ids: string[] = [];
+  for (const match of value.matchAll(/THEME-\d+/g)) {
+    if (!ids.includes(match[0])) ids.push(match[0]);
+  }
+  return ids;
 }
 
 /** issue-log.md を解析する。未決識別の重複は例外で拒否する。 */
@@ -135,44 +142,86 @@ export function deriveThemeList(sections: readonly ThemeSection[]): readonly The
     id: section.id,
     name: section.name,
     status: section.status,
-    successor: section.successor,
+    successors: section.successors,
     pendingRefs: section.pendingRefs,
   }));
 }
 
+/** 旧識別の解決における1枝の結果（旧識別から1後継を辿る経路）。 */
+export interface OldIdBranch {
+  /** 枝の経路（起点の旧識別から現行または終端・未解決までの識別順）。 */
+  readonly path: readonly string[];
+  readonly outcome: "active" | "terminal" | "unknown" | "cycle";
+  /** outcome が active のときの現行テーマ名。それ以外は null。 */
+  readonly resolvedName: string | null;
+}
+
 export type OldIdResolution =
-  | { readonly status: "resolved"; readonly chain: readonly string[]; readonly resolvedId: string; readonly resolvedName: string; readonly resolvedStatus: string }
-  | { readonly status: "terminal"; readonly chain: readonly string[]; readonly resolvedId: null }
-  | { readonly status: "unknown"; readonly chain: readonly string[]; readonly resolvedId: null }
-  | { readonly status: "cycle"; readonly chain: readonly string[]; readonly resolvedId: null };
+  | { readonly status: "resolved"; readonly branches: readonly OldIdBranch[]; readonly resolvedIds: readonly string[] }
+  | { readonly status: "partial"; readonly branches: readonly OldIdBranch[]; readonly resolvedIds: readonly string[]; readonly unresolvable: readonly OldIdBranch[] }
+  | { readonly status: "terminal"; readonly branches: readonly OldIdBranch[] }
+  | { readonly status: "unknown"; readonly branches: readonly OldIdBranch[] }
+  | { readonly status: "cycle"; readonly branches: readonly OldIdBranch[] };
 
 /**
- * 旧テーマ識別の後継チェーンを解決する（旧識別の安全な再接続の機械的部分）。
- * 後継参照を辿り、現行テーマ（active）・終端・未知識別・循環を区別する。
- * 循環は解決せず cycle として報告する（fail-closed）。
+ * 旧テーマ識別の後継を解決する（旧識別の安全な再接続の機械的部分）。
+ * 分割（1つの旧識別から複数の後継）では全後継の枝を辿り、現行 active に
+ * 到達した現行識別をすべて返す。いずれかの枝が到達不能（unknown・terminal・cycle）でも
+ * 到達した枝は解決結果に含め、到達不能な枝は unresolvable として区別して報告する
+ * （解決不能な部分は呼出側が保留する）。循環は解決せず報告する（fail-closed）。
  */
 export function resolveOldId(sections: readonly ThemeSection[], oldId: string): OldIdResolution {
   const byId = new Map(sections.map((section) => [section.id, section] as const));
-  const chain: string[] = [oldId];
-  let current = byId.get(oldId);
-  if (current === undefined) {
-    return { status: "unknown", chain, resolvedId: null };
+  const start = byId.get(oldId);
+  if (start === undefined) {
+    return { status: "unknown", branches: [{ path: [oldId], outcome: "unknown", resolvedName: null }] };
   }
-  while (current.successor !== null) {
-    if (chain.includes(current.successor)) {
-      return { status: "cycle", chain, resolvedId: null };
+  const branches: OldIdBranch[] = [];
+  const walk = (path: readonly string[], section: ThemeSection): void => {
+    if (section.successors.length === 0) {
+      if (section.status === "active") {
+        branches.push({ path, outcome: "active", resolvedName: section.name });
+        return;
+      }
+      branches.push({ path, outcome: "terminal", resolvedName: null });
+      return;
     }
-    chain.push(current.successor);
-    const next = byId.get(current.successor);
-    if (next === undefined) {
-      return { status: "unknown", chain, resolvedId: null };
+    for (const successor of section.successors) {
+      if (path.includes(successor)) {
+        branches.push({ path: [...path, successor], outcome: "cycle", resolvedName: null });
+        continue;
+      }
+      const next = byId.get(successor);
+      if (next === undefined) {
+        branches.push({ path: [...path, successor], outcome: "unknown", resolvedName: null });
+        continue;
+      }
+      walk([...path, successor], next);
     }
-    current = next;
+  };
+  walk([oldId], start);
+  const resolvedIds = [
+    ...new Set(
+      branches
+        .filter((branch) => branch.outcome === "active")
+        .map((branch) => branch.path[branch.path.length - 1] ?? "")
+        .filter((id) => id !== ""),
+    ),
+  ];
+  const unresolvable = branches.filter((branch) => branch.outcome !== "active");
+  if (resolvedIds.length > 0 && unresolvable.length === 0) {
+    return { status: "resolved", branches, resolvedIds };
   }
-  if (current.status === "active") {
-    return { status: "resolved", chain, resolvedId: current.id, resolvedName: current.name, resolvedStatus: current.status };
+  if (resolvedIds.length > 0) {
+    return { status: "partial", branches, resolvedIds, unresolvable };
   }
-  return { status: "terminal", chain, resolvedId: null };
+  if (branches.every((branch) => branch.outcome === "cycle")) {
+    return { status: "cycle", branches };
+  }
+  if (branches.every((branch) => branch.outcome === "unknown")) {
+    return { status: "unknown", branches };
+  }
+  return { status: "terminal", branches };
 }
 
 /** carried 状態（後継テーマへ引き継ぎ済み）の未決を抽出する（未決引継ぎの機械的部分）。 */

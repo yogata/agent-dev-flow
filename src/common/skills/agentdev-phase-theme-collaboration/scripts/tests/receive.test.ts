@@ -124,7 +124,9 @@ describe("再投入の扱い", () => {
   test("既存受領記録と同一のエントリは detected-duplicate になり、未処理分だけが新たに採否される", () => {
     const first = receiveReturnInput(SAMPLE_RETURN, ["E-001"], null, null);
     const second = receiveReturnInput(SAMPLE_RETURN, ["E-002"], first, "received/2026-10-13-THEME-001.md");
-    expect(second.counts.detectedDuplicate).toBe(1);
+    // prior に不採用記録を含めて同一本文の再投入を重複検出する（黙って新規受理しない）ため
+    // 不採用だった E-003 も重複として扱われ、E-002 だけが採否の変化として新たに受理される。
+    expect(second.counts.detectedDuplicate).toBe(2);
     const duplicate = second.entries.find((entry) => entry.id === "E-001");
     expect(duplicate?.disposition).toBe("detected-duplicate");
     expect(second.counts.accepted).toBe(1);
@@ -233,7 +235,8 @@ describe("再投入・内容変更の重複判定（REQ-110-027）", () => {
   test("(a) 同一入力の再投入: 確定済みエントリは重複として扱われ、既存の採用は失われない", () => {
     const first = receiveReturnInput(SAMPLE_RETURN, ["E-001"], null, null);
     const second = receiveReturnInput(SAMPLE_RETURN, ["E-002"], first, "received/2026-10-18-THEME-001.md");
-    expect(second.counts.detectedDuplicate).toBe(1);
+    // not-adopted を含む prior 索引により、不採用記録済みの E-003 の再投入も重複検出される。
+    expect(second.counts.detectedDuplicate).toBe(2);
     expect(second.entries.find((entry) => entry.id === "E-001")?.disposition).toBe("detected-duplicate");
     expect(second.entries.find((entry) => entry.id === "E-002")?.disposition).toBe("accepted");
     const firstAdoption = first.entries.find((entry) => entry.id === "E-001");
@@ -262,12 +265,31 @@ describe("再投入・内容変更の重複判定（REQ-110-027）", () => {
     expect(firstAdoption?.disposition).toBe("accepted");
   });
 
-  test("(c) 実質同一の入力（空白・改行のみの差）は内容同一として重複扱いになる", () => {
+  test("(c) 実質同一の入力（行末空白・空行のみの差）は内容同一として重複扱いになる", () => {
     const first = receiveReturnInput(SAMPLE_RETURN, ["E-001"], null, null);
-    const respaced = `## E-001: テーマAの具体化案\n\n     テーマAを具体化する案の本文です。     \n\n\n`;
+    const respaced = `## E-001: テーマAの具体化案\n\nテーマAを具体化する案の本文です。     \n\n\n`;
     const second = receiveReturnInput(respaced, [], first, "received/2026-10-18-THEME-001.md");
     expect(second.counts.detectedDuplicate).toBe(1);
     expect(second.entries.find((entry) => entry.id === "E-001")?.disposition).toBe("detected-duplicate");
+  });
+
+  test("(c) 行頭のインデント差（ネスト構造の変更）は意味のある差であり、同一内容と断定しない", () => {
+    const first = receiveReturnInput(SAMPLE_RETURN, ["E-001"], null, null);
+    const indented = `## E-001: テーマAの具体化案\n\n  テーマAを具体化する案の本文です。\n`;
+    const second = receiveReturnInput(indented, [], first, "received/2026-10-18-THEME-001.md");
+    const entry = second.entries.find((item) => item.id === "E-001");
+    expect(entry?.disposition).toBe("not-adopted");
+    expect(entry?.updatedFromPrior).toBe(true);
+    expect(second.counts.detectedDuplicate).toBe(0);
+  });
+
+  test("(c) リスト構造の変更（語の追加・行の増減）を含む本文は同一内容と断定しない", () => {
+    const first = receiveReturnInput(SAMPLE_RETURN, ["E-001"], null, null);
+    const restructured = `## E-001: テーマAの具体化案\n\nテーマAを具体化する案の本文です。\n- 追加された確認事項\n`;
+    const second = receiveReturnInput(restructured, [], first, "received/2026-10-18-THEME-001.md");
+    const entry = second.entries.find((item) => item.id === "E-001");
+    expect(entry?.disposition).toBe("not-adopted");
+    expect(entry?.updatedFromPrior).toBe(true);
   });
 
   test("bodyDigest は正規化本文の SHA-256（64桁16進）であり、エントリ本文を複写しない", () => {
@@ -312,6 +334,71 @@ describe("再投入・内容変更の重複判定（REQ-110-027）", () => {
     const second = receiveReturnInput(large, [], first, "prior.json");
     expect(second.counts.detectedDuplicate).toBe(200);
     expect(second.counts.accepted).toBe(0);
+  });
+});
+
+describe("不採用記録済み本文の再投入（重複誤認の是正）", () => {
+  test("not-adopted として記録した本文の再投入は detected-duplicate になり、黙って新規受理しない", () => {
+    const first = receiveReturnInput(SAMPLE_RETURN, [], null, null);
+    expect(first.entries.find((entry) => entry.id === "E-002")?.disposition).toBe("not-adopted");
+    const second = receiveReturnInput(SAMPLE_RETURN, [], first, "received/2026-10-18-THEME-001.md");
+    const entry = second.entries.find((item) => item.id === "E-002");
+    expect(entry?.disposition).toBe("detected-duplicate");
+    expect(second.counts.detectedDuplicate).toBe(3);
+  });
+
+  test("not-adopted 記録済みの同一本文への新たな採用指示は重複除外せず採否の変化として処理する", () => {
+    const first = receiveReturnInput(SAMPLE_RETURN, [], null, null);
+    const second = receiveReturnInput(SAMPLE_RETURN, ["E-002"], first, "received/2026-10-18-THEME-001.md");
+    const entry = second.entries.find((item) => item.id === "E-002");
+    expect(entry?.disposition).toBe("accepted");
+    expect(entry?.basis).toBe("user-explicit");
+    expect(entry?.updatedFromPrior).toBe(false);
+    expect(second.counts.detectedDuplicate).toBe(2);
+    expect(second.counts.accepted).toBe(1);
+  });
+});
+
+describe("採用指示の一意解決（異本文一括採用の防止）", () => {
+  test("同一入力内に同表題のエントリが複数あるとき表題指定の採用は判断不能として例外で拒否する", () => {
+    const text = `## E-001: 同じ表題の案\n\n本文Aです。\n\n## E-002: 同じ表題の案\n\n本文Bです。\n`;
+    expect(() => receiveReturnInput(text, ["同じ表題の案"], null, null)).toThrow(/一括採用/);
+  });
+
+  test("同一入力内に同識別子のエントリが複数あるとき id 指定の採用は判断不能として例外で拒否する", () => {
+    const text = `## E-001: 案A\n\n本文Aです。\n\n## E-001: 案B\n\n本文Bです。\n`;
+    expect(() => receiveReturnInput(text, ["E-001"], null, null)).toThrow(/一括採用/);
+  });
+
+  test("採用指示が 1エントリの id と別エントリの表題に同時に一致するときも判断不能として例外で拒否する", () => {
+    const text = `## E-001: 案A\n\n本文Aです。\n\n## E-002: E-001\n\n本文Bです。\n`;
+    expect(() => receiveReturnInput(text, ["E-001"], null, null)).toThrow(/一括採用/);
+  });
+
+  test("一意に解決できる表題指定の採用は従来どおり着火し、他のエントリを採用しない", () => {
+    const text = `## E-001: 案A\n\n本文Aです。\n\n## E-002: 案B\n\n本文Bです。\n`;
+    const result = receiveReturnInput(text, ["案B"], null, null);
+    expect(result.entries.find((entry) => entry.title === "案B")?.disposition).toBe("accepted");
+    expect(result.entries.find((entry) => entry.title === "案A")?.disposition).toBe("not-adopted");
+  });
+});
+
+describe("受領記録から構築した重複判定表（--prior-received の機械様式）", () => {
+  test("受領記録本文から再算出した digest 表を prior に渡すと同一本文が重複検出される", () => {
+    const digests = new Map([["E-001\u0000テーマAの具体化案", digestBody("テーマAを具体化する案の本文です。")]]);
+    const second = receiveReturnInput(SAMPLE_RETURN, [], { kind: "received-record-digests", digests, label: "received/2026-10-18-THEME-001.md" });
+    const entry = second.entries.find((item) => item.id === "E-001");
+    expect(entry?.disposition).toBe("detected-duplicate");
+    expect(second.priorReference).toBe("received/2026-10-18-THEME-001.md");
+  });
+
+  test("受領記録判定表との本文相違は updatedFromPrior になり新たな受理・採否の対象になる", () => {
+    const digests = new Map([["E-001\u0000テーマAの具体化案", digestBody("テーマAを具体化する案の本文です。")]]);
+    const modified = `## E-001: テーマAの具体化案\n\n本文を変更した版です。\n`;
+    const second = receiveReturnInput(modified, ["E-001"], { kind: "received-record-digests", digests, label: "received/2026-10-18-THEME-001.md" });
+    const entry = second.entries.find((item) => item.id === "E-001");
+    expect(entry?.disposition).toBe("accepted");
+    expect(entry?.updatedFromPrior).toBe(true);
   });
 });
 
