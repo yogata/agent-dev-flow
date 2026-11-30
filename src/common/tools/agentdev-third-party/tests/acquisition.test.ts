@@ -239,6 +239,109 @@ describe("途中失敗での非破壊と管理外上書きの拒否", () => {
     expect(second.action).toBe("updated");
     expect(await readPlacement("my-skill/SKILL.md")).toBe(SKILL_MD);
   });
+
+  test("管理対象の置換で書込系列が失敗した場合、backup から開始前状態へ復元される", async () => {
+    const declared = DECLARED_SOURCE();
+    const plan = await planTarget(env, "my-skill", declared);
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const first = await acquireTarget(env, "my-skill", declared, plan.resolved, plan.target.existing);
+    expect(first.ok).toBe(true);
+    const beforeSk = await readPlacement("my-skill/SKILL.md");
+    const beforeGuide = await readPlacement("my-skill/references/guide.md");
+
+    // 書込系列（provenance の時刻取得を含む）を故障させる環境。
+    // 取得失敗時に開始前状態を維持する（Design「非破壊性と上書き保護」）。
+    const failingNowEnv: AcquisitionEnv = {
+      ...env,
+      now: () => {
+        throw new Error("simulated clock failure during placement");
+      },
+    };
+    const plan2 = await planTarget(failingNowEnv, "my-skill", declared);
+    expect(plan2.ok).toBe(true);
+    if (!plan2.ok) return;
+    expect(plan2.target.existing).toBe("managed");
+
+    const outcome = await acquireTarget(failingNowEnv, "my-skill", declared, plan2.resolved, plan2.target.existing);
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.reason).toBe("placement-failed");
+    }
+
+    // backup からの復元: 開始前の内容・管理区分が維持される
+    expect(await readPlacement("my-skill/SKILL.md")).toBe(beforeSk);
+    expect(await readPlacement("my-skill/references/guide.md")).toBe(beforeGuide);
+    expect(await classifyExisting(skillsRoot, "my-skill")).toBe("managed");
+  });
+
+  test("ドライブ文字を含む entry path は拒否され、配置も残さない", async () => {
+    const spec = makeSourceSpecs();
+    spec.files.set("skills/my-skill/C:evil.md", "# drive letter\n");
+    const driveLetterMock = await startMockGitHubSource({
+      files: spec.files,
+      directories: spec.directories,
+    });
+    try {
+      const hostileEnv: AcquisitionEnv = {
+        fetcher: createGitHubSourceFetcher({
+          rawBaseUrl: driveLetterMock.rawBaseUrl,
+          apiBaseUrl: driveLetterMock.apiBaseUrl,
+        }),
+        skillsRoot,
+        stagingRoot,
+        now: env.now,
+      };
+      const declared = DECLARED_SOURCE();
+      const plan = await planTarget(hostileEnv, "my-skill", declared);
+      expect(plan.ok).toBe(true);
+      if (!plan.ok) return;
+
+      const outcome = await acquireTarget(hostileEnv, "my-skill", declared, plan.resolved, plan.target.existing);
+      expect(outcome.ok).toBe(false);
+      if (!outcome.ok) {
+        expect(outcome.reason).toBe("staging-failed");
+        expect(outcome.detail).toContain("unsafe path segment");
+        expect(outcome.detail).toContain(":");
+      }
+      const entries = await fs.readdir(skillsRoot);
+      expect(entries).toEqual([]);
+    } finally {
+      await driveLetterMock.stop();
+    }
+  });
+
+  test("symlink entry（外部リンク）は取得されず、実ファイルのみが配置される", async () => {
+    const symlinkMock = await startMockGitHubSource({
+      files: makeSourceSpecs().files,
+      directories: makeSourceSpecs().directories,
+      symlinkEntries: [{ dir: "skills/my-skill", name: "external-link.md" }],
+    });
+    try {
+      const symlinkEnv: AcquisitionEnv = {
+        fetcher: createGitHubSourceFetcher({
+          rawBaseUrl: symlinkMock.rawBaseUrl,
+          apiBaseUrl: symlinkMock.apiBaseUrl,
+        }),
+        skillsRoot,
+        stagingRoot,
+        now: env.now,
+      };
+      const declared = DECLARED_SOURCE();
+      const plan = await planTarget(symlinkEnv, "my-skill", declared);
+      expect(plan.ok).toBe(true);
+      if (!plan.ok) return;
+
+      const outcome = await acquireTarget(symlinkEnv, "my-skill", declared, plan.resolved, plan.target.existing);
+      expect(outcome.ok).toBe(true);
+      if (!outcome.ok) return;
+      expect(outcome.fileCount).toBe(4);
+      expect(await readPlacement("my-skill/SKILL.md")).toBe(SKILL_MD);
+      await expect(readPlacement("my-skill/external-link.md")).rejects.toThrow();
+    } finally {
+      await symlinkMock.stop();
+    }
+  });
 });
 
 async function listAll(root: string): Promise<string[]> {

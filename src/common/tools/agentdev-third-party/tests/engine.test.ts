@@ -177,7 +177,7 @@ describe("操作契約（読み戻し検証、dry-run 計画照合、不正 sour
   });
 
   test("未宣言の対象 Skill 名は失敗として報告する", async () => {
-    await writeDeclaration("skills:\n");
+    await writeDeclaration("skills: []\n");
     const result = await executeAcquire(env, { operation: "acquire", skill: "nope" });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -202,6 +202,82 @@ describe("操作契約（読み戻し検証、dry-run 計画照合、不正 sour
     expect(built.ok).toBe(false);
     if (built.ok) return;
     expect(built.failure.kind).toBe("path-unresolvable");
+  });
+});
+
+describe("dry-run の無副作用と計画後の変化", () => {
+  async function listTree(root: string): Promise<string[]> {
+    const results: string[] = [];
+    async function walk(dir: string): Promise<void> {
+      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          results.push(`${full}/`);
+          await walk(full);
+        } else {
+          results.push(full);
+        }
+      }
+    }
+    await walk(root);
+    return results.sort();
+  }
+
+  test("空配列の宣言は dry-run で正常 0 件として計画する", async () => {
+    await writeDeclaration('schema_version: "1.0"\nskills: []\n');
+    const result = await executeAcquire(env, { operation: "acquire", dryRun: true });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.success.report.summary.requested).toBe(0);
+    expect(result.success.report.targets).toEqual([]);
+    const entries = await fs.readdir(skillsRoot);
+    expect(entries).toEqual([]);
+  });
+
+  test("dry-run は transport を呼ばず、配置ルートと staging を変化させない", async () => {
+    await writeDeclaration(
+      "skills:\n" +
+        `  - name: alpha\n    source: https://github.com/${mock.owner}/${mock.repo}/tree/${mock.ref}/skills/alpha\n`,
+    );
+    const skillsBefore = await listTree(skillsRoot);
+    const stagingBefore = await listTree(stagingRoot);
+
+    const result = await executeAcquire(env, { operation: "acquire", dryRun: true });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.success.report.summary.requested).toBe(1);
+
+    // 無副作用: transport への要求 0 件、両ルートの状態不変
+    expect(mock.requests).toEqual([]);
+    expect(await listTree(skillsRoot)).toEqual(skillsBefore);
+    expect(await listTree(stagingRoot)).toEqual(stagingBefore);
+  });
+
+  test("dry-run 計画後に管理外の配置が出現した場合、取得は拒否され管理外の内容を保持する", async () => {
+    await writeDeclaration(
+      "skills:\n" +
+        `  - name: alpha\n    source: https://github.com/${mock.owner}/${mock.repo}/tree/${mock.ref}/skills/alpha\n`,
+    );
+    const dryRun = await executeAcquire(env, { operation: "acquire", dryRun: true });
+    expect(dryRun.ok).toBe(true);
+    if (!dryRun.ok) return;
+    expect(dryRun.success.report.summary.requested).toBe(1);
+
+    // 計画後の変化: 配置先に管理外のディレクトリを出現させる
+    const unmanagedPath = path.join(skillsRoot, "alpha");
+    await fs.mkdir(unmanagedPath, { recursive: true });
+    await fs.writeFile(path.join(unmanagedPath, "SKILL.md"), "# handcrafted-after-plan\n", "utf8");
+
+    const result = await executeAcquire(env, { operation: "acquire" });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.detail).toContain("refused");
+    }
+    expect(result.report?.conflicts.map((c) => c.name)).toEqual(["alpha"]);
+
+    // 管理外の内容は保持される（無断上書きされない）
+    const content = await fs.readFile(path.join(unmanagedPath, "SKILL.md"), "utf8");
+    expect(content).toBe("# handcrafted-after-plan\n");
   });
 });
 
