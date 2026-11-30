@@ -1,6 +1,6 @@
 ---
 title: ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決）
-status: draft
+status: accepted
 created: 2026-10-09
 updated: "2026-11-18"
 ---

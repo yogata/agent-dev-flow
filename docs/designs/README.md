@@ -184,7 +184,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | foundations/traceability-model.md | accepted | ADF Traceability モデル | Change / Evidence 中心の Traceability モデル（4 問いへの回答能力、永続情報と導出可能情報の分離、global completeness の位置づけ）の定義 |
 | foundations/durable-state-and-recovery.md | accepted | ADF durable state と再構成・恢復（配置表・権威移行・部分失敗調整） | durable state の 5 分類と配置表、状態と証跡の分離、導出可能情報の判定基準、再構成優先順位の全実行単位への一般化、権威移行点、部分失敗の調整の定義 |
 | foundations/runtime-execution-model.md | accepted | ADF Runtime 実行モデル（authority 格子・直列化単位・冪等経路・runtime 制御ループ） | 副作用 4 分類と authority 格子、直列化単位 5 種、冪等経路、直列化違反・競合検出時の意味論、runtime 制御ループ、fail-closed 適用範囲の定義 |
-| foundations/adopted-conventions.md | draft | ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決） | 採用済み工程・工程間関係・必須成果物（採用規約）の宣言・保存・解決機構、移行期デフォルトとの接続、未採用参照例を欠落と誤判定しない判定規則の定義。移行期棚卸し構造（旧 crosswalk）は 2026-11-18 に削除処分済み（記録は Git 履歴で担保）。2026-11-15 に joint triage (b) として棚卸し構造の内容更新と R-1/S-2 の再評価を実施済み（記録は Git 履歴で担保） |
+| foundations/adopted-conventions.md | accepted | ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決） | 採用済み工程・工程間関係・必須成果物（採用規約）の宣言・保存・解決機構、移行期デフォルトとの接続、未採用参照例を欠落と誤判定しない判定規則の定義。移行期棚卸し構造（旧 crosswalk）は 2026-11-18 に削除処分済み（記録は Git 履歴で担保）。2026-11-15 に joint triage (b) として棚卸し構造の内容更新と R-1/S-2 の再評価を実施済み（記録は Git 履歴で担保） |
 
 #### responsibilities/（文書種別、成果物責務）
 

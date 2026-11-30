@@ -7,13 +7,15 @@
 // - 正式確定と最終的な要求充足は別判定であり、設計成果物の正式確定をもって
 //   最終的な要求充足済みと判定しないこと
 //
-// 正式確定の判定条件（決定的に確認できるもの）:
+// 構造的成立と証拠一覧の提供（決定的に確認できる機械事実）:
 // 1. 成果物が実在する
 // 2. 成果物が当該工程の意味役割を所有する（自らの宣言または配置規約で解決できる）
 // 3. 上流整合: 指定した上流要求行が現行要件として存在し、かつ成果物への対応宣言が
 //    存在する（対応宣言の解析は agentdev-traceability coverage の消費）
 // 4. 必要な検証の成立: 指定した検証根拠が実在し、検証の意味役割を持つ
 //
+// 本判定器は構造的成立とその証拠一覧の提供だけを行い、確定を表す判定値
+// （finalized、confirmed）を返さない。正式確定可否の意味判断は Workflow 側が所有する。
 // 正式確定は後続工程の成果物（例: 実装成果物）を要求しない。
 // requirementSatisfaction は常に not-assessed-by-this-tool を返す。正式確定と最終的な
 // 要求充足の別判定の構造保証であり、本判定器は確定から要求充足を導出しない。
@@ -50,7 +52,6 @@ export interface FinalizationAssessment {
   readonly roleOwned: boolean;
   readonly upstreamAlignment: UpstreamAlignment;
   readonly verificationEvidence: VerificationEvidence;
-  readonly finalized: boolean;
   /**
    * 最終的な要求充足の判定。正式確定をもって要求充足済みと
    * 判定しない構造保証。要求充足の最終判定は後続工程（実装・検証）の結果を
@@ -154,14 +155,6 @@ export function assessFinalization(
   }
 
   const roleOwned = artifactRoles.includes(phase);
-  const finalized =
-    artifactExists &&
-    roleOwned &&
-    upstream.length > 0 &&
-    unknownRequirementLines.length === 0 &&
-    undeclaredRelations.length === 0 &&
-    verification.length > 0 &&
-    missingVerification.length === 0;
 
   return {
     artifact: normalizedArtifact,
@@ -181,7 +174,6 @@ export function assessFinalization(
       resolved: resolvedVerification,
       missing: missingVerification,
     },
-    finalized,
     requirementSatisfaction: {
       status: "not-assessed-by-this-tool",
       reason:

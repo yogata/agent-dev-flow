@@ -37,8 +37,8 @@ afterEach(() => {
 });
 
 describe("assessFinalization", () => {
-  test("finalizes a design artifact before implementation exists (REQ-105-006)", () => {
-    // 後続工程（実装）の成果物を要求せず、設計工程の成果物を確定できる
+  test("provides structural establishment for a design artifact before implementation exists (REQ-105-006)", () => {
+    // 後続工程（実装）の成果物を要求せず、設計工程の成果物の構造的成立を確認できる
     const result = assessFinalization(
       root,
       DESIGN_ARTIFACT,
@@ -47,14 +47,29 @@ describe("assessFinalization", () => {
       [VERIFICATION_TEST],
       artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]),
     );
-    expect(result.finalized).toBe(true);
+    expect(result.artifactExists).toBe(true);
     expect(result.roleOwned).toBe(true);
     expect(result.upstreamAlignment.aligned).toEqual([UPSTREAM_REQ]);
     expect(result.verificationEvidence.resolved).toEqual([VERIFICATION_TEST]);
   });
 
-  test("never derives requirement satisfaction from finalization (REQ-105-007)", () => {
-    // 設計成果物の正式確定をもって最終的な要求充足済みと判定しない構造保証
+  test("never returns a finalization judgment value (REQ-105-011)", () => {
+    // 構造的成立だけでは確定を表さない: 確定を表す判定値（finalized）を返さない
+    const established = assessFinalization(
+      root,
+      DESIGN_ARTIFACT,
+      "design",
+      [UPSTREAM_REQ],
+      [VERIFICATION_TEST],
+      artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]),
+    );
+    expect(Object.hasOwn(established, "finalized")).toBe(false);
+    const incomplete = assessFinalization(root, DESIGN_ARTIFACT, "design", [], [], artifactCoverageJson([]));
+    expect(Object.hasOwn(incomplete, "finalized")).toBe(false);
+  });
+
+  test("never derives requirement satisfaction from structural establishment (REQ-105-007)", () => {
+    // 構造的成立の確認をもって最終的な要求充足済みと判定しない構造保証
     const result = assessFinalization(
       root,
       DESIGN_ARTIFACT,
@@ -63,22 +78,22 @@ describe("assessFinalization", () => {
       [VERIFICATION_TEST],
       artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]),
     );
-    expect(result.finalized).toBe(true);
     expect(result.requirementSatisfaction.status).toBe("not-assessed-by-this-tool");
     expect(result.requirementSatisfaction.reason.length).toBeGreaterThan(0);
   });
 
-  test("does not finalize when no upstream is requested (fail-closed)", () => {
+  test("does not align upstream when no upstream is requested (fail-closed)", () => {
     const result = assessFinalization(root, DESIGN_ARTIFACT, "design", [], [VERIFICATION_TEST], artifactCoverageJson([]));
-    expect(result.finalized).toBe(false);
+    expect(result.upstreamAlignment.aligned).toEqual([]);
   });
 
-  test("does not finalize when verification evidence is absent (fail-closed)", () => {
+  test("does not resolve verification when verification evidence is absent (fail-closed)", () => {
     const result = assessFinalization(root, DESIGN_ARTIFACT, "design", [UPSTREAM_REQ], [], artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]));
-    expect(result.finalized).toBe(false);
+    expect(result.verificationEvidence.resolved).toEqual([]);
+    expect(result.verificationEvidence.missing).toEqual([]);
   });
 
-  test("does not finalize when upstream references an unknown requirement line", () => {
+  test("does not align upstream when it references an unknown requirement line", () => {
     const result = assessFinalization(
       root,
       DESIGN_ARTIFACT,
@@ -87,19 +102,18 @@ describe("assessFinalization", () => {
       [VERIFICATION_TEST],
       artifactCoverageJson([{ reqId: UNKNOWN_REQ, role: "design", line: 1 }]),
     );
-    expect(result.finalized).toBe(false);
     expect(result.upstreamAlignment.unknownRequirementLines).toEqual([UNKNOWN_REQ]);
     expect(result.upstreamAlignment.aligned).toEqual([]);
   });
 
-  test("does not finalize when upstream alignment lacks a declared relation", () => {
-    // 上流整合の決定的根拠（対応宣言）が無い場合、確定させない
+  test("does not align upstream when alignment lacks a declared relation", () => {
+    // 上流整合の決定的根拠（対応宣言）が無い場合、整合した構造事実を提供しない
     const result = assessFinalization(root, DESIGN_ARTIFACT, "design", [UPSTREAM_REQ], [VERIFICATION_TEST], artifactCoverageJson([]));
-    expect(result.finalized).toBe(false);
     expect(result.upstreamAlignment.undeclaredRelations).toEqual([UPSTREAM_REQ]);
+    expect(result.upstreamAlignment.aligned).toEqual([]);
   });
 
-  test("does not finalize when the artifact is missing", () => {
+  test("reports a missing artifact as a structural fact", () => {
     const result = assessFinalization(
       root,
       "docs/designs/ghost.md",
@@ -108,19 +122,16 @@ describe("assessFinalization", () => {
       [VERIFICATION_TEST],
       artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }], "docs/designs/ghost.md"),
     );
-    expect(result.finalized).toBe(false);
     expect(result.artifactExists).toBe(false);
   });
 
-  test("does not finalize when verification evidence is missing on disk or not verification-typed", () => {
+  test("does not resolve verification evidence missing on disk or not verification-typed", () => {
     const ghost = "tests/ghost.test.ts";
     const notVerification = createArtifact("src/helper.ts");
     const missingType = assessFinalization(root, DESIGN_ARTIFACT, "design", [UPSTREAM_REQ], [ghost], artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]));
-    expect(missingType.finalized).toBe(false);
     expect(missingType.verificationEvidence.missing).toEqual([ghost]);
 
     const wrongType = assessFinalization(root, DESIGN_ARTIFACT, "design", [UPSTREAM_REQ], [notVerification], artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]));
-    expect(wrongType.finalized).toBe(false);
     expect(wrongType.verificationEvidence.missing).toEqual([notVerification]);
   });
 
@@ -134,7 +145,7 @@ describe("assessFinalization", () => {
     expect(ARTIFACT_PHASES).toEqual(["requirement", "decision", "design", "implementation", "verification"]);
   });
 
-  test("does not mutate the artifact or repository state when finalizing", () => {
+  test("does not mutate the artifact or repository state when assessing", () => {
     // 判定は確定操作を伴わない: 判定の実行前後で成果物の内容・frontmatter・状態が変化しない
     const before = readFileSync(join(root, DESIGN_ARTIFACT), "utf-8");
     const result = assessFinalization(
@@ -145,7 +156,7 @@ describe("assessFinalization", () => {
       [VERIFICATION_TEST],
       artifactCoverageJson([{ reqId: UPSTREAM_REQ, role: "design", line: 1 }]),
     );
-    expect(result.finalized).toBe(true);
+    expect(result.artifactExists).toBe(true);
     const after = readFileSync(join(root, DESIGN_ARTIFACT), "utf-8");
     expect(after).toBe(before);
   });
