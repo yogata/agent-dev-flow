@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assessDesignBasis } from "../lib/design-basis.ts";
 import { resolveBasis } from "../../../agentdev-adopted-conventions/scripts/lib/resolve.ts";
+import type { SchemaIssue } from "../../../agentdev-adopted-conventions/scripts/lib/schema.ts";
 import type { RequirementCoverageRelation } from "../lib/coverage-report.ts";
 
 let root: string;
@@ -108,7 +109,7 @@ describe("単一の有効規約解決の消費（独自の解決経路を持た�
     ].join("\n"));
     const assessment = assessDesignBasis(root, coverageJson([]));
     expect(assessment.basis).toBe("unresolvable");
-    expect(assessment.issues?.some((i) => String((i as { detail?: string }).detail).includes("循環"))).toBe(true);
+    expect(assessment.issues?.some((i) => (i as SchemaIssue).detail?.includes("循環"))).toBe(true);
   });
 });
 
