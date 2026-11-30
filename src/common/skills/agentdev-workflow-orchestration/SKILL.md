@@ -73,7 +73,7 @@ case-run は常に単一 Issue を処理するため、case-run workflow 内に�
 
 ### driver サブエージェント引き継ぎプロンプト制約
 
-Windows + ジャンクション環境の worktree では `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が空になる（ジャンクション未伝播）。
+Windows + ジャンクション環境の worktree では `.agents/skills/agentdev-*`、`.opencode/commands/agentdev/` が空になる（ジャンクション未伝播）。
 実行担当サブエージェントへ引き継ぐプロンプトには、以下を**必須項目**として明記する。
 
 - 構造化文脈（10意味）を構造化して含めること。意味の一覧と直列化形式は `agentdev-case-run-execution-adapter` スキルの委譲プロンプト雛形「構造化文脈の直列化（委譲時）」を参照
@@ -98,7 +98,7 @@ Windows + ジャンクション環境の worktree では `.opencode/skills/agent
 | 自律修正ループ、CI 対応ループ、エラー | `references/self-healing-and-errors.md`（自律修正ループ、CI対応、エラー回復マップ） |
 | サブエージェント編集安全手順 | `references/subagent-protocol.md`（oldString最小化、Read検証、大規模ファイル分割、AST-grep推奨、driver 起動プロンプトテンプレート（Windows + ジャンクション環境）） |
 
-case-run 内部 lifecycle 段階の実装本体は `agentdev-workflow-case-run` Workflow Skill（`.opencode/skills/agentdev-workflow-case-run/SKILL.md`）。
+case-run 内部 lifecycle 段階の実装本体は `agentdev-workflow-case-run` Workflow Skill（`.agents/skills/agentdev-workflow-case-run/SKILL.md`）。
 command 本文内で case-run を参照する場合はこちらを使用。
 
 ## See Also

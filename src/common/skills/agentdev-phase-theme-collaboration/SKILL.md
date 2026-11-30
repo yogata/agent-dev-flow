@@ -111,7 +111,7 @@ Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）か�
 | `scripts/src/themes.ts` | テーマ一覧の導出・旧新解決・未決連携・採用主張の照合 | `--themes-file`、`--pending-file`、`--resolve-old`、`--assess-adoption true` | 導出結果（JSON。`--assess-adoption true` で採用主張の分類を含める） |
 | `scripts/src/received.ts` | 受領済み知見の照会 | `--dir`（received ディレクトリ）、`--theme` | 受領情報の一覧（JSON） |
 
-実行は bun 起点で、配布投影側（`bun ./.opencode/skills/agentdev-phase-theme-collaboration/scripts/src/...`）または原本パス直指定で実行する。GitHub 版・Local 版のいずれの正規利用経路からも同一の JSON を返す。I/O 契約の詳細は `scripts/README.md` を参照する。
+実行は bun 起点で、配布投影側（`bun ./.agents/skills/agentdev-phase-theme-collaboration/scripts/src/...`）または原本パス直指定で実行する。GitHub 版・Local 版のいずれの正規利用経路からも同一の JSON を返す。I/O 契約の詳細は `scripts/README.md` を参照する。
 
 ## 責務境界
 

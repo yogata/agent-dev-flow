@@ -98,7 +98,7 @@ AgentDevFlow で使う用語の定義。
 | 用語 | 定義 |
 |------|------|
 | Command | 実行手順の一次参照。原本は `src/common/commands/agentdev/`、配置先は `.opencode/commands/agentdev/` に配置 |
-| Skill | 判定基準、共通知識、宣言的ルールの一次参照。原本は `src/common/skills/agentdev-*`、配置先は `.opencode/skills/agentdev-*` に配置 |
+| Skill | 判定基準、共通知識、宣言的ルールの一次参照。原本は `src/common/skills/agentdev-*`、配置先は `.agents/skills/agentdev-*` に配置 |
 | Template | Issue/PR 本文の出力構造。Skill 配下 `templates/` に配置 |
 | Script | ガードレール、検査、補助処理の実行可能ロジック。Skill 配下 `scripts/` に配置 |
 | 原本（source） | `src/common/` 配下の正規の定義ファイル（共通原本）。AgentDevFlow 本体の command/skill/template はここに配置され、ホスト別接続領域（`src/opencode/`、`src/senpi/`）は各ホスト用の接続定義を配置する |

@@ -58,7 +58,7 @@ REQファイル修正が必要なバグ修正は feature に昇格する（work_
 `scripts/` 配下の決定的スクリプトが、本スキルが規定する REQ/Decision 採番、要件行 ID 採番を機械的に実行する（design-principles.md 第5節「Script は決定的でテスト可能な処理を担う」、REQ、「Script 所有権と委譲契約」）。
 LLM 推論で実行していた決定的処理をスクリプトへ委譲することで、番号の重複、欠番埋めを確実に防止する。
 
-配置先: `.opencode/skills/agentdev-req-file-manager/scripts/`（REQ/Decision 固有採番）。
+配置先: `.agents/skills/agentdev-req-file-manager/scripts/`（REQ/Decision 固有採番）。
 実装は TypeScript、決定的（純粋関数）、テスト付き（`tests/*.test.ts`、REQ）である。
 
 > **移管済み script**:

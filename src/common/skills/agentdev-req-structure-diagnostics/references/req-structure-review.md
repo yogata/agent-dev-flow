@@ -100,7 +100,7 @@ document-model Design の Design Separation Criteria に基づき、現行 REQ �
 ## 配布物 ID 汚染検出
 
 AgentDevFlow 内部 ID（`REQ-XXXX`/`ADR-XXXX`/`SPEC-{KIND}-{NNN}`/`IR-XX` 等）が配布物に残留していないかを検出する。
-配布物（`.opencode/commands/agentdev/`、`.opencode/skills/agentdev-*/`）は AgentDevFlow 利用者が読む成果物であり、内部 ID はノイズとなるため記述しない。
+配布物（`.opencode/commands/agentdev/`、`.agents/skills/agentdev-*/`）は AgentDevFlow 利用者が読む成果物であり、内部 ID はノイズとなるため記述しない。
 
 ### 検査対象
 

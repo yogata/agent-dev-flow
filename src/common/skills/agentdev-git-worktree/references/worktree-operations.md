@@ -130,7 +130,7 @@ worktree は独立した working tree を持つため、本体リポジトリ直
 
 ### gitignore 対象ファイル受け渡し不可
 
-worktree は独立した working tree であるため、メインリポジトリで `.gitignore` 対象となっているファイル（`.opencode/skills/agentdev-*/` ジャンクション配下、`.agentdev-plugin/` 等）は worktree 側へ受け渡しできない。
+worktree は独立した working tree であるため、メインリポジトリで `.gitignore` 対象となっているファイル（`.agents/skills/agentdev-*/` ジャンクション配下、`.agentdev-plugin/` 等）は worktree 側へ受け渡しできない。
 worktree 内で当該ファイルを参照する検査は失敗する。
 
 worktree 内で gitignore 対象ファイルを参照・編集する必要がある場合は、`git add -f` で強制追加して worktree の working tree に存在させるか、source 側ツリー（SoT パス）へ fallback して参照する。
@@ -185,7 +185,7 @@ bun test によるフル suite 実行は、次の環境前提を踏まえて実�
 
 ### junction 依存 checker の skip 挙動
 
-`.opencode/skills/agentdev-*` ジャンクションは worktree へ伝播しない。
+`.agents/skills/agentdev-*` ジャンクションは worktree へ伝播しない。
 このため junction の存在を前提とする checker（`checkSourceProjectionConsistency` 等）は worktree 内で偽陽性を発生させる。
 
 junction 依存 checker は worktree 実行時（`isInsideWorktree` 判定で worktree 内と判定された場合）に skip する。
@@ -202,7 +202,7 @@ ls .opencode/plugins/ 2>/dev/null || echo "(plugins junction 未伝播)"
 ```
 
 junction 系 skill scripts および plugins 系 gate を用いる検査で、skip せずに実行する必要がある読取系 check は、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行できる。
-worktree 内から `.opencode/skills/agentdev-*` 配下の script を直接実行すると junction 未伝播により Module not found で失敗するため、script の起動パスを main root 実体側へ置き、検査対象だけを worktree へ向ける。
+worktree 内から `.agents/skills/agentdev-*` 配下の script を直接実行すると junction 未伝播により Module not found で失敗するため、script の起動パスを main root 実体側へ置き、検査対象だけを worktree へ向ける。
 
 `.opencode/plugins/` 配下の junction も worktree へ未伝播である。textlint final gate（`agentdev-textlint-guard` plugin）も同様に、配布投影実体を直接起動せず、src 側原本の main root 実体から起動する。実在引数は `--root <project-root>` と `--json` であり、`--files` は受け付けない。そのため gate は検査対象 root 全体に対して実行し、変更ファイル限定が必要な場合は `--files` 併用に対応する checker 側の gate で行う。
 

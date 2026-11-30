@@ -284,7 +284,7 @@ Source path は agent-dev-flow 開発リポジトリ内でのみ有効であり�
 
 **✅ OK（テンプレート参照時は実行時パスを使用する）**:
 ```markdown
-テンプレート `.opencode/skills/agentdev-workflow-templates/templates/pr_desc.md` を読み込む
+テンプレート `.agents/skills/agentdev-workflow-templates/templates/pr_desc.md` を読み込む
 ```
 
 **❌ NG（source path は実行時環境でアクセス不可）**:
