@@ -6,7 +6,7 @@
 ## 目次
 
 - STEP-1: 入力読込・正規化
-- STEP-2: 評価（分類・8軸・evaluation-report）
+- STEP-2: 評価（分類・意味評価・evaluation-report）
 - STEP-3: 判定（廃棄判定・既存対策確認）
 - STEP-4: review（adversarial-review）
 
@@ -14,7 +14,7 @@
 
 ### Purpose
 
-inbox.md の学びエントリを読み込み、旧フォーマットを正規化する。
+inbox.md の学びエントリを読み込み、13フィールド schema へ正規化する。
 deferred.md はインデックススキャン → 候補エントリ本文読込の2フェーズで読み込む。
 
 ### Input Resolution
@@ -39,7 +39,7 @@ grep により `^## ` 見出し行とタグ行を抽出し、{見出し, タグ,
 候補選択は過剰包含（recall 向上フィルタ）とし、次のいずれかで候補に加える: a) タグ1つでも一致、b) 見出しトークンが問題事象の固有名詞と一致、c) 常に直近20エントリ。
 候補選択は duplicate 判定そのものを行わず、判定は候補エントリ本文読込後の突合で行う。
 全面読みは既定経路から除外し、次の3類型の inbox エントリは deferred.md 全面読みへフォールバックする: 候補0件の inbox エントリ、タグ・見出しトークンのいずれでもマッチせず候補に上がらない inbox エントリ、候補本文読込後も判定が曖昧な inbox エントリ。
-旧フォーマット正規化の対象区分は inbox.md が全面読込・正規化、deferred.md が候補本文のみ解析対象である（解析時のみ。元ファイルは不変）
+schema 正規化の対象区分は inbox.md が全面読込・正規化、deferred.md が候補本文のみ解析対象である（解析時のみ。元ファイルは不変）
 
 ### Result
 
@@ -58,16 +58,16 @@ grep により `^## ` 見出し行とタグ行を抽出し、{見出し, タグ,
 
 - inbox.md / deferred.md 実ファイルからインデックススキャン・候補選択・読込・正規化を再構築できる。元ファイルを変更しないため再実行に副作用がない
 
-## STEP-2: 評価（分類・8軸・evaluation-report）
+## STEP-2: 評価（分類・意味評価・evaluation-report）
 
 ### Purpose
 
-正規化済みエントリを問題クラスへ分類し、8軸評価でスコアリングし、evaluation-report.md を生成・更新する。
+正規化済みエントリを問題クラスへ分類し、意味評価（評価根拠の意味記述）を行い、evaluation-report.md を生成・更新する。
 
 ### Input Resolution
 
 - STEP-1 の正規化済みエントリ群（中断時は inbox.md 実ファイルから STEP-1 を再構築して導出する）
-- 問題クラス分類基準、8軸評価ディメンション、evaluation-report schema は `agentdev-learning-pipeline` の公開操作契約に従う
+- 問題クラス分類基準、意味評価の方針、evaluation-report schema は `agentdev-learning-pipeline` の公開操作契約に従う
 
 ### Preconditions
 
@@ -75,14 +75,14 @@ grep により `^## ` 見出し行とタグ行を抽出し、{見出し, タグ,
 
 ### Procedure
 
-1. 問題クラス分類を行う（根本原因 + 再発条件 + 予防策が同じ単位、最小2エントリ）
-2. 8軸評価スコアリングを行う（加重合計 /40）
+1. 問題クラス分類を行う（根本原因 + 再発条件 + 予防策が同じ単位。単独のエントリも1つの問題クラスとして評価対象とする）
+2. 多軸評価を行う（固定軸・点数採点を設けず、評価観点を対象に応じて動的に選択し、評価根拠を意味記述する。単一の重要観測も評価対象とする）
 3. 禁止条件フィルタリングゲートを適用する（Decision 候補除外。`agentdev-decision-guidelines` の除外基準を必須適用）
 4. evaluation-report.md を生成・更新する（毎回上書き。履歴蓄積しない）
 
 ### Result
 
-- 問題クラス分類、8軸評価スコア、evaluation-report.md
+- 問題クラス分類、多軸評価の評価根拠、evaluation-report.md
 
 ### Evidence
 
@@ -90,7 +90,7 @@ grep により `^## ` 見出し行とタグ行を抽出し、{見出し, タグ,
 
 ### Completion Verification
 
-- 全エントリが問題クラスへ分類され、8軸評価が付与されていること
+- 全エントリが問題クラスへ分類され、評価根拠が意味記述されていること
 - evaluation-report.md に評価根拠が反映されていること
 
 ### Resume-Idempotency
@@ -119,7 +119,7 @@ grep により `^## ` 見出し行とタグ行を抽出し、{見出し, タグ,
 deferred.md 既存エントリとの突合は、STEP-1 で選択した候補エントリ本文に対して行う。
 全面読みは既定経路から除外されており、STEP-1 の3類型フォールバック（候補0件・候補に上がらないエントリ・判定曖昧）の inbox エントリのみ deferred.md 全面読みの対象となる
 2. 昇華可能性評価を行う。
-8軸評価スコア、禁止条件フィルタリングゲート、既存対策照合を基に昇華可否を判定する。
+多軸評価の評価根拠、禁止条件フィルタリングゲート、既存対策照合を基に昇華可否を判定する。
 無条件の自動REQ化は禁止する。
 既存対策照合は、STEP-1 と同じ deferred.md 候補集合（候補エントリ本文）に対して行う
 3. 既存対策確認を行い、既存事実の整備状況を確定する（実現先の選択は行わない）
@@ -154,7 +154,7 @@ evaluation-report.md を adversarial-review で検証し、accepted finding を�
 
 - STEP-2 / STEP-3 の結果が反映された evaluation-report.md（durable state）
 - learning-promote の候補判断、呼出タイミング、evaluation-report 戻しループの実行詳細は `agentdev-learning-pipeline` の公開操作契約に従う
-- 共通 caller integration 契約の正規所有者は adversarial-review Design である
+- 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` である
 
 ### Preconditions
 
@@ -169,7 +169,7 @@ skip 条件は inbox.md エントリが1件のみで既存対策との重複が�
 skip 判断のためだけの新規 HITL、承認点は追加しない
 2. **ユーザー明示指示時**: ユーザーが review の実施を明示的に指示した場合は通常のユーザー指示としてその場で実行する（専用の検出・フラグ・保存・伝播・skip 条件の専用上書き処理を持たない）。ただし evaluation-report.md 反映済みは引き続き必須とする
 3. **review 呼出**: 発動と判定された場合のみ `agentdev-adversarial-review` を起動する。
-review 対象は evaluation-report.md のみとする（正規化結果、問題クラス分類、8軸評価スコア、廃棄判定、既存対策照合結果）。
+review 対象は evaluation-report.md のみとする（正規化結果、問題クラス分類、多軸評価の評価根拠、廃棄判定、既存対策照合結果）。
 inbox → deferred 移動、prune、commit/push 等の不可逆処理は未実行であることを確認する
 4. **accepted finding 反映**: 本 workflow が責任を持って判定対象へ反映する。adversarial-review 自身は反映を行わない
 5. **evaluation-report 戻しループ**: review 反映時（review 対象の意味内容が変更された場合）は STEP-2 へ戻り、STEP-2（evaluation-report 生成・更新）→ STEP-3（廃棄判定）→ STEP-4 発動条件判定 → 再 review 発動条件（新たな本質的争点が生じ得る場合）を満たす場合のみ再 review、の順で再実行する。
