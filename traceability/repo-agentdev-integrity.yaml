@@ -87,3 +87,5 @@ verification:
     - REQ-050-011
     - REQ-052-006
     - REQ-052-007
+  src/common/skills/repo-agentdev-integrity/scripts/tests/cli-advisory-report-level.e2e.test.ts:
+    - REQ-010-086
