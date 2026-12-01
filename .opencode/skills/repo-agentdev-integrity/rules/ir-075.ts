@@ -1,7 +1,9 @@
-// rules/ir-075.ts — ir-file-size（250 行上限・DEC-065 決定5）。
+// rules/ir-075.ts — ir-file-size（行数・UTF-8 バイト数の二軸上限・DEC-065 決定5）。
 // ルール詳細: docs/designs/integrity/rules/IR-075-ir-file-size.md
-// 判定: YAML Frontmatter を含む総行数 250 行超過が違反。バイト数のみの超過は違反としない。
-// **/references/**/*.md は判定対象から除外する。違反メッセージには行数とバイト数の両方を出力する。
+// 判定: YAML Frontmatter を含む総行数と UTF-8 実バイト数（末尾の単一改行は行に数えない）。
+// SKILL.md と references/ は 250 行または 12,288 バイト、commands/ は 200 行または
+// 10,240 バイト。行のみ・バイトのみ・双方の超過を区別して検出し、references/ も検査対象。
+// 違反の severity は warning で報告する（上限違反の正規検査失敗化〔hard fail〕は後続単位で有効化）。
 
 import type {
   IntegrityContext,
@@ -9,13 +11,27 @@ import type {
   RuleViolation,
 } from "../engine/types.ts";
 
-const MAX_LINES = 250;
+/** 種別ごとの文書上限（行数と UTF-8 バイト数）。 */
+export interface Ir075DocLimit {
+  lines: number;
+  bytes: number;
+}
+
+/** 対象種別。commands 配下 / references 配下 / SKILL.md 本体。 */
+export type Ir075TargetKind = "skill" | "references" | "command";
+
+/** 超過区分。行のみ / バイトのみ / 双方。 */
+export type Ir075ExcessKind = "lines-only" | "bytes-only" | "both";
+
+export const IR075_SKILL_DOC_LIMIT: Ir075DocLimit = { lines: 250, bytes: 12288 };
+export const IR075_COMMAND_DOC_LIMIT: Ir075DocLimit = { lines: 200, bytes: 10240 };
+
 const RULE_ID = "IR-075";
 
 export const IR075_TARGET_GLOBS = [
-  "src/common/commands/agentdev/**/*.md",
-  "src/common/skills/agentdev-*/SKILL.md",
-  "src/common/skills/agentdev-*/references/*.md",
+  "src/common/commands/**/*.md",
+  "src/common/skills/*/SKILL.md",
+  "src/common/skills/*/references/**/*.md",
 ] as const;
 
 /**
@@ -29,9 +45,27 @@ export function countFileLines(rawContent: string): number {
   return text.split("\n").length;
 }
 
-// references/**/*.md 除外（DEC-065 決定5・AG-011 の exemption）。
-export function isReferencesExempt(filePath: string): boolean {
-  return /\/references\/[^/]*\.md$/.test(filePath);
+/** 対象パスの種別を判定する（commands 配下 / references 配下 / SKILL.md 本体）。 */
+export function classifyIr075Target(relPath: string): Ir075TargetKind {
+  if (relPath.startsWith("src/common/commands/")) return "command";
+  if (relPath.includes("/references/")) return "references";
+  return "skill";
+}
+
+export function ir075LimitFor(kind: Ir075TargetKind): Ir075DocLimit {
+  return kind === "command" ? IR075_COMMAND_DOC_LIMIT : IR075_SKILL_DOC_LIMIT;
+}
+
+export function ir075ExcessKind(
+  lineCount: number,
+  byteCount: number,
+  limit: Ir075DocLimit,
+): Ir075ExcessKind {
+  const linesOver = lineCount > limit.lines;
+  const bytesOver = byteCount > limit.bytes;
+  if (linesOver && bytesOver) return "both";
+  if (linesOver) return "lines-only";
+  return "bytes-only";
 }
 
 function collectTargets(ctx: IntegrityContext): string[] {
@@ -52,27 +86,29 @@ export const ir075: IntegrityRule = {
   slug: "ir-file-size",
   title: "ir-file-size",
   description:
-    "巨大コマンド・スキル文書によるコンテキスト圧迫と指示遵守率低下を防ぐ 250 行上限を機械検査する（YAML Frontmatter 込み総行数判定、references/ 除外、バイト数併記メッセージ）。",
-  relatedReqs: ["REQ-122-011"],
+    "配布コマンド・SKILL.md・references/ の行数と UTF-8 バイト数によるコンテキスト予算超過を機械検査する（frontmatter 込み二軸判定、行のみ・バイトのみの超過も検出、references/ も検査対象）。",
+  relatedReqs: ["REQ-125-015", "REQ-125-019"],
   targetGlobs: [...IR075_TARGET_GLOBS],
   globalScan: false,
   severity: "strict",
   check(ctx: IntegrityContext): RuleViolation[] {
     const violations: RuleViolation[] = [];
     for (const relPath of collectTargets(ctx)) {
-      if (isReferencesExempt(relPath)) continue;
       const content = ctx.readRaw(relPath);
       if (content === null) continue;
+      const kind = classifyIr075Target(relPath);
+      const limit = ir075LimitFor(kind);
       const lineCount = countFileLines(content);
-      if (lineCount <= MAX_LINES) continue;
       const byteCount = Buffer.byteLength(content, "utf-8");
+      if (lineCount <= limit.lines && byteCount <= limit.bytes) continue;
+      const excess = ir075ExcessKind(lineCount, byteCount, limit);
       violations.push({
         ruleId: RULE_ID,
-        severity: "error",
+        severity: "warning",
         filePath: relPath,
-        message: `file exceeds the ${MAX_LINES}-line limit (lines: ${lineCount}, bytes: ${byteCount})`,
+        message: `file exceeds the context budget (kind: ${kind}, lines: ${lineCount}/${limit.lines}, bytes: ${byteCount}/${limit.bytes}, excess: ${excess})`,
         remediationHint:
-          "split into a control-flow skeleton (target 150-200 lines) and references/ sub-documents",
+          "split into a control-flow skeleton and references/ sub-documents within the per-kind limits (SKILL.md and references/: 250 lines / 12,288 bytes, commands: 200 lines / 10,240 bytes)",
       });
     }
     return violations;
