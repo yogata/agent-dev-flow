@@ -4,7 +4,7 @@
 - **実行日時**: 2026-11-21 17:50（JST）
 - **対象エントリ数**: 10件（inbox: 10件, deferred: 0件）
 - **問題クラス数**: 7（単独クラスタ 5 件を含む）
-- **判断材料の事実確認（利用者提供コンテキストの実体確認）**: HEAD b46ab1938「.opencode 側 repo-integrity の Phase 1/2 残存を解消し試験を src 側単一正本へ整理」をコミット実体から確認。.opencode 配下テスト78ファイル全廃・宣言コーパス走査を src 側へ変更済み。worktree・junction・projection 関連エントリの既存対策照合へ反映
+- **判断材料の事実確認（利用者提供コンテキストの実体確認）**: HEAD b46ab1938「.opencode 側 repo-integrity の Phase 1/2 残存を解消し試験を src 側単一原本へ整理」をコミット実体から確認。.opencode 配下テスト78ファイル全廃・宣言コーパス走査を src 側へ変更済み。worktree・junction・projection 関連エントリの既存対策照合へ反映
 - **既存対策照合の実測根拠**:
   - `src/common/skills/agentdev-git-worktree/references/worktree-operations.md`: worktree 内 junction 未伝播の明示（L103・L118-124・L180・L194-199）、node_modules 依存整備（junction 作成 / bun install の使い分け判断基準・L143-178）、textlint vendor 再生成前置（L114・L170）、main root 実体からの読取専用代替実行と環境ラベル記録（L202-233）
   - `docs/knowledge/worktree-environment-fail-classification.md`: 依存前提の実行形態別判断表、依存生成済み/未生成の判別前置、link gate zero-targets 等の「未実施」明示記録（L21-36）
@@ -19,7 +19,7 @@
 
 ### 問題クラス1: worktree への git 管理外実体（junction・node_modules・vendor）の伝播欠如と検証実行前の環境整備
 
-- **根本原因**: git worktree は git 管理対象ファイルのみを checkout するため、junction・node_modules・vendor 等 git 管理外実体が worktree に自動復元されない。投影構造（src 正本 → .opencode 投影）と依存実体はいずれも git 非追跡
+- **根本原因**: git worktree は git 管理対象ファイルのみを checkout するため、junction・node_modules・vendor 等 git 管理外実体が worktree に自動復元されない。投影構造（src 原本 → .opencode 投影）と依存実体はいずれも git 非追跡
 - **再発条件**: worktree 内で、git 管理外実体を前提とする検証・ゲート・試験（pre-push/pre-commit ゲート・skill scripts node_modules・link profile 掃査）を初回実行する場合
 - **予防策**: worktree 作成手順への依存整備前置の組み込み、gateAvailability 前置確認、link 系の main root 実体代替実行と環境ラベル記録
 
@@ -33,11 +33,11 @@
 | 反映先明確度 | 3/5 | 既存手順・knowledge が整備済みで、恒久契約として追加反映すべき内容の輪郭が薄い |
 | 自動化適性 | 3/5 | gateAvailability 前置確認は既に実装済み。残りは手順の事前参照の運用 |
 | プロジェクト固有知識再利用性 | 3/5 | worktree-operations.md と worktree-environment-fail-classification.md にほぼ集約済み |
-| 再発可能性 | 2/5 | 正規手順の事前参照と b46ab1938 の src 側単一正本化（.opencode 試験投影廃止）で抑制 |
+| 再発可能性 | 2/5 | 正規手順の事前参照と b46ab1938 の src 側単一原本化（.opencode 試験投影廃止）で抑制 |
 | 費用対効果 | 2/5 | 既存対策で大部分カバー。追加投資の効果小 |
 | **加重合計** | **21/40** | |
 
-- **推奨処分案**: **duplicate** — 3件とも既存対策が明示的にカバー済み（実測: worktree-operations.md の junction 未伝播・依存整備・vendor 再生成・main root 代替実行の各節、knowledge worktree-environment-fail-classification.md の判別前置と「link gate zero-targets は未実施明示記録」、README「開発者セットアップ」）。今回の観測は既存手順の事前参照漏れ（application miss）であり、恒久契約更新を要しない。なおエントリ6 の「.opencode/skills agentdev-* junction 52件復元」実践は、現行正規手順（worktree-operations.md L194-199: worktree 内 .opencode 実在構成の前置確認と main root 実体側起動への切替が正規）から逸脱したその場の対応であり、b46ab1938（.opencode 試験投影廃止・src 側単一正本化）の構造整理により復元アプローチ自体が陳腐化方向にある（review accepted finding A-1 の根拠補強）。現行正規手順の前置確認・切替経路が duplicate 判定の主根拠
+- **推奨処分案**: **duplicate** — 3件とも既存対策が明示的にカバー済み（実測: worktree-operations.md の junction 未伝播・依存整備・vendor 再生成・main root 代替実行の各節、knowledge worktree-environment-fail-classification.md の判別前置と「link gate zero-targets は未実施明示記録」、README「開発者セットアップ」）。今回の観測は既存手順の事前参照漏れ（application miss）であり、恒久契約更新を要しない。なおエントリ6 の「.opencode/skills agentdev-* junction 52件復元」実践は、現行正規手順（worktree-operations.md L194-199: worktree 内 .opencode 実在構成の前置確認と main root 実体側起動への切替が正規）から逸脱したその場の対応であり、b46ab1938（.opencode 試験投影廃止・src 側単一原本化）の構造整理により復元アプローチ自体が陳腐化方向にある（review accepted finding A-1 の根拠補強）。現行正規手順の前置確認・切替経路が duplicate 判定の主根拠
 - **既存対策照合**: 既存対策あり。ギャップ分類: application miss（手順・知識は存在したが case-run 実行時に前置で参照されなかった）＋ b46ab1938 による構造解消済み部分あり
 
 #### エントリ一覧

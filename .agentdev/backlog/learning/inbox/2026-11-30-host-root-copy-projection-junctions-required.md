@@ -11,10 +11,10 @@ status: unreviewed
 - **発生局面**: case-close (マージ後検証 P1〜P3 の host root 実行、push の hook 通過)
 - **検知方法**: host root での checker 実行の Cannot find module エラーと post-merge 検証レポート
 - **根本原因**: copy 投影の相対 import が隣接投影 (.opencode/skills/agentdev-artifact-validation) を前提とする一方、host root では旧配置を作らない契約により .opencode/skills/agentdev-* の junction が配置されない
-- **自律対応内容**: freshness/cli は host root では src 側正本で代替実行した。push は junction を整備した worktree を cwd とする git -C <worktree> push で実施し、hook が worktree の copy 投影を使って通過した (3 PR とも)
+- **自律対応内容**: freshness/cli は host root では src 側原本で代替実行した。push は junction を整備した worktree を cwd とする git -C <worktree> push で実施し、hook が worktree の copy 投影を使って通過した (3 PR とも)
 - **ユーザー確認有無**: なし
 - **Decision/REQ/spec影響**: なし
-- **横展開観点**: host root を cwd とする push は hook Step 1 で失敗する前提で、junction 整備済み worktree からの git -C push を既定経路にする。host root での検証は src 側正本を使う
+- **横展開観点**: host root を cwd とする push は hook Step 1 で失敗する前提で、junction 整備済み worktree からの git -C push を既定経路にする。host root での検証は src 側原本を使う
 - **再発条件**: host root を cwd として git push する、または host root の copy 投影 checker を起動した場合
 - **予防策候補**: copy 投影の旧配置の相対 import 2 件の解消 (intake に記録)。push 経路の運用規則化
 - **想定反映先**: docs/knowledge (git push と hook の環境要件)、case-close workflow

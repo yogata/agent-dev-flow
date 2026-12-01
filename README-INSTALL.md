@@ -1,6 +1,6 @@
 # AgentDevFlow Release Archive — Install Guide
 
-この README は release archive（`agentdev-release-<sha>.zip`）を受け取った利用者向けの導入手順書である。archive には AgentDevFlow 配布物（command / skill / reference / template / script）が実ファイルとして格納されており、Windows junction や Unix symlink に依存しない。archive はマルチホスト正本モデル（共通正本 `src/common/` とホスト接続領域 `src/opencode/`・`src/senpi/`・`src/codex/`・`src/antigravity/`）の構成で生成される。
+この README は release archive（`agentdev-release-<sha>.zip`）を受け取った利用者向けの導入手順書である。archive には AgentDevFlow 配布物（command / skill / reference / template / script）が実ファイルとして格納されており、Windows junction や Unix symlink に依存しない。archive はマルチホスト原本モデル（共通原本 `src/common/` とホスト接続領域 `src/opencode/`・`src/senpi/`・`src/codex/`・`src/antigravity/`）の構成で生成される。
 
 ## 同梱内容
 
@@ -161,7 +161,7 @@ bun run <host>/src/common/skills/repo-agentdev-integrity/scripts/cli.ts `
     --root <repoRoot>
 ```
 
-`--root` には導入先リポジトリのルートを指定する（checker は `<root>/.opencode/` 配下の配置を検査する）。導入先リポジトリに正本ツリー（`src/common/`・`src/opencode/`）が存在しない環境では、checker は正本必須ディレクトリの欠落を環境由来の NG として報告する（checker 全体の終了コードは非ゼロになる）。配置の整合性は、投影系の finding（`projection_missing` / `projection_extra` / `content_mismatch` / `broken_junction`）が 0 件であることで確認する。
+`--root` には導入先リポジトリのルートを指定する（checker は `<root>/.opencode/` 配下の配置を検査する）。導入先リポジトリに原本ツリー（`src/common/`・`src/opencode/`）が存在しない環境では、checker は原本必須ディレクトリの欠落を環境由来の NG として報告する（checker 全体の終了コードは非ゼロになる）。配置の整合性は、投影系の finding（`projection_missing` / `projection_extra` / `content_mismatch` / `broken_junction`）が 0 件であることで確認する。
 
 ## ローカル検証ゲート（Git Hook）のセットアップ（本体リポジトリ）
 
