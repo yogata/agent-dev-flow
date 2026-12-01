@@ -25,7 +25,7 @@ import {
 } from "../../../common/tools/agentdev-gh/index.ts";
 import { createCliRunner } from "../../../common/tools/agentdev-gh/runner-cli.ts";
 import { buildGhToolEnv } from "../../../common/tools/agentdev-gh/engine.ts";
-// host 非依存の公開スキーマ・リポジトリ解決は Tool engine 領域の正本を参照する（ホスト別複製を持たない）。
+// host 非依存の公開スキーマ・リポジトリ解決は Tool engine 領域の原本を参照する（ホスト別複製を持たない）。
 import { AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA as REQUEST_PROPERTY_SCHEMA } from "../../../common/tools/agentdev-gh/public-schema.ts";
 import {
   defaultResolveRepo,

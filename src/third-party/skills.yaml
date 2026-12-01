@@ -5,7 +5,7 @@
 # 取得機構経由で利用者環境の .opencode/skills/<name>/ へ配置する
 # （REQ-002-042、REQ-002-043）。
 #
-# 正本: docs/designs/local/third-party-skill-management.md「宣言ファイル（skills.yaml）」
+# 原本: docs/designs/local/third-party-skill-management.md「宣言ファイル（skills.yaml）」
 # 要求: REQ-002-042、REQ-002-043、REQ-002-044（AG-002、AG-010、AG-011）
 # 検証: src/third-party/lib/skills_declaration.ts
 

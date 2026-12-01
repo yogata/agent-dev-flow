@@ -1,9 +1,9 @@
 //
 // Senpi 向け agentdev_third_party 登録単位のテスト。
 //
-// 登録単位の構造（name/description/args/execute）、公開スキーマの正本参照、
+// 登録単位の構造（name/description/args/execute）、公開スキーマの原本参照、
 // および実行 context 変換（Senpi 向け skillsRoot への取得。宣言ファイル解決は
-// engine 正本）を engine の mock source で検証する。
+// engine 原本）を engine の mock source で検証する。
 
 
 import { describe, expect, test } from "bun:test";
@@ -56,14 +56,14 @@ describe("登録単位の構造", () => {
     expect(typeof registration.execute).toBe("function");
   });
 
-  test("args.request は engine 公開スキーマと同一の正本参照である", () => {
+  test("args.request は engine 公開スキーマと同一の原本参照である", () => {
     const registration = createAgentdevThirdPartySenpiRegistration();
     expect(registration.args.request).toBe(AGENTDEV_THIRD_PARTY_REQUEST_PROPERTY_SCHEMA);
     const schema = registration.args.request as typeof AGENTDEV_THIRD_PARTY_REQUEST_PROPERTY_SCHEMA;
     expect(schema.properties.operation.enum).toEqual(["acquire"]);
   });
 
-  test("説明文は engine 正本（AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION）と同一である（B3-5e 正本参照の固定）", () => {
+  test("説明文は engine 原本（AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION）と同一である（B3-5e 原本参照の固定）", () => {
     const registration = createAgentdevThirdPartySenpiRegistration();
     expect(registration.description).toBe(AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION);
   });

@@ -1,6 +1,6 @@
 // Senpi guard 接続（guard 共通判定への接続点）。
 //
-// マルチホスト正本モデル Design「guard 編集解釈の分離」節に
+// マルチホスト原本モデル Design「guard 編集解釈の分離」節に
 // 従い、Senpi ホスト接続側は編集操作の意味論を解釈レイヤ
 //（lib/edit-interpretation.ts）で正準化し、guard の共通判定
 //（src/common/guards/distribution-boundary/・src/common/guards/gh-write/）へ

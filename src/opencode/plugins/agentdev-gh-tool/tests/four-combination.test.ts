@@ -4,7 +4,7 @@
 // GitHub バックエンドとローカルIssueバックエンドのそれぞれで Tool 操作契約の
 // 主要操作一連（起票・読取・更新・状態遷移・コメントと読み戻し検証）が成立する
 // ことを検証する。ローカル組合せは install -LocalMode 相当の投影構造
-// （.opencode/tools/agentdev-gh/runner-local.ts が共通正本の Local 実装へ接続）
+// （.opencode/tools/agentdev-gh/runner-local.ts が共通原本の Local 実装へ接続）
 // を一時 worktree に再現し、既定の runner 選択経路（投影検出 → LocalRunner 構築）
 // まで含めて実行する。
 //

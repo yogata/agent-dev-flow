@@ -17,7 +17,7 @@
  *   対応ホスト・形式の判定は取得機構の source URL 判定が担う）。
  * - 重複する name は違反として報告する（宣言の全件が取得対象として確定するため）。
  *
- * 正本: docs/designs/local/third-party-skill-management.md「宣言ファイル（skills.yaml）」
+ * 原本: docs/designs/local/third-party-skill-management.md「宣言ファイル（skills.yaml）」
  * 要求: REQ-002-042、REQ-002-043、REQ-002-044（AG-002、AG-010、AG-011）
  * 本モジュールは配布側実装であり、repo-local 成果物へ依存しない。
  */

@@ -1,7 +1,7 @@
 //
 // Antigravity 向け接続領域の横断構造テスト。
 //
-// 正本参照境界（src/antigravity/ は src/common/ 正本のみを参照し、他ホスト接続
+// 原本参照境界（src/antigravity/ は src/common/ 原本のみを参照し、他ホスト接続
 // 領域を参照しない）を検証する。
 //
 
@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-describe("正本参照境界", () => {
+describe("原本参照境界", () => {
   test("src/antigravity/ 配下の .ts は他ホスト接続領域を参照しない", () => {
     const root = path.resolve(import.meta.dir, "..", "..", "..");
     const antigravityRoot = path.join(root, "src", "antigravity");
