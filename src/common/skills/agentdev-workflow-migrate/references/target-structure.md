@@ -7,7 +7,7 @@
 
 | 配置 | 役割 |
 |---|---|
-| `.agentdev/README.md` | 境界の正本（永続・非永続の境界と状態表） |
+| `.agentdev/README.md` | 境界の原本（永続・非永続の境界と状態表） |
 | `.agentdev/install-state.json` | 導入済み配布版の記録。install.ps1 apply 完了時に記録し、check が記録版と配布版の比較を行う |
 | `.agentdev/drafts/` | 要件ドラフト。req-define が保存し、case-open / case-ready / case-revise で消費する |
 | `.agentdev/backlog/` | バックログ集約領域（取込・学習・検査・要件単位・一気通貫実行の状態） |
@@ -24,7 +24,7 @@
 | `.agentdev/project/` | 工程駆動の正規保存先（識別・テーマ・受領・課題・工程ゲート・変更・判断） |
 | `project/README.md` | project 配下の様式と導出規律 |
 | `project/identity.yaml` | 取組識別（project・target_version・current_phase） |
-| `project/themes.md` | 検討テーマ正本（テーマ一覧はこのファイルから導出） |
+| `project/themes.md` | 検討テーマ原本（テーマ一覧はこのファイルから導出） |
 | `project/issue-log.md` | 課題（未決事項と判断根拠） |
 | `project/received/` | 受領済み途中検討知見（1受領1ファイル） |
 | `project/phase-gates/` | 工程ゲート（遷移記録。1遷移1ファイル） |
