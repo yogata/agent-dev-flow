@@ -7,7 +7,7 @@
     - check   : 検証のみ（ファイル変更なし）。旧状態確認専用スクリプトの検査能力
                 （orphan 検出、版報告、link mode 検出を含む）を包含する（REQ-050-004）
     - dry-run : 変更予測（ファイル変更なし）
-    - apply   : 実行（ファイル変更あり）。正本から除外・削除された ADF 管理投影物
+    - apply   : 実行（ファイル変更あり）。原本から除外・削除された ADF 管理投影物
                 （stale 管理投影物）の配置先からの除去を含む（REQ-058、REQ-050-015）
 
     いずれのモードも provisioning（clone、fetch、reset）と network access を行わず、
@@ -28,8 +28,9 @@
     .agentdev/install-state.json (selectedAgents); check / dry-run never
     modify the record. Unreadable or invalid records stop with guidance
     instead of inference (REQ-099-043). Legacy installs without a record are
-    inferred from ownership-confirmed placements, with the legacy agentHosts
-    field as an auxiliary signal (REQ-099-040).
+    inferred from ownership-confirmed placements (REQ-099-040). The legacy
+    agentHosts field in install-state.json is a migration target: check
+    reports it as not migrated and guides /agentdev/migrate.
     - Shared skill entry projection (into .agents/skills/): each agentdev-*
       skill directory of .agentdev-plugin/src/common/skills/ is projected as
       an individual junction (the enumeration depends on the placement
@@ -111,9 +112,10 @@
 
     判断基準:
     - 既存導入の更新では、本パラメータ省略時に install-state 記録の現在の選択を
-      維持する。記録がない既存導入は所有権確認可能な配置から選択を推定し、旧
-      agentHosts を補助信号として使う。.agents/skills の管理投影だけが残り選択を
-      確定できない場合は曖昧として停止し明示選択を案内する（REQ-099-040）
+      維持する。記録がない既存導入は所有権確認可能な配置から選択を推定する。旧
+      agentHosts 記録は未移行の痕跡であり、check が検知して /agentdev/migrate を
+      案内する。.agents/skills の管理投影だけが残り選択を確定できない場合は曖昧と
+      して停止し明示選択を案内する（REQ-099-040）
     - 記録が読めない・不正な場合は推定せず停止して明示選択を案内する（REQ-099-043）
     - 明示指定（パラメータまたはウィザード選択）した場合のみ配置対象を変更する。
       none を明示指定した場合、.agents 配下の ADF 管理投影物は apply で除去対象
@@ -178,14 +180,14 @@ $ErrorActionPreference = 'Stop'
 # 共有定義（URL・ブランチ定数、cwd 安全化、チェックアウト案内）
 . (Join-Path $PSScriptRoot 'consumer\common.ps1')
 
-# 共有判定の単一定義モジュール（両公開入口共有。ジャンクション正本判定、所有権判定、
-# stale / 管理外投影の判定、正本解決、配置対象ホストの検出・確定、Codex/Antigravity
+# 共有判定の単一定義モジュール（両公開入口共有。ジャンクション原本判定、所有権判定、
+# stale / 管理外投影の判定、原本解決、配置対象ホストの検出・確定、Codex/Antigravity
 # 配置選択の確定と .agents 共有投影の管理判定、plugin loader shim 内容、実行環境診断、
 # third-party Skill 宣言の解決と drift 検知）
 . (Join-Path $PSScriptRoot 'consumer\install-sync-common.ps1')
 
-# 配布除外の正本（repo-local Plugin の consumer 配布除外。3 consumer 配布経路の
-# 単一導出）。本入口は当該正本を参照して除外集合を決定する。
+# 配布除外の原本（repo-local Plugin の consumer 配布除外。3 consumer 配布経路の
+# 単一導出）。本入口は当該原本を参照して除外集合を決定する。
 . (Join-Path $PSScriptRoot 'consumer\distribution-exclusion.ps1')
 
 $RepoRoot = $PWD.Path
@@ -199,7 +201,7 @@ $PluginPath = Join-Path $RepoRoot $PluginDir
 $CommonSourceDir = Join-Path $PluginPath 'src\common'
 $OpencodeHostSourceDir = Join-Path $PluginPath 'src\opencode'
 $SenpiHostSourceDir = Join-Path $PluginPath 'src\senpi'
-# Codex / Antigravity ホスト接続領域（.agents/agentdev/ 接続投影の正本。REQ-099-039〜041）
+# Codex / Antigravity ホスト接続領域（.agents/agentdev/ 接続投影の原本。REQ-099-039〜041）
 $CodexHostSourceDir = Join-Path $PluginPath 'src\codex'
 $AntigravityHostSourceDir = Join-Path $PluginPath 'src\antigravity'
 $LocalSourceDir = Join-Path $PluginPath 'src\common\tools\agentdev-gh\local'
@@ -228,13 +230,13 @@ $ProjectionParentDirs = @($CommandsDir, $ToolsDir, $PluginsDir)
 $ProjectionParentRels = @('commands', 'skills', 'tools', 'plugins')
 $ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 
-# Repo-local patterns（$RepoLocalCommandNames / $RepoLocalSkillPrefix）と配布除外正本
-# （$RepoLocalPluginNames）は共有定義モジュールと配布除外正本モジュールから供給される
+# Repo-local patterns（$RepoLocalCommandNames / $RepoLocalSkillPrefix）と配布除外原本
+# （$RepoLocalPluginNames）は共有定義モジュールと配布除外原本モジュールから供給される
 # （consumer\install-sync-common.ps1 / consumer\distribution-exclusion.ps1）。
-# 配布除外の正本は1箇所に定義され、consumer 配布経路（本入口、package-release-archive.ps1）
-# が当該正本の参照・導出によって除外集合を決定する
+# 配布除外の原本は1箇所に定義され、consumer 配布経路（本入口、package-release-archive.ps1）
+# が当該原本の参照・導出によって除外集合を決定する
 # （runtime-package-boundary Design「repo-local Plugin の配布・投影契約」）。
-# self-sync.ps1 は正本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
+# self-sync.ps1 は原本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
 
 # In LocalMode the agentdev-gh Custom Tool implementation is redirected from
 # src/common/tools/agentdev-gh/local/ (REQ-009-020).
@@ -248,11 +250,11 @@ $TextlintGuardBundleRel = 'plugins\agentdev-textlint-guard\vendor\textlint-engin
 $TextlintGuardDictRel = 'plugins\agentdev-textlint-guard\vendor\kuromoji-dict'
 
 # 配布版マーカーと版状態記録（REQ-126-003）。src/common/VERSION（1行・semantic version）
-# が配布版の正本であり、apply 完了時に .agentdev/install-state.json へ記録する。
+# が配布版の原本であり、apply 完了時に .agentdev/install-state.json へ記録する。
 # check は記録版と配布版の一致・旧構造痕跡の不在を検証する。
 $DistributionVersionFile = Join-Path $CommonSourceDir 'VERSION'
 $InstallStatePath = Join-Path $RepoRoot '.agentdev\install-state.json'
-# 旧構造痕跡検知の正本定数。廃止済み配置ディレクトリの存在検知に使う。
+# 旧構造痕跡検知の原本定数。廃止済み配置ディレクトリの存在検知に使う。
 $LegacyStructureRels = @(
     '.agentdev\blocked',
     '.agentdev\phase',
@@ -317,14 +319,114 @@ function Get-LegacyStructureRels {
     return $found
 }
 
+# 旧 Local コメント形式の検知定数。ローカルIssueのコメント相当セクション内の
+# 採番なし旧形式エントリと role: case の無区切り作業ログを、正規表現の一致のみで
+# 決定論的に検知する（解釈しない。REQ-126-003）。
+$LocalIssuesDir = Join-Path $RepoRoot '.agentdev\issues'
+$LocalCommentSectionPattern = '^## (検討経過|作業ログ)\s*$'
+$LocalCommentEntryPattern = '^### c\d{2,} '
+$LocalUnnumberedHeadingPattern = '^### [^\s]+\s*$'
+$LocalIssueRolePattern = '^role:\s*(tracking|case)\s*$'
+
+function Get-LegacyLocalCommentIssues {
+    <#
+    .SYNOPSIS
+    旧 Local コメント形式が残るローカルIssueファイル名の一覧を返す。
+    .DESCRIPTION
+    `.agentdev/issues/issue-*.md` を走査する。検知条件: コメント相当セクション
+    （`## 検討経過` / `## 作業ログ`）内の採番なし見出しエントリ、または role: case
+    のセクション先頭の無区切り作業ログ本文（最初のエントリより前の非空行）。
+    コードフェンス内の行は対象外。ローカルIssueがない・role が読めないファイルは
+    検知対象外とする。
+    #>
+    $found = @()
+    if (-not (Test-Path -LiteralPath $LocalIssuesDir)) { return $found }
+    $issueFiles = @(Get-ChildItem -LiteralPath $LocalIssuesDir -Filter 'issue-*.md' -File -ErrorAction SilentlyContinue)
+    foreach ($file in $issueFiles) {
+        $lines = [System.IO.File]::ReadAllLines($file.FullName)
+        $role = $null
+        if ($lines.Count -gt 0) {
+            $first = $lines[0].Trim()
+            if ($first -eq '---') {
+                for ($i = 1; $i -lt $lines.Count; $i++) {
+                    $fmLine = $lines[$i].Trim()
+                    if ($fmLine -eq '---') { break }
+                    if ($null -eq $role -and $lines[$i] -match $LocalIssueRolePattern) {
+                        $role = $Matches[1]
+                    }
+                }
+            }
+        }
+        if ($null -eq $role) { continue }
+        $inFence = $false
+        $inCommentSection = $false
+        $unnumberedHeading = $false
+        $unnumberedPrelude = $false
+        $firstEntrySeen = $false
+        foreach ($line in $lines) {
+            if ($line -match '^\s*```\s*$') {
+                $inFence = -not $inFence
+                if ($inFence) { continue }
+            }
+            if ($inFence) { continue }
+            if ($line -match $LocalCommentSectionPattern) {
+                $inCommentSection = $true
+                $unnumberedHeading = $false
+                $unnumberedPrelude = $false
+                $firstEntrySeen = $false
+                continue
+            }
+            if (-not $inCommentSection) { continue }
+            if ($line -match '^## ') {
+                $inCommentSection = $false
+                continue
+            }
+            if ($line -match $LocalCommentEntryPattern) {
+                $firstEntrySeen = $true
+                continue
+            }
+            if ($line -match $LocalUnnumberedHeadingPattern) {
+                $unnumberedHeading = $true
+                continue
+            }
+            if (-not $firstEntrySeen -and $line.Trim().Length -gt 0) {
+                $unnumberedPrelude = $true
+            }
+        }
+        if ($unnumberedHeading -or ($role -eq 'case' -and $unnumberedPrelude)) {
+            $found += $file.Name
+        }
+    }
+    return $found
+}
+
+function Test-LegacyInstallStateAgentHosts {
+    <#
+    .SYNOPSIS
+    install-state.json に旧 agentHosts フィールドが残るかを検知する。
+    .DESCRIPTION
+    旧記録は distributionVersion を持たないため、記録の schema 判定ではなく生の
+    JSON からプロパティの有無を検知する。記録が読めない場合は検知対象外。
+    #>
+    if (-not (Test-Path -LiteralPath $InstallStatePath)) { return $false }
+    try {
+        $state = [System.IO.File]::ReadAllText($InstallStatePath) | ConvertFrom-Json
+        if ($null -eq $state) { return $false }
+        return $state.PSObject.Properties.Name -contains 'agentHosts'
+    } catch {
+        return $false
+    }
+}
+
 function Write-InstallStateRecord {
     <#
     .SYNOPSIS
     apply 完了時に .agentdev/install-state.json へ配布版と選択集合を記録する。
     .DESCRIPTION
-    selectedAgents（4エージェントの配置選択集合。正本の選択記録）は解決済みの選択集合で
+    selectedAgents（4エージェントの配置選択集合。原本の選択記録）は解決済みの選択集合で
     常に記録する（REQ-099-036〜043）。旧 agentHosts フィールドは書かない（旧記録は
-    読み取り専用の補助信号）。check / dry-run は本関数を呼ばないため記録を変更しない。
+    未移行の痕跡であり、check が検知して migrate を案内する）。check / dry-run は
+    本関数を呼ばないため記録を変更しない。
     #>
     $parentDir = Split-Path -Parent $InstallStatePath
     if (-not (Test-Path -LiteralPath $parentDir)) {
@@ -506,18 +608,18 @@ function Get-AgentEntryJunctionTargets {
     <#
     .SYNOPSIS
         .agents 配下の管理列挙（.agents/skills/ 共有スキル入口投影と
-        .agents/agentdev/ 接続投影）を正本から組み立てる（REQ-099-036〜042）。
+        .agents/agentdev/ 接続投影）を原本から組み立てる（REQ-099-036〜042）。
 
     .DESCRIPTION
         agents:skills\<name> と agents:agentdev\<name> エントリの配列を返す。
         入口投影（agents:skills\<name>）は4エージェントの共通スキル入口配置であり、
         選択集合が空でない限り（配置前に空選択は拒否されるため常に非空）列挙する。
-        接続投影は agentdev\common（共通正本の接続領域全体。Codex / Antigravity に
+        接続投影は agentdev\common（共通原本の接続領域全体。Codex / Antigravity に
         加え、相対パスで common の共有ライブラリを参照する Senpi 接続モジュールの
         依存先として Senpi 選択時にも配置する）、agentdev\senpi（Senpi 接続領域全体。
         Senpi 選択時）、agentdev\codex / agentdev\antigravity（各ホスト接続領域全体。
         各ホスト選択時）である。コマンド本文は実行時に配置済み接続投影
-        （.agents/agentdev/common/commands/agentdev/）から、ない場合は正本から
+        （.agents/agentdev/common/commands/agentdev/）から、ない場合は原本から
         解決される（展開元を固定しない）。
 
     .PARAMETER SelectedHosts
@@ -882,9 +984,19 @@ if (-not $Mode) {
     Invoke-InstallWizard
 }
 
+# 旧 agentHosts 記録の前置検知（REQ-126-003）。選択集合解決の前に検知し、未移行の
+# 旧記録を通常処理（選択集合解決）に読み込ませないため、全モードで停止して
+# /agentdev/migrate を案内する（不整合や確認不能を合格扱いしない）。
+if (Test-LegacyInstallStateAgentHosts) {
+    Write-Host '[ERROR] Legacy install-state field detected: agentHosts (record is not migrated to selectedAgents).'
+    Show-MigrateGuidance
+    exit 1
+}
+
 # 4エージェント選択集合の確定（REQ-099-036〜043）。優先順位: 明示指定（-Hosts/
-# -AgentHosts パラメータまたはウィザード選択）> selectedAgents 記録 > 旧 agentHosts
-# 補助信号 > 所有権確認可能な配置からの検出。省略された側は現行の配置または記録から
+# -AgentHosts パラメータまたはウィザード選択）> selectedAgents 記録 > 所有権確認
+# 可能な配置からの検出。旧 agentHosts 記録は補助信号に使わず、未移行の痕跡として
+# 前置検知が停止して migrate を案内する。省略された側は現行の配置または記録から
 # 引き継ぐ。記録が読めない・不正な場合は推定せず停止する（REQ-099-043）。Codex/
 # Antigravity の確定材料は記録と接続投影の管理物であり、共有入口投影（.agents/skills）
 # は4エージェント共通配置のため選択を区別しない（REQ-099-040）。
@@ -926,7 +1038,7 @@ if ($LocalMode -and ($ResolvedHosts -notcontains 'opencode')) {
 }
 
 # usable checkout 判定: Git clone 済みチェックアウト（.git を持つチェックアウト）と
-# 共通正本 src/common/ の存在で判定する。導入・更新は Git clone 済み ADF からの取得に
+# 共通原本 src/common/ の存在で判定する。導入・更新は Git clone 済み ADF からの取得に
 # 一本化されているため、.git を持たない導入元（ZIP 展開ツリー等）は案内して停止する。
 # 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（DEC-016）。
 # 旧構成の src/opencode/ が存在しない場合も、選択ホストの接続領域欠落として後続の
@@ -1054,7 +1166,7 @@ if ($Mode -eq 'check') {
         Write-Host "[OK] $PluginDir exists"
     }
 
-    # 2. Source directory (usable checkout 判定: Git clone 済みチェックアウト（.git）と共通正本 src/common/ の存在)
+    # 2. Source directory (usable checkout 判定: Git clone 済みチェックアウト（.git）と共通原本 src/common/ の存在)
     if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
         Write-Host "[DIVERGENCE] Usable checkout not found: $PluginDir/src/common/ (git clone が必要)"
         $divergences++
@@ -1193,6 +1305,18 @@ if ($Mode -eq 'check') {
         }
     }
 
+    # 2e. Legacy local state detection（REQ-126-003）: ローカルIssueコメント相当
+    # セクション内の旧 Local コメント形式。決定論的に検知する（解釈しない）。
+    # 旧 agentHosts 記録は前置検知で全モード停止するため、本検査では常に不在。
+    $legacyCommentIssues = @(Get-LegacyLocalCommentIssues)
+    if ($legacyCommentIssues.Count -gt 0) {
+        Write-Host "[DIVERGENCE] Legacy local comment format detected in: $($legacyCommentIssues -join ', ')"
+        Show-MigrateGuidance
+        $divergences++
+    } else {
+        Write-Host '[OK] No legacy local comment format detected'
+    }
+
     # 4. Projection roots must be real directories (.opencode/ for the OpenCode
     # connection projection; .senpi/ is no longer a placement target and is only
     # scanned for legacy managed copies during migration detection)
@@ -1306,9 +1430,9 @@ if ($Mode -eq 'check') {
     }
 
     # 7. Orphan detection (REQ-050-004 継承能力)。REQ-058:
-    # 正本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
+    # 原本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
     # （検出のみでファイルシステムを変更しない。REQ-058-003）。
-    # 管理物判定不能な junction（正本以外を向く等）は報告のみで非破壊とする（REQ-058-008）。
+    # 管理物判定不能な junction（原本以外を向く等）は報告のみで非破壊とする（REQ-058-008）。
     Write-Host ''
     Write-Host '--- Orphan junctions ---'
     $staleJunctions = @(Get-StaleManagedJunctions -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
@@ -1644,7 +1768,7 @@ if ($Mode -eq 'dry-run') {
             if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
                 Write-Host "[OK] Already junctioned: $relPath"
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) {
-                # wrong target（管理物）: 旧正本・消失済み正本を含む修復対象（REQ-058-004、REQ-099-012）
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-058-004、REQ-099-012）
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[WOULD REMOVE] Wrong-target junction: $relPath (actual: $actualTarget)"
                 } else {
@@ -1701,7 +1825,7 @@ if ($Mode -eq 'dry-run') {
             Write-Host "[WOULD ADD] Plugin loader shim: plugins/$pkg.ts"
         }
     }
-    # REQ-058-004: stale plugin loader shim（正本側の対象消滅により不要となる ADF 生成物）の
+    # REQ-058-004: stale plugin loader shim（原本側の対象消滅により不要となる ADF 生成物）の
     # 削除予測を報告する（変更はしない）。
     if (Test-Path -LiteralPath $PluginsDir) {
         Get-ChildItem -LiteralPath $PluginsDir -File -Filter 'agentdev-*.ts' -ErrorAction SilentlyContinue |
@@ -1711,7 +1835,7 @@ if ($Mode -eq 'dry-run') {
             }
     }
 
-    # REQ-058-004: stale 管理投影物（正本から除外・削除された管理対象 junction、および
+    # REQ-058-004: stale 管理投影物（原本から除外・削除された管理対象 junction、および
     # 配置対象から明示変更により外れたホストの管理投影物）の削除予測を報告する（変更はしない）。
     Write-Host ''
     Write-Host '--- Planned stale junction cleanup ---'
@@ -1742,6 +1866,13 @@ if ($Mode -eq 'dry-run') {
             Show-MigrateGuidance
         } else {
             Write-Host '[OK] No legacy structure traces detected'
+        }
+        $legacyCommentIssues = @(Get-LegacyLocalCommentIssues)
+        if ($legacyCommentIssues.Count -gt 0) {
+            Write-Host "[WOULD REPORT] Legacy local comment format detected in: $($legacyCommentIssues -join ', ')"
+            Show-MigrateGuidance
+        } else {
+            Write-Host '[OK] No legacy local comment format detected'
         }
         $installState = Read-InstallState
         if ($null -eq $installState) {
@@ -1857,7 +1988,7 @@ if ($Mode -eq 'apply') {
                 Write-Host "[OK] Already junctioned: $relPath"
                 continue
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) {
-                # wrong target（管理物）: 旧正本・消失済み正本を含む修復対象（REQ-099-012）。
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-099-012）。
                 # check で検出された乖離をここで解消する（REQ-050-015）。
                 $actualTarget = Get-JunctionTarget -Path $targetPath
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
@@ -1992,7 +2123,7 @@ if ($Mode -eq 'apply') {
         }
     }
     # Codex / Antigravity 共有投影・Senpi 接続投影の stale 除去（明示的な none・
-    # 正本スキル消失。REQ-009-040）
+    # 原本スキル消失。REQ-009-040）
     $applyStaleAgent = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
     foreach ($staleAgentItem in $applyStaleAgent) {
         Write-Host "[ACTION] Removing stale managed junction: $($staleAgentItem.RelPath)"
@@ -2054,8 +2185,14 @@ if ($Mode -eq 'apply') {
         exit 1
     }
     $legacyRels = @(Get-LegacyStructureRels)
-    if ($legacyRels.Count -gt 0) {
-        Write-Host "[WARNING] Legacy structure traces detected: $($legacyRels -join ', '); install state version record was not updated"
+    $legacyCommentIssues = @(Get-LegacyLocalCommentIssues)
+    if ($legacyRels.Count -gt 0 -or $legacyCommentIssues.Count -gt 0) {
+        if ($legacyRels.Count -gt 0) {
+            Write-Host "[WARNING] Legacy structure traces detected: $($legacyRels -join ', '); install state version record was not updated"
+        }
+        if ($legacyCommentIssues.Count -gt 0) {
+            Write-Host "[WARNING] Legacy local comment format detected in: $($legacyCommentIssues -join ', '); install state version record was not updated"
+        }
         Show-MigrateGuidance
     } else {
         Write-InstallStateRecord
