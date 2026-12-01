@@ -10,7 +10,7 @@
 DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番であり、対応する Decision ファイルは存在しない。DEC-010 は DEC-076 が、DEC-036 は DEC-073 が、DEC-037 は DEC-074 が、DEC-041 は DEC-075 が、DEC-070 は DEC-077 が、それぞれ現行内容として統合した後継 Decision を保持する。DEC-064 は実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-count -->
-現行の承認済み Decision は45件、提案中の Decision は5件である。
+現行の承認済み Decision は50件、提案中の Decision は0件である。
 <!-- AUTOGEN:END -->
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-table -->
@@ -61,11 +61,11 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-069 | Codex・Antigravity の限定配布とホスト既存能力の優先 | accepted | 2026-11-24 |
 | DEC-071 | 新ホストの GitHub 接続と gh 経路切替 | accepted | 2026-11-26 |
 | DEC-072 | 索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用 | accepted | 2026-11-29 |
-| DEC-073 | semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機 | proposed | 2026-11-29 |
-| DEC-074 | Traceability の Change / Evidence 中心への再中心化 | proposed | 2026-11-29 |
-| DEC-075 | Wave 構成純度と実行並列上限の単一所有 | proposed | 2026-11-29 |
-| DEC-076 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | proposed | 2026-11-29 |
-| DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | proposed | 2026-11-29 |
+| DEC-073 | semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機 | accepted | 2026-11-29 |
+| DEC-074 | Traceability の Change / Evidence 中心への再中心化 | accepted | 2026-11-29 |
+| DEC-075 | Wave 構成純度と実行並列上限の単一所有 | accepted | 2026-11-29 |
+| DEC-076 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | accepted | 2026-11-29 |
+| DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | accepted | 2026-11-29 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -123,16 +123,16 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 - [DEC-069](DEC-069.md)（Codex・Antigravity の限定配布とホスト既存能力の優先）
 - [DEC-071](DEC-071.md)（新ホストの GitHub 接続と gh 経路切替）
 - [DEC-072](DEC-072.md)（索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用）
-<!-- AUTOGEN:END -->
-
-### 提案中（proposed）
-
-<!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
 - [DEC-073](DEC-073.md)（semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機）
 - [DEC-074](DEC-074.md)（Traceability の Change / Evidence 中心への再中心化）
 - [DEC-075](DEC-075.md)（Wave 構成純度と実行並列上限の単一所有）
 - [DEC-076](DEC-076.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
 - [DEC-077](DEC-077.md)（利用先リポジトリの4エージェント配置対象選択）
+<!-- AUTOGEN:END -->
+
+### 提案中（proposed）
+
+<!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
 <!-- AUTOGEN:END -->
 
 ### 置き換え済み（superseded）
