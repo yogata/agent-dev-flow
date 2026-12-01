@@ -6,7 +6,7 @@
 .DESCRIPTION
     ジャンクション原本判定、管理物（所有権）判定、stale / 管理外投影の判定、
     配置対象ホストの検出と確定、4エージェント（OpenCode/Senpi/Codex/Antigravity）
-    選択集合の確定（明示指定 > selectedAgents 記録 > 旧 agentHosts 補助信号 >
+    選択集合の確定（明示指定 > selectedAgents 記録 >
     配置からの検出、fail-closed 停止、空選択の配置前拒否）と .agents 共有投影
     （skills 入口と agentdev 接続投影）の管理判定、原本解決、plugin loader shim の
     固定内容、実行環境診断、third-party Skill 宣言の解決と drift 検知という共有判定を、
@@ -326,16 +326,16 @@ function Get-AgentDevSourceDir {
 function Get-AgentSelectionRecord {
     <#
     .SYNOPSIS
-        install-state オブジェクトから選択記録（現行 selectedAgents、旧構成 agentHosts）
+        install-state オブジェクトから現行の選択記録（selectedAgents）
         を読み取って検証する。
 
     .DESCRIPTION
-        状態は ok（現行 selectedAgents が有効）/ legacy（旧 agentHosts 配列の展開値。
-        REQ-009-040 の補助信号）/ invalid（読めたが不正）/ empty（選択フィールドなし）
-        で返す。selectedAgents は空でなく既知エージェント名のみの配列のとき有効と
-        みなし、存在するが不正な場合は旧 agentHosts へフォールバックせず invalid を
-        返す（記録の信頼性判断を単純に保つため）。agentHosts の値は
-        none/codex/antigravity/both に限定し、展開不能な値を含む場合は invalid。
+        状態は ok（現行 selectedAgents が有効）/ invalid（読めたが不正）/
+        empty（選択フィールドなし）で返す。selectedAgents は空でなく既知
+        エージェント名のみの配列のとき有効とみなし、存在するが不正な場合は
+        invalid を返す（記録の信頼性判断を単純に保つため）。旧構成
+        agentHosts は通常処理で読まない（旧記録は /agentdev/migrate の
+        案内対象であり、install.ps1 の前置検知が全モードで停止する）。
     #>
     param([object]$InstallState)
     if ($null -eq $InstallState) { return $null }
@@ -354,16 +354,6 @@ function Get-AgentSelectionRecord {
         }
         return [PSCustomObject]@{ Status = 'invalid'; Agents = @() }
     }
-    if ($InstallState.PSObject.Properties.Name -contains 'agentHosts' -and $InstallState.agentHosts -is [array]) {
-        $expanded = @()
-        foreach ($entry in @($InstallState.agentHosts)) {
-            $part = Expand-InstallAgentHostsArg -AgentHostsValue ([string]$entry)
-            if ($null -eq $part) { return [PSCustomObject]@{ Status = 'invalid'; Agents = @() } }
-            $expanded += $part
-        }
-        $expanded = @($expanded | Select-Object -Unique)
-        return [PSCustomObject]@{ Status = 'legacy'; Agents = @($expanded) }
-    }
     return [PSCustomObject]@{ Status = 'empty'; Agents = @() }
 }
 
@@ -374,21 +364,18 @@ function Resolve-AgentSelectionSet {
         確定する（REQ-099-036〜043）。
 
     .DESCRIPTION
-        優先順位: 明示指定 > selectedAgents 記録 > 旧 agentHosts 記録（Codex/Antigravity
-        側の補助信号）> 所有権確認可能な配置からの検出。省略された側は現行の配置または
-        記録から引き継ぐ。確定できない場合は fail-closed で停止メッセージを返し、呼び出し側は
+        優先順位: 明示指定 > selectedAgents 記録 > 所有権確認可能な配置からの検出。
+        省略された側は現行の配置または記録から引き継ぐ。確定できない場合は fail-closed で停止メッセージを返し、呼び出し側は
         配置へ進まない。空選択（結合集合が空）は配置前に拒否する。
 
-        - StateInvalid スイッチ（記録ファイルが読めない）または selectedAgents /
-          agentHosts フィールドが不正な記録のとき、省略側があるなら停止する
+        - StateInvalid スイッチ（記録ファイルが読めない）または selectedAgents
+          フィールドが不正な記録のとき、省略側があるなら停止する
           （REQ-099-040）。両側明示なら記録を放棄して明示値で確定する。
-        - Codex/Antigravity 側の確定材料は selectedAgents 記録、旧 agentHosts 記録、
+        - Codex/Antigravity 側の確定材料は selectedAgents 記録、
           接続投影（agentdev\codex / agentdev\antigravity）の管理物である。入口投影
           （.agents\skills）は4エージェントの共有配置であり選択を区別しないため、
           確定材料に含めない。材料がなければ未選択と確定し、案内（Guidance）で
           指定方法を示す。
-        - 旧 agentHosts 記録は Codex/Antigravity 側だけを引き継ぎ、OpenCode/Senpi 側は
-          所有権確認可能な配置から検出する（検出できなければ新規既定）。
         - 新規導入で一方のみ指定の場合: 指定側を配置対象とし、省略側は案内に回す
           （Guidance。OpenCode/Senpi 側の新規既定は NewInstallFallbackOpenHosts）。
 
@@ -408,8 +395,6 @@ function Resolve-AgentSelectionSet {
 
     $record = Get-AgentSelectionRecord -InstallState $InstallState
     $recordKnown = $false
-    # 旧 agentHosts 記録は Codex/Antigravity 側の選択だけを持ち、OpenCode/Senpi 側の
-    # 選択は記録していない（所有権確認可能な配置から検出する）。
     $recordOpenKnown = $false
     $recordOpen = @()
     $recordAgents = @()
@@ -418,9 +403,6 @@ function Resolve-AgentSelectionSet {
         $recordOpenKnown = $true
         $recordOpen = @($record.Agents | Where-Object { $_ -in @('opencode', 'senpi') })
         $recordAgents = @($record.Agents | Where-Object { $_ -in @('codex', 'antigravity') })
-    } elseif ($record -and $record.Status -eq 'legacy') {
-        $recordKnown = $true
-        $recordAgents = @($record.Agents)
     }
 
     $recordBroken = $StateInvalid -or ($record -and $record.Status -eq 'invalid')
@@ -480,8 +462,8 @@ function Resolve-AgentSelectionSet {
         $guidance.Add('Codex/Antigravity の配置選択が指定されていないため配置しません。追加する場合は -AgentHosts を指定して再実行してください。')
     }
 
-    # 切替前の選択（記録の selectedAgents、なければ所有権確認可能な配置からの検出と
-    # 旧 agentHosts 記録）。今回の選択に含まれないエージェントの管理パスを特定し、
+    # 切替前の選択（記録の selectedAgents、なければ所有権確認可能な配置からの検出）。
+    # 今回の選択に含まれないエージェントの管理パスを特定し、
     # 切替で外れる配置を所有権確認不能の資産が占有している状態を衝突として扱うために使う。
     $previousOpen = if ($recordOpenKnown) { $recordOpen } else { @($DetectedHostsList) }
     $previousAgentHosts = if ($recordKnown) { $recordAgents } else { @($DetectedAgentSelection) }
