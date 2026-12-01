@@ -8,9 +8,9 @@
     stale 管理投影物の検出・変更予測・適用・同期完了条件
     （REQ-058-001〜012、REQ-050-015）を検証する。
     検証対象は Issue #2540 テスト戦略 TS-001〜TS-005 に対応する。
-    TS-006〜TS-008 は Issue #3605 受入条件1〜5 に対応する（ジャンクション投影の正本一致
-    検査の統一: 旧正本 wrong-target の修復と収束、候補外 wrong-target の保持と衝突報告、
-    LocalMode 正本解決の期待値）。健全・修復可能群（TS-001〜004、TS-006、TS-008）と
+    TS-006〜TS-008 は Issue #3605 受入条件1〜5 に対応する（ジャンクション投影の原本一致
+    検査の統一: 旧原本 wrong-target の修復と収束、候補外 wrong-target の保持と衝突報告、
+    LocalMode 原本解決の期待値）。健全・修復可能群（TS-001〜004、TS-006、TS-008）と
     判定不能衝突群（TS-007）を分離し、TS-007 に修復全件の収束を要求しない。
     TS-009 は Senpi 選択の接続投影（.agents/agentdev/）と .agents/skills 不存在時の
     stale 管理判定・切替除去（REQ-099-038）を検証する。
@@ -108,8 +108,8 @@ function Remove-TestJunction {
 function New-OldCanonicalLayout {
     <#
     .SYNOPSIS
-        旧単一正本（src/opencode/ 配下に commands・skills・tools を配置していた旧構成）を
-        正本側へ再現し、旧側確認用ファイル（probe）を置く（REQ-099-012 の旧構成 consumer /
+        旧単一原本（src/opencode/ 配下に commands・skills・tools を配置していた旧構成）を
+        原本側へ再現し、旧側確認用ファイル（probe）を置く（REQ-099-012 の旧構成 consumer /
         旧構成本体の再現）。$SourceRoot は src\ を含むディレクトリ
         （consumer: <root>\.agentdev-plugin、self-hosting: <root>）。
     #>
@@ -126,7 +126,7 @@ function Test-ProjectionContentEquals {
     <#
     .SYNOPSIS
         投影経由で参照したファイル内容が期待値と一致するか判定する（受入条件3:
-        投影経由の実体内容が現行正本と一致することの確認）。改行コード差は吸収する。
+        投影経由の実体内容が現行原本と一致することの確認）。改行コード差は吸収する。
     #>
     param([string]$FilePath, [string]$Expected)
     if (-not (Test-PathExists $FilePath)) { return $false }
@@ -171,7 +171,7 @@ function New-TestJunction {
 function New-SourceTree {
     <#
     .SYNOPSIS
-        正本（マルチホスト正本モデル: src/common/ 共通正本 + src/opencode/ OpenCode
+        原本（マルチホスト原本モデル: src/common/ 共通原本 + src/opencode/ OpenCode
         接続領域 + src/senpi/ Senpi 接続領域）に ADF 管理対象を構築する。
     #>
     param([string]$CommonSourceDir, [string]$OpencodeSourceDir, [string]$SenpiSourceDir)
@@ -214,7 +214,7 @@ function New-SelfRepo {
     <#
     .SYNOPSIS
         self-hosting 型一時リポジトリを構築する（src/common + src/opencode + src/senpi
-        正本 + scripts/self-sync.ps1）。
+        原本 + scripts/self-sync.ps1）。
     #>
     $root = New-TempRepo 'adf-stale-self'
     New-SourceTree -CommonSourceDir (Join-Path $root 'src\common') -OpencodeSourceDir (Join-Path $root 'src\opencode') -SenpiSourceDir (Join-Path $root 'src\senpi')
@@ -229,7 +229,7 @@ function Add-MechanicalStepSkillScripts {
     <#
     .SYNOPSIS
         機械工程前提検証（REQ-009-053）の probe 対象 scripts を consumer 型一時リポジトリの
-        正本（.agentdev-plugin/src/common/skills）へ配置する。check の収束を要求する TS で使う。
+        原本（.agentdev-plugin/src/common/skills）へ配置する。check の収束を要求する TS で使う。
     #>
     param([string]$Root)
     $skillsDir = Join-Path $Root '.agentdev-plugin\src\common\skills'
@@ -254,7 +254,7 @@ function Invoke-Ts001Consumer {
         Assert-True 'TS-001 apply succeeds' ($apply.ExitCode -eq 0) $apply.Output
         Assert-True 'TS-001 apply creates managed junction' (Test-PathExists $projSkill) ''
 
-        # 正本から管理対象 junction を削除する（stale 化。REQ-058-002）
+        # 原本から管理対象 junction を削除する（stale 化。REQ-058-002）
         Remove-Item -LiteralPath $srcSkill -Recurse -Force
 
         $check1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root
@@ -344,8 +344,8 @@ function Invoke-Ts002 {
         New-Item -ItemType Directory -Path (Join-Path $root '.opencode\skills\my-custom-skill') -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $root '.opencode\skills\my-custom-skill\SKILL.md') -Value '# custom'
 
-        # 管理物判定不能な成果物（agentdev- で始まるが正本・配布リストのどちらにも存在しない
-        # 名前近似の junction。正本以外を向くため管理物と確定できない）
+        # 管理物判定不能な成果物（agentdev- で始まるが原本・配布リストのどちらにも存在しない
+        # 名前近似の junction。原本以外を向くため管理物と確定できない）
         New-Item -ItemType Directory -Path (Join-Path $root 'mimic-target') -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $root 'mimic-target\keep.txt') -Value 'keep'
         New-TestJunction -LinkPath (Join-Path $root '.opencode\tools\agentdev-mimic') -TargetPath (Join-Path $root 'mimic-target')
@@ -370,7 +370,7 @@ function Invoke-Ts003Consumer {
     <#
     .SYNOPSIS
         TS-003: consumer 入口での投影物種別横断の契約統一。
-        ケース1: 正本から Plugin loader shim 元パッケージを削除（REQ-058-007）。
+        ケース1: 原本から Plugin loader shim 元パッケージを削除（REQ-058-007）。
         ケース2: 配布・投影対象から明示的に除外された管理対象 junction（REQ-058-002）。
     #>
     Write-Host '=== TS-003 case1 (consumer: stale plugin loader shim) ==='
@@ -413,7 +413,7 @@ function Invoke-Ts003Consumer {
     $root2 = New-ConsumerRepo
     Add-MechanicalStepSkillScripts -Root $root2
     try {
-        # 正本に配布除外名（install.ps1 の $RepoLocalPluginNames と同一）の plugin を置く。
+        # 原本に配布除外名（install.ps1 の $RepoLocalPluginNames と同一）の plugin を置く。
         # consumer 配布対象から明示的に除外されている（REQ-052-006、REQ-002-045）。
         $excludedSrc = Join-Path $root2 '.agentdev-plugin\src\opencode\plugins\agentdev-distribution-boundary-guard'
         New-Item -ItemType Directory -Path $excludedSrc -Force | Out-Null
@@ -527,7 +527,7 @@ function Invoke-Ts004Consumer {
         $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root2
         Assert-True 'TS-004(3) apply succeeds' ($apply.ExitCode -eq 0) $apply.Output
 
-        # 正本から skill と plugin を削除し、配置先に stale junction（2件）と stale shim（1件）を残す
+        # 原本から skill と plugin を削除し、配置先に stale junction（2件）と stale shim（1件）を残す
         Remove-Item -LiteralPath (Join-Path $root2 '.agentdev-plugin\src\common\skills\agentdev-testskill') -Recurse -Force
         Remove-Item -LiteralPath (Join-Path $root2 '.agentdev-plugin\src\opencode\plugins\agentdev-testplugin') -Recurse -Force
 
@@ -686,9 +686,9 @@ function Invoke-Ts005 {
 function Invoke-Ts006Consumer {
     <#
     .SYNOPSIS
-        TS-006: consumer 入口での旧正本 wrong-target リンクの正本一致検査と自己修復
+        TS-006: consumer 入口での旧原本 wrong-target リンクの原本一致検査と自己修復
         （受入条件1/2/3/5、REQ-050-002、REQ-050-015、REQ-058-004/005/006、REQ-099-012）。
-        commands・skills・tools の 3 分類の旧正本リンクについて、check 乖離・dry-run 予測・
+        commands・skills・tools の 3 分類の旧原本リンクについて、check 乖離・dry-run 予測・
         apply 修復・適用後 check 収束・旧側実体保持・冪等性を検証する。
         健全・修復可能群の試験であり、修復全件の収束を要求する。
     #>
@@ -700,7 +700,7 @@ function Invoke-Ts006Consumer {
         New-OldCanonicalLayout -SourceRoot $srcRoot
         $projCmd = Join-Path $root '.opencode\commands\agentdev'
         # 入口投影は共通配置 (.agents/skills) に統一されているため、旧構成の
-        # 正本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
+        # 原本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
         $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $projTool = Join-Path $root '.opencode\tools\agentdev-testtool'
         $oldCmd = Join-Path $srcRoot 'src\opencode\commands\agentdev'
@@ -710,7 +710,7 @@ function Invoke-Ts006Consumer {
         New-TestJunction -LinkPath $projSkill -TargetPath $oldSkill
         New-TestJunction -LinkPath $projTool -TargetPath $oldTool
 
-        # 受入条件1: check は旧正本リンクを正常扱いせず全件乖離報告と終了コード 1
+        # 受入条件1: check は旧原本リンクを正常扱いせず全件乖離報告と終了コード 1
         $check1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root
         Assert-True 'TS-006 check reports all 3 old-canonical links as divergence with exit 1 (REQ-050-002)' `
             (($check1.ExitCode -eq 1) -and
@@ -785,7 +785,7 @@ function Invoke-Ts006Consumer {
 function Invoke-Ts006SelfSync {
     <#
     .SYNOPSIS
-        TS-006: self-hosting 入口（self-sync.ps1、-Hosts both）でも同一の正本一致検査と
+        TS-006: self-hosting 入口（self-sync.ps1、-Hosts both）でも同一の原本一致検査と
         自己修復が動作する（受入条件1/2/3/5、REQ-050-003、REQ-050-015、REQ-058-012）。
     #>
     Write-Host '=== TS-006 (self-hosting: old-canonical wrong-target links are repaired, both hosts) ==='
@@ -797,7 +797,7 @@ function Invoke-Ts006SelfSync {
         New-OldCanonicalLayout -SourceRoot $srcRoot
         $projCmd = Join-Path $root '.opencode\commands\agentdev'
         # 入口投影は共通配置 (.agents/skills) に統一されているため、旧構成の
-        # 正本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
+        # 原本 (src/opencode/skills) を向く wrong-target リンクもそこに再現する。
         $projSkill = Join-Path $root '.agents\skills\agentdev-testskill'
         $projTool = Join-Path $root '.opencode\tools\agentdev-testtool'
         $oldCmd = Join-Path $srcRoot 'src\opencode\commands\agentdev'
@@ -854,7 +854,7 @@ function Invoke-Ts007Consumer {
     <#
     .SYNOPSIS
         TS-007: consumer 入口での管理物判定不能 wrong-target リンクの非破壊境界
-        （受入条件4、REQ-058-008）。plugins・Senpi の正本候補外リンク（存在する候補外
+        （受入条件4、REQ-058-008）。plugins・Senpi の原本候補外リンク（存在する候補外
         リンク先・消失した候補外リンク先の両反例）について、自動置換 0 件・衝突報告・
         apply 非正常終了・リンクとリンク先実体の保持を検証する。
         判定不能衝突群の試験であり、修復全件の収束を要求しない。
@@ -976,7 +976,7 @@ function Invoke-Ts007SelfSync {
 function Invoke-Ts008Consumer {
     <#
     .SYNOPSIS
-        TS-008: consumer 入口の LocalMode 正本解決の期待値（受入条件5、REQ-009-020、
+        TS-008: consumer 入口の LocalMode 原本解決の期待値（受入条件5、REQ-009-020、
         REQ-050-002）。LocalMode 指定時は src/common/tools/agentdev-gh/local/ を期待値として
         健全と判定し、通常構成から LocalMode への既存の参照先変更が維持されること、
         誤修復が 0 件であることを検証する。
@@ -985,7 +985,7 @@ function Invoke-Ts008Consumer {
     $root = New-ConsumerRepo
     Add-MechanicalStepSkillScripts -Root $root
     try {
-        # Local 実装原本（runner-local.ts）を正本に用意する（導入時の LocalMode 必須条件）
+        # Local 実装原本（runner-local.ts）を原本に用意する（導入時の LocalMode 必須条件）
         $localSrc = Join-Path $root '.agentdev-plugin\src\common\tools\agentdev-gh\local'
         New-Item -ItemType Directory -Path $localSrc -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $localSrc 'runner-local.ts') -Value '// local runner'

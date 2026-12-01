@@ -36,7 +36,7 @@ function Assert-ValidConsumerCwd {
     }
 
     # 2. src/ 配下の原本領域（src/common/、src/opencode/、src/senpi/、
-    #    src/third-party/ の各原本領域。マルチホスト正本モデルの新構成を含む）
+    #    src/third-party/ の各原本領域。マルチホスト原本モデルの新構成を含む）
     if ($cwd -match '[\\/]src[\\/](common|opencode|senpi|third-party)([\\/]|$)') {
         Write-Host "現在のフォルダ: $cwd。このフォルダは agent-dev-flow の原本領域です。AgentDevFlow をインストールしたいリポジトリの一番上のフォルダ（.git がある場所）で実行してください。"
         exit 1
@@ -65,7 +65,7 @@ function Show-ConsumerCheckoutGuidance {
         チェックアウト配置先ディレクトリ名。
 
     .PARAMETER SourceDir
-        期待される正本パス（usable checkout 判定材料）の絶対パス（期待される状態行の表示用）。
+        期待される原本パス（usable checkout 判定材料）の絶対パス（期待される状態行の表示用）。
 
     .PARAMETER CloneCommandLine
         方法1 に表示する git clone コマンド行（呼び出し元スクリプトで組み立てる）。

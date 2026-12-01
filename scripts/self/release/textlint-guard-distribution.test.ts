@@ -163,7 +163,7 @@ function expectShim(pluginsDir: string): void {
 
 /**
  * consumer install 検証用の最小フィクスチャを構築して root パスを返す。
- * マルチホスト正本モデルの最小フィクスチャ: 共通正本 src/common/（commands/tools の
+ * マルチホスト原本モデルの最小フィクスチャ: 共通原本 src/common/（commands/tools の
  * 投影元・usable checkout 判定材料）+ OpenCode 接続領域 src/opencode/（plugins）+
  * Senpi 接続領域 src/senpi/（配置対象ホスト既定 both の投影元）。
  * 版固定情報のみ配布の前提で vendor は未生成。
@@ -355,7 +355,7 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
     for (const [name, text] of [
       ["install.ps1", install],
     ] as const) {
-      // 除外集合は配布除外正本モジュールの参照・導出で決定される（正本1箇所化）。
+      // 除外集合は配布除外原本モジュールの参照・導出で決定される（原本1箇所化）。
       // 各入口は inline の除外リスト定義を持たない。
       expect(text).toMatch(/distribution-exclusion\.ps1/);
       expect(text).not.toMatch(/\$repoLocalPluginNames?\s*=\s*@\(/i);
@@ -364,14 +364,14 @@ describe("agentdev-textlint-guard distribution / generic enumeration contract (T
       void name;
     }
     const canon = fs.readFileSync(CANON_PS1, "utf8");
-    // 正本の除外リストは agentdev-distribution-boundary-guard のみ（追加禁止）
+    // 原本の除外リストは agentdev-distribution-boundary-guard のみ（追加禁止）
     const repoLocalMatch = canon.match(/\$RepoLocalPluginNames\s*=\s*@\(([^)]*)\)/);
     expect(repoLocalMatch).not.toBeNull();
     if (repoLocalMatch !== null) {
       expect(repoLocalMatch[1]).toContain("agentdev-distribution-boundary-guard");
       expect(repoLocalMatch[1]).not.toContain("agentdev-textlint-guard");
     }
-    // 正本ファイルは純 ASCII であること（ANSI 解釈ホストでも破損しない前提）
+    // 原本ファイルは純 ASCII であること（ANSI 解釈ホストでも破損しない前提）
     const canonBytes = fs.readFileSync(CANON_PS1);
     for (const b of canonBytes) {
       expect(b).toBeLessThanOrEqual(0x7f);

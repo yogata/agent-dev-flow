@@ -4,11 +4,11 @@
     （self-hosting 向け公開入口）が共有する導入・同期判定の単一定義モジュール。
 
 .DESCRIPTION
-    ジャンクション正本判定、管理物（所有権）判定、stale / 管理外投影の判定、
+    ジャンクション原本判定、管理物（所有権）判定、stale / 管理外投影の判定、
     配置対象ホストの検出と確定、4エージェント（OpenCode/Senpi/Codex/Antigravity）
     選択集合の確定（明示指定 > selectedAgents 記録 > 旧 agentHosts 補助信号 >
     配置からの検出、fail-closed 停止、空選択の配置前拒否）と .agents 共有投影
-    （skills 入口と agentdev 接続投影）の管理判定、正本解決、plugin loader shim の
+    （skills 入口と agentdev 接続投影）の管理判定、原本解決、plugin loader shim の
     固定内容、実行環境診断、third-party Skill 宣言の解決と drift 検知という共有判定を、
     両公開入口の同名重複関数の解消とともに1箇所で所有する（実行時パッケージ境界
     Design「導入方式ポリシー」節の共有定義化契約）。同じ規則に対して両入口が
@@ -30,10 +30,10 @@
     配置検出・選択確定・stale / 管理外判定）は consumer 入口と self-hosting 入口の
     双方が使用する（$AgentProjectionDir が未定義の場合のみ空を返す）。
 
-    配布除外の正本（repo-local Plugin の consumer 配布除外）は本モジュールでは
+    配布除外の原本（repo-local Plugin の consumer 配布除外）は本モジュールでは
     なく scripts/consumer/distribution-exclusion.ps1 が単一定義として所有する。
     本モジュールの列挙関数（入口側に残る Get-ConsumerJunctionTargets /
-    Get-SelectiveJunctionTargets）は当該正本を参照して除外集合を決定する。
+    Get-SelectiveJunctionTargets）は当該原本を参照して除外集合を決定する。
 #>
 
 #Requires -Version 7.0
@@ -62,9 +62,9 @@ function Get-JunctionTarget {
 function Test-JunctionTargetMatchesSource {
     <#
     .SYNOPSIS
-        junction の解決先が正本解決パス（Get-TargetSourcePath の現行正本解決。
+        junction の解決先が原本解決パス（Get-TargetSourcePath の現行原本解決。
         LocalMode を含む）と一致するか判定する（両公開入口・両ホスト・全モード共通の
-        正本一致検査。「ジャンクション状態の判定と自己修復」Design 参照）。リンク先実体が
+        原本一致検査。「ジャンクション状態の判定と自己修復」Design 参照）。リンク先実体が
         存在しない場合（broken）は解決に失敗するため不一致扱いとなり、管理物確定は
         Test-ManagedProjectionJunction / Test-ManagedSenpiJunction が reparse data の
         リンク先文字列で行う。
@@ -119,11 +119,11 @@ function Test-ManagedSenpiJunction {
 
     .DESCRIPTION
         判定対象は2系統の Senpi 投影で、呼び出し形式（パラメータ）で区別する。
-        -JunctionName は自己ホスト接続領域投影（.senpi\<名前> の正本は
+        -JunctionName は自己ホスト接続領域投影（.senpi\<名前> の原本は
         src/senpi/<名前>）、-SenpiRel は Senpi 入口投影（senpi:skills\<名前> の
-        正本は src/common/skills/<名前>）。
-        リンク先が、当該形式に対応する正本パスに一致する場合のみ管理物とみなす。
-        正本以外を向く junction やリンク先を確定できない junction は管理物判定不能
+        原本は src/common/skills/<名前>）。
+        リンク先が、当該形式に対応する原本パスに一致する場合のみ管理物とみなす。
+        原本以外を向く junction やリンク先を確定できない junction は管理物判定不能
         として扱い、自動削除の対象にしない非破壊境界である（REQ-058-008）。
     #>
     param([string]$JunctionName, [string]$SenpiRel, [string]$JunctionFullName)
@@ -201,7 +201,7 @@ function Get-DetectedHosts {
         LocalMode 管理物の確定に使う候補の追加）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
     #>
     param([string]$LocalRedirectToolRel = '', [string]$LocalRedirectSourceDir = '')
     $hasOpenCode = $false
@@ -242,7 +242,7 @@ function Resolve-TargetHosts {
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
     #>
     param(
         [string]$ExplicitHosts,
@@ -307,8 +307,8 @@ function Expand-InstallAgentHostsArg {
 function Get-AgentDevSourceDir {
     <#
     .SYNOPSIS
-        .agents\agentdev 配下の接続投影名（common/senpi/codex/antigravity）の正本
-        ディレクトリを返す。common は共通正本（$CommonSourceDir）の接続領域全体、
+        .agents\agentdev 配下の接続投影名（common/senpi/codex/antigravity）の原本
+        ディレクトリを返す。common は共通原本（$CommonSourceDir）の接続領域全体、
         senpi/codex/antigravity は各ホスト接続領域全体（呼び出し元が定義する
         $SenpiHostSourceDir / $CodexHostSourceDir / $AntigravityHostSourceDir。
         未定義は $null）へ対応する。
@@ -524,7 +524,7 @@ function Get-DetectedAgentDevSelection {
         agentdev\codex / agentdev\antigravity の管理物と確定できる junction が存在する
         エージェントのみ返す。共通投影（agentdev\common）と共有入口（.agents/skills）は
         両エージェントで共有されるため検出に使わない。管理物確定は
-        Test-ManagedProjectionJunction（agentdev\<名前> の正本候補）による。
+        Test-ManagedProjectionJunction（agentdev\<名前> の原本候補）による。
     #>
     param([string]$AgentDevRoot)
     $detected = [System.Collections.Generic.List[string]]::new()
@@ -574,7 +574,7 @@ function Get-TargetSourcePath {
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
         リダイレクトは呼び出し元スクリプトの $LocalMode が真の場合のみ適用する。
     #>
     param(
@@ -611,12 +611,12 @@ function Test-ManagedProjectionJunction {
         確定する（REQ-058-001、REQ-058-008）。
 
     .DESCRIPTION
-        確定基準: リンク先が、当該 junction の相対パスに対応する正本パス候補
-        （現行正本: src/common/ または src/opencode/plugins/、旧単一正本:
+        確定基準: リンク先が、当該 junction の相対パスに対応する原本パス候補
+        （現行原本: src/common/ または src/opencode/plugins/、旧単一原本:
         src/opencode/<相対パス>、または LocalMode リダイレクト先 tools\agentdev-gh のみ）
-        に一致する場合のみ管理物とみなす。旧単一正本候補は、旧構成で配置された既存
+        に一致する場合のみ管理物とみなす。旧単一原本候補は、旧構成で配置された既存
         consumer の管理投影物を確定し、更新時に安全に扱うために残す（REQ-099-012）。
-        正本以外を向く junction やリンク先を確定できない junction は管理物判定不能と
+        原本以外を向く junction やリンク先を確定できない junction は管理物判定不能と
         して扱い、自動削除の対象にしない非破壊境界である（REQ-058-008）。
 
     .PARAMETER LocalRedirectToolRel
@@ -624,7 +624,7 @@ function Test-ManagedProjectionJunction {
         当該相対パスの管理物確定候補にリダイレクト先を追加する）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
     #>
     param(
         [string]$JunctionRel,
@@ -646,8 +646,8 @@ function Test-ManagedProjectionJunction {
         $expectedSources += (Join-Path $CommonSourceDir $JunctionRel)
     }
     if (-not $isAgentDevRel) {
-        # 旧単一正本候補（旧構成 consumer の管理物確定用。REQ-099-012 更新互換）。
-        # 旧単一正本の実パスは OpenCode 接続領域と同一である（consumer 入口が
+        # 旧単一原本候補（旧構成 consumer の管理物確定用。REQ-099-012 更新互換）。
+        # 旧単一原本の実パスは OpenCode 接続領域と同一である（consumer 入口が
         # $LegacyUnifiedSourceDir として定義する経路と同一）。未定義の呼び出し元
         # （self-hosting 入口）では OpenCode 接続領域を候補に使う（候補集合は不変）。
         # agentdev\<名前> の接続投影は旧構成に存在しないため候補に含めない。
@@ -662,7 +662,7 @@ function Test-ManagedProjectionJunction {
         try {
             $resolved = (Resolve-Path -LiteralPath $target -ErrorAction Stop).Path
         } catch {
-            # 正本から削除された管理対象 junction はリンク先解決に失敗する（broken）。
+            # 原本から削除された管理対象 junction はリンク先解決に失敗する（broken）。
             # リンク先の文字列自体は reparse data に残るため判定に使える。
             $resolved = $target
         }
@@ -679,12 +679,12 @@ function Test-ManagedProjectionJunction {
 function Get-StaleManagedJunctions {
     <#
     .SYNOPSIS
-        ADF 管理投影物のうち正本の管理対象列挙から外れたもの（stale、削除対象）を返す
+        ADF 管理投影物のうち原本の管理対象列挙から外れたもの（stale、削除対象）を返す
         （REQ-058-001、REQ-058-002）。
 
     .DESCRIPTION
         返却要素は RelPath（管理列挙の相対パス表現）と FullName（絶対パス）を持つ。
-        正本の管理対象列挙（追加・修復対象を含む現行対象）に含まれない junction のうち、
+        原本の管理対象列挙（追加・修復対象を含む現行対象）に含まれない junction のうち、
         管理物と確定できるものだけを返す。対象範囲は OpenCode 投影（.opencode/ の
         commands/skills/tools/plugins 配下）と Senpi 投影（自己ホスト接続領域投影
         .senpi\ 直下・Senpi 入口投影 .senpi\skills\ 直下の両方）であり、
@@ -695,7 +695,7 @@ function Get-StaleManagedJunctions {
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
     #>
     param(
         [string[]]$CurrentTargets,
@@ -749,14 +749,14 @@ function Get-StaleManagedJunctions {
 function Get-StaleManagedAgentJunctions {
     <#
     .SYNOPSIS
-        Codex / Antigravity 共有投影（.agents\skills 配下）のうち正本の管理対象列挙
+        Codex / Antigravity 共有投影（.agents\skills 配下）のうち原本の管理対象列挙
         から外れたもの（stale、削除対象）を返す（REQ-058-002）。
 
     .DESCRIPTION
         返却要素は RelPath（agents:skills\<name>）と FullName（絶対パス）を持つ。
         現行の配置選択で .agents 投影が非アクティブな場合（none の明示指定を含む）は
         管理物と確定できる .agents\skills 配下の junction を全件 stale として返す
-        （配置対象から外れた新ホストの管理投影物の対象別除去）。正本から削除された
+        （配置対象から外れた新ホストの管理投影物の対象別除去）。原本から削除された
         スキルの junction も stale として返す。省略解決（保守）で配置が維持される
         場合は呼び出し側が現行の管理列挙を渡すため stale にならない。管理物判定
         不能な junction は返さない（REQ-058-008 の非破壊境界）。
@@ -799,14 +799,14 @@ function Get-StaleManagedAgentJunctions {
 function Get-UnmanagedProjectionJunctionRels {
     <#
     .SYNOPSIS
-        配置先の junction のうち、正本の管理対象列挙にも stale 管理投影物にも該当しない
+        配置先の junction のうち、原本の管理対象列挙にも stale 管理投影物にも該当しない
         （管理物判定不能な）ものの相対パス一覧を返す（REQ-058-008）。
 
     .PARAMETER LocalRedirectToolRel
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
 
     .PARAMETER LocalRedirectSourceDir
-        LocalMode リダイレクト先の正本ディレクトリ（consumer 入口のみ指定）。
+        LocalMode リダイレクト先の原本ディレクトリ（consumer 入口のみ指定）。
     #>
     param(
         [string[]]$CurrentTargets,
@@ -948,7 +948,7 @@ function Show-RuntimeDiagnostics {
 # ファイルが解決できない環境は検査対象外として正常扱いし、宣言済みで配置が欠落する
 # 場合は ERROR 停止（終了コード 7）して取得手段をホスト別に案内する。取得と
 # network access は呼び出し元スクリプトが行わない。name 列挙の抽出に限定し、宣言の
-# 構文検証は取得機構のパーサーを正本とする。重複する name は列挙の確定を妨げる
+# 構文検証は取得機構のパーサーを原本とする。重複する name は列挙の確定を妨げる
 # ため fail-closed で停止する。archive installer（Windows PowerShell 5.1
 # で自己完結して動作する投影版）の同名検知は本モジュールへ統合できないため、
 # 当該入口とは検知内容の同期を維持すること。
@@ -1039,7 +1039,7 @@ function Get-AgentEntryTargets {
     <#
     .SYNOPSIS
         Codex / Antigravity / Senpi 向けの .agents/ 管理対象エントリ
-        （agents:skills\<name> と agents:agentdev\<name>）を正本から組み立てる。
+        （agents:skills\<name> と agents:agentdev\<name>）を原本から組み立てる。
     #>
     param(
         [string[]]$SelectedHosts = $ResolvedHosts,
