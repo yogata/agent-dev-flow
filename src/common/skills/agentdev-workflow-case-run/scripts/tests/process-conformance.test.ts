@@ -35,6 +35,8 @@ function resolveRepoRoot(fromDir: string): string {
 const repoRoot = resolveRepoRoot(import.meta.dir);
 const caseRunSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "utf8");
 const caseAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"), "utf8");
+const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "orchestration-stage-model.md"), "utf8");
+const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "step3-orchestration-1.md"), "utf8");
 const caseCloseSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-close", "SKILL.md"), "utf8");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
 const adapterSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "SKILL.md"), "utf8");
@@ -63,13 +65,13 @@ describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物
 describe("TS-009 case-auto 工程契約（stage 内並列・stage 間 fan-in・同期逐次 fallback 禁止）", () => {
   test("orchestration stage モデルと stage 間 fan-in 契約を保持する", () => {
     expect(caseAutoSkill).toContain("stage 3");
-    expect(caseAutoSkill).toContain("fan-in");
-    expect(caseAutoSkill).toContain("収束済みとしない");
+    expect(caseAutoStageModel).toContain("fan-in");
+    expect(caseAutoStep3Runtime).toContain("収束済みとしない");
   });
 
   test("同期逐次実行への切替を禁止し、並列起動不能時は直列化で完了を装わず停止する", () => {
-    expect(caseAutoSkill).toContain("同期逐次実行");
-    expect(caseAutoSkill).toContain("直列化で完了を装わず停止");
+    expect(caseAutoStep3Runtime).toContain("同期逐次実行");
+    expect(caseAutoStep3Runtime).toContain("直列化で完了を装わず停止");
   });
 });
 
