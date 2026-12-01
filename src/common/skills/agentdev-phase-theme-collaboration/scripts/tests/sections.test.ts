@@ -11,7 +11,7 @@ import {
   assessAdoptionReflection,
 } from "../lib/sections.ts";
 
-const THEMES = `# 検討テーマ正本
+const THEMES = `# 検討テーマ原本
 
 ## THEME-001: 反映対象の整理
 
@@ -48,7 +48,7 @@ const PENDING = `# 未決事項と判断根拠
 `;
 
 describe("テーマ一覧の導出", () => {
-  test("テーマ正本のセクションから一覧を導出し、状態と後継と未決参照を含む", () => {
+  test("テーマ原本のセクションから一覧を導出し、状態と後継と未決参照を含む", () => {
     const list = deriveThemeList(parseThemes(THEMES));
     expect(list.length).toBe(3);
     expect(list.map((entry) => entry.id)).toEqual(["THEME-001", "THEME-002", "THEME-003"]);
@@ -157,7 +157,7 @@ describe("未決の連携", () => {
 });
 
 describe("テーマと採用状態の整合", () => {
-  const ADOPTION_THEMES = `# 検討テーマ正本
+  const ADOPTION_THEMES = `# 検討テーマ原本
 
 ## THEME-101: 参考テーマのみ
 

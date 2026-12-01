@@ -1,18 +1,18 @@
 ---
 name: agentdev-phase-theme-collaboration
-description: "工程駆動コラボレーションの Capability Skill。テーマ正本（themes.md・issue-log.md・identity.yaml・received/）の管理操作知識と、外部検討の持出し・戻り受理の機械的処理を所有する。戻り入力の受理は fail-closed とし、採用根拠は利用者の明示判断に限定する。USE FOR: 対象の取組・対象版・現在工程の特定と再開、テーマ正本の読み書き規律と一覧導出、旧テーマ識別の後継解決、未決事項の引継ぎ参照、持出し文書の構成確認と機密混入検出、戻り入力の受理・採否記録生成、受領済み知見の再取得。DO NOT USE FOR: テーマ形成・更新の workflow 制御（agentdev-workflow-phase-tasks-create / phase-tasks-update）、正規成果物への反映判断（agentdev-workflow-phase-artifacts-update）、独立レビュー・工程遷移（phase-review / phase-transition）、採用規約の解決（agentdev-adopted-conventions）。"
+description: "工程駆動コラボレーションの Capability Skill。テーマ原本（themes.md・issue-log.md・identity.yaml・received/）の管理操作知識と、外部検討の持出し・戻り受理の機械的処理を所有する。戻り入力の受理は fail-closed とし、採用根拠は利用者の明示判断に限定する。USE FOR: 対象の取組・対象版・現在工程の特定と再開、テーマ原本の読み書き規律と一覧導出、旧テーマ識別の後継解決、未決事項の引継ぎ参照、持出し文書の構成確認と機密混入検出、戻り入力の受理・採否記録生成、受領済み知見の再取得。DO NOT USE FOR: テーマ形成・更新の workflow 制御（agentdev-workflow-phase-tasks-create / phase-tasks-update）、正規成果物への反映判断（agentdev-workflow-phase-artifacts-update）、独立レビュー・工程遷移（phase-review / phase-transition）、採用規約の解決（agentdev-adopted-conventions）。"
 ---
 
 # agentdev-phase-theme-collaboration
 
-工程駆動コラボレーションにおけるテーマ正本の管理と外部検討の持出し・戻り受理を所有する Capability Skill である。
+工程駆動コラボレーションにおけるテーマ原本の管理と外部検討の持出し・戻り受理を所有する Capability Skill である。
 Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）から参照される操作知識と決定的処理を提供し、判断の代理確定は行わない。
 
 保存領域の様式と領域契約は `.agentdev/project/README.md` が正である。本スキルはその領域契約に従う操作知識と機械的処理を所有し、領域契約自体を再定義しない。
 
 ## 領域契約文書の配布テンプレートと実体化
 
-工程領域の領域契約文書（`.agentdev/project/README.md`）の正本は、本スキル配下の配布テンプレート（`templates/project-readme.md`）である。
+工程領域の領域契約文書（`.agentdev/project/README.md`）の原本は、本スキル配下の配布テンプレート（`templates/project-readme.md`）である。
 初回保存経路（初回テーマ形成、テーマ更新の先行、直接採用による成果物作成）の Workflow Skill が、領域契約文書が存在しない場合にテンプレートから非破壊に実体化する。
 
 - 実体化は既存の領域契約文書を上書きしない。既存の場合は現行内容を維持する
@@ -37,12 +37,12 @@ Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）か�
 
 本スキルの各操作は性質に応じて値が異なり、受領記録の作成を伴う操作では received/ 配下の保存先を一覧し、保存を行わない操作では保存しない旨を報告する。機械検証（決定的処理 script の検証・照合）を実行した操作ではその結果を報告し、実行していない場合はその旨を報告する。返却時点で裏で継続している処理はない（外部AIへの自動送信は行わない）。
 
-完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を正本として参照する。採用・採用根拠の判断自体は既存の採用根拠の規律が担い、この報告は判断を代理確定しない。
+完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を一次情報源として参照する。採用・採用根拠の判断自体は既存の採用根拠の規律が担い、この報告は判断を代理確定しない。
 
 ## 副作用
 
 - received/ 配下への受領記録の作成（Workflow Skill の指示に従い、採用件数に比例する記録量で保存する）
-- themes.md / issue-log.md / identity.yaml の更新は本スキルでは行わない。正本の書込みは Workflow Skill が編集操作で行い、本スキルは様式の解析・導出・検証を担う
+- themes.md / issue-log.md / identity.yaml の更新は本スキルでは行わない。原本の書込みは Workflow Skill が編集操作で行い、本スキルは様式の解析・導出・検証を担う
 
 ## 対象の特定と再開（identity 解決）
 
@@ -52,7 +52,7 @@ Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）か�
 - 同一取組の再開では確定済みの対象版・現在工程を復元し、別取組へ旧工程や未決テーマを無条件に引き継がない
 - 対象を一意に解決できない場合は、対象への変更・書込みを実行せず、候補と不足を報告する（判断の代理確定をしない）
 
-## テーマ正本の操作知識
+## テーマ原本の操作知識
 
 - **一覧の導出**: テーマ一覧は themes.md のセクションから導出する。別の更新可能な恒久一覧を作らない。テーマと Issue・成果物の一対一対応を強制しない
 - **採用状態の照合**: テーマ内の採用を示す主張は、対象内容が有効な利用者判断または正規決定によって裏付けられることを照合してから扱う。参照先が存在することだけを根拠に採用を認定しない。有効な採用根拠がない内容を正式な採用済み要求として扱わず、根拠が不足する採用主張は確認不足または候補として示す。テーマと正規成果物で同一の判断対象の採用状態が異なる場合は不整合を検出し、根拠に基づく是正または未確認として扱う。テーマの記述だけを根拠に正規成果物の採用状態を書き換えない。採用判断の成立と正規成果物への反映の完了を区別し、反映が未完了の間は成果物反映まで完了したと扱わない。受領側も同様に、受領記録だけでは採用済みと扱わず、採用判断があっても反映未完了なら反映済みと扱わない（受領・採用判断・反映済みの3状態の導出は `lib/reflection.ts` の決定的処理が担う）。採用主張のない通常の参考テーマを根拠参照の不在だけで一律に無効にしない。この採用基準は実行境界側（req-define、case-open、case-run、委譲内 context 再確認）でも同一基準で照合される。機械的部分は `src/themes.ts --assess-adoption true`（採用主張の分類、`lib/sections.ts` の不整合検出と反映状態の導出）が担い、機械解析は採用の意味的な認定を行わない
@@ -120,7 +120,7 @@ Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）か�
 | 関心 | 正規所有 |
 |---|---|
 | テーマ形成・更新・成果物反映の workflow 制御 | 各 Workflow Skill（agentdev-workflow-phase-tasks-create / phase-tasks-update / phase-artifacts-update） |
-| テーマ正本の管理・外部検討の持出しと戻り受理の操作知識と決定的処理 | 本スキル |
+| テーマ原本の管理・外部検討の持出しと戻り受理の操作知識と決定的処理 | 本スキル |
 | project/ 保存領域の様式・領域契約 | `.agentdev/project/README.md`（領域契約） |
 | 採用規約（採用済み工程・工程間関係）の解決 | `agentdev-adopted-conventions` |
 | 正規成果物への反映判断と差分・品質確認 | 成果物反映 Workflow Skill は利用者が採用した内容を既存の有効な正規成果物へ意味のある増分として反映し、上流の依拠版と現行版を比較して影響候補を特定する。候補ごとに更新必要・更新不要・作成・未確認と根拠を示し、比較不能な場合は未確認として扱う。構造上の対応関係確認と要求内容の意味的品質検証は別の責務とし、対応関係の存在だけで内容品質を合格としない |
@@ -130,7 +130,7 @@ Workflow Skill 群（テーマ形成・テーマ更新・成果物反映）か�
 
 - 判断の代理確定をしない。採用・不採用・対象解決の最終判断は利用者または Workflow Skill の実行契約が担う
 - 正規成果物（Decision、REQ、Design 等）を直接更新しない
-- decision 成果物の役割と正本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と正本の優先度への参照」を正本として参照する（定義本文は複製しない）
+- decision 成果物の役割と原本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と原本の優先度への参照」を一次情報源として参照する（定義本文は複製しない）
 - themes.md / issue-log.md / identity.yaml の書込みは本スキルの操作に含めない（様式の解析・導出・検証を担う）
 - GitHub 版・Local 版のいずれの正規利用経路からも同一の JSON を返す
 

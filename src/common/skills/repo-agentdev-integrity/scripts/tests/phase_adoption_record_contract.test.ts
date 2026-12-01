@@ -4,7 +4,7 @@
 // 非破壊実体化（REQ-110-041）、終端遷移後の保存状態の参照専用保持（REQ-111-020）
 // の pin 検査。配布物本文の追記文言が恒久的に保持されることを、内容検索（pin 型）
 // で検証する。pin の文言変更は期待値追随を同一 PR で行う。
-// 配布テンプレート（正本）と dogfood 実体（.agentdev/project/README.md）の内容一致も
+// 配布テンプレート（原本）と dogfood 実体（.agentdev/project/README.md）の内容一致も
 // pin する（初回保存経路での実体化内容がテンプレートと一致する契約の構造的基盤）。
 
 import { describe, expect, test } from "bun:test";
@@ -91,7 +91,7 @@ describe("直接採用の採否記録の保存先契約（REQ-110-040）", () =>
 });
 
 describe("領域契約文書の配布テンプレート非破壊実体化（REQ-110-041）", () => {
-  test("配布テンプレート（正本）と dogfood 実体の内容が一致する", () => {
+  test("配布テンプレート（原本）と dogfood 実体の内容が一致する", () => {
     const template = read(...TEMPLATE_PATH);
     const readme = read(".agentdev", "project", "README.md");
     expect(template).toBe(readme);
@@ -125,7 +125,7 @@ describe("領域契約文書の配布テンプレート非破壊実体化（REQ-
   // 領域契約文書の非上書き規定も workflow skill 側へ移管（前述の thin Command 追随と同じ根拠）。
   // Skill 側の検査（「初回保存経路の workflow skill が非破壊実体化を規定する」）で REQ-110-041 を維持する。
 
-  test("Capability Skill がテンプレート正本と実体化契約を所有する", () => {
+  test("Capability Skill がテンプレート原本と実体化契約を所有する", () => {
     const capability = read(
       "src",
       "common",
@@ -148,7 +148,7 @@ describe("終端遷移後の保存状態の参照専用保持（REQ-111-020）",
     expect(sec.length).toBeGreaterThan(0);
     expect(sec).toContain("架空の後続工程を作らない記録形式で遷移記録へ保存される");
     expect(sec).toContain("保存された記録から終端であることを再構成できる");
-    expect(sec).toContain("テーマ正本、識別状態、遷移記録");
+    expect(sec).toContain("テーマ原本、識別状態、遷移記録");
     expect(sec).toContain("参照専用として保持する");
   });
 

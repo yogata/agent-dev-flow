@@ -136,7 +136,7 @@ export function parsePending(text: string): readonly PendingSection[] {
   return sections;
 }
 
-/** テーマ正本から一覧を導出する（一覧は正本からの導出であり恒久保存しない）。 */
+/** テーマ原本から一覧を導出する（一覧は原本からの導出であり恒久保存しない）。 */
 export function deriveThemeList(sections: readonly ThemeSection[]): readonly ThemeListEntry[] {
   return sections.map((section) => ({
     id: section.id,
