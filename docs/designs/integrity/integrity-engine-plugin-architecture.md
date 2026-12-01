@@ -2,7 +2,7 @@
 title: 検証エンジン プラグインアーキテクチャ Design
 status: accepted
 created: 2026-11-18
-updated: "2026-11-19"
+updated: "2026-12-02"
 ---
 
 <!-- ADF-COVERS(design): REQ-010-071, REQ-010-083（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
@@ -63,8 +63,8 @@ description、relatedReqs、severity）から docs/designs/integrity/integrity-r
 
 旧構造から以下の検査能力を新構造へ移行して保持する: sidecar malformed-declarations 重複キー検出
 （REQ-117-006）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
-検出（REQ-010-083）、残存24ルールの全検出内容、IR-075（ir-file-size、対象・250行総行数判定・references/
-除外・行数とバイト数の両方を出力するエラーメッセージ）。
+検出（REQ-010-083）、残存24ルールの全検出内容、
+IR-075（対象種別ごとの行数・UTF-8 バイト数判定と超過診断）。
 
 ## テスト構成
 

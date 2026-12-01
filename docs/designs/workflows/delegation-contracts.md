@@ -2,7 +2,7 @@
 title: サブエージェント委譲契約
 status: accepted
 created: 2026-09-20
-updated: "2026-11-27"
+updated: "2026-12-02"
 ---
 <!-- ADF-COVERS(implementation): REQ-002-033, REQ-002-034 -->
 <!-- ADF-COVERS(implementation): REQ-003-001, REQ-003-002, REQ-003-003, REQ-003-004, REQ-003-006, REQ-003-011, REQ-003-012, REQ-003-014, REQ-003-020 -->
@@ -97,7 +97,7 @@ output_contract の status 値（pass | warn | fail | partial）は委譲時最�
 
 ## 親セッション向け委譲結果サマリ
 
-子の最終本文は、ステータス（`completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、UTF-8 本文の上限目安を 3〜4 KB 以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。
+子の最終本文は、ステータス（`completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。
 
 この報告用ステータスは、正規の委譲実行結果 `completed-pr`、`blocked`、`failed`、`delegation-unavailable` を変更しない。親は正規結果と必要な証拠を別に扱い、子の返却なしに起動不能を確定する場合は既存契約に従う。サマリの `completed` から PR 完了やゲート合格を導出しない。
 
