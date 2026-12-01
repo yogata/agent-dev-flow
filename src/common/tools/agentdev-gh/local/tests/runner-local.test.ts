@@ -7,7 +7,8 @@
 // 一時ディレクトリでローカルIssue（.agentdev/issues/issue-{NNNN}.md）の読み書きを
 // 検証する（実環境に触れない）。検証観点: 単一採番空間、role 条件付きスキーマ
 // （status 値域、labels 値域、closed_at 条件、許可操作）、Comment CRUD の c{NN}
-// 物理写像（commentId、comment_seq 最高水位標、旧形式冪等移行、c01 束ね、原子的書込み、
+// 物理写像（commentId、comment_seq 最高水位標、採番なし旧形式と無区切り作業ログの
+// operation-failed 拒否、原子的書込み、
 // UTF-8 BOM なし）、論理 PR 本文（3セクション直列化と PR タイトル行）の round-trip、
 // PR 系操作の role: case 限定、engine 経由の VERIFY 読み戻し。
 
@@ -627,7 +628,7 @@ describe("LocalRunner: Comment CRUD（c{NN} 物理写像）", () => {
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 
-  test("旧形式（### {ISO 8601}）エントリは最初のコメント書込で冪等移行し、採番は単調増加する", async () => {
+  test("採番なし旧形式エントリがあるローカルIssueの Comment 操作は operation-failed で拒否され、ファイルを変更しない", async () => {
     const issuesDir = makeIssuesDir();
     fs.writeFileSync(
       path.join(issuesDir, "issue-0001.md"),
@@ -660,48 +661,82 @@ describe("LocalRunner: Comment CRUD（c{NN} 物理写像）", () => {
       ].join("\n") + "\n",
       "utf8",
     );
-    const derived = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
-    expect(derived.ok).toBe(true);
-    if (derived.ok) {
-      const comments = (derived.payload as Record<string, unknown>).comments as Record<string, unknown>[];
-      expect(comments.map((c) => c.commentId)).toEqual(["issue-0001-c01", "issue-0001-c02"]);
-      expect(comments[0]?.createdAt).toBe("2026-08-25T01:00:00Z");
+    const before = readIssueFile(issuesDir, 1);
+    const list = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
+    expect(list.ok).toBe(false);
+    if (!list.ok) {
+      expect(list.failureClass).toBe("operation-failed");
+      expect(list.error).toContain("/agentdev/migrate");
     }
-    expect(readIssueFile(issuesDir, 1)).not.toContain("comment_seq");
     const created = await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "3件目" } });
-    expect(created.ok).toBe(true);
-    if (created.ok) {
-      expect((created.payload as Record<string, unknown>).commentId).toBe("issue-0001-c03");
+    expect(created.ok).toBe(false);
+    if (!created.ok) {
+      expect(created.failureClass).toBe("operation-failed");
+      expect(created.error).toContain("/agentdev/migrate");
     }
-    const migrated = readIssueFile(issuesDir, 1);
-    expect(migrated).toContain("### c01 2026-08-25T01:00:00Z");
-    expect(migrated).toContain("### c02 2026-08-25T02:00:00Z");
-    expect(migrated).toContain("### c03 ");
-    expect(migrated).toContain("comment_seq: 3");
-    expect(migrated).not.toContain("### 2026-08-25T01:00:00Z\n");
-    // 冪等性: 移行済みファイルへの追加書込で既存採番は変化しない。
-    const again = await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "4件目" } });
-    expect(again.ok).toBe(true);
-    const remigrated = readIssueFile(issuesDir, 1);
-    expect(remigrated).toContain("### c01 2026-08-25T01:00:00Z");
-    expect(remigrated).toContain("comment_seq: 4");
-    const listed = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
-    expect(listed.ok).toBe(true);
-    if (listed.ok) {
-      const comments = (listed.payload as Record<string, unknown>).comments as Record<string, unknown>[];
-      expect(comments.map((c) => c.commentId)).toEqual([
-        "issue-0001-c01",
-        "issue-0001-c02",
-        "issue-0001-c03",
-        "issue-0001-c04",
-      ]);
-      expect(comments[0]?.body).toBe("1件目（旧形式）");
-      expect(comments[1]?.body).toBe("2件目（旧形式）");
-    }
+    // ファイルは解釈も移行もされず元のまま（comment_seq も付与されない）。
+    expect(readIssueFile(issuesDir, 1)).toBe(before);
+    // issue_read はコメント相当セクションを解釈しないため影響を受けない。
+    const read = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+    expect(read.ok).toBe(true);
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 
-  test("role: case の無区切り作業ログは初回コメント操作時に c01 へ束ねられ、新規は c02 以降に採番される", async () => {
+  test("現行形式と採番なし旧形式の混在も Comment 操作を operation-failed で拒否する", async () => {
+    const issuesDir = makeIssuesDir();
+    fs.writeFileSync(
+      path.join(issuesDir, "issue-0001.md"),
+      [
+        "---",
+        'id: issue-0001',
+        'title: "混在"',
+        "role: tracking",
+        "status: in-discussion",
+        'created_at: "2026-08-25T00:00:00Z"',
+        'updated_at: "2026-08-25T00:00:00Z"',
+        'closed_at: ""',
+        "labels: [problem]",
+        "comment_seq: 1",
+        "---",
+        "",
+        "## 本文",
+        "",
+        "内容",
+        "",
+        "## 検討経過",
+        "",
+        "### c01 2026-08-25T00:30:00Z",
+        "",
+        "現行形式",
+        "",
+        "### 2026-08-25T01:00:00Z",
+        "",
+        "旧形式",
+        "",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    const before = readIssueFile(issuesDir, 1);
+    const list = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
+    expect(list.ok).toBe(false);
+    if (!list.ok) expect(list.failureClass).toBe("operation-failed");
+    const updated = await run(issuesDir, {
+      operation: "comment_update",
+      args: { commentId: "issue-0001-c01", body: "修正" },
+    });
+    expect(updated.ok).toBe(false);
+    if (!updated.ok) expect(updated.failureClass).toBe("operation-failed");
+    const deleted = await run(issuesDir, {
+      operation: "comment_delete",
+      args: { commentId: "issue-0001-c01" },
+    });
+    expect(deleted.ok).toBe(false);
+    if (!deleted.ok) expect(deleted.failureClass).toBe("operation-failed");
+    expect(readIssueFile(issuesDir, 1)).toBe(before);
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("role: case の無区切り作業ログがあるローカルIssueの Comment 操作は operation-failed で拒否される", async () => {
     const issuesDir = makeIssuesDir();
     await run(issuesDir, {
       operation: "issue_create",
@@ -712,30 +747,39 @@ describe("LocalRunner: Comment CRUD（c{NN} 物理写像）", () => {
         role: "case",
       },
     });
-    const derived = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
-    expect(derived.ok).toBe(true);
-    if (derived.ok) {
-      const comments = (derived.payload as Record<string, unknown>).comments as Record<string, unknown>[];
-      expect(comments.length).toBe(1);
-      expect(comments[0]?.commentId).toBe("issue-0001-c01");
-      expect(String(comments[0]?.body)).toContain("過去の作業記録A");
-      expect(String(comments[0]?.body)).toContain("過去の作業記録B");
+    const before = readIssueFile(issuesDir, 1);
+    const list = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
+    expect(list.ok).toBe(false);
+    if (!list.ok) {
+      expect(list.failureClass).toBe("operation-failed");
+      expect(list.error).toContain("/agentdev/migrate");
     }
     const created = await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "新規コメント" } });
+    expect(created.ok).toBe(false);
+    if (!created.ok) expect(created.failureClass).toBe("operation-failed");
+    expect(readIssueFile(issuesDir, 1)).toBe(before);
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("role: case で c{NN} 形式コメントだけが追記済みの作業ログは Comment 操作が成功する", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, {
+      operation: "issue_create",
+      args: {
+        title: "C",
+        body: ["## 背景", "", "本文", "", "## 作業ログ", "", CASE_REQUIRED_BODY].join("\n"),
+        labels: ["feature"],
+        role: "case",
+      },
+    });
+    const created = await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "現行形式のみ" } });
     expect(created.ok).toBe(true);
-    if (created.ok) {
-      expect((created.payload as Record<string, unknown>).commentId).toBe("issue-0001-c02");
-    }
-    const raw = readIssueFile(issuesDir, 1);
-    expect(raw.indexOf("過去の作業記録A")).toBeLessThan(raw.indexOf("新規コメント"));
-    expect(raw).toContain("comment_seq: 2");
+    if (created.ok) expect((created.payload as Record<string, unknown>).commentId).toBe("issue-0001-c01");
     const listed = await run(issuesDir, { operation: "comment_list", args: { number: 1 } });
     expect(listed.ok).toBe(true);
     if (listed.ok) {
       const comments = (listed.payload as Record<string, unknown>).comments as Record<string, unknown>[];
-      expect(comments.map((c) => c.commentId)).toEqual(["issue-0001-c01", "issue-0001-c02"]);
-      expect(comments[0]?.body).toBe("過去の作業記録A\n過去の作業記録B");
-      expect(comments[1]?.body).toBe("新規コメント");
+      expect(comments.map((c) => c.commentId)).toEqual(["issue-0001-c01"]);
     }
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });

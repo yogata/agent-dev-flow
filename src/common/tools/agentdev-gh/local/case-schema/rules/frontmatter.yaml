@@ -1,6 +1,6 @@
 # ローカルIssue YAML 前書きスキーマ
 #
-# 正本: docs/designs/local/local-case-file.md「共通メタデータ（YAML 前書き）」
+# 原本: docs/designs/local/local-case-file.md「共通メタデータ（YAML 前書き）」
 # 要件: REQ-009-026, REQ-009-027
 #
 # ローカルIssue (.agentdev/issues/issue-{NNNN}.md) の YAML 前書きに含める

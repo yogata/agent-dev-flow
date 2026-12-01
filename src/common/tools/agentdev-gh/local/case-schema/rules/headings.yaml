@@ -1,6 +1,6 @@
 # ローカルIssue 本文見出しスキーマ（role 条件付き）
 #
-# 正本: docs/designs/local/local-case-file.md「本文構成（role: case）」「コメント読み替えの role 分岐」
+# 原本: docs/designs/local/local-case-file.md「本文構成（role: case）」「コメント読み替えの role 分岐」
 # 要件: REQ-009-030
 #
 # role ごとの本文セクション見出しを定義する。role: tracking の本文標準構造
@@ -47,7 +47,7 @@ case_comment_entries:
   id_format: "c{NN}"
   entry_heading: "### c{NN} {ISO 8601 日時}"
   separator: "本文の後に空行 1 行"
-  prelude_migration: "見出しのない既存作業ログ本文を最初のコメント c01 として束ねる"
+  prelude_migration: "見出しのない無区切り作業ログ本文は Comment 操作を operation-failed で拒否する（移行は /agentdev/migrate が単独所有する）"
 
 # role: case の本文セクション一覧
 # 本文構成の正は docs/designs/local/local-case-file.md「本文構成（role: case）」。

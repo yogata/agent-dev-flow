@@ -1,6 +1,6 @@
 # ローカルIssue status スキーマ（role 条件付き）
 #
-# 正本: docs/designs/local/local-case-file.md「role: tracking の条件付きスキーマ」「role: case の条件付きスキーマ」
+# 原本: docs/designs/local/local-case-file.md「role: tracking の条件付きスキーマ」「role: case の条件付きスキーマ」
 # 要件: REQ-009-028
 #
 # role ごとの status 値域・終端状態・状態遷移を定義する。

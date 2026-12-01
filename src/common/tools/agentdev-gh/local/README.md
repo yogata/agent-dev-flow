@@ -38,9 +38,9 @@ GitHub 実装の engine 領域（`src/common/tools/agentdev-gh/`）から本デ�
 出力 URL はローカルIssueファイルの絶対パス（GitHub 実装の Issue/PR URL に代わる一意識別子）。
 
 ローカルIssueのスキーマ（role 条件付きの status・labels・見出し、採番）の操作用定義は
-[case-schema/case-file.md](case-schema/case-file.md)。意味仕様の正本は `docs/designs/local/local-case-file.md`。
+[case-schema/case-file.md](case-schema/case-file.md)。意味仕様の原本は `docs/designs/local/local-case-file.md`。
 
-Comment の本文は見出し直後の `### c{NN} {ISO 8601 日時}` から次のエントリまでを読み取り、本文と区切り空行を保持する。旧形式の日時見出しと case の見出しなし作業ログは、最初のコメント書込時に新形式へ移行する。
+Comment の本文は見出し直後の `### c{NN} {ISO 8601 日時}` から次のエントリまでを読み取り、本文と区切り空行を保持する。採番なしの旧形式エントリ（`### {ISO 8601}` のみの見出し）と case の無区切り作業ログは解釈・移行せず、Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）。
 
 ## 実装開始境界の情報取得（REQ-111-017）
 
