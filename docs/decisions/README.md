@@ -10,7 +10,7 @@
 DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番であり、対応する Decision ファイルは存在しない。DEC-010 は DEC-076 が、DEC-036 は DEC-073 が、DEC-037 は DEC-074 が、DEC-041 は DEC-075 が、DEC-070 は DEC-077 が、それぞれ現行内容として統合した後継 Decision を保持する。DEC-064 は実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-count -->
-現行の承認済み Decision は50件、提案中の Decision は0件である。
+現行の承認済み Decision は50件、提案中の Decision は1件である。
 <!-- AUTOGEN:END -->
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-table -->
@@ -66,6 +66,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-075 | Wave 構成純度と実行並列上限の単一所有 | accepted | 2026-11-29 |
 | DEC-076 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | accepted | 2026-11-29 |
 | DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | accepted | 2026-11-29 |
+| DEC-078 | IR-075 の二段階執行と advisory 報告水準 | proposed | 2026-12-02 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -133,6 +134,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 ### 提案中（proposed）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
+- [DEC-078](DEC-078.md)（IR-075 の二段階執行と advisory 報告水準）
 <!-- AUTOGEN:END -->
 
 ### 置き換え済み（superseded）
@@ -215,6 +217,8 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-062 | relates-to | DEC-001, DEC-009 | 現行 corpus の ID 形式記述（意味的不変）を参照する受理上限撤廃の新規決定。既存 ID・参照の改番は行わない |
 | DEC-068 | relates-to | DEC-016 | 導入系スクリプトのプロビジョニングとネットワークアクセスを行わない決定を維持し、構成移行との責務を分ける |
 | DEC-068 | relates-to | DEC-056 | 意味保存と検証の原則と整合する、将来の構成変更に対する移行手段の選択を定める |
+| DEC-078 | relates-to | DEC-065 | 決定5 の IR-075 の執行時期と報告水準を部分置換する |
+| DEC-078 | relates-to | DEC-001 | 段階的執行が決定4 の新規統制の7条件を満たすことを立証する |
 
 ## 関連 REQ
 
@@ -271,6 +275,7 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-075 | [REQ-031](../requirements/REQ-031.md), [REQ-034](../requirements/REQ-034.md), [REQ-035](../requirements/REQ-035.md), [REQ-061](../requirements/REQ-061.md) | - |
 | DEC-076 | [REQ-002](../requirements/REQ-002.md), [REQ-027](../requirements/REQ-027.md) | - |
 | DEC-077 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
+| DEC-078 | [REQ-010](../requirements/REQ-010.md), [REQ-125](../requirements/REQ-125.md) | - |
 <!-- AUTOGEN:END -->
 
 ## 過去版の履歴基盤

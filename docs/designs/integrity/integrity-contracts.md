@@ -2,13 +2,14 @@
 title: 整合性契約
 status: accepted
 created: 2026-08-20
-updated: 2026-11-26
+updated: 2026-12-02
 ---
 <!-- ADF-COVERS(implementation): REQ-010-006 -->
 <!-- ADF-COVERS(implementation): REQ-036-022 -->
 <!-- ADF-COVERS(implementation): REQ-007-010 -->
 <!-- ADF-COVERS(implementation): REQ-099-020 -->
 <!-- ADF-COVERS(design): REQ-010-007, REQ-010-008 -->
+<!-- ADF-COVERS(design): REQ-010-086 -->
 
 # 整合性契約
 
@@ -87,6 +88,10 @@ updated: 2026-11-26
 - 出力先: `.agentdev/integrity/reports/`
 - 形式: JSON / Markdown
 - スキーマ: チェック項目ごとの status（OK / NG / warning / info）+ 検出事項一覧
+
+RuleViolation の severity は検出時の報告水準（error / warning / advisory）であり、深刻度分類の catalog severity（strict / heuristic / observation）とは別の属性である。
+advisory の違反は検出事項一覧に他の違反と同じ形式で列挙するが、NG・Warning の集計、終了コード、失敗判定には含めない。
+advisory は warning の解消管理と --emit-intake による自動起票の対象外とする。
 
 ### TargetedDocsReport 型契約（targeted-docs-guard-implementation.md Phase 2）
 
