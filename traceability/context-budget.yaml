@@ -13,7 +13,13 @@ implementation:
   src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-015
     - REQ-125-019
+  src/common/skills/agentdev-decision-file-manager/SKILL.md:
+    - REQ-125-018
+    - REQ-125-016
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015
     - REQ-125-019
+  src/common/skills/agentdev-decision-file-manager/scripts/tests/validate_checkpoint.test.ts:
+    - REQ-125-018
+    - REQ-125-016
