@@ -16,8 +16,8 @@
   },
   "stage_progress": {
     "stage_4_req_define": "completed",
-    "stage_5_case_auto": "in_progress",
-    "stage_6_completion_check": "pending",
+    "stage_5_case_auto": "completed",
+    "stage_6_completion_check": "in_progress",
     "stage_7_release": "pending"
   },
   "release_status": {
@@ -350,7 +350,7 @@
           "ou_id": "OU-006",
           "wave": 2,
           "issue_number": 4251,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -365,7 +365,7 @@
           "ou_id": "OU-007",
           "wave": 2,
           "issue_number": 4252,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -380,7 +380,7 @@
           "ou_id": "OU-008",
           "wave": 3,
           "issue_number": 4253,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -395,7 +395,7 @@
           "ou_id": "OU-009",
           "wave": 3,
           "issue_number": 4254,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -410,7 +410,7 @@
           "ou_id": "OU-011",
           "wave": 2,
           "issue_number": 4256,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -440,7 +440,7 @@
           "ou_id": "OU-012",
           "wave": 2,
           "issue_number": 4257,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -455,7 +455,7 @@
           "ou_id": "OU-013",
           "wave": 4,
           "issue_number": 4258,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -470,7 +470,7 @@
           "ou_id": "OU-014",
           "wave": 5,
           "issue_number": 4259,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -485,7 +485,7 @@
           "ou_id": "OU-015",
           "wave": 4,
           "issue_number": 4260,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -500,7 +500,7 @@
           "ou_id": "OU-016",
           "wave": 4,
           "issue_number": 4261,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -515,7 +515,7 @@
           "ou_id": "OU-017",
           "wave": 5,
           "issue_number": 4262,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -590,7 +590,7 @@
           "ou_id": "OU-018",
           "wave": 2,
           "issue_number": 4263,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -620,7 +620,7 @@
           "ou_id": "OU-019",
           "wave": 5,
           "issue_number": 4264,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -635,7 +635,7 @@
           "ou_id": "OU-020",
           "wave": 4,
           "issue_number": 4265,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -650,7 +650,7 @@
           "ou_id": "OU-021",
           "wave": 6,
           "issue_number": 4266,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -680,7 +680,7 @@
           "ou_id": "OU-023",
           "wave": 3,
           "issue_number": 4268,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -695,7 +695,7 @@
           "ou_id": "OU-024",
           "wave": 7,
           "issue_number": 4269,
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
