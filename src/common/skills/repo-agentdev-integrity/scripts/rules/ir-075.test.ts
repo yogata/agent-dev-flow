@@ -3,10 +3,12 @@
 // インメモリ context と実 CLI（cli.ts --rule IR-075）を一時 fixture root 上で
 // 実行して検出・通過・種別・上限・超過区分（行のみ/バイトのみ/双方）を確認する。
 // 上限: SKILL.md と references/ は 250 行・12,288 バイト、commands は 200 行・10,240 バイト。
+// 報告水準: 上限超過は advisory（非ブロッキング診断。NG・Warning 集計・終了コード・
+// 失敗判定・自動起票に含めない。全件是正完了後の error 切替は後続単位）。
 
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseParsedFile } from "../../engine/context.ts";
 import type { IntegrityContext, ParsedFile } from "../../engine/types.ts";
@@ -175,7 +177,7 @@ describe("ir075.check（インメモリ）", () => {
     expect(ir075.check(new MemoryContext(files))).toHaveLength(0);
   });
 
-  test("SKILL.md 251 行は warning で検出（lines-only・行数とバイト数と上限を出力）", () => {
+  test("SKILL.md 251 行は advisory で検出（lines-only・行数とバイト数と上限を出力）", () => {
     const files = {
       "src/common/skills/agentdev-x/SKILL.md": markdownWithLines(251),
     };
@@ -183,7 +185,7 @@ describe("ir075.check（インメモリ）", () => {
     expect(violations).toHaveLength(1);
     const v = violations[0]!;
     expect(v.ruleId).toBe("IR-075");
-    expect(v.severity).toBe("warning");
+    expect(v.severity).toBe("advisory");
     expect(v.filePath).toBe("src/common/skills/agentdev-x/SKILL.md");
     expect(v.message).toContain("kind: skill");
     expect(v.message).toContain("lines: 251/250");
@@ -328,11 +330,11 @@ function inFixtureRoot(run: (root: string) => void): void {
 }
 
 describe("実 CLI による IR-075 検証", () => {
-  test("251 行 SKILL.md で違反検出（Exit 1・種別・行数・バイト数・上限・超過区分を出力）", () => {
+  test("251 行 SKILL.md は advisory 列挙・Exit 0（種別・行数・バイト数・上限・超過区分を出力）", () => {
     inFixtureRoot((root) => {
       writeFixture(root, "src/common/skills/agentdev-ir075-fixture/SKILL.md", markdownWithLines(251));
       const { status, stdout } = runCliRule(root);
-      expect(status).toBe(1);
+      expect(status).toBe(0);
       const result = findIr075Result(stdout);
       expect(result!.violations).toHaveLength(1);
       const message = result!.violations[0]!.message;
@@ -340,11 +342,11 @@ describe("実 CLI による IR-075 検証", () => {
       expect(message).toContain("lines: 251/250");
       expect(message).toContain("excess: lines-only");
       expect(message).toContain("bytes:");
-      expect(result!.violations[0]!.severity).toBe("warning");
+      expect(result!.violations[0]!.severity).toBe("advisory");
     });
   });
 
-  test("references/ 直下の 251 行 fixture も違反検出（Exit 1）", () => {
+  test("references/ 直下の 251 行 fixture も違反検出（Exit 0）", () => {
     inFixtureRoot((root) => {
       writeFixture(
         root,
@@ -352,7 +354,7 @@ describe("実 CLI による IR-075 検証", () => {
         markdownWithLines(251),
       );
       const { status, stdout } = runCliRule(root);
-      expect(status).toBe(1);
+      expect(status).toBe(0);
       const result = findIr075Result(stdout);
       expect(result!.violations).toHaveLength(1);
       expect(result!.violations[0]!.message).toContain("kind: references");
@@ -360,7 +362,7 @@ describe("実 CLI による IR-075 検証", () => {
     });
   });
 
-  test("ネストした references の 251 行 fixture も違反検出（Exit 1）", () => {
+  test("ネストした references の 251 行 fixture も違反検出（Exit 0）", () => {
     inFixtureRoot((root) => {
       writeFixture(
         root,
@@ -368,18 +370,18 @@ describe("実 CLI による IR-075 検証", () => {
         markdownWithLines(251),
       );
       const { status, stdout } = runCliRule(root);
-      expect(status).toBe(1);
+      expect(status).toBe(0);
       const result = findIr075Result(stdout);
       expect(result!.violations).toHaveLength(1);
       expect(result!.violations[0]!.message).toContain("kind: references");
     });
   });
 
-  test("commands の 201 行 fixture は 200 行上限で違反検出（Exit 1）", () => {
+  test("commands の 201 行 fixture は 200 行上限で違反検出（Exit 0）", () => {
     inFixtureRoot((root) => {
       writeFixture(root, "src/common/commands/agentdev/ir-075-oversize.md", markdownWithLines(201));
       const { status, stdout } = runCliRule(root);
-      expect(status).toBe(1);
+      expect(status).toBe(0);
       const result = findIr075Result(stdout);
       expect(result!.violations).toHaveLength(1);
       expect(result!.violations[0]!.message).toContain("kind: command");
@@ -387,13 +389,13 @@ describe("実 CLI による IR-075 検証", () => {
     });
   });
 
-  test("バイト数のみ超過の 250 行 SKILL.md fixture は bytes-only で違反検出（Exit 1）", () => {
+  test("バイト数のみ超過の 250 行 SKILL.md fixture は bytes-only で違反検出（Exit 0）", () => {
     inFixtureRoot((root) => {
       const content = markdownWithBudget(250, 12289);
       expect(Buffer.byteLength(content, "utf-8")).toBe(12289);
       writeFixture(root, "src/common/skills/agentdev-ir075-fixture/SKILL.md", content);
       const { status, stdout } = runCliRule(root);
-      expect(status).toBe(1);
+      expect(status).toBe(0);
       const result = findIr075Result(stdout);
       expect(result!.violations).toHaveLength(1);
       expect(result!.violations[0]!.message).toContain("excess: bytes-only");
@@ -417,6 +419,61 @@ describe("実 CLI による IR-075 検証", () => {
     inFixtureRoot((root) => {
       writeFixture(root, "docs/designs/commands/req-define.md", markdownWithLines(700));
       expect(runCliRule(root).status).toBe(0);
+    });
+  });
+
+  test("--json の summary は advisory を NG・Warning に計上せず OK に計上する", () => {
+    inFixtureRoot((root) => {
+      writeFixture(root, "src/common/skills/agentdev-ir075-fixture/SKILL.md", markdownWithLines(251));
+      const { status, stdout } = runCliRule(root);
+      expect(status).toBe(0);
+      const parsed = JSON.parse(stdout) as {
+        summary: { ok: number; violations: number; warnings: number; errors: number };
+        results: { ruleId: string; violations: { severity: string }[] }[];
+      };
+      const ir = parsed.results.find((r) => r.ruleId === "IR-075");
+      expect(ir).toBeDefined();
+      expect(ir!.violations).toHaveLength(1);
+      expect(ir!.violations[0]!.severity).toBe("advisory");
+      expect(parsed.summary).toEqual({ ok: 2, violations: 0, warnings: 0, errors: 0 });
+    });
+  });
+
+  test("Markdown レポートは advisory を ADVISORY ラベルで列挙しサマリは NG・Warning 0", () => {
+    inFixtureRoot((root) => {
+      writeFixture(root, "src/common/skills/agentdev-ir075-fixture/SKILL.md", markdownWithLines(251));
+      const result = spawnSync(process.execPath, [cli, "--root", root, "--rule", "IR-075"], {
+        encoding: "utf8",
+      });
+      expect(result.status).toBe(0);
+      const stdout = result.stdout;
+      expect(stdout).toContain("**[ADVISORY]** IR-075:");
+      expect(stdout).toContain("excess: lines-only");
+      expect(stdout).toContain("| NG | 0 |");
+      expect(stdout).toContain("| Warning | 0 |");
+      expect(stdout).not.toContain("**[WARNING]** IR-075:");
+    });
+  });
+
+  test("--emit-intake は advisory を起票せず inbox にファイルを書かない", () => {
+    inFixtureRoot((root) => {
+      writeFixture(root, "src/common/skills/agentdev-ir075-fixture/SKILL.md", markdownWithLines(251));
+      const result = spawnSync(
+        process.execPath,
+        [cli, "--root", root, "--rule", "IR-075", "--emit-intake", "--json"],
+        { encoding: "utf8" },
+      );
+      expect(result.status).toBe(0);
+      const parsed = JSON.parse(result.stdout) as {
+        intake: { written: { ruleId: string }[]; skipped: string[] };
+      };
+      expect(parsed.intake.written).toHaveLength(0);
+      expect(parsed.intake.skipped).toHaveLength(0);
+      const inboxDir = join(root, ".agentdev", "backlog", "intake", "inbox");
+      const inboxFiles = existsSync(inboxDir)
+        ? readdirSync(inboxDir).filter((n) => n.endsWith(".md"))
+        : [];
+      expect(inboxFiles).toHaveLength(0);
     });
   });
 });

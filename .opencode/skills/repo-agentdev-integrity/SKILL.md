@@ -53,14 +53,14 @@ bun run src/common/skills/repo-agentdev-integrity/scripts/cli.ts --emit-intake -
 bun run src/common/skills/repo-agentdev-integrity/scripts/cli.ts --workflow case-run --files <変更ファイル...> --root <検査対象 root> --json
 ```
 
-- exit code: 0（問題なし。対象外のみの差分実行を含む）、1（違反または warning）、2（実行エラー）
+- exit code: 0（問題なし。対象外のみの差分実行を含む。severity: advisory の違反のみの実行も終了コード 0）、1（違反または warning）、2（実行エラー）
 - レポート出力先: `.agentdev/integrity/reports/YYYY-MM-DD-integrity-report.md`（日付ベースで新規作成、過去レポート上書きなし）
-- `--emit-intake` は severity: warning の違反を intake inbox へ自動起票する。同一 rule-id の自動起票ファイルが既に存在する場合は新規作成せずスキップする（冪等性）
+- `--emit-intake` は severity: warning の違反を intake inbox へ自動起票する。同一 rule-id の自動起票ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。severity: advisory は自動起票の対象外である
 - `--workflow`（targeted docs guard）モードは stdout のみへ TargetedDocsReport（JSON/text）を出力し、レポートファイル・intake 起票は行わない。`--files` と `--base-ref` のいずれかが必須（両方未指定・repo ルート外の入力・Git 列挙失敗は終了コード 2）。files_checked 空は検証モード問わず strict FAILURE（REQ-010-076）。engine の終了コード単独で workflow の受入を決定せず、空・不一致の fail-closed 判定は workflow 側が行う（モード使い分け・PowerShell 引数形式の運用は targeted-docs-guard-implementation Design「標準実行契約」節）
 
 ## 検出結果の取扱い
 
-検出違反は baseline による承認一覧へ登録せず免除しない（REQ-010-082）。全件を報告し、対象側の直接修正で解消する。severity: warning の違反は `--emit-intake` による自動起票の対象である。
+検出違反は baseline による承認一覧へ登録せず免除しない（REQ-010-082）。全件を報告し、対象側の直接修正で解消する。severity: warning の違反は `--emit-intake` による自動起票の対象である。severity: advisory の違反（IR-075 の第 1 段階）は検出結果として省略せずに列挙するが、NG・Warning の集計、終了コード、失敗判定、自動起票のいずれにも含めない（詳細は `references/gate-levels.md`「検出違反の報告水準 advisory」節）。
 
 ## スキルの責務範囲
 

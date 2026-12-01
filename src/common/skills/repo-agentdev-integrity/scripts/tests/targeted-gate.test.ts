@@ -74,7 +74,7 @@ function fakeContext(files: readonly ParsedFile[]): IntegrityContext {
 /** 常に固定違反を返すテスト用ルール（ctx 非依存）。 */
 function fixedViolationRule(
   id: string,
-  violations: { filePath: string; severity: "error" | "warning"; line?: number }[],
+  violations: { filePath: string; severity: "error" | "warning" | "advisory"; line?: number }[],
 ): IntegrityRule {
   return {
     id,
@@ -380,6 +380,91 @@ describe("残存ルール再利用と違反の対象フィルタ", () => {
       { rule_id: "IR-TEST", severity: "warning", file: "docs/DOC-MAP.md", line: 2, message: "IR-TEST violation", expected: "fix it" },
     ]);
     // warning のみの failLevel=warning 指定時は失敗扱い、既定 strict では対象外
+    expect(outcome.exitCode).toBe(1);
+  });
+});
+
+describe("advisory 報告水準（failures 除外・warnings チャネル表示・Exit 0）", () => {
+  function advisoryDeps(target: string): TargetedGateDeps {
+    return fakeDeps({
+      existing: new Set([target, "docs/DOC-MAP.md", "docs/README.md", "docs/designs/README.md"]),
+      raw: new Map([[target, DESIGN_DOC]]),
+      git: () => "",
+    });
+  }
+
+  test("advisory の違反は failures に含めず warnings へ [ADVISORY] 行で表示し --fail-level strict でも Exit 0", async () => {
+    const target = "docs/designs/integrity/x.md";
+    const rule = fixedViolationRule("IR-ADV", [
+      { filePath: target, severity: "advisory", line: 5 },
+    ]);
+    const outcome = await runTargetedDocsGate(
+      {
+        repoRoot: REPO_ROOT,
+        workflow: "case-run",
+        files: [target],
+        baseRef: null,
+        declaredFiles: [],
+        failLevel: "strict",
+      },
+      advisoryDeps(target),
+      [rule],
+      () => fakeContext([parsed(target, DESIGN_DOC)]),
+    );
+    expect(outcome.report.failures).toEqual([]);
+    expect(outcome.report.warnings).toEqual([
+      `[ADVISORY] IR-ADV: IR-ADV violation [${target}:5]`,
+    ]);
+    expect(outcome.exitCode).toBe(0);
+  });
+
+  test("advisory の違反は --fail-level warning でも失敗判定に含めず Exit 0", async () => {
+    const target = "docs/designs/integrity/x.md";
+    const rule = fixedViolationRule("IR-ADV", [
+      { filePath: target, severity: "advisory", line: 5 },
+    ]);
+    const outcome = await runTargetedDocsGate(
+      {
+        repoRoot: REPO_ROOT,
+        workflow: "case-run",
+        files: [target],
+        baseRef: null,
+        declaredFiles: [],
+        failLevel: "warning",
+      },
+      advisoryDeps(target),
+      [rule],
+      () => fakeContext([parsed(target, DESIGN_DOC)]),
+    );
+    expect(outcome.report.failures).toEqual([]);
+    expect(outcome.exitCode).toBe(0);
+  });
+
+  test("error と advisory の混在は error だけが failures に入り advisory は warnings チャネルへ出る", async () => {
+    const target = "docs/designs/integrity/x.md";
+    const rule = fixedViolationRule("IR-MIX", [
+      { filePath: target, severity: "error", line: 1 },
+      { filePath: target, severity: "advisory", line: 2 },
+    ]);
+    const outcome = await runTargetedDocsGate(
+      {
+        repoRoot: REPO_ROOT,
+        workflow: "case-run",
+        files: [target],
+        baseRef: null,
+        declaredFiles: [],
+        failLevel: "strict",
+      },
+      advisoryDeps(target),
+      [rule],
+      () => fakeContext([parsed(target, DESIGN_DOC)]),
+    );
+    expect(outcome.report.failures).toEqual([
+      { rule_id: "IR-MIX", severity: "strict", file: target, line: 1, message: "IR-MIX violation", expected: "fix it" },
+    ]);
+    expect(outcome.report.warnings).toEqual([
+      `[ADVISORY] IR-MIX: IR-MIX violation [${target}:2]`,
+    ]);
     expect(outcome.exitCode).toBe(1);
   });
 });

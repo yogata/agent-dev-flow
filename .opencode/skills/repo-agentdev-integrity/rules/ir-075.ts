@@ -3,7 +3,8 @@
 // 判定: YAML Frontmatter を含む総行数と UTF-8 実バイト数（末尾の単一改行は行に数えない）。
 // SKILL.md と references/ は 250 行または 12,288 バイト、commands/ は 200 行または
 // 10,240 バイト。行のみ・バイトのみ・双方の超過を区別して検出し、references/ も検査対象。
-// 違反の severity は warning で報告する（上限違反の正規検査失敗化〔hard fail〕は後続単位で有効化）。
+// 違反の severity は advisory で報告する（全件是正完了までは正規検査を失敗させない
+// 二段階執行の第 1 段階。hard fail 化〔severity: error への切替〕は後続単位で有効化）。
 
 import type {
   IntegrityContext,
@@ -104,7 +105,7 @@ export const ir075: IntegrityRule = {
       const excess = ir075ExcessKind(lineCount, byteCount, limit);
       violations.push({
         ruleId: RULE_ID,
-        severity: "warning",
+        severity: "advisory",
         filePath: relPath,
         message: `file exceeds the context budget (kind: ${kind}, lines: ${lineCount}/${limit.lines}, bytes: ${byteCount}/${limit.bytes}, excess: ${excess})`,
         remediationHint:

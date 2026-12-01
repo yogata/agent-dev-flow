@@ -98,6 +98,16 @@ docs-check から削除された検査（IR-045 文意整合、語彙コンプ�
 | `expanded-readme-sync` | root README / system.md の記載漏れ | REQ-0108-078 |
 | `skill-use-for-boundary` | USE FOR / DO NOT USE FOR の有無 | REQ-0108-093 |
 
+## 検出違反の報告水準 advisory
+
+RuleViolation の severity（検出時の報告水準）は、上記の水準定義の finding_level（strict / heuristic / observation）とは別の軸であり、error / warning / advisory の3値を持つ。
+
+advisory の違反は検出結果として省略せずに報告するが、NG・Warning の集計、終了コード、失敗判定、`--emit-intake` による自動起票のいずれにも含めない。全実行モード（全量実行、差分実行、`--rule` 指定、targeted docs guard）で同じ扱いとする。targeted docs guard では `--fail-level` の値によらず failures に含めず、検出内容は warnings チャネルへ `[ADVISORY]` 行として表示する。
+
+Markdown レポートでは違反詳細に `ADVISORY` ラベルで列挙し、`--json` の results[].violations には他の違反と同じ形式で現れる。advisory のみの実行は終了コード 0 で成功し、サマリ上は OK に計上される。
+
+advisory を用いるルールは IR-075（ir-file-size）の第 1 段階（配布対象の全件が上限内に収まるまで）に限る。error や warning の違反を advisory へ格下げせず、advisory を他のルールへ広げない。全件是正完了後は IR-075 は error へ切り替わり、既存の pre-push 検査経路で hard fail となる。
+
 ## False Positive 扱い
 
 ### 定義

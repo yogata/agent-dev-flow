@@ -16,10 +16,11 @@ export interface ParsedFile {
   reqReferences: string[];
 }
 
-/** 個別検出違反。severity は検出時の報告水準（error=NG / warning=Warning）。 */
+/** 個別検出違反。severity は検出時の報告水準（error=NG / warning=Warning / advisory=診断のみ）。 */
 export interface RuleViolation {
   ruleId: string;
-  severity: "error" | "warning";
+  /** advisory は省略せずに報告するが、NG・Warning 集計・終了コード・失敗判定・自動起票に含めない。 */
+  severity: "error" | "warning" | "advisory";
   /** リポジトリルート相対・forward slash のパス。 */
   filePath: string;
   line?: number;

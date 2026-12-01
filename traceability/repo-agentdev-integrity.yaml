@@ -14,9 +14,16 @@ implementation:
     - REQ-123-001
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/text-binary.ts:
     - REQ-123-001
+  src/common/skills/repo-agentdev-integrity/engine/types.ts:
+    - REQ-010-086
+  src/common/skills/repo-agentdev-integrity/engine/reporter.ts:
+    - REQ-010-086
+  src/common/skills/repo-agentdev-integrity/engine/targeted-gate.ts:
+    - REQ-010-086
   src/common/skills/repo-agentdev-integrity/scripts/cli.ts:
     - REQ-123-005
     - REQ-123-006
+    - REQ-010-086
   src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts:
     - REQ-010-082
     - REQ-125-005
