@@ -46,11 +46,11 @@ describe("工程境界チェックポイントとハンドオフの pin", () => 
     expect(skill).toContain("「親セッション向け委譲結果サマリ」から必要な範囲だけ参照する");
   });
 
-  test("SKILL.md に新規セッションからの冪等継続とチェックポイントの非正本性が明文化されている", () => {
+  test("SKILL.md に新規セッションからの冪等継続とチェックポイントの非原本性が明文化されている", () => {
     const skill = readSkill();
     expect(skill).toContain("新規セッションでは既存の証拠と正規状態を突合し、未完了部分のみを冪等に継続する");
     expect(skill).toContain("昇格の合流、承認、一式完了判定、リリース条件を保ち、通常の一回起動に手動コマンド入力を追加しない");
-    expect(skill).toContain("チェックポイントは終了済みの証拠でも、新しい工程状態の正本でもない");
+    expect(skill).toContain("チェックポイントは終了済みの証拠でも、新しい工程状態の原本でもない");
   });
 
   // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:

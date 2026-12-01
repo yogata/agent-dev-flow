@@ -62,7 +62,7 @@ describe("工程・投入境界のハンドオフの pin", () => {
     expect(skill).toContain("新規セッションは当該正規状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中のタスクを二重起動しない");
     expect(skill).toContain("case-ready 後の再開は削除された draft/RU に依存しない（Issue と Epic だけで再開成立）");
     expect(skill).toContain("実行中や未確認を収束と扱わず、ハンドオフを完了報告に置換しない");
-    expect(skill).toContain("ハンドオフは終了済みの証拠でも、新しい工程状態の正本でもない");
+    expect(skill).toContain("ハンドオフは終了済みの証拠でも、新しい工程状態の原本でもない");
     expect(skill).toContain("「親セッション向け委譲結果サマリ」を用いる");
   });
 
