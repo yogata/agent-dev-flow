@@ -1,0 +1,8 @@
+component: context-budget
+design:
+  docs/designs/workflows/context-budget-execution.md:
+    - REQ-125-015
+    - REQ-125-016
+    - REQ-125-017
+    - REQ-125-018
+    - REQ-125-019

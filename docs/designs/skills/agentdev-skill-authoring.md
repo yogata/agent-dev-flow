@@ -77,7 +77,7 @@ skill 執筆ガイダンスは、配布物への実行手順・例示を fenced 
 
 ## 検証観点
 
-- 行数制限（250行上限〔ir-file-size・YAML Frontmatter 込み総行数・references/ 除外〕。骨格は 150〜200 行目標、200行超で `references/` 推奨）
+- 配布 SKILL.md と references/ の行数・UTF-8 バイト数（250 行・12 KiB 上限、YAML Frontmatter を含む）
 - トークン予算
 - トリガー精度（USE FOR / DO NOT USE FOR）
 - 構造チェック

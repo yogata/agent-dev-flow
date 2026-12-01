@@ -24,12 +24,12 @@ AgentDevFlow の品質基準、検証ルールを定義する。
 
 以下の文書品質ルールの原本 Design として機能する（rule-ownership.md 参照）:
 
-- 行数上限: コマンド定義本文（src/**/commands/*.md と投影）、SKILL.md 本文（src/**/skills/*/SKILL.md と投影）、
-  コマンド Design 文書（docs/designs/commands/*.md、_template.md を除く）は YAML Frontmatter を含む総行数
-  250 行以内であること（8,192 bytes は目安の併記とし、バイト数のみの超過は違反としない）
+- 配布コマンド、SKILL.md と references/ の行数・UTF-8 バイト数の上限は IR-075 に従う。
+  コマンド Design 文書（docs/designs/commands/*.md、_template.md を除く）は
+  YAML Frontmatter を含む総行数 250 行以内とする。
 - 上限超過の解消手段: メインファイルは制御フロー骨格（150〜200行目標）とし、詳細仕様・判定マトリクス・
   委譲プロンプトテンプレート・異常系手順は references/<name>/ 配下へ分離する（段階的開示。
-  **/references/**/*.md は行数上限の対象外）
+  references/ を含む配布対象は IR-075 の上限に従う）
 - 検出手順・エラーメッセージ形式の機械検査仕様は IR-075（ir-file-size）ルール定義が所有する
 - 執筆完了基準（Authoring DoD）: 行数、Steps、共通化、正規パス（`canonical path`）
 
