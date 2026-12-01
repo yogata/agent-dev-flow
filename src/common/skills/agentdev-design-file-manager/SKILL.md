@@ -49,18 +49,9 @@ Design ファイルは CREATE（新規）、APPEND（既存追記）、UPDATE（
 
 ## 構造再編（分割・統合・項目移動）
 
-利用者が対象と実施を明示した範囲で、既存 Design の分割・統合・セクション移動による構造再編を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する。
-専用の再編モードは設けず、配置先解決・`target_area` 更新・Design 一覧表管理の既存規則を適用し、不足する操作のみを追加する。
-再編を要求しない CREATE/APPEND/UPDATE の利用経路は変更しない。
+利用者が対象と実施を明示した範囲で、既存 Design の分割・統合・セクション移動による構造再編を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する。専用の再編モードは設けず、配置先解決・`target_area` 更新・Design 一覧表管理の既存規則を適用し、不足する操作のみを追加する。再編を要求しない CREATE/APPEND/UPDATE の利用経路は変更しない。
 
-- **許可条件**: 再編対象（どの Design、どのセクション）と実施（分割・統合・移動の別）が特定できない場合は対象部分の変更を保留し、再編候補と不足している判断材料を報告する。構造変更と実質的な内容変更を区別する
-- **分割**: 1 Design ファイルのセクション集合を複数 Design ファイルへ分離する。後継 Design の配置は配置先解決（`docs/designs/{domain}/{slug}.md`）と衝突チェック前置（番号空間・slug 空間の専有時）の既存規則に従う。分離された内容の `status` は元 Design の値を引き継ぎ、CREATE 既定の `draft` 付与に代えて状態保全を優先する
-- **統合**: 複数 Design を 1 Design へ統合する。統合先は既存 Design への target_area 追記または新規作成（`status` は統合元の値を引き継ぐ）。統合で内容が後継へ移った旧 Design は置換時と同一の規則で現行ツリーから除外し、履歴は Git、Issue、Decision 等の既存履歴手段から確認する
-- **項目移動**: セクションを別 Design へ移動する。移動先は `target_area` 指定で特定し、移動元からは該当セクションを削除する。`target_area` 未検出時は既存の挙動（スキップ + follow-up）に従う
-- **status と一覧表**: 再編は Design の `status`（`draft` / `accepted`）を変更しない。Design 管理インデックス（Design README 一覧表の status 列）の行追加・行削除・status 列を再編と同一変更で更新する
-- **適用前検証**: 識別子衝突（slug 空間の衝突。新規作成を伴う分割・統合で前置衝突チェック）、移動先不明（対象 Design・セクションの不在）、項目重複（同一変更の重複適用）を検出し、検出時は対象部分の適用を保留して報告する
-- **適用後検証**: 再編前後の識別子・件数・セクション内容の機械的突合に加え、内容上の同等性（当該 Design が規定する構造・規則・データ構造の内容）を確認する。項目数の一致だけを根拠に再編全体を完了としない。Design への現在有効な参照を docs 全体から特定し、配置変更による参照切替が必要な参照を同一変更で更新する。当該 Design ヘッダの ADF-COVERS 宣言ブロックの追随要否を確認対象に含める
-- **再開**: 部分失敗や検証途中の中断後は、実際に成立した変更を実ファイルから確認し、成立済み部分を重複適用せず未成立部分だけを継続する
+許可条件、分割・統合・項目移動の適用規則、status と一覧表の扱い、適用前後検証、再開手順の詳細は [references/design-restructuring.md](references/design-restructuring.md) 参照。
 
 ---
 
@@ -72,14 +63,9 @@ Design frontmatter の `status`（`draft` / `accepted` の2値）を本スキル
 - **APPEND / UPDATE**: 既存 Design の `status` を変更しない。`accepted` 昇格は case-close の責務
 - 置換済み Design は現行 Design ツリーへ保持しない。置換時は旧 Design を現行ツリーから除外し、履歴は Git、Issue、Decision 等の既存履歴手段から確認する
 
-Design status を draft から accepted へ昇格する場合、昇格は Design status frontmatter と Design 管理インデックス（Design README 一覧の status 列）の状態更新のみを行い、Design 本文へ作業履歴・評価記録を追記しない。昇格評価の証跡（評価契機、評価根拠、対象 Case/PR、REQ との整合確認結果）は当該 Case の Issue への対応記録コメントに保存する。
-昇格根拠の記録と見送り記録は同一対象で排他に管理する（同一対象に両方を記録しない）。draft から accepted への状態遷移と Design 管理インデックスの status 列との整合維持要求は維持する。
+昇格は Design status frontmatter と Design 管理インデックス（Design README 一覧の status 列）の状態更新のみを行い、Design 本文へ作業履歴・評価記録を追記しない。昇格評価の証跡は当該 Case の Issue への対応記録コメントに保存する。
 
-昇格判断と判定結果の区別: 判定器（agentdev-artifact-semantics finalize）は、対応宣言・検証資料の実在と対応の成立という構造的成立とその証拠一覧の提供だけを行い、確定を表す判定値を返さない。判定器の出力は昇格操作の完了を表さない。本スキル（Design 保存内部責務）は APPEND / UPDATE で status を変更せず、判定結果だけを根拠に accepted を付与しない。確定状態の反映は各成果物種別の既存状態規則が定める正規の確定経路でのみ実行する: 変更駆動では case-close の Design 確定フロー、工程駆動では利用者の確定指示に基づく工程駆動モデルが定める確定権限と経路。確定可否の判断では、構造的成立と、上流との内容整合および必要な検証が実際に成立していること（検証実態）を区別して評価し、構造的成立または資料の存在だけを根拠に昇格可能と判断しない。
-
-確定記録と版の再構成: 昇格評価の証跡は対応記録コメントに保存する既存規律を維持する。確定時の内容は、確定時点の main 上のコミット（squash merge の場合は squash merge コミット）から Git 履歴で特定できる。別セッションからの再構成では、対象取組、工程、確定対象、対象範囲、確定根拠、確定時のGitコミットとその時点の内容を既存の正規情報（対応記録コメント、PR 本文、正規成果物、Git 履歴）から復元し、改訂後の現在の内容を過去に確定した内容として扱わない。再構成が不能な場合（確定根拠の不足、対象版不明、必要な情報の取得失敗）は、不足と確認範囲を区別して報告し、根拠なく確定状態・対象版を推測せず、確定時点を特定できないまま最新コミットを確定版とみなさない。版台帳・確定履歴データベースは一律に新設しない。
-
-記録項目の詳細と見送り記録の保存チャネルは [references/design-lifecycle-application.md](references/design-lifecycle-application.md) 参照。
+昇格判断と判定結果の区別（判定器の出力は昇格完了を表さない、確定経路の限定）、確定記録と版の再構成、記録項目の詳細と見送り記録の保存チャネルは [references/design-lifecycle-application.md](references/design-lifecycle-application.md) 参照。
 
 ---
 
@@ -134,30 +120,9 @@ LLM 推論で実行していた決定的処理をスクリプトへ委譲する�
 |-----------|------|------|-----------|
 | `search-target-area.ts` | Design ファイル内 target_area 見出し検索 | argv[2]=target_area, argv[3..]=design files、または stdin JSON | `{ ok, matches: [{file, line, text}] }` |
 
-### 実行方法
+### 実行方法と保存責務からの呼び出し
 
-```bash
-# bun 経由で直接実行（REQ: LLM は bash 経由で呼び出し）
-bun src/common/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts "target_area文字列" `docs/designs/`{domain}/<existing-design>.md
-
-# stdin JSON 入力
-echo '{"target_area":"パターン","files":["`docs/designs/`{domain}/<existing-design>.md"]}' | bun src/common/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts
-
-# テスト実行
-cd src/common/skills/agentdev-design-file-manager/scripts && bun test
-```
-
-### Design 保存内部責務からの呼び出し
-
-Design 保存内部責務は本スクリプト群を bash 経由で呼び出し、JSON 結果を parse して意味判断（複数マッチ時の warning、未検出時のスキップ判定等）を行う。
-これにより target_area 見出し検索を LLM 推論ではなく機械的に実行する（design-principles.md 第5節「決定的処理の Script 委譲原則」）。
-
-Design の初回作成・増分更新の保存では、書込み直前の適用後本文に対して、`agentdev-artifact-validation` の公開検証契約（書込み時引用識別子実在検証、`check-req-row-existence`）を実行する。
-
-- 検証対象は書込み本文（適用後の Design 本文）である。本文・表中に引用する要件行 ID（桁数を固定しない許容書式）が docs/requirements の要件行テーブルに実在することを検査する
-- 同じ変更で REQ の要件行テーブルを作成・更新する場合は、その REQ ファイルの適用後本文を `files` に併せて渡す。検査は同じ変更で作成される参照先を含む適用後状態で評価され、参照先の保存順序だけを理由に不合格にならない
-- `ok: false` の場合は保存を完了扱いにしない。`missing` の内容（実在しない要件行 ID と箇所）を修正対象として報告し、修正後に再検証する
-- 検証の実行結果は保存操作の報告に含める
+実行コマンド（bun 直接実行・stdin JSON 入力・テスト実行）、Design 保存内部責務からの呼び出し契約、書込み時引用識別子実在検証（`check-req-row-existence`）の適用規律は [references/design-script-contract.md](references/design-script-contract.md) 参照。
 
 ---
 
@@ -203,4 +168,6 @@ SKILL.md 本文から遅延読み込みされる詳細資料である。
 | ファイル | 内容 |
 |----------|------|
 | [references/target-area-matching.md](references/target-area-matching.md) | target_area マッチング規則、見出し階層解釈、複数マッチ時の挙動、未検出時の挙動、機械置換手順の3段階適用と参照検査観点（参照実在確認、変動値分離）、後方互換（target_area 未指定） |
-| [references/design-lifecycle-application.md](references/design-lifecycle-application.md) | Design lifecycle（draft/accepted）適用、CREATE/APPEND/UPDATE ごとの status 扱い、Design 一覧表（docs 配下の Design README 相当）登録 |
+| [references/design-lifecycle-application.md](references/design-lifecycle-application.md) | Design lifecycle（draft/accepted）適用、CREATE/APPEND/UPDATE ごとの status 扱い、昇格判断と判定結果の区別、確定記録と版の再構成、Design 一覧表（docs 配下の Design README 相当）登録 |
+| [references/design-restructuring.md](references/design-restructuring.md) | 構造再編（分割・統合・項目移動）の適用規則、適用前後検証、再開手順 |
+| [references/design-script-contract.md](references/design-script-contract.md) | Design 固有 script の実行方法、保存責務からの呼び出し契約、書込み時引用識別子実在検証 |
