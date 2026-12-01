@@ -20,6 +20,10 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 
 既存合意で解決できる判断は自律処理し、上位合意との矛盾や人間に留保された新規判断は `blocked` として Root Case 指定の req-define 再開入口を報告する。委譲起動不能は `delegation-unavailable` とし、委譲工程をインラインへ切り替えない。停止・再開は会話記憶に頼らず Issue・PR・Epic 実行構成・成果物・実行状態から未収束の最初の stage を復元する。独立した stage cursor は保存しない。起動時対象 ID は再開に必要な間だけ保持し、draft / RU の削除で対象を失わない。case-ready 成功後は Issue と Epic で再開する。
 
+## 出力
+
+詳細は [input-output-contract.md](references/input-output-contract.md) を参照（入力・出力）。
+
 ## orchestration stage モデル（case-auto 実行契約）
 
 詳細は [orchestration-stage-model.md](references/orchestration-stage-model.md) を参照。

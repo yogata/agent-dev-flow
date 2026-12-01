@@ -63,8 +63,8 @@ function readFileIfExists(p: string): string | null {
   return fs.readFileSync(p, "utf-8");
 }
 
-const CASE_RUN_DELEGATION_AND_RESULT = resolveWorkflowPath(
-  "skills/agentdev-workflow-case-run/references/delegation-and-result.md",
+const CASE_RUN_FINAL_GATE_REF = resolveWorkflowPath(
+  "skills/agentdev-workflow-case-run/references/distribution-boundary-final-gate.md",
 );
 const DOCS_AND_SPEC_PROMOTION = resolveWorkflowPath(
   "skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md",
@@ -111,7 +111,7 @@ function extractSection(
   };
 }
 // case-run 最終 gate の routing トークンは thin Command モデル移行後、
-// Workflow Skill 側 reference（delegation-and-result.md STEP-S5-1）が所有する。
+// Workflow Skill 側 reference（distribution-boundary-final-gate.md STEP-S5-1）が所有する。
 // 段落の終端は次の見出しまたは次のリスト項目。
 function extractCaseRunGateParagraph(content: string): SectionExtractionResult {
   const marker = "STEP-S5-1:";
@@ -138,7 +138,7 @@ describe("distribution-boundary final gate routing contract", () => {
   // Case #2981（DEC-033）で case-run 公開 command 定義は削除された。routing の正は
   // Workflow Skill 側 reference（delegation-and-result.md STEP-S5-1）のみ。
   it("case-run workflow gate reference is reachable from the test harness", () => {
-    expect(fs.existsSync(CASE_RUN_DELEGATION_AND_RESULT)).toBe(true);
+    expect(fs.existsSync(CASE_RUN_FINAL_GATE_REF)).toBe(true);
   });
 
   it("case-close references are reachable from the test harness", () => {
@@ -222,11 +222,11 @@ describe("distribution-boundary final gate routing contract", () => {
   });
 
   describe("case-run 配布依存境界の最終変更経路 gate preserves adapter result protocol", () => {
-    const content = readFileIfExists(CASE_RUN_DELEGATION_AND_RESULT) ?? "";
+    const content = readFileIfExists(CASE_RUN_FINAL_GATE_REF) ?? "";
     const step71 = extractCaseRunGateParagraph(content);
 
     it("gate section exists", () => {
-      assertSectionExists(step71, "delegation-and-result.md");
+      assertSectionExists(step71, "distribution-boundary-final-gate.md");
     });
 
     it(`section contains detector entry point: ${DETECTOR_ENTRYPOINT}`, () => {
@@ -253,7 +253,7 @@ describe("distribution-boundary final gate routing contract", () => {
   describe("both case-close trigger paths route through the same detector", () => {
     const docsContent = readFileIfExists(DOCS_AND_SPEC_PROMOTION) ?? "";
     const epicContent = readFileIfExists(EPIC_WAVE_CLOSE) ?? "";
-    const caseRunContent = readFileIfExists(CASE_RUN_DELEGATION_AND_RESULT) ?? "";
+    const caseRunContent = readFileIfExists(CASE_RUN_FINAL_GATE_REF) ?? "";
 
     const step31 = extractSection(docsContent, "### STEP-3-1:");
     const e41 = extractSection(epicContent, "#### E4-1:");

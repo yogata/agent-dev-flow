@@ -49,6 +49,11 @@ const STAGE_EXECUTION_PATH = resolveSkillFile(
   "references",
   "stage-execution.md",
 );
+const STAGE2_QUEUE_PATH = resolveSkillFile(
+  "agentdev-workflow-backlog-auto",
+  "references",
+  "stage2-queue-and-state.md",
+);
 const FAN_IN_REPORTING_PATH = resolveSkillFile(
   "agentdev-workflow-backlog-auto",
   "references",
@@ -142,10 +147,10 @@ describe("backlog-auto fan-in 読み替え表契約（Issue #2224、REQ-041-013�
   });
 
   describe("実装 reference との一致（backlog-auto workflow）", () => {
-    it("stage-execution の系統別結果状態の読み替えが Design 記載と一致する（learning-promote inbox.md 不在 → 対象なし終了）", () => {
-      const stageExecution = read(STAGE_EXECUTION_PATH);
+    it("stage2-queue-and-state の系統別結果状態の読み替えが Design 記載と一致する（learning-promote inbox.md 不在 → 対象なし終了）", () => {
+      const stage2Queue = read(STAGE2_QUEUE_PATH);
       const mappingSection = extractSection(
-        stageExecution,
+        stage2Queue,
         "## 系統別結果状態の読み替え",
       );
       expect(mappingSection).not.toBe("");
@@ -158,9 +163,9 @@ describe("backlog-auto fan-in 読み替え表契約（Issue #2224、REQ-041-013�
       );
     });
 
-    it("stage-execution の直列化キュー実行単位が子ワークフロー定義の永続化ポイント（commit 単位）へ従属する", () => {
-      const stageExecution = read(STAGE_EXECUTION_PATH);
-      const queueSection = extractSection(stageExecution, "## 直列化キュー");
+    it("stage2-queue-and-state の直列化キュー実行単位が子ワークフロー定義の永続化ポイント（commit 単位）へ従属する", () => {
+      const stage2Queue = read(STAGE2_QUEUE_PATH);
+      const queueSection = extractSection(stage2Queue, "## 直列化キュー");
       expect(queueSection).toContain(
         "実行単位は子ワークフローが定義する永続化ポイント（commit 単位）とする",
       );

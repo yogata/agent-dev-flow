@@ -269,22 +269,22 @@ describe("REQ-048-004/005: 識別情報欠落時の N/A 記録と非停止", () 
 });
 
 describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応", () => {
-  const harnessDelegationPath = path.join(
+  const delegationPromptPath = path.join(
     SOURCE_SKILLS_DIR,
     "agentdev-case-run-execution-adapter",
     "references",
-    "harness-delegation.md",
+    "delegation-prompt-construction.md",
   );
 
   it("委譲識別情報ブロックの雛形が存在する", () => {
-    expect(fs.existsSync(harnessDelegationPath)).toBe(true);
-    const content = fs.readFileSync(harnessDelegationPath, "utf-8");
+    expect(fs.existsSync(delegationPromptPath)).toBe(true);
+    const content = fs.readFileSync(delegationPromptPath, "utf-8");
     expect(content.includes("<delegation-ident>")).toBe(true);
     expect(content.includes("adf_delegation_id")).toBe(true);
   });
 
   it("委譲単位識別子は DEL-{N}-{seq} 形式を規定する", () => {
-    const content = fs.readFileSync(harnessDelegationPath, "utf-8");
+    const content = fs.readFileSync(delegationPromptPath, "utf-8");
     expect(content.includes("DEL-{N}-{seq}")).toBe(true);
   });
 
@@ -292,7 +292,7 @@ describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応"
     // REQ-048-001 の導出可能値の重複所有排除。親子実行関係は委譲単位識別子と
     // 構造化文脈から導出し、委譲目的は実行 command 指定と category（処理区分）で
     // 表現する。同値 key（adf_child）と導出可能 key（adf_parent）は統合・除去済み。
-    const content = fs.readFileSync(harnessDelegationPath, "utf-8");
+    const content = fs.readFileSync(delegationPromptPath, "utf-8");
     expect(content.includes("- adf_parent:")).toBe(false);
     expect(content.includes("- adf_child:")).toBe(false);
     expect(content.includes("- adf_delegation_purpose:")).toBe(false);
