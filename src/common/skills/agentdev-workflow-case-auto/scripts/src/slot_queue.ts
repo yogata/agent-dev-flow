@@ -31,7 +31,7 @@ import {
   type ChildStatus,
 } from "./wave-gate.ts";
 
-/** stage 3 共有 active Issue task 枠の既定上限（case-auto Design「並列実行の判定」節が所有する数値）。 */
+/** stage 3 共有 active Issue task 枠の既定上限（case-auto Design が所有する数値）。 */
 export const DEFAULT_MAX_ACTIVE_ISSUE_TASKS = 5;
 
 /** スロット型キューの投入候補1件。 */

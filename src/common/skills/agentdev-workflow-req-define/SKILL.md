@@ -11,7 +11,7 @@ req-define command の workflow 実装本体である。
 主フロー req-define → case-auto（内部 lifecycle: case-open → case-ready → case-run → case-close）の起点であり、Case 確立後の Definition 変更は本 workflow での再合意を例外経路（case-revise → case-ready）の起点とする。
 対話（HITL）と永続状態（要件doc draft、RU）の分離を維持し、中断・再開できるようにする。
 
-req-define command は公開 interface（入出力契約・ガードレール）と本スキルへの dispatch のみを持ち、本スキルが workflow 実装本体を提供する（責務3層分化と1:N分割原則、要件doc draft 契約要件〔生成・配置・消費・削除〕）。
+req-define command は利用者向け入口と本スキルへの dispatch のみを持ち、入出力契約・確認境界（ガードレール）と workflow 実装本体は本スキルが正規所有する（責務3層分化と1:N分割原則、要件doc draft 契約要件〔生成・配置・消費・削除〕）。
 
 ## 入力
 
@@ -135,4 +135,4 @@ req-define workflow は次の11 STEP で構成する。
 - **`<foundations/durable-state-and-recovery>` Design**: STEP reference 構造、resume point
 - **責務3層分化と1:N分割原則**: Command は公開入口、Workflow Skill は工程の実装、Capability Skill は共通能力を所有する。Workflow Skill の分割は制御構造の実質差異に基づき評価し、操作の違いだけでは分割しない
 - **STEP resume point と会話記憶非依存**: 安定した STEP 識別子と永続情報から再開点を再構成する。再開点を決める契約と、実行基盤による現在 STEP の選択処理を区別する。
-- **req-define command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）
+- **req-define command**: 本スキルの呼出元（入口・引数・dispatch を所有）
