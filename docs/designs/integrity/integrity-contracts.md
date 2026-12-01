@@ -9,6 +9,7 @@ updated: 2026-12-02
 <!-- ADF-COVERS(implementation): REQ-007-010 -->
 <!-- ADF-COVERS(implementation): REQ-099-020 -->
 <!-- ADF-COVERS(design): REQ-010-007, REQ-010-008 -->
+<!-- ADF-COVERS(design): REQ-010-086 -->
 
 # 整合性契約
 
