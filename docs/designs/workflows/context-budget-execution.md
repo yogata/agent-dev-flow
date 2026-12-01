@@ -2,7 +2,7 @@
 title: 実行時のコンテキスト予算
 status: draft
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 <!-- ADF-COVERS(design): REQ-125-015, REQ-125-016, REQ-125-017, REQ-125-018, REQ-125-019 -->
 # 実行時のコンテキスト予算

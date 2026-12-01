@@ -2,7 +2,7 @@
 title: "IR-075: ir-file-size"
 status: accepted
 created: "2026-11-18"
-updated: "2026-11-18"
+updated: "2026-12-02"
 detection_method_class: machine-check
 ---
 

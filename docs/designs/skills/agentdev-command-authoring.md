@@ -2,7 +2,7 @@
 title: `agentdev-command-authoring` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-02
 ---
 
 # `agentdev-command-authoring` Design
