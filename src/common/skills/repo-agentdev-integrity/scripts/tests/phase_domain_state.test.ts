@@ -3,7 +3,7 @@
 // .agentdev/project/ 工程駆動ドメイン状態領域の保存契約検証。
 // 実領域の構造（許可ファイル集合、identity フィールド、project/README.md 契約の様式トークン）を
 // 実ファイル読み取りで突合し、テンポラリ複製上で identity の保存・別セッション復元、
-// テーマ正本からの一覧導出、未決事項の判断根拠追跡、受領情報からの知見再取得を動的に検証する。
+// テーマ原本からの一覧導出、未決事項の判断根拠追跡、受領情報からの知見再取得を動的に検証する。
 // 実領域への書込みは行わない（動的検証はテンポラリ複製上で実施する）。
 
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
@@ -136,7 +136,7 @@ describe("project domain state 領域の保存契約", () => {
     const readme = readFileSync(PROJECT_README, "utf-8");
     expect(readme).toContain("## 導出規則");
     expect(readme).toContain("一覧を恒久保存する別ファイルを作らない");
-    expect(readme).toContain("第二の正本として管理しない");
+    expect(readme).toContain("第二の原本として管理しない");
     for (const field of IDENTITY_FIELDS) {
       expect(readme).toContain(`${field}: ""`);
     }
@@ -159,12 +159,12 @@ describe("project domain state 領域の保存契約", () => {
     expect(restored["current_phase"]).toBe(settled.current_phase);
   });
 
-  it("テーマ正本のセクションから一覧と旧新対応が導出される", () => {
+  it("テーマ原本のセクションから一覧と旧新対応が導出される", () => {
     const tempThemes = join(TEMP_ROOT, "themes.md");
     writeFileSync(
       tempThemes,
       [
-        "# 検討テーマ正本",
+        "# 検討テーマ原本",
         "",
         "## THEME-001: 保存領域の様式確定",
         "",

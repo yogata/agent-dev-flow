@@ -74,11 +74,11 @@ design 対応（verification-resource-lifecycle.md）は RU-0270 で全面改稿
 | 必要な場合: 既存の配置規則と権限に従い、リポジトリ内の作業領域や許可された外部環境を利用できる | AC-03/04 シナリオ実測: リポジトリ内作業領域 `.agentdev/tmp/verify-3972-ac03-ac04/` を確保して作成・検証・回収。#3970/#3971 は `.agentdev/tmp/3971-verify/` 等で証跡退避（PR #3978 記録） | pass |
 | 具体的なファイル名・作業用ディレクトリ名・削除コマンド・内部管理方法の事前確定を一律に要求しない | AC-03: 計画時に記載していない追加一時領域を、事前確定の不在だけを理由に除外せず自律作成・回収対象に包含。adapter SKILL.md 作成報告文言は「許可された範囲（既存の配置規則と権限…）」の境界表現で具体名の事前確定を要求しない | pass |
 
-## REQ-119-007（verification）: adapter SKILL.md 作成先文言の Design 正本追随（履歴作業単位）
+## REQ-119-007（verification）: adapter SKILL.md 作成先文言の Design 原本追随（履歴作業単位）
 
 | 検証義務（TS-008） | 立証した検証実績 | 判定 |
 |---|---|---|
-| SKILL.md の作成先文言が Design 正本の修正後規定と整合 | 履歴実績: PR #3963 検証差分 TS-008（語彙一対一突合・merge 6c6a4bd14・Case #3961 完了条件 7 項目 [x]）。RU-0270 の Design 全面改稿に伴う再整合: PR #3974（merge 5c472052d）で作成・報告文言を現行 Design へ再整合し、Design 本文（verification-resource-lifecycle.md「旧機構の撤去」節）が「実行委譲先 adapter SKILL の作成・報告文言は本Designの修正後規定へ再整合済み（両配置で src/common と .opencode を含む）」と明記 | pass |
+| SKILL.md の作成先文言が Design 原本の修正後規定と整合 | 履歴実績: PR #3963 検証差分 TS-008（語彙一対一突合・merge 6c6a4bd14・Case #3961 完了条件 7 項目 [x]）。RU-0270 の Design 全面改稿に伴う再整合: PR #3974（merge 5c472052d）で作成・報告文言を現行 Design へ再整合し、Design 本文（verification-resource-lifecycle.md「旧機構の撤去」節）が「実行委譲先 adapter SKILL の作成・報告文言は本Designの修正後規定へ再整合済み（両配置で src/common と .opencode を含む）」と明記 | pass |
 | 旧文言の grep 0 件（原本と投影先） | 履歴実績: PR #3963 TS-008（「案件専用領域」「案件識別子をパス要素に含む」「案件スコープの専用領域」で原本 grep 0 件・AC-09 の機械検索 11 シンボル + 旧文言 5 種で実行経路・参照残存 0 件を issuecomment-6717238931 記録）。今回再実測: 現行 adapter SKILL.md（L94）は現行 Design の「許可された範囲（既存の配置規則と権限に従う…）」境界文言と一致し、旧境界文言を含まないことを確認 | pass |
 | SKILL 変更と作成ヘルパーの機械的判定基準文言整合の記録 | 履歴実績: PR #3963 TS-008（`verification-resources-ledger.ts evaluateCreationDestination` 判定文言突合の記録）。作成ヘルパーは RU-0270 で撤去（AG-008 の正規内容）されたため、現行では適用対象外。推移（履歴達成 → RU-0270 撤去 → 現行は Design 本文参照への整合維持）を本表のとおり記録 | pass |
 | 両配置（src/common と .opencode）の確認 | 履歴実績: PR #3963（junction readlink 突合・投影同期確認）。RU-0270 再整合 PR #3974 も両配置を含む（Design 明記） | pass |

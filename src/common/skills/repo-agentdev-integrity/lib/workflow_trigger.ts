@@ -1,7 +1,7 @@
-// Workflow Skill 構造検査の正本共有モジュール（B3-5b、Issue #4034）。
+// Workflow Skill 構造検査の原本共有モジュール（B3-5b、Issue #4034）。
 //
 // docs/designs/integrity/validator-split-criteria.md「validator の責務境界」節の
-// 契約（Workflow Skill 構造検査〔「単独起動」禁止等〕の正本を1箇所に寄せる）に従い、
+// 契約（Workflow Skill 構造検査〔「単独起動」禁止等〕の原本を1箇所に寄せる）に従い、
 // check_workflow_preventive.ts（check 3: workflow-soft-guard）と lint_skills.ts
 // （AG-005: workflow trigger item）が独立保持していた同一検査の実装資産
 // （検出語定数・command-bound 対象集合導出・frontmatter description 抽出）を
@@ -9,7 +9,7 @@
 //
 // ===== 統合名簿（削除対象 / 意図的に残す検査の区別と根拠、AG-008）=====
 //
-// 【削除 = 正本集約】（統合後に二重保守がなくなった対象）
+// 【削除 = 原本集約】（統合後に二重保守がなくなった対象）
 //
 // 1. WORKFLOW_TRIGGER_ITEM 定数の二重保持（旧 check_workflow_preventive.ts と
 //    lint_skills.ts の同名定数）→ 本モジュールの WORKFLOW_TRIGGER_ITEM に集約。
@@ -33,7 +33,7 @@
 //    は既に import.meta.main ガード済みで、モジュール import は安全である。
 //    旧 check_workflow_preventive.ts コメント（「runs main() at module top
 //    level and cannot be imported here」）は陳腐化しており、本統合で当該
-//    コメントと二重定数を撤去した。正本を checker 間 import ではなく共有 lib
+//    コメントと二重定数を撤去した。原本を checker 間 import ではなく共有 lib
 //    へ置く理由は、checker → checker の直接依存（cli_utils 等の移植域取り込み）
 //    を避け、依存方向を両 checker → 共有 lib の木構造に保つためである。
 //
@@ -72,7 +72,7 @@ export const WORKFLOW_TRIGGER_ITEM_FULL_FORM =
 
 /**
  * command {X} に結び付く Workflow Skill 名（agentdev-workflow-{X}）。
- * 公開 command 対象集合導出と Workflow Skill 名導出の正本。
+ * 公開 command 対象集合導出と Workflow Skill 名導出の原本。
  */
 export function commandBoundWorkflowSkillName(commandBase: string): string {
   return `agentdev-workflow-${commandBase}`;
@@ -139,7 +139,7 @@ export function listSoftGuardWorkflowSkills(repoRoot: string): Set<string> {
  * - frontmatter 区切り（---）が揃わない場合は null
  * - 各行は最初の ":" で key / value に分割し、両辺を trim する（単一行記述前提。
  *   配布 SKILL.md の description は単一行のうち）
- * - 同一 key の重複行は初出を優先する（正本意味論）
+ * - 同一 key の重複行は初出を優先する（原本意味論）
  */
 export function parseSkillFrontMatterFields(
   content: string,

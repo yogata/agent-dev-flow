@@ -8,7 +8,7 @@
 // yaml 欠損・スキーマ不適合時は fail-closed で throw する
 // （宣言的データ読込原則、silent skip 禁止）。
 //
-// 正本: docs/designs/local/local-case-file.md。本 yaml と矛盾してはならない。
+// 原本: docs/designs/local/local-case-file.md。本 yaml と矛盾してはならない。
 import * as fs from "node:fs";
 import * as path from "node:path";
 

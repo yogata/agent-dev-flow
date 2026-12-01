@@ -1,9 +1,9 @@
 //
 // Senpi 向け Tool 接続の横断構造テスト。
 //
-// 登録集合の単一性（同じ Tool 名の重複登録がない）、正本参照境界
-// （src/senpi/ は src/common/ 正本を参照し src/opencode/ を参照しない）、
-// および公開スキーマの正本同一参照を検証する（REQ-099-006、REQ-099-015/016）。
+// 登録集合の単一性（同じ Tool 名の重複登録がない）、原本参照境界
+// （src/senpi/ は src/common/ 原本を参照し src/opencode/ を参照しない）、
+// および公開スキーマの原本同一参照を検証する（REQ-099-006、REQ-099-015/016）。
 
 
 import { describe, expect, test } from "bun:test";
@@ -26,7 +26,7 @@ describe("登録集合の単一性", () => {
   });
 });
 
-describe("正本参照境界", () => {
+describe("原本参照境界", () => {
   test("src/senpi/ 配下の .ts は src/opencode/ を参照しない", () => {
     const root = path.resolve(import.meta.dir, "..", "..", "..", "..");
     const senpiRoot = path.join(root, "src", "senpi");

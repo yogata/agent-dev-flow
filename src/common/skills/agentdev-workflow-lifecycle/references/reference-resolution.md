@@ -16,7 +16,7 @@ AgentDevFlow の配布物参照で、正規原本（source）と実行時投影�
 パス表記は consumer 環境で解決できないため、次のコードブロック内に限定する。
 
 ```
-source      = src/common/、src/opencode/、src/senpi/    （配布物の正規原本〔共通正本とホスト別接続〕）
+source      = src/common/、src/opencode/、src/senpi/    （配布物の正規原本〔共通原本とホスト別接続〕）
 projection  = .opencode/       （実行時投影）
 ```
 

@@ -1,7 +1,7 @@
 // top-level traceability/ 配下 component / package 単位 sidecar の読み込みと
 // 論理対応関係への正規化（agentdev-traceability Design
 // 「対応関係データの取得と正規化」、traceability-model Design
-// （sidecar 保存方式の承継正本）の実装側）。
+// （sidecar 保存方式の承継原本）の実装側）。
 //
 // - sidecar の最小データは component 識別子、artifact のリポジトリ相対パス、
 //   role、要件行 ID のみ。専用 artifact ID、関係 ID、revision、digest は必須としない

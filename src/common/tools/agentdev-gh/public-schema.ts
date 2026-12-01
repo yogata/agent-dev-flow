@@ -1,7 +1,7 @@
 // agentdev-gh Custom Tool の host 非依存公開スキーマ（Tool 引数の JSON Schema）。
 //
 // 公開される Tool スキーマは操作契約（contracts.ts）に追従する。operation の
-// enum と説明文の操作名列挙は正本テーブル（operation-catalog.ts 経由の
+// enum と説明文の操作名列挙は原本テーブル（operation-catalog.ts 経由の
 // GH_TOOL_OPERATIONS）から派生し、スキーマと validator の漂流を防ぐ
 // （B3-5c 一元化）。OpenCode（plugins/agentdev-gh-tool）と Senpi（src/senpi/tools/）
 // の両ホスト接続が本モジュールを参照し、ホスト別にスキーマを複製しない。

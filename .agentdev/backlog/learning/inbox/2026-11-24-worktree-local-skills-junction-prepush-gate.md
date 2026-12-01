@@ -18,5 +18,5 @@ status: unreviewed
 - **再発条件**: `.opencode/skills/agentdev-*` の junction が未伝播の worktree から push した場合に毎回再発する（構造的制約）
 - **予防策候補**: worktree 依存整備の正規手順への統合（既存 intake `2026-11-23-worktree-dependency-setup-normalization` に同一の統合課題がある）
 - **想定反映先**: worktree-operations.md
-- **関連**: `.agentdev/learning/inbox/2026-11-21-worktree-prepush-junction-unpropagation.md`（同根制約の初回観測。worktree 内正本を target とする変種の記載あり）、`.agentdev/learning/inbox/2026-11-23-worktree-prepush-workaround-refspec-push.md`（対処経路 3 種）、`.agentdev/intake/inbox/2026-11-23-worktree-dependency-setup-normalization.md`、Issue #4218、PR #4219
+- **関連**: `.agentdev/learning/inbox/2026-11-21-worktree-prepush-junction-unpropagation.md`（同根制約の初回観測。worktree 内原本を target とする変種の記載あり）、`.agentdev/learning/inbox/2026-11-23-worktree-prepush-workaround-refspec-push.md`（対処経路 3 種）、`.agentdev/intake/inbox/2026-11-23-worktree-dependency-setup-normalization.md`、Issue #4218、PR #4219
 - **タグ**: `#worktree` `#pre-push` `#junction`

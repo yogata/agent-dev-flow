@@ -1,8 +1,8 @@
 //
-// 操作定義正本（operation-catalog.ts）の契約テスト。
+// 操作定義原本（operation-catalog.ts）の契約テスト。
 //
-// 操作一覧・副作用分類・共通入力検査の正本テーブルと、validateOperationInput の
-// 型別定型検査を固定する。正本テーブル自体の20操作完全列挙固定は contracts.test.ts
+// 操作一覧・副作用分類・共通入力検査の原本テーブルと、validateOperationInput の
+// 型別定型検査を固定する。原本テーブル自体の20操作完全列挙固定は contracts.test.ts
 // （独立外部契約検査）が所有し、本テストは派生源の振る舞いを所有する。
 //
 
@@ -12,7 +12,7 @@ import {
   validateOperationInput,
 } from "../operation-catalog.ts";
 
-describe("正本テーブルの構造", () => {
+describe("原本テーブルの構造", () => {
   test("全エントリは operation・kind・nonRecord を持つ", () => {
     for (const definition of GH_TOOL_OPERATION_DEFINITIONS) {
       expect(definition.operation.length).toBeGreaterThan(0);
@@ -40,7 +40,7 @@ describe("正本テーブルの構造", () => {
   });
 });
 
-describe("validateOperationInput（共通入力検査の正本実装）", () => {
+describe("validateOperationInput（共通入力検査の原本実装）", () => {
   test("契約外フィールドを unknown-field で検出する", () => {
     const outcome = validateOperationInput("issue_read", {
       operation: "issue_read",
@@ -161,7 +161,7 @@ describe("validateOperationInput（共通入力検査の正本実装）", () => 
     expect(outcome?.error.field).toBe(field);
   });
 
-  test("正本テーブルに存在しない操作名は null（specs 登録の専管。index.ts が unknown operation を返す）", () => {
+  test("原本テーブルに存在しない操作名は null（specs 登録の専管。index.ts が unknown operation を返す）", () => {
     expect(validateOperationInput("unknown_op", { operation: "unknown_op" })).toBeNull();
   });
 });

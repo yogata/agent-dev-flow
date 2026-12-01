@@ -11,7 +11,7 @@ status: unreviewed
 - **発生局面**: 実装（Issue #4222 の case-run、実行委譲。2026-11-25 JST）
 - **検知方法**: bun test の stderr（`22 files were searched` で test ファイル 0 件、exit 1）
 - **根本原因**: 委譲文の検証コマンドを手順書から転記する際に、取りまとめ自身が対象の実在を確認しなかった
-- **自律対応内容**: 正本のパス `./src/common/skills/repo-agentdev-integrity/scripts/` で再実行して解消した
+- **自律対応内容**: 原本のパス `./src/common/skills/repo-agentdev-integrity/scripts/` で再実行して解消した
 - **ユーザー確認有無**: なし
 - **Decision/REQ/spec影響**: なし（委譲運用の観測であり、正規成果物への影響なし）
 - **横展開観点**: 委譲文に検証コマンドを書くときは、委譲の前に取りまとめ自身が 1 回起動し、対象が 0 件でないことを確認する

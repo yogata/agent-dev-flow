@@ -1,6 +1,6 @@
 # `agentdev-phase-theme-collaboration` scripts
 
-工程駆動コラボレーション（テーマ正本管理・外部検討の持出しと戻り受理）の決定的処理: 戻り入力の受理、持出し文書の検証、テーマ一覧の導出、受領記録の照会、完了済み過去工程の改訂実行記録の生成。
+工程駆動コラボレーション（テーマ原本管理・外部検討の持出しと戻り受理）の決定的処理: 戻り入力の受理、持出し文書の検証、テーマ一覧の導出、受領記録の照会、完了済み過去工程の改訂実行記録の生成。
 
 ## 構成
 
@@ -79,7 +79,7 @@ bun src/receive.ts --input <return.md | -> [--adopt <id|title>]... [--prior <pri
 bun src/themes.ts --themes-file <themes.md> [--pending-file <issue-log.md>] [--resolve-old <THEME-NNN>] [--assess-adoption true]
 ```
 
-- テーマ一覧はテーマ正本（themes.md）のセクションから導出する。恒久一覧を作らない
+- テーマ一覧はテーマ原本（themes.md）のセクションから導出する。恒久一覧を作らない
 - `--pending-file` で未決の連携参照（関連テーマ、carried 状態の未決）を併せて出力する
 - `--resolve-old` で旧テーマ識別の後継を解決する（分割は複数の後継を含む）。`resolved`（全ての後継枝が現行 active に到達）/ `partial`（到達した現行と到達不能な枝が混在。`resolvedIds` と `unresolvable` を区別して報告）/ `terminal`（後継なし）/ `unknown`（未知識別）/ `cycle`（循環。解決せず報告）を区別する。解決不能な部分は呼出側が保留する
 - `--assess-adoption true` でテーマ内の採用主張（`- 採用根拠:` フィールド）の分類を出力する。利用者の明示判断・正規決定参照は照合前の採用主張（`adopted-claim-unverified`）、根拠不足は確認不足または候補（`candidate`）、採用主張なしは通常の参考テーマ（`reference-only`）として区別する。機械解析は採用の意味的な認定を行わない。不整合検出・反映状態の導出は `lib/sections.ts` の `assessAdoptionInconsistency` / `assessAdoptionReflection` が担う（正規成果物側の状態は呼出側が判定して渡す）

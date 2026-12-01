@@ -3,7 +3,7 @@
 // docs/designs/local/local-case-file.md と case-schema/rules/*.yaml の現行スキーマに
 // 準拠した既存資産（representative asset）を fixture として配置し、
 // 追加変換なしでの読み書き、採番空間の維持、状態写像（tracking 6 状態の
-// 導出と GitHub 三段写像）が単一の Local 実装（両ホスト接続の共通正本）で
+// 導出と GitHub 三段写像）が単一の Local 実装（両ホスト接続の共通原本）で
 // 成立することを検証する。スキーマ違反資産は変換で直さず読み取りを拒否する
 // （fail-closed 維持の確認）。
 

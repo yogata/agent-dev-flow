@@ -5,7 +5,7 @@
 // 読み書きへ読み替える。Workflow は GitHub 実装（runner-cli.ts）と本実装の
 // 差を認識しない。
 //
-// 読み替え規則（正本: docs/designs/local/local-case-file.md、操作用定義: case-schema/）:
+// 読み替え規則（原本: docs/designs/local/local-case-file.md、操作用定義: case-schema/）:
 //   - Issue 番号 = ローカルIssue番号（4 桁ゼロ埋め、欠番再利用なし、role ごとに採番を分けない）
 //   - frontmatter = 共通メタデータ（id/title/role/status/created_at/updated_at/closed_at/labels/comment_seq）
 //   - role: tracking は追跡Issue 6状態、role: case は Case 実行 6状態（role 条件付きスキーマ）
@@ -18,11 +18,10 @@
 //   - コメント相当エントリは `### c{NN} {ISO 8601}` 見出し（更新時 `(updated {ISO 8601})`
 //     接尾辞）を持ち、commentId の物理表現は `issue-{NNNN}-c{NN}`（公開型は文字列）。
 //     採番の最高水位標は frontmatter `comment_seq`（初回コメント書込時に初期化、単調増加、
-//     削除による欠番は再利用しない）。旧形式（`### {ISO 8601}` のみ）の既存エントリと
-//     role: case の無区切り作業ログ内容（初回コメント操作時に c01 へ束ね）は、最初の
-//     コメント書込操作の一部として冪等に新形式へ移行する
-//   - コメント書込（新規採番・旧形式移行を含む）はファイル全体の原子的書込み
-//     （一時ファイル書込み後にリネーム）で行う
+//     削除による欠番は再利用しない）。採番なしの旧形式エントリ（`### {ISO 8601}` のみの
+//     見出し）と role: case の無区切り作業ログは本実装では解釈・移行せず、Comment 操作は
+//     operation-failed で拒否する（移行は /agentdev/migrate が単独所有する）
+//   - コメント書込はファイル全体の原子的書込み（一時ファイル書込み後にリネーム）で行う
 //   - 出力 URL = ローカルIssueファイルの絶対パス（GitHub 実装の URL に代わる一意識別子）
 //   - 本文の内容Routing（テンプレート展開等）は本 Tool の責務外（REQ-011-020）
 //
@@ -116,7 +115,9 @@ const PR_BASE_PREFIX = "### PR base: ";
 const PR_HEAD_PREFIX = "### PR head: ";
 
 const COMMENT_ENTRY_HEADING_RE = /^### c(\d{2,}) (\S+)(?: \(updated (\S+)\))?$/;
-const LEGACY_COMMENT_ENTRY_RE = /^### (\S+)$/;
+// 採番なし見出し（`### {語}`、現行形式の `### c{NN} {ISO 8601}` とは一致しない）。
+// 旧形式エントリの検知に使い、解釈・採番・移行には使わない（migrate が単独所有する）。
+const UNNUMBERED_ENTRY_HEADING_RE = /^### (\S+)$/;
 const COMMENT_ID_RE = /^issue-(\d{4})-c(\d{2,})$/;
 
 export interface LocalRunnerOptions {
@@ -536,12 +537,11 @@ function sectionContentLines(lines: readonly string[], span: SectionSpan): strin
 
 /** コメント相当エントリの解析結果（行範囲で保持し、本文は byte 保存で復元する）。 */
 interface CommentEntrySpan {
-  /** c{NN} の採番。旧形式（未採番）は null。 */
-  readonly seq: number | null;
+  /** c{NN} の採番（現行形式のエントリのみを解析する）。 */
+  readonly seq: number;
   readonly createdAt: string;
   /** 更新日時（`(updated ...)` 接尾辞から。未更新は null）。 */
   readonly updatedAt: string | null;
-  readonly legacy: boolean;
   readonly headingIdx: number;
   readonly bodyStart: number;
   readonly bodyEnd: number;
@@ -549,35 +549,29 @@ interface CommentEntrySpan {
 
 interface CommentSectionAnalysis {
   readonly entries: readonly CommentEntrySpan[];
-  /** 最初のエントリより前の無区切り領域 [preludeStart, preludeEnd)。 */
-  readonly preludeStart: number;
-  readonly preludeEnd: number;
-  readonly preludeNonEmpty: boolean;
 }
 
+/**
+ * コメント相当セクションの現行形式エントリを解析する。採番なしの旧形式見出しは
+ * エントリとして解析しない（detectUnnumberedCommentEntries が検知して拒否するため、
+ * 本関数が旧形式を扱う経路は存在しない）。
+ */
 function parseCommentEntries(lines: readonly string[], span: SectionSpan): CommentSectionAnalysis {
   const inFence = computeFenceMask(lines);
   const entries: CommentEntrySpan[] = [];
-  let preludeStart = span.start + 1;
-  let preludeEnd = span.end;
   let current: CommentEntrySpan | null = null;
   for (let i = span.start + 1; i < span.end; i++) {
     if (inFence[i]) continue;
     const line = lines[i] ?? "";
     const m = COMMENT_ENTRY_HEADING_RE.exec(line);
-    const legacyMatch = m === null ? LEGACY_COMMENT_ENTRY_RE.exec(line) : null;
-    if (m !== null || legacyMatch !== null) {
+    if (m !== null) {
       if (current !== null) {
         entries.push({ ...current, bodyEnd: i });
-      } else {
-        preludeEnd = i;
       }
-      const seq = m !== null ? Number.parseInt(m[1] ?? "", 10) : null;
       current = {
-        seq,
-        createdAt: m !== null ? (m[2] ?? "") : (legacyMatch?.[1] ?? ""),
-        updatedAt: m?.[3] ?? null,
-        legacy: m === null,
+        seq: Number.parseInt(m[1] ?? "", 10),
+        createdAt: m[2] ?? "",
+        updatedAt: m[3] ?? null,
         headingIdx: i,
         bodyStart: i + 1,
         bodyEnd: span.end,
@@ -585,33 +579,47 @@ function parseCommentEntries(lines: readonly string[], span: SectionSpan): Comme
     }
   }
   if (current !== null) entries.push(current);
-  const preludeNonEmpty = lines
-    .slice(preludeStart, preludeEnd)
-    .some((l) => l.trim().length > 0);
-  return { entries, preludeStart, preludeEnd, preludeNonEmpty };
+  return { entries };
 }
 
 /**
  * エントリ本文。書込規約（本文行 + 区切り空行 1 行）に従い末尾の空行 1 行を除いて
- * 復元する。旧形式エントリは旧書式の区切り空行（見出し直後・本文末尾）を全て
- * 除いて正規化する（移行後の本文と一致させるため）。
+ * 復元する。
  */
 function commentBodyOf(lines: readonly string[], entry: CommentEntrySpan): string {
   const body = lines.slice(entry.bodyStart, entry.bodyEnd);
   if (body.length > 0 && body[body.length - 1] === "") body.pop();
-  if (entry.legacy) {
-    while (body.length > 0 && body[0] === "") body.shift();
-    while (body.length > 0 && body[body.length - 1] === "") body.pop();
-  }
   return body.join("\n");
 }
 
-/** 束ね対象の無区切り領域の本文行（セクション見出し直後と末尾の書式空行を除く）。 */
-function bundledPreludeLines(lines: readonly string[], analysis: CommentSectionAnalysis): string[] {
-  const body = lines.slice(analysis.preludeStart, analysis.preludeEnd);
-  while (body.length > 0 && body[0] === "") body.shift();
-  while (body.length > 0 && body[body.length - 1] === "") body.pop();
-  return body;
+/**
+ * 採番なしの旧形式見出しエントリと、role: case のセクション先頭の無区切り作業ログ
+ * 領域（最初のエントリより前の非空行）を検知する（fence 内の行は対象外）。旧形式は
+ * 本実装では移行せず、検知結果は Comment 操作の operation-failed 判定に使う。
+ */
+function detectUnnumberedCommentEntries(
+  lines: readonly string[],
+  span: SectionSpan,
+  role: IssueRole,
+): { readonly headingIdxs: readonly number[]; readonly preludeNonEmpty: boolean } {
+  const inFence = computeFenceMask(lines);
+  const headingIdxs: number[] = [];
+  let firstEntrySeen = false;
+  let preludeNonEmpty = false;
+  for (let i = span.start + 1; i < span.end; i++) {
+    if (inFence[i]) continue;
+    const line = lines[i] ?? "";
+    if (COMMENT_ENTRY_HEADING_RE.test(line)) {
+      firstEntrySeen = true;
+      continue;
+    }
+    if (UNNUMBERED_ENTRY_HEADING_RE.test(line)) {
+      headingIdxs.push(i);
+      continue;
+    }
+    if (!firstEntrySeen && line.trim().length > 0) preludeNonEmpty = true;
+  }
+  return { headingIdxs, preludeNonEmpty: role === "case" && preludeNonEmpty };
 }
 
 function commentSeqLabel(seq: number): string {
@@ -1240,103 +1248,36 @@ export class LocalRunner implements GhRunner {
   }
 
   /**
-   * コメント相当セクションの解析と採番導出。旧形式エントリと role: case の無区切り
-   * 作業ログ（束ね対象）には、移行時に付与される採番を導出して返す（書込は行わない）。
-   * 導出順は migrateComments と同一（旧形式の文書順 → 束ね）でなければならない。
+   * コメント相当セクションの解析と採番導出。現行形式エントリの最高採番と次回採番を
+   * 返す。採番なしの旧形式エントリと role: case の無区切り作業ログは解析対象にしない
+   * （unnumberedCommentFailure による拒否判定の後に呼ぶ）。
    */
   private analyzeComments(
     lines: readonly string[],
     span: SectionSpan,
     fm: LocalIssueFrontmatter,
-    role: IssueRole,
-  ): CommentSectionAnalysis & {
-    nextSeq: number;
-    bundleSeq: number | null;
-    readonly derivedSeqs: readonly number[];
-  } {
+  ): CommentSectionAnalysis & { nextSeq: number } {
     const analysis = parseCommentEntries(lines, span);
     let max = fm.comment_seq ?? 0;
     for (const entry of analysis.entries) {
-      if (entry.seq !== null && entry.seq > max) max = entry.seq;
+      if (entry.seq > max) max = entry.seq;
     }
-    const derivedSeqs: number[] = [];
-    for (const entry of analysis.entries) {
-      if (entry.seq !== null) {
-        derivedSeqs.push(entry.seq);
-      } else {
-        max += 1;
-        derivedSeqs.push(max);
-      }
-    }
-    let bundleSeq: number | null = null;
-    if (role === "case" && analysis.preludeNonEmpty) {
-      max += 1;
-      bundleSeq = max;
-    }
-    return { ...analysis, nextSeq: max, bundleSeq, derivedSeqs };
+    return { ...analysis, nextSeq: max };
   }
 
   /**
-   * 旧形式エントリと role: case の無区切り作業ログ内容の新形式への移行（in-place）。
-   * セクション内容を再構築して置き換える。移行対象がない場合は行を変更しない
-   * （冪等）。再構築は各エントリを 見出し行 + 本文行 + 区切り空行 1 行 の規約へ
-   * 正規化する。移行後の最高水位標を返す。
+   * コメント相当セクションに採番なしの旧形式エントリまたは role: case の無区切り
+   * 作業ログがある場合に operation-failed の失敗メッセージを返す（検知時は解釈も
+   * 移行もせず、Comment 操作を拒否する。移行は /agentdev/migrate が単独所有する）。
+   * 旧形式がない場合は null を返す。
    */
-  private migrateComments(
-    lines: string[],
-    fm: LocalIssueFrontmatter,
-    role: IssueRole,
-  ): number {
-    const heading = this.commentSectionHeading(role);
-    const span = lastSectionSpan(lines, heading);
-    if (span === null) return fm.comment_seq ?? 0;
-    const analysis = parseCommentEntries(lines, span);
-    let max = fm.comment_seq ?? 0;
-    for (const entry of analysis.entries) {
-      if (entry.seq !== null && entry.seq > max) max = entry.seq;
-    }
-    const legacySeq = new Map<number, number>();
-    for (let i = 0; i < analysis.entries.length; i++) {
-      const entry = analysis.entries[i];
-      if (entry?.legacy) {
-        max += 1;
-        legacySeq.set(i, max);
-      }
-    }
-    let bundleSeq: number | null = null;
-    if (role === "case" && analysis.preludeNonEmpty) {
-      max += 1;
-      bundleSeq = max;
-    }
-    if (legacySeq.size === 0 && bundleSeq === null) return max;
-    const content: string[] = [];
-    if (bundleSeq !== null) {
-      content.push(
-        commentEntryHeading(bundleSeq, fm.updated_at, null),
-        ...bundledPreludeLines(lines, analysis),
-        "",
-      );
-    } else {
-      for (const line of lines.slice(analysis.preludeStart, analysis.preludeEnd)) {
-        content.push(line);
-      }
-    }
-    for (let i = 0; i < analysis.entries.length; i++) {
-      const entry = analysis.entries[i];
-      if (entry === undefined) continue;
-      if (entry.legacy) {
-        const seq = legacySeq.get(i);
-        if (seq !== undefined) {
-          content.push(commentEntryHeading(seq, entry.createdAt, null), ...commentBodyOf(lines, entry).split("\n"), "");
-        }
-      } else {
-        const body = lines.slice(entry.bodyStart, entry.bodyEnd);
-        if (body.length > 0 && body[body.length - 1] === "") body.pop();
-        content.push(lines[entry.headingIdx] ?? "", ...body, "");
-      }
-    }
-    lines.splice(span.start + 1, span.end - (span.start + 1), ...content);
-    return max;
+  private unnumberedCommentFailure(lines: readonly string[], role: IssueRole): string | null {
+    const span = lastSectionSpan(lines, this.commentSectionHeading(role));
+    if (span === null) return null;
+    const detected = detectUnnumberedCommentEntries(lines, span, role);
+    if (detected.headingIdxs.length === 0 && !detected.preludeNonEmpty) return null;
+    return "unnumbered comment entries (or an unnumbered worklog) detected; " +
+      "run /agentdev/migrate to migrate them before Comment operations";
   }
 
   private commentCreate(args: Record<string, unknown>): GhRunnerReply {
@@ -1351,11 +1292,13 @@ export class LocalRunner implements GhRunner {
     const c = this.readIssueResult(number);
     if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
+    const unnumberedFailure = this.unnumberedCommentFailure(lines, c.parsed.fm.role);
+    if (unnumberedFailure !== null) return this.fail(unnumberedFailure);
     this.ensureCommentSection(lines, c.parsed.fm.role);
-    const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
-    const seq = maxSeq + 1;
-    const timestamp = isoNow(this.now);
     const span = lastSectionSpan(lines, this.commentSectionHeading(c.parsed.fm.role))!;
+    const analysis = this.analyzeComments(lines, span, c.parsed.fm);
+    const seq = analysis.nextSeq + 1;
+    const timestamp = isoNow(this.now);
     lines.splice(
       span.end,
       0,
@@ -1383,28 +1326,18 @@ export class LocalRunner implements GhRunner {
     const c = this.readIssueResult(number);
     if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
+    const unnumberedFailure = this.unnumberedCommentFailure(lines, c.parsed.fm.role);
+    if (unnumberedFailure !== null) return this.fail(unnumberedFailure);
     const span = lastSectionSpan(lines, this.commentSectionHeading(c.parsed.fm.role));
     if (span === null) return { ok: true, payload: { number, comments: [] } };
-    const analysis = this.analyzeComments(lines, span, c.parsed.fm, c.parsed.fm.role);
-    const comments: Record<string, unknown>[] = [];
-    if (analysis.bundleSeq !== null) {
-      comments.push({
-        commentId: commentIdOf(number, analysis.bundleSeq),
-        body: bundledPreludeLines(lines, analysis).join("\n"),
-        createdAt: c.parsed.fm.updated_at,
-        updatedAt: c.parsed.fm.updated_at,
-        url: this.issuePath(number),
-      });
-    }
-    for (const [i, entry] of analysis.entries.entries()) {
-      comments.push({
-        commentId: commentIdOf(number, analysis.derivedSeqs[i] ?? 0),
-        body: commentBodyOf(lines, entry),
-        createdAt: entry.createdAt,
-        updatedAt: entry.updatedAt ?? entry.createdAt,
-        url: this.issuePath(number),
-      });
-    }
+    const analysis = this.analyzeComments(lines, span, c.parsed.fm);
+    const comments = analysis.entries.map((entry) => ({
+      commentId: commentIdOf(number, entry.seq),
+      body: commentBodyOf(lines, entry),
+      createdAt: entry.createdAt,
+      updatedAt: entry.updatedAt ?? entry.createdAt,
+      url: this.issuePath(number),
+    }));
     return { ok: true, payload: { number, comments } };
   }
 
@@ -1428,7 +1361,8 @@ export class LocalRunner implements GhRunner {
     const c = this.readIssueResult(target.number);
     if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
-    const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
+    const unnumberedFailure = this.unnumberedCommentFailure(lines, c.parsed.fm.role);
+    if (unnumberedFailure !== null) return this.fail(unnumberedFailure);
     const found = this.findCommentEntry(lines, c.parsed.fm.role, target.seq);
     if (found === null) {
       return this.fail(`comment not found: ${cid}`);
@@ -1441,14 +1375,13 @@ export class LocalRunner implements GhRunner {
       "",
     );
     lines[found.entry.headingIdx] = commentEntryHeading(
-      found.entry.seq ?? target.seq,
+      found.entry.seq,
       found.entry.createdAt,
       timestamp,
     );
     const fm: LocalIssueFrontmatter = {
       ...c.parsed.fm,
       updated_at: timestamp,
-      ...(maxSeq > (c.parsed.fm.comment_seq ?? 0) ? { comment_seq: maxSeq } : {}),
     };
     this.writeIssue(target.number, this.reassemble(c.parsed, fm, lines));
     return {
@@ -1473,7 +1406,8 @@ export class LocalRunner implements GhRunner {
     const c = this.readIssueResult(target.number);
     if (!c.ok) return this.fail(c.error);
     const lines = c.parsed.raw.split("\n");
-    const maxSeq = this.migrateComments(lines, c.parsed.fm, c.parsed.fm.role);
+    const unnumberedFailure = this.unnumberedCommentFailure(lines, c.parsed.fm.role);
+    if (unnumberedFailure !== null) return this.fail(unnumberedFailure);
     const found = this.findCommentEntry(lines, c.parsed.fm.role, target.seq);
     if (found === null) {
       return this.fail(`comment not found: ${cid}`);
@@ -1483,7 +1417,6 @@ export class LocalRunner implements GhRunner {
     const fm: LocalIssueFrontmatter = {
       ...c.parsed.fm,
       updated_at: timestamp,
-      ...(maxSeq > (c.parsed.fm.comment_seq ?? 0) ? { comment_seq: maxSeq } : {}),
     };
     this.writeIssue(target.number, this.reassemble(c.parsed, fm, lines));
     return { ok: true, payload: { commentId: cid, number: target.number } };

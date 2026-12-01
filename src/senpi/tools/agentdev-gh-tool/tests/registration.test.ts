@@ -1,7 +1,7 @@
 //
 // Senpi 向け agentdev_gh 登録単位のテスト。
 //
-// 登録単位の構造（name/description/args/execute）、公開スキーマの正本参照
+// 登録単位の構造（name/description/args/execute）、公開スキーマの原本参照
 // （engine 公開スキーマと同一）、execute の引数・結果・実行 context 変換、
 // fail-closed 出力（リポジトリ解決不能）、およびバックエンドの単一選択構造
 // （同じ Tool 名で両バックエンドを同時有効化しない）を検証する。
@@ -61,7 +61,7 @@ describe("登録単位の構造", () => {
     expect((registration as unknown as Record<string, unknown[]>)["tools"]).toBeUndefined();
   });
 
-  test("args.request は engine 公開スキーマと同一の正本参照である", () => {
+  test("args.request は engine 公開スキーマと同一の原本参照である", () => {
     const registration = createAgentdevGhSenpiRegistration({
       resolveRepo: () => "owner/repo",
       createRunner: () => failingRunner(),
@@ -78,7 +78,7 @@ describe("登録単位の構造", () => {
     expect(schemaEnum).toEqual(specOperations);
   });
 
-  test("説明文は engine 正本（AGENTDEV_GH_TOOL_DESCRIPTION）と同一である（B3-5e 正本参照の固定）", () => {
+  test("説明文は engine 原本（AGENTDEV_GH_TOOL_DESCRIPTION）と同一である（B3-5e 原本参照の固定）", () => {
     const registration = createAgentdevGhSenpiRegistration({
       resolveRepo: () => "owner/repo",
       createRunner: () => failingRunner(),

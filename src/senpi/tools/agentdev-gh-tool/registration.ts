@@ -10,7 +10,7 @@
 //   - ローカル版: Senpi 向け投影パスに Local 実装（runner-local.ts）が存在する場合、
 //     それを動的に読み込んで差し替える。Workflow は差を認識しない
 //
-// 公開スキーマ・リポジトリ解決は host 非依存の正本（public-schema.ts、
+// 公開スキーマ・リポジトリ解決は host 非依存の原本（public-schema.ts、
 // repo-resolution.ts）を参照する（ホスト別複製を持たない）。
 
 import * as fs from "node:fs";

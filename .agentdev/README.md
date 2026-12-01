@@ -22,11 +22,12 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 | `backlog/inspect/promoted/*.md` | promoted artifact（採用済み・RU化対象） | inspect-promote workflow | backlog-review workflow（backlog-auto stage 3 駆動） | backlog-review workflow による RU 化成功後に削除 |
 | `backlog/inspect/promoted/auto-promote-log.md` | `--auto` 実行ログ（append-only） | inspect-promote workflow(--auto) | ユーザー参照・revoke 手順 | 永続（トレーサビリティ） |
 | `issues/issue-*.md` | ローカルIssue（追跡Issue / Case Issue。ローカル版のみ） | 会話経由の追跡Issue操作（`agentdev-issue-tracking` スキル）、case-open/run/close（Tool 操作契約経由） | 会話経由の追跡Issue操作、`/agentdev/req-define`（実行確定時の要件化経路） | なし（永続。Issue/PR 相当の永続情報として git 管理対象、REQ-009-026） |
-| `project/identity.yaml`、`project/themes.md`、`project/issue-log.md`、`project/received/*.md`、`project/decision-log/*.json`、`project/phase-gates/*` | 工程駆動の保存状態（取組・対象版・現在工程の最小識別、検討テーマ正本、未決事項と判断根拠、受領済み途中検討知見の受領記録、直接採用の採否記録、工程遷移の遷移記録） | 工程駆動の4操作（phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review）と利用者判断による工程遷移（phase-transition） | 同4操作と工程遷移、別セッション再開 | 永続。テーマ一覧と工程全体像は正本と正規成果物群から導出し、一覧・閲覧像を恒久保存するファイルを作らない（各ファイルの様式と導出規律は `project/README.md`） |
+| `project/identity.yaml`、`project/themes.md`、`project/issue-log.md`、`project/received/*.md`、`project/decision-log/*.json`、`project/phase-gates/*` | 工程駆動の保存状態（取組・対象版・現在工程の最小識別、検討テーマ原本、未決事項と判断根拠、受領済み途中検討知見の受領記録、直接採用の採否記録、工程遷移の遷移記録） | 工程駆動の4操作（phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review）と利用者判断による工程遷移（phase-transition） | 同4操作と工程遷移、別セッション再開 | 永続。テーマ一覧と工程全体像は原本と正規成果物群から導出し、一覧・閲覧像を恒久保存するファイルを作らない（各ファイルの様式と導出規律は `project/README.md`） |
 | `backlog/runs/<一式識別子>/set-state.json`（evidence 配下に検証証跡） | backlog-auto 一気通貫実行の状態記録（義務スナップショット、対応表、基準点情報、進捗、リリース状態） | backlog-auto（同一実行の単一書き手） | backlog-auto 再開・全体完了突合・リリース手順 | 全体完了とリリース完了まで保持する。リリース完了後の削除可否は結果報告に記録する（配置・形式・単一書き手の規約は backlog-auto の workflow skill references「set-state 永続化契約」節） |
-| `install-state.json` | 導入済み配布版の記録と配置選択（`selectedAgents`。4エージェントの選択集合の正本記録） | install.ps1 apply（完了時に記録、省略時選択の継承元） | install.ps1 check（記録版と配布版の版比較）、install.ps1 の省略時選択継承 | 永続。旧痕跡がある間は記録を更新しない（/agentdev/migrate の案内対象） |
+| `install-state.json` | 導入済み配布版の記録と配置選択（`selectedAgents`。4エージェントの選択集合の原本記録） | install.ps1 apply（完了時に記録、省略時選択の継承元） | install.ps1 check（記録版と配布版の版比較）、install.ps1 の省略時選択継承 | 永続。旧痕跡がある間は記録を更新しない（/agentdev/migrate の案内対象） |
+| `extensions/skills/*.yaml`（配下に `internal.yaml` を含む） | プロジェクト固有 extension（workflow/capability skill の委譲先・文脈・検査の追加設定。配置と kind literal の正規定義は project-extensions Design） | プロジェクト側の設定維持（利用者と各工程の設定更新） | project extensions resolver（`agentdev-project-extensions` skill）と deterministic checker（check_extensions） | 永続（git管理対象。プロジェクト固有設定として維持） |
 
-状態表の約束対象は上記の正規状態の領域に限定する。正規状態でない実行時キャッシュ・検証記録・設定・拡張・一時領域（`cache/`・`close-acceptance/`・`config/`・`extensions/`・`tmp/`）は本表の約束対象外とする。`config/github-route.json` は Codex と Antigravity の GitHub 実行経路の設定（値は plugin / gh）であり、切替の公開入口（`scripts/switch-github-route.ps1`）が利用者の明示判断で書き、両ホスト接続領域の adapter が GitHub 操作の前に読む。記録のないホストはプラグイン経路として扱う。
+状態表の約束対象は上記の正規状態の領域に限定する。正規状態でない実行時キャッシュ・検証記録・設定・一時領域（`cache/`・`close-acceptance/`・`config/`・`tmp/`）は本表の約束対象外とする。`config/github-route.json` は Codex と Antigravity の GitHub 実行経路の設定（値は plugin / gh）であり、切替の公開入口（`scripts/switch-github-route.ps1`）が利用者の明示判断で書き、両ホスト接続領域の adapter が GitHub 操作の前に読む。記録のないホストはプラグイン経路として扱う。
 
 
 ## .agentdev/ の性質
@@ -64,13 +65,16 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 ├── issues/              ← ローカルIssue（ローカル版のみ。Tool 操作契約経由で読み書き）
 │   └── issue-{NNNN}.md
 │   └── *.json
-├── project/               ← 工程駆動の保存領域（テーマ正本、最小識別状態、未決事項、受領済み知見、採否記録、遷移記録。様式は project/README.md）
+├── project/               ← 工程駆動の保存領域（テーマ原本、最小識別状態、未決事項、受領済み知見、採否記録、遷移記録。様式は project/README.md）
 │   ├── identity.yaml    ← 取組・対象版・現在工程の最小識別状態
-│   ├── themes.md        ← 検討テーマ正本（テーマ一覧はこのファイルから導出）
+│   ├── themes.md        ← 検討テーマ原本（テーマ一覧はこのファイルから導出）
 │   ├── issue-log.md      ← 未決事項と判断根拠
 │   ├── received/        ← 受領済み途中検討知見（1受領1ファイル）
 │   ├── decision-log/     ← 直接採用の採否記録（1採用1ファイル）
 │   └── phase-gates/     ← 工程遷移の遷移記録（1遷移1ファイル）
+├── extensions/          ← プロジェクト固有 extension（workflow/capability skill の委譲先・文脈・検査の追加設定。project-extensions Design が正規定義）
+│   └── skills/
+│       └── *.yaml（配下に internal.yaml を含む）
 └── integrity/
     └── reports/         ← docs-check が検証結果を保存（非永続・git管理対象外）
 ```

@@ -1,6 +1,6 @@
 # ローカルIssue labels スキーマ（role 条件付き）
 #
-# 正本: docs/designs/local/local-case-file.md「role: tracking の条件付きスキーマ」「labels 値域（role: case）」
+# 原本: docs/designs/local/local-case-file.md「role: tracking の条件付きスキーマ」「labels 値域（role: case）」
 # 要件: REQ-009-029
 #
 # role ごとの labels 値域を定義する。role: tracking の labels 値域は値域定義を持たない

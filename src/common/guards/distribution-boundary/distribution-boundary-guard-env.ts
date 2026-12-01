@@ -1,10 +1,10 @@
 // Guard environment for the distribution boundary guard (guard 共通判定の消費環境).
 //
-// 共通正本側が所有する guard 共通判定の消費環境（detector 設定、現行内容の
+// 共通原本側が所有する guard 共通判定の消費環境（detector 設定、現行内容の
 // 読取器、投影種別）を定義する。ホスト接続側（OpenCode plugin、Senpi 接続）は
 // この環境を組んで evaluate* 関数へ渡す。本モジュールはホスト接続領域に依存せず
-// host 非依存を保つ（マルチホスト正本モデル Design「guard 編集解釈の分離」節、
-// 共通正本とホスト接続領域の分離の決定）。
+// host 非依存を保つ（マルチホスト原本モデル Design「guard 編集解釈の分離」節、
+// 共通原本とホスト接続領域の分離の決定）。
 //
 // Inspection errors (read failure) are gate-not-passed, NOT clean, so the
 // default readFile returns null on failure and the evaluators fail closed.

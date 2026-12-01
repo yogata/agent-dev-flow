@@ -21,7 +21,7 @@ import {
   runAgentdevThirdPartyOperation,
 } from "../../../common/tools/agentdev-third-party/index.ts";
 import type { SourceFetcher } from "../../../common/tools/agentdev-third-party/index.ts";
-// host 非依存の公開スキーマは Tool engine 領域の正本を参照する（ホスト別複製を持たない）。
+// host 非依存の公開スキーマは Tool engine 領域の原本を参照する（ホスト別複製を持たない）。
 import { AGENTDEV_THIRD_PARTY_REQUEST_PROPERTY_SCHEMA as REQUEST_PROPERTY_SCHEMA } from "../../../common/tools/agentdev-third-party/public-schema.ts";
 
 // OpenCode plugin plumbing 型（本 plugin が消費するフィールドのみ宣言する）。

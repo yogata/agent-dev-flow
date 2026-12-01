@@ -71,7 +71,7 @@ export function runCli(): void {
   }
 
   // IR-059/IR-047/IR-048 観点を正規実行経路へ統合（AC-04/05: detector 到達可能性）。
-  // data/distribution-targets.yaml は正本定義（REQ-047-009）: 欠損・不正時は
+  // data/distribution-targets.yaml は原本定義（REQ-047-009）: 欠損・不正時は
   // fail-closed で検査を実行せず停止する（exit 2）。
   let rulesResult;
   try {

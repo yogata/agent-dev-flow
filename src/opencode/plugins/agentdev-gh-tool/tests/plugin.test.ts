@@ -98,7 +98,7 @@ describe("登録形状（OpenCode registry が要求する構造）", () => {
     expect([...schemaEnum].sort()).toEqual([...GH_TOOL_OPERATIONS].sort());
   });
 
-  test("説明文は engine 正本（AGENTDEV_GH_TOOL_DESCRIPTION）と同一である（B3-5e 正本参照の固定）", () => {
+  test("説明文は engine 原本（AGENTDEV_GH_TOOL_DESCRIPTION）と同一である（B3-5e 原本参照の固定）", () => {
     const def = createAgentdevGhToolDefinition({
       resolveRepo: () => "owner/repo",
       createRunner: () =>

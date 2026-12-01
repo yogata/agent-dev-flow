@@ -1,6 +1,6 @@
 // scripts/cli.ts — 検証エンジンのエントリーポイント。
 // 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md
-// 「モジュール構成（src/ 正本）」「差分実行・自動起票ランナー」、
+// 「モジュール構成（src 側原本）」「差分実行・自動起票ランナー」、
 // docs/designs/integrity/targeted-docs-guard-implementation.md（targeted docs guard）。
 // フラグ: --changed / --emit-intake / --rule <id> / --json
 //         --workflow <name>（targeted docs guard モード）:

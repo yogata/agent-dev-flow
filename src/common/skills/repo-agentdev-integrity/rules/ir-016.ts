@@ -1,6 +1,6 @@
 // rules/ir-016.ts — source/projection 整合性（copy 投影版）。
 // ルール詳細: docs/designs/integrity/rules/IR-016-source-projection-integrity.md
-// DEC-065 決定3 により repo-agentdev-integrity の正本（src/common/skills/**）と
+// DEC-065 決定3 により repo-agentdev-integrity の原本（src/common/skills/**）と
 // copy 投影（.opencode/skills/**）のファイル集合・内容一致を検査する。
 
 import type {
@@ -90,7 +90,7 @@ export const ir016: IntegrityRule = {
   slug: "source-projection-integrity",
   title: "Source/projection 整合性",
   description:
-    "skill-projection-manifest の copy 投影登録（repo-agentdev-integrity）について、src 正本と .opencode 投影のファイル集合・内容一致を検査する。",
+    "skill-projection-manifest の copy 投影登録（repo-agentdev-integrity）について、src 側原本と .opencode 投影のファイル集合・内容一致を検査する。",
   relatedReqs: ["REQ-002-048", "REQ-002-049", "REQ-002-050", "REQ-002-051", "REQ-002-052"],
   targetGlobs: [
     "src/common/skills/repo-agentdev-integrity/**",

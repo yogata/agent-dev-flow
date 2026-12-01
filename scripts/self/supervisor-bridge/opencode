@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # opencode bridge shim — opencode コマンド解決を横取りし、ocenv 経由で opencode
-# 本体を起動する（REQ-091-001）。正本は agent-dev-flow リポジトリの
+# 本体を起動する（REQ-091-001）。原本は agent-dev-flow リポジトリの
 # scripts/self/supervisor-bridge/ 配下。導入手順は
 # docs/guides/supervisor-credential-bridge.md を参照する。
 # ADF-COVERS(implementation): REQ-091-001, REQ-091-002

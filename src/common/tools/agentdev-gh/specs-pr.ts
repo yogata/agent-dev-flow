@@ -2,7 +2,7 @@
 //
 // 各スペックは操作ごとの差分（操作固有の入力検査、runner 要求の組立て、応答解釈、
 // 読み戻し照合）のみを所有する。操作名称・必須・型・enum 値域の定型入力検査は
-// 正本 operation-catalog.ts の validateOperationInput を消費する（B3-5c 一元化）。
+// 原本 operation-catalog.ts の validateOperationInput を消費する（B3-5c 一元化）。
 // fail-closed の制御順序は engine.ts が所有する。
 
 

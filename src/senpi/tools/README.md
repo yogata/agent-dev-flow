@@ -1,6 +1,6 @@
 # src/senpi/tools/（Senpi 向け Tool 接続）
 
-Custom Tool（`agentdev_gh`、`agentdev_third_party`）の Senpi（OmO Native）向け Tool 登録単位と変換を配置する領域である。操作契約・fail-closed ゲート・VERIFY（読み戻し照合）は共通 Tool engine（`src/common/tools/agentdev-{gh,third-party}/`）が所有し、本領域は Tool 登録単位、引数（host 非依存公開スキーマの参照）、結果の直列化、実行 context の変換のみを担う。ホスト接続領域の配置契約はマルチホスト正本モデル Design（`docs/designs/foundations/multi-host-canonical-model.md`）を正とする。
+Custom Tool（`agentdev_gh`、`agentdev_third_party`）の Senpi（OmO Native）向け Tool 登録単位と変換を配置する領域である。操作契約・fail-closed ゲート・VERIFY（読み戻し照合）は共通 Tool engine（`src/common/tools/agentdev-{gh,third-party}/`）が所有し、本領域は Tool 登録単位、引数（host 非依存公開スキーマの参照）、結果の直列化、実行 context の変換のみを担う。ホスト接続領域の配置契約はマルチホスト原本モデル Design（`docs/designs/foundations/multi-host-canonical-model.md`）を正とする。
 
 ## 配置内容
 
@@ -24,7 +24,7 @@ Custom Tool（`agentdev_gh`、`agentdev_third_party`）の Senpi（OmO Native）
 
 ## 拘束条件
 
-- 本領域の `.ts` は `src/common/`（共通正本）と `node:` 組込みモジュールのみを参照し、他ホスト接続領域（`src/opencode/`）を参照しない（横断構造テストで固定）
+- 本領域の `.ts` は `src/common/`（共通原本）と `node:` 組込みモジュールのみを参照し、他ホスト接続領域（`src/opencode/`）を参照しない（横断構造テストで固定）
 - Tool engine 契約の変更を本領域で行わない。本領域は配線と変換のみを編集対象とする
 - Senpi harness の extension 機構への物理登録（投影・ローダーシム相当の生成）は installer 投影と Wave 3 統合検証の対象であり、本領域は repo 内で検証可能な登録単位と変換を提供する
 

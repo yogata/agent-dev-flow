@@ -1,6 +1,6 @@
 # agentdev-guard-connection（Senpi guard 接続）
 
-Senpi ホスト接続領域の guard 接続である。ホスト接続側は当該ホストの編集操作（write/edit/patch 等の対応編集）の意味論を本解釈レイヤで正準化し、guard の共通判定（`src/common/guards/`）へ接続する（マルチホスト正本モデル Design「guard 編集解釈の分離」節、共通正本とホスト接続領域の分離の決定）。
+Senpi ホスト接続領域の guard 接続である。ホスト接続側は当該ホストの編集操作（write/edit/patch 等の対応編集）の意味論を本解釈レイヤで正準化し、guard の共通判定（`src/common/guards/`）へ接続する（マルチホスト原本モデル Design「guard 編集解釈の分離」節、共通原本とホスト接続領域の分離の決定）。
 
 ## 接続構造
 
@@ -50,4 +50,4 @@ bun test        # cwd: src/senpi/plugins/agentdev-guard-connection
 ## 実配備（Wave 3 の接続確定事項）
 
 - Senpi ホストの plugin/hook 配線（`tool.execute.before` 相当のフックから本接続の enforce 関数を消費する形状）は Wave 3 の全組合せ試験（Epic #3316 の #3324）で確定する。本 package は配線に必要な接続契約（interpret / evaluate / enforce）を提供する
-- textlint 品質判定（`src/opencode/plugins/agentdev-textlint-guard/` の共通基盤）は plugin package 内部に配置された検査基盤であり、共通正本（`src/common/guards/`）へ分離されていない。Senpi からの品質判定接続は検査基盤の共通正本化を前提とし、本 package の担当範囲外である（PR 本文の Design 確定候補を参照）
+- textlint 品質判定（`src/opencode/plugins/agentdev-textlint-guard/` の共通基盤）は plugin package 内部に配置された検査基盤であり、共通原本（`src/common/guards/`）へ分離されていない。Senpi からの品質判定接続は検査基盤の共通原本化を前提とし、本 package の担当範囲外である（PR 本文の Design 確定候補を参照）

@@ -226,7 +226,7 @@ describe("shared judgment module / judgment equality across entry configurations
     expect(report.unmanagedBogusEqual).toBe(true);
   });
 
-  test("Resolve-AgentSelectionSet resolves explicit selection, record maintenance, legacy fallback, and fail-closed stops (REQ-009-040, REQ-099-036, REQ-099-037, REQ-099-040)", () => {
+  test("Resolve-AgentSelectionSet resolves explicit selection, record maintenance, agentHosts-free selection, and fail-closed stops (REQ-009-040, REQ-099-036, REQ-099-037, REQ-099-040)", () => {
     const script = [
       `$ErrorActionPreference='Stop'`,
       `. '${SHARED_MODULE_PS1.replace(/\\/g, "/")}'`,
@@ -248,8 +248,8 @@ describe("shared judgment module / judgment equality across entry configurations
       `  explicitAgentCodexFresh = (@($r2.SelectedAgents) -join ',')`,
       `  explicitAgentNoneFresh = (@($r3.SelectedAgents) -join ',')`,
       `  recordCodex = (@($r4.SelectedAgents) -join ',') + '|' + $r4.OpenInherited`,
-      `  legacyAntigravityNoPlacementsDefaultAndGuidance = (@($r5.SelectedAgents) -join ',') + '|' + (@($r5.Guidance).Count -gt 0)`,
-      `  legacyAntigravityWithDetectedSenpiKeepsDetection = (@($legacyDetected.SelectedAgents) -join ',')`,
+      `  legacyRecordIgnoresAgentHostsNoPlacementsDefaultAndGuidance = (@($r5.SelectedAgents) -join ',') + '|' + (@($r5.Guidance).Count -gt 0)`,
+      `  legacyRecordIgnoresAgentHostsKeepsDetectedOpenHosts = (@($legacyDetected.SelectedAgents) -join ',')`,
       `  noRecordFresh = (@($r6.SelectedAgents) -join ',') + '|' + (@($r6.Guidance).Count -gt 0)`,
       `  invalidRecordOmitted = $r7.Resolved`,
       `  invalidRecordBothExplicit = (@($r8.SelectedAgents) -join ',')`,
@@ -264,8 +264,8 @@ describe("shared judgment module / judgment equality across entry configurations
     expect(report.explicitAgentCodexFresh).toBe("opencode,senpi,codex");
     expect(report.explicitAgentNoneFresh).toBe("opencode,senpi");
     expect(report.recordCodex).toBe("codex|True");
-    expect(report.legacyAntigravityNoPlacementsDefaultAndGuidance).toBe("opencode,senpi,antigravity|True");
-    expect(report.legacyAntigravityWithDetectedSenpiKeepsDetection).toBe("senpi,antigravity");
+    expect(report.legacyRecordIgnoresAgentHostsNoPlacementsDefaultAndGuidance).toBe("opencode,senpi|True");
+    expect(report.legacyRecordIgnoresAgentHostsKeepsDetectedOpenHosts).toBe("senpi");
     expect(report.noRecordFresh).toBe("opencode,senpi|True");
     expect(report.invalidRecordOmitted).toBe(false);
     expect(report.invalidRecordBothExplicit).toBe("opencode,senpi,codex");

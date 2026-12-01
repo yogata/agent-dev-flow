@@ -21,9 +21,10 @@
 //     state, explicit none removes the managed entries, and the
 //     misexecution stop precedes placement (REQ-009-040)
 //   - selection handover and switch conflicts: a fresh install given only
-//     one of -Hosts / -AgentHosts guides how to specify the other, a legacy
-//     record holding only agentHosts keeps the OpenCode/Senpi selection that
-//     placements confirm, and a switch that leaves an unidentifiable
+//     one of -Hosts / -AgentHosts guides how to specify the other, an
+//     install-state record holding the legacy agentHosts field is stopped
+//     by the prerequisite detection before selection resolution in every
+//     mode, and a switch that leaves an unidentifiable
 //     junction on a removed placement target's managed path keeps it,
 //     reports the conflict and leaves the record unchanged (REQ-099-040)
 //
@@ -791,12 +792,8 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
     }
   }, 300000);
 
-  test("a legacy record holding only agentHosts keeps the OpenCode/Senpi selection that placements confirm", () => {
-    const cases = [
-      { agentHosts: ["codex"], expected: ["opencode", "senpi", "codex"], codexConnectionKept: true },
-      { agentHosts: [], expected: ["opencode", "senpi"], codexConnectionKept: false },
-    ];
-    for (const c of cases) {
+  test("an install-state record holding only the legacy agentHosts field is stopped by the prerequisite detection in every mode", () => {
+    for (const agentHosts of [["codex"], []]) {
       const root = makeConsumerRepo(false);
       try {
         expect(runInstall(root, "apply", ["-AgentHosts", "codex"]).exitCode).toBe(0);
@@ -805,14 +802,13 @@ describe("scripts behavior / selection handover and switch conflicts (REQ-099-04
           selectedAgents: string[];
           [k: string]: unknown;
         };
-        fs.writeFileSync(recordPath, JSON.stringify({ ...record, agentHosts: c.agentHosts }), "utf-8");
+        fs.writeFileSync(recordPath, JSON.stringify({ ...record, agentHosts }), "utf-8");
 
         const apply = runInstall(root, "apply");
-        expect(apply.exitCode).toBe(0);
-        expect(readSelectedAgents(root)).toEqual(c.expected);
-        expect(fs.existsSync(path.join(root, SHARED_ENTRY_SKILL_REL, "SKILL.md"))).toBe(true);
-        const codexConnection = path.join(root, ".agents", "agentdev", "codex");
-        expect(fs.existsSync(codexConnection)).toBe(c.codexConnectionKept);
+        expect(apply.exitCode).not.toBe(0);
+        const after = JSON.parse(fs.readFileSync(recordPath, "utf-8")) as Record<string, unknown>;
+        expect(after.selectedAgents).toBeUndefined();
+        expect(after.agentHosts).toEqual(agentHosts);
       } finally {
         rmrf(root);
       }

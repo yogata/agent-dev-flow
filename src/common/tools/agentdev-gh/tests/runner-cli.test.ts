@@ -1772,10 +1772,10 @@ describe("CliRunner + engine: Comment CRUD（TS-012 / TS-014）", () => {
     const result = await runOp(stub.exec, tempDir, {
       operation: "comment_update",
       commentId: "101",
-      body: "修正本文",
+      body: "本文修正",
     });
     expect(result.ok).toBe(true);
-    expect(stub.comments[0]?.body).toBe("修正本文");
+    expect(stub.comments[0]?.body).toBe("本文修正");
     expect(
       stub.patches.some((p) => p.path === "repos/owner/repo/issues/comments/101"),
     ).toBe(true);

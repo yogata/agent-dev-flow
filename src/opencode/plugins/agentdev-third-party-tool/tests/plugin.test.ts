@@ -61,7 +61,7 @@ describe("Plugin 登録配線", () => {
     expect(definition.args.request).toBeDefined();
   });
 
-  test("説明文は engine 正本（AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION）と同一である（B3-5e 正本参照の固定）", () => {
+  test("説明文は engine 原本（AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION）と同一である（B3-5e 原本参照の固定）", () => {
     const definition = createAgentdevThirdPartyToolDefinition(makeDeps());
     expect(definition.description).toBe(AGENTDEV_THIRD_PARTY_TOOL_DESCRIPTION);
   });

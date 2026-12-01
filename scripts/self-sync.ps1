@@ -13,7 +13,7 @@
     - dry-run : 変更予測（ファイル変更なし）。当スクリプトは原本ディレクトリを直接参照する
                 ため clone 相当の取得は不要、変更内容の予測のみを行う。
     - apply   : 実行（ファイル変更あり）。当スクリプトは原本ディレクトリから junction
-                を再作成し、.opencode/ を同期する。正本から除外・削除された ADF 管理投影物
+                を再作成し、.opencode/ を同期する。原本から除外・削除された ADF 管理投影物
                 （stale 管理投影物）の配置先からの除去を含む（REQ-058、REQ-050-015）。
 
     いずれのモードも provisioning（clone、fetch、reset）と network access を行わない（REQ-009-046、DEC-016）。
@@ -140,10 +140,10 @@ function Assert-SelfHostRepo {
         Write-Host "このスクリプトは AgentDevFlow 本体リポジトリ専用です。$RepoRoot には src\opencode がありません。導入先リポジトリでは scripts/install.ps1 を使ってください。"
         exit 1
     }
-    # 共通正本（src/common/）の欠落は旧構成チェックアウトの目印である。投影元が
+    # 共通原本（src/common/）の欠落は旧構成チェックアウトの目印である。投影元が
     # 存在しない状態での同期を防ぐため停止して案内する（REQ-099-010 の新構成整合）。
     if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
-        Write-Host "このスクリプトは AgentDevFlow 本体リポジトリ専用です。$RepoRoot には src\common（共通正本）がありません。チェックアウトが旧構成でないか確認してください。"
+        Write-Host "このスクリプトは AgentDevFlow 本体リポジトリ専用です。$RepoRoot には src\common（共通原本）がありません。チェックアウトが旧構成でないか確認してください。"
         exit 1
     }
 }
@@ -265,13 +265,13 @@ function Show-PluginVendorGuidance {
 # 共有モジュールの読込はこの誤実行防止判定の後に行う（環境判定を依存読込より前置する）。
 Assert-SelfHostRepo
 
-# 共有判定の単一定義モジュール（両公開入口共有。ジャンクション正本判定、所有権判定、
-# stale / 管理外投影の判定、正本解決、配置対象ホストの検出・確定、plugin loader shim
+# 共有判定の単一定義モジュール（両公開入口共有。ジャンクション原本判定、所有権判定、
+# stale / 管理外投影の判定、原本解決、配置対象ホストの検出・確定、plugin loader shim
 # 内容、実行環境診断、third-party Skill 宣言の解決と drift 検知）。本入口は
 # consumer 領域の当該モジュールを repo 内参照する（配布対象外のため $PSScriptRoot 相対）。
 . (Join-Path $PSScriptRoot 'consumer\install-sync-common.ps1')
 
-# 配布除外の正本（repo-local Plugin の consumer 配布除外）。本入口は当該正本を参照するが、
+# 配布除外の原本（repo-local Plugin の consumer 配布除外）。本入口は当該原本を参照するが、
 # 自己環境投影のために意図的に適用しない例外入口である（自己ホスト投影は repo-local
 # Plugin を保持する。runtime-package-boundary Design「repo-local Plugin の配布・投影契約」）。
 # したがって本入口の列挙（Get-SelectiveJunctionTargets）は $RepoLocalPluginNames で
@@ -477,9 +477,9 @@ if ($Mode -eq 'check') {
     }
 
     # 4. Orphan detection (REQ-050-004 継承能力)。REQ-058:
-    # 正本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
+    # 原本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
     # （検出のみでファイルシステムを変更しない。REQ-058-003）。
-    # 管理物判定不能な junction（正本以外を向く等）は報告のみで非破壊とする（REQ-058-008）。
+    # 管理物判定不能な junction（原本以外を向く等）は報告のみで非破壊とする（REQ-058-008）。
     # 対象範囲は .opencode/ 投影、旧 .senpi/ 投影（移行検出）、.agents/ 投影。
     Write-Host ''
     Write-Host '--- Orphan junctions ---'
@@ -626,7 +626,7 @@ if ($Mode -eq 'dry-run') {
             if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
                 Write-Host "[OK] Already junctioned: $relPath"
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath) {
-                # wrong target（管理物）: 旧正本・消失済み正本を含む修復対象（REQ-058-004、REQ-099-012）
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-058-004、REQ-099-012）
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[WOULD REMOVE] Wrong-target junction: $relPath (actual: $actualTarget)"
                 } else {
@@ -670,7 +670,7 @@ if ($Mode -eq 'dry-run') {
         }
     }
 
-    # REQ-058-004: stale 管理投影物（正本から除外・削除された管理対象 junction、および
+    # REQ-058-004: stale 管理投影物（原本から除外・削除された管理対象 junction、および
     # 配置対象から明示変更により外れたホストの管理投影物）の削除予測を報告する（変更はしない）。
     # 対象範囲は .opencode/ 投影、旧 .senpi/ 投影（移行検出）、.agents/ 投影。
     Write-Host ''
@@ -705,7 +705,7 @@ if ($Mode -eq 'dry-run') {
             Write-Host "[WOULD ADD] Plugin loader shim: plugins/$pkg.ts"
         }
     }
-    # REQ-058-004: stale plugin loader shim（正本側の対象消滅により不要となる ADF 生成物）の
+    # REQ-058-004: stale plugin loader shim（原本側の対象消滅により不要となる ADF 生成物）の
     # 削除予測を報告する（変更はしない）。
     if (Test-Path -LiteralPath $PluginsDir) {
         Get-ChildItem -LiteralPath $PluginsDir -File -Filter 'agentdev-*.ts' -ErrorAction SilentlyContinue |
@@ -850,7 +850,7 @@ if ($Mode -eq 'apply') {
                 Write-Host "[OK] Already junctioned: $relPath"
                 continue
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath) {
-                # wrong target（管理物）: 旧正本・消失済み正本を含む修復対象（REQ-099-012）。
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-099-012）。
                 # check で検出された乖離をここで解消する（REQ-050-015）。
                 $actualTarget = Get-JunctionTarget -Path $targetPath
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {

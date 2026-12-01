@@ -220,7 +220,7 @@ project 固有の判断知識は、利用者承認を経て backlog-review が d
 
 本分析を ADF core の配布成果物が保持するのは一般規則のみであり、5観点境界の定義、導出手順、投影経路がこれにあたる。project 固有の判断知識（リスク導出規則）を配布成果物へ埋め込まない。
 
-技術固有知識の所有面の正本は Project Knowledge の所有と workflow 利用の要件が正規所有し、配布成果物側の禁止面の正本は配布成果物の責務境界の要件が正規所有する技術固有知識非保持の原則である。本節は両者の相互参照を本分析へ適用したものであり、いずれの契約も複製しない。
+技術固有知識の所有面の原本は Project Knowledge の所有と workflow 利用の要件が正規所有し、配布成果物側の禁止面の原本は配布成果物の責務境界の要件が正規所有する技術固有知識非保持の原則である。本節は両者の相互参照を本分析へ適用したものであり、いずれの契約も複製しない。
 
 ### test strategy への投影
 
@@ -294,7 +294,7 @@ production-equivalent verification の完了時点（case-run/case-close）の�
 ### test strategy 定義への適用
 
 test strategy 定義工程は、本基準による質判定の結果を test strategy 項目（verification / pass_criteria / on_failure の3要素）へ反映する。
-適用点は `agentdev-workflow-req-define` STEP-4「test strategy 定義」であり、定義自体の正本は本セクションである。
+適用点は `agentdev-workflow-req-define` STEP-4「test strategy 定義」であり、定義自体の原本は本セクションである。
 
 ## チェックボックス品質基準
 

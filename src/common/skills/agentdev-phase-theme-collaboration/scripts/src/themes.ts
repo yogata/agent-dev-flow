@@ -3,7 +3,7 @@
  *
  * bun src/themes.ts --themes-file <path> [--pending-file <path>] [--resolve-old <THEME-NNN>] [--assess-adoption true]
  *
- * テーマ一覧はテーマ正本から導出する（恒久一覧を作らない）。
+ * テーマ一覧はテーマ原本から導出する（恒久一覧を作らない）。
  * 同一入力から同一 JSON を返す（決定的）。
  */
 import { readFile } from "node:fs/promises";

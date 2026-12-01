@@ -5,7 +5,7 @@
 //   frontmatter description 抽出をローカル二重保持していないこと
 //   （同一検査の二重保守 0 件の静的検証）
 // - 意図的に残す検査: 両 checker の検査段階（check 3 / AG-005）が実在すること
-// - 正本資産の値と導出挙動の固定
+// - 原本資産の値と導出挙動の固定
 
 import { afterAll, describe, expect, test } from "bun:test";
 import * as fs from "fs";
@@ -27,7 +27,7 @@ function readCheckerSource(fileName: string): string {
   return fs.readFileSync(path.join(SCRIPTS_DIR, fileName), "utf-8");
 }
 
-describe("正本資産の値と導出挙動", () => {
+describe("原本資産の値と導出挙動", () => {
   test("AG-004 検出語と Design 権威形", () => {
     expect(WORKFLOW_TRIGGER_ITEM).toBe("単独起動");
     expect(WORKFLOW_TRIGGER_ITEM_FULL_FORM).toBe(

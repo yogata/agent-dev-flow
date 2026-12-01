@@ -41,7 +41,7 @@ export const AGENTDEV_GH_PUBLIC_CONTRACTS: readonly OperationPublicContract[] =
 
 /**
  * Tool の説明（利用者への公開契約の要約）。
- * 両ホストの登録単位（OpenCode plugin・Senpi registration）が本正本を単一参照する
+ * 両ホストの登録単位（OpenCode plugin・Senpi registration）が本原本を単一参照する
  * （B3-5e 配線整理。J-001 型のホスト別複製による更新漏れの再発防止構造）。
  */
 export const AGENTDEV_GH_TOOL_DESCRIPTION =

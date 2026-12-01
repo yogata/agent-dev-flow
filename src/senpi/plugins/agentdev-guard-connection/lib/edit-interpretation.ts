@@ -1,6 +1,6 @@
 // Senpi 編集操作の意味論解釈（ホスト接続側の編集意味論の解釈集約点）。
 //
-// マルチホスト正本モデル Design「guard 編集解釈の分離」節に
+// マルチホスト原本モデル Design「guard 編集解釈の分離」節に
 // 従い、Senpi ホストの編集操作（write/edit/patch 等の対応編集）の入力を、
 // 編集意味論種別と意味論パラメータとして解釈して、guard 共通判定
 //（src/common/guards/distribution-boundary/）が消費する中間表現へ正準化する。

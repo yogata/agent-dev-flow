@@ -110,7 +110,7 @@ const DESC_MARKER_WORD_RE = /soft guard|直接起動/i;
 const DESC_INTERNAL_ID_RE = /\b(?:REQ|ADR|DEC|IR|RU|TS|AG)-\d+/i;
 const BODY_USE_FOR_HEADING_RE = /^##\s+(?:USE FOR|DO NOT USE FOR)\s*$/gm;
 const DESC_USE_FOR_RE = /USE FOR/i;
-// WORKFLOW_TRIGGER_ITEM（簡潔トリガー項の検出語）と対象集合導出の正本は
+// WORKFLOW_TRIGGER_ITEM（簡潔トリガー項の検出語）と対象集合導出の原本は
 // lib/workflow_trigger.ts（B3-5b 統合名簿。check_workflow_preventive.ts と共有）。
 const TOC_HEADING_RE = /^#{1,3}\s*(?:目次|Table of Contents)\s*$/mi;
 const TOC_ANCHOR_RE = /\]\(#/g;
