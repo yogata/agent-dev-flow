@@ -1,6 +1,6 @@
 ---
 title: 実行時のコンテキスト予算
-status: draft
+status: accepted
 created: 2026-12-01
 updated: 2026-12-02
 ---
