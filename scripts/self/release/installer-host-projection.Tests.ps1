@@ -148,7 +148,7 @@ function New-TestJunction {
 function New-CanonicalCheckout {
     <#
     .SYNOPSIS
-        マルチホスト正本モデルの疑似チェックアウト（src/common + src/opencode +
+        マルチホスト原本モデルの疑似チェックアウト（src/common + src/opencode +
         src/senpi）を構築する。
     #>
     param([string]$PluginDir)
@@ -196,7 +196,7 @@ function Add-MechanicalStepSkillScripts {
     <#
     .SYNOPSIS
         機械工程前提検証（REQ-009-053）の probe 対象 scripts を consumer 型一時リポジトリの
-        正本（.agentdev-plugin/src/common/skills）へ配置する。apply 後の check 収束を
+        原本（.agentdev-plugin/src/common/skills）へ配置する。apply 後の check 収束を
         要求する TS で使う（check は配置に存在する機械工程 script の前提を検証し、
         欠落を DIVERGENCE として報告する）。
     #>
@@ -209,7 +209,7 @@ function Add-MechanicalStepSkillScripts {
 function New-SelfRepo {
     <#
     .SYNOPSIS
-        self-hosting 型一時リポジトリを構築する（正本 + scripts/self-sync.ps1）。
+        self-hosting 型一時リポジトリを構築する（原本 + scripts/self-sync.ps1）。
     #>
     param([string]$Prefix = 'adf-host-self')
     $root = New-TempRepo $Prefix
@@ -378,7 +378,7 @@ function Invoke-Ts005ExistingUpdateKeepsHosts {
         $apply1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root -ExtraArgs @('-Hosts', 'opencode')
         Assert-True 'TS-005 existing update setup: opencode-only apply succeeds' ($apply1.ExitCode -eq 0) $apply1.Output
 
-        # 正本へ新しい skill を追加し、-Hosts 省略で更新する
+        # 原本へ新しい skill を追加し、-Hosts 省略で更新する
         $newSkill = Join-Path $root '.agentdev-plugin\src\common\skills\agentdev-second'
         New-Item -ItemType Directory -Path $newSkill -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $newSkill 'SKILL.md') -Value '# second skill'
@@ -487,7 +487,7 @@ function Invoke-Ts005IdempotentReapply {
 function Invoke-Ts005SelfSyncHosts {
     <#
     .SYNOPSIS
-        TS-005 self-sync: 共通正本・両ホストの投影に整合する（REQ-099-010）。
+        TS-005 self-sync: 共通原本・両ホストの投影に整合する（REQ-099-010）。
         既定は現在の配置対象の維持、明示指定で Senpi 投影を含められる。
     #>
     Write-Host '=== TS-005 self-sync hosts integration ==='

@@ -142,8 +142,8 @@ function Convert-PlacedSkillToRealCopy {
     <#
     .SYNOPSIS
         apply が配置した skill の junction を実ディレクトリコピーへ置き換える。
-        以降の変異（script の移動・破壊）が正本側へ波及しないようにする（producer
-        正本非破壊、TS-002 不足条件構成の前提）。入口投影は共通配置
+        以降の変異（script の移動・破壊）が原本側へ波及しないようにする（producer
+        原本非破壊、TS-002 不足条件構成の前提）。入口投影は共通配置
         （.agents/skills）に配置されるため、そこから解決する。
     #>
     param([string]$Root, [string]$SkillName)
@@ -158,7 +158,7 @@ function New-MechanicalProbeConsumerRepo {
     <#
     .SYNOPSIS
         機械工程前提検証の検証用 consumer 型一時リポジトリを構築する。
-        チェックアウト（.agentdev-plugin 正本への junction）と scripts コピーと
+        チェックアウト（.agentdev-plugin 原本への junction）と scripts コピーと
         git init を用意し、完全 provisions は install.ps1 -Mode apply で構築する。
     #>
     param([string]$Prefix = 'adf-mech-prereq')
@@ -304,7 +304,7 @@ function Invoke-Ts002MechanicalPrerequisites {
     }
 
     # (3) script 不在: 不在 script が [DIVERGENCE] で報告され、他の検証は継続する
-    #     （変異は実ディレクトリコピー側へ適用し、producer 正本へ波及させない）
+    #     （変異は実ディレクトリコピー側へ適用し、producer 原本へ波及させない）
     $root = New-MechanicalProbeConsumerRepo
     try {
         $prov = Invoke-Apply -Cwd $root
