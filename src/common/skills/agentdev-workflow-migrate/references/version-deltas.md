@@ -62,7 +62,7 @@
 
 適用条件: 次のいずれかを観測した場合。
 
-- `.agentdev/issues/issue-{NNNN}.md` のコメント相当セクション（role: tracking は `## 検討経過`、role: case は `## 作業ログ`）内に、採番なしの旧形式エントリ（`### {語}` 形式の見出し。現行形式の `### c{NN} {ISO 8601 日時}` と一致しない）が存在する
+- ローカル Issue ファイルのコメント相当セクション（role: tracking は `## 検討経過`、role: case は `## 作業ログ`）内に、採番なしの旧形式エントリ（`### {語}` 形式の見出し。現行形式の `### c{NN} {ISO 8601 日時}` と一致しない）が存在する
 - role: case の `## 作業ログ` セクション内で、最初のエントリより前に見出しのない作業ログ本文（無区切り領域）が存在する
 
 検知は install.ps1 -Mode check が決定論的に行う（正規表現の一致のみ。コードフェンス内の行は対象外）。旧形式が残る限り、通常処理の Comment 操作（comment_create、comment_list、comment_update、comment_delete）は operation-failed で拒否する（旧形式の解釈・採番・移行は本スキルが単独所有する）。
