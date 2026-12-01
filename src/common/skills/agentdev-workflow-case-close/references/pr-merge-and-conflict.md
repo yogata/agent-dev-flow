@@ -70,7 +70,7 @@ STEP-4-1 で確認した main へ `agentdev_gh` の pr_merge（squash 方式）�
 
 **対応記録コメント**: テンプレート `.agents/skills/agentdev-workflow-templates/templates/issue_comment_*.md` を Read し、`agentdev_gh` の comment_create で Issue に追加する（成功応答は読み戻し検証済み）。
 
-**対応記録コメントへの検証差分記録**: case-close が実施した各検証（QG-4 完了条件評価、docs 検証・配布依存境界 最終 gate、トレーサビリティ独立再検査等）について、対応記録コメントへ検証差分を記録する。形式は `agentdev-workflow-templates` の検証差分セクション規約（PR テンプレートと同一テーブル）に従い、検証種別・検証結果・finding 差分（新規、修正済み、既出、撤回、無効の5分類。case-run の PR 本文記録との差分で分類し工程間比較を可能にする）を記録する。品質ゲート完了報告の既存の修正証跡記録を置換しない。
+**対応記録コメントへの検証差分記録**: case-close が実施した各検証（QG-4 完了条件評価、docs 検証・配布依存境界 最終 gate、トレーサビリティ独立再検査等）について、対応記録コメントへ検証差分を記録する。形式は `agentdev-workflow-templates` の検証差分セクション規約（PR テンプレート形式と同一のテーブル）に従い、実行工程 case-close の行として検証種別、検証結果、finding 差分（新規、修正済み、既出、撤回、無効の5分類）を記録する。finding 差分は前段階（case-run）の PR 本文検証差分セクションの記録との差分で分類し、同種検証の工程間比較を可能にする。品質ゲート完了報告の既存の修正証跡記録を本記録で置換しない。
 
 **`--delete-branch` 使用禁止**: PR マージ時に `--delete-branch` オプションを使用しない（マージと同時にブランチ削除を実行すると、アクティブ worktree に checkout されたブランチで local 削除が失敗する local checkout 副作用があるため）。
 ブランチ削除は STEP-6 で独立実施する。
