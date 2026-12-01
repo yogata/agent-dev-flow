@@ -32,9 +32,16 @@ repo-agentdev-integrity 検証エンジンのプラグイン型アーキテク�
 
 ## IntegrityRule インターフェース
 
-RuleViolation は ruleId、severity（error/warning）、filePath、line（任意）、message、remediationHint（任意）を
+RuleViolation は ruleId、severity（error / warning / advisory）、filePath、line（任意）、message、remediationHint（任意）を
 持つ。IntegrityRule は id、slug、title、description、relatedReqs、targetGlobs（差分実行のトリガーパス）、
 globalScan（全体整合が必要な相互参照系は true）、severity、check(ctx) を持つ。
+
+RuleViolation の severity は検出時の報告水準であり、ルールの severity（カタログ表記）とは別の属性である。
+advisory の違反は Markdown レポートと --json の results[].violations に他の違反と同じ形式で列挙するが、
+NG・Warning の集計、終了コード、失敗判定には含めない（全量実行、差分実行、--rule 指定、targeted docs guard の全モードで同じ）。
+targeted docs guard では --fail-level の値によらず failures に含めず、検出内容は warnings チャネルへ表示する。
+advisory を用いるルールは、全件修正が完了するまでの間は失敗として扱わない報告に置く IR-075 に限る。
+advisory は Warning として計上しないため、warning の解消管理の対象外とする。
 
 ## 共有コンテキストキャッシュ
 
@@ -51,7 +58,7 @@ cli.ts --changed は git diff --cached --name-only（ステージング空の場
 相互参照ルール）のみを並列実行する。変更ファイルが対象外のみの場合は即座に Exit Code 0 で終了する。
 cli.ts --emit-intake は severity: warning の RuleViolation を
 .agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md として自動生成し、同一 rule-id の自動起票
-ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。
+ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。severity: advisory の RuleViolation は自動起票の対象としない。
 
 ## カタログ自動生成（単一ソース）
 

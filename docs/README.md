@@ -170,6 +170,7 @@ REQ: 78件
 | [DEC-075](decisions/DEC-075.md) | Wave 構成純度と実行並列上限の単一所有 |
 | [DEC-076](decisions/DEC-076.md) | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 |
 | [DEC-077](decisions/DEC-077.md) | 利用先リポジトリの4エージェント配置対象選択 |
+| [DEC-078](decisions/DEC-078.md) | IR-075 の二段階執行と advisory 報告水準 |
 <!-- AUTOGEN:END -->
 
 ## 設計（Design）
