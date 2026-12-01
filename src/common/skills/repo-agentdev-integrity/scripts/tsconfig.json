@@ -32,6 +32,7 @@
     "../lib/cli_utils.ts",
     "../lib/glob_walk.ts",
     "../lib/workflow_trigger.ts",
+    "../lib/markdown-structure.ts",
     "./cli.ts",
     "./generate_indexes.ts",
     "./generate_indexes/**/*.ts",

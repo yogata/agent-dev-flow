@@ -10,7 +10,7 @@
 // 行全体が正規マーカー形式に一致するかで判定する。backtick 文脈判定のような
 // 部分一致ロジックは併用しない（index-auto-generation.md「AUTOGEN marker 検出契約」）。
 
-import { computeCodeBlockLineMask } from "../../../agentdev-artifact-validation/scripts/lib/markdown-structure.ts";
+import { computeCodeBlockLineMask } from "../../lib/markdown-structure.ts";
 
 /** AUTOGEN:BEGIN マーカー行全体一致パターン。id は非空白文字列。 */
 const AUTOGEN_BEGIN_LINE_RE = /^\s*<!-- AUTOGEN:BEGIN:id=(\S+) -->\s*\r?$/;
