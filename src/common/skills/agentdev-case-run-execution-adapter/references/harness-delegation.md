@@ -15,6 +15,7 @@ case-run は AGENTS.md で選定された外部実行基盤のエージェント
 - [evidence 確認](#evidence-確認)
 - [返却サマリ雛形（委譲契約必須テンプレート）](#返却サマリ雛形委譲契約必須テンプレート)
 - [委譲結果サマリ](#委譲結果サマリ)
+- [検証結果の表示（実行担当側）](#検証結果の表示実行担当側)
 - 分離先 reference
   - [launch-environment.md](launch-environment.md): 起動方式（委譲）、worktree 取り扱い、並行 Case 委譲の作業隔離、PR 作成と URL 受領、timeout・中断、実行形式
   - [structured-context-serialization.md](structured-context-serialization.md): 構造化文脈の直列化（委譲時）
@@ -124,3 +125,15 @@ case-run は AGENTS.md で選定された外部実行基盤のエージェント
 ## 委譲起動不能時の事前判定経路
 
 詳細は [launch-failure-recovery.md](launch-failure-recovery.md) を参照。
+
+## 検証結果の表示（実行担当側）
+
+実装後検証など検証コマンドの実行は case-run scripts の `run-gate.ts` 経由で行う。子プロセスの標準出力・標準エラーは scratch のファイルへ退避し、コンソールへは一行サマリのみを出力する。生ログをそのまま返却本文へ展開しない。
+
+```
+bun run <case-run scripts>/run-gate.ts run --label <ラベル> [--case <Case番号>] [--revision <HEAD SHA>] [--timeout-sec <秒>] -- <検証コマンド...>
+```
+
+- 一行サマリ `[run-gate] label=… exit=<n> result=pass|fail stdout=<n>B stderr=<n>B meta=<path>` の値を、返却サマリのテスト結果欄と詳細成果物パスに用いる
+- 子プロセスの終了コードはそのまま透過する（シグナル終了は 1、起動失敗・用法エラーは 2）。fail 時は meta JSON の `stderrPath` を入口に必要範囲のみ確認する
+- 中断・切断でサマリを取り損ねた run は `reclaim --meta <path>` で結果行を復元できる

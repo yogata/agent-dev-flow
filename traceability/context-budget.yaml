@@ -13,7 +13,24 @@ implementation:
   src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-015
     - REQ-125-019
+  # Wave-2 unit #4308 (implementation)
+  src/common/skills/agentdev-workflow-case-run/scripts/run-gate.ts:
+    - REQ-125-001
+    - REQ-125-017
+  src/common/skills/agentdev-workflow-case-run/SKILL.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/SKILL.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/SKILL.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/harness-delegation.md:
+    - REQ-125-016
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015
     - REQ-125-019
+  # Wave-2 unit #4308 (verification)
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/process-conformance.test.ts:
+    - REQ-125-017
+  src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/distribution_boundary_routing_contract.test.ts:
+    - REQ-125-016

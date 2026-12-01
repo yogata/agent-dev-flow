@@ -6,12 +6,14 @@
 // 成功禁止）の workflow skill 定義が既存契約の必須要素を保持していることを
 // 構造照合で検証する。TS-001 委譲結果返却サマリ契約（八項目・本文 1,500 文字
 // 目安・超過明示・詳細参照・4状態非変更・雛形文字数測定）の pin を含む。
+// TS-015 検証結果表示契約（生ログ抑止・一行サマリ書式・終了コード透過）の pin を含む。
 // 本 Issue（Wave 3）では live な case 全体の再実行ではなく、
 // 工程契約の適合確認を対象とする。
 
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { formatSummaryLine, type RunMeta } from "../run-gate.ts";
 
 // repoRoot 解決は import.meta.dir からの固定階層上昇を用いない。
 // main root と worktree（.worktrees/{N}-{type}/ 配下）ではテストファイルから
@@ -42,6 +44,59 @@ const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", 
 const adapterSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "SKILL.md"), "utf8");
 const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "references", "harness-delegation.md"), "utf8");
 const ghToolReadme = readFileSync(join(repoRoot, "src", "common", "tools", "agentdev-gh", "README.md"), "utf8");
+const runGateSource = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "scripts", "run-gate.ts"), "utf8");
+
+describe("TS-015 検証結果表示契約（生ログ抑止・一行サマリ・終了コード透過）", () => {
+  const baseMeta: RunMeta = {
+    label: "verify-sample",
+    command: ["bun", "test", "./src/"],
+    exitCode: 0,
+    signal: null,
+    targetRevision: null,
+    scope: null,
+    scratchDir: join(".agentdev", "tmp", "run-gate", "verify-sample"),
+    stdoutPath: join(".agentdev", "tmp", "run-gate", "verify-sample", "stdout.log"),
+    stderrPath: join(".agentdev", "tmp", "run-gate", "verify-sample", "stderr.log"),
+    startedAt: "2026-01-01T00:00:00.000Z",
+    finishedAt: "2026-01-01T00:00:01.000Z",
+    durationMs: 1000,
+    reclaimed: false,
+  };
+
+  test("run-gate の一行サマリは規定書式どおりであり失敗とシグナル終了を昇格しない", () => {
+    const line = formatSummaryLine(baseMeta, join(".agentdev", "tmp", "run-gate", "verify-sample", "meta.json"));
+    expect(line).toMatch(/^\[run-gate\] label=verify-sample exit=0 result=pass stdout=\d+B stderr=\d+B meta=.+meta\.json$/);
+    const failed = formatSummaryLine({ ...baseMeta, exitCode: 3 }, "meta.json");
+    expect(failed).toContain("exit=3 result=fail");
+    const signaled = formatSummaryLine({ ...baseMeta, exitCode: null }, "meta.json");
+    expect(signaled).toContain("exit=1 result=fail");
+  });
+
+  test("run-gate 実装は生ログを退避先ファイルへ書き、stdout へサマリ行のみ出力する", () => {
+    expect(runGateSource).toContain("writeFileSync(stdoutPath, stdoutText)");
+    expect(runGateSource).toContain("writeFileSync(stderrPath, stderrText)");
+    expect(runGateSource).toContain("console.log(formatSummaryLine(meta, metaPath))");
+    expect(runGateSource).not.toContain("console.log(stdoutText)");
+    expect(runGateSource).not.toContain("console.log(stderrText)");
+  });
+
+  test("終了コードは子プロセス値を透過し、timeout は 1、起動失敗・用法エラーは 2 とする", () => {
+    expect(runGateSource).toContain("process.exit(meta.exitCode ?? 1)");
+    expect(runGateSource).toContain("meta.exitCode = timedOut ? null : proc.exitCode");
+    expect(runGateSource).toContain("meta.exitCode = 2;");
+    expect(runGateSource).toContain("return process.exit(2);");
+  });
+
+  test("case-run / case-auto の workflow 定義に生ログ抑止と run-gate サマリ受領を保持する", () => {
+    expect(caseRunSkill).toContain("## 検証結果の表示（生ログ抑止）");
+    expect(caseRunSkill).toContain("scripts/run-gate.ts");
+    expect(caseRunSkill).toContain("生ログを流さない");
+    expect(caseRunSkill).toContain("成功に変換しない");
+    expect(caseRunSkill).toContain("reclaim --meta");
+    expect(caseAutoSkill).toContain("[run-gate]");
+    expect(caseAutoSkill).toContain("生ログを読み戻さない");
+  });
+});
 
 describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物検証つき成功）", () => {
   test("result 契約の 4 状態と委譲 1 件の収斂を保持する", () => {
