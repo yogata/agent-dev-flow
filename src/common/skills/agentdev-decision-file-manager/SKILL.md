@@ -168,6 +168,10 @@ bun .agents/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-num
 
 本スクリプトは self-contained であり、兄弟 skill の lib を直接参照しない（artifact-contracts Design「Script 所有権と委譲契約」準拠）。
 
+## 局所読取と checkpoint 引き継ぎ
+
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。
+
 ## See Also
 
 - **agentdev-decision-guidelines**: Decision作成の必要性判定基準、ライフサイクル定義
