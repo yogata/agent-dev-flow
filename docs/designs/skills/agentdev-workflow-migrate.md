@@ -1,6 +1,6 @@
 ---
 title: `agentdev-workflow-migrate` Design
-status: draft
+status: accepted
 created: 2026-11-23
 updated: 2026-11-23
 ---
