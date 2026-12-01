@@ -8,7 +8,7 @@
 // Issue 番号、親Epic: #N、実行構成表、Refs 行等の canonical 成果物関係から相関できること、
 // harness 側識別子が必須契約になっていないこと（REQ-048-003、REQ-048-004）、
 // 識別情報欠落時は N/A 記録で workflow を停止しないこと（REQ-048-004、REQ-048-005）を検証する。
-// テンプレートは src/common/（共通正本）を優先読込する（worktree は junction 未伝播、REQ-018-001 と同一 fallback 構成）。
+// テンプレートは src/common/（共通原本）を優先読込する（worktree は junction 未伝播、REQ-018-001 と同一 fallback 構成）。
 import { describe, it, expect } from "bun:test";
 import * as fs from "fs";
 import * as path from "path";

@@ -5,7 +5,7 @@ description: "Repo-local integrity validation for agent-dev-flow. Plugin verific
 
 # repo-agentdev-integrity
 
-agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検査を集約する repo-local skill。AgentDevFlow の配布対象外であり、consumer project では利用しない。検証エンジンの正本は `src/common/skills/repo-agentdev-integrity/` 配下に配置し、`.opencode/skills/repo-agentdev-integrity/` は copy 投影として管理する（DEC-065 決定3、REQ-002-020 の限定例外）。
+agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検査を集約する repo-local skill。AgentDevFlow の配布対象外であり、consumer project では利用しない。検証エンジンの原本は `src/common/skills/repo-agentdev-integrity/` 配下に配置し、`.opencode/skills/repo-agentdev-integrity/` は copy 投影として管理する（DEC-065 決定3、REQ-002-020 の限定例外）。
 
 ## 主要な用途
 
@@ -27,7 +27,7 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 - 実装の自動修正（検査対象を直接修正しない原則。許可出力はレポート・intake item のみ）
 - Consumer project での整合性検査（本 skill は self-hosting repo のみ対象）
 
-## 検証エンジン構成（src/ 正本）
+## 検証エンジン構成（src 側原本）
 
 | モジュール | 内容 |
 |-----------|------|
@@ -68,7 +68,7 @@ bun run src/common/skills/repo-agentdev-integrity/scripts/cli.ts --workflow case
 
 ## worktree での実行
 
-検証エンジンは `--root <path>` で検査対象リポジトリルートを明示指定できる。worktree を検査対象とする場合は、host 側配置（メインリポジトリまたは worktree 内の src 正本）を起点として起動し、検査対象 worktree の絶対パスを `--root` で明示指定する。配置先起点の誤リポジトリ検査は検査見逃しとして扱う。本検査は読み取り専用であり、検査対象への書込みを行わない（POL-worktree-isolation と整合）。
+検証エンジンは `--root <path>` で検査対象リポジトリルートを明示指定できる。worktree を検査対象とする場合は、host 側配置（メインリポジトリまたは worktree 内の src 側原本）を起点として起動し、検査対象 worktree の絶対パスを `--root` で明示指定する。配置先起点の誤リポジトリ検査は検査見逃しとして扱う。本検査は読み取り専用であり、検査対象への書込みを行わない（POL-worktree-isolation と整合）。
 
 ## See Also
 

@@ -1,6 +1,6 @@
 // rules/reference-path-core.ts — IR-008 / IR-062 共有のパス参照実在検出コア。
 // 検出ロジックは旧 check_integrity.ts checkScriptTemplateReferencePaths を引き継ぎ、
-// 正本（src/common/**）を第一解決先とする。ルール内の I/O は IntegrityContext 経由のみ。
+// 原本（src/common/**）を第一解決先とする。ルール内の I/O は IntegrityContext 経由のみ。
 
 import type {
   IntegrityContext,
@@ -41,7 +41,7 @@ function isTemplatePlaceholder(refPath: string): boolean {
   return false;
 }
 
-/** 参照パスを正本基準で解決し、実在確認すべき repo ルート相対パスを返す。 */
+/** 参照パスを原本基準で解決し、実在確認すべき repo ルート相対パスを返す。 */
 export function resolveReferencePath(
   refPath: string,
   sourceFilePath: string,
