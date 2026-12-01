@@ -12,7 +12,7 @@ import {
   extractTableFirstCell,
   isInsideCodeSpan,
   stripHtmlComments,
-} from "../../agentdev-artifact-validation/scripts/lib/markdown-structure.ts";
+} from "../lib/markdown-structure.ts";
 
 export const REQ_ROW_ID_RE = /(?<!v2:)(?<![\w-])REQ-(\d+)-(\d+)(?![\w-])/g;
 
