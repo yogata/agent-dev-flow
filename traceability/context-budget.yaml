@@ -13,6 +13,97 @@ implementation:
   src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-015
     - REQ-125-019
+  # Wave-2 unit #4306: 配布文書の責務境界分割（SKILL.md ハブの入口判定・必須手順・禁止事項・ゲート条件の保持と references/ への分離、分割先の親からの参照導線）
+  src/common/skills/agentdev-inspect-skills/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-inspect-skills/references/diagnostic-perspectives-catalog.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-inspect-skills/references/semantic-diagnostic-procedures.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-1-viewpoints-6-12.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-2-viewpoints-6-9.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-fail-analysis.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-full-suite-cwd-split.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-full-suite-normal-form.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-procedures.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-viewpoints-1-5.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-viewpoints-10-11.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-quality-gates/references/qg-4-viewpoints-6-9.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-analysis/references/analysis-viewpoints.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-analysis/references/boundary-risk-analysis.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-analysis/references/verification-and-checkbox-quality.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-file-manager/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-file-manager/references/req-scripts.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-structure-diagnostics/references/distribution-integrity-review.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-req-structure-diagnostics/references/structure-consistency-review.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-traceability/references/capability-usage.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-traceability/references/check-finding-layers.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-traceability/references/policy-and-update-procedures.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-delegation.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-inspect-docs/references/scan-and-doc-diagnostics.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-inspect-promote/references/step-control-plane.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-intake-promote/references/resume-and-hitl-protocol.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-learning-promote/references/control-plane-and-resume.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-learning-promote/references/step4-review.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-phase-review/references/finding-categories.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-phase-tasks-create/references/inductive-adjustment.md:
+    - REQ-125-013
+    - REQ-125-016
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015

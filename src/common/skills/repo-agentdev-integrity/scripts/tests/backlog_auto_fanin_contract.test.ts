@@ -1,4 +1,5 @@
 // ADF-COVERS(verification): REQ-041-004, REQ-041-010, REQ-041-011, REQ-041-012, REQ-041-013, REQ-041-014
+// ADF-COVERS(verification): REQ-125-013, REQ-125-016
 /**
  * Contract tests for the backlog-auto fan-in result-state mapping table.
  *

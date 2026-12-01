@@ -2,6 +2,7 @@
 // ADF-COVERS(implementation): REQ-018-001
 // ADF-COVERS(verification): REQ-018-001, REQ-018-002
 // ADF-COVERS(verification): REQ-018-003, REQ-018-004
+// ADF-COVERS(verification): REQ-125-013, REQ-125-016
 import { describe, it, expect } from "bun:test";
 import * as fs from "fs";
 import * as path from "path";
