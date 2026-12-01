@@ -2,7 +2,7 @@
 title: Workflow Skill Model
 status: accepted
 created: 2026-08-10
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 <!-- ADF-COVERS(design): REQ-125-013 -->
 <!-- ADF-COVERS(implementation): REQ-002-001, REQ-002-002, REQ-002-003, REQ-002-004, REQ-002-017, REQ-002-018, REQ-002-034 -->
@@ -165,7 +165,7 @@ Command / Workflow Skill / Capability Skill の3層構造（DEC-076）を維持�
 
 | 層 | 責務 |
 |---|---|
-| Command | 利用者向け入口、公開契約（入出力、ガードレール）、Workflow Skill への委譲 |
+| Command | 利用者向け入口、引数の受渡し、Workflow Skill への委譲（入出力契約・確認境界は Workflow Skill が正規所有） |
 | Workflow Skill | 処理手順、分岐、停止条件、処理手順上の状態遷移（STEP model） |
 | Capability Skill | 複数の処理手順で共通する判断基準・能力（宣言的ルール、分類基準） |
 | 決定論的処理 | 規則に基づき一意に判定・変換できるテスト可能な処理（採番、整合性検査、見出し検索等） |
