@@ -46,6 +46,12 @@ Reviewer と Reviewee の双方が自身の以前の主張を撤回、限定、�
 OpenAI/Codex adversarial-review 等の外部知見を観点、問い、failure mode、検証方法を構成する知識源として活用する。
 実行時の外部サービス・外部リポジトリへの必須依存にせず、必要な知見を ADF 側の配布可能なレビュー知識として保持する。
 
+## 候補探索（独立探索手段）
+
+レビュー対象候補と evidence の探索は、README 索引、正規成果物の直接読取、`rg` 等の対話文脈に依存しない独立探索手段で行う。agentdev-traceability の coverage、impact、check を一般文書探索、構造診断、依存関係探索の用途に利用しない。探索で得た情報は未検証 evidence として扱い、探索は finding の確定根拠とせず、探索手段の障害だけを理由に審議を停止しない。
+
+詳細は [references/review-strategy.md](references/review-strategy.md)「候補探索（独立探索手段）」を正とする。
+
 ## 振る舞いプロトコルと合意候補再検証
 
 審議は strategy → challenge → counter-challenge → convergence → convergence audit の状態遷移で進行する。
