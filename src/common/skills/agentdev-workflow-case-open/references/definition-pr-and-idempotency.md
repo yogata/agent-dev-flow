@@ -30,7 +30,12 @@ canonical Definition との実変更を判定し、実変更がある場合の�
 
 設計PR作成の機械工程（`prepare_definition_pr` script 呼び出し契約、品質ゲート入力の固定生成と事前検証、traceability check の gate 判定仕様と計測日収束、worktree junction 伝播状態確認、frontmatter updated 再実測対象範囲の特定、PR 作成手順、投影不備判明時の正規訂正経路差し戻し）の詳細は、[prepare-definition-pr-script.md](prepare-definition-pr-script.md)、[quality-gates-and-traceability-gate.md](quality-gates-and-traceability-gate.md)、[definition-pr-adjacent-procedures.md](definition-pr-adjacent-procedures.md) を参照する。
 
-STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成の排除、不足分のみの処理）および issue_list の絞り込み規律の詳細は [step5-idempotency-and-search-discipline.md](step5-idempotency-and-search-discipline.md) を参照する。
+#### artifact_actions 適用後の verbatim 包含突合と docs/README.md 手動管理区間の件数照合（受入検査）
+
+- **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。再実行前に報告 JSON と git 状態から適用済み工程を確認し、不足分だけを処理する既存の冪等再実行手順を維持する。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
+- **docs/README.md 手動管理区間の件数照合**: REQ 追加を伴う Definition Package 生成時は、docs/README.md 手動管理区間の件数記述の照合を初回の変更・検証範囲に含める。generate_indexes は AUTOGEN ブロック（`readme-req-summary-count` 等）のみを更新し、ブロック外の本文に手動で記述された件数（例: AUTOGEN ブロック直後に続く「現行要件はN件である」等の記述）は更新しないため、REQ 追加で AUTOGEN 件数が変化した場合は手動管理区間の記述が旧件数のまま残り得る。script 実行後、AUTOGEN ブロック内の件数と手動管理区間の件数記述を機械検索で突合し、不一致を検出した場合は docs/README.md の明示パス指定補正 commit で手動管理区間を新件数へ追随させる。検出・補正・証跡を PR 本文の検証記録へ残す。件数不一致の残存を成功扱いにしない（fail-closed）。事後突合と明示パス指定補正 commit は「generate_indexes 派生物の事後突合」の標準 contingency と同一手順であり、REQ 行数由来の派生物が stage paths に事前包含できない場合もこれに従う
+
+STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成の排除、不足分のみの処理）、issue_list の絞り込み規律、および横断依存検査（STEP-5 実行時）の実行手順の詳細は [step5-idempotency-and-search-discipline.md](step5-idempotency-and-search-discipline.md) を参照する。
 
 ### GitHub I/O 失敗時の gh CLI 切替継続手順（冪等検出）
 
@@ -41,22 +46,6 @@ STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成�
 3. **検出基準の不変性**: gh CLI で検出した結果も、`agentdev_gh` で検出した場合と同一の冪等キー基準で解釈する。切替により再利用判定・重複生成判定の基準を変えない
 4. **切替の記録**: 切替理由（失敗した操作と失敗内容）、使用した gh CLI コマンド、検出結果を検証記録（実行記録）へ残す
 5. **切替後も検出不能な場合**: gh CLI でも検出が完了しない場合は検出不能として報告し停止する。検出不能のまま既存成果物の有無を確認せずに新規生成へ進むことは、重複生成を誘発するため行わない
-
-### 横断依存検査（STEP-5 実行時）
-
-共通契約の正規所有はワークフロー契約 Design「Case 投入時の横断依存検査契約」節である。本節は case-open 側（STEP-5）の実行手順を定める（case-open 実行契約 REQ の横断依存検査行に対応する）。
-
-- **検出源の限定**: draft の `artifact_actions` が宣言する変更対象成果物パスと、未クローズ Case 群の宣言（Issue 本文の execution contract 系セクションが宣言する変更対象成果物）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わず、対象範囲を再決定しない
-- **スキャン範囲**: 未クローズ Case 群の全体とする。時間窓による狭域化はしない
-- **機械的比較の実行**: 検出源を検査入力 JSON に組み、本スキル配下の共有エンジンを実行する:
-  `bun .agents/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts --input <input.json> --root <repo-root>`
-  （投影先パスから実行する。worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従う。入力 JSON の構成は `scripts/README.md` 参照）
-- **検出条件**: 2 以上の Case 間で変更対象成果物の同一パスが重複する場合、警告として投入者に提示する
-- **警告時の挙動**: エラーではなく警告とし、投入者（HITL）へ (1) 先行整備 Case の切り出し提案、(2) 既存 Case への登録責務の割り当て、(3) このまま並行投入、の選択肢を提示する。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では警告検出時の判断を decision_context による親判断解決へ委譲する
-- **警告のみでの阻止禁止**: 警告のみで Root Case の確立を自動阻止しない。警告の提示記録を完了報告へ含める
-- **検出源取得不能時**: 未クローズ Case 群の取得に失敗した場合は比較を省略せず、検出不能として報告する（検査入力の `source_failures` に失敗を記録し、報告の `detection_unavailable` に出力する）
-- **Epic 経路の委譲境界**: draft の構成ヒント（`case_open_hints`）が Epic 構成を示す投入では、同一投入内（Epic 配下 Wave 内）の重複検出は Wave 重複前置検出（case-ready Design「v3 epic-wave-model Design からの吸収」節の前置検出契約）へ委譲し二重検査としない。Epic をまたぐ Case 間の重複は本検査が検出対象とする
-- **冪等再実行時の再提示**: 再実行時も本検査を再実行し、警告を再提示する（エンジンは同一入力から同一の報告を返す）
 
 ## Result
 
