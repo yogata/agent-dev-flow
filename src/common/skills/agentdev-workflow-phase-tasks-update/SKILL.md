@@ -9,8 +9,6 @@ phase-tasks-update command の workflow 実装本体である。
 テーマの追加、具体化、分割、統合、廃止をテーマ原本（`.agentdev/project/themes.md`）に対して独立して実行する制御構造を所有する。
 テーマ一覧はテーマ原本から導出し、別の更新可能な恒久一覧を作らない。
 
-phase-tasks-update command は公開 interface（入出力契約・ガードレール）と本スキルへの dispatch のみを持ち、本スキルが workflow 実装本体を提供する。
-
 ## 入力
 
 - phase-tasks-update command から渡される更新指示（自然言語。更新種別〔追加・具体化・分割・統合・廃止〕、対象テーマ識別、更新内容、判断根拠を含む）
@@ -47,7 +45,7 @@ resume point / export / import を持たない。各更新操作が1完結単位
 | 6 | 冪等の維持 | 実質的な変更がない同一入力の再実行では、セクションを不当に再編せず、変更報告を増やさない |
 | 7 | 報告 | 更新結果と旧新対応を報告する。外部検討中テーマが対象の場合は旧識別との整合も報告する |
 
-ファイル検索・内容検索・ディレクトリ列挙は実行基盤の内蔵ツール（ファイル検索、内容検索、読み取り）を使用し、bash 内蔵コマンド（grep、ls 等）を標準手順としない。ただしテーマ一覧の導出・旧新対応の解決・未決連携の照合は Capability Skill の決定的処理 script の呼出しであり、この限りではない。
+ファイル検索・内容検索・ディレクトリ列挙は実行基盤の内蔵ツールを使用し、bash 内蔵コマンド（grep、ls 等）を標準手順としない。テーマ一覧の導出・旧新対応の解決・未決連携の照合は Capability Skill の決定的処理 script の呼出しであり、この限りではない。
 
 ## 更新種別ごとの規律
 
@@ -89,12 +87,11 @@ resume point / export / import を持たない。各更新操作が1完結単位
 
 ## 冪等の維持
 
-- 実質的な変更がない同一入力の再実行では、セクションを不当に再編せず、変更報告を増やさない
 - 導出結果の決定性（同一原本から同一 JSON）を基盤とし、変更報告は実際の差分に限定する
 
 ## 領域契約文書の非破壊実体化
 
-保存（テーマ原本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（`.agents/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`）から実体化する。
+保存（テーマ原本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（同 skill 配下 `templates/project-readme.md`）から実体化する。
 
 - 実体化は既存の領域契約文書を上書きしない。既存の場合は現行内容を維持し、再編や値の追加を行わない
 - 実体化の内容はテンプレートと一致させる。テンプレート更新を既存の実体へさかのぼって適用しない
@@ -116,7 +113,7 @@ resume point / export / import を持たない。各更新操作が1完結単位
 - 別取組へ、別版の工程や未決テーマを無条件に引き継がない
 - ユーザー合意が必要な設計判断を代理確定しない
 - 本操作は単独で起動でき、テーマ形成や他の工程操作を前置しない
-- decision 成果物の役割と原本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と原本の優先度への参照」を一次情報源として参照する（定義本文は複製しない）
+- decision 成果物の役割と原本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節を一次情報源として参照する（定義本文は複製しない）
 - 未決事項を自動解消済みとして扱わない
 - テーマと Issue・成果物の一対一対応を強制しない
 - GitHub 版・Local 版のいずれの正規利用経路から起動された場合も、同じ契約で実行する
