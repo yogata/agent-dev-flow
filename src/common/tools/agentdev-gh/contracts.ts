@@ -5,9 +5,9 @@
 // 操作カタログとして公開する。ツール名・公開単位・ファイル構成の詳細は
 // 同 Design の所有事項である。
 //
-// 操作名称・副作用分類・共通入力検査の正本は operation-catalog.ts
+// 操作名称・副作用分類・共通入力検査の原本は operation-catalog.ts
 // （単一テーブル。B3-5c 一元化）であり、本ファイルの操作カタログ（名称一覧と
-// 副作用分類のエントリ）は正本から派生する。操作の追加は operation-catalog.ts
+// 副作用分類のエントリ）は原本から派生する。操作の追加は operation-catalog.ts
 // の1箇所更新だけで本ファイル・public-schema.ts・各 specs へ反映される。
 //
 // 保証: 副作用操作は操作の結果を検証（読み戻し）してから成功を返す。
@@ -60,14 +60,14 @@ export function prNumber(n: number): PrNumber {
 
 /**
  * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
- * 正本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
+ * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
  * 保持しない（B3-5c 一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
  * 本ファイル上部の契約コメントが所有する。
  */
 /**
  * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
- * 正本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
+ * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
  * 保持しない（B3-5c 一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
  * 本ファイル上部の契約コメントが所有する。
@@ -116,7 +116,7 @@ function contingencyOf(kind: OperationKindName): CapabilityContingency {
 
 /**
  * 操作カタログ（Design の対象操作の境界に対応）。操作名・副作用分類は
- * 正本（operation-catalog.ts）から派生する。継続契約は種別ごとの既定
+ * 原本（operation-catalog.ts）から派生する。継続契約は種別ごとの既定
  * （side-effect: 代替なし・継続不可、read-only: 代替手段あり・継続可）を適用する。
  */
 export const GH_TOOL_OPERATION_CATALOG: readonly OperationCatalogEntry[] =

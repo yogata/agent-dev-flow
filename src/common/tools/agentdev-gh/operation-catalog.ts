@@ -1,4 +1,4 @@
-// agentdev-gh Custom Tool の操作定義単一正本（操作一覧・副作用分類・共通入力検査）。
+// agentdev-gh Custom Tool の操作定義単一原本（操作一覧・副作用分類・共通入力検査）。
 //
 // Design `docs/designs/responsibilities/custom-tool-contracts.md`
 // 「対象操作の境界（初期セット）」節の一元化条項（B3-5c）に従い、
@@ -12,9 +12,9 @@
 // 組立て、応答解釈、読み戻し照合）は本テーブルの対象外であり、specs が所有し続ける。
 //
 // 意味契約の正（操作名の意味、入出力契約、fail-closed）は Design と contracts.ts が
-// 所有する。本テーブルは操作一覧と定型入力検査の機械可読な配置正本である。
+// 所有する。本テーブルは操作一覧と定型入力検査の機械可読な配置原本である。
 
-/** 操作の副作用分類（正本上の値）。side-effect 操作は VERIFY（読み戻し）を必須とする。 */
+/** 操作の副作用分類（原本上の値）。side-effect 操作は VERIFY（読み戻し）を必須とする。 */
 export type OperationKindName = "side-effect" | "read-only";
 
 /** 宣言可能な入力フィールド型。 */
@@ -47,7 +47,7 @@ export interface NonRecordOutcome {
   readonly detail: string;
 }
 
-/** 操作定義のエントリ（正本テーブルの1行）。 */
+/** 操作定義のエントリ（原本テーブルの1行）。 */
 export interface OperationDefinition {
   readonly operation: string;
   readonly kind: OperationKindName;
@@ -66,14 +66,14 @@ function f(
   return { name, required, type, ...(enumValues !== undefined ? { enumValues } : {}) };
 }
 
-// 操作群ごとの not-a-record 様式（現行の specs 実装の構造化エラーを正本へ移管）。
+// 操作群ごとの not-a-record 様式（現行の specs 実装の構造化エラーを原本へ移管）。
 const nonRecordFor = (operation: string, field: string): NonRecordOutcome => ({
   field,
   detail: `required field '${field}' is missing for ${operation}`,
 });
 
 /**
- * 操作定義の単一正本テーブル（20操作。Design 対象操作の境界の機械可読配置）。
+ * 操作定義の単一原本テーブル（20操作。Design 対象操作の境界の機械可読配置）。
  * 操作の追加・削除・入力契約の変更は本テーブルのみを更新する。
  */
 export const GH_TOOL_OPERATION_DEFINITIONS = [
@@ -250,14 +250,14 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
   },
 ] as const satisfies readonly OperationDefinition[];
 
-/** 操作名の型（正本テーブルから派生）。 */
+/** 操作名の型（原本テーブルから派生）。 */
 export type GhToolOperationName = (typeof GH_TOOL_OPERATION_DEFINITIONS)[number]["operation"];
 
-/** 操作名一覧（正本テーブルから派生。contracts.ts が再公開する）。 */
+/** 操作名一覧（原本テーブルから派生。contracts.ts が再公開する）。 */
 export const GH_TOOL_OPERATION_NAMES: readonly GhToolOperationName[] =
   GH_TOOL_OPERATION_DEFINITIONS.map((d) => d.operation);
 
-/** 操作名から正本定義を引く。 */
+/** 操作名から原本定義を引く。 */
 export function operationDefinition(
   operation: string,
 ): OperationDefinition | undefined {
@@ -343,11 +343,11 @@ function declaredTypeCheck(
 }
 
 /**
- * 共通入力検査（定型入力検査の正本実装）。全操作スペックの validate が最初に
- * 呼び出す。正本テーブルの入力フィールド宣言から、契約外フィールド、必須欠落、
+ * 共通入力検査（定型入力検査の原本実装）。全操作スペックの validate が最初に
+ * 呼び出す。原本テーブルの入力フィールド宣言から、契約外フィールド、必須欠落、
  * 型・値域違反を構造化エラーとして検出する。null は定型検査の通過を意味し、
  * 呼出側スペックが操作固有の差分検査（空更新、承認根拠の形式等）と要求の組立てを
- * 続行する。操作の模擬追加では本関数が正本テーブルの宣言のみから当該操作の
+ * 続行する。操作の模擬追加では本関数が原本テーブルの宣言のみから当該操作の
  * 定型検査を提供する（specs の個別更新を要しない）。
  */
 export function validateOperationInput(

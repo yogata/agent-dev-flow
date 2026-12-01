@@ -110,7 +110,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     expect(catalogOps.sort()).toEqual([...GH_TOOL_OPERATIONS].sort());
   });
 
-  test("操作一覧と副作用分類は正本テーブル（operation-catalog）から派生する", () => {
+  test("操作一覧と副作用分類は原本テーブル（operation-catalog）から派生する", () => {
     expect([...GH_TOOL_OPERATIONS]).toEqual(
       GH_TOOL_OPERATION_DEFINITIONS.map((d) => d.operation),
     );
@@ -121,7 +121,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
-  test("公開スキーマの operation enum と説明文列挙は正本テーブルから派生する", () => {
+  test("公開スキーマの operation enum と説明文列挙は原本テーブルから派生する", () => {
     const schema = AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA;
     expect(schema.properties.operation.enum).toEqual([...GH_TOOL_OPERATIONS]);
     const description = schema.description;
@@ -130,7 +130,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
-  test("正本テーブルの全定義フィールドが公開スキーマの properties に存在する", () => {
+  test("原本テーブルの全定義フィールドが公開スキーマの properties に存在する", () => {
     const schemaProps = new Set(Object.keys(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties));
     for (const definition of GH_TOOL_OPERATION_DEFINITIONS) {
       for (const field of definition.fields) {
@@ -139,14 +139,14 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
-  test("全操作スペックが正本テーブルの操作定義に対応する", () => {
+  test("全操作スペックが原本テーブルの操作定義に対応する", () => {
     for (const spec of AGENTDEV_GH_OPERATION_SPECS) {
       expect(operationDefinition(spec.operation)).toBeDefined();
     }
     expect(AGENTDEV_GH_OPERATION_SPECS.length).toBe(GH_TOOL_OPERATION_DEFINITIONS.length);
   });
 
-  test("共通入力検査は正本テーブルの宣言から契約外フィールドを検出する（全操作）", () => {
+  test("共通入力検査は原本テーブルの宣言から契約外フィールドを検出する（全操作）", () => {
     for (const definition of GH_TOOL_OPERATION_DEFINITIONS) {
       const raw = { operation: definition.operation, __undeclared_probe__: 1 };
       const outcome = validateOperationInput(definition.operation, raw);
@@ -158,7 +158,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
-  test("validateOperationInput は正本テーブルに存在しない操作名を検査しない（specs 登録の専管）", () => {
+  test("validateOperationInput は原本テーブルに存在しない操作名を検査しない（specs 登録の専管）", () => {
     expect(validateOperationInput("nonexistent_operation", { operation: "nonexistent_operation" })).toBeNull();
   });
 

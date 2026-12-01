@@ -2,7 +2,7 @@
 //
 // 各スペックは操作ごとの差分（操作固有の入力検査、runner 要求の組立て、応答解釈、
 // 読み戻し照合）のみを所有する。操作名称・必須・型・enum 値域の定型入力検査は
-// 正本 operation-catalog.ts の validateOperationInput を消費する（B3-5c 一元化）。
+// 原本 operation-catalog.ts の validateOperationInput を消費する（B3-5c 一元化）。
 // fail-closed の制御順序は engine.ts が所有する。
 // release_create の入力契約に公開モード（draft の解除、publish 相当フィールド）
 // は存在せず、契約外の公開指定フィールドを含む要求は副作用発生前に unknown-field
