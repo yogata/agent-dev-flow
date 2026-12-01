@@ -14,10 +14,7 @@ description: "対論型レビューの実行入口。Orchestrator、Reviewer、R
 ## 発動契約
 
 原則適用・skip 可能な助言手段（対論型レビュー）である（caller 統合共通契約の原則適用・非ゲート条項）。
-caller 統合要件が対象と定める command では adversarial-review を原則実行し、ユーザー明示指定を通常発動の必須条件としない（default-on、caller 統合共通契約の default-on 条項）。
-skip 条件は当該経路の正規所有者が明示的かつ判定可能に定義し、skip 判断のためだけに新規 HITL / 承認点を追加せず、skip 対象でもユーザー明示要求時は実行する（caller 統合共通契約の skip policy 条項）。
-ただし新規必須工程、QG、承認ゲート、統制ゲートとして導入せず、QG-1〜QG-4、既存 HITL を代替せず、新しい恒久統制ゲートとしない（caller 統合共通契約の導入禁止・QG/HITL 非代替条項と恒久統制ゲート化禁止条項）。
-副作用権限（commit、push、merge、ファイル保存、Issue と PR の作成・更新・コメント、レビュー結果の自動適用、ユーザー承認）を代行しない（対論型レビュー審議契約の副作用権限非代行条項）。
+default-on、skip policy、副作用禁止、QG/HITL 非代替、恒久統制ゲート化禁止の各要件は本節末尾の契約表を正とする。
 発動契約の詳細は本節を正とする。
 
 ## 審議上の3論理的役割
@@ -49,16 +46,6 @@ Reviewer と Reviewee の双方が自身の以前の主張を撤回、限定、�
 OpenAI/Codex adversarial-review 等の外部知見を観点、問い、failure mode、検証方法を構成する知識源として活用する。
 実行時の外部サービス・外部リポジトリへの必須依存にせず、必要な知見を ADF 側の配布可能なレビュー知識として保持する。
 
-## 候補探索（独立探索手段）
-
-本スキルのレビュー対象候補と evidence の探索は、README 索引、正規成果物の直接読取、`rg` 等の独立探索手段で行う。
-agentdev-traceability の coverage、impact、check を一般文書探索、構造診断、依存関係探索の用途に利用しない。
-論点候補には複数の規範的成果物から到達する対象、複数経路、循環、関係の集中する対象、孤立候補、複数 owner を持つ候補を含む。
-
-- 探索で得た情報は未検証 evidence として扱い、Reviewer または Reviewee の対論、正規成果物確認を経ずに finding を確定しない
-- 探索は evidence の収集に利用するものであり、レビュー結論の確定根拠としない
-- 探索手段の障害だけを理由に審議を停止しない
-
 ## 振る舞いプロトコルと合意候補再検証
 
 審議は strategy → challenge → counter-challenge → convergence → convergence audit の状態遷移で進行する。
@@ -71,7 +58,15 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 初期 challenge 完了後に finding を統合し、duplicate を整理して counter-challenge / convergence へ進む。
 独立 stream、finding lifecycle、semantic stagnation 制御の詳細は [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) の該当節を正とする。
 
-対称的相互反証、戦略メタ反証、争点状態遷移、finding と正規結果の形式、本質的争点と非本質的批判の判定、自律審議とユーザー質問、サブエージェント利用と重複統合、完了条件、出力契約の詳細手続きは [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) に置く。
+詳細手続きの参照先（本節を分岐の入口とする）:
+
+| 詳細手続き | 参照先 |
+|---|---|
+| 独立 stream、争点状態遷移、finding lifecycle、呼出元との契約 | [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) |
+| 動的戦略の構成要素、戦略メタ反証、候補探索（独立探索手段）、本質的争点と非本質的批判の判定 | [references/review-strategy.md](references/review-strategy.md) |
+| 対称的相互反証、finding と正規結果の形式 | [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) |
+| 合意候補管理と convergence audit、完了条件、出力契約 | [references/consensus-and-output.md](references/consensus-and-output.md) |
+| 自律審議とユーザー質問、サブエージェント利用と重複統合、semantic stagnation 制御 | [references/deliberation-operations.md](references/deliberation-operations.md) |
 
 審議状態の物理的保存形式、スキーマ、最大ラウンド数、並列数、タイムアウトは Design 所有対象外とし、配布スキル実装へ委譲する。
 
@@ -123,4 +118,7 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 - **agentdev-doc-diagnostics**: 証拠付き finding の診断
 - **agentdev-skill-authoring**: スキル設計とレビュー規約
 - **Design `docs/designs/<skills/agentdev-adversarial-review>.md`**: 振る舞い契約の正典
-- **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き
+- **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き（分岐表の入口）
+- **references/review-strategy.md**: レビュー戦略と争点判定の詳細
+- **references/consensus-and-output.md**: 合意候補管理と出力契約の詳細
+- **references/deliberation-operations.md**: 審議運用と停滞制御の詳細
