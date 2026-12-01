@@ -40,6 +40,6 @@ YAML Frontmatter を含む総行数で判定する。
 
 ## 関連
 
-- Decision: `docs/decisions/DEC-065.md`（決定5）
+- Decision: `docs/decisions/DEC-065.md`（決定5）、`docs/decisions/DEC-078.md`（決定1・2。二段階の報告水準: 配布対象の全件が上限内に収まるまでの間は advisory で報告し正規整合性検査は失敗させない、全件が収まった後は error として報告し hard fail 化）
 - 要件: REQ-125-015、REQ-125-019
 - 実装: `src/common/skills/repo-agentdev-integrity/rules/ir-075.ts`

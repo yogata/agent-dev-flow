@@ -6,3 +6,14 @@ design:
     - REQ-125-017
     - REQ-125-018
     - REQ-125-019
+  docs/designs/integrity/rules/IR-075-ir-file-size.md:
+    - REQ-125-015
+    - REQ-125-019
+implementation:
+  src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
+    - REQ-125-015
+    - REQ-125-019
+verification:
+  src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
+    - REQ-125-015
+    - REQ-125-019
