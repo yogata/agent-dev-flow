@@ -34,9 +34,9 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 
 case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕）。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める。PR も carrier commit もない verify-only closure は SSoT コメントで判定し、不足扱いにしない。起動手段とインライン代替は references/harness-delegation.md、異常終了時は references/recovery-and-step-model.md を参照。
 
-### 最終返却本文のサマリ上限（八項目・3〜4 KB・詳細退避）
+### 最終返却本文のサマリ上限（八項目・1,500 文字目安・詳細参照）
 
-case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、UTF-8 本文の上限目安を 3〜4 KB 以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。長大な詳細は退避し、返却本文には退避先のパス/URL 参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。雛形と詳細は references/harness-delegation.md「返却サマリ雛形」を参照。
+case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。上限を超過する場合も八項目と詳細参照先を欠落させず、超過している旨を明示する。長大な詳細は Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または Issue・PR 等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。雛形と詳細は references/harness-delegation.md「返却サマリ雛形」を参照。
 
 ## 責務境界と worktree 隔離
 

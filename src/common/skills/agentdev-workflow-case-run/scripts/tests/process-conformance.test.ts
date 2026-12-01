@@ -4,8 +4,8 @@
 // case-auto（orchestration stage・stage 内並列・stage 間 fan-in・Wave 反復）、
 // および実行担当サブエージェントの adapter 契約（3点ゲート・成果物未確認の
 // 成功禁止）の workflow skill 定義が既存契約の必須要素を保持していることを
-// 構造照合で検証する。TS-001 委譲結果返却サマリ契約（八項目・UTF-8 上限目安
-// 3〜4 KB・詳細退避・4状態非変更・雛形バイト数測定）の pin を含む。
+// 構造照合で検証する。TS-001 委譲結果返却サマリ契約（八項目・本文 1,500 文字
+// 目安・超過明示・詳細参照・4状態非変更・雛形文字数測定）の pin を含む。
 // 本 Issue（Wave 3）では live な case 全体の再実行ではなく、
 // 工程契約の適合確認を対象とする。
 
@@ -90,7 +90,7 @@ describe("TS-009 adapter 委譲契約（3点ゲート・成果物検証）", () 
   });
 });
 
-describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限・詳細退避）", () => {
+describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目安・詳細参照）", () => {
   const summaryItems = [
     "ステータス",
     "判定要約",
@@ -102,13 +102,14 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     "詳細成果物パス",
   ];
 
-  test("adapter 返却契約に八項目・UTF-8 上限目安 3〜4 KB・詳細退避・4状態非変更を保持する", () => {
+  test("adapter 返却契約に八項目・本文 1,500 文字目安・超過明示・詳細参照・4状態非変更を保持する", () => {
     for (const item of summaryItems) {
       expect(adapterSkill).toContain(item);
     }
     expect(adapterSkill).toContain("最終返却本文のサマリ上限");
-    expect(adapterSkill).toContain("3〜4 KB");
-    expect(adapterSkill).toContain("退避先のパス/URL 参照のみを含める");
+    expect(adapterSkill).toContain("1,500 文字");
+    expect(adapterSkill).toContain("上限を超過する場合も八項目と詳細参照先を欠落させず");
+    expect(adapterSkill).toContain("返却本文にはその参照のみを含める");
     for (const state of ["completed-pr", "blocked", "failed", "delegation-unavailable"]) {
       expect(adapterSkill).toContain(state);
     }
@@ -116,16 +117,16 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     expect(adapterSkill).toContain("サマリの `completed` から PR 完了やゲート合格を導出しない");
   });
 
-  test("4 workflow の受領側契約に返却サマリ上限と退避先参照を保持する", () => {
+  test("4 workflow の受領側契約に返却サマリ上限と詳細参照先を保持する", () => {
     expect(caseRunSkill).toContain("委譲応答の返却サマリ上限");
     for (const skill of [caseRunSkill, caseAutoSkill, caseCloseSkill, backlogAutoSkill]) {
       for (const item of summaryItems) {
         expect(skill).toContain(item);
       }
-      expect(skill).toContain("3〜4 KB");
-      expect(skill).toContain("退避先");
+      expect(skill).toContain("1,500 文字");
+      expect(skill).toContain("詳細参照先");
     }
-    expect(caseAutoSkill).toContain("必要なゲート判定は退避先の原文・証拠を参照して行う");
+    expect(caseAutoSkill).toContain("必要なゲート判定は詳細参照先の原文・証拠を参照して行う");
     expect(caseCloseSkill).toContain("完了判定（QG-4）はサマリ本文を根拠とせず");
     expect(backlogAutoSkill).toContain("完遂判定は既存の突合手続（義務スナップショット・対応表）で行う");
   });
@@ -140,18 +141,19 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     expect(caseCloseSkill).toContain("委譲結果サマリに記録された参照");
   });
 
-  test("返却サマリ雛形の八項目構造を保持し、雛形本文の UTF-8 バイト数が上限目安 3〜4 KB 以内である", () => {
+  test("返却サマリ雛形の八項目構造を保持し、雛形本文の文字数が上限目安 1,500 文字以内であり超過明示契約を保持する", () => {
     expect(delegationReference).toContain("返却サマリ雛形");
     for (const item of summaryItems) {
       expect(delegationReference).toContain(item);
     }
     expect(delegationReference).toContain("雛形本文に展開しない");
+    expect(delegationReference).toContain("上限を超過する場合も八項目と詳細参照先を欠落させず超過を明示する");
     const templateStart = delegationReference.indexOf("## 委譲結果サマリ");
     expect(templateStart).toBeGreaterThanOrEqual(0);
     const templateEnd = delegationReference.indexOf("```", templateStart);
     expect(templateEnd).toBeGreaterThan(templateStart);
     const templateBody = delegationReference.slice(templateStart, templateEnd);
-    const bytes = Buffer.byteLength(templateBody, "utf8");
-    expect(bytes).toBeLessThanOrEqual(4096);
+    const chars = [...templateBody].length;
+    expect(chars).toBeLessThanOrEqual(1500);
   });
 });

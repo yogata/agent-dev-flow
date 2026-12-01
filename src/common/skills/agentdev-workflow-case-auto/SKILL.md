@@ -69,7 +69,7 @@ stage 内は独立対象を並列処理し、競合する共有書込みと OU �
 
 ## 共通制約
 
-編集は対象 worktree に限る。repo 内の変更のみ自走し、migration 実行・deploy/apply・クラウドや外部SaaS の変更・課金・権限・認証情報・外部データ・通知送信は対象外。remote branch 削除は当該実行で作成したものに限る。Wave 反復で Epic 本文は直接変更しない。取りまとめ反映のみ case-close と同じ per-Epic 排他制御・局所直列化の下で `agentdev-epic-tracker` を使う。Issue 構造は case-ready の確定結果を使い、親は委譲結果のみを保持する。委譲工程の結果の返却本文は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリを上限目安 3〜4 KB 以内（UTF-8）で受領し、長大な詳細は退避先（PR 本文・Issue コメント等）のパス/URL 参照で到達する。必要なゲート判定は退避先の原文・証拠を参照して行う。
+編集は対象 worktree に限る。repo 内の変更のみ自走し、migration 実行・deploy/apply・クラウドや外部SaaS の変更・課金・権限・認証情報・外部データ・通知送信は対象外。remote branch 削除は当該実行で作成したものに限る。Wave 反復で Epic 本文は直接変更しない。取りまとめ反映のみ case-close と同じ per-Epic 排他制御・局所直列化の下で `agentdev-epic-tracker` を使う。Issue 構造は case-ready の確定結果を使い、親は委譲結果のみを保持する。委譲工程の結果の返却本文は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリを本文の上限目安 1,500 文字以内で受領し、上限超過時も八項目と詳細参照先を欠落させず超過を明示する。長大な詳細は詳細参照先（Case に紐づく一時ファイル、Case 外の既存作業専用一時領域、PR 本文・Issue コメント等）のパス/URL 参照で到達する。必要なゲート判定は詳細参照先の原文・証拠を参照して行う。
 
 **case-open 前の req_draft 読込境界**: case-open 前だけ req_draft を orchestration pre-reader として読み込み、case-ready 成功後は invalid post-case reader として req_draft を読まない。case-ready 成功後の停止、再開、完了処理は Issue と Epic（実行構成表含む）だけで成立させる。
 
