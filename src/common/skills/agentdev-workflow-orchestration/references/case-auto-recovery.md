@@ -62,7 +62,7 @@ bg task 破棄時の状態別回復とコンフリクト解消モデルは協調
 ## orchestration stage モデルへの復帰（接続規則）
 
 本回復プロトコルは case-auto の orchestration stage モデル（stage 1 case-open（例外経路時は case-revise）/ stage 2 case-ready / stage 3 case-run / stage 4 case-close、stage 内最大並列・stage 間全対象収束 fan-in）と接続する。
-stage 再構成規則の正本は case-auto Design「ドラフト間並列実行モデル」節と `agentdev-workflow-case-auto` SKILL.md「再開プロトコル」が保持し、本ファイルは正本を持たない。
+stage 再構成規則の原本は case-auto Design「ドラフト間並列実行モデル」節と `agentdev-workflow-case-auto` SKILL.md「再開プロトコル」が保持し、本ファイルは原本を持たない。
 
 - 中断回復後に再開する場合、現在 stage を stage cursor ではなく永続状態（起動時対象集合と各対象の正規状態）から最も早い未収束 stage として再構成し、当該 stage の全対象収束（fan-in）へ復帰する
 - 回復代行によらず子 task へ再委譲する場合（実行未試行判定時等）、再委譲の形態は同期実行によらず staggered background fan-out とし、並列性の回復を resume の反復で追求する。background 再委譲の起動失敗が継続する場合は、Design が所有する再試行計上契約に基づき delegation-unavailable として再開可能な停止報告へ確定する（case-auto Design「回復後の再委譲形態」節）

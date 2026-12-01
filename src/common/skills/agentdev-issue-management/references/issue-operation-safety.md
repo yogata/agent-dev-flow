@@ -114,7 +114,7 @@ closed 等の広範囲な population を実測する場合は、`search` なし�
 
 ## 操作・role 別の受理フィールド対応表
 
-`agentdev_gh` の受理フィールドは操作・role 別に異なる。呼び出し側は本対応表で受理可否を確認してから呼び出す（正本は `agentdev-issue-tracking` SKILL.md「論理スキーマ（要約）」節と Tool 操作契約の受理仕様。物理ラベル写像の機械適用は Tool 内実装の責務であり、本表は呼出側の運用規律のみを扱う）。
+`agentdev_gh` の受理フィールドは操作・role 別に異なる。呼び出し側は本対応表で受理可否を確認してから呼び出す（原本は `agentdev-issue-tracking` SKILL.md「論理スキーマ（要約）」節と Tool 操作契約の受理仕様。物理ラベル写像の機械適用は Tool 内実装の責務であり、本表は呼出側の運用規律のみを扱う）。
 
 | フィールド | issue_create | issue_update | issue_list | 備考 |
 |---|---|---|---|---|
@@ -219,7 +219,7 @@ last-write-wins 競合防止は case-close の単一書き手で維持される�
 
 ## 取りまとめ反映の部分成功区別と読み戻し再試行
 
-複数の書込み対象（子 Issue 本文、記録コメント、Epic 本文テーブル等）を一括で反映する取りまとめ経路では、一部だけが成功する部分成功（コメントのみ成功、本文のみ成功、Epic のみ未反映）が発生し得る。本節は部分成功を成功扱いにしないための実行経路規律を定める。正本要件は Case Issue 工程記録モデルの REQ 文書（要件行レベルの対応は repository top-level の traceability/ sidecar が正）であり、突合・重複防止・回復記録の決定的実装は本スキル配下の `scripts/`（reflect-reconcile）が所有する。Tool の操作契約（Custom Tool 操作契約 Design）は変更しない。
+複数の書込み対象（子 Issue 本文、記録コメント、Epic 本文テーブル等）を一括で反映する取りまとめ経路では、一部だけが成功する部分成功（コメントのみ成功、本文のみ成功、Epic のみ未反映）が発生し得る。本節は部分成功を成功扱いにしないための実行経路規律を定める。原本要件は Case Issue 工程記録モデルの REQ 文書（要件行レベルの対応は repository top-level の traceability/ sidecar が正）であり、突合・重複防止・回復記録の決定的実装は本スキル配下の `scripts/`（reflect-reconcile）が所有する。Tool の操作契約（Custom Tool 操作契約 Design）は変更しない。
 
 ### 部分成功の区別（成功扱いにしない）
 

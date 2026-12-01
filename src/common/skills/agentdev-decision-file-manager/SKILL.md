@@ -81,7 +81,7 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 
 - **CREATE 時**: Definition 保存内部責務が要件doc（draft-data）の該当 Decision 対象操作で確定した関連 REQ を
   frontmatter `related_reqs` へ決定的に保存する（初期保存手順は `agentdev-req-file-manager` の
-  save-procedure reference、フィールド規約の正本は patterns.md Design）
+  save-procedure reference、フィールド規約の原本は patterns.md Design）
 - **UPDATE 時**: 関連 REQ の変更（要件再構成、Decision の置換・再確認）を `related_reqs` フィールド更新
   として扱う。status 遷移とは独立に更新できる
 - **検証**: REQ 識別子形式（`REQ-{NNNN}`）、実在 REQ の指先確認（`docs/requirements/` または

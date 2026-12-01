@@ -2641,7 +2641,7 @@ describe("終了判定記録の回収実行面（post-merge）", () => {
 // 契約の正は Design 文書に置かれており、本 pin はその契約行の存続を固定する。
 // ---------------------------------------------------------------
 describe("終了判定記録の契約参照 pin（custom-tool-contracts・verification-resource-lifecycle）", () => {
-  test("issue_close の終了前提（Tool 実行境界）の契約行が Design 正本に存在する", () => {
+  test("issue_close の終了前提（Tool 実行境界）の契約行が Design 原本に存在する", () => {
     const toolContracts = fs.readFileSync(
       path.join(
         REPO_ROOT,

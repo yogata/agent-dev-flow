@@ -1,13 +1,13 @@
 ---
 name: agentdev-workflow-phase-tasks-update
-description: "phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止を、テーマ正本の初回形成の前後を問わず独立して実行する実装本体。統合・廃止では継続対象の未決を後継テーマへ引き継ぎ、旧新対応を保持し、実質的な変更がない同一入力の再実行で不当な再編や変更報告を増やさない。USE FOR: phase-tasks-update 実行時のテーマ更新適用、未決事項の引継ぎ、旧テーマ識別の後継解決、外部検討中テーマの改名・分割・統合後の安全な再接続。DO NOT USE FOR: 工程初回の参考テーマ形成（agentdev-workflow-phase-tasks-create）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）。"
+description: "phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止を、テーマ原本の初回形成の前後を問わず独立して実行する実装本体。統合・廃止では継続対象の未決を後継テーマへ引き継ぎ、旧新対応を保持し、実質的な変更がない同一入力の再実行で不当な再編や変更報告を増やさない。USE FOR: phase-tasks-update 実行時のテーマ更新適用、未決事項の引継ぎ、旧テーマ識別の後継解決、外部検討中テーマの改名・分割・統合後の安全な再接続。DO NOT USE FOR: 工程初回の参考テーマ形成（agentdev-workflow-phase-tasks-create）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）。"
 ---
 
 # phase-tasks-update workflow スキル
 
 phase-tasks-update command の workflow 実装本体である。
-テーマの追加、具体化、分割、統合、廃止をテーマ正本（`.agentdev/project/themes.md`）に対して独立して実行する制御構造を所有する。
-テーマ一覧はテーマ正本から導出し、別の更新可能な恒久一覧を作らない。
+テーマの追加、具体化、分割、統合、廃止をテーマ原本（`.agentdev/project/themes.md`）に対して独立して実行する制御構造を所有する。
+テーマ一覧はテーマ原本から導出し、別の更新可能な恒久一覧を作らない。
 
 phase-tasks-update command は公開 interface（入出力契約・ガードレール）と本スキルへの dispatch のみを持ち、本スキルが workflow 実装本体を提供する。
 
@@ -21,27 +21,27 @@ phase-tasks-update command は公開 interface（入出力契約・ガードレ�
 - 更新の結果（更新適用のテーマ識別、変更理由、旧新対応、未決事項の引継ぎ結果）
 - 外部検討中テーマの旧識別で結果が戻った場合の再接続の可否と保留の明示
 
-本操作はテーマ正本と未決記録の更新を行う操作であり、保存先の一覧には保存したファイルを含める。機械検証を実行していない場合はその旨を報告する。返却時点で裏で継続している処理はない。
+本操作はテーマ原本と未決記録の更新を行う操作であり、保存先の一覧には保存したファイルを含める。機械検証を実行していない場合はその旨を報告する。返却時点で裏で継続している処理はない。
 
-完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を正本として参照する。採用・採用根拠の判断自体は既存の採用根拠の規律が担い、この報告は判断を代理確定しない。
+完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を一次情報源として参照する。採用・採用根拠の判断自体は既存の採用根拠の規律が担い、この報告は判断を代理確定しない。
 
 ## 副作用
 
-- テーマ正本（`.agentdev/project/themes.md`）と未決記録（`.agentdev/project/issue-log.md`）への更新
+- テーマ原本（`.agentdev/project/themes.md`）と未決記録（`.agentdev/project/issue-log.md`）への更新
 - 領域契約文書（`.agentdev/project/README.md`）の非破壊実体化（下記「領域契約文書の非破壊実体化」）
 - identity（`.agentdev/project/identity.yaml`）の値の確定（操作実行時に正規状態から解決して確定する）
 
 ## workflow model（STEP model 対象外）
 
 本スキルは対話操作完結型の workflow であり、STEP model の対象外である。
-resume point / export / import を持たない。各更新操作が1完結単位であり、テーマ正本自体が durable state であるため、中断後の同一要求再実行ではテーマ正本の実ファイルから状態を再構成する。
+resume point / export / import を持たない。各更新操作が1完結単位であり、テーマ原本自体が durable state であるため、中断後の同一要求再実行ではテーマ原本の実ファイルから状態を再構成する。
 工程一覧のラベルは順序ラベルであり resume point ではない。
 
 | 工程 | 名称 | 内容 |
 |---|---|---|
 | 1 | 対象の特定 | 指示と正規状態から操作対象の取組・対象版・現在工程を特定する。特定できない場合は更新を実行せず、候補と不足を報告する |
-| 2 | 既存テーマ・未決の読み取り | テーマ正本と未決記録の実ファイルを読む。一覧はテーマ正本から導出する（Capability Skill の決定的処理 script を利用できる） |
-| 3 | 更新の適用 | 更新種別（追加・具体化・分割・統合・廃止）に従いテーマ正本を更新する（下記「更新種別ごとの規律」） |
+| 2 | 既存テーマ・未決の読み取り | テーマ原本と未決記録の実ファイルを読む。一覧はテーマ原本から導出する（Capability Skill の決定的処理 script を利用できる） |
+| 3 | 更新の適用 | 更新種別（追加・具体化・分割・統合・廃止）に従いテーマ原本を更新する（下記「更新種別ごとの規律」） |
 | 4 | 未決の引継ぎ | 統合・廃止では、継続対象の未決を後継テーマへ引き継ぎ、対象外・不要とされた事項の判断根拠を未決記録に残す（下記「未決事項の引継ぎ」） |
 | 5 | 旧新対応の保持 | 変更理由と旧新対応をセクション内に保持する。テーマ識別を再利用しない |
 | 6 | 冪等の維持 | 実質的な変更がない同一入力の再実行では、セクションを不当に再編せず、変更報告を増やさない |
@@ -90,11 +90,11 @@ resume point / export / import を持たない。各更新操作が1完結単位
 ## 冪等の維持
 
 - 実質的な変更がない同一入力の再実行では、セクションを不当に再編せず、変更報告を増やさない
-- 導出結果の決定性（同一正本から同一 JSON）を基盤とし、変更報告は実際の差分に限定する
+- 導出結果の決定性（同一原本から同一 JSON）を基盤とし、変更報告は実際の差分に限定する
 
 ## 領域契約文書の非破壊実体化
 
-保存（テーマ正本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（`.agents/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`）から実体化する。
+保存（テーマ原本・未決記録への更新の書込み）を実行する操作では、保存の前に領域契約文書（`.agentdev/project/README.md`）の有無を確認し、存在しない場合のみ Capability Skill `agentdev-phase-theme-collaboration` の配布テンプレート（`.agents/skills/agentdev-phase-theme-collaboration/templates/project-readme.md`）から実体化する。
 
 - 実体化は既存の領域契約文書を上書きしない。既存の場合は現行内容を維持し、再編や値の追加を行わない
 - 実体化の内容はテンプレートと一致させる。テンプレート更新を既存の実体へさかのぼって適用しない
@@ -110,13 +110,13 @@ resume point / export / import を持たない。各更新操作が1完結単位
 
 ## 共通制約
 
-- 正規成果物（Decision、REQ、Design 等）を直接更新しない（テーマ正本は `.agentdev/project/` 配下の domain state である）
+- 正規成果物（Decision、REQ、Design 等）を直接更新しない（テーマ原本は `.agentdev/project/` 配下の domain state である）
 - 領域契約文書（`.agentdev/project/README.md`）を既存の場合は上書きしない（不在時の初回保存での配布テンプレート実体化を含め、非破壊に維持する）
-- 対象を一意に解決できない場合はテーマ正本へ書込まず、候補と不足を報告する
+- 対象を一意に解決できない場合はテーマ原本へ書込まず、候補と不足を報告する
 - 別取組へ、別版の工程や未決テーマを無条件に引き継がない
 - ユーザー合意が必要な設計判断を代理確定しない
 - 本操作は単独で起動でき、テーマ形成や他の工程操作を前置しない
-- decision 成果物の役割と正本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と正本の優先度への参照」を正本として参照する（定義本文は複製しない）
+- decision 成果物の役割と原本の優先度（source-of-truth priority）への参照規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「decision 成果物の役割と原本の優先度への参照」を一次情報源として参照する（定義本文は複製しない）
 - 未決事項を自動解消済みとして扱わない
 - テーマと Issue・成果物の一対一対応を強制しない
 - GitHub 版・Local 版のいずれの正規利用経路から起動された場合も、同じ契約で実行する
@@ -126,5 +126,5 @@ resume point / export / import を持たない。各更新操作が1完結単位
 
 - **phase-tasks-update command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）
 - **agentdev-workflow-phase-tasks-create**: テーマ初回形成 workflow（更新が先行しても初回形成は既存状態を保存する）
-- **agentdev-phase-theme-collaboration**: テーマ正本の管理と決定的処理（Capability Skill）
+- **agentdev-phase-theme-collaboration**: テーマ原本の管理と決定的処理（Capability Skill）
 - **agentdev-workflow-phase-artifacts-update**: 成果物反映 workflow（旧識別で戻った検討結果の反映は成果物反映側でも照合する）

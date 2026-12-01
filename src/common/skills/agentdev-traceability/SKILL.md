@@ -20,7 +20,7 @@ covers 対応関係は要件行（`REQ-{NNNN}-{MMM}`）を中心に、成果物�
 
 - 各対応は要件へ直接対応付ける。Design 対応を経由して実装または検証が成立したものと推定しない（推移阻止）
 - 1つの成果物が複数の要件へ対応でき複数の役割を持てる。すべての成果物に重複した直接対応を必須としない（下記 links で追跡できる関係は covers の完全性検査対象にしない）
-- モデル要素・完全性規則・用語の正本は traceability-model Design が所有。本スキルは利用知識と手順を提供し規範を独立定義しない
+- モデル要素・完全性規則・用語の原本は traceability-model Design が所有。本スキルは利用知識と手順を提供し規範を独立定義しない
 
 ## 隣接工程間対応（links）
 
@@ -29,7 +29,7 @@ covers 対応関係は要件行（`REQ-{NNNN}-{MMM}`）を中心に、成果物�
 - 宣言は下流→上流の参照（upstream 方向）のみ。逆方向は links 能力の逆引きで追跡し、双方向の宣言を要求しない
 - links の完全性検査は存在しない。不在は check の不合格に計上せず、未採用の参照例を判定基準に含めない
 - links 対応は covers の対応完全性（missing-*）の代替にならない。グループ化しても個別の covers 計上と検証義務は消えない
-- 語義の正本は traceability-model Design「標準関係の構造（v5 語義）」節
+- 語義の原本は traceability-model Design「標準関係の構造（v5 語義）」節
 
 ## 対応関係の表現
 
@@ -106,4 +106,4 @@ inline declaration 優先規則（重複解消の整備方向）の詳細は ref
 - references/sidecar-and-policy.md: sidecar 作成・更新手順、links 書式、policy.yaml 利用、対応関係更新手順、inline declaration 優先規則
 - references/check-interpretation.md: finding 解釈、coverage / impact / links / inventory / reuse の利用と結果の読み方
 - scripts/README.md: スクリプト構成、I/O 契約、実行方法とコマンド例、出力 JSON 詳細、12種検査、対応宣言の導出
-- **Design**: producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design（原本仕様とモデルの正本）
+- **Design**: producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design（原本仕様とモデルの原本）

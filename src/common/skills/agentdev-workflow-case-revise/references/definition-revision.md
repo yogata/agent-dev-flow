@@ -35,7 +35,7 @@ case-revise workflow STEP-1〜STEP-3 の実行詳細（SKILL.md「制御平面�
 |---|---|---|
 | 変更の記録 | 再合意内容を合意記録として残すこと | req-define の合意記録（req_draft の合意内容、Root Case 本文の Definition Package / Execution Contract）。STEP-1 の受入確認は記録との対比消費であり、記録の再作成は行わない |
 | 影響対象への変更到達 | 変更内容を影響を受ける対象へ届けること | STEP-4 の影響再評価と再評価要否マーキング、STEP-5 の Case 関連 Issue 本文更新（変更の参照先、影響範囲、処置判断、再開条件） |
-| 下流消費成果物への反映 | 変更内容を消費される成果物の正本へ反映すること | STEP-3 の設計修正PR作成（REQ / Decision / Design への保存案作成。正本への受入・merge は case-ready STEP-1）、STEP-5 の Case 関連 Issue 本文更新 |
+| 下流消費成果物への反映 | 変更内容を消費される成果物の原本へ反映すること | STEP-3 の設計修正PR作成（REQ / Decision / Design への保存案作成。原本への受入・merge は case-ready STEP-1）、STEP-5 の Case 関連 Issue 本文更新 |
 | 消費担当による最新条件の受領 | 作業担当が最新条件を受け取り、適用方針を報告すること | STEP-5 の最新条件引き渡しと作業担当による適用方針報告の確認（報告確認まで case-ready 引き継ぎへ進まない） |
 | 反映後成果物の読み戻し確認 | 反映後の成果物を読み戻し、変更内容が反映されていることを確認すること | 受入前は STEP-5 の更新後 Issue 本文・設計修正PR内容の読み戻し確認、受入後の canonical Definition（merge 済み main）の読み戻し確認は case-ready STEP-2（`handoff-and-update.md`「反映後成果物の読み戻し確認と旧契約抑止」節） |
 

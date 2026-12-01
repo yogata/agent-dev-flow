@@ -95,9 +95,9 @@ req-define Step 8 が参照する。
  - 個別変更件数が30件超
  - シグナル対象: 修正候補リスト、検出事項カタログ、影響ファイル一覧等の実装詳細セクション
 
-## 共通報告・Decision・自律確定規約（反復規則の単一正本）
+## 共通報告・Decision・自律確定規約（反復規則の単一原本）
 
-本節は、工程駆動系の操作（テーマ形成・テーマ更新・成果物反映・独立レビュー・工程遷移・テーマ正本管理）と promote 系コマンド（intake-promote・learning-promote・inspect-promote）、inspect 系コマンド（inspect-docs・inspect-skills）に反復していた共通規則の本文の正本である。
+本節は、工程駆動系の操作（テーマ形成・テーマ更新・成果物反映・独立レビュー・工程遷移・テーマ原本管理）と promote 系コマンド（intake-promote・learning-promote・inspect-promote）、inspect 系コマンド（inspect-docs・inspect-skills）に反復していた共通規則の本文の原本である。
 各 command 定義・Workflow Skill・Capability Skill は対象範囲と呼出条件を保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
 
 ### 完了報告の必須要素
@@ -112,12 +112,12 @@ req-define Step 8 が参照する。
 機械検査の合格は意味品質の保証ではなく、必要条件であって十分条件ではない。
 完了報告への必須要素は、既存の部分反映・失敗時報告・再投入の規律、受領・採用根拠の既存規律、および各操作の本来の責務を変更しない。
 
-### decision 成果物の役割と正本の優先度への参照
+### decision 成果物の役割と原本の優先度への参照
 
 decision 成果物は、工程をまたぐ意思決定・未解決課題の管理・方式選択を記録する成果物である。
-受領・テーマ・未決を扱う工程系コマンドおよびワークフロースキルは、decision の操作を行うとき、次の参照経路を辿って decision の役割と正本の優先度を確認する:
+受領・テーマ・未決を扱う工程系コマンドおよびワークフロースキルは、decision の操作を行うとき、次の参照経路を辿って decision の役割と原本の優先度を確認する:
 
-- 正本の優先度（source-of-truth priority）は `inspect-docs` コマンド定義「不変条件」節を参照する
+- 原本の優先度（source-of-truth priority）は `inspect-docs` コマンド定義「不変条件」節を参照する
 - decision の記録内容の規定は document-model Design「責務マトリックス」節を参照する
 
 参照先の定義本文を、参照を追記する各所へ複製しない。「Decision を直接更新しない」規律と Decision の既存状態規則を変更せず、source-of-truth priority の順序自体を変更しない。
@@ -146,9 +146,9 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 振り分けは診断選択の目安であり、各診断の検出対象（既定のスキャン範囲）は変更しない。
 配布物のみの変更時は docs-check を優先する。
 
-## 文章品質・書込み規約（反復規則の単一正本）
+## 文章品質・書込み規約（反復規則の単一原本）
 
-本節は、case 系 workflow（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）で適用する書込み guard の説明の本文の正本である。
+本節は、case 系 workflow（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）で適用する書込み guard の説明の本文の原本である。
 各 workflow の project extension rules に反復していた規則エントリは Phase B（extensions 抜本縮減）で除去され、本節が規則の唯一の実装点である。工程側 references は対象範囲と呼出条件のみを保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
 
 ### 書込み guard の拒否対象・許可対象と拒否後の回復

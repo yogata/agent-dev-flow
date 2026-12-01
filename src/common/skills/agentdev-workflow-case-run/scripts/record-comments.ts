@@ -47,7 +47,7 @@ export const KIND_REQUIRED_SECTIONS: Record<RecordKind, readonly string[]> = {
   completion: ["判定根拠"],
 };
 
-// 記録コメントテンプレート（agentdev-workflow-templates 配下の正本）。
+// 記録コメントテンプレート（agentdev-workflow-templates 配下の原本）。
 const TEMPLATE_ROOT = join(
   import.meta.dir,
   "..",
