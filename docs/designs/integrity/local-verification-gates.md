@@ -1,6 +1,6 @@
 ---
 title: ローカル検証ゲート Design
-status: draft
+status: accepted
 created: 2026-11-18
 updated: "2026-11-21"
 ---
