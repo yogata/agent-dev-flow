@@ -59,7 +59,7 @@ squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を
 
 #### 配布依存境界の最終変更経路 gate
 
-PR 変更ファイルが `--profile source` の配布 command/skill ソース面に含まれる場合、PR マージ前に配布依存境界の最終 gate を実行する。adapter が bypass されても最終 gate で停止し、読込不能・未分類エントリ・adapter 起動失敗は gate-not-passed として clean として通過させない。違反時はマージを停止して報告し、検出事項は PR 本文の `## Findings / Capture候補` セクションに `### distribution-boundary` 小見出しで記録する。実行コマンドと trigger 条件の詳細は [docs-gate-checks.md](docs-gate-checks.md) を参照する。
+PR 変更ファイルが `--profile source` の配布 command/skill ソース面に含まれる場合、PR マージ前に checker `check_distribution_boundary.ts` による配布依存境界の最終 gate を実行する。adapter が bypass されても最終 gate で停止し、読込不能・未分類エントリ・adapter 起動失敗は gate-not-passed として clean として通過させない。違反時はマージを停止して報告し、検出事項は PR 本文の `## Findings / Capture候補` セクションに `### distribution-boundary` 小見出しで記録する (証拠の記録は既存の証拠チャネルで行い、証拠台帳、専用のメタデータ形式、追加の管理ファイルを新たに導入せず)。実行コマンドと trigger 条件の詳細は [docs-gate-checks.md](docs-gate-checks.md) を参照する。
 
 #### link profile と worktree 実行時の junction 伝播状態確認
 
