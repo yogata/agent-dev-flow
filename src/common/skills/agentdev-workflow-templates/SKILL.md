@@ -87,27 +87,15 @@ Case Issue の工程記録（記録様式の正は workflows/issue-lifecycle-rec
 
 ### PR本文必須セクション（pr_desc.md）
 
-| セクション | マーカー | 記述ルール | 該当なし時 |
-|---|---|---|---|
-| 概要 | 【必須】 | Issueの要約 | - |
-| 実行識別情報 | 【必須】 | 構造化識別情報セクション形式（後述「実行識別情報セクション」参照） | - |
-| 実装内容 | 【必須】 | 実装内容の概要 | - |
-| 完了条件 | 【必須】 | チェックボックス形式 | - |
-| テスト結果 | 【必須】 | テスト結果の概要に加え、テスト実行形態として実行 cwd と起動コマンド形式（./ prefix・パス指定を含む）を記録する | 「該当なし」 |
-| 品質メトリクス | 【必須】 | テーブル形式（メトリクス/結果/基準/判定） | - |
-| 検証差分 | 【必須】 | 検証差分セクション形式（後述「検証差分セクション」参照）。実行工程、検証種別、検証結果、finding 差分の5分類を1行1検証のテーブルで記録する | 「該当なし」 |
-| Findings/ Intake候補 | 【必須】 | case-run で発見した本筋外 Finding（intake候補、learning候補）を記録。各項目に発見元、内容、分類（intake/learning）を含める | 「該当なし」 |
-| Design確定候補 | 【任意】 | case-run/ driver が実装時に発見した Design レベルの詳細（schema、enum、判定表、内部アルゴリズム等）。`Findings / Capture候補` とは別セクション。case-close STEP-3 の Design 状態評価（棚卸し制）への補助入力となる（棚卸し列挙が正、申告の不在で棚卸しは省略されない） | セクションごと省略 |
+pr_desc.md の必須セクション一覧（概要、実行識別情報、実装内容、完了条件、テスト結果、品質メトリクス、検証差分、Findings/ Intake候補、Design確定候補〔任意〕）、記述ルール、該当なし時の扱いの詳細は [references/pr-desc-sections.md](references/pr-desc-sections.md) を参照（遅延読み込み）。
 
 ### 実行識別情報セクション（PR テンプレート形式）
 
-PR 本文テンプレートに、ADF 実行の識別情報を構造化して記録する「実行識別情報」セクションを定義する。対象テンプレートは `templates/case-revise/amendment-pr.md` と `pr_desc.md` であり、PR テンプレートでは「概要」セクションの直後に配置する。Issue 本文には本セクションを設けない。
-key 一覧（`adf_case`、`adf_execution_unit`、`adf_delegation`、`adf_harness_ref`）とセクション仕様の詳細は [references/execution-identity-section.md](references/execution-identity-section.md) を参照（遅延読み込み）。
+PR 本文テンプレートへの「実行識別情報」セクションの定義、対象テンプレートと配置位置、key 一覧とセクション仕様の詳細は [references/execution-identity-section.md](references/execution-identity-section.md) を参照（遅延読み込み）。
 
 ### 検証差分セクション（PR テンプレート形式）
 
-PR 本文テンプレートに、検証の構造化記録を行う「検証差分」セクションを定義する。対象テンプレートは `pr_desc.md` のみであり、PR テンプレートでは「品質メトリクス」セクションの直後、「Findings/ Capture候補」セクションの前に配置する。検証証跡の必須要素は件数突合系 gate ごとの stdout/stderr 退避・終了コード・checker 版・検査範囲・実行環境の記録である。
-列構成、finding 差分の5分類（新規、修正済み、既出、撤回、無効）、工程間比較規則、共存と所有境界の詳細は [references/verification-diff-section.md](references/verification-diff-section.md) を参照（遅延読み込み）。
+PR 本文テンプレートへの「検証差分」セクションの定義、対象テンプレートと配置位置、検証証跡の必須要素、列構成と finding 差分の5分類の詳細は [references/verification-diff-section.md](references/verification-diff-section.md) を参照（遅延読み込み）。
 
 ### Case Issue 工程記録テンプレート（進行状況・結果セクション）
 
@@ -124,6 +112,8 @@ Case Issue 本文テンプレートに、工程記録の「進行状況」「結
 | PR 本文の検証差分セクションの列構成・5分類・工程間比較規則が必要な場合 | [references/verification-diff-section.md](references/verification-diff-section.md) |
 | Case Issue 本文の進行状況・結果セクション様式や review_dispositions の消費規則が必要な場合 | [references/issue-progress-sections.md](references/issue-progress-sections.md) |
 | 工程記録コメントの基本項目・セクション仕様や完了条件書き方ガイドが必要な場合 | [references/record-comments-and-criteria.md](references/record-comments-and-criteria.md) |
+| pr_desc.md の必須セクション一覧・記述ルール・該当なし時の扱いが必要な場合 | [references/pr-desc-sections.md](references/pr-desc-sections.md) |
+| テンプレートの選定ルール・共通ルール・必須セクション検証が必要な場合 | [references/selection-rules.md](references/selection-rules.md) |
 
 ### テンプレートパス
 
@@ -135,53 +125,7 @@ Case Issue 本文テンプレートに、工程記録の「進行状況」「結
 
 ## 選定ルール
 
-### Issue作成時のテンプレート選定（case-open）
-
-| 条件 | 本文テンプレート |
-|------|-----------------|
-| 全 work_type（Root Case） | `templates/case-open/root-case.md` |
-
-Root Case 本文は work_type によらず同一テンプレートを使用する。
-work_type は Definition Package の属性として記録し、ラベル付与と設計PRの実変更判定（bugfix 等の実変更なし Case では PR 不作成）に用いる。
-work_type 判定基準と固有ルールは `agentdev-workflow-lifecycle` を参照する。
-
-本文テンプレートは Issue 本文の構造のみを規定し、Issue タイトルを規定しない。テンプレート例・変数値にタイトル書式を複製せず、起票時のタイトル書式と付与・更新の場面は `<workflows/issue-title-policy>` Design（Issue タイトル記述規則）を参照する。
-
-### Issueクローズ時のテンプレート選定（case-close）
-
-| 条件 | コメントテンプレート |
-|------|---------------------|
-| feature | `issue_comment_feature_implementation.md` |
-| その他（non-feature (bugfix/maintenance/docs_chore)） | `issue_comment_bug_record.md` |
-
-### 完了報告時のテンプレート選定（case-open）
-
-| 条件 | 完了報告テンプレート |
-|------|---------------------|
-| Root Case（全 Case） | `templates/case-open/root-case-report.md` |
-
-### 完了報告時のテンプレート選定（case-ready）
-
-| 条件 | 完了報告テンプレート |
-|------|---------------------|
-| Root Case（全 Case） | `templates/case-ready/root-case-report.md` |
-
-### 共通ルール
-
-- テンプレートは Read tool で読み込み、変数部分を置換して使用する
-- 変数置換後の本文は文字列変数での持ち回りによらず Custom Tool `agentdev_gh` の操作引数として渡す。文字コード・一時ファイル操作の実装詳細は Tool 内部に隠蔽される
-- テンプレートの構造を維持する（セクションの削除、順序変更禁止）。Markdown 行構造（LF、セクション間空行、インデント）の byte 単位保持を含む
-- 変数に該当するデータがない場合、そのセクションに「該当なし」と記載する（セクションごと削除しない）
-- セクション見出しは日本語で記述する
-- `<!-- 【必須】 -->` マーカー付きセクションは省略不可。ただし該当データがない場合は「該当なし」と記載し、セクション自体は残す
-- `<!-- 【任意】 -->` マーカー付きセクションはセクション単位で丸ごと省略できる
-
-### 必須セクション検証
-
-本文の必須セクション検証は、`<!-- 【必須】 -->` マーカーに基づいて行う:
-
-- `<!-- 【必須】 -->` が見出し行の直後にある場合、その見出しが必須セクション
-- 検証対象は見出し行（`## ...`）の文字列一致
+テンプレートの選定ルール（case-open 起票時、case-close クローズ時、case-open / case-ready 完了報告時）、共通ルール（Read tool 読込、変数置換、構造維持、「該当なし」記載、必須・任意マーカーの扱い）、必須セクション検証の詳細は [references/selection-rules.md](references/selection-rules.md) を参照（遅延読み込み）。
 
 ## 完了条件書き方ガイド
 

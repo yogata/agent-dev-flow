@@ -14,6 +14,109 @@ implementation:
     - REQ-125-015
     - REQ-125-019
     - REQ-125-013
+  # Wave-2 unit #4307: コンテキスト予算対応の責務境界分割（SKILL.md・references・テンプレートの分割と参照導線整備）
+  src/common/commands/agentdev/templates/req-define/req-draft.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-issue-management/references/call-form-and-search-discipline.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-issue-management/references/update-and-reconcile.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-issue-management/references/verification-and-history.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-learning-capture/references/pipeline-example.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-review/references/common-constraints.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-review/references/git-persistence-and-report.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-review/references/resume-protocol.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-review/references/review-and-hitl.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/definition-application-checks.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/definition-pr-adjacent-procedures.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/prepare-definition-pr-script.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/quality-gates-and-traceability-gate.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/root-case-establishment.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-open/references/step5-idempotency-and-search-discipline.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-revise/references/common-constraints.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-lifecycle/references/route-tables.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-lifecycle/references/write-guard-norms.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-orchestration/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-orchestration/references/case-auto-recovery.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-orchestration/references/stage-return-and-parallel-recovery.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/capability-links.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/common-constraints.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/draft-assembly-and-evidence.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/draft-persistence.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/draft-template-notes.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/flow-and-resume.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/notification-discipline.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-req-define/references/requirement-expansion-gates.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-templates/references/execution-identity-section.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-templates/references/pr-desc-sections.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-templates/references/selection-rules.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-templates/references/verification-diff-section.md:
+    - REQ-125-013
+    - REQ-125-016
   # Wave-2 unit #4305
   src/common/skills/agentdev-adversarial-review/SKILL.md:
     - REQ-125-013
@@ -141,4 +244,9 @@ verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015
     - REQ-125-019
+    - REQ-125-013
+  # Wave-2 unit #4307: 分割文書の恒続的検証手段（サイズ検査は IR-075、パス参照実在は IR-062）
+  src/common/skills/repo-agentdev-integrity/rules/ir-062.ts:
+    - REQ-125-016
+  src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-013

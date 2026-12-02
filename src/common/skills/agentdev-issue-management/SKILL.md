@@ -21,6 +21,10 @@ Custom Tool `agentdev_gh`（書き込みは Tool 内部の読み戻し検証で�
 | トピック | 参照先 |
 |----------|--------|
 | Issue 操作の安全性手順（操作別手順、リンク確認、Epic 更新、前後比較、部分成功回復） | `references/issue-operation-safety.md` |
+| 委譲接続点・呼出形式・検索規律の適用形（tracking 3 規則、search 選択性、再試行判断） | `references/call-form-and-search-discipline.md` |
+| 検索 0 件の二重確認・偽陰性規律・population 実測・issue_update の引数制約 | `references/search-zero-and-population.md` |
+| Epic 表更新・前後比較・全文置換モデル・取りまとめ反映の手順 | `references/update-and-reconcile.md` |
+| 作成後確認・リンク確認・内容検証・履歴保持の手順 | `references/verification-and-history.md` |
 | 起動環境障害の診断・回復、障害中断からの再開 | `references/issue-operation-recovery.md` |
 
 ## 動作指針
