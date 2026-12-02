@@ -99,6 +99,8 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-close/references/issue-resolution-routing.md:
     - REQ-125-016
+  src/common/skills/agentdev-workflow-case-close/references/qg4-and-closing-steps.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-case-close/scripts/tests/reclamation-readback.test.ts:
     - REQ-118-005

@@ -22,6 +22,7 @@ implementation:
     - REQ-118-008
     - REQ-125-001
     - REQ-125-004
+    - REQ-125-013
   src/common/skills/agentdev-case-run-execution-adapter/references/adversarial-review-integration.md:
     - REQ-014-016
   src/common/skills/agentdev-case-run-execution-adapter/references/harness-delegation.md:
@@ -42,6 +43,8 @@ implementation:
     - REQ-125-001
     - REQ-125-003
     - REQ-125-008
+  src/common/skills/agentdev-case-run-execution-adapter/references/executor-responsibilities.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-case-run-execution-adapter/tests/startup-cadence-pins.test.ts:
     - REQ-125-003

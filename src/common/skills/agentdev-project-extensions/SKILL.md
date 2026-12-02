@@ -98,17 +98,8 @@ extension によって追加される実行完了前ゲートである。
 
 ### 2. 読込時の状態判定
 
-対応 extension ファイルを次の順序で判定する。
-
-1. ファイルが存在しない場合は missing として扱う。
-空 extension として標準動作で続行する。
 extension 不在はエラーではなく、配布 skill 単体で動作する通常状態である
-2. YAML 構文エラー、必須 field（`version` / `kind` / `id` / 5セクション）の欠落・型違反、kind 判定以前の破損の場合は malformed として扱う。
-エラーメッセージを表示し（対象 extension ファイルパスと破損理由を含む）、当該 extension を無視し、空 extension として標準動作で続行する（fail-open）。
-破損 extension により処理全体を停止しない
-3. `kind` が旧 kind（`command-extension` / `skill-extension`）の場合は migration-required として処理を停止する。silent ignore しない
-4. `kind` が公式3値以外の有効な値（未知 kind）の場合は schema violation として処理を停止する。fail-open しない
-5. 有効な新 kind の場合は通常処理（5セクション読み取り）へ進む
+詳細は [procedure-steps.md](references/procedure-steps.md) を参照。
 
 ### 3. 5セクション読み取り
 
@@ -142,27 +133,8 @@ extension の内容は配布 command/skill 本文の動作に**追加**され、
 
 ### 6. 委譲対象の抽出
 
-rules/checks の entry に `skill:` フィールドで具体的な project-local skill 名が記述されている場合、それを委譲対象として抽出する。
-
-extension entry の形式:
-
-```yaml
-rules:
-  - id: <rule-id>
-    when: <条件>
-    skill: <project-local-skill-name>
-
-checks:
-  - id: <check-id>
-    when: <条件>
-    skill: <project-local-skill-name>
-```
-
 初期契約では `action`, `required`, `fail_on` は採用しない。
-呼び出された skill は extension entry の `id`, `when`, `skill` および周辺文脈をもとに判断する。
-
-AgentDevFlow 標準は `skill:` 構文を定義するが、委譲先 skill の中身には関与しない。
-各適用プロジェクトが project-local skill を用意し、rules/checks の中身を定義する。
+詳細は [procedure-steps.md](references/procedure-steps.md) を参照。
 
 ## ハイブリッド方式
 
@@ -199,6 +171,7 @@ AgentDevFlow 本体は初期テンプレート、schema、検査、保守 comman
 
 ## See Also
 - **references/command-integration-contracts.md**: 公開契約宣言・詳細契約の分離と boilerplate 重複判定マトリクス（分岐入口）
+- **references/procedure-steps.md**: 責務ごとの手順の判定順序・5セクションの意味・委譲対象 entry 形式
 
 - 本機構を定義する基盤 Design（extension schema、配置、実行時読み込み契約、project-local skill 委譲、配布物参照境界）
 - 保守診断 command（extension 一覧化、構造確認、path 実在確認、skill 存在確認、旧参照リスト機構残存検出を担う）

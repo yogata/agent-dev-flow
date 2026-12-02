@@ -35,32 +35,13 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 ## 子状態値定義
 
-子Issue 実行状態 enum（lifecycle-state-machine Design「二層状態モデル」「階層合成」参照）:
-
-| 値 | 意味 | 設定主体 | 終端状態 |
-|---|---|---|---|
-| `pending` | 依存 Issue または前 Wave の完了待ち。異常ではない | case-ready（実行構成表初期値） | いいえ |
-| `completed` | Issue の実装、検証、必要な case-close が完了した状態 | case-close | はい |
-| `blocked` | 要件曖昧性、外部副作用、権限不足、矛盾等により自動継続できない状態 | case-close（実行結果から確定） | はい |
-| `failed` | 実装、検証、CI、PR 作成などの実行結果として失敗した状態 | case-close（実行結果から確定） | はい |
-
 `ready` と `running` は runtime 実行状態であり、子状態4値には含まれない。Epic自動クローズ判定では `completed` を終端として扱う（`blocked`/ `failed` は終端だが自動クローズ完了とはみなさない）。
-
-**永続状態遷移**: Epic Issue 本文（永続状態）に書き込まれるのは `pending` → `completed`/ `blocked`/ `failed` の遷移と、再試行時の継続条件成立と旧実行終了確認による `pending` 戻しである（取りまとめによる記録契機別の状態反映を含む）。
+詳細は [child-state-values.md](references/child-state-values.md) を参照。
 
 ## 取りまとめによる記録契機別 Epic 反映
 
-進行スキル（case-auto 等）が Case Issue 工程記録の取りまとめとして、記録契機（停止、判断変更、検証証拠）に応じて実行構成表への状態反映と全体条件評価を行う書き込み経路である。着手・引き渡し・再開は反映契機ではない。
-
-| 記録契機 | Epic 本文への状態反映 | 記録先（Epic 本文以外） |
-|---|---|---|
-| `hold`（停止） | 実行不能が確定した場合は `failed`、継続待機の場合は `blocked` を実行構成表の子状態へ反映。工程終了を待たない | 停止の記録コメント（再開条件・次の行動を子 Issue へ） |
-| `decision_change`（判断変更） | 子状態は現状を維持（状態反映なし） | 判断変更の記録コメント（撤回対象・適用方針を子 Issue へ） |
-| `completion`（検証証拠・完了確定） | 実行構成表の子状態列の終端書き込みは closing 書き込み（case-close）が行う | 検証証拠の記録コメント（判定根拠を子 Issue へ） |
-
-反映の限定:
-
-- Epic 本文への書き込みは実行構成表の子状態列のみである。停止理由・再開条件・撤回対象・判定根拠は子 Issue の記録コメントが正であり、Epic 本文へ複製しない
+Epic 本文への書き込みは実行構成表の子状態列のみである。停止理由・再開条件・撤回対象・判定根拠は子 Issue の記録コメントが正であり、Epic 本文へ複製しない
+詳細は [record-trigger-reflection.md](references/record-trigger-reflection.md) を参照。
 
 ## 再試行の pending 戻し
 
@@ -72,13 +53,8 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 ## per-Epic 単一書き手の排他制御と直列化
 
-closing 書き込み（case-close）と取りまとめ反映の書き込みは、Epic Issue 本文単位の同一排他制御の下で局所直列化される。
-
-- 直列化の単位は Epic Issue 本文単位（per-Epic）。Epic が異なれば並列でよい
-- 直列化区間の内部で「最新取得 → マージ → 更新」を行い、区間の外で読んだ本文を書き戻さない（lost update 防止）
-- 具体的な手順: gate 取得 → issue_read で最新本文取得 → マージ関数で部分更新 → issue_update → gate 解放（各判断順序節のとおり）
-- 更新失敗時は更新前に読んだ本文へ戻すのではなく、直列化 gate を再取得して最新取得からやり直す（古い本文の書き戻しは lost update の原因）
-- lock / queue の実装方式は指定しない（同一プロセス内は `createEpicWriteGate`、プロセス間は再読込ループによる競合検出と再試行で同等の排他を実現する）
+直列化区間の内部で「最新取得 → マージ → 更新」を行い、区間の外で読んだ本文を書き戻さない（lost update 防止）
+詳細は [epic-reflect-coordination.md](references/epic-reflect-coordination.md) を参照。
 
 ## 全体条件評価（子完了と全体完了の区別）
 
@@ -122,6 +98,8 @@ Epic の全体完了判定は子Issueの完了とは区別して評価する。
 | 実行構成表の正規表現パターン、pending → completed/ blocked/ failed の置換、べき等性確認、再試行の pending 戻し手順が必要な場合 | [references/regex-and-merge-conflict.md](references/regex-and-merge-conflict.md) |
 | PR merge 前後の Epic 状態遷移、merge 失敗時の Epic 状態対応、Epic 本文の conflict リスクと予防、conflict 解決手順、更新失敗フォールバックが必要な場合 | [references/regex-and-merge-conflict.md](references/regex-and-merge-conflict.md) |
 | 記録契機別の状態反映手順、per-Epic 排他制御と直列化の手順、最新取得→マージ→更新の規律、全体条件評価、部分成功の区別と読み戻し再試行が必要な場合 | [references/epic-reflect-coordination.md](references/epic-reflect-coordination.md) |
+| 子状態4値の意味・設定主体・終端扱い、runtime 実行状態との区別、Epic自動クローズ判定の終端が必要な場合 | [references/child-state-values.md](references/child-state-values.md) |
+| 記録契機（hold/ decision_change/ completion）ごとの Epic 本文への状態反映と記録先、反映の限定が必要な場合 | [references/record-trigger-reflection.md](references/record-trigger-reflection.md) |
 
 ## See Also
 

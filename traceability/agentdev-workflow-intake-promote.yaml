@@ -3,6 +3,7 @@ implementation:
   src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
     - REQ-096-004
     - REQ-096-018
+    - REQ-125-013
   src/common/skills/agentdev-workflow-intake-promote/references/classification-and-review.md:
     - REQ-096-004
     - REQ-096-007
@@ -12,3 +13,5 @@ implementation:
   src/common/skills/agentdev-workflow-intake-promote/references/hitl-persistence-and-destructive.md:
     - REQ-096-004
     - REQ-096-018
+  src/common/skills/agentdev-workflow-intake-promote/references/step-dependencies.md:
+    - REQ-125-013

@@ -19,6 +19,7 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
   src/common/commands/agentdev/phase-review.md:
     - REQ-111-001
     - REQ-111-011
@@ -38,6 +39,8 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+  src/common/skills/agentdev-workflow-phase-review/references/finding-handoff.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-phase-review/SKILL.md:
     - REQ-111-001

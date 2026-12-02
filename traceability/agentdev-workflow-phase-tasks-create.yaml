@@ -21,6 +21,7 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
   src/common/commands/agentdev/phase-tasks-create.md:
     - REQ-110-001
     - REQ-110-002
@@ -38,6 +39,8 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+  src/common/skills/agentdev-workflow-phase-tasks-create/references/workflow-model-detail.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md:
     - REQ-110-001

@@ -26,17 +26,8 @@ Learning 評価結果は 7 系統へ振り分けられる。7 系統はループ
 
 ## 成果物ライフサイクル
 
-pipeline 各層を構成する 4 成果物の役割、性格、command 間の振る舞いを定義する。
-
-| 成果物 | 役割 | 性格 | Command 間の振る舞い |
-|---|---|---|---|
-| inbox.md | 未整理 learning エントリの現行キュー。capture で蓄積し、promote 成功後にクリアされる。永続ストレージではない | 一時キュー。promote の入力として取り込みされ、処理完了後に空になる | capture が書き込む（append）。promote が読み取り、移動後にクリアする |
-| deferred.md | 保留プール（living pool。終端保管ではない）。promote 内部分析フェーズで inbox から移動したエントリを保持。昇華判定フェーズの入力として参照され、promote 時の prune により動的に変化する多状態プール（deferred / 未処理 / 再評価対象を保持） | 動的プール。promote のたびに内容が変化し、未処理エントリは次回 promote の対象として残る | promote が inbox から移動して書き込み、読み取り、prune する。capture は参照しない |
-| evaluation-report.md | promote 内部で生成される境界成果物。毎回上書きされ長期履歴ではない。promote の分析フェーズで生成され、昇華判定フェーズの主入力として取り込みされる | 境界成果物。promote 内部の分析→昇華判定間の受け渡し専用。履歴蓄積は行わない | promote が生成（上書き）し、読み取り、取り込みする。capture は参照しない |
-| promoted/ | 採用済み成果物の staging 領域。生成された成果物は backlog-review workflow（backlog-auto stage 3 駆動） が読み込み、RU 化後に `/agentdev/req-define` に合流する。learning 由来で docs/knowledge/ への知識文書保存に分類された成果物は、backlog-review の利用者承認後に docs/knowledge/ へ直接保存され、RU → req-define を経ない。`.opencode/` や実装コードへの直接反映は禁止。`case-run` への直接受け渡しも禁止 | staging 専用。promote が生成し、backlog-review が取り込みする。pipeline 外への直接反映は不可 | promote が採用済み成果物を生成する。backlog-review が明示的に読み取る |
-
 **制約**: raw learning item を実行時コマンド/ skill の直接参照対象にしない。
-学びは昇華（promote → 採用済み成果物 → backlog-review → RU → req-define。docs/knowledge/ への知識文書保存に分類された learning 由来分は、backlog-review の利用者承認後に docs/knowledge/ へ直接保存され、RU → req-define を経ない）を経て初めて command/ skill/ template/ AGENTS.md/ docs へ組み込まれる。
+詳細は [artifact-lifecycle.md](references/artifact-lifecycle.md) を参照。
 
 ## 責任分界
 
@@ -92,14 +83,10 @@ pipeline 各層を構成する 4 成果物の役割、性格、command 間の振
 | 処分区分（7カテゴリ + duplicate）、既存対策照合、採用済み成果物スキーマ、req-define 変更影響分析への情報候補、プロジェクト固有知識の振り分け、prune 方針詳細が必要な場合 | [references/disposition-and-artifact-schema.md](references/disposition-and-artifact-schema.md) |
 | learning-promote の Phase ごとの判定ロジック（正規化、分類、多軸評価、廃棄判定、HITL承認）、learning-promote の review 候補判断と内部挿入（Step 8-R1/8-R2、Step 6 戻しループ）を実行する場合 | [references/promote-judgment-logic.md](references/promote-judgment-logic.md) |
 | inbox → deferred の原子的移動プロシージャ（追記、検証、クリア）を実行する場合 | [references/deferred-atomic-move-procedure.md](references/deferred-atomic-move-procedure.md) |
+| 成果物ライフサイクルの4成果物（inbox.md/ deferred.md/ evaluation-report.md/ promoted/）の役割・性格・Command 間の振る舞いが必要な場合 | [references/artifact-lifecycle.md](references/artifact-lifecycle.md) |
+| 採用済み成果物の反映ルート（RU 経由と docs/knowledge/ 直接保存の分岐）が必要な場合 | [references/reflection-routes.md](references/reflection-routes.md) |
 
 ## 反映ルート
 
-```
-promoted/ → backlog-review workflow → /agentdev/req-define → /agentdev/case-auto（内部 lifecycle）
-```
-
-- 採用済み成果物は backlog-review workflow（backlog-auto stage 3 駆動） が読み込み、RU 化後に `/agentdev/req-define` の明示入力として扱われる
-- learning 由来で docs/knowledge/ への知識文書保存に分類された成果物は、backlog-review workflow（backlog-auto stage 3 駆動） の利用者承認後に docs/knowledge/ へ直接保存される。この経路では RU を生成せず、`/agentdev/req-define` の要件化経路を通らない（Project Knowledge の所有と workflow 利用の要件、backlog-review Design の知識文書保存手順を正とする）
-- 採用済み成果物の形式要件は `references/disposition-and-artifact-schema.md` の「採用済み成果物スキーマ」参照
 - `case-run` への直接受け渡しは禁止（`backlog-review` → `req-define` を経由すること）
+詳細は [reflection-routes.md](references/reflection-routes.md) を参照。

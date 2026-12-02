@@ -33,6 +33,8 @@ const REF_STEP_S2_REL =
   "src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md";
 const REF_STEP_S3_PREP_REL =
   "src/common/skills/agentdev-workflow-case-run/references/step-s3-preparation.md";
+const REF_RESULT_CONTRACT_REL =
+  "src/common/skills/agentdev-workflow-case-run/references/result-contract-details.md";
 const REQ_031_REL = "docs/requirements/REQ-031.md";
 
 function read(rel: string): string {
@@ -93,8 +95,9 @@ describe("case-run workflow skill pins the same contracts", () => {
   });
 
   test("common constraints own the docs consistency linkage to case-close", () => {
-    expect(doc).toMatch(/docs 整合性検査連携/);
-    expect(doc).toMatch(/docs 整合性検査を実行し、結果を PR 本文に記録して case-close へ連携する/);
+    // docs 整合性検査連携の詳細規律は references/result-contract-details.md へ分離された（REQ-125-013 の本文分離）。pin は移動先を対象に維持する
+    expect(read(REF_RESULT_CONTRACT_REL)).toMatch(/docs 整合性検査連携/);
+    expect(read(REF_RESULT_CONTRACT_REL)).toMatch(/docs 整合性検査を実行し、結果を PR 本文に記録して case-close へ連携する/);
   });
 
   test("no dangling reference to the abolished case-update remains", () => {

@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-revise
-description: "内部 lifecycle 段階 case-revise の workflow 実装本体。再合意済み Definition 変更の受入確認（未合意変更は req-define へ差し戻し）、実変更判定、冪等キーによる既存 Amendment PR の検出と再利用、設計修正PR作成、Epic 完了済み Issue の影響再評価（巻き戻し禁止）、Case 関連 Issue 本文更新、case-ready 引き継ぎ、中断済み成果物の再利用による収束を所有する。USE FOR: case-revise 実行時の workflow 制御。DO NOT USE FOR: 新規要求と Definition の意味判断（req-define）、execution contract の再確定（case-ready）、実装実行（case-run）、単独起動（case-auto の内部段階）。"
+description: "内部 lifecycle 段階 case-revise の workflow 実装本体。再合意済み Definition 変更の受入確認、実変更判定、冪等キーによる既存 Amendment PR の検出と再利用、設計修正PR作成、Epic 完了済み Issue の影響再評価、Case 関連 Issue 本文更新、case-ready 引き継ぎ、中断済み成果物の再利用による収束を所有する。USE FOR: case-revise 実行時の workflow 制御。DO NOT USE FOR: 新規要求と Definition の意味判断（req-define）、execution contract の再確定（case-ready）、実装実行（case-run）、単独起動（case-auto の内部段階）。"
 ---
 
 
@@ -52,8 +52,8 @@ case-revise workflow は次の5 STEP で構成する。
 - **基本順序**: STEP-1 → STEP-2 →（実変更ありかつ既存 PR なし: STEP-3）→ STEP-4 → STEP-5
 - **未合意分岐（STEP-1）**: 再合意済みでない変更の反映要求は受け付けず、req-define へ差し戻して停止する
 - **実変更なし分岐（STEP-2）**: canonical Definition との差分が空の場合は設計修正PRを作成せず、execution contract / execution structure の再確定を case-ready へ引き継ぐ（空の PR を作る経路は存在しない。case-revise 専用の Case 状態は追加しない）
-- **冪等分岐（STEP-2）**: 同じ再合意内容に対応する既存設計修正PRを検出した場合は再利用し、STEP-3 を省略して STEP-4 へ進む（重複生成しない）
 - **影響なし分岐（STEP-4）**: 影響なしと確認できた完了済み Issue は巻き戻さず、完了状態のまま維持する。影響しない進行中の作業は停止せず継続し、通常の進行状況更新のみで対応する（目的・対象範囲・完了条件は変更しない）
+詳細は [step-dependencies.md](references/step-dependencies.md) を参照。
 
 ### 再開プロトコル（resume protocol）
 
@@ -68,17 +68,8 @@ case-revise workflow は次の5 STEP で構成する。
 
 ## 主要 Capability Skill 連携
 
-本スキルは次の Capability Skill を名レベルで参照する。
-
 - `agentdev-req-file-manager` / `agentdev-decision-file-manager` / `agentdev-design-file-manager`: 設計修正PRに含める REQ / Decision / Design 変更の保存実体の委譲先。case-revise 自身は意味判断をしない
-- `agentdev-artifact-validation`: REQ / Decision frontmatter id↔filename 整合、README entry 存在、変更範囲検証の公開検証契約
-- `agentdev-issue-management`: Issue 操作の安全手続き、Issue 更新時の前後内容比較、テンプレート構造維持の確認
-- `agentdev-workflow-templates`: Issue 本文 / PR 本文 / 完了報告テンプレート選定、実行識別情報セクション形式、【必須】セクション維持
-- `agentdev-workflow-lifecycle`: work_type 判定基準
-- `agentdev-workflow-orchestration`: capture 境界の Split Rule、deviation capture 委譲
-- `agentdev-traceability`: coverage / impact による Definition 変更の影響再評価候補の確認（fail-open。候補提供であり最終判断ではない）
-- Custom Tool `agentdev_gh`: GitHub I/O 境界（issue_read、issue_update、issue_create、pr_read、pr_create、comment_create。VERIFY は Tool 内部）
-- `agentdev-learning-capture` / `agentdev-intake-pipeline`: deviation capture 委譲（実観測時）
+詳細は [capability-connections.md](references/capability-connections.md) を参照。
 
 ## トレーサビリティ能力の利用
 

@@ -24,6 +24,7 @@ implementation:
     - REQ-110-039
     - REQ-110-040
     - REQ-110-041
+    - REQ-125-013
   src/common/skills/agentdev-phase-theme-collaboration/templates/project-readme.md:
     - REQ-106-016
     - REQ-111-025
@@ -88,6 +89,18 @@ implementation:
     - REQ-110-030
     - REQ-110-031
     - REQ-110-032
+  src/common/skills/agentdev-phase-theme-collaboration/references/handoff-check.md:
+    - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/identity-resolution.md:
+    - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/output-and-reporting.md:
+    - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/received-query.md:
+    - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/revision-record-rules.md:
+    - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/scripts-public-contract.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-phase-theme-collaboration/SKILL.md:
     - REQ-106-016

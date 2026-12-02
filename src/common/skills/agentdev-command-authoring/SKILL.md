@@ -81,16 +81,8 @@ REQ 要件行が特定 Step 番号（例: 「Step 4-2 で分類する」）に�
 
 ### サブセクション化かリスト1行追記かの判断基準（REQ）
 
-command 定義の内容を追加、更新する際、サブセクション化（独立した `###` セクションとして記述）するかリスト1行追記（既存の箇条書きに1行追加）するかを判断する基準である。
-
-| 判断軸 | サブセクション化 | リスト1行追記 |
-|---|---|---|
-| **情報量** | 説明文が複数段落にわたる、詳細な手順、複雑な条件分岐を含む | 1文で完結する説明、シンプルな事実 |
-| **独立性** | 他の項目から独立して読み取れる、単独で参照可能 | 既存項目との依存関係が強く、文脈が必要 |
-| **将来拡張見込み** | 項目自体が将来的に詳細化、分割される可能性が高い | 将来的な拡張が想定されない、安定した内容 |
-
 3軸のうち2つ以上が「サブセクション化」基準を満たす場合はサブセクション化を選択する。
-境界ケースでは保守性、読みやすさを重視しサブセクション化を選ぶ。
+詳細は [responsibility-detail.md](references/responsibility-detail.md) を参照。
 
 ## Definition of Done（DoD）
 
@@ -107,17 +99,7 @@ command/ skill 変更時の完了定義。以下の全項目を満たすこと:
 ## 実行時パス（Runtime Path）規約
 
 Command本文でパスを参照する際、実行時パス（runtime path）を使用する。
-Source path は開発時のみ有効であり、個別プロジェクトでの実行時には存在しない。
-
-| 用途 | 実行時パス（使用する） | Source path（使用しない） |
-|------|-------------------------|--------------------------|
-| Command | `.opencode/commands/agentdev/` | source ツリーの `commands/agentdev/` |
-| Skill | `.opencode/skills/{skill-name}/` | source ツリーの `skills/{skill-name}/` |
-| Template | `.opencode/skills/{skill-name}/templates/` | source ツリーの対応 `templates/` |
-| Reference | `.opencode/skills/{skill-name}/references/` | source ツリーの対応 `references/` |
-
-Commandの Steps/ Guardrails 内で template や reference のパスを記述する際は、必ず `.opencode/skills/...` で始めること。
-source ツリー（`src/` 配下）のパスは実行時環境に投影されない。
+詳細は [runtime-path-rules.md](references/runtime-path-rules.md) を参照。
 
 ## サブエージェント編集安全性（Subagent Edit Safety）
 

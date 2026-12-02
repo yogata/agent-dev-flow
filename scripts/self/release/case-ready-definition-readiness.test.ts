@@ -41,6 +41,8 @@ const REF_STRUCT_REL =
   "src/common/skills/agentdev-workflow-case-ready/references/execution-structure.md";
 const REF_READY_REL =
   "src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md";
+const REF_STEP_DEPS_REL =
+  "src/common/skills/agentdev-workflow-case-ready/references/step-dependencies.md";
 const REF_OPEN_PR_REL =
   "src/common/skills/agentdev-workflow-case-open/references/definition-pr-adjacent-procedures.md";
 const REF_PREP_SCRIPT_REL =
@@ -151,7 +153,8 @@ describe("case-ready workflow skill structure", () => {
   });
 
   test("declares the idempotency branch (reuse, no duplicates)", () => {
-    expect(doc).toMatch(/merge 済み Definition、既存 Child Issue、既存 Wave \/ 依存構造、Decision 受理記録を再利用/);
+    // 冪等分岐の詳細規律は references/step-dependencies.md へ分離された（REQ-125-013 の本文分離）。pin は移動先を対象に維持する
+    expect(read(REF_STEP_DEPS_REL)).toMatch(/merge 済み Definition、既存 Child Issue、既存 Wave \/ 依存構造、Decision 受理記録を再利用/);
   });
 
   test("keeps saving bodies delegated to Capability Skills", () => {

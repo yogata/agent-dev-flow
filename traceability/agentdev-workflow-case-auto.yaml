@@ -56,6 +56,7 @@ implementation:
     - REQ-002-039
     - REQ-002-041
     - REQ-125-012
+    - REQ-125-013
   src/common/commands/agentdev/case-auto.md:
     - REQ-125-012
     - REQ-094-001

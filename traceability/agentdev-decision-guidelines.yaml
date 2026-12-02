@@ -1,0 +1,4 @@
+component: agentdev-decision-guidelines
+implementation:
+  src/common/skills/agentdev-decision-guidelines/references/false-negative-criteria.md:
+    - REQ-125-013

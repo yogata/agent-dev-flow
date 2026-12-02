@@ -33,7 +33,13 @@ function readCommon(rel: string): string {
 }
 
 const reqDefineCommand = readCommon("commands/agentdev/req-define.md");
-const reqDefineSkill = readCommon("skills/agentdev-workflow-req-define/SKILL.md");
+// 探索委譲と構造化サマリ受領の pin 母体の一部（委譲対象の範囲・完全列挙の維持・サマリ返却契約）は
+// references/exploration-delegation.md へ verbatim 移動したため、読込対象を連結へ拡張する。
+// assertion の追加・削除・弱体化は行わない。
+const reqDefineSkill = [
+  readCommon("skills/agentdev-workflow-req-define/SKILL.md"),
+  readCommon("skills/agentdev-workflow-req-define/references/exploration-delegation.md"),
+].join("\n");
 const inputAndDialogue = readCommon("skills/agentdev-workflow-req-define/references/input-and-dialogue.md");
 const requirementDev = readCommon("skills/agentdev-workflow-req-define/references/requirement-development.md");
 const detailedGates = readCommon("skills/agentdev-req-analysis/references/req-define-detailed-gates.md");

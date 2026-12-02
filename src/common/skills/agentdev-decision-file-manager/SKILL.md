@@ -49,8 +49,7 @@ Decision要否の判定は `agentdev-decision-guidelines` スキルが行う。
 ### 基準番号帯例外
 
 Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番号帯として一括採番できる（最大番号+1の通常採番を上書きし、基準番号帯の最小番号から連番）。
-適用条件は全面改定が例外要件を満たしていること。
-基準番号帯採番は一度のみ実行され、以降の新規Decisionは通常採番に戻る。
+詳細は [numbering-basis-band-exception.md](references/numbering-basis-band-exception.md) を参照。
 
 ## ファイル操作モード
 
@@ -70,43 +69,12 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 
 ## related_reqs フィールド管理
 
-- **CREATE 時**: Definition 保存内部責務が要件doc（draft-data）の該当 Decision 対象操作で確定した関連 REQ を
-  frontmatter `related_reqs` へ決定的に保存する（初期保存手順は `agentdev-req-file-manager` の
-  save-procedure reference、フィールド規約の原本は patterns.md Design）
-- **UPDATE 時**: 関連 REQ の変更（要件再構成、Decision の置換・再確認）を `related_reqs` フィールド更新
-  として扱う。status 遷移とは独立に更新できる
-- **検証**: REQ 識別子形式（`REQ-{NNNN}`）、実在 REQ の指先確認（`docs/requirements/` または
-  `docs/requirements/retired/` に実在すること）、空宣言（`related_reqs: []`、関連なしの正規状態）と
-  未宣言（フィールド欠落、正規状態ではなく機械検出対象）の区別
-- 本フィールドは Decision 成果物のローカルメタデータであり、トレーサビリティの ADF-COVERS 宣言・covers 対応関係とは
-  独立に管理される。agentdev-traceability は本フィールドを消費しない
-- `docs/decisions/INDEX.md` 関連REQ表は本フィールドから自動生成される（混合領域構成。
-  「説明」列のみ人手管理）。整合検査は docs-check の索引整合 checker が担う
+詳細は [related-reqs-management.md](references/related-reqs-management.md) を参照。
 
 ## ファイル配置規約
 
-```
-docs/decisions/
-├── README.md          # Decisionインデックス
-└── DEC-NNN.md
-```
-
-各Decisionファイルのfrontmatter:
-
-```yaml
----
-id: DEC-NNN
-title: 意思決定タイトル
-status: proposed | accepted | deprecated | superseded
-superseded_by: DEC-MMM  # status: superseded の場合のみ
-related_reqs: [REQ-NNNN, ...]  # 関連 REQ が存在しない場合は []（空宣言）。未宣言（フィールド欠落）は正規状態ではない
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
----
-```
-
-**README.md の役割**: 全Decisionの一覧表示、分類ビュー（Status View/ Topic View/ Decision Map/ Related REQ）、Decision間の相互参照マップ。
 **README.md は分類ビューであり、Decision本文の唯一の情報源（SSoT）ではない**。
+詳細は [file-layout-and-frontmatter.md](references/file-layout-and-frontmatter.md) を参照。
 
 ## ステータス遷移（許容/禁止）
 
@@ -154,19 +122,7 @@ Decisionテンプレート: @.opencode/skills/`agentdev-decision-file-manager`/t
 
 ## Scripts（決定的処理）
 
-Decision 番号採番は決定的スクリプトで実行する（artifact-contracts Design「Script 所有権と委譲契約」、OU-{NNN} 移行）。
-
-| スクリプト | 役割 | 入力 | 出力 JSON |
-|-----------|------|------|-----------|
-| `alloc-decision-number.ts` | Decision番号採番（現行ファイル群＋Git履歴の既発行最大+1、欠番埋め禁止。履歴不足時は停止） | argv[2]=Decision dir | `{ ok, allocated: "DEC-NNN", max: "<10進文字列>" }` |
-
-実行方法:
-
-```bash
-bun .agents/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts docs/decisions
-```
-
-本スクリプトは self-contained であり、兄弟 skill の lib を直接参照しない（artifact-contracts Design「Script 所有権と委譲契約」準拠）。
+詳細は [scripts-alloc-decision-number.md](references/scripts-alloc-decision-number.md) を参照。
 
 ## 局所読取と checkpoint 引き継ぎ
 

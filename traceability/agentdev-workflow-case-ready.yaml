@@ -128,6 +128,12 @@ implementation:
     - REQ-061-040
     - REQ-061-043
     - REQ-061-052
+  src/common/skills/agentdev-workflow-case-ready/references/capability-connections.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-case-ready/references/step-dependencies.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-case-ready/references/traceability-gate-detail.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-case-ready/scripts/tests/handoff-state-transfer-pins.test.ts:
     - REQ-125-002

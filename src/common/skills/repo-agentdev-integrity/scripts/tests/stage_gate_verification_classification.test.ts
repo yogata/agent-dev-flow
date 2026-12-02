@@ -11,7 +11,7 @@
 // 旧「未分類」中間状態の導出（classification.ts）は policy 導入により廃止済みである。
 
 import { afterAll, describe, expect, it } from "bun:test";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scanCorpus } from "../../../../skills/agentdev-traceability/scripts/lib/corpus.ts";
 import { runChecks } from "../../../../skills/agentdev-traceability/scripts/lib/check.ts";
@@ -325,7 +325,15 @@ describe("検証スコープポリシーと段階ゲート状態遷移", () => {
 
 describe("段階ゲートの工程契約文言（3 Workflow Skill）", () => {
   function read(rel: string): string {
-    return readFileSync(join(REPO_ROOT, rel), "utf-8");
+    const base = readFileSync(join(REPO_ROOT, rel), "utf-8");
+    if (!rel.endsWith("SKILL.md")) return base;
+    const refDir = join(REPO_ROOT, rel.replace(/SKILL\.md$/, ""), "references");
+    if (!existsSync(refDir)) return base;
+    let acc = base;
+    for (const f of readdirSync(refDir).sort()) {
+      if (f.endsWith(".md")) acc += "\n" + readFileSync(join(refDir, f), "utf-8");
+    }
+    return acc;
   }
 
   it.each([

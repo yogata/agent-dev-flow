@@ -37,6 +37,8 @@ const REF_IMPACT_REL =
   "src/common/skills/agentdev-workflow-case-revise/references/impact-reassessment.md";
 const REF_HANDOFF_REL =
   "src/common/skills/agentdev-workflow-case-revise/references/handoff-and-update.md";
+const REF_STEP_DEPS_REV_REL =
+  "src/common/skills/agentdev-workflow-case-revise/references/step-dependencies.md";
 const TPL_PR_REL =
   "src/common/skills/agentdev-workflow-templates/templates/case-revise/amendment-pr.md";
 const TPL_REPORT_REL =
@@ -118,7 +120,8 @@ describe("case-revise workflow skill structure", () => {
   });
 
   test("declares the idempotency branch (reuse, no duplicates)", () => {
-    expect(doc).toMatch(/同じ再合意内容に対応する既存設計修正PRを検出した場合は再利用し、STEP-3 を省略して STEP-4 へ進む（重複生成しない）/);
+    // 冪等分岐の詳細規律は references/step-dependencies.md へ分離された（REQ-125-013 の本文分離）。pin は移動先を対象に維持する
+    expect(read(REF_STEP_DEPS_REV_REL)).toMatch(/同じ再合意内容に対応する既存設計修正PRを検出した場合は再利用し、STEP-3 を省略して STEP-4 へ進む（重複生成しない）/);
   });
 
   test("declares the no-change branch (no empty Definition Amendment PR)", () => {

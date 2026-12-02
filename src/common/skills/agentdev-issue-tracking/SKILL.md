@@ -1,6 +1,6 @@
 ---
 name: agentdev-issue-tracking
-description: 追跡Issue（課題、ToDo、アイデア、リスク等の未解決事項の育成管理単位）の論理スキーマと操作能力を提供する課題管理 Capability Skill。起票からクローズ・再オープンまでの操作知識を所有し、GitHub I/O は Custom Tool（agentdev_gh）経由で行う。USE FOR: 追跡Issueの起票と状態遷移、Comment 更新・削除の適用可否判断、重複回避のための既存追跡Issue検索、保留理由と再評価条件の整理、解決結論と反映状態の追跡、クローズ前提の反映確認、複数 workflow からの利用。DO NOT USE FOR: GitHub I/O の実行手続き（agentdev_gh の責務）、物理ラベル写像の再実装（Tool 内実装の責務）、Case Issue の管理（case-open/case-run/case-close の責務）、Decision/REQ/Design 等の正規成果物の更新実行（各所有能力の責務）、Intake/Learning の検出事項・学びの管理、RU の生成と統合。
+description: 追跡Issue（未解決事項の育成管理単位）の論理スキーマと操作能力を提供する課題管理 Capability Skill。起票からクローズ・再オープンまでの操作知識を所有し、GitHub I/O は Custom Tool（agentdev_gh）経由で行う。USE FOR: 追跡Issueの起票と状態遷移、Comment 更新・削除の適用可否判断、重複回避のための既存追跡Issue検索、保留理由と再評価条件の整理、解決結論と反映状態の追跡、クローズ前提の反映確認、複数 workflow からの利用。DO NOT USE FOR: GitHub I/O の実行手続き（agentdev_gh の責務）、物理ラベル写像の再実装（Tool 内実装の責務）、Case Issue の管理（case-open/case-run/case-close の責務）、Decision/REQ/Design 等の正規成果物の更新実行（各所有能力の責務）、Intake/Learning の検出事項・学びの管理、RU の生成と統合。
 ---
 
 # `agentdev-issue-tracking`
@@ -19,34 +19,13 @@ description: 追跡Issue（課題、ToDo、アイデア、リスク等の未解�
 
 ## 論理スキーマ（要約）
 
-| 項目 | 値域、規約 |
-|---|---|
-| role | `tracking`（追跡Issue）/ `case`（Case Issue）。機械判定可能 |
-| kind | `problem`（問題）、`idea`（アイデア）、`task`（作業）、`risk`（リスク） |
-| 状態 | 起票、検討中、保留、実行準備完了、解決済み、クローズ済みの 6 状態 |
-| 解決済み | 結論の確定を意味する。クローズ済みは必要な反映の完了または反映不要の確認完了を意味する |
 | 検討経過 | Issue コメントを正規の時系列履歴とする。本文内へ独自の追記専用ログを二重保持しない |
-| 本文 | 現在状態の理解のための要約・構造化情報を中心とする（標準構造は後述） |
+詳細は [logical-schema-summary.md](references/logical-schema-summary.md) を参照。
 
 ## 本文標準構造
 
 追跡Issue本文は次のセクションを標準構造として保持する。起票時に反映先・クローズ確認を含めない（反映先の決め打ち回避）。不要なセクションは省略できる。
-
-- 件名（title）
-- kind（problem、idea、task、risk のいずれかを示す項目）
-- 状態保持節（非終端追跡Issue状態の現在値を保持する。起票時の初期値は 起票）
-- 背景
-- 影響
-- 関連成果物
-- 選択肢
-- 判断材料
-- 不足情報
-- 保留理由と再評価条件（保留状態のみ必須）
-- 解決結論（解決済みのみ必須）
-- 反映先と反映状態（解決後に記録）
-- 関連 Case Issue への参照（実行確定時に記録）
-
-kind と非終端状態は GitHub ラベルへ写像せず、本文標準構造の項目（kind、状態保持節）として表現する。Tool 操作契約は kind と trackingState を受理・導出しない（契約外フィールドは副作用発生前に invalid-input で拒否される）。起票時には本文標準構造の kind 項目と状態保持節の初期値（起票）を本文へ生成すること。
+詳細は [issue-body-standard-structure.md](references/issue-body-standard-structure.md) を参照。
 
 ## 状態遷移と Tool 操作の対応（要約）
 
@@ -68,13 +47,8 @@ kind と非終端状態は GitHub ラベルへ写像せず、本文標準構造�
 
 ## Comment 利用規律（検討経過の更新と削除）
 
-検討経過は Issue コメントを正規の時系列履歴とする。Comment 系操作のうち、検討経過の追加は `comment_create`、Comment の時系列読取は `comment_list` を使う。
-
-Comment の更新（`comment_update`）と削除（`comment_delete`）は、時系列履歴の整合を損なわない訂正（誤記修正、機密情報の除去、重複コメントの統合、直前誤投稿の訂正等）に限って適用し、履歴の意味を書き換える更新・削除は行わない。
-
 Comment 更新・削除の適用可否判断規律の正は本節の操作知識であり、単一参照点として本スキルが所有する。Comment 系操作を利用する workflow、skill は独自の判断基準を追加定義せず、本節へ従う。
-
-この規律は Comment の可変性を禁止せず、検討経過の本文内二重保持のみを禁止する（論理スキーマの検討経過行）。ローカル版では git 管理により、削除済みコメントも履歴から復旧可能である。
+詳細は [comment-discipline.md](references/comment-discipline.md) を参照。
 
 ## 保留・再評価・反映の意味論（要約）
 

@@ -3,6 +3,7 @@ implementation:
   src/common/skills/agentdev-workflow-backlog-auto/references/stage-execution.md:
     - REQ-041-017
     - REQ-114-006
+    - REQ-125-013
   src/common/skills/agentdev-workflow-backlog-auto/references/fan-in-and-reporting.md:
     - REQ-041-017
     - REQ-114-001
@@ -48,6 +49,7 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
   src/common/commands/agentdev/backlog-auto.md:
     - REQ-114-001
     - REQ-114-010
@@ -62,6 +64,8 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+  src/common/skills/agentdev-workflow-backlog-auto/references/termination-detail.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-backlog-auto/tests/handoff-checkpoint-pins.test.ts:
     - REQ-125-002

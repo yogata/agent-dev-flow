@@ -108,3 +108,14 @@ bun run src/common/skills/agentdev-epic-tracker/scripts/src/reflect.ts overall \
 ```
 
 出力は単一の JSON オブジェクト（`ok`、`body`、`applied`、`skipped`、全体評価モードでは `evaluation`）。`--epic-body` には直列化区間内で取得した最新本文を渡す。
+
+## per-Epic 単一書き手の排他制御と直列化
+
+
+closing 書き込み（case-close）と取りまとめ反映の書き込みは、Epic Issue 本文単位の同一排他制御の下で局所直列化される。
+
+- 直列化の単位は Epic Issue 本文単位（per-Epic）。Epic が異なれば並列でよい
+- 直列化区間の内部で「最新取得 → マージ → 更新」を行い、区間の外で読んだ本文を書き戻さない（lost update 防止）
+- 具体的な手順: gate 取得 → issue_read で最新本文取得 → マージ関数で部分更新 → issue_update → gate 解放（各判断順序節のとおり）
+- 更新失敗時は更新前に読んだ本文へ戻すのではなく、直列化 gate を再取得して最新取得からやり直す（古い本文の書き戻しは lost update の原因）
+- lock / queue の実装方式は指定しない（同一プロセス内は `createEpicWriteGate`、プロセス間は再読込ループによる競合検出と再試行で同等の排他を実現する）

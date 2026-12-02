@@ -178,3 +178,13 @@ learning-promote、intake-promote、inspect-promote の3系統を、系統相互
 ## 直列化キュー
 
 詳細は [stage2-queue-and-state.md](stage2-queue-and-state.md) を参照。
+
+## STEP 一覧の STEP-1〜3 対応行
+
+SKILL.md 制御平面（STEP 一覧）表の STEP-1〜3 行であり、対応する詳細は本ファイルの各 STEP 節である。
+
+| STEP | 名称 | 結果 |
+|---|---|---|
+| STEP-1 | 開始時刻記録・進行状態初期化 | 初期化 |
+| STEP-2 | stage 1: inspect-docs | 検出事項またはなし |
+| STEP-3 | stage 2: 昇格3系統 | 系統別結果 |
