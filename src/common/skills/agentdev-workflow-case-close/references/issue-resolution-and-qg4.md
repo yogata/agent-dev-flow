@@ -84,6 +84,7 @@ Issue 本文の完了条件チェックボックスを最終評価・更新し�
 - **完了条件単位の最終評価**: 達成判定は正規契約から評価範囲・期待結果・反例条件・許容除外を導出し、pass / fail / blocked / not applicable で区別する（not applicable は正規契約で説明できる場合だけ許可）。形式的一致だけを達成証拠にせず、全称条件では反例探索し、工程状態を証明へ循環利用しない。構造的検査は `scripts/src/final-acceptance.ts` の `evaluateFinalAcceptance` で行い、既存の QG-4 判定手順が消費する決定的検査であり、新しい品質ゲート、新しい結果状態、恒久的な受け入れ義務台帳を構成しない。詳細は [final-acceptance-evaluation.md](final-acceptance-evaluation.md) を参照する
 - **受入評価の母集団導入と終了操作への接続**: 母集団は正規完了条件から独立取得し、実行担当の報告は照合対象（条件削除・重複・空化は突合で検出し拒否）。空状態は3状態を区別し抽出失敗を「条件なし」へ変換しない。拒否・未確定時は STEP-5 の issue_close と E1〜E6 へ進まず、理由と未成立条件を記録して修正・再検証へ戻す。終了操作許可判定は `isCloseOperationPermitted`。詳細は [final-acceptance-evaluation.md](final-acceptance-evaluation.md) を参照する
 - 手順、再 grep/再検査/再計測、再読込 VERIFY、未達残存時の停止、test strategy 処理完了確認（未処理項目残存時は構造化エラーで停止）の詳細は `agentdev-quality-gates` の QG-4 を参照
+- mergeable 取得ポーリング、完了条件チェックボックス抽出、traceability check、full integrity suite、textlint 最終検査の機械工程は `scripts/src/close_mechanical_steps.ts`（phase: pre-merge / post-merge）の呼び出しで実行する。報告 JSON の意味レビューと状態遷移はモデルが `agentdev_gh` 経由で担当する
 - PR 存在確認
 - **verify-only closure の QG-4 達成判定（SSoT コメント参照）**: PR も carrier commit も存在しない完了では、case-run が記録した SSoT コメントの実行コマンド列と検証結果を判定根拠とする（検証証跡の恒久記録の正。3検査記録・新規違反 0・N/M 突合・コマンド列の再実行可能性を確認）。SSoT コメント不在・記載欠落時は QG-4 不合格として完了扱いにしない。docs_chore 特例は対象外。詳細は [final-acceptance-evaluation.md](final-acceptance-evaluation.md) を参照する
 
