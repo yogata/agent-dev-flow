@@ -14,6 +14,9 @@ implementation:
     - REQ-125-015
     - REQ-125-019
     - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/SKILL.md:
+    - REQ-125-018
+    - REQ-125-016
   # Wave-2 unit #4308 (implementation)
   src/common/skills/agentdev-workflow-case-run/scripts/run-gate.ts:
     - REQ-125-001
@@ -327,6 +330,9 @@ verification:
     - REQ-125-015
     - REQ-125-019
     - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/scripts/tests/validate_checkpoint.test.ts:
+    - REQ-125-018
+    - REQ-125-016
   # Wave-2 unit #4308 (verification)
   src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
     - REQ-125-016

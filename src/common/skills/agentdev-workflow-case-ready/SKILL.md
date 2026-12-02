@@ -98,6 +98,10 @@ Decision 受理（STEP-3）と execution contract 確定（STEP-4）に正規成
 - **Decision 受理の冪等**: 既に accepted の Decision に重複する状態遷移や承認記録を生成しない
 - **本文 verbatim とファイル経由**: Root Case 本文・Issue 本文は `agentdev_gh` の操作引数としてそのまま渡し（`POL-gh-io-delegation`）、長文は一時ファイル経由で Markdown 行構造を保持する
 
+## 局所読取と checkpoint 引き継ぎ
+
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。Issue・PR・Git 状態などの正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。手順の詳細は [references/local-read-and-checkpoint.md](references/local-read-and-checkpoint.md) を参照する。
+
 ## See Also
 
 - **`<workflows/workflow-skill-model>` Design**: Workflow Skill 固有契約の正規所有者（タイトル書式は `<workflows/issue-title-policy>` Design 参照）

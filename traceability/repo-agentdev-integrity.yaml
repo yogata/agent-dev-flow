@@ -65,6 +65,7 @@ verification:
     - REQ-125-005
     - REQ-125-004
     - REQ-027-002
+    - REQ-125-013
   src/common/skills/repo-agentdev-integrity/scripts/tests/workflow_trigger.test.ts:
     - REQ-002-003
     - REQ-002-008
