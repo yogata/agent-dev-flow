@@ -17,7 +17,7 @@
   "stage_progress": {
     "stage_4_req_define": "completed",
     "stage_5_case_auto": "completed",
-    "stage_6_completion_check": "in_progress",
+    "stage_6_completion_check": "completed",
     "stage_7_release": "pending"
   },
   "release_status": {
