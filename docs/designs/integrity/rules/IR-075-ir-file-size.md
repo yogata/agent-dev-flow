@@ -31,7 +31,9 @@ detection_method_class: machine-check
 
 ## severity
 
-strict（行数または UTF-8 バイト数の機械判定）
+strict（行数または UTF-8 バイト数の機械判定）。
+検出違反の報告水準は error とする（RuleViolation.severity。正規整合性検査を失敗させる
+hard fail。二段階執行の第 2 段階〔DEC-078 決定2〕）。
 
 ## exemption
 
