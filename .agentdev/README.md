@@ -27,7 +27,7 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 | `install-state.json` | 導入済み配布版の記録と配置選択（`selectedAgents`。4エージェントの選択集合の原本記録） | install.ps1 apply（完了時に記録、省略時選択の継承元） | install.ps1 check（記録版と配布版の版比較）、install.ps1 の省略時選択継承 | 永続。旧痕跡がある間は記録を更新しない（/agentdev/migrate の案内対象） |
 | `extensions/skills/*.yaml`（配下に `internal.yaml` を含む） | プロジェクト固有 extension（workflow/capability skill の委譲先・文脈・検査の追加設定。配置と kind literal の正規定義は project-extensions Design） | プロジェクト側の設定維持（利用者と各工程の設定更新） | project extensions resolver（`agentdev-project-extensions` skill）と deterministic checker（check_extensions） | 永続（git管理対象。プロジェクト固有設定として維持） |
 
-状態表の約束対象は上記の正規状態の領域に限定する。正規状態でない実行時キャッシュ・検証記録・設定・一時領域（`cache/`・`close-acceptance/`・`config/`・`tmp/`）は本表の約束対象外とする。`config/github-route.json` は Codex と Antigravity の GitHub 実行経路の設定（値は plugin / gh）であり、切替の公開入口（`scripts/switch-github-route.ps1`）が利用者の明示判断で書き、両ホスト接続領域の adapter が GitHub 操作の前に読む。記録のないホストはプラグイン経路として扱う。
+状態表の約束対象は上記の正規状態の領域に限定する。正規状態でない実行時キャッシュ・検証記録・設定・一時領域（`cache/`・`close-acceptance/`・`config/`・`tmp/`）は本表の約束対象外とする。
 
 
 ## .agentdev/ の性質

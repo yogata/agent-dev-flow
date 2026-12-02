@@ -4,8 +4,6 @@ implementation:
     - REQ-029-012
     - REQ-097-001
     - REQ-099-020
-    - REQ-009-055
-    - REQ-099-033
   THIRD-PARTY-NOTICES.md:
     - REQ-029-013
   src/opencode/plugins/agentdev-textlint-guard/.gitignore:
