@@ -1,11 +1,11 @@
 // ADF-COVERS(verification): REQ-035-021
 //
 // Existence verification for REQ-035-021 (並列兄弟 branch 実差分交差確認):
-//   - the distribution reference (references/single.md) carries the runtime
-//     procedure section with the four procedure elements (兄弟 branch 変更
-//     ファイルの取得〔merge-base 起点の差分〕、交差判定、検出時の警告と
-//     調整記録、取得不能時の報告〔検査省略としない〕) and is NOT framed as
-//     a pre-delegation gate (STEP-S3) obligation;
+//   - the distribution references (references/single.md + references/
+//     sibling-cross-check.md) carry the runtime procedure section with the
+//     four procedure elements (兄弟 branch 変更ファイルの取得〔merge-base 起点の
+//     差分〕、交差判定、検出時の警告と調整記録、取得不能時の報告〔検査省略と
+//     しない〕) and is NOT framed as a pre-delegation gate (STEP-S3) obligation;
 //   - the SKILL.md control plane references the procedure section;
 //   - the canonical Design section (docs/designs/commands/case-run.md) keeps
 //     the three mandatory statements: 警告・調整記録と case-close Level 1
@@ -23,6 +23,8 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
 const SINGLE_REL =
   "src/common/skills/agentdev-workflow-case-run/references/single.md";
+const SIBLING_REL =
+  "src/common/skills/agentdev-workflow-case-run/references/sibling-cross-check.md";
 const SKILL_REL = "src/common/skills/agentdev-workflow-case-run/SKILL.md";
 const DESIGN_REL = "docs/designs/commands/case-run.md";
 const SIDECAR_REL = "traceability/agentdev-workflow-case-run.yaml";
@@ -111,7 +113,7 @@ function reqIdsUnderArtifact(
 describe("REQ-035-021 配布 reference の実差分交差確認手順節", () => {
   const single = read(SINGLE_REL);
   const crossCheckSection = sectionBetween(
-    single,
+    read(SIBLING_REL),
     CROSS_CHECK_HEADING,
     SINGLE_SECTION_END,
   );

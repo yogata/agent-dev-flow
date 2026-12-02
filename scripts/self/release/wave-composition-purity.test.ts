@@ -39,10 +39,10 @@ const CASE_RUN_SKILL_REL =
   "src/common/skills/agentdev-workflow-case-run/SKILL.md";
 const CASE_RUN_DELEGATION_REL =
   "src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md";
-const CASE_AUTO_SKILL_REL =
-  "src/common/skills/agentdev-workflow-case-auto/SKILL.md";
-const CASE_AUTO_ORCH_REL =
-  "src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-orchestration.md";
+const CASE_AUTO_SLOT_QUEUE_REL =
+  "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-3.md";
+const CASE_AUTO_WAVE_REP_REL =
+  "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-4.md";
 const CASE_READY_STRUCT_REL =
   "src/common/skills/agentdev-workflow-case-ready/references/execution-structure.md";
 
@@ -279,8 +279,8 @@ describe("TS-002 Wave representation, persistence and resume (no cap)", () => {
   });
 
   test("distribution artifact forbids persisting runtime batches as Wave splits", () => {
-    const autoSkill = read(CASE_AUTO_SKILL_REL);
-    expect(autoSkill).toMatch(/runtime 上の batch や一時直列化を Wave 分割として永続化しない/);
+    const waveRep = read(CASE_AUTO_WAVE_REP_REL);
+    expect(waveRep).toMatch(/runtime 上の batch や一時直列化を Wave 分割として永続化しない/);
   });
 });
 
@@ -315,7 +315,7 @@ describe("TS-003 shared active Issue task cap across Epics", () => {
   test("nested case-run path gains no independent slot (distribution artifacts)", () => {
     const runSkill = read(CASE_RUN_SKILL_REL);
     const runDelegation = read(CASE_RUN_DELEGATION_REL);
-    const autoOrch = read(CASE_AUTO_ORCH_REL);
+    const autoOrch = read(CASE_AUTO_SLOT_QUEUE_REL);
     expect(runSkill).toMatch(/case-auto の管理外の実行枠（独立実行枠）を生成できない/);
     expect(runDelegation).toMatch(/委譲1件の実装実行委譲/);
     expect(autoOrch).toMatch(/Epic・Wave・Standard Issue を横断して active Issue task 数が上限（5）を超えない/);
@@ -352,7 +352,7 @@ describe("TS-004 empty-slot refill across Epics and Standard", () => {
   });
 
   test("distribution artifact pins mandatory cross-refill and no fixed batch", () => {
-    const autoOrch = read(CASE_AUTO_ORCH_REL);
+    const autoOrch = read(CASE_AUTO_SLOT_QUEUE_REL);
     expect(autoOrch).toMatch(/横断補充は best-effort でなく必須/);
     expect(autoOrch).toMatch(/最初に起動した全 task の完了を待つ固定 batch 方式を取らず、起動は実行進行中に継続する/);
   });
@@ -401,7 +401,7 @@ describe("TS-005 Wave convergence and dependency satisfaction are distinct", () 
   });
 
   test("admission is dependency-satisfaction-only via the slot queue (distribution artifacts)", () => {
-    const autoSkill = read(CASE_AUTO_SKILL_REL);
+    const autoSkill = read(CASE_AUTO_SLOT_QUEUE_REL);
     expect(autoSkill).toMatch(/依存充足ゲートとスロット型キュー/);
     expect(autoSkill).toMatch(/blocked、failed、delegation-unavailable は依存充足とはみなさない/);
   });
@@ -437,7 +437,7 @@ describe("TS-006 resume accounting: no double start, no cap overflow", () => {
   });
 
   test("distribution artifact pins resume accounting rules", () => {
-    const autoSkill = read(CASE_AUTO_SKILL_REL);
+    const autoSkill = read(CASE_AUTO_SLOT_QUEUE_REL);
     expect(autoSkill).toMatch(/再開時は既存の active task を計上し、同一 Issue の二重起動と上限超過を防ぐ/);
     expect(autoSkill).toMatch(/状態不明の task は終了確認まで実行枠を解放せず、完了済み Issue を未完了に戻さない/);
   });
@@ -480,7 +480,7 @@ describe("TS-007 duplication detection use (conflict risk, not Wave split)", () 
 
   test("distribution artifacts pin the new meaning (no Wave split on file overlap)", () => {
     const structDoc = read(CASE_READY_STRUCT_REL);
-    const autoOrch = read(CASE_AUTO_ORCH_REL);
+    const autoOrch = read(CASE_AUTO_SLOT_QUEUE_REL);
     expect(structDoc).toMatch(/ファイル重複のみを理由とした Wave 分離を処置に含めない/);
     expect(structDoc).toMatch(/検出不能として報告し、無重複扱いしない/);
     expect(structDoc).toMatch(/成果の成立順序への依存（一方が作成する成果を他方が利用する等）が確認された場合は、それを意味的依存として Wave 構成に反映する/);

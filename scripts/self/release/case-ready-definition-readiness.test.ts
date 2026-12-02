@@ -42,7 +42,9 @@ const REF_STRUCT_REL =
 const REF_READY_REL =
   "src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md";
 const REF_OPEN_PR_REL =
-  "src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md";
+  "src/common/skills/agentdev-workflow-case-open/references/definition-pr-adjacent-procedures.md";
+const REF_PREP_SCRIPT_REL =
+  "src/common/skills/agentdev-workflow-case-open/references/prepare-definition-pr-script.md";
 const TPL_ROOT_REL =
   "src/common/skills/agentdev-workflow-templates/templates/case-ready/root-case.md";
 const TPL_REPORT_REL =
@@ -100,7 +102,7 @@ const ROW_ANCHORS: Array<[string, string, RegExp]> = [
   ["REQ-061-027", REF_READY_REL, /merge 済み Definition（設計PR）を再利用/],
   ["REQ-061-028", REF_DEF_REL, /ready へ遷移せず、既存 PR を保持/],
   ["REQ-061-044", REF_DEF_REL, /merge 判定の前に当該 acceptance_gates の内容を確認する/],
-  ["REQ-061-045", REF_DEF_REL, /coverage 確認の対象は新規要件行のみではなく、既存要件行を含む/],
+  ["REQ-061-045", REF_DEF_REL, /coverage 確認の対象は新規要件行のみではなく既存要件行を含み/],
   ["REQ-061-046", REF_DEF_REL, /frontmatter `updated` を再実測し、設計PR 差分と一致することを確認してから merge する/],
 ];
 
@@ -358,10 +360,11 @@ describe("Definition merge-time re-measurement and machine-step order agreement"
   });
 
   test("machine-step procedure order matches the committed-HEAD execution order", () => {
-    expect(openPrDoc).toContain(
+    const scriptDoc = read(REF_PREP_SCRIPT_REL);
+    expect(scriptDoc).toContain(
       "明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで",
     );
-    expect(openPrDoc).toContain("commit 済み HEAD に対して実行する");
+    expect(scriptDoc).toContain("commit 済み HEAD に対して実行する");
   });
 
   test("case-open STEP-4 reference pins the worktree junction propagation pre-check", () => {
