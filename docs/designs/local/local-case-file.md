@@ -163,11 +163,11 @@ PR 系操作の対象解決（拡張）:
 - Comment 操作（comment_create、comment_list、comment_update、comment_delete）の読み替え先は role により分岐する: role: tracking は `## 検討経過`、role: case は `## 作業ログ` 等の Case 実行のコメント相当情報セクション。両 role のコメント相当エントリは同一の物理形式を採用する
 - コメント相当エントリは安定したコメント識別子を持つ。見出し形式を `### c{NN} {ISO 8601}` とし、commentId の物理表現は `issue-{NNNN}-c{NN}`（公開型は文字列）とする
 - 採番はローカルIssueの frontmatter 項目 `comment_seq`（任意項目。初回コメント書込時に初期化し単調増加）を最高水位標として管理し、削除による欠番は再利用しない。同一Issueへのコメント操作は逐次実行を前提とする（既存の採番前提と同一）
-- role: case の既存の無区切り作業ログ内容は、初回のコメント操作時に先頭エントリ c01 として束ねる（過去分の分割不能に伴う等価性の明示的制約）。新規コメントは c02 以降に採番する
+- role: case では、セクション先頭の無区切り作業ログ本文（見出しのない旧形式領域）がある場合、Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）
 - comment_list は全エントリを commentId、body、createdAt、updatedAt（未更新なら createdAt と同一値）、url（当該ローカルIssueファイルの絶対パス）で返す
 - comment_update は対象エントリの本文を置換し updated_at を更新する。comment_delete は対象エントリを除去する（git 履歴から復旧可能）
-- 旧形式（`### {ISO 8601}` 見出しのみ）の既存エントリは、最初のコメント書込操作の一部として冪等に新形式へ移行する
-- コメント書込（新規採番・旧形式移行を含む）はファイル全体の原子的書込み（一時ファイル書込み後にリネーム）で行う
+- 採番なしの旧形式エントリ（`### {ISO 8601 日時}` のみの見出し）は解釈・移行せず Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）
+- コメント書込（新規採番を含む）はファイル全体の原子的書込み（一時ファイル書込み後にリネーム）で行う
 - case 系 workflow の作業ログ追記は comment_create 経由とし、issue_update による本文全体置換の際はコメントエントリ構造を保持して round-trip する
 
 共通メタデータ表は `comment_seq`（数値、任意、コメント採番の最高水位標）を持つ。`src/common/tools/agentdev-gh/local/case-schema/` の機械可読定義（case-file.md、headings.yaml 等）は本拡張に合わせて更新済みである。
