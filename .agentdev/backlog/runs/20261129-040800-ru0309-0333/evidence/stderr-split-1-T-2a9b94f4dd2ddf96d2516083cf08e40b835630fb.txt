@@ -1,0 +1,13 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+
+src\common\skills\repo-agentdev-integrity\scripts\tests\case_run_scripts_typecheck.test.ts:
+[REQ-117-007 skip] case-run scripts の依存（typescript・@types/bun）が未解決のため skip。正規整備手段: bun install --cwd src/common/skills/agentdev-workflow-case-run/scripts
+fatal: path 'src/common/skills/agentdev-e2e-adv/SKILL.md' does not exist in 'HEAD'
+
+src\common\skills\repo-agentdev-integrity\scripts\tests\local_package_typecheck.test.ts:
+[REQ-113-002 skip] local package の依存（typescript・@types/bun）が未解決のため skip。正規整備手段: bun install --cwd src/common/tools/agentdev-gh/local
+
+ 1556 pass
+ 0 fail
+ 5509 expect() calls
+Ran 1556 tests across 42 files. [18.15s]

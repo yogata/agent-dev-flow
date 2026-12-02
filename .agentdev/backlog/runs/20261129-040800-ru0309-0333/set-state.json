@@ -41,7 +41,36 @@
       "summary": "scripts/self/ の pin テスト 6 ファイル (20 試験) を文書分割後の現行参照へ追随した。bun test ./scripts/ は 410 pass / 20 fail から 430 pass / 0 fail になった。配布文書の変更はなし。",
       "verification": "bun test ./scripts/ 430 pass / 0 fail (20 files)。bun test ./src/common/skills/repo-agentdev-integrity/scripts/ 1556 pass / 0 fail。pre-push hook 通過 (全量整合性 OK 24 / NG 0)。case-close 機械工程 pre-merge 12 step all pass、終了判定記録 accepted で issue_close 済み。"
     },
-    "pre_release_suite": null,
+    "pre_release_suite": {
+      "status": "passed",
+      "run_at": "2026-12-02T16:28:00+09:00",
+      "target_commit": "2a9b94f4dd2ddf96d2516083cf08e40b835630fb",
+      "environment": "worktree .worktrees/4244-chore (対象コミットの detached checkout)、Windows 11、bun 1.3.6。.opencode/skills/ と .opencode/plugins/ の junction は worktree へ未伝播",
+      "suite_results": {
+        "split_1": "bun test ./src/common/skills/repo-agentdev-integrity/scripts/ (正規形 ./.opencode/skills/repo-agentdev-integrity/scripts/ の src 同等経路。worktree のコピー投影にはテストがない) | exit 0 | 1556 pass / 0 fail / 0 skip | Ran 1556 tests across 42 files [18.15s]",
+        "split_2": "bun test ./src/ | exit 0 | 4250 pass / 0 fail / 0 skip | Ran 4250 tests across 188 files [123.73s] | .opencode/plugins/ のテストファイル (src/opencode/plugins/ 配下) を含む",
+        "split_3": "bun test ./scripts/ | exit 0 | 430 pass / 0 fail / 0 skip | Ran 430 tests across 20 files [231.42s] | 正規形は bun test ./.opencode/plugins/ ./scripts/。.opencode/plugins は worktree へ未伝播のため ./scripts/ のみ実施し、plugins 部は分割②で実施"
+      },
+      "skip_remedy": "旧対象コミットで検出した skip 2 件 (case_run_scripts_typecheck, local_package_typecheck) は、正規整備手段 bun install --frozen-lockfile (src/common/skills/agentdev-workflow-case-run/scripts と src/common/tools/agentdev-gh/local) で解消し、skip 0 件で実行した。dbbb6cce2..対象コミット間に package.json / bun.lock の変更はない",
+      "supplementary": {
+        "autogen_freshness": "検査索引ファイル数 6、検出鮮度違反 0 件 (exit 0)",
+        "cli_full_integrity": "pre-push hook (対象コミットの push 時): OK 24 / NG 0 / Warning 0 / Error 0",
+        "lint_skills": "ok 732 / ng 1 / warning 28 / info 1。NG は AG-005 (description length 600): agentdev-host-github-guidance の description が 610 字。当該 SKILL.md の最終変更は ec6b120f5 (#4235、2026-11-28) で v5.2.6 以降に導入された既存事象。QG-4 正規形 (3 cwd 分割) と pre-push hook の対象外"
+      },
+      "evidence_files": [
+        "stdout-split-1-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stderr-split-1-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stdout-split-2-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stderr-split-2-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stdout-split-3-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stderr-split-3-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb.txt",
+        "stdout-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb-autogen-freshness.txt",
+        "stderr-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb-autogen-freshness.txt",
+        "stdout-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb-lint-skills.txt",
+        "stderr-T-2a9b94f4dd2ddf96d2516083cf08e40b835630fb-lint-skills.txt"
+      ],
+      "evidence_dir": ".agentdev/backlog/runs/20261129-040800-ru0309-0333/evidence/"
+    },
     "tag_pushed": false,
     "release_draft": null
   },

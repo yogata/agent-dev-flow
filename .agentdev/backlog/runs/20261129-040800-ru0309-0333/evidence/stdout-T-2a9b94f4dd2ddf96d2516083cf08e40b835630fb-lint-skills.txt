@@ -1,0 +1,4862 @@
+{
+  "timestamp": "2026-12-02T07:09:32.415Z",
+  "script": "lint_skills.ts",
+  "profile": "source",
+  "scanned": {
+    "skills": 55,
+    "ag005_skills": 55
+  },
+  "summary": {
+    "ok": 732,
+    "ng": 1,
+    "warning": 28,
+    "info": 1
+  },
+  "summaryNotes": [
+    "NG は検証不通過、Warning は傾向管理として区別して報告する（REQ-010-082）。本文予算の警告は報告のみとし、それ以外の Warning は exit code 1 を駆動する。",
+    "description 集約予算超過（warning）の解消は、次回 skill 変更時の top 層からの description 削減による漸進回収とする（REQ-010-082 の運用方針。一括削減は行わない）。"
+  ],
+  "results": [
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions/SKILL.md has 98 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-adversarial-review/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-adversarial-review matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-adversarial-review has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-adversarial-review declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-adversarial-review declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-adversarial-review See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-adversarial-review referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-adversarial-review/SKILL.md has 131 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-adversarial-review uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory/SKILL.md has 101 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics/SKILL.md has 143 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-artifact-validation/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-artifact-validation matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-artifact-validation has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-artifact-validation declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-artifact-validation declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-artifact-validation See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-artifact-validation has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-artifact-validation/SKILL.md has 110 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-artifact-validation uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-backlog-integration/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-backlog-integration matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-backlog-integration has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-backlog-integration declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-backlog-integration declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-backlog-integration See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-backlog-integration referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-backlog-integration/SKILL.md has 66 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-backlog-integration uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter/SKILL.md has 59 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-command-authoring/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-command-authoring matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-command-authoring has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-command-authoring declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-command-authoring declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-command-authoring See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-command-authoring referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-command-authoring/SKILL.md has 168 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-command-authoring uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-conventional-commits/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-conventional-commits matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-conventional-commits has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-conventional-commits declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-conventional-commits declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-conventional-commits has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-conventional-commits has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-conventional-commits/SKILL.md has 63 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-conventional-commits uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager/SKILL.md has 180 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines/SKILL.md has 148 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-design-file-manager/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-design-file-manager matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-design-file-manager has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-design-file-manager declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-design-file-manager declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-design-file-manager See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-design-file-manager referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-design-file-manager/SKILL.md has 174 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-design-file-manager uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics/SKILL.md has 58 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-epic-tracker/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-epic-tracker matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-epic-tracker has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-epic-tracker declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-epic-tracker declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-epic-tracker See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-epic-tracker referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-epic-tracker/SKILL.md has 132 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-epic-tracker uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-git-worktree/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-git-worktree matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-git-worktree has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-git-worktree declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-git-worktree declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-git-worktree has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-git-worktree referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-git-worktree/SKILL.md has 68 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-git-worktree uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance/SKILL.md has 57 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-inspect-skills/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-inspect-skills matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-inspect-skills has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-inspect-skills declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-inspect-skills declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-inspect-skills See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-inspect-skills referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-inspect-skills/SKILL.md has 123 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-inspect-skills uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline/SKILL.md has 61 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-issue-management/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-issue-management matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-issue-management has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-issue-management declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-issue-management declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-issue-management has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-issue-management referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-issue-management/SKILL.md has 63 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-issue-management uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-issue-tracking/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-issue-tracking matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-issue-tracking has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-issue-tracking declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-issue-tracking declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-issue-tracking See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-issue-tracking referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-issue-tracking/SKILL.md has 110 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-issue-tracking uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-learning-capture/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-learning-capture matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-learning-capture has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-learning-capture declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-learning-capture declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-learning-capture See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-learning-capture referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-learning-capture/SKILL.md has 93 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-learning-capture uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline/SKILL.md has 106 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration/SKILL.md has 129 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-project-extensions/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-project-extensions matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-project-extensions has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-project-extensions declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-project-extensions declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-project-extensions has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-project-extensions referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-project-extensions/SKILL.md has 205 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-project-extensions uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-quality-gates/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-quality-gates matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-quality-gates has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-quality-gates declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-quality-gates declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-quality-gates See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-quality-gates referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-quality-gates/SKILL.md has 78 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-quality-gates uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-req-analysis/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-req-analysis matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-req-analysis has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-analysis declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-analysis declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-req-analysis See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-req-analysis referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-req-analysis/SKILL.md has 107 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-req-analysis uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-req-file-manager/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-req-file-manager matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-req-file-manager has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-file-manager declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-file-manager declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-req-file-manager See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-req-file-manager referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-req-file-manager/SKILL.md has 157 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-req-file-manager uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics/SKILL.md has 35 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-skill-authoring/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-skill-authoring matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-skill-authoring has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-skill-authoring declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-skill-authoring declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-skill-authoring has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-skill-authoring referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-skill-authoring/SKILL.md has 94 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-skill-authoring uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-skill-resolution/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-skill-resolution matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-skill-resolution has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-skill-resolution declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-skill-resolution declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-skill-resolution See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-skill-resolution referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-skill-resolution/SKILL.md has 76 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-skill-resolution uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-traceability/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-traceability matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-traceability has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-traceability declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-traceability declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-traceability has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-traceability referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-traceability/SKILL.md has 113 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-traceability uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto/SKILL.md has 107 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review/SKILL.md has 97 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto/SKILL.md has 64 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close/SKILL.md has 65 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open/SKILL.md has 92 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready/SKILL.md has 110 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise/SKILL.md has 106 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run/SKILL.md has 65 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs/SKILL.md has 113 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote/SKILL.md has 95 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote/SKILL.md has 90 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote/SKILL.md has 83 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle/SKILL.md has 113 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate/SKILL.md has 69 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration/SKILL.md has 109 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update/SKILL.md has 77 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review/SKILL.md has 118 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create/SKILL.md has 119 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update/SKILL.md has 128 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition/SKILL.md has 106 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define/SKILL.md has 84 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-routing/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-routing matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-routing has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-routing declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-routing declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-routing has no See Also references to check"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-routing has no resource references to check"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-routing/SKILL.md has 40 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-routing uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "agentdev-workflow-templates/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "agentdev-workflow-templates matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "agentdev-workflow-templates has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-templates declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "agentdev-workflow-templates declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "agentdev-workflow-templates See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "agentdev-workflow-templates referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "agentdev-workflow-templates/SKILL.md has 138 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "ok",
+      "message": "agentdev-workflow-templates uses agentdev- prefix"
+    },
+    {
+      "category": "Structure",
+      "check": "SKILL.md existence",
+      "level": "ok",
+      "message": "repo-agentdev-integrity/SKILL.md exists"
+    },
+    {
+      "category": "Structure",
+      "check": "Directory naming vs frontmatter name",
+      "level": "ok",
+      "message": "repo-agentdev-integrity matches frontmatter"
+    },
+    {
+      "category": "Content",
+      "check": "Description presence",
+      "level": "ok",
+      "message": "repo-agentdev-integrity has description"
+    },
+    {
+      "category": "Content",
+      "check": "USE FOR trigger",
+      "level": "ok",
+      "message": "repo-agentdev-integrity declares USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "DO NOT USE FOR trigger",
+      "level": "ok",
+      "message": "repo-agentdev-integrity declares DO NOT USE FOR"
+    },
+    {
+      "category": "Content",
+      "check": "See Also references",
+      "level": "ok",
+      "message": "repo-agentdev-integrity See Also references all valid"
+    },
+    {
+      "category": "References",
+      "check": "Resource references",
+      "level": "ok",
+      "message": "repo-agentdev-integrity referenced resources all exist"
+    },
+    {
+      "category": "References",
+      "check": "SKILL.md bloat",
+      "level": "ok",
+      "message": "repo-agentdev-integrity/SKILL.md has 78 lines (within 500 line limit)"
+    },
+    {
+      "category": "Namespace",
+      "check": "agentdev- prefix",
+      "level": "info",
+      "message": "repo-agentdev-integrity does not use agentdev- prefix",
+      "file": "repo-agentdev-integrity"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions description is 483 chars (within 600)",
+      "file": "agentdev-adopted-conventions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions description has no soft guard marker word",
+      "file": "agentdev-adopted-conventions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions description has no internal ID",
+      "file": "agentdev-adopted-conventions"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-adopted-conventions keeps USE FOR triggers in a single place",
+      "file": "agentdev-adopted-conventions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-adversarial-review description is 260 chars (within 600)",
+      "file": "agentdev-adversarial-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-adversarial-review description has no soft guard marker word",
+      "file": "agentdev-adversarial-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-adversarial-review description has no internal ID",
+      "file": "agentdev-adversarial-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-adversarial-review keeps USE FOR triggers in a single place",
+      "file": "agentdev-adversarial-review"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11383 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-adversarial-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory description is 318 chars (within 600)",
+      "file": "agentdev-architecture-advisory"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory description has no soft guard marker word",
+      "file": "agentdev-architecture-advisory"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory description has no internal ID",
+      "file": "agentdev-architecture-advisory"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-architecture-advisory keeps USE FOR triggers in a single place",
+      "file": "agentdev-architecture-advisory"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics description is 506 chars (within 600)",
+      "file": "agentdev-artifact-semantics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics description has no soft guard marker word",
+      "file": "agentdev-artifact-semantics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics description has no internal ID",
+      "file": "agentdev-artifact-semantics"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-artifact-semantics keeps USE FOR triggers in a single place",
+      "file": "agentdev-artifact-semantics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-artifact-validation description is 423 chars (within 600)",
+      "file": "agentdev-artifact-validation"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-artifact-validation description has no soft guard marker word",
+      "file": "agentdev-artifact-validation"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-artifact-validation description has no internal ID",
+      "file": "agentdev-artifact-validation"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-artifact-validation keeps USE FOR triggers in a single place",
+      "file": "agentdev-artifact-validation"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-backlog-integration description is 330 chars (within 600)",
+      "file": "agentdev-backlog-integration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-backlog-integration description has no soft guard marker word",
+      "file": "agentdev-backlog-integration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-backlog-integration description has no internal ID",
+      "file": "agentdev-backlog-integration"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-backlog-integration keeps USE FOR triggers in a single place",
+      "file": "agentdev-backlog-integration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter description is 279 chars (within 600)",
+      "file": "agentdev-case-run-execution-adapter"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter description has no soft guard marker word",
+      "file": "agentdev-case-run-execution-adapter"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter description has no internal ID",
+      "file": "agentdev-case-run-execution-adapter"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-case-run-execution-adapter keeps USE FOR triggers in a single place",
+      "file": "agentdev-case-run-execution-adapter"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11215 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-case-run-execution-adapter"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-command-authoring description is 394 chars (within 600)",
+      "file": "agentdev-command-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-command-authoring description has no soft guard marker word",
+      "file": "agentdev-command-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-command-authoring description has no internal ID",
+      "file": "agentdev-command-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-command-authoring keeps USE FOR triggers in a single place",
+      "file": "agentdev-command-authoring"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10908 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-command-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-conventional-commits description is 237 chars (within 600)",
+      "file": "agentdev-conventional-commits"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-conventional-commits description has no soft guard marker word",
+      "file": "agentdev-conventional-commits"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-conventional-commits description has no internal ID",
+      "file": "agentdev-conventional-commits"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-conventional-commits keeps USE FOR triggers in a single place",
+      "file": "agentdev-conventional-commits"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager description is 286 chars (within 600)",
+      "file": "agentdev-decision-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager description has no soft guard marker word",
+      "file": "agentdev-decision-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager description has no internal ID",
+      "file": "agentdev-decision-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-decision-file-manager keeps USE FOR triggers in a single place",
+      "file": "agentdev-decision-file-manager"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11899 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-decision-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines description is 276 chars (within 600)",
+      "file": "agentdev-decision-guidelines"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines description has no soft guard marker word",
+      "file": "agentdev-decision-guidelines"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines description has no internal ID",
+      "file": "agentdev-decision-guidelines"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-decision-guidelines keeps USE FOR triggers in a single place",
+      "file": "agentdev-decision-guidelines"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10497 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-decision-guidelines"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-design-file-manager description is 433 chars (within 600)",
+      "file": "agentdev-design-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-design-file-manager description has no soft guard marker word",
+      "file": "agentdev-design-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-design-file-manager description has no internal ID",
+      "file": "agentdev-design-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-design-file-manager keeps USE FOR triggers in a single place",
+      "file": "agentdev-design-file-manager"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11737 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-design-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics description is 226 chars (within 600)",
+      "file": "agentdev-doc-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics description has no soft guard marker word",
+      "file": "agentdev-doc-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics description has no internal ID",
+      "file": "agentdev-doc-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-doc-diagnostics keeps USE FOR triggers in a single place",
+      "file": "agentdev-doc-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-epic-tracker description is 347 chars (within 600)",
+      "file": "agentdev-epic-tracker"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-epic-tracker description has no soft guard marker word",
+      "file": "agentdev-epic-tracker"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-epic-tracker description has no internal ID",
+      "file": "agentdev-epic-tracker"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-epic-tracker keeps USE FOR triggers in a single place",
+      "file": "agentdev-epic-tracker"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11725 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-epic-tracker"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-git-worktree description is 317 chars (within 600)",
+      "file": "agentdev-git-worktree"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-git-worktree description has no soft guard marker word",
+      "file": "agentdev-git-worktree"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-git-worktree description has no internal ID",
+      "file": "agentdev-git-worktree"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-git-worktree keeps USE FOR triggers in a single place",
+      "file": "agentdev-git-worktree"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ng",
+      "message": "description is 610 chars, exceeding the individual limit 600 (検証不通過, RU-0018 層1)",
+      "file": "agentdev-host-github-guidance",
+      "evidence": "610 chars",
+      "expected": "<= 600"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance description has no soft guard marker word",
+      "file": "agentdev-host-github-guidance"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance description has no internal ID",
+      "file": "agentdev-host-github-guidance"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-host-github-guidance keeps USE FOR triggers in a single place",
+      "file": "agentdev-host-github-guidance"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-inspect-skills description is 458 chars (within 600)",
+      "file": "agentdev-inspect-skills"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-inspect-skills description has no soft guard marker word",
+      "file": "agentdev-inspect-skills"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-inspect-skills description has no internal ID",
+      "file": "agentdev-inspect-skills"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-inspect-skills keeps USE FOR triggers in a single place",
+      "file": "agentdev-inspect-skills"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline description is 231 chars (within 600)",
+      "file": "agentdev-intake-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline description has no soft guard marker word",
+      "file": "agentdev-intake-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline description has no internal ID",
+      "file": "agentdev-intake-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-intake-pipeline keeps USE FOR triggers in a single place",
+      "file": "agentdev-intake-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-issue-management description is 303 chars (within 600)",
+      "file": "agentdev-issue-management"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-issue-management description has no soft guard marker word",
+      "file": "agentdev-issue-management"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-issue-management description has no internal ID",
+      "file": "agentdev-issue-management"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-issue-management keeps USE FOR triggers in a single place",
+      "file": "agentdev-issue-management"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-issue-tracking description is 477 chars (within 600)",
+      "file": "agentdev-issue-tracking"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-issue-tracking description has no soft guard marker word",
+      "file": "agentdev-issue-tracking"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-issue-tracking description has no internal ID",
+      "file": "agentdev-issue-tracking"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-issue-tracking keeps USE FOR triggers in a single place",
+      "file": "agentdev-issue-tracking"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11135 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-issue-tracking"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-learning-capture description is 386 chars (within 600)",
+      "file": "agentdev-learning-capture"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-learning-capture description has no soft guard marker word",
+      "file": "agentdev-learning-capture"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-learning-capture description has no internal ID",
+      "file": "agentdev-learning-capture"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-learning-capture keeps USE FOR triggers in a single place",
+      "file": "agentdev-learning-capture"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline description is 273 chars (within 600)",
+      "file": "agentdev-learning-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline description has no soft guard marker word",
+      "file": "agentdev-learning-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline description has no internal ID",
+      "file": "agentdev-learning-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-learning-pipeline keeps USE FOR triggers in a single place",
+      "file": "agentdev-learning-pipeline"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11292 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-learning-pipeline"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration description is 512 chars (within 600)",
+      "file": "agentdev-phase-theme-collaboration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration description has no soft guard marker word",
+      "file": "agentdev-phase-theme-collaboration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration description has no internal ID",
+      "file": "agentdev-phase-theme-collaboration"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-phase-theme-collaboration keeps USE FOR triggers in a single place",
+      "file": "agentdev-phase-theme-collaboration"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11092 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-phase-theme-collaboration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-project-extensions description is 471 chars (within 600)",
+      "file": "agentdev-project-extensions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-project-extensions description has no soft guard marker word",
+      "file": "agentdev-project-extensions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-project-extensions description has no internal ID",
+      "file": "agentdev-project-extensions"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-project-extensions keeps USE FOR triggers in a single place",
+      "file": "agentdev-project-extensions"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11147 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-project-extensions"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-quality-gates description is 319 chars (within 600)",
+      "file": "agentdev-quality-gates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-quality-gates description has no soft guard marker word",
+      "file": "agentdev-quality-gates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-quality-gates description has no internal ID",
+      "file": "agentdev-quality-gates"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-quality-gates keeps USE FOR triggers in a single place",
+      "file": "agentdev-quality-gates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-req-analysis description is 295 chars (within 600)",
+      "file": "agentdev-req-analysis"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-req-analysis description has no soft guard marker word",
+      "file": "agentdev-req-analysis"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-req-analysis description has no internal ID",
+      "file": "agentdev-req-analysis"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-req-analysis keeps USE FOR triggers in a single place",
+      "file": "agentdev-req-analysis"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-req-file-manager description is 352 chars (within 600)",
+      "file": "agentdev-req-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-req-file-manager description has no soft guard marker word",
+      "file": "agentdev-req-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-req-file-manager description has no internal ID",
+      "file": "agentdev-req-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-req-file-manager keeps USE FOR triggers in a single place",
+      "file": "agentdev-req-file-manager"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10939 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-req-file-manager"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics description is 207 chars (within 600)",
+      "file": "agentdev-req-structure-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics description has no soft guard marker word",
+      "file": "agentdev-req-structure-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics description has no internal ID",
+      "file": "agentdev-req-structure-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-req-structure-diagnostics keeps USE FOR triggers in a single place",
+      "file": "agentdev-req-structure-diagnostics"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-skill-authoring description is 386 chars (within 600)",
+      "file": "agentdev-skill-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-skill-authoring description has no soft guard marker word",
+      "file": "agentdev-skill-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-skill-authoring description has no internal ID",
+      "file": "agentdev-skill-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-skill-authoring keeps USE FOR triggers in a single place",
+      "file": "agentdev-skill-authoring"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-skill-resolution description is 461 chars (within 600)",
+      "file": "agentdev-skill-resolution"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-skill-resolution description has no soft guard marker word",
+      "file": "agentdev-skill-resolution"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-skill-resolution description has no internal ID",
+      "file": "agentdev-skill-resolution"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-skill-resolution keeps USE FOR triggers in a single place",
+      "file": "agentdev-skill-resolution"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-traceability description is 522 chars (within 600)",
+      "file": "agentdev-traceability"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-traceability description has no soft guard marker word",
+      "file": "agentdev-traceability"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-traceability description has no internal ID",
+      "file": "agentdev-traceability"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-traceability keeps USE FOR triggers in a single place",
+      "file": "agentdev-traceability"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10633 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-traceability"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto description is 358 chars (within 600)",
+      "file": "agentdev-workflow-backlog-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto description has no soft guard marker word",
+      "file": "agentdev-workflow-backlog-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto description has no internal ID",
+      "file": "agentdev-workflow-backlog-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-backlog-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-auto description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-backlog-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review description is 203 chars (within 600)",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review description has no soft guard marker word",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review description has no internal ID",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-backlog-review description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11523 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-backlog-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto description is 567 chars (within 600)",
+      "file": "agentdev-workflow-case-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto description has no soft guard marker word",
+      "file": "agentdev-workflow-case-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto description has no internal ID",
+      "file": "agentdev-workflow-case-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-auto description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-case-auto"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close description is 200 chars (within 600)",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close description has no soft guard marker word",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close description has no internal ID",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-close description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11701 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-case-close"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open description is 261 chars (within 600)",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open description has no soft guard marker word",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open description has no internal ID",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-open description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10600 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-case-open"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready description is 303 chars (within 600)",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready description has no soft guard marker word",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready description has no internal ID",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-ready description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11447 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-case-ready"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise description is 392 chars (within 600)",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise description has no soft guard marker word",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise description has no internal ID",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-revise description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10617 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-case-revise"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run description is 418 chars (within 600)",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run description has no soft guard marker word",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run description has no internal ID",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-case-run description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10833 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-case-run"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs description is 196 chars (within 600)",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs description has no soft guard marker word",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs description has no internal ID",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-docs description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10578 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-inspect-docs"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote description is 242 chars (within 600)",
+      "file": "agentdev-workflow-inspect-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote description has no soft guard marker word",
+      "file": "agentdev-workflow-inspect-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote description has no internal ID",
+      "file": "agentdev-workflow-inspect-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-inspect-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-inspect-promote description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-inspect-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote description is 406 chars (within 600)",
+      "file": "agentdev-workflow-intake-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote description has no soft guard marker word",
+      "file": "agentdev-workflow-intake-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote description has no internal ID",
+      "file": "agentdev-workflow-intake-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-intake-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-intake-promote description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-intake-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote description is 222 chars (within 600)",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote description has no soft guard marker word",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote description has no internal ID",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-learning-promote description declares the concise trigger item (単独起動)",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10536 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-learning-promote"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle description is 421 chars (within 600)",
+      "file": "agentdev-workflow-lifecycle"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle description has no soft guard marker word",
+      "file": "agentdev-workflow-lifecycle"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle description has no internal ID",
+      "file": "agentdev-workflow-lifecycle"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-lifecycle keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-lifecycle"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate description is 309 chars (within 600)",
+      "file": "agentdev-workflow-migrate"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate description has no soft guard marker word",
+      "file": "agentdev-workflow-migrate"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate description has no internal ID",
+      "file": "agentdev-workflow-migrate"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-migrate"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-migrate description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-migrate"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration description is 210 chars (within 600)",
+      "file": "agentdev-workflow-orchestration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration description has no soft guard marker word",
+      "file": "agentdev-workflow-orchestration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration description has no internal ID",
+      "file": "agentdev-workflow-orchestration"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-orchestration keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-orchestration"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update description is 330 chars (within 600)",
+      "file": "agentdev-workflow-phase-artifacts-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update description has no soft guard marker word",
+      "file": "agentdev-workflow-phase-artifacts-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update description has no internal ID",
+      "file": "agentdev-workflow-phase-artifacts-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-phase-artifacts-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-artifacts-update description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-phase-artifacts-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review description is 404 chars (within 600)",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review description has no soft guard marker word",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review description has no internal ID",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-review description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10247 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-phase-review"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create description is 414 chars (within 600)",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create description has no soft guard marker word",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create description has no internal ID",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-create description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "10270 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-phase-tasks-create"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update description is 406 chars (within 600)",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update description has no soft guard marker word",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update description has no internal ID",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-tasks-update description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11052 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-phase-tasks-update"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition description is 287 chars (within 600)",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition description has no soft guard marker word",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition description has no internal ID",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-phase-transition description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11442 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-phase-transition"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define description is 406 chars (within 600)",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define description has no soft guard marker word",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define description has no internal ID",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "AG-005",
+      "check": "workflow trigger item",
+      "level": "ok",
+      "message": "agentdev-workflow-req-define description has no soft guard trigger item (public Workflow Skill, directly invocable)",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11151 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-req-define"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-routing description is 376 chars (within 600)",
+      "file": "agentdev-workflow-routing"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-routing description has no soft guard marker word",
+      "file": "agentdev-workflow-routing"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-routing description has no internal ID",
+      "file": "agentdev-workflow-routing"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-routing keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-routing"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "agentdev-workflow-templates description is 349 chars (within 600)",
+      "file": "agentdev-workflow-templates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "agentdev-workflow-templates description has no soft guard marker word",
+      "file": "agentdev-workflow-templates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "agentdev-workflow-templates description has no internal ID",
+      "file": "agentdev-workflow-templates"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "agentdev-workflow-templates keeps USE FOR triggers in a single place",
+      "file": "agentdev-workflow-templates"
+    },
+    {
+      "category": "BodyBudget",
+      "check": "SKILL.md body budget",
+      "level": "warning",
+      "message": "11068 UTF-8 bytes exceeds 10240 bytes",
+      "file": "agentdev-workflow-templates"
+    },
+    {
+      "category": "AG-005",
+      "check": "description length 600",
+      "level": "ok",
+      "message": "repo-agentdev-integrity description is 400 chars (within 600)",
+      "file": "repo-agentdev-integrity"
+    },
+    {
+      "category": "AG-005",
+      "check": "description marker word",
+      "level": "ok",
+      "message": "repo-agentdev-integrity description has no soft guard marker word",
+      "file": "repo-agentdev-integrity"
+    },
+    {
+      "category": "AG-005",
+      "check": "description internal ID",
+      "level": "ok",
+      "message": "repo-agentdev-integrity description has no internal ID",
+      "file": "repo-agentdev-integrity"
+    },
+    {
+      "category": "AG-005",
+      "check": "USE FOR double keeping",
+      "level": "ok",
+      "message": "repo-agentdev-integrity keeps USE FOR triggers in a single place",
+      "file": "repo-agentdev-integrity"
+    },
+    {
+      "category": "AG-005",
+      "check": "description aggregate budget",
+      "level": "warning",
+      "message": "aggregate description budget exceeded: total 19458 chars across N=55 SKILL.md files (avg 353.8) > 350*55=19250 (warn, 傾向管理, RU-0018 層1)"
+    }
+  ]
+}

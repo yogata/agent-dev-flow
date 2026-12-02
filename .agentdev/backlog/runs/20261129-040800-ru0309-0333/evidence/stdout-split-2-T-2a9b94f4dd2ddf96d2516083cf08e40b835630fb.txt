@@ -1,0 +1,3 @@
+bun test v1.3.6 (d530ed99)
+[TS-009] all-recompute sequential(min=9066.553899999999ms median=9290.9254ms) parallel(min=3432.7212999999974ms median=4089.4631499999996ms)
+[TS-009] no-reuse(min=106.36709999999584ms median=107.51880000000529ms) reuse(min=44.42470000000321ms median=45.8605000000025ms)
