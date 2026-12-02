@@ -1,0 +1,6 @@
+The following filters did not match any test files in --cwd="C:\Users\ogatay\work\agent-dev-flow\.worktrees\4244-chore":
+ ./.opencode/skills/repo-agentdev-integrity/scripts/
+22 files were searched [17.00ms]
+
+note: Tests need ".test", "_test_", ".spec" or "_spec_" in the filename (ex: "MyApp.test.ts")
+
