@@ -21,15 +21,15 @@ export interface RuleSelection {
 }
 
 /** glob（1段内の `*` と任意段の `**`）に repo ルート相対パスを照合する。 */
-function matchesAnyGlob(relPath: string, globs: readonly string[], matchers: (RegExp | null)[]): boolean {
+function matchesAnyGlob(relPath: string, globs: readonly string[], matchers: Map<string, RegExp>): boolean {
   const segments = relPath.split("/");
   for (let i = 0; i < globs.length; i++) {
     const pattern = globs[i]!;
-    let re = matchers[i] ?? null;
+    let re = matchers.get(pattern) ?? null;
     if (re === null) {
       // 動的 import を避け、単一ファイルの正規表現化のみ行う（I/O なし）。
       re = compileSegmentGlob(pattern);
-      matchers[i] = re;
+      matchers.set(pattern, re);
     }
     if (re.test(relPath) || (re.global === false && reTestAnyPrefix(re, segments))) {
       return true;
@@ -94,7 +94,9 @@ export function selectRules(
     return { selected: [...rules], skipped: [], nonTargetOnly: false };
   }
 
-  const globMatchers: (RegExp | null)[] = [];
+  // glob 変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を
+  // 共有する配列は使わない（規則ごとの targetGlobs に正しく照合する）。
+  const globMatchers = new Map<string, RegExp>();
   const targetPaths = new Set<string>();
   for (const changed of changedFiles) {
     const normalized = changed.replace(/\\/g, "/");

@@ -24,6 +24,7 @@ implementation:
     - REQ-123-005
     - REQ-123-006
     - REQ-010-086
+    - REQ-010-087
   src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts:
     - REQ-010-082
     - REQ-125-005
@@ -90,3 +91,5 @@ verification:
     - REQ-052-007
   src/common/skills/repo-agentdev-integrity/scripts/tests/cli-advisory-report-level.e2e.test.ts:
     - REQ-010-086
+  src/common/skills/repo-agentdev-integrity/scripts/tests/runner-rule-selection.test.ts:
+    - REQ-010-087
