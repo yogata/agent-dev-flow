@@ -35,7 +35,7 @@ async function readInputText(flag: string): Promise<string> {
   return await readFile(flag, "utf8");
 }
 
-const args = parseArgs(process.argv.slice(2), ["adopt", "provenance"]);
+const args = parseArgs(process.argv.slice(2), ["adopt", "provenance", "prior-received"]);
 const inputFlag = requireFlag(args, "input");
 const adoptIds = args.repeatFlags.get("adopt") ?? [];
 const priorPath = args.flags.get("prior") ?? null;
