@@ -66,16 +66,7 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 
 ## 構造再編（分割・統合・項目移動）
 
-利用者が対象と実施を明示した範囲で、Decision の分割・統合・項目移動（セクション再配置、`related_reqs` の再整理）による構造再編を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する。
-専用の再編モードは設けず、既存の採番・ステータス遷移・README 更新の規則を適用し、不足する操作のみを追加する。
-再編を要求しない CREATE/APPEND/UPDATE の利用経路は変更しない。
-
-- **許可条件**: 再編対象（どの Decision、どのセクション・判断）と実施（分割・統合・移動の別）が特定できない場合は対象部分の変更を保留し、再編候補と不足している判断材料を報告する。構造変更と実質的な内容変更を区別する
-- **分割・統合**: 判断単位の再構成は新規 Decision の作成と旧 Decision の status 遷移（`accepted → superseded`、`superseded_by` 追加）で表現する。新規 Decision は最大番号+1 で採番し、旧 Decision の番号を再利用しない。「あるべき状態」の意思決定が存在する場合のみ新規作成する既存条件を再編でも適用する。新規 Decision の初期ステータスは `proposed`（既存の状態規則を変更しない）
-- **項目移動**: セクションの再配置、`related_reqs` の再整理は UPDATE 操作として実行する。accepted 後の UPDATE は非セマンティックな軽微修正のみという既存規則に従い、意味的な判断の再構成が必要な場合は新規 Decision による置き換えへ誘導する
-- **適用前検証**: 識別子衝突（新規採番の重複）、移動先不明（対象 Decision・セクションの不在）、項目重複（同一変更の重複適用）を検出し、検出時は対象部分の適用を保留して報告する
-- **適用後検証**: 再編前後の識別子・件数・参照の機械的突合に加え、内容上の同等性（Context、Decision、Consequences の判断内容）を確認する。項目数の一致だけを根拠に再編全体を完了としない。README 分類ビュー（Status View、Related REQ 等）を同一変更で更新し、ステータス遷移妥当性と `superseded_by` 存在を確認する
-- **再開**: 部分失敗や検証途中の中断後は、実際に成立した変更を実ファイルから確認し、成立済み部分を重複適用せず未成立部分だけを継続する
+利用者が対象と実施を明示した範囲で、Decision の分割・統合・項目移動（セクション再配置、`related_reqs` の再整理）を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する（専用の再編モードは設けない。既存の採番・ステータス遷移・README 更新の規則を適用し、不足する操作のみを追加する）。許可条件、分割・統合（新規 Decision 作成と旧 Decision の `accepted → superseded` 遷移）、項目移動、適用前検証（識別子衝突・移動先不明・項目重複）、適用後検証（機械的突合と内容上の同等性）、再開の詳細は [references/structure-rework.md](references/structure-rework.md) を参照する。
 
 ## related_reqs フィールド管理
 
@@ -146,7 +137,8 @@ updated: YYYY-MM-DD
 | 条件 | 読む reference |
 |---|---|
 | frontmatter 必須フィールド検証、ID/ファイル名一致確認、日付フォーマット検証、ステータス値バリデーション、ステータス遷移ルール詳細、ステータス遷移の意図、retire/supersede 基準が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
-| 整合性チェック（README ↔ Decision、Decision ↔ Decision、REQ ↔ Decision、Issue ↔ Decision）、README 分類ビューの運用、ステータス変更時の README 整合性検証が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
+| 整合性チェック（README ↔ Decision、Decision ↔ Decision、REQ ↔ Decision、Issue ↔ Decision）が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
+| README 分類ビューの運用、ステータス変更時の README 整合性検証（検証対象ビュー、検証手順、共起必須項目）が必要な場合 | [references/readme-views-and-checklist.md](references/readme-views-and-checklist.md) |
 | APPEND/UPDATE 判定フロー、APPEND条件、UPDATE条件、accepted Decision 直接編集チェックリスト（事前/事後確認、非意味修正6件、上位の契約と矛盾した無効条項の整理、直接編集と操作の判定）が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
 
 ## 所有 template の入口
@@ -175,6 +167,10 @@ bun .agents/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-num
 ```
 
 本スクリプトは self-contained であり、兄弟 skill の lib を直接参照しない（artifact-contracts Design「Script 所有権と委譲契約」準拠）。
+
+## 局所読取と checkpoint 引き継ぎ
+
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。
 
 ## See Also
 

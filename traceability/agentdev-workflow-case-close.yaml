@@ -90,6 +90,9 @@ implementation:
     - REQ-125-006
     - REQ-125-010
     - REQ-032-049
+    - REQ-125-018
+    - REQ-125-016
+    - REQ-125-013
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
 verification:
