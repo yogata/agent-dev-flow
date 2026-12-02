@@ -15,7 +15,7 @@ case-run 委譲内の実行担当サブエージェントが、当該 Case の�
 ### Procedure
 
 1. **検証義務の導出**: 正規契約（execution contract の test strategy、Issue 本文の完了条件の検証方法、REQ/Decision/Design の検証義務）から、当該 Case が満たすべき検証義務を導出する。判断方法の区分は正規の判断アーキテクチャに従い、検証義務の導出は確定済み検査観点・検証方法からの照合である
-2. **影響範囲の判定**: 変更ファイルに直接対応する試験に加え、テスト影響範囲検出 gate（Design 変更に連動するテストの陳腐化検出）と変更誘発境界リスク分析（dependency boundary、client/server boundary、execution boundary、build/runtime boundary、environment propagation boundary の5観点境界から change-induced risk を導出）の既存機構を適用し、影響を受ける関連機能および共通基盤の試験を評価対象に含める。判定に使用できる既存機構（`check_test_impact.ts` 等）の実行結果を判定根拠として記録する
+2. **影響範囲の判定**: 変更ファイルに直接対応する試験に加え、テスト影響範囲検出 gate（Design 変更に連動するテストの陳腐化検出）と変更誘発境界リスク分析（dependency boundary、client/server boundary、execution boundary、build/runtime boundary、environment propagation boundary の5観点境界から change-induced risk を導出）の既存機構を適用し、影響を受ける関連機能および共通基盤の試験を評価対象に含める。判定に使用できる既存機構（`check_test_impact.ts` 等）の実行結果を判定根拠として記録する。具体例として、配布 skill の references や command 本文を変更する Case では、当該配布物の文言・パス・期待値を参照する pin 試験や契約試験（scripts 配下の試験を含む、変更ファイルに直接対応しない試験を含む）を影響範囲の判定へ含め、当該配布物を参照する試験を選択根拠として列挙する。除外する場合はその根拠を記録する
 3. **範囲の決定**: 判定結果から、リポジトリ全体の試験を実行するか、試験範囲を選択するかを決定する。試験範囲を安全に限定する根拠が不足する場合、および利用者または正規契約がリポジトリ全体の試験を明示要求する場合は、リポジトリ全体の試験を正規の方法（full integrity suite 正規形）で実行する。影響範囲の判定ができない場合はリポジトリ全体の試験へフォールバックする。execution contract または test strategy で確定・合意済みの検証方法を、試験範囲選択の判断だけでは縮小しない（検証方法弱化禁止の維持）
 4. **記録**: 範囲の決定内容（選択根拠・除外根拠・実行対象・影響範囲判定に使用した既存機構と判定方法）を、試験範囲を選択した case では PR 本文の検証差分セクションへ、verify-only closure では SSoT コメントへ記録する。記録は case-close の検証義務ベース最終検証（verification-scope-selection step）と QG-4 完了条件照合の入力となる
 
