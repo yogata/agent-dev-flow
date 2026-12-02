@@ -27,8 +27,8 @@ Learning pipeline（capture → promote）の共通知識。
 - 意味評価の方針（固定軸・点数採点を設けず、評価根拠を意味記述する。単一の重要観測も評価対象とする）
 - evaluation-report スキーマ
 - prune 方針（昇華時必須）
-- 処分区分（11処分区分 + duplicate）
-- artifact lifecycle（inbox → deferred → promoted）。`deferred/` は deferred カテゴリ（11廃棄判定カテゴリの1つ）のエントリだけでなく、未処理・保留中・再評価対象のエントリも保持する多状態の living pool である
+- 処分区分（7処分区分 + duplicate）
+- artifact lifecycle（inbox → deferred → promoted）。`deferred/` は deferred カテゴリ（7廃棄判定カテゴリの1つ）のエントリだけでなく、未処理・保留中・再評価対象のエントリも保持する多状態の living pool である
 - 構造改善先分類（学びの反映先評価。REQ-038-005）
 
 ## 構造改善先分類
@@ -117,7 +117,7 @@ accepted finding を反映し、review 対象の意味内容が変更された�
 
 1. accepted finding を判定対象へ反映する（REQ-014-006）
 2. Step 6（evaluation-report 生成、更新）へ戻り、反映結果を evaluation-report.md へ集約する
-3. Step 7（廃棄判定、11カテゴリ + duplicate）を再実行する
+3. Step 7（廃棄判定、7カテゴリ + duplicate）を再実行する
 4. Step 8（既存対策確認）を再実行する
 5. 発動条件判定 Step を再実行し、review 呼出 Step を再実行する（REQ-014-007）。再 review の発動は反映により review 対象の意味内容が変更され、新たな本質的争点が生じ得る場合にのみ許容する
 6. 再 review 停止条件（REQ-014-008）を満たした時点でループを離脱し、Phase 5 へ進む
