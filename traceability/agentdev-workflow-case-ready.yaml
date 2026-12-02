@@ -63,6 +63,7 @@ implementation:
     - REQ-125-004
     - REQ-125-018
     - REQ-125-016
+    - REQ-125-013
   src/common/skills/agentdev-workflow-case-ready/references/decision-acceptance.md:
     - REQ-096-003
     - REQ-096-004
