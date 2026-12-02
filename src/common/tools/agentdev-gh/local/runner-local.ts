@@ -483,11 +483,6 @@ function parseIssueWithReason(raw: string): { ok: true; parsed: ParsedIssue } | 
   };
 }
 
-function parseIssue(raw: string): ParsedIssue | null {
-  const res = parseIssueWithReason(raw);
-  return res.ok ? res.parsed : null;
-}
-
 function isTerminal(role: IssueRole, status: string): boolean {
   return localTerminalStatuses(role).includes(status);
 }
