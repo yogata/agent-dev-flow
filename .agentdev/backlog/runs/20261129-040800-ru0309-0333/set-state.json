@@ -18,12 +18,38 @@
     "stage_4_req_define": "completed",
     "stage_5_case_auto": "completed",
     "stage_6_completion_check": "completed",
-    "stage_7_release": "pending"
+    "stage_7_release": "held"
   },
   "release_status": {
-    "state": "baseline_confirmed",
+    "state": "held",
     "publish_mode": null,
-    "reason": null
+    "reason": {
+      "kind": "pre_release_full_suite_failed",
+      "recorded_at": "2026-12-02T14:23:49+09:00",
+      "intended_version": "5.3.0",
+      "intended_tag": "v5.3.0",
+      "target_commit": "e045790ab56b83a64f5fc35511762e1563d53bc4",
+      "baseline_tag": "v5.2.6",
+      "baseline_commit": "4153d76be2bad9624cdc584ce28f5b1324e57db5",
+      "summary": "リリース前全試験確認（REQ-114-018）が不成立。対象コミット e045790ab 自体で full integrity suite 正規形（3 cwd 分割、cwd は worktree root）を実行した結果、分割③で 20 fail を検出したため、版タグ v5.3.0 と Release 草稿は作成していない。",
+      "suite_results": {
+        "split_1": "bun test ./.opencode/skills/repo-agentdev-integrity/scripts/ | exit 1 | test files 0 (22 files searched、このコミットでは当該ディレクトリに追跡対象テストなし) | integrity 検査スイートのテストは src/common/skills/repo-agentdev-integrity/ 配下にあり分割②で実施",
+        "split_2": "bun test ./src/ | exit 0 | 4250 pass / 0 fail | Ran 4250 tests across 188 files [154.90s] | 環境依存 skip 2 件 (case_run_scripts_typecheck, local_package_typecheck)",
+        "split_3": "bun test ./.opencode/plugins/ ./scripts/ | exit 1 | 410 pass / 20 fail | Ran 430 tests across 20 files [265.75s] | .opencode/plugins は worktree で未伝播のため ./scripts/ のみ実施 (plugins のテストファイルは分割②の ./src/opencode/plugins/ 配下で実施済み)"
+      },
+      "fail_classification": "20 fail はすべて変更由来 (v5.2.6..e045790ab の範囲で導入)。同一 6 ファイル (テストファイル自体は両コミット間で無変更) を e045790ab で単独再実行すると 137 pass / 20 fail で再現し、baseline v5.2.6 (4153d76be) の detached worktree では 157 pass / 0 fail。由来不明 0 件。実行形態由来 0 件。",
+      "failing_files": [
+        "scripts/self/case-intake-cross-inspection/workflow_body_contract.test.ts (3 fail)",
+        "scripts/self/release/case-ready-definition-readiness.test.ts (3 fail)",
+        "scripts/self/release/case-run-resume-route.test.ts (3 fail)",
+        "scripts/self/release/case-run-sibling-cross-check.test.ts (4 fail)",
+        "scripts/self/release/epic-reflect-coordination.test.ts (1 fail)",
+        "scripts/self/release/wave-composition-purity.test.ts (6 fail)"
+      ],
+      "probable_cause": "配布 Skill の超過文書分割 (Refs #4305 / #4307 / #4309、PR #4317 / #4314 / #4318 / #4328) と Command 薄化 (Refs #4253、PR #4286) 等により、pin テストが参照する配布物の文言・配置が変化し、scripts/self/ の pin テストが陳腐化したと推定される。確認済みの例: case-open の「検出源の限定」は v5.2.6 では references/definition-pr-and-idempotency.md にあったが e045790ab では分割先の references/step5-idempotency-and-search-discipline.md へ移動しており、pin テストは旧パスを読んでいる。これらの Issue は本一式の対応表 (#4246〜#4269) に含まれない。",
+      "evidence_dir": ".agentdev/backlog/runs/20261129-040800-ru0309-0333/evidence/",
+      "resume": "pin テストと配布物の整合修正が main へ反映された後、backlog-auto 再実行でリリース段階から再開する。その時点でリリース対象コミットを再確定し full integrity suite を再実行する。"
+    }
   },
   "obligations_snapshot": [
     {
