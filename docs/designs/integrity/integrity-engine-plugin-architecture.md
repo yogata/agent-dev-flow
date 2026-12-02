@@ -6,7 +6,7 @@ updated: "2026-12-02"
 ---
 
 <!-- ADF-COVERS(design): REQ-010-071, REQ-010-083（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
-<!-- ADF-COVERS(design): REQ-010-086 -->
+<!-- ADF-COVERS(design): REQ-010-086, REQ-010-087 -->
 
 # 検証エンジン プラグインアーキテクチャ Design
 
@@ -61,6 +61,8 @@ cli.ts --emit-intake は severity: warning の RuleViolation を
 .agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md として自動生成し、同一 rule-id の自動起票
 ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。severity: advisory の RuleViolation は自動起票の対象としない。
 
+差分実行（--changed）と対象指定実行（--files、--rule）の規則選択は、規則ごとの targetGlobs に対して照合する。glob パターンの正規表現への変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を共有する配列を使わない。選択結果はレジストリへの登録順序に依存せず、変更ファイルに対応する規則の選択漏れと対象外の規則の誤選択を検出する回帰試験を持つ（REQ-010-087）。
+
 ## カタログ自動生成（単一ソース）
 
 generate_indexes.ts は rules/index.ts に登録された全 IntegrityRule オブジェクトのメタデータ（id、title、
@@ -78,6 +80,8 @@ IR-075（対象種別ごとの行数・UTF-8 バイト数判定と超過診断�
 
 scripts/rules/rules.test.ts が残存ルールの正常系・異常系をインメモリ IntegrityContext モックで検証する。
 trusted-distribution-gate の境界テストは boundary-pipeline.test.ts・boundary-gate.test.ts に統合する。
+
+advisory の報告契約の検証は、`scripts/tests/cli-advisory-report-level.e2e.test.ts`（engine の関数を import して仮の規則を流す内部結合試験）と traceability の verification 宣言が担う。CLI プロセス全体を起動する外部試験は現行版では実施しておらず、その経路については証拠不足として扱う（第 1 波 PR #4313 で実施した外部試験の証拠とは区別する）。advisory を使用するルールを導入する場合は、正規 CLI の実行経路で終了コード・出力・自動起票の契約を検証する（REQ-010-086、DEC-078）。
 
 ## 対象外
 

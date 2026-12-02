@@ -132,6 +132,8 @@ worktree を削除する前に、未追跡ファイルだけを対象とする c
 ### 最終検証の実行（検証義務に基づく試験範囲選択）と tmp 残存確認
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
+case-close は、選択された検証範囲の記録（PR 本文検証差分セクションまたは verify-only closure の SSoT コメント）を照合し、関連試験の欠落を QG-4 検査観点 10（agentdev-quality-gates の qg-4-viewpoints-10-11.md）により実行担当から独立して評価する。評価では、変更対象を参照・消費する試験（配布物の文言・パス・期待値を参照する pin 試験や契約試験、./scripts 配下の試験を含む）が評価対象に含まれているかを確認し、関連試験の欠落、根拠のない除外、0 件実行の成功扱いを不合格とする。既存規定の適用是正であり、新しい一律検査・検査機構・品質ゲートは追加しない（REQ-032-047、REQ-032-048）。
+
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto の orchestration による Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
