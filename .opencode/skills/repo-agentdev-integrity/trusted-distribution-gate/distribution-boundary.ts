@@ -20,6 +20,8 @@
 //     `unclassified` for input it cannot classify so the gate layer treats
 //     it as gate-not-passed (DEC-014 decision 5).
 
+import type { DependencyClass } from "./types.ts";
+
 export type Projection = "source" | "link" | "release";
 
 export const PROJECTIONS: readonly Projection[] = [
@@ -28,12 +30,7 @@ export const PROJECTIONS: readonly Projection[] = [
   "release",
 ] as const;
 
-export type DependencyClass =
-  | "consumer-resolvable"
-  | "generic-or-template"
-  | "producer-internal"
-  | "distributed-control"
-  | "unclassified";
+export type { DependencyClass };
 
 export type DetectionCategory =
   | "concrete-id"

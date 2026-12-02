@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { normalizeInput, receiveReturnInput, outputContainsEntryBody, loadPriorRecord, digestBody } from "../lib/receive.ts";
 import { resolveReceivedFileName, buildReceivedRecord } from "../lib/received-record.ts";
 import type { ReceiveResult } from "../lib/schema.ts";
@@ -432,5 +435,74 @@ describe("由来と採用根拠の区別（REQ-110-029・受理側の記録）",
     expect(() => receiveReturnInput(SAMPLE_RETURN, [], null, null, ["external-claim"])).toThrow();
     expect(() => receiveReturnInput(SAMPLE_RETURN, [], null, null, ["E-001="])).toThrow();
     expect(() => receiveReturnInput(SAMPLE_RETURN, [], null, null, ["=user-provided"])).toThrow();
+  });
+});
+
+describe("CLI 引数解析（--prior-received の受理と --prior 併用不可・CLI 起動）", () => {
+  // CLI 引数解析の境界を対象とする（lib 直受けの試験では argv 解析を検証できない）。
+  const CLI_RETURN = `## E-001: テーマAの具体化案\n\nテーマAを具体化する案の本文です。\n`;
+
+  async function writeCliFixtures(): Promise<{ root: string; returnPath: string; recordPath: string; priorPath: string }> {
+    const root = await mkdtemp(join(tmpdir(), "phase-receive-cli-test-"));
+    const returnPath = join(root, "return.md");
+    const recordPath = join(root, "2026-10-18-THEME-001.md");
+    const priorPath = join(root, "prior.json");
+    const record = buildReceivedRecord({
+      receivedAt: "2026-10-18T09:00:00.000Z",
+      theme: "THEME-001",
+      purpose: "テーマAの具体化の外部意見",
+      provenance: "user-provided",
+      adoptionBasis: null,
+      body: CLI_RETURN,
+    });
+    await writeFile(returnPath, CLI_RETURN, "utf8");
+    await writeFile(recordPath, record.content, "utf8");
+    await writeFile(priorPath, "{}", "utf8");
+    return { root, returnPath, recordPath, priorPath };
+  }
+
+  function runReceiveCli(args: readonly string[], cwd: string): { stdout: string; stderr: string; exitCode: number | null } {
+    const proc = Bun.spawnSync(["bun", "src/receive.ts", ...args], { cwd });
+    return { stdout: proc.stdout.toString(), stderr: proc.stderr.toString(), exitCode: proc.exitCode };
+  }
+
+  test("--prior-received で渡した受領記録と同一のエントリは detected-duplicate に分類される", async () => {
+    const fixtures = await writeCliFixtures();
+    try {
+      const proc = runReceiveCli(["--input", fixtures.returnPath, "--prior-received", fixtures.recordPath], join(import.meta.dir, ".."));
+      expect(proc.exitCode).toBe(0);
+      const result: ReceiveResult = JSON.parse(proc.stdout);
+      expect(result.entries.find((item) => item.id === "E-001")?.disposition).toBe("detected-duplicate");
+      expect(result.counts.detectedDuplicate).toBe(1);
+    } finally {
+      await rm(fixtures.root, { recursive: true, force: true });
+    }
+  });
+
+  test("--prior-received を渡さないと同一エントリでも detected-duplicate にならない（従来どおりの受理）", async () => {
+    const fixtures = await writeCliFixtures();
+    try {
+      const proc = runReceiveCli(["--input", fixtures.returnPath], join(import.meta.dir, ".."));
+      expect(proc.exitCode).toBe(0);
+      const result: ReceiveResult = JSON.parse(proc.stdout);
+      expect(result.entries.find((item) => item.id === "E-001")?.disposition).toBe("not-adopted");
+      expect(result.counts.detectedDuplicate).toBe(0);
+    } finally {
+      await rm(fixtures.root, { recursive: true, force: true });
+    }
+  });
+
+  test("--prior と --prior-received の併用は fail-closed で非ゼロ終了する", async () => {
+    const fixtures = await writeCliFixtures();
+    try {
+      const proc = runReceiveCli(
+        ["--input", fixtures.returnPath, "--prior", fixtures.priorPath, "--prior-received", fixtures.recordPath],
+        join(import.meta.dir, ".."),
+      );
+      expect(proc.exitCode).not.toBe(0);
+      expect(proc.stderr).toContain("併用できない");
+    } finally {
+      await rm(fixtures.root, { recursive: true, force: true });
+    }
   });
 });
