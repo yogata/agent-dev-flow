@@ -59,7 +59,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-067 | 仮説に基づく既存統制変更原則 | accepted | 2026-11-19 |
 | DEC-068 | 適用先の構成移行の責務分離 | accepted | 2026-11-23 |
 | DEC-069 | Codex・Antigravity の限定配布とホスト既存能力の優先 | accepted | 2026-11-24 |
-| DEC-071 | 新ホストの GitHub 接続と gh 経路切替 | accepted | 2026-11-26 |
+| DEC-071 | 新ホストの GitHub 接続と gh 経路切替〔新設 Decision「Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止」（DEC-079）により、第2項の GitHub プラグイン経路の既定採用、切替スクリプト（scripts/switch-github-route.ps1）と経路設定（github-route.json）による gh 経路への切替、経路別の停止と復旧の区別、第3項の公開入口4本化を置換する。gh 経路の既存 gh CLI runner と共通 engine の再利用、操作前の承認と書込み後の読戻し照合、結果不明な操作をまたぐ再開前の照合、agentdev_gh の MCP サーバー化と ADF 独自の MCP 接続を導入しないこと、gh 書込み禁止 guard・配布領域 guard・agentdev_third_party・textlint 書込み前 hook の非移設、終了時の品質ゲートの区別、OpenCode・Senpi の既存経路は維持する。〕 | superseded | 2026-11-26 |
 | DEC-072 | 索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用 | accepted | 2026-11-29 |
 | DEC-073 | semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機 | accepted | 2026-11-29 |
 | DEC-074 | Traceability の Change / Evidence 中心への再中心化 | accepted | 2026-11-29 |
@@ -67,6 +67,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-076 | Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則 | accepted | 2026-11-29 |
 | DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | accepted | 2026-11-29 |
 | DEC-078 | IR-075 の二段階執行と advisory 報告水準 | accepted | 2026-12-02 |
+| DEC-079 | Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止 | accepted | 2026-12-02 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -122,7 +123,6 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 - [DEC-067](DEC-067.md)（仮説に基づく既存統制変更原則）
 - [DEC-068](DEC-068.md)（適用先の構成移行の責務分離）
 - [DEC-069](DEC-069.md)（Codex・Antigravity の限定配布とホスト既存能力の優先）
-- [DEC-071](DEC-071.md)（新ホストの GitHub 接続と gh 経路切替）
 - [DEC-072](DEC-072.md)（索引体系の INDEX.md 統一と case-auto 1工程1セッション Handoff モデルの採用）
 - [DEC-073](DEC-073.md)（semantic contract と実行機構の責務分離および Harness/Backend adapter 追加契機）
 - [DEC-074](DEC-074.md)（Traceability の Change / Evidence 中心への再中心化）
@@ -130,6 +130,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 - [DEC-076](DEC-076.md)（Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則）
 - [DEC-077](DEC-077.md)（利用先リポジトリの4エージェント配置対象選択）
 - [DEC-078](DEC-078.md)（IR-075 の二段階執行と advisory 報告水準）
+- [DEC-079](DEC-079.md)（Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止）
 <!-- AUTOGEN:END -->
 
 ### 提案中（proposed）
@@ -140,6 +141,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 ### 置き換え済み（superseded）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-superseded -->
+- [DEC-071](DEC-071.md)（新ホストの GitHub 接続と gh 経路切替）〔新設 Decision「Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止」（DEC-079）により、第2項の GitHub プラグイン経路の既定採用、切替スクリプト（scripts/switch-github-route.ps1）と経路設定（github-route.json）による gh 経路への切替、経路別の停止と復旧の区別、第3項の公開入口4本化を置換する。gh 経路の既存 gh CLI runner と共通 engine の再利用、操作前の承認と書込み後の読戻し照合、結果不明な操作をまたぐ再開前の照合、agentdev_gh の MCP サーバー化と ADF 独自の MCP 接続を導入しないこと、gh 書込み禁止 guard・配布領域 guard・agentdev_third_party・textlint 書込み前 hook の非移設、終了時の品質ゲートの区別、OpenCode・Senpi の既存経路は維持する。〕
 <!-- AUTOGEN:END -->
 
 ### 非推奨（deprecated）
@@ -276,6 +278,7 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-076 | [REQ-002](../requirements/REQ-002.md), [REQ-027](../requirements/REQ-027.md) | - |
 | DEC-077 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
 | DEC-078 | [REQ-010](../requirements/REQ-010.md), [REQ-125](../requirements/REQ-125.md) | - |
+| DEC-079 | [REQ-099](../requirements/REQ-099.md) | - |
 <!-- AUTOGEN:END -->
 
 ## 過去版の履歴基盤
