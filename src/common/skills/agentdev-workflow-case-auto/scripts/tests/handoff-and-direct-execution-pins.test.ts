@@ -41,17 +41,24 @@ test("同じ Root への復旧を公開 workflow の再開手順から参照す�
 });
 
 function readSkill(): string {
-  return fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-workflow-case-auto",
-      "SKILL.md",
-    ),
-    "utf-8",
+  const skillDir = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "skills",
+    "agentdev-workflow-case-auto",
   );
+  return [
+    fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf-8"),
+    fs.readFileSync(
+      path.join(skillDir, "references", "orchestration-stage-model.md"),
+      "utf-8",
+    ),
+    fs.readFileSync(
+      path.join(skillDir, "references", "reporting-and-handoff.md"),
+      "utf-8",
+    ),
+  ].join("\n");
 }
 
 describe("工程・投入境界のハンドオフの pin", () => {

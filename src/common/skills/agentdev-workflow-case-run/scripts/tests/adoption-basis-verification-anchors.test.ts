@@ -54,9 +54,9 @@ function readSkill(rel: string): string {
 
 const caseOpenSkill = readSkill("agentdev-workflow-case-open/SKILL.md");
 const caseRunSkill = readSkill("agentdev-workflow-case-run/SKILL.md");
-const caseRunSingle = readSkill("agentdev-workflow-case-run/references/single.md");
+const caseRunStepS2 = readSkill("agentdev-workflow-case-run/references/step-s2-issue-judgment.md");
 const adapterSkill = readSkill("agentdev-case-run-execution-adapter/SKILL.md");
-const adapterHarness = readSkill("agentdev-case-run-execution-adapter/references/harness-delegation.md");
+const adapterStructuredContext = readSkill("agentdev-case-run-execution-adapter/references/structured-context-serialization.md");
 const reqDefineSkill = readSkill("agentdev-workflow-req-define/SKILL.md");
 const reqDefineDialogue = readSkill("agentdev-workflow-req-define/references/input-and-dialogue.md");
 
@@ -95,9 +95,9 @@ describe("採用根拠照合の実行境界適用（各 workflow skill）", () =
 
   test("case-run STEP-S2 は採用根拠照合を前置ゲートで実施する", () => {
     expect(caseRunSkill).toContain("採用根拠照合（依拠する正規成果物の採用根拠を既存の採用基準へ照合）");
-    expect(caseRunSingle).toContain("前置ゲートでの採用根拠照合");
-    expect(caseRunSingle).toContain("前置 gate 群に新たな gate を追加しない");
-    expect(caseRunSingle).toContain("blocked 正規再開経路");
+    expect(caseRunStepS2).toContain("前置ゲートでの採用根拠照合");
+    expect(caseRunStepS2).toContain("前置 gate 群に新たな gate を追加しない");
+    expect(caseRunSkill).toContain("blocked 正規再開経路");
   });
 
   test("adapter 委譲先は採用根拠不足を blocker または blocked として扱う", () => {
@@ -124,16 +124,16 @@ describe("採用根拠照合の実行境界適用（各 workflow skill）", () =
 
 describe("structured_context への採用根拠識別情報の記載規律", () => {
   test("adapter harness-delegation は resolved_context の採用根拠識別情報を規定する", () => {
-    expect(adapterHarness).toContain("採用根拠の識別情報");
-    expect(adapterHarness).toContain("利用者の明示判断または有効な正規決定の別とその参照先");
-    expect(adapterHarness).toContain("採用根拠の識別情報として記載しない");
-    expect(adapterHarness).toContain("受領側で正式採用済みと扱う根拠にならない");
+    expect(adapterStructuredContext).toContain("採用根拠の識別情報");
+    expect(adapterStructuredContext).toContain("利用者の明示判断または有効な正規決定の別とその参照先");
+    expect(adapterStructuredContext).toContain("採用根拠の識別情報として記載しない");
+    expect(adapterStructuredContext).toContain("受領側で正式採用済みと扱う根拠にならない");
   });
 });
 
 describe("明示採用範囲を超える一括確定の禁止（保留の維持）", () => {
   test("case-open・case-run・adapter・req-define は一括確定禁止と保留を保持する", () => {
-    for (const doc of [caseOpenSkill, caseRunSingle, adapterSkill, reqDefineDialogue]) {
+    for (const doc of [caseOpenSkill, caseRunStepS2, adapterSkill, reqDefineDialogue]) {
       for (const token of HOLD_TOKENS) {
         expect(doc).toContain(token);
       }

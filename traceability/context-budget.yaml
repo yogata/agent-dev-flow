@@ -14,6 +14,91 @@ implementation:
     - REQ-125-015
     - REQ-125-019
     - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/SKILL.md:
+    - REQ-125-018
+    - REQ-125-016
+  # Wave-2 unit #4308 (implementation)
+  src/common/skills/agentdev-workflow-case-run/scripts/run-gate.ts:
+    - REQ-125-001
+    - REQ-125-017
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/adversarial-review-conventional-flow.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/category-design.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/delegation-instruction-discipline.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/delegation-prompt-construction.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/launch-environment.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/launch-failure-recovery.md:
+    - REQ-125-016
+  src/common/skills/agentdev-case-run-execution-adapter/references/structured-context-serialization.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/execution-and-completion.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/release-stage.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/release-verification.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/set-state-initiation.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-auto/references/stage2-queue-and-state.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/adversarial-stop-propagation.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/completion-report-details.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/completion-report-procedure.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-branch.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/orchestration-stage-model.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/parent-decision-resolution.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-1.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-2.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-3.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-4.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/delegation-launch.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/delegation-procedure-details.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/distribution-boundary-final-gate.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/result-processing.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/sibling-cross-check.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/step-s1-resume.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/step-s3-gates.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/step-s3-preparation.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/traceability-usage.md:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/references/verify-only-closure.md:
+    - REQ-125-016
   # Wave-2 unit #4307: コンテキスト予算対応の責務境界分割（SKILL.md・references・テンプレートの分割と参照導線整備）
   src/common/commands/agentdev/templates/req-define/req-draft.md:
     - REQ-125-013
@@ -245,6 +330,15 @@ verification:
     - REQ-125-015
     - REQ-125-019
     - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/scripts/tests/validate_checkpoint.test.ts:
+    - REQ-125-018
+    - REQ-125-016
+  # Wave-2 unit #4308 (verification)
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
+    - REQ-125-016
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/run-gate.test.ts:
+    - REQ-125-001
+    - REQ-125-017
   # Wave-2 unit #4307: 分割文書の恒続的検証手段（サイズ検査は IR-075、パス参照実在は IR-062）
   src/common/skills/repo-agentdev-integrity/rules/ir-062.ts:
     - REQ-125-016

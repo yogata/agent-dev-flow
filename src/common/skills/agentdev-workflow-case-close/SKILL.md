@@ -53,8 +53,12 @@ QG-4 と完了記録には、case-run の Issue 記録と PR 本文に照らし�
 ## 記録とクローズ
 
 - 完了条件チェックボックスは case-close のみが更新する。QG-4 後の完了記録は判定根拠を含め、結果セクションに成果物・最終判定・残件の扱いを記録する。`agentdev-workflow-case-run/scripts/record-comments.ts` で検査後、`comment_create` / `issue_update` を行う。
-- **委譲結果サマリとゲート確認の退避先参照**: 委譲実行（case-run）の結果は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリ（UTF-8 上限目安 3〜4 KB 以内）として受け取りうる。完了判定（QG-4）はサマリ本文を根拠とせず、退避先（PR 本文の検証差分・Issue コメント SSoT・検証記録）の原文・証拠を参照して行う。
+- **委譲結果サマリとゲート確認の詳細参照先**: 委譲実行（case-run）の結果は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリ（本文の上限目安 1,500 文字以内）として受け取りうる。完了判定（QG-4）はサマリ本文を根拠とせず、詳細参照先（PR 本文の検証差分・Issue コメント SSoT・検証記録）の原文・証拠を参照して行う。
 - 各検証を対応記録コメントへ記録する。形式は検証差分セクション規約に従い、case-run の PR 本文を比較元として、新規、修正済み、既出、撤回、無効を区別する。
 - Epic 本文は case-close の単一書込みとし、closing 書込みと取りまとめを同一の per-Epic 排他制御・局所直列化の下で最新取得・マージ・更新する。Wave の Design 判定は直列集約し、既存の取りまとめ記録を消さない。
 - Capture は PR 本文のみを入力に intake / learning を分離し、各経路の規則で永続化する。コミットは Issue の意図しない自動終了を起こさない参照形式を使う。
 - 定型状態確認集約（case-open スキル配下の読取専用の単一実装。実行時パス `.agents/skills/agentdev-workflow-case-open/scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
+
+## 局所読取と checkpoint 引き継ぎ
+
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。Issue・PR・Git 状態などの正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。手順の詳細は [references/local-read-and-checkpoint.md](references/local-read-and-checkpoint.md) を参照する。

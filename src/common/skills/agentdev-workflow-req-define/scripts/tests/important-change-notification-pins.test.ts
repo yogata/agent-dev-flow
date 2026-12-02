@@ -214,7 +214,10 @@ describe("重要変更の通知と結果説明（REQ-108-014〜023）の組込�
   });
 
   test("case-auto は結果集約での通知非消失と意味判断の局所所有を規定する（REQ-108-018〜021、023）", () => {
-    const sec = sectionBetween(readSkill("agentdev-workflow-case-auto/SKILL.md"), "## 重要変更の通知と結果説明");
+    const sec = sectionBetween(
+      readSkill("agentdev-workflow-case-auto/references/reporting-and-handoff.md"),
+      "## 重要変更の通知と結果説明",
+    );
     expect(sec.length).toBeGreaterThan(0);
     // REQ-108-019 集約と重複抑制
     expect(sec).toContain("失わずに利用者へ提示");

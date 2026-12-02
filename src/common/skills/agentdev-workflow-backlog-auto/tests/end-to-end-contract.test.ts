@@ -52,8 +52,22 @@ const COMMAND_README = read(
   path.join(REPO_ROOT, "src", "common", "commands", "agentdev", "README.md"),
 );
 const SKILL = read(path.join(SKILL_DIR, "SKILL.md"));
-const END_TO_END = read(path.join(SKILL_DIR, "references", "end-to-end-execution.md"));
+function readReferences(...fileNames: readonly string[]): string {
+  return fileNames
+    .map((fileName) => read(path.join(SKILL_DIR, "references", fileName)))
+    .join("\n");
+}
+const END_TO_END = readReferences(
+  "end-to-end-execution.md",
+  "set-state-initiation.md",
+  "execution-and-completion.md",
+  "release-stage.md",
+  "release-verification.md",
+);
+const BRANCHES = readReferences("branches-resume-and-handoff.md");
+const SET_STATE = readReferences("set-state-initiation.md");
 const FAN_IN = read(path.join(SKILL_DIR, "references", "fan-in-and-reporting.md"));
+const SKILL_FULL = [SKILL, BRANCHES, SET_STATE].join("\n");
 
 // ---------------------------------------------------------------------------
 // pin: コマンド定義（thin Command モデル。入口・委譲宣言の pin）と
@@ -102,15 +116,15 @@ describe("SKILL.md の業務契約 pin（thin Command モデル移管分）", ()
   });
 
   test("停止条件（基準点確定不能、完遂済み・リリース保留、公開途中失敗）が依存と分岐に宣言されている", () => {
-    expect(SKILL).toContain("**基準点確定不能経路**");
-    expect(SKILL).toContain("**リリース保留経路**");
-    expect(SKILL).toContain("**公開途中失敗経路**");
+    expect(SKILL_FULL).toContain("**基準点確定不能経路**");
+    expect(SKILL_FULL).toContain("**リリース保留経路**");
+    expect(SKILL_FULL).toContain("**公開途中失敗経路**");
   });
 
   test("一式対象の限定と単一写像と並列維持が共通制約に明文化されている", () => {
-    expect(SKILL).toContain("**一式対象の限定**: 当該実行で承認確定した RU 一式に限定し、無関係な既存 RU・ドラフト・Issue を取り込まない");
-    expect(SKILL).toContain("**単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定の単一 case-auto 実行で接続。引数なし全件処理と複数起動を用いない");
-    expect(SKILL).toContain("**並列実行の維持**: 一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
+    expect(SKILL_FULL).toContain("**一式対象の限定**: 当該実行で承認確定した RU 一式に限定し、無関係な既存 RU・ドラフト・Issue を取り込まない");
+    expect(SKILL_FULL).toContain("**単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定の単一 case-auto 実行で接続。引数なし全件処理と複数起動を用いない");
+    expect(SKILL_FULL).toContain("**並列実行の維持**: 一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
   });
 
   test("完遂判定の厳格化（Issue 終了・PR merge のみで完遂としない）が明文化されている", () => {
@@ -129,15 +143,15 @@ describe("SKILL.md の業務契約 pin（thin Command モデル移管分）", ()
   });
 
   test("中断再開と完遂済み Case からの再開が明文化されている", () => {
-    expect(SKILL).toContain("**一式再開**: STEP-7〜11 の中断時は set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
-    expect(SKILL).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない");
+    expect(SKILL_FULL).toContain("**一式再開**: STEP-7〜11 の中断時は set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
+    expect(SKILL_FULL).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない");
   });
 
   test("接続工程の委譲経由起動と判断境界の自動化禁止と自動起動除外が宣言されている", () => {
-    expect(SKILL).toContain("**接続工程の起動境界**: req-define と case-auto は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する。接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は case-auto 実行の内部責務）");
-    expect(SKILL).toContain("**capture 起動の限定**: capture 系（learning-capture、intake capture）と inspect-skills 相当の診断を自動起動しない");
-    expect(SKILL).toContain("壁打ち・承認、RU 承認、リリース条件・公開権限の確認を自動化しない");
-    expect(SKILL).toContain("**版管理の境界**: 実行開始時に基準点を確定し、完遂前にタグ・リリースを作成しない。タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
+    expect(SKILL_FULL).toContain("**接続工程の起動境界**: req-define と case-auto は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する。接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は case-auto 実行の内部責務）");
+    expect(SKILL_FULL).toContain("**capture 起動の限定**: capture 系（learning-capture、intake capture）と inspect-skills 相当の診断を自動起動しない");
+    expect(SKILL_FULL).toContain("壁打ち・承認、RU 承認、リリース条件・公開権限の確認を自動化しない");
+    expect(SKILL_FULL).toContain("**版管理の境界**: 実行開始時に基準点を確定し、完遂前にタグ・リリースを作成しない。タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
   });
 });
 
@@ -157,43 +171,43 @@ describe("SKILL.md の一気通貫実行 pin", () => {
   });
 
   test("依存と分岐に正常経路（一気通貫）、基準点確定不能経路、一式分割経路、実行停止経路、完遂不成立経路、リリース保留経路、公開途中失敗経路が定義されている", () => {
-    expect(SKILL).toContain("**正常経路（一気通貫）**: STEP-1 → STEP-2 → STEP-3 → STEP-4 → STEP-5 →（一式 RU あり）→ STEP-7 → STEP-8 → STEP-9 → STEP-10 → STEP-11 → STEP-6");
-    expect(SKILL).toContain("**基準点確定不能経路**");
-    expect(SKILL).toContain("**一式分割経路**");
-    expect(SKILL).toContain("分割後の各一式は独立した一気通貫ライフサイクル（基準点確定から）で扱う");
-    expect(SKILL).toContain("**実行停止経路**");
-    expect(SKILL).toContain("停止報告には case-auto 単独の再開入口と一式再開経路（backlog-auto 再実行）を併記");
-    expect(SKILL).toContain("**完遂不成立経路**");
-    expect(SKILL).toContain("**リリース保留経路**: STEP-11 でリリース条件・公開権限が不成立、またはリリース前全試験確認で全試験未実施・対象コミット不一致・不合格・証拠不足・実行不能が検出された場合 → タグ・リリースを作成せず「完遂済み・リリース保留（理由記録）」として STEP-6 へ（報告）");
-    expect(SKILL).toContain("**公開途中失敗経路**");
+    expect(SKILL_FULL).toContain("**正常経路（一気通貫）**: STEP-1 → STEP-2 → STEP-3 → STEP-4 → STEP-5 →（一式 RU あり）→ STEP-7 → STEP-8 → STEP-9 → STEP-10 → STEP-11 → STEP-6");
+    expect(SKILL_FULL).toContain("**基準点確定不能経路**");
+    expect(SKILL_FULL).toContain("**一式分割経路**");
+    expect(SKILL_FULL).toContain("分割後の各一式は独立した一気通貫ライフサイクル（基準点確定から）で扱う");
+    expect(SKILL_FULL).toContain("**実行停止経路**");
+    expect(SKILL_FULL).toContain("停止報告には case-auto 単独の再開入口と一式再開経路（backlog-auto 再実行）を併記");
+    expect(SKILL_FULL).toContain("**完遂不成立経路**");
+    expect(SKILL_FULL).toContain("**リリース保留経路**: STEP-11 でリリース条件・公開権限が不成立、またはリリース前全試験確認で全試験未実施・対象コミット不一致・不合格・証拠不足・実行不能が検出された場合 → タグ・リリースを作成せず「完遂済み・リリース保留（理由記録）」として STEP-6 へ（報告）");
+    expect(SKILL_FULL).toContain("**公開途中失敗経路**");
   });
 
   test("再開プロトコルに set-state 復元、case-auto 再開入口の利用、完遂済み Case からの再開が明文化されている", () => {
-    expect(SKILL).toContain("RU 生成後・要件定義後・Issue 生成後・実行中のいずれで中断しても、set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
-    expect(SKILL).toContain("stage 5 の実行再開は case-auto 単独の再開入口契約（Root Case 指定の再開）を利用する");
-    expect(SKILL).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない");
+    expect(SKILL_FULL).toContain("RU 生成後・要件定義後・Issue 生成後・実行中のいずれで中断しても、set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する");
+    expect(SKILL_FULL).toContain("stage 5 の実行再開は case-auto 単独の再開入口契約（Root Case 指定の再開）を利用する");
+    expect(SKILL_FULL).toContain("backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない");
   });
 
   test("終了条件に完遂済み・リリース保留の完了扱いと再開が明文化されている", () => {
-    expect(SKILL).toContain("- 完遂済み・リリース保留: 一式完遂後にリリース条件・権限が不成立の場合、完遂は完了扱いとし、リリース保留（理由記録）として報告する。backlog-auto 再実行はリリース段階から再開する");
+    expect(SKILL_FULL).toContain("- 完遂済み・リリース保留: 一式完遂後にリリース条件・権限が不成立の場合、完遂は完了扱いとし、リリース保留（理由記録）として報告する。backlog-auto 再実行はリリース段階から再開する");
   });
 
   test("set-state 永続化契約が配置・形式要素・単一書き手を宣言している", () => {
-    expect(SKILL).toContain("set-state は一式識別子、必須要求と受け入れ義務のスナップショット、RU・要件doc・operation_unit・実行単位の対応表（統合・分割を含む）、基準点情報（最後の正式リリース、開始コミット ID）、stage 別進捗、リリース状態（未着手／基準点確定済み／保留理由／完了。完了には公開実行形態（workflow 実行／代行／利用者手動）と、workflow 実行時は承認根拠の参照を含める）を記録する");
-    expect(SKILL).toContain("配置は `.agentdev/` 配下で req-units と draft の配置外とし、ドラフト残存・RU 残存を検証するクリーンアップ検証ゲートの対象外とする。全体完了とリリース完了まで保持する");
-    expect(SKILL).toContain("set-state への書込みは同一 backlog-auto 実行に限定する（単一書き手規則）。backlog-auto の二重起動に対しては既存の single-flight 保護に準じて排除する");
+    expect(SKILL_FULL).toContain("set-state は一式識別子、必須要求と受け入れ義務のスナップショット、RU・要件doc・operation_unit・実行単位の対応表（統合・分割を含む）、基準点情報（最後の正式リリース、開始コミット ID）、stage 別進捗、リリース状態（未着手／基準点確定済み／保留理由／完了。完了には公開実行形態（workflow 実行／代行／利用者手動）と、workflow 実行時は承認根拠の参照を含める）を記録する");
+    expect(SKILL_FULL).toContain("配置は `.agentdev/` 配下で req-units と draft の配置外とし、ドラフト残存・RU 残存を検証するクリーンアップ検証ゲートの対象外とする。全体完了とリリース完了まで保持する");
+    expect(SKILL_FULL).toContain("set-state への書込みは同一 backlog-auto 実行に限定する（単一書き手規則）。backlog-auto の二重起動に対しては既存の single-flight 保護に準じて排除する");
   });
 
   test("共通制約に一式限定・単一写像・並列維持・完遂判定・版管理の境界が宣言されている", () => {
-    expect(SKILL).toContain("**一式対象の限定**");
-    expect(SKILL).toContain("**単一実行への写像**");
-    expect(SKILL).toContain("**並列実行の維持**");
-    expect(SKILL).toContain("一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
-    expect(SKILL).toContain("**完遂判定の厳格化**");
-    expect(SKILL).toContain("個別の Issue 終了・PR merge のみで完遂としない");
-    expect(SKILL).toContain("**版管理の境界**");
-    expect(SKILL).toContain("タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
-    expect(SKILL).toContain("**単一書き手**");
+    expect(SKILL_FULL).toContain("**一式対象の限定**");
+    expect(SKILL_FULL).toContain("**単一実行への写像**");
+    expect(SKILL_FULL).toContain("**並列実行の維持**");
+    expect(SKILL_FULL).toContain("一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
+    expect(SKILL_FULL).toContain("**完遂判定の厳格化**");
+    expect(SKILL_FULL).toContain("個別の Issue 終了・PR merge のみで完遂としない");
+    expect(SKILL_FULL).toContain("**版管理の境界**");
+    expect(SKILL_FULL).toContain("タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない");
+    expect(SKILL_FULL).toContain("**単一書き手**");
   });
 
   test("順序ゲートに stage 4〜7 の開始条件と基準点条件が追加されている", () => {
