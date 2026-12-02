@@ -123,7 +123,7 @@ describe("SKILL.md の業務契約 pin（thin Command モデル移管分）", ()
 
   test("一式対象の限定と単一写像と並列維持が共通制約に明文化されている", () => {
     expect(SKILL_FULL).toContain("**一式対象の限定**: 当該実行で承認確定した RU 一式に限定し、無関係な既存 RU・ドラフト・Issue を取り込まない");
-    expect(SKILL_FULL).toContain("**単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定の単一 case-auto 実行で接続。引数なし全件処理と複数起動を用いない");
+    expect(SKILL_FULL).toContain("**単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定で case-auto へ接続する。case-auto は工程境界ごとに新しいセッションで再起動する（初回は確定した要件doc、2回目以降は同一の Root Case を再開入口。再起動は複数起動に計上しない）。引数なし全件処理と一式単位の並ぶ複数起動を用いない");
     expect(SKILL_FULL).toContain("**並列実行の維持**: 一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
   });
 
@@ -264,10 +264,12 @@ describe("end-to-end-execution reference の手順 pin", () => {
     expect(END_TO_END).toContain("req-define の壁打ちで利用者が一式の複数要件docへの分割を判断した場合、当該判断を一式の構成変更（再スコープ）として set-state の対応表に記録する。分割後の各一式はそれぞれ独立した一気通貫ライフサイクル（基準点確定から）で扱う");
   });
 
-  test("STEP-9 が単一 case-auto・並列実行の既存機構従属・停止時の二重再開経路併記を手順化している", () => {
-    expect(END_TO_END).toContain("確定した要件doc を明示指定して case-auto を1回だけ起動する");
+  test("STEP-9 が工程境界ごとの新規セッション再起動・並列実行の既存機構従属・停止時の二重再開経路併記を手順化している", () => {
+    expect(END_TO_END).toContain("確定した要件doc を明示指定して case-auto を起動する（初回起動）");
+    expect(END_TO_END).toContain("各工程境界で case-auto の引き継ぎ報告（次工程名・再開入口を含む）を受領し、次工程を新しいセッションで再起動する（2回目以降は Root Case を再開入口として明示する）");
+    expect(END_TO_END).toContain("最終境界（case-close）の完了報告または停止報告を受領するまで繰り返す");
     expect(END_TO_END).toContain("一式から複数の独立した実行可能 Issue が生じた場合の並列実行は、case-auto 側の既存の共有 active Issue task 上限と横断補充に従う。一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない");
-    expect(END_TO_END).toContain("本接続は個別ドラフトごとの複数 case-auto 起動を用いない");
+    expect(END_TO_END).toContain("本接続は一式（ドラフト）単位の並ぶ複数 case-auto 起動を用いない。工程境界ごとの再起動は複数起動に計上しない");
     expect(END_TO_END).toContain("停止報告には case-auto 単独の再開入口（Root Case 指定の再開）に加えて一式再開経路（backlog-auto 再実行）を併記する");
   });
 
@@ -494,18 +496,26 @@ describe("一式全体の並列実行の検証用模擬（分断抑止）", () =
     expect(groupBarriers).toBe(0);
   });
 
-  test("一式は単一の case-auto 実行へ写像される（複数起動へ分断されない）", () => {
+  test("一式は単一の Root Case へ写像される（個別ドラフトごとの複数 case-auto 起動へ分断されない。工程境界ごとの再起動は複数起動に計上しない）", () => {
     const setRus = ["RU-a", "RU-b", "RU-c"];
-    // operation_units で統合・分割を表現し、要件doc は単一、case-auto 起動は1回
+    // operation_units で統合・分割を表現し、要件doc は単一。case-auto 起動は
+    // 工程境界ごとの再起動で、すべての起動が同一の Root Case を再開入口とする
     const requirementDocs = new Set<string>();
-    const caseAutoInvocations: string[] = [];
+    const caseAutoInvocations: Array<{ entry: string; rootCase: string }> = [];
     for (const ru of setRus) {
       requirementDocs.add("single-requirement-doc");
       void ru;
     }
-    caseAutoInvocations.push("single-requirement-doc");
+    caseAutoInvocations.push({ entry: "single-requirement-doc", rootCase: "root-case-1" });
+    for (let stage = 2; stage <= 4; stage++) {
+      void stage;
+      caseAutoInvocations.push({ entry: "root-case-1", rootCase: "root-case-1" });
+    }
     expect(requirementDocs.size).toBe(1);
-    expect(caseAutoInvocations).toHaveLength(1);
+    expect(new Set(caseAutoInvocations.map((invocation) => invocation.rootCase)).size).toBe(1);
+    expect(
+      caseAutoInvocations.filter((invocation) => invocation.entry === "single-requirement-doc"),
+    ).toHaveLength(1);
   });
 });
 

@@ -28,6 +28,7 @@ implementation:
   src/common/skills/agentdev-case-run-execution-adapter/references/category-design.md:
     - REQ-125-016
   src/common/skills/agentdev-case-run-execution-adapter/references/delegation-instruction-discipline.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-case-run-execution-adapter/references/delegation-prompt-construction.md:
     - REQ-125-016
@@ -40,6 +41,7 @@ implementation:
   src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/execution-and-completion.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/release-stage.md:
     - REQ-125-016
@@ -54,24 +56,30 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/references/completion-report-details.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/completion-report-procedure.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-branch.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/orchestration-stage-model.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/parent-decision-resolution.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-1.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-2.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-3.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-4.md:
+    - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md:
     - REQ-125-016
@@ -161,6 +169,7 @@ implementation:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-orchestration/references/case-auto-recovery.md:
+    - REQ-125-012
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-orchestration/references/stage-return-and-parallel-recovery.md:

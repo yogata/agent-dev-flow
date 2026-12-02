@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// 工程・投入境界のハンドオフ、直接実行の基準、起動間隔待機の組み込みの pin。
+// 工程・投入境界のハンドオフ、1工程1セッション Handoff、直接実行の基準、起動間隔待機の組み込みの pin。
 // case-auto Design「工程・投入境界のハンドオフ」節と委譲契約 Design
 // 「親セッション向け委譲結果サマリ」節の規範が本 skill 配下 SKILL.md と
 // 公開 command 定義に実装されていることを anchor 型 pin で確認する。
@@ -61,6 +61,29 @@ function readSkill(): string {
   ].join("\n");
 }
 
+function readCaseAutoRef(name: string): string {
+  return fs.readFileSync(
+    path.join(
+      REPO_ROOT,
+      "src",
+      "common",
+      "skills",
+      "agentdev-workflow-case-auto",
+      "references",
+      name,
+    ),
+    "utf-8",
+  );
+}
+
+function readRecoveryRef(): string {
+  return fs.readFileSync(
+    path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-orchestration",
+      "references", "case-auto-recovery.md"),
+    "utf-8",
+  );
+}
+
 describe("工程・投入境界のハンドオフの pin", () => {
   test("SKILL.md にハンドオフ節（引き渡し要素と新規セッション再開）が明文化されている", () => {
     const skill = readSkill();
@@ -113,5 +136,27 @@ describe("起動間隔待機の組み込みの pin", () => {
     expect(skill).toContain("起動間隔は stage 1（case-open / case-revise 委譲）・stage 2（case-ready 委譲）・stage 4（case-close 委譲）の並列委譲起動にも同一に適用する");
     expect(skill).toContain("空き枠補充");
     expect(skill).toContain("最初に起動した全 task の完了を待つ固定 batch 方式を取らず");
+  });
+});
+
+describe("1工程1セッション Handoff の pin", () => {
+  test("SKILL.md 新節に工程↔セッション対応・停止との区別・Wave 境界・委譲粒度の anchor が実装されている", () => {
+    const skill = readSkill();
+    expect(skill).toContain("### 1工程1セッション Handoff");
+    expect(skill).toContain("1工程1セッション Handoff を標準の実行単位とする");
+    expect(skill).toContain("正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ進行を確定して自走セッションを終了する");
+    expect(skill).toContain("同一セッションで次工程へ連続して進行しない");
+    expect(skill).toContain("次工程は新しいセッションで起動する");
+    expect(skill).toContain("最早の未収束 stage を再構成する");
+    expect(skill).toContain("1 課題または 1 小モジュール");
+    expect(skill).toContain("30〜50 ターン規模を目安");
+    expect(skill).toContain("残務を分割して回収側が再委譲する");
+    expect(skill).toContain("セッション境界としない");
+  });
+
+  test("呼出し元整合は入出力契約に、回復は case-auto-recovery に anchor が存在する", () => {
+    expect(readCaseAutoRef("input-output-contract.md")).toContain("工程ごとに新しいセッションで case-auto を起動し直す");
+    expect(readCaseAutoRef("input-output-contract.md")).toContain("単一の委譲で全工程を連続実行しない");
+    expect(readRecoveryRef()).toContain("工程境界をまたぐ継続はセッションをまたぎ");
   });
 });

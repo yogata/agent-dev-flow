@@ -2,7 +2,7 @@
 title: case-auto Design
 status: accepted
 created: 2026-06-21
-updated: "2026-12-01"
+updated: "2026-12-03"
 ---
 <!-- ADF-COVERS(design): REQ-125-012 -->
 <!-- ADF-COVERS(implementation): REQ-015-012 -->
@@ -188,6 +188,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 | 委譲起動不能時の扱いと環境制約時のフォールバック の詳細が必要な場合 | references/delegation-fallback.md |
 | 結果状態の4次元集約 の詳細が必要な場合 | references/result-aggregation.md |
 | 複数 execution_unit 並列 orchestration の詳細が必要な場合 | references/parallel-orchestration.md |
+| 1工程1セッション Handoff の詳細（工程別の確定チェックリスト、次工程起動、停止との区別、Wave 境界、呼出し元との整合）が必要な場合 | references/stage-session-handoff.md |
 | 子 task 中断回復パス の詳細が必要な場合 | references/task-recovery.md |
 | 工程別タイムスタンプ計測と Phase 0 commit スコープ設計運用 の詳細が必要な場合 | references/observability-and-commit-scope.md |
 | 旧契約実行の抑止・有限実行の実行境界・採用規約の解決の実行経路接続 の詳細が必要な場合 | references/finite-execution.md |
@@ -238,4 +239,6 @@ case-auto 自身は全変更の意味判断を行わず（判断の局所所有�
 
 ## 1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）
 
-`case-open`・`case-ready`・`case-run`・`case-close` の各工程境界において、正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ進行を確定してセッションを終了し、次工程を新しいセッションから再構成して再開する 1工程1セッション Handoff 契約を適用する。Subagent への委譲単位は 1 課題または 1 小モジュールに分割し、長大セッションの累積を防止する。
+case-auto は 1工程1セッション Handoff を標準の実行単位とする。`case-open`・`case-ready`・`case-run`・`case-close`（例外経路の `case-revise` を含む）の各工程では、工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ進行を確定してセッションを終了し、次工程を新しいセッションで起動する。Subagent への委譲単位は 1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し、長大セッションの累積を防止する。
+
+境界ごとの永続状態確定チェックリスト、引き継ぎ報告と再構成、次工程起動、停止との区別、Wave 境界、呼出し元との整合、粒度制限の適用と残務の分割再委譲の詳細は references/stage-session-handoff.md を参照（遅延読み込み）。引き継ぎ要素と再構成規則は「工程・投入境界のハンドオフ」節を正とし、本契約は工程とセッションの対応を追加で定める。委譲粒度の横断制約の正は委譲契約 Design の[委譲種別と委譲制約](../workflows/references/delegation-types-and-constraints.md)である。
