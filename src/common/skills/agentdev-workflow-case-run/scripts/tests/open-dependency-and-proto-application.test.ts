@@ -53,10 +53,10 @@ function readSkill(rel: string): string {
 
 const caseOpenSkill = readSkill("agentdev-workflow-case-open/SKILL.md");
 const caseRunSkill = readSkill("agentdev-workflow-case-run/SKILL.md");
-const caseRunSingle = readSkill("agentdev-workflow-case-run/references/single.md");
-const caseRunDelegation = readSkill("agentdev-workflow-case-run/references/delegation-and-result.md");
+const caseRunStepS2 = readSkill("agentdev-workflow-case-run/references/step-s2-issue-judgment.md");
+const caseRunResult = readSkill("agentdev-workflow-case-run/references/result-processing.md");
 const adapterSkill = readSkill("agentdev-case-run-execution-adapter/SKILL.md");
-const adapterHarness = readSkill("agentdev-case-run-execution-adapter/references/harness-delegation.md");
+const adapterStructuredContext = readSkill("agentdev-case-run-execution-adapter/references/structured-context-serialization.md");
 const templatesSkill = readSkill("agentdev-workflow-templates/SKILL.md");
 
 // 未決判断に依存する部分は保留し、依存しない部分は継続する（過剰停止防止の核心トークン）
@@ -100,9 +100,9 @@ describe("未決依存の保留と実行継続の区別（実行経路適用）"
   });
 
   test("case-run STEP-S2 消費境界は前置として保留部分を委譲プロンプトへ引き渡す", () => {
-    expect(caseRunSingle).toContain("未決依存の保留と実行継続の区別（前置）");
-    expect(caseRunSingle).toContain("委譲プロンプトへ引き渡す");
-    expect(caseRunSingle).toContain("保留は完了条件の達成判定対象から当該部分を分離");
+    expect(caseRunStepS2).toContain("未決依存の保留と実行継続の区別（前置）");
+    expect(caseRunStepS2).toContain("委譲プロンプトへ引き渡す");
+    expect(caseRunStepS2).toContain("保留は完了条件の達成判定対象から当該部分を分離");
   });
 
   test("adapter 委譲先は保留部分を実装対象から分離し依存しない部分を継続する", () => {
@@ -115,10 +115,10 @@ describe("未決依存の保留と実行継続の区別（実行経路適用）"
   });
 
   test("委譲プロンプト構築は保留/実行可能の区別と試作許可状態を構造化文脈へ反映する", () => {
-    expect(adapterHarness).toContain("open_items");
-    expect(adapterHarness).toContain("resolved_context");
-    expect(adapterHarness).toContain("依存しない部分を継続する");
-    expect(adapterHarness).toContain("正式採用・正規成果物の確定・本番適用へ昇格させない");
+    expect(adapterStructuredContext).toContain("open_items");
+    expect(adapterStructuredContext).toContain("resolved_context");
+    expect(adapterStructuredContext).toContain("依存しない部分を継続する");
+    expect(adapterStructuredContext).toContain("正式採用・正規成果物の確定・本番適用へ昇格させない");
   });
 });
 
@@ -142,10 +142,10 @@ describe("明示許可試作の区別（正式採用への昇格防止）", () =
   });
 
   test("case-run STEP-S5 最終受け入れ確認は試作の昇格防止を保持する", () => {
-    expect(caseRunDelegation).toContain("試作の正式採用への昇格防止（最終受け入れ確認）");
-    expect(caseRunDelegation).toContain("試作の成果物が正式採用・正規成果物の確定・本番適用として扱われていないこと");
-    expect(caseRunDelegation).toContain("未決事項を自動解決しない");
-    expect(caseRunDelegation).toContain("保留された部分は、試作の成功を根拠に達成済みとして消費しない");
+    expect(caseRunResult).toContain("試作の正式採用への昇格防止（最終受け入れ確認）");
+    expect(caseRunResult).toContain("試作の成果物が正式採用・正規成果物の確定・本番適用として扱われていないこと");
+    expect(caseRunResult).toContain("未決事項を自動解決しない");
+    expect(caseRunResult).toContain("保留された部分は、試作の成功を根拠に達成済みとして消費しない");
   });
 
   test("adapter 委譲先は試作の区別と非昇格を保持する", () => {

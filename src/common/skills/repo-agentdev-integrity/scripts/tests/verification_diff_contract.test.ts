@@ -318,7 +318,7 @@ describe("REQ-048-008/016: 配布物への適用（case-run / case-close の検�
       path.join(
         "agentdev-case-run-execution-adapter",
         "references",
-        "harness-delegation.md",
+        "launch-environment.md",
       ),
     );
     expect(ref.includes("検証差分セクション")).toBe(true);
@@ -330,7 +330,7 @@ describe("REQ-048-008/016: 配布物への適用（case-run / case-close の検�
       path.join(
         "agentdev-workflow-case-run",
         "references",
-        "delegation-and-result.md",
+        "delegation-launch.md",
       ),
     );
     expect(ref.includes("**検証差分の記録指示**")).toBe(true);

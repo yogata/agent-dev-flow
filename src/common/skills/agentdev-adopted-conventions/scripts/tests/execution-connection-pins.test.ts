@@ -84,13 +84,19 @@ function clauseBetween(text: string, marker: string): string {
 
 const caseAutoSkill = readSkill("agentdev-workflow-case-auto/SKILL.md");
 const v5ModeSection = sectionBetween(caseAutoSkill, "## v5 有限実行モード");
-const modeContractSection = sectionBetween(caseAutoSkill, "### モード契約");
+const modeContractSection = sectionBetween(
+  readSkill("agentdev-workflow-case-auto/references/finite-execution.md"),
+  "### モード契約",
+);
 const caseRunSkill = readSkill("agentdev-workflow-case-run/SKILL.md");
 // thin Command モデル（workflow-skill-model Design「Command 責務」節）への追随:
 // 入出力契約・実行境界の pin は workflow skill 側（正規所有元）へ移した。
 const reqDefineSkill = readSkill("agentdev-workflow-req-define/SKILL.md");
 const reqDefineTermination = sectionBetween(reqDefineSkill, "### 終了条件（termination）");
-const caseAutoInputSection = sectionBetween(caseAutoSkill, "## 入力");
+const caseAutoInputSection = sectionBetween(
+  readSkill("agentdev-workflow-case-auto/references/input-output-contract.md"),
+  "## 入力",
+);
 const v51Design = readDoc("docs/designs/workflows/phase-transition-and-coexistence-model.md");
 const v51ConnectionSection = sectionBetween(v51Design, "## 有限作業と実装接続");
 

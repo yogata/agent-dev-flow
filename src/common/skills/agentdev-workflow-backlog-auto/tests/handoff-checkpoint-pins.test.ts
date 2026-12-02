@@ -24,17 +24,20 @@ function findRepoRoot(start: string): string {
 const REPO_ROOT = findRepoRoot(import.meta.dir);
 
 function readSkill(): string {
-  return fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-workflow-backlog-auto",
-      "SKILL.md",
-    ),
-    "utf-8",
+  const skillDir = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "skills",
+    "agentdev-workflow-backlog-auto",
   );
+  return [
+    fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf-8"),
+    fs.readFileSync(
+      path.join(skillDir, "references", "branches-resume-and-handoff.md"),
+      "utf-8",
+    ),
+  ].join("\n");
 }
 
 describe("工程境界チェックポイントとハンドオフの pin", () => {

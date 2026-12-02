@@ -9,9 +9,19 @@ scripts/
 ├── package.json
 ├── tsconfig.json
 ├── record-comments.ts      # 工程記録コメント検証（種別別必須項目検証、進行状況・結果セクション構築と既存本文への適用）
+├── run-gate.ts             # 検証結果表示ランナー（生ログ抑止・一行サマリ・meta 退避・reclaim）
 └── tests/
-    └── record-comments.test.ts
+    ├── record-comments.test.ts
+    └── run-gate.test.ts
 ```
+
+## 検証結果表示ランナー（run-gate.ts）
+
+- 入口: `run --label <ラベル> [--scratch <dir>] [--case <id>] [--revision <sha>] [--scope <text>] [--timeout-sec <秒>] -- <コマンド...>`、`reclaim --meta <meta.json パス>`
+- 出力: 子プロセスの stdout/stderr は scratch の `stdout.log` / `stderr.log` へ退避し、run-gate 自身の stdout へは一行サマリ `[run-gate] label=… exit=… result=pass|fail stdout=<n>B stderr=<n>B meta=<path>` のみを出力する。生ログはコンソールへ出力しない
+- 終了コード: 子プロセスの終了コードをそのまま透過する（シグナル終了は 1、起動失敗・用法エラーは 2）。`--timeout-sec` 超過時は子を停止して 1
+- meta: `meta.json` に label・command・exitCode・signal・targetRevision・scope・scratchDir・stdoutPath・stderrPath・startedAt・finishedAt・durationMs・reclaimed を記録する。`reclaim` でサマリ取り損ねた中断済み run の結果行を復元する
+- テスト: `tests/run-gate.test.ts`（bun test）
 
 ## 機械工程 script の入力検証専用入口仕様
 

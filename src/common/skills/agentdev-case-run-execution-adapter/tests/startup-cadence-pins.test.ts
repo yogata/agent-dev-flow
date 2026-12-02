@@ -25,18 +25,18 @@ function findRepoRoot(start: string): string {
 const REPO_ROOT = findRepoRoot(import.meta.dir);
 
 function readHarnessDelegation(): string {
-  return fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-case-run-execution-adapter",
-      "references",
-      "harness-delegation.md",
-    ),
-    "utf-8",
+  const referencesDir = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "skills",
+    "agentdev-case-run-execution-adapter",
+    "references",
   );
+  return [
+    fs.readFileSync(path.join(referencesDir, "harness-delegation.md"), "utf-8"),
+    fs.readFileSync(path.join(referencesDir, "launch-environment.md"), "utf-8"),
+  ].join("\n");
 }
 
 describe("並列委譲の起動間隔と待機往復削減の pin", () => {

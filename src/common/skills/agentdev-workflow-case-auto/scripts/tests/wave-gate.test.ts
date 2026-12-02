@@ -91,7 +91,10 @@ describe("実経路接続の参照関係", () => {
   }
 
   test("stage 3 runtime 制御契約が wave gate の決定的判定を実行手順として参照する", () => {
-    const orchestration = readReference("input-resolution-and-orchestration.md");
+    const orchestration =
+      readReference("step3-orchestration-3.md") +
+      "\n" +
+      readReference("step3-orchestration-4.md");
     expect(orchestration).toContain("scripts/src/wave-gate.ts");
     expect(orchestration).toContain("isWaveConverged");
     expect(orchestration).toContain("isDependencySatisfied");
@@ -111,7 +114,10 @@ describe("実経路接続の参照関係", () => {
   });
 
   test("完了報告経路が誤完了拒否判定を同じ経路で消費する", () => {
-    const reporting = readReference("conflict-resolution-and-reporting.md");
+    const reporting =
+      readReference("completion-report-procedure.md") +
+      "\n" +
+      readReference("completion-report-details.md");
     expect(reporting).toContain("完了報告経路での必須未達・親横断義務の取り扱い");
     expect(reporting).toContain("canCompleteChild");
     expect(reporting).toContain("canCloseEpic");

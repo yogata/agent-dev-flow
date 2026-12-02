@@ -204,14 +204,14 @@ describe("合意変更の受領確認経路（REQ-101-009）definition-revision.
   });
 });
 
-describe("合意変更の受領確認経路（REQ-101-009）case-auto stop-and-decision-resolution.md", () => {
+describe("合意変更の受領確認経路（REQ-101-009）case-auto parent-decision-resolution.md", () => {
   const content = readRepoFile([
     "src",
     "common",
     "skills",
     "agentdev-workflow-case-auto",
     "references",
-    "stop-and-decision-resolution.md",
+    "parent-decision-resolution.md",
   ]);
 
   it("判断変更時の受領確認（記録・受領・適用の区別）小節を持つ", () => {

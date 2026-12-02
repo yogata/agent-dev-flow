@@ -67,7 +67,7 @@ describe("昇格3系統の実並列の手順 pin", () => {
   });
 
   test("直列化キュー節に既存報告項目の再定義禁止と実行記録の記録先・最小形式が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage-execution.md");
+    const stage = readBacklogAutoReference("stage2-queue-and-state.md");
     expect(stage).toContain("報告項目の再定義は行わない");
     expect(stage).toContain("操作要求と発行・抑止");
     expect(stage).toContain("解除・結果回収");
