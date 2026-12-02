@@ -5,9 +5,9 @@ description: "Updates the parent Epic execution table and reflects coordination 
 
 # Epic 実行構成追跡（Epic Status Tracker）
 
-親Epic Issueの実行構成表（`| Wave | Issue | 前提 | 状態 |`、子状態4値 `pending`/ `completed`/ `blocked`/ `failed`）を更新し、Case Issue 工程記録の取りまとめによる記録契機別の状態反映を per-Epic の単一書き手排他制御の下で Epic Issue 本文へ書き込む知識ベースである。
+親Epic Issueの実行構成表（`| Wave | Issue | 前提 | 状態 |`、子状態4値）を更新し、Case Issue 工程記録の取りまとめによる記録契機別の状態反映を per-Epic の単一書き手排他制御の下で Epic Issue 本文へ書き込む知識ベースである。
 Epic 本文への書き込みは実行構成の状態反映と全体条件評価の更新に限定される。停止理由・再開条件・判断変更・検証証拠を Epic 本文の隠しブロック等の第二の恒常的状態台帳へ複製しない（記録コメントが正）。
-`ready`/ `running` は runtime 実行状態であり、実行構成表（永続状態）には書き込まれない（lifecycle-state-machine Design「二層状態モデル」参照）。実行構成は Epic 本文に一つだけ存在し、Wave 状態・状態別件数を本文へ保存しない。表示用の進行状態4値は廃止されており、進行状況は正規状態と開始・終了日時で表現する（workflows/issue-lifecycle-records Design による）。
+実行構成は Epic 本文に一つだけ存在し、Wave 状態・状態別件数を本文へ保存しない。進行状況は正規状態と開始・終了日時で表現する（workflows/issue-lifecycle-records Design による）。
 
 - **参照元**: `case-close`（completed/ blocked/ failed 更新、closing 書き込み）。`case-auto` 等の進行スキル（記録契機に応じた取りまとめ反映の書き込み）。`case-run` は Epic Issue 本文を読み取るのみで書き込まない
 - **`⏭スキップ` は採用しない**。前提未達の Issue は `pending` のまま選択対象外となる。Wave status は保存せず、Wave 内 Issue 状態から導出する
@@ -27,7 +27,7 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 ## 常に守る不変条件
 
-- **per-Epic 単一書き手**: Epic Issue 本文の書き込みは per-Epic の単一書き手として排他制御される。書き手は closing 書き込み（case-close(#epic)）と、工程記録の取りまとめによる記録契機別反映の書き込みの2系統であり、両者は同一の排他制御・局所直列化の下で直列化される。子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は書き込まない。独立した子 Issue の作業を全体で直列化しない
+- **per-Epic 単一書き手**: Epic Issue 本文の書き込みは per-Epic の単一書き手として排他制御される。書き手は closing 書き込み（case-close(#epic)）と工程記録の取りまとめによる記録契機別反映の書き込みの2系統であり、同一の排他制御・局所直列化の下で直列化される。子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は書き込まない
 - **永続状態に書き込む子状態値**: 実行構成表に書き込む子状態値は `pending`/ `completed`/ `blocked`/ `failed` のみ。`ready`/ `running` は runtime 実行状態であり、実行構成表には書き込まれない
 - **べき等性**: 既に `completed`/ `blocked`/ `failed` の実行構成表行は更新対象外（スキップ）。closing 書き込みも取りまとめ書き込みも確定済み終端子状態を上書きしない
 - **一括更新順序**: 複数子Issueの一括更新時は子Issue番号の昇順
@@ -46,11 +46,11 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 `ready` と `running` は runtime 実行状態であり、子状態4値には含まれない。Epic自動クローズ判定では `completed` を終端として扱う（`blocked`/ `failed` は終端だが自動クローズ完了とはみなさない）。
 
-**永続状態遷移**: Epic Issue 本文（永続状態）に書き込まれるのは `pending` → `completed`/ `blocked`/ `failed` の遷移と、再試行時の継続条件成立と旧実行終了確認による `pending` 戻しである（取りまとめによる記録契機別の状態反映を含む。下記「取りまとめによる記録契機別 Epic 反映」）。
+**永続状態遷移**: Epic Issue 本文（永続状態）に書き込まれるのは `pending` → `completed`/ `blocked`/ `failed` の遷移と、再試行時の継続条件成立と旧実行終了確認による `pending` 戻しである（取りまとめによる記録契機別の状態反映を含む）。
 
 ## 取りまとめによる記録契機別 Epic 反映
 
-進行スキル（case-auto 等）が Case Issue 工程記録の取りまとめとして、記録契機（停止、判断変更、検証証拠）に応じて実行構成表への状態反映と全体条件評価を行う書き込み経路である。着手・引き渡し・再開は反映契機ではない（廃止記録契機）。
+進行スキル（case-auto 等）が Case Issue 工程記録の取りまとめとして、記録契機（停止、判断変更、検証証拠）に応じて実行構成表への状態反映と全体条件評価を行う書き込み経路である。着手・引き渡し・再開は反映契機ではない。
 
 | 記録契機 | Epic 本文への状態反映 | 記録先（Epic 本文以外） |
 |---|---|---|
@@ -61,7 +61,6 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 反映の限定:
 
 - Epic 本文への書き込みは実行構成表の子状態列のみである。停止理由・再開条件・撤回対象・判定根拠は子 Issue の記録コメントが正であり、Epic 本文へ複製しない
-- 決定的な状態反映は `scripts/lib/epic-reflect.ts`（`applyClosingStatus` / `resetChildToPending`）、CLI は `scripts/src/reflect.ts` を使用する
 
 ## 再試行の pending 戻し
 
@@ -77,7 +76,7 @@ closing 書き込み（case-close）と取りまとめ反映の書き込みは�
 
 - 直列化の単位は Epic Issue 本文単位（per-Epic）。Epic が異なれば並列でよい
 - 直列化区間の内部で「最新取得 → マージ → 更新」を行い、区間の外で読んだ本文を書き戻さない（lost update 防止）
-- 具体の手順: ①直列化 gate の取得 ②`agentdev_gh` の issue_read で最新本文を取得 ③マージ関数（`applyClosingStatus` / `resetChildToPending`）で部分更新 ④`agentdev_gh` の issue_update で更新 ⑤gate の解放
+- 具体的な手順: gate 取得 → issue_read で最新本文取得 → マージ関数で部分更新 → issue_update → gate 解放（各判断順序節のとおり）
 - 更新失敗時は更新前に読んだ本文へ戻すのではなく、直列化 gate を再取得して最新取得からやり直す（古い本文の書き戻しは lost update の原因）
 - lock / queue の実装方式は指定しない（同一プロセス内は `createEpicWriteGate`、プロセス間は再読込ループによる競合検出と再試行で同等の排他を実現する）
 
@@ -112,8 +111,6 @@ Epic の全体完了判定は子Issueの完了とは区別して評価する。
 4. べき等性確認（既に終端子状態ならスキップ）
 5. `pending` を置換（`applyClosingStatus`。子状態4値のみ。PR 番号・URL は付記しない）
 6. `agentdev_gh` の issue_update 操作でEpic本文を更新
-
-`blocked`/ `failed` は case-close が子 Issue の実行結果（`completed-pr`/ `blocked`/ `failed`）から確定して Epic Issue 本文へ反映する終端子状態。
 
 ## reference選択表
 

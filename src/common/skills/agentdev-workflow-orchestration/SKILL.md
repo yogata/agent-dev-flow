@@ -96,6 +96,7 @@ Windows + ジャンクション環境の worktree では `.agents/skills/agentde
 |----------|--------|
 | キャプチャ境界定義 | `references/capture-boundaries.md`（Intake/Learning 境界、分割ルール、コマンド責務境界） |
 | 自律修正ループ、CI 対応ループ、エラー | `references/self-healing-and-errors.md`（自律修正ループ、CI対応、エラー回復マップ） |
+| case-auto 中断回復・stage 復帰 | `references/case-auto-recovery.md`（中断回復プロトコル）、`references/stage-return-and-parallel-recovery.md`（stage モデルへの復帰・並列委譲の bg task 破棄回復） |
 | サブエージェント編集安全手順 | `references/subagent-protocol.md`（oldString最小化、Read検証、大規模ファイル分割、AST-grep推奨、driver 起動プロンプトテンプレート（Windows + ジャンクション環境）） |
 
 case-run 内部 lifecycle 段階の実装本体は `agentdev-workflow-case-run` Workflow Skill（`.agents/skills/agentdev-workflow-case-run/SKILL.md`）。

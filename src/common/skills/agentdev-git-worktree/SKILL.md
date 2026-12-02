@@ -47,17 +47,17 @@ worktree の作成元、PR の base、rebase・同期基準、鮮度確認、squ
 
 worktree 検証での一時退避に `git stash` を使わない。
 detached worktree による baseline 比較を標準手順とする。
-やむ得ない stash 利用時の規則（`@{}` 引数の引用符必須、`-u` 使用時の除外 pathspec）と複数 worktree 環境での stash 往復前確認は `references/worktree-operations.md`「git stash 運用手順（一時退避）」を参照。
+やむ得ない stash 利用時の規則（`@{}` 引数の引用符必須、`-u` 使用時の除外 pathspec）と複数 worktree 環境での stash 往復前確認は `references/worktree-stash-procedures.md`「git stash 運用手順（一時退避）」を参照。
 
 ## 参照先
 
 | トピック | 参照先 |
 |----------|--------|
-| 作成、削除、ブランチ操作の詳細 | `references/worktree-operations.md` |
-| worktree 検証時の一時退避（stash 運用） | `references/worktree-operations.md` |
-| bun test 実行の環境前提（worktree 構造的制約、node_modules 未伝播） | `references/worktree-operations.md` |
+| 作成、削除、ブランチ操作の詳細 | `references/worktree-operations.md`（入口・分岐表） |
+| worktree 検証時の一時退避（stash 運用） | `references/worktree-stash-procedures.md` |
+| bun test 実行の環境前提（worktree 構造的制約、node_modules 未伝播） | `references/worktree-bun-test-environment.md` |
 | git pull/push/hash検証の共通手順 | `references/git-common-procedures.md` |
-| Windows git 出力のエンコーディング処理 | `references/git-common-procedures.md` |
+| Windows git 出力のエンコーディング処理 | `references/windows-git-procedures.md` |
 
 ## 禁止事項
 

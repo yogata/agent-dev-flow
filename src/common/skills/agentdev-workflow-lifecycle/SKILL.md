@@ -44,36 +44,7 @@ workflow_route（direct_case 等）は work_type 固定分類ではなく、Defi
 `direct_case` は Definition 保存工程を別入口で実行しないことを指し、Issue/PR を経由しないことを指さない。
 導出表の正は `<foundations/design-principles>` Design「実行経路の導出（Definition 構成一次）」節であり、`<workflows/standard-lifecycle>` Design「work_type / scale / Epic / Wave の意味モデル」節に整合する。
 
-### 経路一覧
-
-実行経路の一次表現は Definition 構成（artifact_actions の有無等）である。work_type と scale は Definition 構成決定の入力情報であり、経路を直接決定しない。
-
-| Definition 構成（artifact_actions の有無等） | 導出結果ラベル（workflow_route） | 実行経路（内部 lifecycle 段階） | 典型的な work_type / scale |
-|---|---|---|---|
-| REQ 保存なし・設計PRなし（Issue 本文で要件管理） | direct_case | req-define → case-open → case-run → case-close | bugfix、maintenance、docs_chore 等 |
-| REQ 保存あり・設計PRあり・Epic 構成なし | req_backed_case | req-define → case-open → case-ready → case-run → case-close | feature standard 等・Epic 構成なしの REQ 保存構成 |
-| REQ 保存あり・Epic 構成あり | epic_case | req-define → case-open → case-ready → case-run → case-close（OU/ 子Issue 構成） | feature large・大規模 bugfix・maintenance 等 |
-
-req-define は公開コマンド（`/agentdev/req-define`）である。case-* は内部 lifecycle 段階であり、起動入口は標準実行コマンド `/agentdev/case-auto` である。
-一覧は command README 参照。
-
-`artifact_actions` の Definition action は req_draft から case-ready に渡して動的適用する。
-該当 entry がない場合も case-ready で Definition readiness を確定する。
-Epic 構成の OU/ 子Issue 構成は `agentdev-workflow-orchestration` 参照。
-
-### docs_chore 経路の要素
-
-docs_chore は bugfix, maintenance と同一経路をとる。
-本節は docs_chore に特有の要素を明記する。
-
-- 入力: ユーザー要件、修正対象ドキュメント
-- SSoT 遷移: req_draft → Issue 本文 → PR 本文 → マージ済み PR + クローズ済み Issue
-- 承認: req-define の要件合意、case-close の完了前検証
-- 完了証拠: マージ済み PR + クローズ済み Issue
-- 停止条件: `agentdev_handoff: true` 検出時、req-define 合意要件からの逸脱、リポジトリ外操作の必要性
-
-docs_chore は REQ, Decision, Design を生成しないことが多いが、Case 実行では case-open, case-ready, case-run, case-close を経由する。
-docs 更新責務は全 work_type 共通である。
+経路一覧、docs_chore 経路の要素、inspect 系診断の選択（routing）の詳細は [references/route-tables.md](references/route-tables.md) を参照する。
 
 ## スケール判定基準
 
@@ -129,52 +100,7 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 自律確定はユーザー承認の擬制ではなく、保留・未処理の対象を自動削除しない安全境界は維持する。
 自律確定可否の詳細判定（確定権限3分類〔正規契約からの導出・委譲された裁量・人間に留保された判断〕の判定表、人間判断への引き上げ条件）は responsibility-boundaries Design（extension 経由で解決）「ADF判断アーキテクチャ詳細基準」節が集約所有し、本節と各 command 定義・Workflow Skill は判定表を複製しない。
 
-### inspect 系診断の選択 routing
-
-変更ファイル種別に基づき、実行する診断を選ぶ。docs の意味診断は inspect-docs workflow（backlog-auto stage 1）が、配布物（`.opencode/commands/agentdev/`、`.agents/skills/agentdev-*/`）の構文健全性・責務整合は docs-check・検証エンジンの機械検査が担う（Capability Skill `agentdev-inspect-skills` の診断観点は機械検査を補完する知識源）。変更範囲に応じて振り分けることで重複検出を防ぐ。
-
-| 変更ファイル種別 | 実行診断 |
-|------|------|
-| docs の requirements・decisions 配下の文書 | inspect-docs |
-| docs の designs 配下の Design（command Design・skill Design 配下を除く） | inspect-docs |
-| docs の guides 配下の文書、README.md | inspect-docs |
-| `.opencode/commands/**/*.md`、`.opencode/skills/**/*.md` | docs-check・検証エンジンの機械検査 |
-| `.opencode/commands/**/*.md`、`.opencode/skills/**/*.md`（実行時プロジェクション） | docs-check・検証エンジンの機械検査 |
-| docs の designs 配下の command Design・skill Design 配下 | inspect-docs |
-| 上記両方（docs と command/skill にまたがる変更） | 両方（inspect-docs と docs-check）を実行 |
-
-振り分けは診断選択の目安であり、各診断の検出対象（既定のスキャン範囲）は変更しない。
-配布物のみの変更時は docs-check を優先する。
-
-## 文章品質・書込み規約（反復規則の単一原本）
-
-本節は、case 系 workflow（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）で適用する書込み guard の説明の本文の原本である。
-各 workflow の project extension rules に反復していた規則エントリは Phase B（extensions 抜本縮減）で除去され、本節が規則の唯一の実装点である。工程側 references は対象範囲と呼出条件のみを保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
-
-### 書込み guard の拒否対象・許可対象と拒否後の回復
-
-書込み規律を強制する guard の検出対象（実効範囲）は次のとおりであり、文書が規定する拒否対象・許可対象はこの実効範囲と一致する。
-
-| guard | 拒否対象 | 許可対象 |
-|---|---|---|
-| textlint 書込み前 guard（pre-write plugin） | docs/** を対象とする書込みのうち、拒否対象（hard）違反を含む内容のディスク反映。プロジェクトルート外パスへの書込み（いずれも fail-closed） | プロジェクトルート内の標準対象外ファイルへの書込み |
-| 配布依存境界 guard | src/common/commands/agentdev/** と src/common/skills/agentdev-*/** への書込みのうち、producer 側 concrete ID（要件・Decision・ADR 系 ID と未分類の大文字-数字系 ID）、docs の要件・Decision・ADR 系パス、producer リポジトリの blob/raw URL、producer 側トレーサビリティ metadata の直書き（いずれも fail-closed。検査不能も拒否） | リポジトリ top-level の traceability/ 配下 sidecar への対応宣言登録。OS の一時ディレクトリ等の配布対象外パスへの書込み |
-| GitHub 書込み guard | agentdev_gh Custom Tool を迂回する生 gh WRITE コマンド（issue・pr・label・release 等の WRITE 系サブコマンドと gh api の書込みメソッド）の bash 経由実行（fail-closed） | gh の読み取り系コマンドと、agentdev_gh Custom Tool 経由の書込み |
-
-guard による書込みブロックは fail-closed として維持し、guard の解除・迂回を行わない。
-拒否後の回復は、許可された配置先への変更による: プロジェクトルート外への書込みが拒否された場合は、作成先をプロジェクトルート内の実行時作業領域（worktree 実行時は worktree root 配下。退避ファイルの分類規律に従う）へ変更する。別の書込み手段で同じプロジェクトルート外の配置先へ書き込む選択肢（別 API 経路での迂回書込み）は案内しない。配布物本文への直書きが拒否された場合は、対応関係を traceability sidecar へ登録する（書込み手段の代替ではなく配置先の変更）。
-worktree 操作文脈での標準手段への切替と退避配置の分類規律は、`agentdev-git-worktree` スキル「書込み guard 運用指針」節を参照する（必要なときだけ参照する条件付き参照）。
-
-### 障害対応知識の条件付き参照
-
-例外回復・検証の障害知識は本文へ複製せず、次の条件が発生したときだけ参照先を読む。通常工程の常時手順は縮小してよいが、次の参照経路を通じて障害時の回復手順へ到達できることを維持する:
-
-- shell inline・heredoc に起因するコンテンツ伝達破損（3機構）の別個の検知方法と判別、切替手段: docs/knowledge/windows-git-bash-inline-content-corruption.md
-- bun test の実行形態逸脱（3分割正規形からの逸脱）の検知条件と判別観点: docs/knowledge/bun-test-execution-form-drift-signals.md
-- checker CLI の stdout 証跡が Windows + bun で失われる問題の安定実行経路: docs/knowledge/checker-cli-stdout-loss-on-windows-bun.md
-- 長時間機械工程の timeout 切断耐性と証跡の stdout/stderr 分離退避: docs/knowledge/long-running-mechanical-step-background-execution.md
-- worktree 環境差 fail の由来分離手順と依存前提の実行形態知見: docs/knowledge/worktree-environment-fail-classification.md
-- PowerShell 経由の UTF-8 破壊（一括読み書き・パイプ・リダイレクト）の標準回避手段: docs/knowledge/windows-powershell-bulk-io-corruption.md
+文章品質・書込み規約（反復規則の単一原本。書込み guard の拒否対象・許可対象と拒否後の回復、障害対応知識の条件付き参照を含む）は [references/write-guard-norms.md](references/write-guard-norms.md) を参照する。
 
 ## See Also
 
