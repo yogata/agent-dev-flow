@@ -17,7 +17,7 @@ updated: "2026-11-29"
 <!-- ADF-COVERS(design): REQ-029-012, REQ-029-013（本体リポジトリ sync 節と 3rd-party 依存の通知小節が design 実体） -->
 <!-- 注: install/self-sync 各 ps1（scripts/）は走査対象拡張子外のため、導入器実装行の宣言は本 Design（正規仕様所有者）へ配置。実装実体は scripts/install.ps1、scripts/self-sync.ps1（内部処理は scripts/consumer/、scripts/self/ 配下） -->
 <!-- ADF-COVERS(design): REQ-002-047 -->
-<!-- ADF-COVERS(design): REQ-009-002, REQ-009-055, REQ-050-017（同期とインストール分離と REQ-050-001 4本構成の現行化の構造判断） -->
+<!-- ADF-COVERS(design): REQ-009-002, REQ-050-001（同期とインストール分離と REQ-050-001 3本構成の現行化の構造判断） -->
 <!-- ADF-COVERS(design): REQ-050-009 -->
 <!-- ADF-COVERS(design): REQ-091-001, REQ-091-002, REQ-091-003, REQ-091-004, REQ-091-005 -->
 <!-- ADF-COVERS(design): REQ-112-001, REQ-112-002, REQ-112-003（local ツール package の tsconfig 参照共有と typecheck 検査契約節が design 実体） -->
@@ -104,8 +104,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 
 ## scripts 公開入口と内部配置
 
-- 公開入口4本: consumer 向け `scripts/install.ps1`、self-hosting 向け `scripts/self-sync.ps1`、開発環境セットアップ向け `scripts/setup-hooks.ts`、GitHub 実行経路の切替向け `scripts/switch-github-route.ps1`。入口名は安定契約（REQ-050-001）
-- GitHub 実行経路の切替向け `scripts/switch-github-route.ps1` は consumer および self-hosting の対象リポジトリで GitHub プラグイン経由と gh CLI 経由を切り替える。リポジトリルート外や不正な経路設定ファイルに対しては変更前に停止して案内する（REQ-050-017）。切替える経路の設定は対象リポジトリの `.agentdev/config/github-route.json` に保存し、Codex と Antigravity のそれぞれに `plugin` または `gh` を記録する。切替スクリプトは切替対象のホストを引数で受け付ける。記録のないホストは `plugin` として扱い、記録が読めないまたは値が不正な場合は経路を推定せず GitHub 操作の前に停止する。利用者の明示判断なしに設定を変更しない（REQ-009-055）
+- 公開入口3本: consumer 向け `scripts/install.ps1`、self-hosting 向け `scripts/self-sync.ps1`、開発環境セットアップ向け `scripts/setup-hooks.ts`。入口名は安定契約（REQ-050-001）
 - 内部配置: consumer 専用処理は `scripts/consumer/`、配布・検証処理は `scripts/self/release/`、保守処理は `scripts/self/maintenance/`。release 生成・信頼境界検証・保守処理・単体実行しない内部共通処理を scripts/ 直下に配置しない
 - 旧公開入口3本を現役導線として残さず旧入口名を利用者へ実行させる記述を現行文書群へ残さない（REQ-050-014 が所有）
 - supervisor-bridge の原本は `scripts/self/supervisor-bridge/` 配下（credential 供給ブリッジ。手順と失敗署名は docs/guides/ と docs/knowledge/ が所有）。REQ-050-009 の内部配置列挙に本配置を含む
@@ -113,7 +112,7 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 
 ## Tools / Plugins の配布・投影
 
-Custom Tool（原本: src/common/tools/）と Plugin / Hook（原本: src/opencode/plugins/）を正規配布種別として扱い（REQ-052）、原本と実行時投影は Command / Skill と同一の source・projection 原則に従う（配備形態の正は DEC-049）。公開入口は REQ-050-001 の4本とし、Tool / Plugin の追加で新たな公開入口を作らない（REQ-050-001、REQ-052-008）。OpenCode 向けの実行時コンテキスト予算保護プラグイン（`agentdev-context-budget-guard` 等）は `src/opencode/plugins/agentdev-*/` 配下に配置し、環境変数による閾値調整・無効化手段を備える（REQ-125-014）。
+Custom Tool（原本: src/common/tools/）と Plugin / Hook（原本: src/opencode/plugins/）を正規配布種別として扱い（REQ-052）、原本と実行時投影は Command / Skill と同一の source・projection 原則に従う（配備形態の正は DEC-049）。公開入口は REQ-050-001 の3本とし、Tool / Plugin の追加で新たな公開入口を作らない（REQ-050-001、REQ-052-008）。OpenCode 向けの実行時コンテキスト予算保護プラグイン（`agentdev-context-budget-guard` 等）は `src/opencode/plugins/agentdev-*/` 配下に配置し、環境変数による閾値調整・無効化手段を備える（REQ-125-014）。
 
 repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契約は `../integrity/distribution-boundary.md`「repo-local Plugin の配布除外と自己ホスト投影」節が正規所有する（移管 REQ-123-003）。
 
