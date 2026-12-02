@@ -122,7 +122,8 @@ export type DependencyClass =
   | "consumer-resolvable"
   | "generic-or-template"
   | "producer-internal"
-  | "unclassified";
+  | "unclassified"
+  | "distributed-control";
 
 export type DetectionCategory =
   | "concrete-id"
