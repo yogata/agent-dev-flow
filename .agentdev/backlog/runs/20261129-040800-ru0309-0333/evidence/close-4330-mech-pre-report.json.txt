@@ -1,0 +1,432 @@
+{
+  "result": {
+    "phase": "pre-merge",
+    "exitCategory": "success",
+    "steps": [
+      {
+        "name": "close-acceptance-record",
+        "status": "pass",
+        "detail": {
+          "path": "C:\\Users\\ogatay\\work\\agent-dev-flow\\.agentdev\\close-acceptance\\issue-4330.json",
+          "targetRevision": "2026-12-02T06:50:49Z",
+          "generatedAt": "2026-12-02T07:04:25.664Z",
+          "accepted": true,
+          "written": true,
+          "error": null
+        }
+      },
+      {
+        "name": "gate-availability",
+        "status": "pass",
+        "detail": {
+          "gates": [
+            {
+              "gate": "check_integrity",
+              "available": true,
+              "resolvedExecutable": null,
+              "alternativeRoutes": []
+            },
+            {
+              "gate": "check_integrity_cli",
+              "available": true,
+              "resolvedExecutable": null,
+              "alternativeRoutes": []
+            },
+            {
+              "gate": "check_autogen_freshness",
+              "available": true,
+              "resolvedExecutable": null,
+              "alternativeRoutes": []
+            },
+            {
+              "gate": "generate_indexes",
+              "available": true,
+              "resolvedExecutable": null,
+              "alternativeRoutes": []
+            },
+            {
+              "gate": "traceability-check",
+              "available": true,
+              "resolvedExecutable": "C:\\Users\\ogatay\\work\\agent-dev-flow\\.worktrees\\4330-fix\\src\\common\\skills\\agentdev-traceability\\scripts\\src\\check.ts",
+              "alternativeRoutes": []
+            },
+            {
+              "gate": "textlint-final-check",
+              "available": true,
+              "resolvedExecutable": "C:\\Users\\ogatay\\work\\agent-dev-flow\\.worktrees\\4330-fix\\src\\opencode\\plugins\\agentdev-textlint-guard\\gate.ts",
+              "alternativeRoutes": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "mergeable-polling",
+        "status": "pass",
+        "detail": {
+          "mergeable": "UNKNOWN",
+          "state": "MERGED",
+          "attempts": 1
+        }
+      },
+      {
+        "name": "pre-merge-local-state-check",
+        "status": "pass",
+        "detail": {
+          "worktreeDirty": false,
+          "currentBranch": "fix/issue-4330",
+          "expectedBranch": "fix/issue-4330",
+          "excludedSelfAcceptanceRecordPath": null,
+          "excludedSelfRecordEntries": []
+        }
+      },
+      {
+        "name": "completion-checkbox-extraction",
+        "status": "pass",
+        "detail": {
+          "total": 2,
+          "checked": 2
+        }
+      },
+      {
+        "name": "final-acceptance-evaluation",
+        "status": "pass",
+        "detail": {
+          "subjectKind": "root-case",
+          "closeAllowed": true,
+          "populationState": "populated",
+          "violations": [],
+          "blockingUnmet": [],
+          "blockingCrossObligations": []
+        }
+      },
+      {
+        "name": "contract-state-residue-check",
+        "status": "pass",
+        "detail": {
+          "repoRoot": "C:\\Users\\ogatay\\work\\agent-dev-flow",
+          "gitCheckOk": true,
+          "evaluatedStateRecordPathCount": 1,
+          "committed": true,
+          "uncommittedStateRecords": [],
+          "untrackedTotal": 0,
+          "approvedAllowances": [],
+          "humanConfirmed": [],
+          "humanConfirmationItems": []
+        }
+      },
+      {
+        "name": "autogen-regeneration-diff",
+        "status": "pass",
+        "detail": {
+          "exitCode": 0,
+          "diffStat": ""
+        }
+      },
+      {
+        "name": "traceability-check",
+        "status": "pass",
+        "detail": {
+          "exitCode": 2,
+          "summary": "pass=10 fail=2",
+          "mode": "zero-target-baseline-contrast",
+          "baseline": {
+            "missingImplementation": [
+              "REQ-001-027",
+              "REQ-002-040",
+              "REQ-003-028",
+              "REQ-003-029",
+              "REQ-010-005",
+              "REQ-010-007",
+              "REQ-010-012",
+              "REQ-010-063",
+              "REQ-010-064",
+              "REQ-010-073",
+              "REQ-010-083",
+              "REQ-010-084",
+              "REQ-011-019",
+              "REQ-031-034",
+              "REQ-036-012",
+              "REQ-036-016",
+              "REQ-037-002",
+              "REQ-049-004",
+              "REQ-049-009",
+              "REQ-049-010",
+              "REQ-049-011",
+              "REQ-049-015",
+              "REQ-049-016",
+              "REQ-050-002",
+              "REQ-050-003",
+              "REQ-050-005",
+              "REQ-051-001",
+              "REQ-051-002",
+              "REQ-051-003",
+              "REQ-051-004",
+              "REQ-051-005",
+              "REQ-051-006",
+              "REQ-051-007",
+              "REQ-051-008",
+              "REQ-051-009",
+              "REQ-053-023",
+              "REQ-053-036",
+              "REQ-094-008",
+              "REQ-094-009",
+              "REQ-094-012",
+              "REQ-103-016",
+              "REQ-103-017",
+              "REQ-103-020",
+              "REQ-103-021",
+              "REQ-103-026",
+              "REQ-117-006",
+              "REQ-125-011",
+              "REQ-125-014"
+            ],
+            "missingVerification": [
+              "REQ-001-001",
+              "REQ-001-002",
+              "REQ-001-003",
+              "REQ-001-006",
+              "REQ-001-008",
+              "REQ-001-010",
+              "REQ-001-011",
+              "REQ-001-012",
+              "REQ-001-015",
+              "REQ-001-017",
+              "REQ-001-021",
+              "REQ-001-025",
+              "REQ-001-027",
+              "REQ-001-030",
+              "REQ-001-038",
+              "REQ-001-039",
+              "REQ-001-040",
+              "REQ-001-041",
+              "REQ-001-047",
+              "REQ-001-056",
+              "REQ-001-057",
+              "REQ-001-058",
+              "REQ-001-059",
+              "REQ-001-060",
+              "REQ-001-062",
+              "REQ-001-065",
+              "REQ-002-009",
+              "REQ-002-010",
+              "REQ-002-019",
+              "REQ-002-030",
+              "REQ-002-031",
+              "REQ-002-033",
+              "REQ-002-034",
+              "REQ-003-020",
+              "REQ-004-003",
+              "REQ-004-013",
+              "REQ-004-031",
+              "REQ-004-032",
+              "REQ-004-033",
+              "REQ-006-105",
+              "REQ-006-106",
+              "REQ-006-107",
+              "REQ-006-109",
+              "REQ-006-111",
+              "REQ-008-050",
+              "REQ-009-018",
+              "REQ-009-019",
+              "REQ-009-020",
+              "REQ-010-002",
+              "REQ-010-003",
+              "REQ-010-005",
+              "REQ-010-006",
+              "REQ-010-007",
+              "REQ-010-008",
+              "REQ-010-009",
+              "REQ-010-012",
+              "REQ-010-060",
+              "REQ-010-063",
+              "REQ-010-079",
+              "REQ-010-083",
+              "REQ-011-002",
+              "REQ-011-014",
+              "REQ-019-001",
+              "REQ-019-002",
+              "REQ-019-003",
+              "REQ-031-012",
+              "REQ-031-014",
+              "REQ-032-004",
+              "REQ-032-005",
+              "REQ-032-020",
+              "REQ-034-007",
+              "REQ-037-008",
+              "REQ-037-010",
+              "REQ-041-002",
+              "REQ-044-002",
+              "REQ-044-005",
+              "REQ-050-010",
+              "REQ-053-023",
+              "REQ-094-006",
+              "REQ-099-001",
+              "REQ-103-020",
+              "REQ-103-021",
+              "REQ-125-011",
+              "REQ-125-014"
+            ]
+          }
+        }
+      },
+      {
+        "name": "verification-scope-selection",
+        "status": "pass",
+        "detail": {
+          "scopeKind": "selected",
+          "selectionBasis": "Issue #4330 の完了条件・検証戦略が検証手順を 4 手順（bun test ./scripts/、検証エンジン fail 0、pre-push hook 通過、変更範囲が scripts/self/ 配下のみ）として定義し、変更が scripts/self/ 配下の pin テスト 6 ファイル（+48/−29、配布物の変更なし）に限るため、変更テストを含む対象ディレクトリ全域と検証エンジンを実行範囲として選択した。本 Case にリポジトリ全体の試験の明示要求はなく、リリース前全試験（REQ-114-018）は set 20261129-040800-ru0309-0333 の stage 7 の別義務。",
+          "fullSuiteExplicitlyRequired": false,
+          "executedVerificationCount": 3,
+          "excludedVerificationCount": 2,
+          "impactDetection": {
+            "method": "変更ファイル集合（git diff --name-only dbbb6cce2..efb822df5 = scripts/self/ 配下の 6 テストファイル）と試験影響範囲の対応づけ。テストコードのみの変更で配布物・原本の変更なし",
+            "appliedMechanisms": [
+              "git diff --name-only による変更対象特定",
+              "bun test ./scripts/（変更テストを含む対象ディレクトリ全域）の実行"
+            ],
+            "fellBackToFullRepository": false
+          },
+          "fullRepositorySuiteAccepted": true
+        }
+      },
+      {
+        "name": "full-integrity-suite",
+        "status": "pass",
+        "detail": {
+          "check_integrity": {
+            "exitCode": 0,
+            "stdout": "bun test v1.3.6 (d530ed99)\n"
+          },
+          "check_integrity_cli": {
+            "exitCode": 0,
+            "stdout": "# integrity-engine 実行レポート\n\n- 実行日時: 2026-12-02T07:03:53.032Z\n- 実行モード: full\n- ルート: C:\\Users\\ogatay\\work\\agent-dev-flow\\.worktrees\\4330-fix (environment=main)\n- 走査ファイル: 1154 件、変更ファイル: 0 件\n- 実行ルール: 23 件（skip 0 件）\n\n## サマリ\n\n| レベル | 件数 |\n|--------|------|\n| OK | 24 |\n| NG | 0 |\n| Warning | 0 |\n| Error | 0 |\n\n"
+          },
+          "check_autogen_freshness": {
+            "exitCode": 0,
+            "stdout": "# check_autogen_freshness.ts Report\n\n- 実行日時: 2026-12-02T07:03:53.195Z\n- スクリプト: check_autogen_freshness.ts\n- 検査索引ファイル数: 6\n- 検出鮮度違反: 0 件\n\nすべての AUTOGEN ブロックは鮮度が保たれています（再生成不要）。\n\n"
+          },
+          "machineAcceptance": {
+            "accepted": true,
+            "violations": [],
+            "failedGateNames": []
+          }
+        }
+      },
+      {
+        "name": "textlint-final-check",
+        "status": "pass",
+        "detail": {
+          "exitCode": 0,
+          "stderrTail": ""
+        }
+      }
+    ]
+  },
+  "diff": {
+    "closeAcceptanceRecord": {
+      "path": "C:\\Users\\ogatay\\work\\agent-dev-flow\\.agentdev\\close-acceptance\\issue-4330.json",
+      "issueNumber": 4330,
+      "targetRevision": "2026-12-02T06:50:49Z",
+      "generatedAt": "2026-12-02T07:04:25.664Z",
+      "accepted": true,
+      "written": true
+    },
+    "acceptanceEvaluation": {
+      "determined": true,
+      "population": {
+        "extractionSucceeded": true,
+        "contractConditionCount": 2,
+        "contractRequiredCount": 2,
+        "contractRequiredConditionIds": [
+          "cond-027-3f500c859aa417d3",
+          "cond-030-11910987168b7259"
+        ],
+        "contractConditions": [
+          {
+            "id": "cond-027-3f500c859aa417d3",
+            "text": "**検証手順**: `bun test ./scripts/` 430 pass / 0 fail、`bun test ./src/common/skills/repo-agentdev-integrity/scripts/` fail 0、pre-push hook (check_autogen_freshness / cli.ts / 検証エンジン) 通過、変更範囲が `scripts/self/` 配下のみ。",
+            "line": 27,
+            "required": true
+          },
+          {
+            "id": "cond-030-11910987168b7259",
+            "text": "`check_autogen_freshness.ts` および `integrity-engine` (`cli.ts`) がエラー 0 件で通過すること",
+            "line": 30,
+            "required": true
+          }
+        ]
+      },
+      "closeAllowed": true,
+      "populationState": "populated",
+      "violations": [],
+      "blockingUnmet": [],
+      "blockingCrossObligations": []
+    },
+    "contractStateResidue": {
+      "committed": true,
+      "uncommittedStateRecords": [],
+      "approvedAllowances": [],
+      "humanConfirmed": [],
+      "humanConfirmationItems": [],
+      "untrackedTotal": 0
+    },
+    "autogenRegeneration": {
+      "exitCode": 0,
+      "diffStat": ""
+    },
+    "verificationScopeSelection": {
+      "scopeKind": "selected",
+      "selectionBasis": "Issue #4330 の完了条件・検証戦略が検証手順を 4 手順（bun test ./scripts/、検証エンジン fail 0、pre-push hook 通過、変更範囲が scripts/self/ 配下のみ）として定義し、変更が scripts/self/ 配下の pin テスト 6 ファイル（+48/−29、配布物の変更なし）に限るため、変更テストを含む対象ディレクトリ全域と検証エンジンを実行範囲として選択した。本 Case にリポジトリ全体の試験の明示要求はなく、リリース前全試験（REQ-114-018）は set 20261129-040800-ru0309-0333 の stage 7 の別義務。",
+      "executedVerifications": [
+        {
+          "name": "bun test ./scripts/ （worktree 環境・bun 1.3.6）",
+          "obligationBasis": "Issue #4330 完了条件「検証手順」の第 1 手順",
+          "relatesTo": "変更 6 ファイル（scripts/self/**/*.test.ts）とその pin 先配布物",
+          "outcome": "430 pass / 0 fail（Ran 430 tests across 20 files、246.95s、exit 0）@ efb822df5。修正前は 410 pass / 20 fail"
+        },
+        {
+          "name": "bun test ./src/common/skills/repo-agentdev-integrity/scripts/ （検証エンジン）",
+          "obligationBasis": "Issue #4330 完了条件「検証手順」の第 2 手順（検証エンジン fail 0）",
+          "relatesTo": "scripts/self/ の配布物が依存する検証エンジンとの整合",
+          "outcome": "1556 pass / 0 fail（42 files、exit 0）@ efb822df5"
+        },
+        {
+          "name": "pre-push hook（check_autogen_freshness / cli.ts 全量整合性 / 検証エンジン試験）による branch push",
+          "obligationBasis": "Issue #4330 完了条件「check_autogen_freshness.ts および integrity-engine（cli.ts）がエラー 0 件で通過すること」と AGENTS.md のローカル push ゲート",
+          "relatesTo": "変更を含む branch tip efb822df5 の origin への push",
+          "outcome": "Step 1〜3 通過（全量整合性 OK 24 / NG 0 / Warning 0 / Error 0、検証エンジン 1556 pass / 0 fail）"
+        }
+      ],
+      "excludedVerifications": [
+        {
+          "name": "bun test ./.opencode/plugins/ （QG-4 分割③の plugins 部）",
+          "exclusionBasis": "worktree では .opencode/plugins/ の junction が未伝播（qg-4-full-suite-cwd-split.md の環境差）。変更は scripts/self/ 配下のみで plugins 由来の変更がなく、Issue #4330 の完了条件・検証戦略の範囲外。リリース前全試験は set stage 7 で別途実施"
+        },
+        {
+          "name": "bun test ./src/ （QG-4 分割②）",
+          "exclusionBasis": "変更は scripts/self/ 配下のテスト 6 ファイルのみで src/ 配下の変更がなく、Issue #4330 の完了条件・検証戦略の範囲外。リリース前全試験は set stage 7 で別途実施"
+        }
+      ],
+      "impactDetection": {
+        "method": "変更ファイル集合（git diff --name-only dbbb6cce2..efb822df5 = scripts/self/ 配下の 6 テストファイル）と試験影響範囲の対応づけ。テストコードのみの変更で配布物・原本の変更なし",
+        "appliedMechanisms": [
+          "git diff --name-only による変更対象特定",
+          "bun test ./scripts/（変更テストを含む対象ディレクトリ全域）の実行"
+        ],
+        "fellBackToFullRepository": false
+      },
+      "fullRepositorySuiteAccepted": true
+    },
+    "integrityMachineAcceptance": {
+      "accepted": true,
+      "violations": [],
+      "failedGateNames": [],
+      "observedFailCounts": [],
+      "failureOrigins": []
+    }
+  },
+  "warnings": [],
+  "proposal": {
+    "completion_checkboxes": "[\n  {\n    \"text\": \"**検証手順**: `bun test ./scripts/` 430 pass / 0 fail、`bun test ./src/common/skills/repo-agentdev-integrity/scripts/` fail 0、pre-push hook (check_autogen_freshness / cli.ts / 検証エンジン) 通過、変更範囲が `scripts/self/` 配下のみ。\",\n    \"checked\": true,\n    \"line\": 27\n  },\n  {\n    \"text\": \"`check_autogen_freshness.ts` および `integrity-engine` (`cli.ts`) がエラー 0 件で通過すること\",\n    \"checked\": true,\n    \"line\": 30\n  }\n]"
+  }
+}

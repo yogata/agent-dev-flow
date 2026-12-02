@@ -18,15 +18,22 @@
     "stage_4_req_define": "completed",
     "stage_5_case_auto": "completed",
     "stage_6_completion_check": "completed",
-    "stage_7_release": "in_progress"
+    "stage_7_release": "completed"
   },
   "release_status": {
-    "state": "in_progress",
-    "publish_mode": null,
+    "state": "completed",
+    "publish_mode": "workflow 実行",
     "baseline_tag": "v5.2.6",
     "baseline_commit": "4153d76be2bad9624cdc584ce28f5b1324e57db5",
     "version": "5.3.0",
-    "tag": "v5.3.0",
+    "tag": {
+      "name": "v5.3.0",
+      "type": "annotated",
+      "message": "v5.3.0",
+      "target_commit": "2a9b94f4dd2ddf96d2516083cf08e40b835630fb",
+      "tag_object": "90af99cb56d51ef06beafb42c4d602fa2611f7df",
+      "push": "git push origin v5.3.0。pre-push hook 通過 (鮮度違反 0、全量整合性 OK 24 / NG 0、検証エンジン 1556 pass / 0 fail)"
+    },
     "target_commit": "2a9b94f4dd2ddf96d2516083cf08e40b835630fb",
     "target_determined_at": "2026-12-02T16:12:00+09:00",
     "commit_count_from_baseline": 101,
@@ -39,7 +46,8 @@
       "pr": 4331,
       "merge_commit": "b8a2ee8a8109453bf11cba4a3a5bf4242ace4046",
       "summary": "scripts/self/ の pin テスト 6 ファイル (20 試験) を文書分割後の現行参照へ追随した。bun test ./scripts/ は 410 pass / 20 fail から 430 pass / 0 fail になった。配布文書の変更はなし。",
-      "verification": "bun test ./scripts/ 430 pass / 0 fail (20 files)。bun test ./src/common/skills/repo-agentdev-integrity/scripts/ 1556 pass / 0 fail。pre-push hook 通過 (全量整合性 OK 24 / NG 0)。case-close 機械工程 pre-merge 12 step all pass、終了判定記録 accepted で issue_close 済み。"
+      "verification": "bun test ./scripts/ 430 pass / 0 fail (20 files)。bun test ./src/common/skills/repo-agentdev-integrity/scripts/ 1556 pass / 0 fail。pre-push hook 通過 (全量整合性 OK 24 / NG 0)。case-close 機械工程 pre-merge 12 step all pass、終了判定記録 accepted で issue_close 済み。",
+      "close_record": "case-close 機械工程 pre-merge は 12 step all pass で終了判定記録 (targetRevision 2026-12-02T06:50:49Z、accepted true) を書出し、agentdev_gh issue_close (completed) で照合受理。post-merge で記録を回収し、worktree とローカル branch を削除した。記録コメント 2 件の投稿までを委譲先セッションが実施し、サー�ー再起動により委譲先が消失したため機械工程以降は親セッションが実行した。証拠: evidence/close-4330-mech-pre-report.json.txt、evidence/close-4330-mech-post-report.json.txt"
     },
     "pre_release_suite": {
       "status": "passed",
@@ -71,8 +79,26 @@
       ],
       "evidence_dir": ".agentdev/backlog/runs/20261129-040800-ru0309-0333/evidence/"
     },
-    "tag_pushed": false,
-    "release_draft": null
+    "tag_pushed": true,
+    "release_draft": {
+      "created": true,
+      "read_back_draft": true,
+      "published": true,
+      "read_back_published": true
+    },
+    "publish": {
+      "mode": "workflow 実行",
+      "approval_basis": {
+        "hitl_question_id": "20261129-040800-ru0309-0333/stage_7_release/publish",
+        "answer_reference": "利用者承認 2026-12-02 14:1x JST「残りの1,2,3を実行すること。私の承認ナシでリリース公開して良い。完遂すること。」+ 監督 (Hermes) 再開指示 2026-12-02 14:32 JST (承認の持越しを監督が確認)"
+      },
+      "release_create": "release_create (draft、prerelease false) → release_read で草稿の読戻し (draft true、published_at null、title と本文の一致) を確認",
+      "release_publish": "release_publish (approvalBasis 付き) → 応答と別途の release_read で draft false・published_at 2026-12-02T07:21:09Z を確認",
+      "published_at": "2026-12-02T07:21:09Z",
+      "release_url": "https://github.com/yogata/agent-dev-flow/releases/tag/v5.3.0",
+      "prerelease": false
+    },
+    "completed_at": "2026-12-02T16:23:00+09:00"
   },
   "obligations_snapshot": [
     {

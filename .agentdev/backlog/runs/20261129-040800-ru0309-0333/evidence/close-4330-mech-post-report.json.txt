@@ -1,0 +1,43 @@
+{
+  "result": {
+    "phase": "post-merge",
+    "exitCategory": "failure",
+    "steps": [
+      {
+        "name": "close-acceptance-reclamation",
+        "status": "fail",
+        "detail": {
+          "error": "mechanical runner does not provide deleteFile; reclamation cannot execute (fail-closed)"
+        }
+      },
+      {
+        "name": "post-merge-local-state-check",
+        "status": "pass",
+        "detail": {
+          "postMerge": true,
+          "repoRoot": "C:\\Users\\ogatay\\work\\agent-dev-flow"
+        }
+      },
+      {
+        "name": "cleanup-worktree-branch",
+        "status": "warn",
+        "detail": {
+          "applicability": "worktree-cleanup",
+          "worktreeRemoveExitCode": 255,
+          "worktreeRemoveSkipped": false,
+          "branchDeleteExitCode": 0,
+          "branchListOutput": ""
+        }
+      }
+    ]
+  },
+  "diff": {
+    "reclamation": {
+      "error": "mechanical runner does not provide deleteFile; reclamation cannot execute (fail-closed)"
+    }
+  },
+  "warnings": [
+    "worktree/branch cleanup did not fully complete (要判断)"
+  ],
+  "proposal": {}
+}
