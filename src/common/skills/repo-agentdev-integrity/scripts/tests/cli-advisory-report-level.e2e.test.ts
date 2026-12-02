@@ -1,20 +1,27 @@
 // scripts/tests/cli-advisory-report-level.e2e.test.ts — 検証エンジンの advisory 報告水準テスト。
-// IR-075 は二段階執行の第 2 段階として error で報告するため、本テストは advisory 契約自体を
-// テストローカルの fixture rule（advisory を返す最小ルール）を題材に、engine の実行経路を通して検証する
-// （fixture rule・定数・engine 取り込みは同ディレクトリの `cli-advisory-report-level.e2e.fixtures.ts` に集約し、
-//   本テスト本体の相対 import は fixture モジュール 1 本に限定する）:
-//   1. 全量相当（--json）: advisory は results に列挙され、NG/Warning/Error 集計は 0
-//      （cli.ts の終了コード判断〔violations>0 || warnings>0 || ルール実行エラー → 1〕の入力が
-//      すべて 0 = Exit 0 となることまで検証）
-//   2. 全量相当（非 JSON）: Markdown レポートへ ADVISORY ラベルで列挙され NG/Warning 行は 0、
-//      レポートファイルにも同一内容が反映される
-//   3. --rule 指定相当: 単一ルール選択でも advisory 列挙・集計 0
-//   4. targeted docs guard --files: advisory は failures に含まれず Exit 0、
+// 本テストは CLI プロセス全体を起動する外部試験ではなく、engine の関数を import して直接呼び出し、
+// 仮の規則（テストローカルの fixture rule。advisory を返す最小ルール）を流す内部結合試験である。
+// 現行版では CLI プロセス全体を起動する外部試験は実施していない。本テストの結果を CLI 正規経路の
+// 外部試験の証拠として扱うことはできず、当該経路は証拠不足として扱う。advisory を用いるルールは
+// 現行レジストリに存在しないため、本テストの対象は仮の規則である。advisory を用いるルールを正規
+// レジストリへ導入する際は、正規 CLI の実行経路で終了コード・出力・自動起票の契約を検証する。
+// 本テストで検証する advisory の報告契約: advisory の違反は省略せずに報告され、NG・warning の集計、
+// 終了コードの入力、失敗判定、自動起票のいずれにも含まれないこと。
+// fixture rule・定数・engine 取り込みは同ディレクトリの `cli-advisory-report-level.e2e.fixtures.ts` に集約し、
+// 本テスト本体の相対 import は fixture モジュール 1 本に限定する。
+// 検証シナリオ（すべて engine 関数の直接呼び出しで実現する CLI 正規経路相当であり、CLI プロセスは起動しない）:
+//   1. 全量スキャン相当（JSON レポート生成）: advisory は results に列挙され、NG/Warning/Error 集計は 0
+//      （CLI 正規経路の終了コード判断〔violations>0 || warnings>0 || ルール実行エラー → 1〕の入力が
+//      すべて 0 となることまで検証）
+//   2. 全量スキャン相当（Markdown レポート生成）: Markdown レポートへ ADVISORY ラベルで列挙され
+//      NG/Warning 行は 0、レポートファイルにも同一内容が反映される
+//   3. 単一ルール選択（--rule 指定相当）: 単一ルール選択でも advisory 列挙・集計 0
+//   4. targeted docs guard --files 相当: advisory は failures に含まれず Exit 0、
 //      warnings チャネルへ [ADVISORY] 行が表示される
-//   5. targeted docs guard --base-ref: 一時 git リポジトリのコミット済み差分を対象にしても
+//   5. targeted docs guard --base-ref 相当: 一時 git リポジトリのコミット済み差分を対象にしても
 //      同一の扱い（差分列挙が files_checked を導出することまで検証）
 //   6. advisory と error の混在: error は NG 集計 1 の失敗判定となり、advisory 列挙は失われない
-//   7. --emit-intake: advisory のみでは起票せず inbox にファイルを書かない
+//   7. 自動起票なし（--emit-intake 相当）: advisory のみでは起票せず inbox にファイルを書かない
 // fixture は gitignore 管理の .agentdev/tmp 配下に作成し、各テストの finally で除去する。
 // 固定 sleep・ポーリングは使わず、結果の解析のみで判定する。
 
@@ -106,8 +113,8 @@ function metaFor(input: ReportMetaInput) {
 }
 
 function expectExitInputZero(summary: { violations: number; warnings: number; errors: number }): void {
-  // cli.ts の終了コード判断（violations>0 || warnings>0 || ルール実行エラー → 1）の
-  // 入力がすべて 0 であること = advisory のみの実行は Exit 0 となること。
+  // CLI 正規経路の終了コード判断（violations>0 || warnings>0 || ルール実行エラー → 1）が
+  // 参照する集計入力がすべて 0 であること（CLI プロセスは起動せず集計値で検証する）。
   expect(summary.violations).toBe(0);
   expect(summary.warnings).toBe(0);
   expect(summary.errors).toBe(0);
@@ -118,8 +125,8 @@ interface FullJsonReport {
   results: { ruleId: string; violations: { severity: string; message: string }[] }[];
 }
 
-describe("検証エンジン CLI の advisory 報告水準 e2e", () => {
-  test("全量相当（--json）: advisory 列挙・NG/Warning/Error 0・終了コード判断入力 0", async () => {
+describe("検証エンジン advisory 報告水準の内部結合試験（engine 関数を直接呼び出し、仮の規則を流す）", () => {
+  test("全量スキャン相当（JSON レポート生成）: advisory 列挙・NG/Warning/Error 0・終了コード判断入力 0", async () => {
     await inFixtureRoot("e2e-adv-full-json-", async (root) => {
       writeFixture(root, ADVISORY_SKILL_REL, overLimitSkill());
       const ctx = buildContext(root, []);
@@ -141,7 +148,7 @@ describe("検証エンジン CLI の advisory 報告水準 e2e", () => {
     });
   });
 
-  test("全量相当（非 JSON）: ADVISORY ラベル列挙・NG/Warning 行なし・レポートファイルにも反映", async () => {
+  test("全量スキャン相当（Markdown レポート生成）: ADVISORY ラベル列挙・NG/Warning 行なし・レポートファイルにも反映", async () => {
     await inFixtureRoot("e2e-adv-full-md-", async (root) => {
       writeFixture(root, ADVISORY_SKILL_REL, overLimitSkill());
       const ctx = buildContext(root, []);
@@ -164,7 +171,7 @@ describe("検証エンジン CLI の advisory 報告水準 e2e", () => {
     });
   });
 
-  test("--rule 指定相当: advisory 列挙・集計 0・終了コード判断入力 0", async () => {
+  test("単一ルール選択（--rule 指定相当）: advisory 列挙・集計 0・終了コード判断入力 0", async () => {
     await inFixtureRoot("e2e-adv-rule-", async (root) => {
       writeFixture(root, ADVISORY_SKILL_REL, overLimitSkill());
       const ctx = buildContext(root, []);
@@ -181,7 +188,7 @@ describe("検証エンジン CLI の advisory 報告水準 e2e", () => {
     });
   });
 
-  test("targeted guard --files: advisory は failures に含まれず Exit 0・warnings チャネルへ [ADVISORY] 列挙", async () => {
+  test("targeted docs guard --files 相当（engine の gate 関数を直接呼び出し）: advisory は failures に含まれず Exit 0・warnings チャネルへ [ADVISORY] 列挙", async () => {
     await inFixtureRoot("e2e-adv-files-", async (root) => {
       writeFixture(root, ADVISORY_SKILL_REL, overLimitSkill());
       const { report, exitCode } = await runTargetedDocsGate(
@@ -205,7 +212,7 @@ describe("検証エンジン CLI の advisory 報告水準 e2e", () => {
     });
   });
 
-  test("targeted guard --base-ref: コミット済み差分の advisory は failures に含まれず Exit 0", async () => {
+  test("targeted docs guard --base-ref 相当（engine の gate 関数を直接呼び出し）: コミット済み差分の advisory は failures に含まれず Exit 0", async () => {
     await inFixtureRoot("e2e-adv-diff-", async (root) => {
       writeFixture(root, "README.md", "# fixture\n");
       gitOrThrow(root, ["init", "-b", "main"]);
