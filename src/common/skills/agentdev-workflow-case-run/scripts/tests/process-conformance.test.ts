@@ -4,14 +4,16 @@
 // case-auto（orchestration stage・stage 内並列・stage 間 fan-in・Wave 反復）、
 // および実行担当サブエージェントの adapter 契約（3点ゲート・成果物未確認の
 // 成功禁止）の workflow skill 定義が既存契約の必須要素を保持していることを
-// 構造照合で検証する。TS-001 委譲結果返却サマリ契約（八項目・UTF-8 上限目安
-// 3〜4 KB・詳細退避・4状態非変更・雛形バイト数測定）の pin を含む。
+// 構造照合で検証する。TS-001 委譲結果返却サマリ契約（八項目・本文 1,500 文字
+// 目安・超過明示・詳細参照・4状態非変更・雛形文字数測定）の pin を含む。
+// TS-015 検証結果表示契約（生ログ抑止・一行サマリ書式・終了コード透過）の pin を含む。
 // 本 Issue（Wave 3）では live な case 全体の再実行ではなく、
 // 工程契約の適合確認を対象とする。
 
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { formatSummaryLine, type RunMeta } from "../run-gate.ts";
 
 // repoRoot 解決は import.meta.dir からの固定階層上昇を用いない。
 // main root と worktree（.worktrees/{N}-{type}/ 配下）ではテストファイルから
@@ -35,11 +37,66 @@ function resolveRepoRoot(fromDir: string): string {
 const repoRoot = resolveRepoRoot(import.meta.dir);
 const caseRunSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "utf8");
 const caseAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"), "utf8");
+const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "orchestration-stage-model.md"), "utf8");
+const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "step3-orchestration-1.md"), "utf8");
 const caseCloseSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-close", "SKILL.md"), "utf8");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
 const adapterSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "SKILL.md"), "utf8");
 const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "references", "harness-delegation.md"), "utf8");
 const ghToolReadme = readFileSync(join(repoRoot, "src", "common", "tools", "agentdev-gh", "README.md"), "utf8");
+const runGateSource = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "scripts", "run-gate.ts"), "utf8");
+
+describe("TS-015 検証結果表示契約（生ログ抑止・一行サマリ・終了コード透過）", () => {
+  const baseMeta: RunMeta = {
+    label: "verify-sample",
+    command: ["bun", "test", "./src/"],
+    exitCode: 0,
+    signal: null,
+    targetRevision: null,
+    scope: null,
+    scratchDir: join(".agentdev", "tmp", "run-gate", "verify-sample"),
+    stdoutPath: join(".agentdev", "tmp", "run-gate", "verify-sample", "stdout.log"),
+    stderrPath: join(".agentdev", "tmp", "run-gate", "verify-sample", "stderr.log"),
+    startedAt: "2026-01-01T00:00:00.000Z",
+    finishedAt: "2026-01-01T00:00:01.000Z",
+    durationMs: 1000,
+    reclaimed: false,
+  };
+
+  test("run-gate の一行サマリは規定書式どおりであり失敗とシグナル終了を昇格しない", () => {
+    const line = formatSummaryLine(baseMeta, join(".agentdev", "tmp", "run-gate", "verify-sample", "meta.json"));
+    expect(line).toMatch(/^\[run-gate\] label=verify-sample exit=0 result=pass stdout=\d+B stderr=\d+B meta=.+meta\.json$/);
+    const failed = formatSummaryLine({ ...baseMeta, exitCode: 3 }, "meta.json");
+    expect(failed).toContain("exit=3 result=fail");
+    const signaled = formatSummaryLine({ ...baseMeta, exitCode: null }, "meta.json");
+    expect(signaled).toContain("exit=1 result=fail");
+  });
+
+  test("run-gate 実装は生ログを退避先ファイルへ書き、stdout へサマリ行のみ出力する", () => {
+    expect(runGateSource).toContain("writeFileSync(stdoutPath, stdoutText)");
+    expect(runGateSource).toContain("writeFileSync(stderrPath, stderrText)");
+    expect(runGateSource).toContain("console.log(formatSummaryLine(meta, metaPath))");
+    expect(runGateSource).not.toContain("console.log(stdoutText)");
+    expect(runGateSource).not.toContain("console.log(stderrText)");
+  });
+
+  test("終了コードは子プロセス値を透過し、timeout は 1、起動失敗・用法エラーは 2 とする", () => {
+    expect(runGateSource).toContain("process.exit(meta.exitCode ?? 1)");
+    expect(runGateSource).toContain("meta.exitCode = timedOut ? null : proc.exitCode");
+    expect(runGateSource).toContain("meta.exitCode = 2;");
+    expect(runGateSource).toContain("return process.exit(2);");
+  });
+
+  test("case-run / case-auto の workflow 定義に生ログ抑止と run-gate サマリ受領を保持する", () => {
+    expect(caseRunSkill).toContain("## 検証結果の表示（生ログ抑止）");
+    expect(caseRunSkill).toContain("scripts/run-gate.ts");
+    expect(caseRunSkill).toContain("生ログを流さない");
+    expect(caseRunSkill).toContain("成功に変換しない");
+    expect(caseRunSkill).toContain("reclaim --meta");
+    expect(caseAutoSkill).toContain("[run-gate]");
+    expect(caseAutoSkill).toContain("生ログを読み戻さない");
+  });
+});
 
 describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物検証つき成功）", () => {
   test("result 契約の 4 状態と委譲 1 件の収斂を保持する", () => {
@@ -63,13 +120,13 @@ describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物
 describe("TS-009 case-auto 工程契約（stage 内並列・stage 間 fan-in・同期逐次 fallback 禁止）", () => {
   test("orchestration stage モデルと stage 間 fan-in 契約を保持する", () => {
     expect(caseAutoSkill).toContain("stage 3");
-    expect(caseAutoSkill).toContain("fan-in");
-    expect(caseAutoSkill).toContain("収束済みとしない");
+    expect(caseAutoStageModel).toContain("fan-in");
+    expect(caseAutoStep3Runtime).toContain("収束済みとしない");
   });
 
   test("同期逐次実行への切替を禁止し、並列起動不能時は直列化で完了を装わず停止する", () => {
-    expect(caseAutoSkill).toContain("同期逐次実行");
-    expect(caseAutoSkill).toContain("直列化で完了を装わず停止");
+    expect(caseAutoStep3Runtime).toContain("同期逐次実行");
+    expect(caseAutoStep3Runtime).toContain("直列化で完了を装わず停止");
   });
 });
 
@@ -90,7 +147,7 @@ describe("TS-009 adapter 委譲契約（3点ゲート・成果物検証）", () 
   });
 });
 
-describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限・詳細退避）", () => {
+describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目安・詳細参照）", () => {
   const summaryItems = [
     "ステータス",
     "判定要約",
@@ -102,13 +159,14 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     "詳細成果物パス",
   ];
 
-  test("adapter 返却契約に八項目・UTF-8 上限目安 3〜4 KB・詳細退避・4状態非変更を保持する", () => {
+  test("adapter 返却契約に八項目・本文 1,500 文字目安・超過明示・詳細参照・4状態非変更を保持する", () => {
     for (const item of summaryItems) {
       expect(adapterSkill).toContain(item);
     }
     expect(adapterSkill).toContain("最終返却本文のサマリ上限");
-    expect(adapterSkill).toContain("3〜4 KB");
-    expect(adapterSkill).toContain("退避先のパス/URL 参照のみを含める");
+    expect(adapterSkill).toContain("1,500 文字");
+    expect(adapterSkill).toContain("上限を超過する場合も八項目と詳細参照先を欠落させず");
+    expect(adapterSkill).toContain("返却本文にはその参照のみを含める");
     for (const state of ["completed-pr", "blocked", "failed", "delegation-unavailable"]) {
       expect(adapterSkill).toContain(state);
     }
@@ -116,16 +174,16 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     expect(adapterSkill).toContain("サマリの `completed` から PR 完了やゲート合格を導出しない");
   });
 
-  test("4 workflow の受領側契約に返却サマリ上限と退避先参照を保持する", () => {
+  test("4 workflow の受領側契約に返却サマリ上限と詳細参照先を保持する", () => {
     expect(caseRunSkill).toContain("委譲応答の返却サマリ上限");
     for (const skill of [caseRunSkill, caseAutoSkill, caseCloseSkill, backlogAutoSkill]) {
       for (const item of summaryItems) {
         expect(skill).toContain(item);
       }
-      expect(skill).toContain("3〜4 KB");
-      expect(skill).toContain("退避先");
+      expect(skill).toContain("1,500 文字");
+      expect(skill).toContain("詳細参照先");
     }
-    expect(caseAutoSkill).toContain("必要なゲート判定は退避先の原文・証拠を参照して行う");
+    expect(caseAutoSkill).toContain("必要なゲート判定は詳細参照先の原文・証拠を参照して行う");
     expect(caseCloseSkill).toContain("完了判定（QG-4）はサマリ本文を根拠とせず");
     expect(backlogAutoSkill).toContain("完遂判定は既存の突合手続（義務スナップショット・対応表）で行う");
   });
@@ -140,18 +198,19 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・3〜4 KB 上限
     expect(caseCloseSkill).toContain("委譲結果サマリに記録された参照");
   });
 
-  test("返却サマリ雛形の八項目構造を保持し、雛形本文の UTF-8 バイト数が上限目安 3〜4 KB 以内である", () => {
+  test("返却サマリ雛形の八項目構造を保持し、雛形本文の文字数が上限目安 1,500 文字以内であり超過明示契約を保持する", () => {
     expect(delegationReference).toContain("返却サマリ雛形");
     for (const item of summaryItems) {
       expect(delegationReference).toContain(item);
     }
     expect(delegationReference).toContain("雛形本文に展開しない");
+    expect(delegationReference).toContain("上限を超過する場合も八項目と詳細参照先を欠落させず超過を明示する");
     const templateStart = delegationReference.indexOf("## 委譲結果サマリ");
     expect(templateStart).toBeGreaterThanOrEqual(0);
     const templateEnd = delegationReference.indexOf("```", templateStart);
     expect(templateEnd).toBeGreaterThan(templateStart);
     const templateBody = delegationReference.slice(templateStart, templateEnd);
-    const bytes = Buffer.byteLength(templateBody, "utf8");
-    expect(bytes).toBeLessThanOrEqual(4096);
+    const chars = [...templateBody].length;
+    expect(chars).toBeLessThanOrEqual(1500);
   });
 });

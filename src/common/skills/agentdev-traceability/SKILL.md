@@ -104,6 +104,9 @@ inline declaration 優先規則（重複解消の整備方向）の詳細は ref
 ## See Also
 
 - references/sidecar-and-policy.md: sidecar 作成・更新手順、links 書式、policy.yaml 利用、対応関係更新手順、inline declaration 優先規則
+- references/policy-and-update-procedures.md: policy.yaml 利用、変更時の対応関係更新手順、inline declaration 優先規則（sidecar-and-policy.md から分割）
 - references/check-interpretation.md: finding 解釈、coverage / impact / links / inventory / reuse の利用と結果の読み方
+- references/check-finding-layers.md: 3段判定、completeness の 2 層解釈、inline 役割タグの解釈（check-interpretation.md から分割）
+- references/capability-usage.md: coverage / impact / links / inventory / reuse の利用方法（check-interpretation.md から分割）
 - scripts/README.md: スクリプト構成、I/O 契約、実行方法とコマンド例、出力 JSON 詳細、12種検査、対応宣言の導出
 - **Design**: producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design（原本仕様とモデルの原本）

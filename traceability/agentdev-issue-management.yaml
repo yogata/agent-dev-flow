@@ -12,6 +12,8 @@ implementation:
     - REQ-100-006
     - REQ-101-011
     - REQ-101-013
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-issue-management/references/issue-operation-recovery.md:
     - REQ-052-014
     - REQ-052-015
@@ -31,6 +33,8 @@ implementation:
   src/common/skills/agentdev-issue-management/SKILL.md:
     - REQ-101-011
     - REQ-101-013
+    - REQ-125-013
+    - REQ-125-016
 verification:
   src/common/skills/agentdev-issue-management/references/issue-operation-safety.md:
     - REQ-049-020

@@ -37,7 +37,7 @@ worktree・ブランチの作成はべき等。Epic の子 Issue では STEP-S3 
 ## 委譲結果と停止
 
 - result は `completed-pr`、`blocked`、`failed`、`delegation-unavailable`。前者には commit hash と PR URL、停止結果には理由と再開情報（SSoT 記録先）を求める。不足は再委譲または継続指示で解消し、要約を証拠に代用しない。起動不能は `pending` に戻す。
-- **委譲応答の返却サマリ上限**: 委譲応答（実行担当から case-run への最終返却本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリとし、UTF-8 上限目安 3〜4 KB 以内。長大な詳細は退避先（PR 本文・Issue コメント等）へ退避し、返却本文には退避先のパス/URL 参照のみを含める。case-run はサマリと退避先の証拠を参照して進行判定を行い、報告用ステータスから PR 完了やゲート合格を導出しない（詳細は `agentdev-case-run-execution-adapter` 参照）。
+- **委譲応答の返却サマリ上限**: 委譲応答（実行担当から case-run への最終返却本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリとし、本文の上限目安を 1,500 文字以内とする。上限を超過する場合も八項目と詳細参照先を欠落させず超過を明示する。長大な詳細は詳細参照先（Case に紐づく一時ファイル、Case 外の既存作業専用一時領域、PR 本文・Issue コメント等）に置き、返却本文にはその参照のみを含める。case-run はサマリと詳細参照先の証拠を参照して進行判定を行い、報告用ステータスから PR 完了やゲート合格を導出しない（詳細は `agentdev-case-run-execution-adapter` 参照）。
 - completed の SSoT は PR 本文、`blocked` / `failed` は Issue コメント。verify-only closure では PR・carrier commit を要求せず、必要な検証を省略しない。3検査と検証結果、実行・非実行の範囲と根拠、再実行可能なコマンドを Issue コメントに保存する。
 - 起動直後に background 委譲が消失したら、worktree・PR・Issue コメントで未試行と中断を区別する。未試行なら親の起動間隔契約に従い background で再委譲し、起動失敗の継続は再試行計上契約に従って `delegation-unavailable` に確定する。
 - **blocked 正規再開経路**: 既存 Issue scope 内で処理可能な内部実装上の影響は自律処理する。Issue scope、完了条件、REQ/Decision/Design、必須品質統制の追加変更が必要な場合は blocked とし、Root Case 指定による正規再開経路（経路解決は Root Case の正規状態、Epic 実行構成、既存成果物、実行の生存状況の照合で行う。人間に留保された判断の新規確定が必要な場合は req-define、再合意済みの場合は case-revise）に従う。staleness check で差異を検出した場合も Issue 本文を単独で書き換えず、差異を報告して blocked とし同一の正規再開経路に従う。
@@ -47,9 +47,7 @@ worktree・ブランチの作成はべき等。Epic の子 Issue では STEP-S3 
 
 ## トレーサビリティ能力の利用
 
-委譲内で `agentdev-traceability` の coverage を利用し、実現成果物と恒常的な検証手段へ対応を付ける。変更された事実だけで対応付けず、再開時は保存済み宣言を再利用する。consumer distribution closure に含まれる成果物はリポジトリ直下の `traceability/` の component / package 単位 sidecar、producer 側の正規成果物は inline `ADF-COVERS` 宣言または sidecar を用いる。新規配布物ではこの規約を委譲 prompt へ渡し、前置・最終 gate も維持する。
-
-PR 前に対象要件に限定した `check --req` を実施し、対応欠落・宣言不正・検証ポリシー不正・不整合な重複を検査する。Decision 対応の欠落は検出対象に含めない。承認範囲なら修正して再検証し、変更判断が必要なら `blocked` とする。機能の不在・失敗・空結果・候補過多では独立探索に切り替える。対応関係を依存構成や Wave 設計に転用せず、今回の検証結果は Issue・PR・QG に記録する。
+詳細は [traceability-usage.md](references/traceability-usage.md) を参照。
 
 ## 工程記録の取りまとめ反映（記録契機）
 
@@ -60,3 +58,7 @@ PR 前に対象要件に限定した `check --req` を実施し、対応欠落�
 委譲契約に重要変更の識別と報告を含める。未反映の重要変更は正規反映の前に利用者へ提示する。反映済みなら区別し、事後説明を事前通知として扱わない。裁量の範囲内は追加承認なしで継続し、通知のみを理由とする新たな一律停止を設けない。利用者判断が必要なら `blocked` に従う。照合・影響評価・更新・再検証を通知で代替しない。
 
 STEP-S6 の報告には実際に変更した重要事項、事前の見込みと実績の違い、残る影響、未完了事項を含める。事前通知したが実施しなかった変更を実施済みと報告せず、一部成功・一部失敗・未確認・中断を実際の成立状況に応じて区別して報告する。worktree 準備・委譲実行・cleanup の L2 計測（JST）も報告する。
+
+## 検証結果の表示（生ログ抑止）
+
+検証・整合性検査の標準出力と標準エラーは、Case に紐づく一時領域へ退避し、親への返却本文に生ログを流さない。委譲内で検証を実行する場合は検証結果表示ランナー（`scripts/run-gate.ts`）を用いる。親は一行サマリ（`[run-gate] label=… exit=… result=pass|fail stdout=<n>B stderr=<n>B meta=<path>`）だけを受け取り、成否と失敗箇所を確認する。終了コードは子プロセスの値をそのまま透過し（シグナル終了は 1、起動失敗・用法エラーは 2、`--timeout-sec` 超過時は子を停止して 1）、表示の縮約で終了コード・失敗・出力欠落・検査範囲を成功に変換しない。生ログと実行条件は退避先の `stdout.log`・`stderr.log`・`meta.json` へ到達できる。返却サマリを取り損ねた中断済み run は `reclaim --meta <meta.json>` で結果行を復元する。一時資材は STEP-S4 の回収義務に従って回収し、判定に必要な証拠は PR 本文・Issue コメントへ保持する。

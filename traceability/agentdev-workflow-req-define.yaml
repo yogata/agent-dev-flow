@@ -54,6 +54,8 @@ implementation:
     - REQ-004-076
     - REQ-008-061
     - REQ-124-008
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-req-analysis/references/investigation-scope-refinement.md:
     - REQ-004-056
     - REQ-004-057
@@ -90,6 +92,8 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-req-define/references/requirement-development.md:
     - REQ-004-070
     - REQ-004-078
@@ -101,6 +105,8 @@ implementation:
     - REQ-096-008
     - REQ-096-023
     - REQ-096-024
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-req-define/references/input-and-dialogue.md:
     - REQ-110-033
     - REQ-004-071

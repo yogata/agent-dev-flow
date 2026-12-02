@@ -26,7 +26,7 @@ backlog-auto command の workflow 実装本体である。backlog 整理サイ�
 ## 制御平面（STEP 一覧）
 
 backlog-auto workflow は次の11 STEP で構成する。
-詳細: STEP-1〜3 stage-execution.md、STEP-4〜6 fan-in-and-reporting.md、STEP-7〜11 end-to-end-execution.md。
+詳細: STEP-1〜3 [stage-execution.md](references/stage-execution.md)、STEP-4〜6 [fan-in-and-reporting.md](references/fan-in-and-reporting.md)、STEP-7〜11 [end-to-end-execution.md](references/end-to-end-execution.md)。
 
 | STEP | 名称 | 結果 |
 |---|---|---|
@@ -44,30 +44,7 @@ backlog-auto workflow は次の11 STEP で構成する。
 
 ### STEP 間の依存と分岐
 
-- **正常経路（一気通貫）**: STEP-1 → STEP-2 → STEP-3 → STEP-4 → STEP-5 →（一式 RU あり）→ STEP-7 → STEP-8 → STEP-9 → STEP-10 → STEP-11 → STEP-6
-- **stage 1 停止・合流判定不合格経路**: inspect-docs・系統の blocked / failed / 未完了残存 → 下流・backlog-review 非開始で STEP-6
-- **基準点確定不能経路**: stage 4〜7 非開始で STEP-6
-- **一式分割経路**: req-define の壁打ちで分割が判断された → 分割判断を set-state に記録し、分割後の各一式は独立した一気通貫ライフサイクル（基準点確定から）で扱う
-- **実行停止経路**: case-auto が blocked / failed → STEP-10 以降非開始で STEP-6（停止報告には case-auto 単独の再開入口と一式再開経路（backlog-auto 再実行）を併記）
-- **完遂不成立経路**: 突合不成立 → 完遂とせず STEP-6
-- **リリース保留経路**: STEP-11 でリリース条件・公開権限が不成立、またはリリース前全試験確認で全試験未実施・対象コミット不一致・不合格・証拠不足・実行不能が検出された場合 → タグ・リリースを作成せず「完遂済み・リリース保留（理由記録）」として STEP-6 へ（報告）
-- **公開途中失敗経路**: 公開途中の失敗・中断 → 既存結果を読み戻して報告
-
-### 再開プロトコル
-
-- 再開点は永続状態から再構成する: `backlog_auto_started_at`、promoted 残存・`RU-*.md`、stage 4〜7 の set-state
-- 完了済み工程を重複実行せず、未完了工程を完了済みと誤認しない。確定不能な工程は未完了として扱う
-- RU 生成後・要件定義後・Issue 生成後・実行中のいずれで中断しても、set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する。stage 5 の実行再開は case-auto 単独の再開入口契約（Root Case 指定の再開）を利用する
-- **一式再開**: STEP-7〜11 の中断時は set-state から同じ一式の対象と進捗を復元し、未完了部分から再開する
-- backlog-auto の再実行は set-state から完遂済み Case を検出し、全体完了判定（stage 6）以降の段階から再開する。実装を再実行しない
-- 停止報告に再開点と次コマンドを明示し、会話記憶に依存しない
-
-### 工程・投入境界のチェックポイントとハンドオフ（正規原本は backlog-auto Design「工程境界チェックポイント」節）
-
-- inspect/promote 収束後（STEP-3/4）、backlog-review/RU 生成後（STEP-5）、req-define 完了後（STEP-8）、case-auto バッチ投入後（STEP-9）の各工程境界で、成立した永続状態に対応するハンドオフを出力できる
-- ハンドオフには、入力集合または一式識別子、成立を裏付ける既存ファイルと set-state（作成済みの場合）、git の参照、関連 Issue/PR 番号、既存の再開入口を含める。子の詳細は「親セッション向け委譲結果サマリ」から必要な範囲だけ参照する
-- 新規セッションでは既存の証拠と正規状態を突合し、未完了部分のみを冪等に継続する。昇格の合流、承認、一式完了判定、リリース条件を保ち、通常の一回起動に手動コマンド入力を追加しない
-- チェックポイントは終了済みの証拠でも、新しい工程状態の原本でもない
+詳細は [branches-resume-and-handoff.md](references/branches-resume-and-handoff.md) を参照。
 
 ### 終了条件
 
@@ -91,12 +68,7 @@ backlog-auto workflow は次の11 STEP で構成する。
 
 ## set-state 永続化契約（一気通貫実行）
 
-詳細は references/end-to-end-execution.md 参照。
-
-- set-state は一式識別子、必須要求と受け入れ義務のスナップショット、RU・要件doc・operation_unit・実行単位の対応表（統合・分割を含む）、基準点情報（最後の正式リリース、開始コミット ID）、stage 別進捗、リリース状態（未着手／基準点確定済み／保留理由／完了。完了には公開実行形態（workflow 実行／代行／利用者手動）と、workflow 実行時は承認根拠の参照を含める）を記録する
-- 配置は `.agentdev/` 配下で req-units と draft の配置外とし、ドラフト残存・RU 残存を検証するクリーンアップ検証ゲートの対象外とする。全体完了とリリース完了まで保持する
-- set-state への書込みは同一 backlog-auto 実行に限定する（単一書き手規則）。backlog-auto の二重起動に対しては既存の single-flight 保護に準じて排除する
-- 完遂判定と最終報告の所有は一気通貫実行の REQ。整理サイクルの完了扱いと分離
+詳細は [set-state-initiation.md](references/set-state-initiation.md) を参照。
 
 ## 重要変更の通知と結果説明
 
@@ -122,7 +94,7 @@ backlog-auto workflow は次の11 STEP で構成する。
 - **単一書き手**: 上記 set-state 契約どおり
 - **部分停止の非連鎖**: 1系統の blocked / failed で独立系統を停止しない
 - **対象なしの正常扱い**: promoted 0件でも backlog-review を実行する。一式 RU が 0 件の場合は一気通貫実行（stage 4〜7）を開始せず、リリースを作成せずその旨を報告する
-- **親コンテキスト非累積**: 系統別の完了結果のみ保持- **親コンテキスト非累積**: 系統別の完了結果のみ保持。子ワークフロー・委譲実行の結果の返却本文は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリ（UTF-8 上限目安 3〜4 KB 以内）を受領し、長大な詳細は退避先のパス/URL 参照で到達する。完遂判定は既存の突合手続（義務スナップショット・対応表）で行う
+- **親コンテキスト非累積**: 系統別の完了結果のみ保持。子ワークフロー・委譲実行の結果の返却本文は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリ（本文の上限目安 1,500 文字以内、上限超過時も八項目と詳細参照先を欠落させず超過を明示）を受領し、長大な詳細は詳細参照先のパス/URL 参照で到達する。完遂判定は既存の突合手続（義務スナップショット・対応表）で行う
 - **実装分類**: manager-orchestrator
 
 ## See Also

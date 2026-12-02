@@ -24,17 +24,20 @@ function findRepoRoot(start: string): string {
 const REPO_ROOT = findRepoRoot(import.meta.dir);
 
 function readSkillFile(): string {
-  return fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-workflow-case-auto",
-      "SKILL.md",
-    ),
-    "utf-8",
+  const skillDir = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "skills",
+    "agentdev-workflow-case-auto",
   );
+  return [
+    fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf-8"),
+    fs.readFileSync(
+      path.join(skillDir, "references", "orchestration-stage-model.md"),
+      "utf-8",
+    ),
+  ].join("\n");
 }
 
 function readReference(fileName: string): string {
@@ -63,7 +66,7 @@ describe("段階派遣の single-flight 保護の手順 pin", () => {
   });
 
   test("orchestration reference の stage 3 runtime 制御契約に single-flight 手順の4要素と非導入規律が明文化されている", () => {
-    const orchestration = readReference("input-resolution-and-orchestration.md");
+    const orchestration = readReference("step3-orchestration-4.md");
     expect(orchestration).toContain("段階派遣の single-flight 保護");
     expect(orchestration).toContain("進行中派遣の検出");
     expect(orchestration).toContain("新規派遣のブロックと既存派遣の再利用");
