@@ -2,15 +2,15 @@
 //
 // Custom Tool を登録できないホストで、agent が shell から起動する入口の形式を
 // 所有する（--input による UTF-8 JSON ファイル渡し、実行結果の stdout への JSON
-// 出力、成否の終了コード写像）。操作の実行は route-adapter.ts の経路解決と
-// engine 実行に委譲する。実行 cwd（導入先リポジトリ root）を worktree として
+// 出力、成否の終了コード写像）。操作の実行は gh-adapter.ts の gh 用 runner 構築
+// と engine 実行に委譲する。実行 cwd（導入先リポジトリ root）を worktree として
 // 受け取る。
 
 import type { GhToolResult } from "./contracts.ts";
 import {
-  runAgentdevGhRouteAdapter,
-  type AgentdevGhRouteAdapterDeps,
-} from "./route-adapter.ts";
+  runAgentdevGhAdapter,
+  type AgentdevGhAdapterDeps,
+} from "./gh-adapter.ts";
 
 /** CLI の I/O（テストは偽実装を差し込める）。 */
 export interface AdapterCliIo {
@@ -36,7 +36,7 @@ function cliFailure(detail: string): GhToolResult {
  * 要求ファイルの異常も実行結果と同じ経路で JSON の構造化失敗として報告する。
  */
 export async function runAgentdevGhAdapterCli(
-  deps: AgentdevGhRouteAdapterDeps,
+  deps: AgentdevGhAdapterDeps,
   worktree: string,
   argv: readonly string[],
   io: AdapterCliIo,
@@ -84,7 +84,7 @@ export async function runAgentdevGhAdapterCli(
     );
     return 1;
   }
-  const result = await runAgentdevGhRouteAdapter(deps, worktree, raw);
+  const result = await runAgentdevGhAdapter(deps, worktree, raw);
   io.stdout(JSON.stringify(result, null, 2));
   return result.ok ? 0 : 1;
 }

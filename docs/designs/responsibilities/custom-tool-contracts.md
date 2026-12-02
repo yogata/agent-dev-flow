@@ -129,8 +129,8 @@ adapter の追加は必要になった時点で行い、未使用 adapter を先
 
 ### Codex・Antigravity の GitHub 接続
 
-- Custom Tool を登録できない Codex・Antigravity では、ホスト接続領域の adapter が本 Design の操作契約を各ホストの GitHub プラグインへ接続する。adapter には Tool と同じ VERIFY ならびに失敗時の意味を等しく適用し、操作前の承認と書込み後の読み戻しを維持する。
-- プラグインが無効または必要な操作を提供しない場合は、操作せず失敗を返して利用者の判断まで停止する。adapter が暗黙に gh CLI へ切り替えない。gh 経路への切替は scripts/switch-github-route.ps1 による利用者の明示判断だけで行う。
+- Custom Tool を登録できない Codex・Antigravity では、ホスト接続領域の adapter が本 Design の操作契約を gh（既存の gh 用 runner）へ接続する。GitHub 実行経路は gh に固定されており、経路の選択・切替の仕組みを持たない。adapter には Tool と同じ VERIFY ならびに失敗時の意味を等しく適用し、操作前の承認と書込み後の読み戻しを維持する。
+- 操作の前に gh CLI で対象リポジトリへの認証と必要な権限を確認し、不足する場合は操作せず失敗を返して利用者の判断まで停止する。操作の失敗は失敗として扱い、別の実行経路への暗黙の切替を行わない。
 - adapter を新たな抽象層にせず、操作契約の正は本 Design、種別契約の正は REQ-052、境界定義の正は responsibility-boundaries とする。agentdev_gh の MCP サーバー化と ADF 独自の MCP 接続は行わない。
 
 ## 移管記録（旧 `agentdev-gh-cli` Skill Design の廃止）
