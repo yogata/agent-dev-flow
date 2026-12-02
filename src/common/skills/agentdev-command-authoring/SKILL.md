@@ -154,11 +154,14 @@ Command作成、改定時に以下を確認する:
 - [ ] パス参照が実行時パス（`.opencode/...`）を使用しているか（source path は禁止）
 - [ ] 文章品質観点（上記 6 観点）に違反がないか
 
-→ 詳細な DoD 項目とチェックリストは `references/command-authoring-standards.md` を参照
+→ 詳細な DoD 項目とチェックリストは `references/review-checklist.md` を参照
 
 ## See Also
 
 - **agentdev-skill-authoring**: Skill 品質基準
 - **artifact-contracts Design**: Command/Skill/Template/Script 責務境界
-- **references/command-authoring-standards.md**: 行数目安、Steps数目安、共通処理重複、正規パス、完了報告種別、後方互換性の詳細
+- **references/command-authoring-standards.md**: 行数目安、Steps数目安、Step 表記規則、Token 基準、書いてよい/書くべきでない内容、Content vs Reference 分割ガイド
+- **references/review-checklist.md**: Review Checklist（サイズ、Token、責務、共通処理重複、正規パス、実行時パス、完了報告種別、語彙境界）、検査観点展開基準
+- **references/delegation-standards.md**: 委譲定義最小構成、delegated_check、中間成果基準、verbatim 置換方針、他 Skill 参照境界
+- **references/compat-and-runtime-path.md**: 後方互換性維持の設計原則、実行時パス（Runtime Path）規約
 - **references/common-policy-identifiers.md**: 共通ポリシー意味識別子（POL-）の定義一覧（registry）
