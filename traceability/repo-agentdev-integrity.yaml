@@ -64,7 +64,6 @@ implementation:
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/tests/lint_skills.test.ts:
     - REQ-125-005
-    - REQ-125-004
     - REQ-027-002
     - REQ-125-013
   src/common/skills/repo-agentdev-integrity/scripts/tests/workflow_trigger.test.ts:
