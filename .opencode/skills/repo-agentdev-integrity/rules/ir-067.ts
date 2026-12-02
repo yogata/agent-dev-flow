@@ -119,7 +119,7 @@ export const ir067: IntegrityRule = {
         targets.push(file.path);
       }
     }
-    for (const single of ["README.md", "docs/README.md"]) {
+    for (const single of ["README.md", "docs/INDEX.md"]) {
       const file = ctx.readFile(single);
       if (file !== null && !seen.has(single)) {
         seen.add(single);

@@ -35,7 +35,7 @@ bun install && bun run build:engine
 |------|--------|
 | コマンドの選び方（入口表） | [コマンド選択](docs/guides/command-selection.md) |
 | コマンド一覧、入出力リファレンス | [コマンドリファレンス](src/common/commands/agentdev/README.md) |
-| ガイド入口 | [ガイド](docs/guides/README.md) |
+| ガイド入口 | [ガイド](docs/guides/INDEX.md) |
 | 成果物、状態モデル | [成果物、状態モデル](docs/guides/artifacts-and-state.md) |
 | 用語集 | [用語集](docs/guides/glossary.md) |
 | システム仕様 | [system.md](docs/designs/foundations/system.md) |

@@ -61,5 +61,5 @@ review の結果、Root Case 本文候補、Definition Package 構成案のい�
 
 ### 正規所有者マトリックス参照
 
-本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design「adversarial-review との委譲契約接続」節、lifecycle-state-machine Design との間で意味の重複、矛盾を生じない。
+本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、lifecycle-state-machine Design との間で意味の重複、矛盾を生じない。
 case-open command 固有の挿入境界（発動条件、挿入構造、変更影響別再実行ルール、順序）のみを本節が所有し、共通 caller integration 契約、adversarial-review 自身の振る舞い契約、再 review 条件と停止条件の詳細は各正規所有者を正とする。

@@ -83,7 +83,7 @@ proposed → deprecated
 
 ### README ↔ Decision
 
-- `docs/decisions/README.md` の現行基準ビュー（Current Baseline View）に `docs/decisions/<DEC-*>.md` の全Decisionが記載されているか確認
+- `docs/decisions/INDEX.md` の現行基準ビュー（Current Baseline View）に `docs/decisions/<DEC-*>.md` の全Decisionが記載されているか確認
 - 廃止済み Decision は物理削除を第一選択肢とする。実体が各 retired/ ディレクトリへ移動された場合は README の Retired/ Historical View に全 Decision が記載されているか確認する
 - Current View に記載されているがファイルが存在しないDecisionを検出
 - ファイルが存在するが Current/Retired View いずれにも未記載のDecisionを検出
@@ -172,7 +172,7 @@ v2:ADR-* 形式の過去参照は原本 Design 側で保持する。
 - [ ] 意味変更を表記修正として扱っていない
 - [ ] accepted Decision の過去版を無言で書き換えていない
 - [ ] Report（Release Report 等）へ規範要件または必達条件を移していない
-- [ ] `docs/decisions/README.md` の各ビュー（現行基盤、状態別、関連REQ、意思決定マップ）が変更後の実ファイルと整合している（readme-views-and-checklist.md「ステータス変更時の README 整合性検証」参照）
+- [ ] `docs/decisions/INDEX.md` の各ビュー（現行基盤、状態別、関連REQ、意思決定マップ）が変更後の実ファイルと整合している（readme-views-and-checklist.md「ステータス変更時の README 整合性検証」参照）
 - [ ] 対象 Decision を正規根拠として参照する Design、REQ への影響がないことを確認する
 
 ### 直接編集と APPEND/UPDATE 操作の判定基準

@@ -112,7 +112,7 @@ describe("対象解決と files_checked の実検査証拠", () => {
   test("untracked-only: --files の未追跡ファイルが files_checked に含まれ追加 lifecycle 判定される", async () => {
     const untracked = "docs/designs/integrity/new-rule-design.md";
     const deps = fakeDeps({
-      existing: new Set([untracked, "docs/designs/README.md", "docs/DOC-MAP.md", "docs/README.md"]),
+      existing: new Set([untracked, "docs/designs/INDEX.md", "docs/DOC-MAP.md", "docs/INDEX.md"]),
       raw: new Map([
         [untracked, DESIGN_DOC],
         ["docs/DOC-MAP.md", "# DOC-MAP\n既存の記載のみ\n"],
@@ -140,8 +140,8 @@ describe("対象解決と files_checked の実検査証拠", () => {
     expect(outcome.report.files_checked).toEqual([untracked]);
     expect(outcome.report.coupled_files_checked).toEqual([
       "docs/DOC-MAP.md",
-      "docs/README.md",
-      "docs/designs/README.md",
+      "docs/INDEX.md",
+      "docs/designs/INDEX.md",
     ]);
     // lifecycle added（untracked）は索引影響とみなす（Design 追加）
     expect(outcome.report.spec_readme_update_required).toBe(true);
@@ -157,9 +157,9 @@ describe("対象解決と files_checked の実検査証拠", () => {
       existing: new Set([
         staged,
         unstaged,
-        "docs/requirements/README.md",
+        "docs/requirements/INDEX.md",
         "docs/DOC-MAP.md",
-        "docs/README.md",
+        "docs/INDEX.md",
         "AGENTS.md",
       ]),
       raw: new Map([
@@ -207,7 +207,7 @@ describe("対象解決と files_checked の実検査証拠", () => {
   test("post-merge PR list: case-close の --files 指定で全ファイルが検査対象になり declared 差異が検出される", async () => {
     const merged = ["docs/designs/commands/case-run.md", "src/common/skills/agentdev-workflow-case-run/SKILL.md"];
     const deps = fakeDeps({
-      existing: new Set([...merged, "docs/DOC-MAP.md", "docs/README.md", "docs/designs/README.md"]),
+      existing: new Set([...merged, "docs/DOC-MAP.md", "docs/INDEX.md", "docs/designs/INDEX.md"]),
       raw: new Map(),
       git: () => "",
     });
@@ -357,7 +357,7 @@ describe("残存ルール再利用と違反の対象フィルタ", () => {
       { filePath: "docs/DOC-MAP.md", severity: "warning", line: 2 },
     ]);
     const deps = fakeDeps({
-      existing: new Set([target, "docs/DOC-MAP.md", "docs/README.md", "docs/designs/README.md"]),
+      existing: new Set([target, "docs/DOC-MAP.md", "docs/INDEX.md", "docs/designs/INDEX.md"]),
       raw: new Map([[target, DESIGN_DOC]]),
       git: () => "",
     });
@@ -387,7 +387,7 @@ describe("残存ルール再利用と違反の対象フィルタ", () => {
 describe("advisory 報告水準（failures 除外・warnings チャネル表示・Exit 0）", () => {
   function advisoryDeps(target: string): TargetedGateDeps {
     return fakeDeps({
-      existing: new Set([target, "docs/DOC-MAP.md", "docs/README.md", "docs/designs/README.md"]),
+      existing: new Set([target, "docs/DOC-MAP.md", "docs/INDEX.md", "docs/designs/INDEX.md"]),
       raw: new Map([[target, DESIGN_DOC]]),
       git: () => "",
     });
@@ -471,9 +471,9 @@ describe("advisory 報告水準（failures 除外・warnings チャネル表示�
 
 describe("更新要否フラグ（行レベル意味差分）", () => {
   const coupledForDesign = new Set([
-    "docs/designs/README.md",
+    "docs/designs/INDEX.md",
     "docs/DOC-MAP.md",
-    "docs/README.md",
+    "docs/INDEX.md",
   ]);
 
   test("Design status 変更（frontmatter 差分）で spec_readme_update_required が立つ", async () => {
@@ -537,7 +537,7 @@ describe("更新要否フラグ（行レベル意味差分）", () => {
   test("REQ 新規追加で requirements_readme_update_required が立つ", async () => {
     const req = "docs/requirements/REQ-950.md";
     const deps = fakeDeps({
-      existing: new Set([req, "docs/requirements/README.md", "docs/DOC-MAP.md", "docs/README.md", "AGENTS.md"]),
+      existing: new Set([req, "docs/requirements/INDEX.md", "docs/DOC-MAP.md", "docs/INDEX.md", "AGENTS.md"]),
       raw: new Map([[req, "---\nid: REQ-950\n---\n# 本文\n"]]),
       git: (args) => {
         const joined = args.join(" ");
@@ -565,7 +565,7 @@ describe("更新要否フラグ（行レベル意味差分）", () => {
   test("case-close で integrity ルール群変更時に full_docs_check_recommended が立つ", async () => {
     const ruleDoc = "docs/designs/integrity/rules/IR-070-design-frontmatter-required-keys.md";
     const deps = fakeDeps({
-      existing: new Set([ruleDoc, "docs/designs/README.md", "docs/DOC-MAP.md", "docs/README.md"]),
+      existing: new Set([ruleDoc, "docs/designs/INDEX.md", "docs/DOC-MAP.md", "docs/INDEX.md"]),
       raw: new Map(),
       git: () => "",
     });
@@ -591,7 +591,7 @@ describe("更新要否フラグ（行レベル意味差分）", () => {
   test("case-run は full_docs_check_recommended を持たない（case-close の責務）", async () => {
     const ruleDoc = "docs/designs/integrity/rules/IR-070-design-frontmatter-required-keys.md";
     const deps = fakeDeps({
-      existing: new Set([ruleDoc, "docs/designs/README.md", "docs/DOC-MAP.md", "docs/README.md"]),
+      existing: new Set([ruleDoc, "docs/designs/INDEX.md", "docs/DOC-MAP.md", "docs/INDEX.md"]),
       raw: new Map(),
       git: () => "",
     });

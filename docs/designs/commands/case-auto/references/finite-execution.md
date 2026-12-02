@@ -22,7 +22,7 @@ orchestration における受け入れ義務保存の実行時投影。
 
 本節は case-auto orchestration と ADF v5 有限実行（REQ-108）の接続を所有する。
 
-- 実行境界（REQ-108-001）: case 系各工程の委譲は委譲時最小契約（inputs、side_effect_boundary、output_contract、capture_handoff）により、実行範囲、入力、権限、検証条件をその実行中に確認できる有限実行として成立する。確認経路の正は delegation-contracts Design「委譲時最小契約」節であり、本節は重複定義しない。
+- 実行境界（REQ-108-001）: case 系各工程の委譲は委譲時最小契約（inputs、side_effect_boundary、output_contract、capture_handoff）により、実行範囲、入力、権限、検証条件をその実行中に確認できる有限実行として成立する。確認経路の正は delegation-contracts Design references/minimal-delegation-contract.md「委譲時最小契約」節であり、本節は重複定義しない。
 - 責務分割（REQ-108-002）: case 系内部 lifecycle の各段階は v5 の責務分割語彙へ次のとおり対応する。case-open は Issue 協調（Root Case 確立）、case-ready は設計確定（execution contract と実行構造の確定）、case-run は実装・構築、case-close は検証と後処理（完了判定・マージ・Capture 回収）。各段階の独立終了の要件（設計形成が実装や Issue 作成を強制されずに独立終了できる）は現行では lifecycle 駆動の順序制御の下で実現しており、工程独立実行への接続は v5 の実行モデルの実現確定後に行う。
 - Wave の意味（REQ-108-008）: Wave は意味的な依存関係のまとまりである。Wave 構成は意味的依存 DAG から決定的に導出される実行構成の記録単位であり、runtime 上の batch や一時直列化を Wave 分割として永続化しない（「runtime 制御契約」節）。
 - 並列実行上限の実行制御独立（REQ-108-008、DEC-051 継承）: 共有 active Issue task 数の上限は Wave の個数や親子 Issue の個数から独立した実行制御であり（「並列実行の判定」「runtime 制御契約」節が正）、Epic・Wave・Standard Issue・case-run 呼び出しごとの独立した実行枠を設けない。

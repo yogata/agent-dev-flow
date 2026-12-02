@@ -155,7 +155,7 @@ export function collectReqFiles(reqDir: string): ReqInfo[] {
 }
 
 /**
- * Decision メタデータ（docs/decisions/README.md の decision-* AUTOGEN block 生成源）。
+ * Decision メタデータ（docs/decisions/INDEX.md の decision-* AUTOGEN block 生成源）。
  * DEC-009（ADR から Decision への正規成果物モデル移行）に基づく現行モデル。
  * frontmatter から id/title/status/created を抽出する。
  */

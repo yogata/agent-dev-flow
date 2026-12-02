@@ -142,7 +142,7 @@ export function findDesignFrontmatterViolations(
 export function isExcludedDesignFile(relPath: string): boolean {
   const segments = relPath.split("/");
   const fileName = segments[segments.length - 1];
-  if (fileName === "README.md") return true;
+  if (fileName === "README.md" || fileName === "INDEX.md") return true;
   return segments.slice(0, -1).some((s) => EXCLUDED_DIR_SEGMENTS.includes(s));
 }
 

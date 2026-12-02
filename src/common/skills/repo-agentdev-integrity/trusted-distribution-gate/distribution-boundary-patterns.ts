@@ -78,11 +78,12 @@ export function stripQueryAndFragment(token: string): string {
 
 /**
  * Decide whether a docs path token is a CONCRETE file reference (violation).
- * Template / glob / README forms are allowed.
+ * Template / glob / index (README.md / INDEX.md) forms are allowed.
  */
 export function isConcreteDocsPath(token: string): boolean {
   const normalized = normalizePathToken(stripQueryAndFragment(token));
   if (normalized.endsWith("/README.md")) return false;
+  if (normalized.endsWith("/INDEX.md")) return false;
   if (/[<>{}]/.test(normalized)) return false;
   if (normalized.includes("*")) return false;
   if (!normalized.endsWith(".md")) return false;

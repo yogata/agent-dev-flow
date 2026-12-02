@@ -20,7 +20,7 @@ updated: "2026-11-18"
 - IR 別関連マッピング（本ファイルの `rule-ownership-ir-crossref` AUTOGEN ブロック）と req-impact-map の REQ → 影響する Rule IDs（`req-impact-map-req-ir-crossref` AUTOGEN ブロック）は、いずれも IR 文書の frontmatter / Field-Value 表の related_req から `generate_indexes.ts` が自動生成する。新規 IR 追加時は IR 文書の related_req を更新すれば両ブロックが自動追随し、対応行列の手動同期義務はない（「対応表の機械検証への移行（B3-1）」節、REQ-047-013）
 - IR の削除時: 両 AUTOGEN ブロックから自動で除外される。現行文書の参照も削除する。
 - canonical owner 変更時: 対応する IR 文書の related_req / related_design を更新し、次回の `generate_indexes.ts` 実行で両ブロックへ反映する
-- 新規 REQ 追加、廃止時: REQ README 系の AUTOGEN（docs/requirements/README.md 等）と req-impact-map の導出ビューが実ファイル状態から自動更新される。影響先ルールドメインと rule-ownership.md の整合は IR-061 検査が機械検証する
+- 新規 REQ 追加、廃止時: REQ README 系の AUTOGEN（docs/requirements/INDEX.md 等）と req-impact-map の導出ビューが実ファイル状態から自動更新される。影響先ルールドメインと rule-ownership.md の整合は IR-061 検査が機械検証する
 
 req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 冒頭の配置記述であり、本ファイルはそこへの参照導線を保持する。`responsibilities/` 残置を現行配置として維持する。
 本節では関係整理のみを扱い、配置判断の原本を当該ファイルへ集約する。

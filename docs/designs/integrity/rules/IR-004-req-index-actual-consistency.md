@@ -13,7 +13,7 @@ verification_path: [src/common/skills/repo-agentdev-integrity/scripts/rules/rule
 | Field | Value |
 |-------|-------|
 | rule_id | IR-004 |
-| description | docs/requirements/README.md の 現行 REQ 一覧と実際の REQ ファイルが一致すること |
+| description | docs/requirements/INDEX.md の 現行 REQ 一覧と実際の REQ ファイルが一致すること |
 | severity | strict |
 | category | document-drift |
 | detection_method | README から REQ ID 抽出 → glob 結果と照合 |

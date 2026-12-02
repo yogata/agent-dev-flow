@@ -37,7 +37,7 @@ context:
       - "docs/designs/skills/agentdev-req-file-manager.md"
     purpose: REQ 番号採番と CREATE/APPEND/UPDATE 判定の確認
   - id: discovery-2
-    purpose: docs/designs/README.md 経由で Design 一覧と status を参照してよい
+    purpose: docs/designs/INDEX.md 経由で Design 一覧と status を参照してよい
 
 rules:
   - id: traceability-impact-confirmation

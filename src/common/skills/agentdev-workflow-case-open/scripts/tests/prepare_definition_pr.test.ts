@@ -58,7 +58,7 @@ function input(overrides: Partial<PrepareDefinitionPrInput> = {}): PrepareDefini
     rootCaseId: "#10",
     definitionEdits: [EDIT],
     requiresIndexRegeneration: true,
-    stagePaths: ["docs/req-index/REQ-TARGET.md", "docs/README.md"],
+    stagePaths: ["docs/req-index/REQ-TARGET.md", "docs/INDEX.md"],
     commitMessage: "docs(definition): REQ-NNNN-NNN 更新 (Refs #10)",
     traceabilityReqIds: [DEFAULT_TRACEABILITY_REQ_ID],
     generateIndexesGate: gate("generate_indexes"),
@@ -93,7 +93,7 @@ function fakeRunner(overrides: {
         result.stdout = overrides.currentBranch ?? "definition/issue-10";
       }
       if (spec.command === "git" && spec.args[0] === "status") {
-        result.stdout = " M docs/req-index/REQ-TARGET.md\n M docs/README.md\n";
+        result.stdout = " M docs/req-index/REQ-TARGET.md\n M docs/INDEX.md\n";
       }
       if (spec.command === "git" && spec.args[0] === "rev-parse") {
         result.stdout = "abc123\n";
@@ -357,7 +357,7 @@ describe("機械工程の実行（worktree・編集・品質ゲート・明示�
     expect(Object.keys(runner.written).length).toBe(1);
     expect(runner.written["C:\\repo\\.worktrees\\10-definition\\docs\\requirements\\REQ-TARGET.md"] ?? Object.values(runner.written)[0]).toContain("新文");
     const addCall = runner.calls.find((c) => c.command === "git" && c.args[0] === "add");
-    expect(addCall?.args.slice(1)).toEqual(["--", "docs/req-index/REQ-TARGET.md", "docs/README.md"]);
+    expect(addCall?.args.slice(1)).toEqual(["--", "docs/req-index/REQ-TARGET.md", "docs/INDEX.md"]);
     const commitCall = runner.calls.find((c) => c.command === "git" && c.args[0] === "commit");
     expect(commitCall).toBeDefined();
     expect(report.diff.head).toBe("abc123");

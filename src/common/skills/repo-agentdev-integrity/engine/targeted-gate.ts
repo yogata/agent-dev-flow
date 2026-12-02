@@ -143,9 +143,9 @@ interface TargetedWorkflowProfile {
 function couplingForReq(relPath: string): string[] {
   const coupled = new Set<string>();
   if (/^docs\/requirements\/REQ-.*\.md$/.test(relPath)) {
-    coupled.add("docs/requirements/README.md");
+    coupled.add("docs/requirements/INDEX.md");
     coupled.add("docs/DOC-MAP.md");
-    coupled.add("docs/README.md");
+    coupled.add("docs/INDEX.md");
     coupled.add("AGENTS.md");
   }
   return [...coupled];
@@ -154,7 +154,7 @@ function couplingForReq(relPath: string): string[] {
 function couplingForDesign(relPath: string): string[] {
   const coupled = new Set<string>();
   if (/^docs\/designs\/.*\.md$/.test(relPath)) {
-    coupled.add("docs/designs/README.md");
+    coupled.add("docs/designs/INDEX.md");
     coupled.add("docs/DOC-MAP.md");
   }
   return [...coupled];
@@ -164,11 +164,11 @@ function defaultCoupling(relPath: string): string[] {
   const coupled = new Set<string>();
   if (/^docs\//.test(relPath)) {
     coupled.add("docs/DOC-MAP.md");
-    coupled.add("docs/README.md");
+    coupled.add("docs/INDEX.md");
   }
-  if (/^docs\/designs\//.test(relPath)) coupled.add("docs/designs/README.md");
+  if (/^docs\/designs\//.test(relPath)) coupled.add("docs/designs/INDEX.md");
   if (/^docs\/requirements\//.test(relPath)) {
-    coupled.add("docs/requirements/README.md");
+    coupled.add("docs/requirements/INDEX.md");
   }
   return [...coupled];
 }
@@ -443,7 +443,7 @@ const FULL_DOCS_CHECK_RE: RegExp[] = [
   /docs\/designs\/foundations\/document-model/,
   /docs\/designs\/responsibilities\/document-type-responsibilities/,
   /docs\/DOC-MAP\.md/,
-  /docs\/designs\/README\.md/,
+  /docs\/designs\/INDEX\.md/,
   /^\.agentdev\/config\.yaml$/,
   /^\.agentdev\/extensions\//,
 ];

@@ -23,7 +23,7 @@ context:
       - "docs/designs/integrity/index-auto-generation.md"
     purpose: "AUTOGEN block 自動生成機構と generate_indexes.ts の契約確認"
   - id: discovery-2
-    purpose: docs/designs/README.md 経由で Design status と整合性ルールカタログを参照してよい
+    purpose: docs/designs/INDEX.md 経由で Design status と整合性ルールカタログを参照してよい
   - id: discovery-3
     purpose: "docs/designs/integrity/integrity-rule-catalog.md 経由で関連 IR を確認してよい"
 

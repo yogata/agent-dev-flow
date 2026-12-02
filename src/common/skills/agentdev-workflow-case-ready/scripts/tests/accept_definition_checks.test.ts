@@ -46,7 +46,7 @@ function acceptanceInput(overrides: Partial<AcceptDefinitionInput> = {}): Accept
     ]),
     overlapGate: gate("overlap-cross-dependencies"),
     generateIndexesGate: gate("generate_indexes"),
-    autogenDerivedPaths: ["docs/README.md", "docs/decisions/README.md"],
+    autogenDerivedPaths: ["docs/INDEX.md", "docs/decisions/INDEX.md"],
     ...overrides,
   };
 }
@@ -229,7 +229,7 @@ describe("受入検査 phase（忠実性・整合性・品質検査、overlap �
   });
 
   test("AUTOGEN 再生成差分を検出した場合は警告とともに要判断を返す（復元を実施）", () => {
-    const runner = fakeRunner({ autogenDiff: " docs/README.md | 2 +-\n" });
+    const runner = fakeRunner({ autogenDiff: " docs/INDEX.md | 2 +-\n" });
     const report = runAcceptDefinitionChecks(acceptanceInput(), runner);
     const autogen = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
     expect(autogen?.status).toBe("warn");

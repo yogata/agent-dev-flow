@@ -216,7 +216,7 @@ export const RULE_OWNERSHIP_BLOCK_ID = "rule-ownership-ir-crossref";
 // 「対応表の機械検証への移行（B3-1）」、REQ-047-013）。
 export const REQ_IMPACT_MAP_BLOCK_ID = "req-impact-map-req-ir-crossref";
 
-// docs/decisions/README.md 内の AUTOGEN block ID。
+// docs/decisions/INDEX.md 内の AUTOGEN block ID。
 // index-auto-generation Design「AUTOGEN block ID 命名パターン」採用 ID 参照例の
 // Decision README 系。旧 ADR README（docs/adr/README.md、adr-* block ID 群）は
 // DEC-009 で廃止済みであり採用しない。
@@ -235,15 +235,15 @@ export const DECISION_STATUS_DEPRECATED_BLOCK_ID =
 // （index-auto-generation.md「Decision 関連REQ表の自動生成」）。
 export const DECISION_RELATED_REQ_TABLE_BLOCK_ID = "decision-related-req-table";
 
-// docs/requirements/README.md 内の AUTOGEN block ID（AG-009）。
+// docs/requirements/INDEX.md 内の AUTOGEN block ID（AG-009）。
 export const REQ_ACTIVE_COUNT_BLOCK_ID = "req-active-count";
 export const REQ_ACTIVE_TABLE_BLOCK_ID = "req-active-table";
 
-// docs/README.md「要件」セクション冒頭の件数表明 AUTOGEN ブロック ID（AG-006候補2・Phase E 残）。
+// docs/INDEX.md「要件」セクション冒頭の件数表明 AUTOGEN ブロック ID（AG-006候補2・Phase E 残）。
 export const README_REQ_SUMMARY_COUNT_BLOCK_ID = "readme-req-summary-count";
 export const README_REQ_SUMMARY_TABLE_BLOCK_ID = "readme-req-summary-table";
 
-// docs/README.md「## Decision」セクションの Decision 静的表 AUTOGEN block ID
+// docs/INDEX.md「## Decision」セクションの Decision 静的表 AUTOGEN block ID
 // （index-auto-generation.md「AUTOGEN block ID 命名パターン」採用 ID 参照例）。
 export const README_DECISION_SUMMARY_TABLE_BLOCK_ID =
   "readme-decision-summary-table";

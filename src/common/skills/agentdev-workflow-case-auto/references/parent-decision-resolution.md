@@ -23,7 +23,7 @@
 
 case-auto は下位 command から受領した decision_context を限定的に自律解決する。
 default-on + skip policy と case-auto の自走性を両立し、ユーザー停止を本質的な場面へ集約する。
-解決範囲、作業仮定の明示要件、停止理由分類の詳細は case-auto command Design（project extension 経由参照）「bounded parent decision resolution」節、delegation-contracts Design「case-auto による decision_context の限定的親判断解決」節、lifecycle-state-machine Designが正である。
+解決範囲、作業仮定の明示要件、停止理由分類の詳細は case-auto command Design（project extension 経由参照）「bounded parent decision resolution」節、delegation-contracts Designadversarial-review-delegation.md「case-auto による decision_context の限定的親判断解決」節、lifecycle-state-machine Designが正である。
 
 | 分類 | 条件 | アクション |
 |---|---|---|

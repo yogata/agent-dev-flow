@@ -27,7 +27,7 @@ REQ/Decision 操作 skill（`agentdev-req-file-manager`、`agentdev-decision-fil
 - `target_area` による Design 内セクション置換判断
 - Design ライフサイクル規則（`draft` / `accepted`）の適用と整合性確認
 - Design 固有 script（`search-target-area.ts`）の選択と呼出契約
-- `docs/designs/README.md` の Design 一覧表整合性確認
+- `docs/designs/INDEX.md` の Design 一覧表整合性確認
 
 **DO NOT USE FOR**:
 
@@ -74,12 +74,12 @@ Design operation の公式 enum は `create` / `append` / `update` の3値であ
 見出しの走査とセクション範囲の特定は、行頭（字下げなし）のバッククォート 3 つで開始するコード囲みの内側の行を見出し・節境界として扱わない。コード囲みの認識は行頭のバッククォート 3 つのみを条件とし、言語指定の有無は条件としない。閉じのバッククォート 3 つがない場合はファイル末尾までを内側とみなす。~~~ 等の代替囲み記法は認識しない。HTML コメントの内部の行は見出しと節の境界の候補にしない。コメントの中のフェンスはコード囲みの区切りとして認識しない。この規則は見出し検出と節境界判定の双方に適用し、agentdev-workflow-req-define の組立規則（assemble-draft-section.ts）と同一の内容を維持する。コード囲みの外側の見出し検出、target_area 正規化、完全一致、複数マッチ置換拒否、未検出スキップの各挙動は変更しない。
 
 ### accepted 昇格時の証跡保存
-Design status を draft から accepted へ昇格する場合、昇格は Design status frontmatter と Design 管理インデックス（docs/designs/README.md の status 列）の状態更新のみを行い、Design 本文へ作業履歴・評価記録を追記しない（REQ-001-003、REQ-001-014、REQ-001-015）。昇格評価の証跡（評価契機、評価根拠、対象 Case/PR、REQ との整合確認結果）は当該 Case の Issue への対応記録コメントに保存する。draft から accepted への状態遷移と Design 管理インデックスの status 列との整合維持要求は維持する。既存 Design 本文の対応記録節の除去は純化の対象であり、本節は再生成防止の契約のみを所有する。
+Design status を draft から accepted へ昇格する場合、昇格は Design status frontmatter と Design 管理インデックス（docs/designs/INDEX.md の status 列）の状態更新のみを行い、Design 本文へ作業履歴・評価記録を追記しない（REQ-001-003、REQ-001-014、REQ-001-015）。昇格評価の証跡（評価契機、評価根拠、対象 Case/PR、REQ との整合確認結果）は当該 Case の Issue への対応記録コメントに保存する。draft から accepted への状態遷移と Design 管理インデックスの status 列との整合維持要求は維持する。既存 Design 本文の対応記録節の除去は純化の対象であり、本節は再生成防止の契約のみを所有する。
 
 ## 参照する references
 
-- artifact-contracts.md「append operation」（Design 操作の append 契約）
-- artifact-contracts.md「Script 所有権と委譲契約」
+- artifact-contracts.md references/req-draft-output.md「append operation（Design）」（Design 操作の append 契約）
+- artifact-contracts.md references/script-ownership-and-delegation.md「Script 所有権と委譲契約」
 - artifact-responsibilities.md「操作 skill 正規所有者台帳」
 
 ## 現在の動作
@@ -119,7 +119,7 @@ docs 横断診断、証拠構造、finding 出力契約は `agentdev-doc-diagnos
 - Design 本文が詳細仕様の置き場として成立しているか（現在形での現在構成の記述、検証可能な構成要素（スキーマ、ライフサイクル、判定表、enum 等）の具体化、リポジトリ内部設計文書としての位置づけ）。要件（満たすべき成果）と意思決定の経緯は REQ/Decision への移送候補として提示する（文書種別責務の原本は document-type-responsibilities Design）
 - 対象要件行の設計根拠対応の成立を独立した Design 文書の存在に一律依存させないこと（REQ-012-031）。Design action が存在しない要件行の保存処理を失敗扱いにせず、設計根拠対応の成立判定は case-ready の ready 遷移ゲートが担う
 - 共通検証委譲の結果（`agentdev-artifact-validation` 公開検証契約経由）
-- `docs/designs/README.md` の新規 Design エントリ登録（REQ-001-004）
+- `docs/designs/INDEX.md` の新規 Design エントリ登録（REQ-001-004）
 
 ## See Also
 

@@ -31,7 +31,7 @@ REQ/Decision/Design/Guide/Report の責務マトリックスを定義し、各�
 | REQ 分類レイヤー、Design 分離基準、安定契約の例外、REQ 粒度・廃止候補・品質維持基準 | `../responsibilities/document-type-responsibilities.md`（本 Design から移管。REQ-123-003） |
 | 共通文書モデル規約（frontmatter、ID 体系、命名規則、URL 参照形式） | `patterns.md` |
 
-新規ファイル分割は行わず、既存2ファイル間の重複削除で運用する（REQ-001-001）。
+この分担は既存2ファイル間の重複削除で運用し、新たな独立 Design ファイルは設けない。単一トピック単位の詳細は references/ サブファイルへ分離する（REQ-125-011）（REQ-001-001）。
 
 ## 責務マトリックス
 
@@ -97,7 +97,7 @@ Decision 関係モデル（relates-to / supersedes / reaffirms）、粒度管理
 
 `.agentdev/drafts/req-draft-*.md`（req_draft）は、req-define が生成する一時的な構造化ハンドオフ成果物である（REQ-008, DEC-003）。
 consumer 境界は producer、direct consumer、orchestration pre-reader、invalid post-case reader の 4 集合で確定し、正規定義は `docs/designs/responsibilities/artifact-contracts.md`「req_draft consumer 4 集合」節を SSoT とする（REQ-008-008、REQ-008-036、REQ-034-019）。
-req_draft は soft contract（DEC-003）であり、構造化データ（`# draft-data` fenced YAML block）が正で、case-open 成功後は削除されてよい一時成果物である。標準データモデル・詳細構造・realization_actions の分離（DEC-026）は artifact-contracts.md「req_draft 出力構造」を参照。
+req_draft は soft contract（DEC-003）であり、構造化データ（`# draft-data` fenced YAML block）が正で、case-open 成功後は削除されてよい一時成果物である。標準データモデル・詳細構造・realization_actions の分離（DEC-026）は artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」を参照。
 
 ## 信頼できる情報源の優先順位
 
@@ -216,7 +216,7 @@ integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サ
 
 ### ドメインディレクトリと責務 <!-- REQ-001-002 -->
 
-配置対象 Design の網羅一覧は designs/README.md（Design 索引）を正とする。
+配置対象 Design の網羅一覧は designs/INDEX.md（Design 索引）を正とする。
 
 | ディレクトリ | 責務 |
 |---|---|
@@ -235,37 +235,6 @@ integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サ
 移送時、旧パスを参照する文書の参照先を移送単位で更新する（REQ-001-006）。
 新規Design作成時は、本セクションのドメイン分類に従って該当ディレクトリに配置する（REQ-001-004）。
 本体系化は既存 Design 文書種別内でのディレクトリ整理であり、CATALOG 等の新規文書種別を新設しない（REQ-001-009）。
-
-## 恒久基準と非規範情報の整理
-
-恒久基準（Decision、REQ、Design）と非規範情報（移行情報、内部実装方式、fixture、regex、未宣言 reference、draft Design、移行証跡、リリース証跡）を整理するための 6 処置モデルを定義する。処置の実行は inspect-docs / inspect-skills / 専用の cleanup 作業で行い、本節はモデルと契約を所有する。採用済み成果物の恒久契約適格性判定にも本モデルの 6 処置を適用し、昇格前判定の変更種別分類は [document-type-responsibilities.md](../responsibilities/document-type-responsibilities.md)「learning/intake 由来変更の変更種別分類」が所有する。
-
-### 対象カテゴリと識別子
-
-走査対象は6カテゴリ: (1) Decision 内の移行時情報、(2) REQ 内の内部実装方式、(3) Design 内の fixture・regex・内部関数・テスト構成、(4) 未宣言の references、(5) 未決着の draft Design、(6) 移行結果またはリリース証跡。
-各 inventory item は `artifact_path`・`target_area`（見出し、field、rule row の識別子）・`statement_key`（stable hash）で識別し、重複 key を許可しない。
-
-### 6 処置モデル
-
-各 inventory item へ次のいずれか一つを割り当てる。同一項目へ複数処置を割り当てない。
-
-| 処置 | 内容 |
-|---|---|
-| KEEP | 現位置で保持する |
-| MERGE | 同一関心の他記述へ統合する |
-| REFERENCE | 他文書へ参照を張る |
-| MOVE | 別の正規所有者へ移動する |
-| RETIRE | 廃止し履歴保持先へ記録する |
-| INFERENCE | 推論により正規所有者を補完する |
-
-必須記録事項: KEEP は正規所有者、MERGE は統合先と根拠、REFERENCE は参照先、MOVE は移動先と正規所有者、RETIRE は廃止理由と履歴保持先、INFERENCE は推論根拠と補完先。MOVE/REFERENCE には解決可能な移動先・参照先が存在すること。
-
-### 処置後の記録と再検証
-
-- 処置後は記録事項を残し、処置の影響レーンだけを再検証する（影響レーン局限）
-- 現行 Decision、REQ、Design に移行結果・リリース証跡が規範内容として残らないこと。非規範の Report（Release Report 等）へ移す
-- draft Design ごとに accepted 化、統合、retire のいずれかを確定する。放置は designs/README.md status 列追跡と case-close の Design 確定工程で管理する
-- accepted Decision の意味変更は後継 Decision を必須とし、履歴証拠を削除して追跡不能にしない
 
 ## 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）
 

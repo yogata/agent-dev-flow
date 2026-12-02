@@ -57,7 +57,7 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 
 採番ミス（重複、飛び越し、誤桁数）を検出した場合、ファイル名と frontmatter `id` を一致させる方向で是正する。
 
-`docs/requirements/README.md`、`docs/decisions/README.md`、`docs/designs/integrity/integrity-rule-catalog.md` の各索引は実体と一致するよう、新規採番、廃止、是正の都度更新する。
+`docs/requirements/INDEX.md`、`docs/decisions/INDEX.md`、`docs/designs/integrity/integrity-rule-catalog.md` の各索引は実体と一致するよう、新規採番、廃止、是正の都度更新する。
 更新忘れを検出するための自動生成機構は `index-auto-generation.md` が定める。
 
 ### 改番時の扱い

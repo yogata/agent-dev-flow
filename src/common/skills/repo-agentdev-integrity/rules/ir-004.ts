@@ -7,7 +7,7 @@ import type {
   RuleViolation,
 } from "../engine/types.ts";
 
-/** README 表から現行 REQ ID 集合を抽出する。 */
+/** 索引（INDEX.md）表から現行 REQ ID 集合を抽出する。 */
 export function extractReadmeTableReqIds(content: string): Set<string> {
   const ids = new Set<string>();
   for (const line of content.split("\n")) {
@@ -30,7 +30,7 @@ export const ir004: IntegrityRule = {
   id: "IR-004",
   slug: "req-index-actual-consistency",
   title: "REQ index ↔ 現行 REQ 一致",
-  description: "docs/requirements/README.md の現行 REQ インデックスが実ファイル集合と一致する。",
+  description: "docs/requirements/INDEX.md の現行 REQ インデックスが実ファイル集合と一致する。",
   relatedReqs: ["REQ-010-003"],
   targetGlobs: ["docs/requirements/*.md"],
   globalScan: true,
@@ -43,13 +43,13 @@ export const ir004: IntegrityRule = {
       .filter((name) => name !== "README.md");
     const reqIds = new Set(reqFiles.map((name) => name.replace(/\.md$/, "")));
 
-    const readme = ctx.readFile("docs/requirements/README.md");
+    const readme = ctx.readFile("docs/requirements/INDEX.md");
     if (readme === null) {
       violations.push({
         ruleId: "IR-004",
         severity: "error",
-        filePath: "docs/requirements/README.md",
-        message: "README.md not found in docs/requirements",
+        filePath: "docs/requirements/INDEX.md",
+        message: "INDEX.md not found in docs/requirements",
       });
       return violations;
     }
@@ -60,8 +60,8 @@ export const ir004: IntegrityRule = {
         violations.push({
           ruleId: "IR-004",
           severity: "error",
-          filePath: "docs/requirements/README.md",
-          message: `${id} exists as file but missing from README index`,
+          filePath: "docs/requirements/INDEX.md",
+          message: `${id} exists as file but missing from INDEX.md index`,
         });
       }
     }
@@ -70,8 +70,8 @@ export const ir004: IntegrityRule = {
         violations.push({
           ruleId: "IR-004",
           severity: "error",
-          filePath: "docs/requirements/README.md",
-          message: `${id} listed in README index but no corresponding file`,
+          filePath: "docs/requirements/INDEX.md",
+          message: `${id} listed in INDEX.md index but no corresponding file`,
         });
       }
     }

@@ -1,6 +1,6 @@
 // rules/ir-061.ts — index-generation-consistency。
 // ルール詳細: docs/designs/integrity/rules/IR-061-index-generation-consistency.md
-// カタログ AUTOGEN は rules レジストリ（DEC-065 決定3）と、rule-ownership・README 系
+// カタログ AUTOGEN は rules レジストリ（DEC-065 決定3）と、rule-ownership・索引系
 // AUTOGEN は generate_indexes.ts と共通の抽出・生成ロジックと突合する（検査と生成の
 // 論理的同一性保証は現行構造を維持）。generate_indexes 側の fs 走査は索引生成器の
 // 既存契約であり、ルールからの間接利用に留まる。
@@ -125,7 +125,7 @@ export const ir061: IntegrityRule = {
   slug: "index-generation-consistency",
   title: "索引類自動生成整合性",
   description:
-    "カタログ AUTOGEN（rules レジストリ基準）と rule-ownership・README 系 AUTOGEN（生成スクリプト基準）が生成源と一致することを検証する。",
+    "カタログ AUTOGEN（rules レジストリ基準）と rule-ownership・索引系 AUTOGEN（生成スクリプト基準）が生成源と一致することを検証する。",
   relatedReqs: ["REQ-010-003", "REQ-001-008", "REQ-010-008"],
   targetGlobs: [
     "docs/designs/integrity/integrity-rule-catalog.md",
@@ -133,7 +133,7 @@ export const ir061: IntegrityRule = {
     "docs/designs/integrity/rules/**",
     "docs/decisions/**",
     "docs/requirements/**",
-    "docs/README.md",
+    "docs/INDEX.md",
     "src/common/skills/repo-agentdev-integrity/**",
   ],
   globalScan: true,
@@ -208,9 +208,9 @@ export const ir061: IntegrityRule = {
       }
     }
 
-    // 3. Decision README（7 AUTOGEN blocks、AG-008）。
-    const decisionReadmeFile = ctx.readFile("docs/decisions/README.md");
-    if (decisionReadmeFile !== null) {
+    // 3. Decision INDEX（7 AUTOGEN blocks、AG-008）。
+    const decisionIndexFile = ctx.readFile("docs/decisions/INDEX.md");
+    if (decisionIndexFile !== null) {
       const decisionsDir = path.join(repoRoot, "docs", "decisions");
       const decisionInfos = collectDecisionFiles(decisionsDir);
       for (const d of findUndeclaredRelatedReqDecisions(decisionInfos)) {
@@ -235,29 +235,29 @@ export const ir061: IntegrityRule = {
           blockId: DECISION_RELATED_REQ_TABLE_BLOCK_ID,
           expected: generateDecisionRelatedReqTable(
             decisionInfos,
-            extractRelatedReqNotes(decisionReadmeFile.rawContent),
+            extractRelatedReqNotes(decisionIndexFile.rawContent),
           ),
           label: "decision-related-req-table",
         },
       ];
-      verifyBlocks(decisionReadmeFile.rawContent, specs, violations);
+      verifyBlocks(decisionIndexFile.rawContent, specs, violations);
     }
 
-    // 4. REQ README（2 AUTOGEN blocks、AG-009）。
-    const reqReadmeFile = ctx.readFile("docs/requirements/README.md");
-    if (reqReadmeFile !== null) {
+    // 4. REQ INDEX（2 AUTOGEN blocks、AG-009）。
+    const reqIndexFile = ctx.readFile("docs/requirements/INDEX.md");
+    if (reqIndexFile !== null) {
       const reqDir = path.join(repoRoot, "docs", "requirements");
       const reqInfos = collectReqFiles(reqDir);
       const specs: AutogenBlockSpec[] = [
         { blockId: REQ_ACTIVE_COUNT_BLOCK_ID, expected: generateReqActiveCaption(reqInfos), label: "req-active-count" },
         { blockId: REQ_ACTIVE_TABLE_BLOCK_ID, expected: generateReqActiveTable(reqInfos), label: "req-active-table" },
       ];
-      verifyBlocks(reqReadmeFile.rawContent, specs, violations);
+      verifyBlocks(reqIndexFile.rawContent, specs, violations);
     }
 
-    // 5. docs/README.md（req summary count + req summary table + decision summary table、Wave 5）。
-    const docsReadmeFile = ctx.readFile("docs/README.md");
-    if (docsReadmeFile !== null) {
+    // 5. docs/INDEX.md（req summary count + req summary table + decision summary table、Wave 5）。
+    const docsIndexFile = ctx.readFile("docs/INDEX.md");
+    if (docsIndexFile !== null) {
       const reqDir = path.join(repoRoot, "docs", "requirements");
       const decisionsDir = path.join(repoRoot, "docs", "decisions");
       const reqInfos = collectReqFiles(reqDir);
@@ -275,14 +275,14 @@ export const ir061: IntegrityRule = {
           label: "readme-req-summary-table",
         },
       ];
-      if (findAutogenBlocks(docsReadmeFile.rawContent).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
+      if (findAutogenBlocks(docsIndexFile.rawContent).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
         specs.push({
           blockId: README_DECISION_SUMMARY_TABLE_BLOCK_ID,
           expected: generateDocsReadmeDecisionTable(collectDecisionFiles(decisionsDir)),
           label: "readme-decision-summary-table",
         });
       }
-      verifyBlocks(docsReadmeFile.rawContent, specs, violations, "docs/README.md");
+      verifyBlocks(docsIndexFile.rawContent, specs, violations, "docs/INDEX.md");
     }
 
     // 6. req-impact-map.md（REQ → 影響する Rule IDs 逆方向対応、B3-1）。

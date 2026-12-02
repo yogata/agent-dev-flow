@@ -35,10 +35,10 @@ AgentDevFlow で使う用語の定義。
 | 用語 | 定義 |
 |------|------|
 | REQ | 要件定義の永続基準。`docs/requirements/REQ-{NNN}.md` に配置 |
-| Decision | 将来の設計、運用、文書システムを制約する決定とその理由（WHY）。配置は `docs/decisions/DEC-{NNN}.md`。後継関係は `docs/decisions/README.md` の Decision Map を参照（旧称: ADR） |
+| Decision | 将来の設計、運用、文書システムを制約する決定とその理由（WHY）。配置は `docs/decisions/DEC-{NNN}.md`。後継関係は `docs/decisions/INDEX.md` の Decision Map を参照（旧称: ADR） |
 | Design | 実装者が参照する現在設計。`docs/designs/**/*.md` に配置（commands/skills/workflows の3層と基盤6ドメイン） |
 | Report | 監査・評価・観測の事実記録。`docs/reports/**/*.md` に配置 |
-| README | ドキュメント入口、各ディレクトリの索引。`docs/README.md` 等 |
+| README | ドキュメント入口、各ディレクトリの索引。`docs/INDEX.md` 等 |
 | guides | 利用者向けの参照用読み物。`docs/guides/*.md` に配置 |
 | third-party 成果物 | ADF が製作していないが、配布成果物が依存し、宣言に基づいて導入時に ADF の管理下で配置・解決する成果物。Skill 形式（宣言の正は skills.yaml〔src/third-party/ または .agentdev/third-party/〕、取得機構による解決、配置先は `.opencode/skills/<name>/`）と package 形式（宣言の正は版固定情報〔依存宣言と lockfile〕、導入時生成による解決、配置先は plugin 配下の依存成果物領域）の2形態がある。環境ツール（bun、git、gh、OpenCode 自身等）は動作環境であって依存ではないため対象外。詳細は Design `third-party-skill-management.md` を参照 |
 | RU（Requirement Unit） | Intake/Learning の採用済み成果物を統合した構造化成果物。`.agentdev/backlog/req-units/RU-*.md` に配置 |

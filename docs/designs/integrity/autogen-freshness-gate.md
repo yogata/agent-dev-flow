@@ -14,7 +14,7 @@ AUTOGEN ブロックを含む索引ファイルの陳腐化を検出し、再生
 ## 検出対象
 
 - AUTOGEN ブロック（`<!-- AUTOGEN:BEGIN:id=xxx -->` 〜 `<!-- AUTOGEN:END -->`）を含む索引ファイル群
-- 代表例: `docs/requirements/README.md`（現行要件一覧）
+- 代表例: `docs/requirements/INDEX.md`（現行要件一覧）
 - 対象一覧は SC-002（`docs/designs/integrity/index-auto-generation.md`）が定める自動生成対象ファイルと同一
 
 ### 廃止済み成果物を前提とする block ID の棚卸し規定

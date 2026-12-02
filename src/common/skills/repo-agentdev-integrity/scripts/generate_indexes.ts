@@ -10,7 +10,7 @@
  *   - `generate_indexes/integrity_indexes.ts`  catalog / rule-ownership / req-impact-map 生成
  *   - `generate_indexes/decision_readme.ts`    Decision README 生成（REQ-059）
  *   - `generate_indexes/req_readme.ts`         REQ README 生成（AG-009）
- *   - `generate_indexes/docs_readme.ts`        docs/README.md 生成（AG-005 / Phase E 残）
+ *   - `generate_indexes/docs_readme.ts`        docs/INDEX.md 生成（AG-005 / Phase E 残）
  *   - `generate_indexes/skill_manifest.ts`     skill-projection-manifest 再生成（B3-3）
  *   - `generate_indexes/measure_date.ts`       計測日導出（SC-002「計測日導出」）
  *   - `generate_indexes/writer.ts`             書き込み・鮮度比較
@@ -59,10 +59,10 @@ TARGET FILES (SC-002 Phase C):
     - docs/designs/integrity/integrity-rule-catalog.md (catalog IR entries)
     - docs/designs/integrity/rule-ownership.md (IR cross-reference appendix)
   Wave 2 (AG-008/009, DEC-009):
-  - docs/decisions/README.md (decision-* blocks; skipped when absent)
-    - docs/requirements/README.md (active REQ tables)
+  - docs/decisions/INDEX.md (decision-* blocks; skipped when absent)
+    - docs/requirements/INDEX.md (active REQ tables)
   Wave 5 (Phase E 残):
-    - docs/README.md (REQ count summary + detailed table, readme-req-summary-*)
+    - docs/INDEX.md (REQ count summary + detailed table, readme-req-summary-*)
 
 GENERATION SOURCE:
   - docs/designs/integrity/rules/IR-*.md (frontmatter + body Field/Value table)

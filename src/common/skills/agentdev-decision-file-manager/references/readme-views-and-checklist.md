@@ -4,7 +4,7 @@
 
 ## README 分類ビューの運用
 
-`docs/decisions/README.md` に以下の分類ビューを設ける:
+`docs/decisions/INDEX.md` に以下の分類ビューを設ける:
 
 - **現行基準ビュー（Current Baseline View）**: 現行の基準Decision（`docs/decisions/<DEC-*>.md`）の基本情報テーブル（番号、タイトル、ステータス、作成日）
 - **廃止履歴ビュー（Retired/ Historical View）**: retired Decision（各 retired/ ディレクトリ配下、運用上移動された場合）のテーブル（番号、タイトル、retired時ステータス、引き継ぎ先）。物理削除が第一選択肢
@@ -25,7 +25,7 @@
 
 ## ステータス変更時の README 整合性検証
 
-Decision の `status` を変更した場合、`docs/decisions/README.md` の全ビューが実ファイルと一致していることを検証する。
+Decision の `status` を変更した場合、`docs/decisions/INDEX.md` の全ビューが実ファイルと一致していることを検証する。
 ステータス変更と README 更新が同一変更内で行われないと、README と実ファイルの不整合が発生する。
 
 ### 検証対象ビュー
@@ -41,7 +41,7 @@ Decision の `status` を変更した場合、`docs/decisions/README.md` の全�
 ### 検証手順
 
 1. Decision frontmatter の `status` を読み取る
-2. `docs/decisions/README.md` の各ビューを照合し、実ファイルと一致しているか確認する
+2. `docs/decisions/INDEX.md` の各ビューを照合し、実ファイルと一致しているか確認する
 3. 不整合を検出した場合、ステータス変更と README 更新を同一変更（同一 PR、同一コミット群）で実施する
 4. 整合性確認を保存前の検証ステップに組み込む（Definition 保存内部責務（case-ready / case-revise）での Decision status 変更時）
 

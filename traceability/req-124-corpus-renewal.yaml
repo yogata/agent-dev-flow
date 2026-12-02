@@ -2,7 +2,7 @@ component: req-124-corpus-renewal
 implementation:
   docs/requirements/REQ-041.md:
     - REQ-124-001
-  docs/requirements/README.md:
+  docs/requirements/INDEX.md:
     - REQ-124-002
   docs/designs/integrity/rules/IR-055-runtime-unresolved-reference.md:
     - REQ-124-003

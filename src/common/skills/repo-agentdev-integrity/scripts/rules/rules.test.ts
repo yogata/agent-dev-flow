@@ -259,7 +259,7 @@ describe("IR-004: REQ index ↔ 現行 REQ 一致", () => {
   test("正常系: README インデックスが実ファイルと一致", () => {
     const ctx = new MemoryContext("/repo", {
       "docs/requirements/REQ-001.md": REQ_MD_OK,
-      "docs/requirements/README.md": REQ_README_OK,
+      "docs/requirements/INDEX.md": REQ_README_OK,
     });
     expect(ir004.check(ctx)).toEqual([]);
   });
@@ -268,7 +268,7 @@ describe("IR-004: REQ index ↔ 現行 REQ 一致", () => {
     const ctx = new MemoryContext("/repo", {
       "docs/requirements/REQ-001.md": REQ_MD_OK,
       "docs/requirements/REQ-002.md": REQ_MD_OK,
-      "docs/requirements/README.md": REQ_README_OK,
+      "docs/requirements/INDEX.md": REQ_README_OK,
     });
     const violations = ir004.check(ctx);
     expect(violations.length).toBe(1);

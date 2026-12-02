@@ -17,10 +17,7 @@ implementation:
     - REQ-094-002
     - REQ-094-004
     - REQ-094-010
-  docs/README.md:
-    - REQ-010-078
-    - REQ-091-003
-  docs/guides/README.md:
+  docs/guides/INDEX.md:
     - REQ-091-003
   docs/knowledge/supervisor-bridge-credential-supply.md:
     - REQ-091-004
