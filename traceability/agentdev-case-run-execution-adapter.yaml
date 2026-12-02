@@ -45,6 +45,7 @@ implementation:
 verification:
   src/common/skills/agentdev-case-run-execution-adapter/tests/startup-cadence-pins.test.ts:
     - REQ-125-003
+    - REQ-125-012
   src/common/skills/agentdev-case-run-execution-adapter/SKILL.md:
     - REQ-003-030
   src/common/skills/agentdev-case-run-execution-adapter/references/harness-delegation.md:

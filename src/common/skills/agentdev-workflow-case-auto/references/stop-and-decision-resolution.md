@@ -99,7 +99,7 @@ user-decision-required（adversarial-review 由来）は停止伝播に付随す
 
 ### Completion Verification
 
-- 停止条件非該当時は次工程へ継続していること。該当時は停止理由・現在地点・再開入口（Root Case 指定の次コマンド）が報告されていること
+- 停止条件非該当時は正規の永続状態への確定と引き継ぎ報告の後にセッションを終了し、次工程を新しいセッションで進めていること。該当時は停止理由・現在地点・再開入口（Root Case 指定の次コマンド）が報告されていること
 
 ### Resume-Idempotency
 

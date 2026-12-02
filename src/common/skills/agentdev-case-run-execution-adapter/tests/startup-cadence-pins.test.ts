@@ -3,6 +3,9 @@
 // サマリ」節と case-auto Design「工程・投入境界のハンドオフ」節、runtime
 // 実行モデル Design「runtime 制御ループ」節〔起動間隔・並列数制御〕の規範が
 // 本 skill 配下 reference に実装されていることを anchor 型 pin で確認する。
+// 委譲契約 Design「委譲粒度（1 課題・1 小モジュール単位）」節の規範が
+// references/delegation-instruction-discipline.md に実装されていることも
+// 同様に確認する。
 // 対応関係の正は repository top-level の traceability sidecar（本ファイルは
 // 配布物のため concrete ID を直書きせず節名参照のみ）。
 // ---------------------------------------------------------------------------
@@ -39,6 +42,21 @@ function readHarnessDelegation(): string {
   ].join("\n");
 }
 
+function readInstructionDiscipline(): string {
+  const referencesDir = path.join(
+    REPO_ROOT,
+    "src",
+    "common",
+    "skills",
+    "agentdev-case-run-execution-adapter",
+    "references",
+  );
+  return fs.readFileSync(
+    path.join(referencesDir, "delegation-instruction-discipline.md"),
+    "utf-8",
+  );
+}
+
 describe("並列委譲の起動間隔と待機往復削減の pin", () => {
   const doc = readHarnessDelegation();
 
@@ -61,5 +79,22 @@ describe("並列委譲の起動間隔と待機往復削減の pin", () => {
     expect(doc).toContain("同一のTool呼び出し一括ブロックで複数の委譲起動を発行しない（1ブロック1委譲起動）");
     expect(doc).toContain("固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックへの切替は行わない");
     expect(doc).toContain("case-auto Design「工程・投入境界のハンドオフ」節");
+  });
+});
+
+describe("委譲粒度（1 課題・1 小モジュール単位）の pin", () => {
+  const doc = readInstructionDiscipline();
+
+  test("委譲単位は 1 課題または 1 小モジュールへ分割され、1 委譲で複数課題・複数モジュールを扱わせない", () => {
+    expect(doc).toContain("1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し");
+    expect(doc).toContain("1 委譲で複数課題・複数モジュールを扱わせない");
+  });
+
+  test("委譲先が上限・停止で完了しなかった場合、残務を分割して回収側が再委譲する", () => {
+    expect(doc).toContain("残務を分割して回収側が再委譲する");
+  });
+
+  test("委譲粒度の正規制約へ節名参照で接合する", () => {
+    expect(doc).toContain("委譲契約 Design「委譲粒度（1 課題・1 小モジュール単位）」節");
   });
 });

@@ -2,7 +2,7 @@
 title: ADF 標準ライフサイクル（語彙直交性・公開 UX・req-define 入口・継続コラボレーションループ）
 status: accepted
 created: 2026-09-18
-updated: "2026-11-18"
+updated: "2026-12-03"
 ---
 <!-- ADF-COVERS(design): REQ-001-053, REQ-001-054, REQ-004-018, REQ-004-054, REQ-004-055, REQ-005-001, REQ-005-005, REQ-005-006, REQ-005-007, REQ-005-008, REQ-005-010, REQ-005-011, REQ-005-029, REQ-006-114, REQ-030-016, REQ-031-031, REQ-032-028, REQ-034-001, REQ-034-039, REQ-061-036, REQ-062-009 -->
 <!-- ADF-COVERS(design): REQ-103-014, REQ-103-015, REQ-103-030（REQ-103 のライフサイクル責務単一所有・Wave 語彙・領域別並列化の設計対応面） -->
@@ -31,6 +31,7 @@ updated: "2026-11-18"
 - 変更駆動経路は既存の外部的な作業結果と検証義務を引き続き成立させる。工程駆動の操作や工程遷移を前置必須としない
 - 工程駆動の公開操作はテーマ初回形成、テーマ更新、正規成果物への反映、独立レビューであり、利用者判断による工程遷移とともに工程駆動実行へ分類する
 - case-open、case-ready、case-run、case-close、case-revise は変更駆動の case-auto が駆動する内部 lifecycle であり、利用者が手動で順次実行する公開 UX としない
+- 内部 lifecycle の各工程の終了はセッション境界である。case-auto は工程境界で正規の永続状態へ進行を確定してセッションを終了し、次工程を新しいセッションで起動する。工程順はこの契約によって変更しない（契約の詳細は [case-auto Design](../commands/case-auto.md)「1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）」節）
 - 後継経路（工程駆動実行）の実現・検証・正式採用の確定契機と、その時点での REQ-005-001/010/011 の処遇確定（棚卸し対象から confirmed への遷移）の記録様式は、工程遷移・独立レビューと双経路併存モデル（[phase-transition-and-coexistence-model.md](phase-transition-and-coexistence-model.md)）「双経路併存と移行」節の権威継続の記述へ従う。本 Design の双経路併存記述と経路別所有境界は処遇確定まで弱めない。設計PR の作成・マージだけでは後継経路の実現確定や旧経路の失効を意味しない（REQ-108-012、REQ-111-013）
 
 ## req-define の入力意味と要件化責務

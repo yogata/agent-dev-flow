@@ -25,6 +25,7 @@ implementation:
     - REQ-114-016
     - REQ-114-017
     - REQ-114-018
+    - REQ-125-012
   src/common/skills/agentdev-workflow-backlog-auto/SKILL.md:
     - REQ-094-001
     - REQ-094-002
@@ -72,6 +73,7 @@ verification:
   src/common/skills/agentdev-workflow-backlog-auto/tests/serialization-queue-pins.test.ts:
     - REQ-041-017
   src/common/skills/agentdev-workflow-backlog-auto/tests/end-to-end-contract.test.ts:
+    - REQ-125-012
     - REQ-114-001
     - REQ-114-002
     - REQ-114-003

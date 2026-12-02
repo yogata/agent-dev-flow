@@ -6,7 +6,7 @@
 
 ### Purpose
 
-確定した要件doc を明示指定した単一の case-auto 実行へ接続する。実行内部の手続き（case-open〜case-close、並列実行制御、再開制御）は `agentdev-workflow-case-auto` が正規の処理主体である。
+確定した要件doc を明示指定した case-auto 実行へ接続する。case-auto は 1工程1セッション Handoff に従い工程境界ごとにセッションを終了するため、本接続は工程境界ごとの新規セッション再起動を管理する。実行内部の手続き（case-open〜case-close、並列実行制御、再開制御）は `agentdev-workflow-case-auto` が正規の処理主体である。
 
 ### Input Resolution
 
@@ -22,30 +22,30 @@
 
 ### Procedure
 
-確定した要件doc を明示指定して case-auto を1回だけ起動する。
+確定した要件doc を明示指定して case-auto を起動する（初回起動）。各工程境界で case-auto の引き継ぎ報告（次工程名・再開入口を含む）を受領し、次工程を新しいセッションで再起動する（2回目以降は Root Case を再開入口として明示する）。最終境界（case-close）の完了報告または停止報告を受領するまで繰り返す。
 
 - 一式から複数の独立した実行可能 Issue が生じた場合の並列実行は、case-auto 側の既存の共有 active Issue task 上限と横断補充に従う。一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない
-- 本接続は個別ドラフトごとの複数 case-auto 起動を用いない
+- 本接続は一式（ドラフト）単位の並ぶ複数 case-auto 起動を用いない。工程境界ごとの再起動は複数起動に計上しない
 - case-auto が blocked / failed の場合は stage 6 以降を開始せず、set-state に進捗を記録して STEP-6 へ（停止報告）。停止報告には case-auto 単独の再開入口（Root Case 指定の再開）に加えて一式再開経路（backlog-auto 再実行）を併記する
-- case-auto の正常完了（全 Issue の完了、中断なし）を受領した場合、set-state の進捗を実行済みへ更新する。実行単位（Case Issue / Issue / Epic）を対応表へ追記する
+- case-auto の最終境界（case-close）の完了報告（全 Issue の完了、中断なし）を受領した場合、set-state の進捗を実行済みへ更新する。実行単位（Case Issue / Issue / Epic）を対応表へ追記する
   更新前に、対応表の対象 Case・PR と Git / Local の実状態、case-auto の受入・終了記録を照合する。通知だけでは実行済みにせず、通知が失われても保存済みの成果を回収する。内部の再開点判定は case-auto に保持し、backlog-auto に複製しない。
 
 ### Result
 
-- 単一 case-auto 実行の完了または停止、set-state 進捗・対応表の更新
+- case-auto 実行（工程境界ごとの再起動を含む）の完了または停止、set-state 進捗・対応表の更新
 
 ### Evidence
 
-- case-auto 実行の完了報告（実行単位一覧）、blocked / failed 時はその理由と再開入口
+- case-auto 実行の工程境界ごとの引き継ぎ報告（次工程名・再開入口を含む）と最終境界（case-close）の完了報告（実行単位一覧）、blocked / failed 時はその理由と再開入口
 
 ### Completion Verification
 
-- 一式が単一の case-auto 実行へ写像されていること（複数起動が存在しないこと）
+- 一式が単一の Root Case へ写像されていること（個別ドラフトごとの複数 case-auto 起動が存在しないこと。工程境界ごとの再起動は複数起動に計上しない）
 - case-auto 完了後に set-state の進捗が更新されていること
 
 ### Resume-Idempotency
 
-- 中断時の再開は case-auto 単独の再開入口契約（Root Case 指定の再開）を利用する。本 STEP は実行の起動と結果受領のみを管理し、実行内部の再開点を再構成しない。再開時は set-state から実行未完了を判定し、case-auto の再開を1回だけ再接続する
+- 中断時の再開は case-auto 単独の再開入口契約（Root Case 指定の再開）を利用する。本 STEP は実行の起動と結果受領のみを管理し、実行内部の再開点を再構成しない。再開時は set-state から実行未完了を判定し、case-auto の再開を Root Case を再開入口とする新規セッションで再接続する。工程境界ごとの再起動は複数回の再起動として数えず、再接続は未完了の接続に対して1回とする
 
 ## STEP-10: stage 6: 全体完了判定
 

@@ -1,0 +1,4 @@
+component: req-125-stage-session-handoff
+design:
+  docs/designs/commands/case-auto/references/stage-session-handoff.md:
+    - REQ-125-012

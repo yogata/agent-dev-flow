@@ -32,6 +32,20 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 
 詳細は [reporting-and-handoff.md](references/reporting-and-handoff.md) を参照。
 
+### 1工程1セッション Handoff
+
+case-auto は 1工程1セッション Handoff を標準の実行単位とする。case-open・case-ready・case-run・case-close（例外経路の case-revise を含む）の各工程では、工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ進行を確定して自走セッションを終了する。同一セッションで次工程へ連続して進行しない。
+
+次工程は新しいセッションで起動する。起動手段は harness と呼出し元の責務であり、case-auto は起動手段を新設しない（stage cursor を新設しない）。新規セッションは再開入口として Root Case を受け取り、正規の永続状態から最早の未収束 stage を再構成する。完了済み対象を再実行せず、稼働中のタスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。
+
+停止（blocked・failed・delegation-unavailable・HITL 待ち）で自走実行が終了する場合は停止報告の契約に従う。工程境界の引き継ぎを停止として扱わず、停止を引き継ぎに置換せず、引き継ぎを完了報告に置換しない。
+
+Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。stage 3 の完遂から case-close への進行が工程境界であり、その境界でセッションを終了する。
+
+Subagent への委譲単位は 1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し、1 委譲で複数課題・複数モジュールを扱わせない。委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する。返却は「親セッション向け委譲結果サマリ」に従い、子セッションの生ログを読み戻さない。
+
+工程境界の引き継ぎ報告の要素と停止との区別は [reporting-and-handoff.md](references/reporting-and-handoff.md) を参照。
+
 ## v5 有限実行モード（開発中経路・移行期）
 
 明示指定時のみ [有限実行の詳細](references/finite-execution.md) を適用する。実現確定までは Root Case 必須の v4 標準モードが既定の正規経路であり、開発中モードによって標準遷移や停止条件を置き換えない。
