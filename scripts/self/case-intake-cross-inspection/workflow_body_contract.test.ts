@@ -19,7 +19,7 @@ const CASE_OPEN_SKILL = path.join(
 const CASE_OPEN_STEP5_REF = path.join(
   REPO_ROOT,
   "src", "common", "skills", "agentdev-workflow-case-open", "references",
-  "definition-pr-and-idempotency.md",
+  "step5-idempotency-and-search-discipline.md",
 );
 const CASE_READY_SKILL = path.join(
   REPO_ROOT, "src", "common", "skills", "agentdev-workflow-case-ready", "SKILL.md",
@@ -28,6 +28,11 @@ const CASE_READY_GATE_REF = path.join(
   REPO_ROOT,
   "src", "common", "skills", "agentdev-workflow-case-ready", "references",
   "readiness-and-cleanup.md",
+);
+const CASE_READY_GATE_DETAILS_REF = path.join(
+  REPO_ROOT,
+  "src", "common", "skills", "agentdev-workflow-case-ready", "references",
+  "cross-dependency-and-cleanup-details.md",
 );
 const SHARED_ENGINE_ENTRY = path.join(
   REPO_ROOT,
@@ -122,13 +127,14 @@ describe("case-ready 検証ゲートへの横断次元の組み込み（REQ-061-
 
   test("ゲート詳細 reference に横断次元・検出源・同時提示・非影響・委譲・共有領域解決が定義されている", () => {
     const ref = read(CASE_READY_GATE_REF);
+    const details = read(CASE_READY_GATE_DETAILS_REF);
     expect(ref).toContain("横断依存検査（ゲート横断次元");
     expect(ref).toContain("canonical Definition");
-    expect(ref).toContain("とともに先行整備の選択肢");
+    expect(details).toContain("とともに先行整備の選択肢");
     expect(ref).toContain("ready 遷移判定を変更しない");
-    expect(ref).toContain("execution-structure の前置検出");
-    expect(ref).toContain("project-extensions");
-    expect(ref).toContain("時間窓による狭域化はしない");
+    expect(details).toContain("execution-structure の前置検出");
+    expect(details).toContain("project-extensions");
+    expect(details).toContain("時間窓による狭域化はしない");
     expect(ref).toContain("inspect_cross_dependencies.ts");
     expect(ref).toContain("decision_context");
   });
@@ -166,7 +172,7 @@ describe("配布物の具体参照排除（RA-003、TS-004）", () => {
 
   function inspectionSection(content: string, heading: string): string {
     const lines = content.split(/\r?\n/);
-    const start = lines.findIndex((l) => l.includes(heading));
+    const start = lines.findIndex((l) => l.trim().startsWith("#") && l.includes(heading));
     expect(start, `section not found: ${heading}`).toBeGreaterThanOrEqual(0);
     const rest = lines.slice(start + 1);
     const end = rest.findIndex((l) => /^#{2,3} /.test(l));

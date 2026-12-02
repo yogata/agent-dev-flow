@@ -29,6 +29,10 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
 const SKILL_REL = "src/common/skills/agentdev-workflow-case-run/SKILL.md";
 const REF_SINGLE_REL = "src/common/skills/agentdev-workflow-case-run/references/single.md";
+const REF_STEP_S2_REL =
+  "src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md";
+const REF_STEP_S3_PREP_REL =
+  "src/common/skills/agentdev-workflow-case-run/references/step-s3-preparation.md";
 const REQ_031_REL = "docs/requirements/REQ-031.md";
 
 function read(rel: string): string {
@@ -99,7 +103,11 @@ describe("case-run workflow skill pins the same contracts", () => {
 });
 
 describe("single workflow reference pins the operational details", () => {
-  const doc = read(REF_SINGLE_REL);
+  const doc = [
+    read(REF_SINGLE_REL),
+    read(REF_STEP_S2_REL),
+    read(REF_STEP_S3_PREP_REL),
+  ].join("\n");
 
   test("blocked transition reports via Issue comment and PR body, follows the Root Case-specified restart route", () => {
     expect(doc).toMatch(/blocked 遷移と正規再開経路/);

@@ -106,7 +106,7 @@ advisory の違反は検出結果として省略せずに報告するが、NG・
 
 Markdown レポートでは違反詳細に `ADVISORY` ラベルで列挙し、`--json` の results[].violations には他の違反と同じ形式で現れる。advisory のみの実行は終了コード 0 で成功し、サマリ上は OK に計上される。
 
-advisory を用いるルールは IR-075（ir-file-size）の第 1 段階（配布対象の全件が上限内に収まるまで）に限る。error や warning の違反を advisory へ格下げせず、advisory を他のルールへ広げない。全件是正完了後は IR-075 は error へ切り替わり、既存の pre-push 検査経路で hard fail となる。
+advisory を用いるルールは現行レジストリに存在しない。error や warning の違反を advisory へ格下げせず、advisory を新たなルールへ広げない。IR-075（ir-file-size）は二段階執行の第 2 段階（DEC-078 決定2）として error で報告し、既存の pre-push 検査経路で hard fail となる。
 
 ## False Positive 扱い
 

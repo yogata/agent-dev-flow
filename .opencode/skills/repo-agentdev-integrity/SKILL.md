@@ -60,7 +60,7 @@ bun run src/common/skills/repo-agentdev-integrity/scripts/cli.ts --workflow case
 
 ## 検出結果の取扱い
 
-検出違反は baseline による承認一覧へ登録せず免除しない（REQ-010-082）。全件を報告し、対象側の直接修正で解消する。severity: warning の違反は `--emit-intake` による自動起票の対象である。severity: advisory の違反（IR-075 の第 1 段階）は検出結果として省略せずに列挙するが、NG・Warning の集計、終了コード、失敗判定、自動起票のいずれにも含めない（詳細は `references/gate-levels.md`「検出違反の報告水準 advisory」節）。
+検出違反は baseline による承認一覧へ登録せず免除しない（REQ-010-082）。全件を報告し、対象側の直接修正で解消する。severity: warning の違反は `--emit-intake` による自動起票の対象である。severity: advisory の違反は検出結果として省略せずに列挙するが、NG・Warning の集計、終了コード、失敗判定、自動起票のいずれにも含めない（詳細は `references/gate-levels.md`「検出違反の報告水準 advisory」節。現行レジストリで advisory を返すルールはない）。
 
 ## スキルの責務範囲
 

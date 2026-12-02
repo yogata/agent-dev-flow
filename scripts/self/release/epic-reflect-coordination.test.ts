@@ -434,7 +434,7 @@ describe("配布物の規律文言 pin", () => {
     expect(read(CASE_CLOSE_SKILL_REL)).toContain("同一の per-Epic 排他制御・局所直列化");
     const epicRef = read(CASE_CLOSE_EPIC_REL);
     expect(epicRef).toContain("取りまとめ反映との直列化");
-    expect(epicRef).toContain("他の子の状態を消去しない");
+    expect(epicRef).toContain("他の子の状態を消去せず");
   });
 
   test("case-auto は取りまとめ反映を per-Epic 排他制御の下で宣言する", () => {
