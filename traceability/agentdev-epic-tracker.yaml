@@ -6,12 +6,14 @@ implementation:
     - REQ-103-022
     - REQ-101-014
     - REQ-035-001
+    - REQ-125-013
   src/common/skills/agentdev-epic-tracker/references/epic-reflect-coordination.md:
     - REQ-101-001
     - REQ-103-014
     - REQ-103-022
     - REQ-101-014
     - REQ-035-001
+    - REQ-125-013
   src/common/skills/agentdev-epic-tracker/scripts/lib/tracking-table.ts:
     - REQ-035-001
     - REQ-035-019
@@ -32,3 +34,7 @@ implementation:
     - REQ-035-019
     - REQ-035-020
     - REQ-101-010
+  src/common/skills/agentdev-epic-tracker/references/child-state-values.md:
+    - REQ-125-013
+  src/common/skills/agentdev-epic-tracker/references/record-trigger-reflection.md:
+    - REQ-125-013

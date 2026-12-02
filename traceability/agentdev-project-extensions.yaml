@@ -2,3 +2,6 @@ component: agentdev-project-extensions
 implementation:
   src/common/skills/agentdev-project-extensions/SKILL.md:
     - REQ-050-016
+    - REQ-125-013
+  src/common/skills/agentdev-project-extensions/references/procedure-steps.md:
+    - REQ-125-013

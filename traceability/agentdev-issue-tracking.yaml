@@ -12,6 +12,13 @@ implementation:
     - REQ-100-002
     - REQ-100-003
     - REQ-100-006
+    - REQ-125-013
+  src/common/skills/agentdev-issue-tracking/references/comment-discipline.md:
+    - REQ-125-013
+  src/common/skills/agentdev-issue-tracking/references/issue-body-standard-structure.md:
+    - REQ-125-013
+  src/common/skills/agentdev-issue-tracking/references/logical-schema-summary.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-issue-tracking/SKILL.md:
     - REQ-100-001

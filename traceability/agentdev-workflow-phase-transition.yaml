@@ -24,6 +24,7 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
   src/common/commands/agentdev/phase-transition.md:
     - REQ-111-002
     - REQ-111-003
@@ -61,6 +62,12 @@ implementation:
     - REQ-111-023
   src/common/skills/agentdev-workflow-phase-transition/scripts/lib/successor.ts:
     - REQ-111-004
+  src/common/skills/agentdev-workflow-phase-transition/references/output-and-reporting.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-phase-transition/references/restart-and-restore.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-phase-transition/references/scripts-public-contract.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-phase-transition/SKILL.md:
     - REQ-111-002

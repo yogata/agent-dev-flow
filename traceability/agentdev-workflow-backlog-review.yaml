@@ -17,3 +17,7 @@ implementation:
     - REQ-039-007
     - REQ-125-013
     - REQ-125-016
+  src/common/skills/agentdev-workflow-backlog-review/references/capability-connections.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-backlog-review/references/step-details.md:
+    - REQ-125-013

@@ -86,13 +86,23 @@ function readRepoFile(relParts: string[]): string {
 }
 
 describe("合意変更の受領確認経路（REQ-101-009）case-revise SKILL.md", () => {
-  const content = readRepoFile([
-    "src",
-    "common",
-    "skills",
-    "agentdev-workflow-case-revise",
-    "SKILL.md",
-  ]);
+  const content = [
+    readRepoFile([
+      "src",
+      "common",
+      "skills",
+      "agentdev-workflow-case-revise",
+      "SKILL.md",
+    ]),
+    readRepoFile([
+      "src",
+      "common",
+      "skills",
+      "agentdev-workflow-case-revise",
+      "references",
+      "step-dependencies.md",
+    ]),
+  ].join("\n");
 
   it("共通制約に記録・受領・適用の区別の制約を持つ", () => {
     expect(content).toContain("合意変更の受領確認（記録・受領・適用の区別）");

@@ -85,7 +85,15 @@ function readTemplate(file: string): string {
 }
 
 function readSourceSkill(relPath: string): string {
-  return fs.readFileSync(path.join(SOURCE_SKILLS_DIR, relPath), "utf-8");
+  const base = fs.readFileSync(path.join(SOURCE_SKILLS_DIR, relPath), "utf-8");
+  if (!relPath.endsWith("SKILL.md")) return base;
+  const refDir = path.join(SOURCE_SKILLS_DIR, relPath.replace(/SKILL\.md$/, ""), "references");
+  if (!fs.existsSync(refDir)) return base;
+  let acc = base;
+  for (const f of fs.readdirSync(refDir).sort()) {
+    if (f.endsWith(".md")) acc += "\n" + fs.readFileSync(path.join(refDir, f), "utf-8");
+  }
+  return acc;
 }
 
 /**

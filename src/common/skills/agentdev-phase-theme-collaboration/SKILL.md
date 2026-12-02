@@ -1,6 +1,6 @@
 ---
 name: agentdev-phase-theme-collaboration
-description: "工程駆動コラボレーションの Capability Skill。テーマ原本（themes.md・issue-log.md・identity.yaml・received/）の管理操作知識と、外部検討の持出し・戻り受理の機械的処理を所有する。戻り入力の受理は fail-closed とし、採用根拠は利用者の明示判断に限定する。USE FOR: 対象の取組・対象版・現在工程の特定と再開、テーマ原本の読み書き規律と一覧導出、旧テーマ識別の後継解決、未決事項の引継ぎ参照、持出し文書の構成確認と機密混入検出、戻り入力の受理・採否記録生成、受領済み知見の再取得。DO NOT USE FOR: テーマ形成・更新の workflow 制御（agentdev-workflow-phase-tasks-create / phase-tasks-update）、正規成果物への反映判断（agentdev-workflow-phase-artifacts-update）、独立レビュー・工程遷移（phase-review / phase-transition）、採用規約の解決（agentdev-adopted-conventions）。"
+description: "工程駆動コラボレーションの Capability Skill。テーマ原本の管理操作知識と、外部検討の持出し・戻り受理の機械的処理を所有する。戻り入力の受理は fail-closed とし、採用根拠は利用者の明示判断に限定する。USE FOR: 対象の取組・対象版・現在工程の特定と再開、テーマ原本の読み書き規律と一覧導出、旧テーマ識別の後継解決、未決事項の引継ぎ参照、持出し文書の構成確認と機密混入検出、戻り入力の受理・採否記録生成、受領済み知見の再取得。DO NOT USE FOR: テーマ形成・更新の workflow 制御（agentdev-workflow-phase-tasks-create / phase-tasks-update）、正規成果物への反映判断（agentdev-workflow-phase-artifacts-update）、独立レビュー・工程遷移（phase-review / phase-transition）、採用規約の解決（agentdev-adopted-conventions）。"
 ---
 
 # agentdev-phase-theme-collaboration
@@ -27,12 +27,8 @@ description: "工程駆動コラボレーションの Capability Skill。テー�
 
 ## 出力
 
-- 対象解決、テーマ一覧・旧新対応・未決連携の導出、採用状態の照合、受領記録の3状態の導出と機械照合（未反映項目の列挙を含む）、持出し文書の構成検証、戻り入力の採否記録、改訂実行記録の生成、受領済み知見の照会の各結果（JSON）
-- 持出し文書の構成検証結果は必須4要素と機密パターンの検出を含む
-
-操作ごとの報告内容は操作の性質に従い、機械検証を実行した場合はその結果を報告する。返却時点で裏で継続している処理はない（外部AIへの自動送信は行わない）。出力の様式と項目の詳細は `references/script-contract.md` および `scripts/README.md` を参照する。
-
 完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を一次情報源として参照する。
+詳細は [output-and-reporting.md](references/output-and-reporting.md) を参照。
 
 ## 副作用
 
@@ -41,11 +37,9 @@ description: "工程駆動コラボレーションの Capability Skill。テー�
 
 ## 対象の特定と再開（identity 解決）
 
-操作対象の取組・対象版・現在工程は既存の正規状態から特定する。
-
-- `identity.yaml` の実ファイル（project、target_version、current_phase）を読み、現在の対象を復元する
-- 同一取組の再開では確定済みの対象版・現在工程を復元し、別取組へ旧工程や未決テーマを無条件に引き継がない
+同一取組の再開では確定済みの対象版・現在工程を復元し、別取組へ旧工程や未決テーマを無条件に引き継がない
 - 対象を一意に解決できない場合は、対象への変更・書込みを実行せず、候補と不足を報告する（判断の代理確定をしない）
+詳細は [identity-resolution.md](references/identity-resolution.md) を参照。
 
 ## テーマ原本の操作知識
 
@@ -60,7 +54,7 @@ description: "工程駆動コラボレーションの Capability Skill。テー�
 
 ## 外部検討の持出し
 
-持出し文書は有効な目的・問い・必要な前提・参照元を利用者が確認できる形に構成する。必須4要素と機密パターンの混入は `src/handoff-check.ts` で検証する。本スキルは外部AIへの自動送信を行わない。機密パターン検出時は利用者へ除去と再確認を促し、送出判断は利用者が担う（検出対象は既知パターンに限る）。（詳細は `references/receive-and-revision.md`）
+詳細は [handoff-check.md](references/handoff-check.md) を参照。
 
 ## 外部検討の戻り受理
 
@@ -76,30 +70,17 @@ description: "工程駆動コラボレーションの Capability Skill。テー�
 
 ## 受領済み知見の再取得
 
-別セッションにおける途中検討知見の再取得は、received/ の実ファイルから `src/received.ts` で照会する。受領記録の様式（YAML frontmatter）は `scripts/README.md` が所有する。received/ に記録が存在しない内容は返らず、破損した受領記録は非ゼロ終了で報告する。（詳細は `references/receive-and-revision.md`）
+詳細は [received-query.md](references/received-query.md) を参照。
 
 ## 完了済み過去工程の改訂実行記録
 
 完了済み過去工程の正規改訂における変更反映完了の判定の様式と機械生成を決定的処理として所有する。判定の実行判断は成果物反映 Workflow Skill の責務である。
-
-- **完了判定の機械規則**: 影響評価の入力の取得失敗、未確認、処理失敗、未処理、旧検証証拠の適用不能は完了側に含めない
-- **fail-closed**: 承認範囲の記録なし、検証結果なし、語彙外の区分、識別の重複、根拠の空は非ゼロ終了で確定させない
-- **記録量と保存**: 記録は下流対象の列挙数に比例し本文を複写しない。保存先は `.agentdev/project/change-log/`（受領記録・採否記録と同じ証跡規律）であり、書込みは成果物反映 Workflow Skill の責務である
-
-入力と通知の時点区分の詳細は `references/receive-and-revision.md` を参照する。
+詳細は [revision-record-rules.md](references/revision-record-rules.md) を参照。
 
 ## 決定的処理 script（公開操作契約）
 
 公開操作は `scripts/src/` 配下の 6 script である。
-
-- `handoff-check.ts`: 持出し文書の構成検証
-- `receive.ts`: 戻り入力の受理・採否記録生成
-- `revision-record.ts`: 改訂実行記録の生成
-- `themes.ts`: テーマ一覧の導出・旧新解決・未決連携・採用主張の照合
-- `received.ts`: 受領済み知見の照会
-- `reflection.ts`: 採用項目と正規成果物の機械照合
-
-実行は bun 起点で、配布投影側（`bun ./.agents/skills/agentdev-phase-theme-collaboration/scripts/src/...`）または原本パス直指定で実行する。script ごとの引数と出力は `references/script-contract.md`、I/O 契約の詳細は `scripts/README.md` を参照する。
+詳細は [scripts-public-contract.md](references/scripts-public-contract.md) を参照。
 
 ## 責務境界
 

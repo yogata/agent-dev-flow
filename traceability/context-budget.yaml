@@ -17,6 +17,7 @@ implementation:
   src/common/skills/agentdev-decision-file-manager/SKILL.md:
     - REQ-125-018
     - REQ-125-016
+    - REQ-125-013
   # Wave-2 unit #4308 (implementation)
   src/common/skills/agentdev-workflow-case-run/scripts/run-gate.ts:
     - REQ-125-001
@@ -71,6 +72,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md:
     - REQ-125-012
     - REQ-125-016
+    - REQ-125-013
   src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-1.md:
     - REQ-125-012
     - REQ-125-016

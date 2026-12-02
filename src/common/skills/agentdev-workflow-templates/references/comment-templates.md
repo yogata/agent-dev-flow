@@ -1,0 +1,19 @@
+# コメントテンプレート
+
+### コメントテンプレート
+
+
+| テンプレート | 用途 | 対象コマンド | タイミング |
+|---|---|---|---|
+| `issue_comment_bug_analysis.md` | バグ分析結果 | case-open | Issue作成後コメント (バグ修正、軽微変更/リファクタリング、保守作業/ドキュメント、雑務) |
+| `issue_comment_feature_technical.md` | 技術検討結果 | case-open | Issue作成後コメント (機能追加) |
+| `issue_comment_review_ng.md` | レビューNG記録 | - | レビューNG時コメント |
+| `issue_comment_feature_implementation.md` | 実装記録 | case-close | PRマージ後コメント (機能追加) |
+| `issue_comment_bug_record.md` | 対応記録 | case-close | PRマージ後コメント (バグ修正、軽微変更/リファクタリング、保守作業/ドキュメント、雑務) |
+| `issue_comment_record_hold.md` | 工程記録（停止） | case-run | 確定した停止を報告された時点（途中報告を含む） |
+| `issue_comment_record_decision_change.md` | 工程記録（判断変更） | case-run | 確定した判断変更・判断待ちを報告された時点 |
+| `issue_comment_record_completion.md` | 工程記録（検証証拠） | case-run / case-close | 検証のみで完了する Issue の証拠を記録する時 |
+
+着手・引き渡し・再開を契機とするコメントは生成せず、対応するテンプレート実体は廃止した。記録対象の正は `workflows/issue-lifecycle-records` Design「コメント種別と実装語彙」節である。
+
+コメントテンプレートの本文は Read tool で読み込んで変数置換し、Custom Tool `agentdev_gh` の comment_create 操作で投稿する。テンプレートファイル名 `issue_comment_*.md` は用途識別子であり、Tool 操作名を指さない。

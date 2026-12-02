@@ -19,6 +19,7 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+    - REQ-125-013
   src/common/commands/agentdev/phase-tasks-update.md:
     - REQ-110-003
     - REQ-110-004
@@ -38,6 +39,10 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
+  src/common/skills/agentdev-workflow-phase-tasks-update/references/adoption-claim-check.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-phase-tasks-update/references/update-rules.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-phase-tasks-update/SKILL.md:
     - REQ-110-003

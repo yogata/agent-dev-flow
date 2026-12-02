@@ -9,6 +9,7 @@ implementation:
     - REQ-107-002
     - REQ-107-007
     - REQ-125-004
+    - REQ-125-013
   src/common/skills/agentdev-traceability/references/check-interpretation.md:
     - REQ-012-058
     - REQ-107-005
@@ -90,6 +91,8 @@ implementation:
     - REQ-021-031
     - REQ-021-032
     - REQ-096-031
+  src/common/skills/agentdev-traceability/references/script-contracts.md:
+    - REQ-125-013
 links:
   upstream:
     src/common/skills/agentdev-traceability/scripts/lib/check.ts:

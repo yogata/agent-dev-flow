@@ -18,12 +18,8 @@ phase-transition command は公開 interface（入出力契約・ガードレー
 
 ## 出力
 
-- 遷移の記録結果（記録先、後続工程の解決結果、前工程の過去工程化の伝達、前置工程の既知義務と未確認範囲、引き継ぐ区分〔採用済み事項・上流の制約・未決事項・参考候補〕の区分別報告）
-- 解決不能・保存失敗・中断後再実行では、未成立部分と再開可能な情報を分離した報告
-
-本操作は遷移記録の保存を行う操作であり、保存先の一覧には遷移記録の保存先を含める。取消時は記録しない旨を報告する。機械検証は実行した場合のみその結果を報告し、未実行の場合はその旨を報告する。返却時点で裏で継続している処理はない。
-
 完了報告の必須要素の規律は、`agentdev-workflow-lifecycle` スキル「共通報告・Decision・自律確定規約」節「完了報告の必須要素」を一次情報源として参照する。採用・採用根拠の判断自体は既存の採用根拠の規律が担い、この報告は判断を代理確定しない。
+詳細は [output-and-reporting.md](references/output-and-reporting.md) を参照。
 
 ## 副作用
 
@@ -70,7 +66,7 @@ resume point / export / import を持たない。各遷移操作が1完結単位
 
 ## 中断後の再実行と復元
 
-中断後に同一の遷移要求が再実行された場合、冪等キーで既存記録を検索し、存在すれば確定した遷移だけを記録から復元して報告する（再記録せず二重実行を防ぐ）。復元の前に identity 照合（`scripts/src/lookup.ts --identity-file`）を行い、矛盾・確認不能時は依存操作を保留して報告し、利用者判断として保留したまま次へ進まない。記録が存在しない場合は未成立として通常の手順で実行する。技術的失敗と利用者の工程完了判断を分離して報告し、技術的失敗を成功として報告しない。読取失敗は記録不在として扱わず確認不能として報告し、確認不能な状態の上へ保存しない（記録領域自体の不存在のみを記録不在として扱う）。（詳細は `references/record-and-restore.md`）
+詳細は [restart-and-restore.md](references/restart-and-restore.md) を参照。
 
 ## GitHub 版と Local 版の両対応
 
@@ -79,14 +75,7 @@ resume point / export / import を持たない。各遷移操作が1完結単位
 ## 決定的処理 script（公開操作契約）
 
 遷移記録の保存・照会・後続候補の判別は、本スキル配下 `scripts/` の決定的処理 script が担う。
-
-| script | 操作 |
-|---|---|
-| `scripts/src/lookup.ts` | 遷移記録の照会と identity 照合（mismatch・確認不能は非ゼロ終了で保留） |
-| `scripts/src/apply.ts` | 遷移記録の保存（冪等。新規記録・既存検出を区別した JSON） |
-| `scripts/src/resolve-successor.ts` | 後続候補の判別（終端・一意・複数の判別結果） |
-
-実行は bun 起点で `bun ./.agents/skills/agentdev-workflow-phase-transition/scripts/src/apply.ts ...` 形式（配布投影側）または原本パス直指定。入出力引数と I/O 契約の詳細は `scripts/README.md` を参照する。
+詳細は [scripts-public-contract.md](references/scripts-public-contract.md) を参照。
 
 ## 共通制約
 

@@ -1,0 +1,10 @@
+component: agentdev-decision-file-manager
+implementation:
+  src/common/skills/agentdev-decision-file-manager/references/file-layout-and-frontmatter.md:
+    - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/references/numbering-basis-band-exception.md:
+    - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/references/related-reqs-management.md:
+    - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/references/scripts-alloc-decision-number.md:
+    - REQ-125-013

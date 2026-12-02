@@ -57,14 +57,7 @@ description: "Deterministic resolver for adopted conventions (processes, relatio
 ## 公開操作契約（スクリプト一覧）
 
 共通の I/O 契約: 入力は argv、出力は stdout の JSON、実行エラーは非ゼロ終了コード + stderr。同一コーパスから同一の JSON を返す（決定的）。`--root` は採用宣言を配置した対象プロジェクトのルート（絶対パス推奨）。scripts ディレクトリを cwd に起動することを前提とする。
-
-```bash
-# 解決（採用宣言の確認と基準の特定）
-bun src/resolve.ts --root <project-root> [--file <declaration-path>] [--scope <process-id>]
-
-# 判定（基準に対する対象成果物の有無と成立根拠）
-bun src/evaluate.ts --root <project-root> [--file <declaration-path>] [--scope <process-id>] [--check-path <artifact-path>] [--exclude <process>:<artifact-path>:<reason>]
-```
+実行例は [references/judgment-examples.md](references/judgment-examples.md) を参照。
 
 - `resolve.ts` の出力: `basis`（`adopted` / `transition-default` / `unresolvable`）と、adopted の場合は特定済み基準 `criteria`（採用済み工程、工程間関係 `processRelations`、必須成果物、継承義務 `inheritedObligations`）
 - `evaluate.ts` の出力: `outcome`（`judged` / `judgment-deferred` / `unresolvable`）。judged の場合は `verdicts`（各成果物の `pass` / `excluded-with-basis` / `missing` / `not-in-criteria`）、合格可否 `accepted`、集計 `summary`

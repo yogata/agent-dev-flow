@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-backlog-auto
-description: "backlog-auto command の workflow 実装本体。orchestration stage 構成（7 stage）、fan-in 判定、set-state 永続化、基準点確認手続、全体完了突合手続、リリース手順と再開経路、停止伝播、resume 契約を所有する。USE FOR: backlog-auto 実行時の workflow 制御（工程間順序制御、昇格3系統の並行実行と競合処理の直列化、fan-in 判定、一気通貫実行の接続、停止伝播、再開）。DO NOT USE FOR: 子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）、Epic/Wave 構成規則・共有並列上限・依存判断・並列実行アルゴリズムの再定義。"
+description: "backlog-auto command の workflow 実装本体。set-state 永続化、リリース手順と再開経路を所有する。USE FOR: backlog-auto 実行時の workflow 制御（工程間順序制御、昇格3系統の並行実行と競合処理の直列化、fan-in 判定、一気通貫実行の接続、停止伝播、再開）。DO NOT USE FOR: 子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）、Epic/Wave 構成規則・共有並列上限・依存判断・並列実行アルゴリズムの再定義。"
 ---
 # backlog-auto workflow スキル
 
@@ -30,9 +30,6 @@ backlog-auto workflow は次の11 STEP で構成する。
 
 | STEP | 名称 | 結果 |
 |---|---|---|
-| STEP-1 | 開始時刻記録・進行状態初期化 | 初期化 |
-| STEP-2 | stage 1: inspect-docs | 検出事項またはなし |
-| STEP-3 | stage 2: 昇格3系統 | 系統別結果 |
 | STEP-4 | 合流判定（fan-in） | 可否判定 |
 | STEP-5 | stage 3: backlog-review | RU 生成、成功成果物削除 |
 | STEP-6 | 完了報告 | 実行結果報告 |
@@ -51,14 +48,12 @@ backlog-auto workflow は次の11 STEP で構成する。
 - 正常終了: 一式 RU 不存在時または stage 6〜7 完了後の完了報告
 - 停止終了: 上記分岐の停止条件到達時
 - 完遂済み・リリース保留: 一式完遂後にリリース条件・権限が不成立の場合、完遂は完了扱いとし、リリース保留（理由記録）として報告する。backlog-auto 再実行はリリース段階から再開する
+詳細は [termination-detail.md](references/termination-detail.md) を参照。
 
 ## 下位 Workflow Skill 連携
 
 名レベルで参照し、契約詳細を複製しない。
 
-- `agentdev-workflow-inspect-docs`: stage 1
-- `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote` / `agentdev-workflow-inspect-promote`: stage 2 各系統
-- `agentdev-workflow-backlog-review`: stage 3
 - `agentdev-workflow-req-define`: stage 4 工程（要件定義接続。req-define 自体の壁打ち・承認境界を保存する接続であり、壁打ちを自動化しない）
 - `agentdev-workflow-case-auto`: stage 5 工程（実行接続。要件doc 明示指定の単一実行。並列実行制御、依存判断、再開入口は case-auto 側の既存契約の所有であり、本スキルは再定義しない）
 

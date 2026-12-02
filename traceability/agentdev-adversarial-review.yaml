@@ -1,4 +1,7 @@
 component: agentdev-adversarial-review
+implementation:
+  src/common/skills/agentdev-adversarial-review/references/review-strategy-detail.md:
+    - REQ-125-013
 design:
   docs/designs/skills/agentdev-adversarial-review.md:
     - REQ-014-001

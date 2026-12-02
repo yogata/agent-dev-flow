@@ -19,15 +19,8 @@ default-on、skip policy、副作用禁止、QG/HITL 非代替、恒久統制ゲ
 
 ## 審議上の3論理的役割
 
-審議は Orchestrator、Reviewer、Reviewee の3論理的役割で構成する。
-論理役割は物理エージェント構成を固定しない。
-
-- **Orchestrator**: 審議全体の進行、状態管理、合意候補管理、完了判断を担う。ただし Orchestrator 自身は本質的争点の正解を判断せず、Reviewer と Reviewee の相互反証が収束する状態を確認する。
-- **Reviewer**: 対象案を正しいと仮定せず、未発見の破綻条件、欠落、矛盾、不成立な前提、問題のある設計判断、実装方針、トレードオフを探索し反証を試みる。
-- **Reviewee**: Reviewer の finding を未検証の主張として扱い、根拠、前提、対象理解、適用範囲、影響、方法論を反証する。
-
-Reviewer と Reviewee の双方が自身の以前の主張を撤回、限定、修正できる。
 一方に恒常的な正解権限を与えない。
+詳細は [review-strategy-detail.md](references/review-strategy-detail.md) を参照。
 
 ## 対象領域
 
@@ -36,15 +29,8 @@ Reviewer と Reviewee の双方が自身の以前の主張を撤回、限定、�
 
 ## 動的レビュー戦略
 
-評価前に対象、目的、制約、技術領域、想定失敗条件に応じたレビュー戦略を構成する。
 固定された観点集合の全項目実行をレビュー成立条件、完了条件としない。
-戦略の構成要素（何を疑うか、どの立場から評価するか、どの既存知見・方法論を使うか、何を証拠とするか、どの意味単位へ分解して検証するか）は本節が所有する。
-
-レビュー戦略自体も未検証の判断として扱い、Reviewer と Reviewee が不足、過剰、誤適用、前提不成立を指摘できる（戦略メタ反証）。
-審議中に新しい証拠や争点が生じた場合、観点、立場、方法論を追加、削除、再構成できる。
-
-OpenAI/Codex adversarial-review 等の外部知見を観点、問い、failure mode、検証方法を構成する知識源として活用する。
-実行時の外部サービス・外部リポジトリへの必須依存にせず、必要な知見を ADF 側の配布可能なレビュー知識として保持する。
+詳細は [review-strategy-detail.md](references/review-strategy-detail.md) を参照。
 
 ## 候補探索（独立探索手段）
 
@@ -56,13 +42,10 @@ OpenAI/Codex adversarial-review 等の外部知見を観点、問い、failure m
 
 審議は strategy → challenge → counter-challenge → convergence → convergence audit の状態遷移で進行する。
 合意候補を形成しただけでは完了とせず、Reviewer と Reviewee が合意候補とその成立根拠を再度対論的に検証する（convergence audit）。
-再検証で新しい本質的争点が見つかった場合、当該争点について対論を再開する。
 
 初期 challenge は最低2系統の独立した論理 review stream で実施する。
-各 stream は初期 finding 生成完了前に兄弟 stream の finding を参照しない。
-対象・目的・制約・確定済み review strategy は共有を許容する。
-初期 challenge 完了後に finding を統合し、duplicate を整理して counter-challenge / convergence へ進む。
 独立 stream、finding lifecycle、semantic stagnation 制御の詳細は [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) の該当節を正とする。
+stream 運用と審議状態の実装詳細は [review-strategy-detail.md](references/review-strategy-detail.md) を参照。
 
 詳細手続きの参照先（本節を分岐の入口とする）:
 
@@ -70,11 +53,10 @@ OpenAI/Codex adversarial-review 等の外部知見を観点、問い、failure m
 |---|---|
 | 独立 stream、争点状態遷移、finding lifecycle、呼出元との契約 | [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) |
 | 動的戦略の構成要素、戦略メタ反証、候補探索（独立探索手段）、本質的争点と非本質的批判の判定 | [references/review-strategy.md](references/review-strategy.md) |
+| 動的レビュー戦略の構成詳細、3論理的役割の責務詳細が必要な場合 | [references/review-strategy-detail.md](references/review-strategy-detail.md) |
 | 対称的相互反証、finding と正規結果の形式 | [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) |
 | 合意候補管理と convergence audit、完了条件、出力契約 | [references/consensus-and-output.md](references/consensus-and-output.md) |
 | 自律審議とユーザー質問、サブエージェント利用と重複統合、semantic stagnation 制御 | [references/deliberation-operations.md](references/deliberation-operations.md) |
-
-審議状態の物理的保存形式、スキーマ、最大ラウンド数、並列数、タイムアウトは Design 所有対象外とし、配布スキル実装へ委譲する。
 
 ## 副作用境界と責務分界
 

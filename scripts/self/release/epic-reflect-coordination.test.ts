@@ -407,7 +407,8 @@ describe("配布物の規律文言 pin", () => {
     expect(skill).toContain("hold");
     expect(skill).toContain("decision_change");
     expect(skill).toContain("completion");
-    expect(skill).toContain("着手・引き渡し・再開は反映契機ではない");
+    // 着手・引き渡し・再開は反映契機ではない の規律文言は coordination reference へ分離された（REQ-125-013 の本文分離）。pin は移動先を対象に維持する
+    expect(read(EPIC_TRACKER_REF_REL)).toContain("着手・引き渡し・再開は反映契機ではない");
     expect(skill).toContain("per-Epic 単一書き手");
     expect(skill).toContain("最新取得 → マージ → 更新");
     expect(skill).toContain("全体条件評価（子完了と全体完了の区別）");

@@ -69,6 +69,11 @@ const LEARNING_PROMOTE_ANALYSIS_PATH = resolveSkillFile(
   "references",
   "analysis-and-review.md",
 );
+const LEARNING_PROMOTE_STEP_DEPENDENCIES_PATH = resolveSkillFile(
+  "agentdev-workflow-learning-promote",
+  "references",
+  "step-dependencies.md",
+);
 
 function read(filePath: string): string {
   return fs.readFileSync(filePath, "utf-8");
@@ -182,7 +187,10 @@ describe("backlog-auto fan-in 読み替え表契約（Issue #2224、REQ-041-013�
 
   describe("読み替え入力の実在（learning-promote 子コマンドの inbox/ 不在時挙動）", () => {
     it("learning-promote SKILL.md が inbox/ 不在時のエラー終了を定義する", () => {
-      const skill = read(LEARNING_PROMOTE_SKILL_PATH);
+      const skill = [
+        read(LEARNING_PROMOTE_SKILL_PATH),
+        read(LEARNING_PROMOTE_STEP_DEPENDENCIES_PATH),
+      ].join("\n");
       expect(skill).toContain(
         "**inbox/ 空または不在**: STEP-1 で終了（不在時はエラー終了）",
       );

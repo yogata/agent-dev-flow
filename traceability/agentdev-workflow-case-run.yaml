@@ -31,6 +31,7 @@ implementation:
     - REQ-125-001
     - REQ-125-004
     - REQ-125-006
+    - REQ-125-013
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-014-016
     - REQ-017-022
@@ -67,6 +68,10 @@ implementation:
     - REQ-101-016
     - REQ-101-020
     - REQ-117-013
+  src/common/skills/agentdev-workflow-case-run/references/report-display.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-case-run/references/result-contract-details.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
     - REQ-101-006

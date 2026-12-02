@@ -11,7 +11,7 @@
 // 工程契約の適合確認を対象とする。
 
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { formatSummaryLine, type RunMeta } from "../run-gate.ts";
 
@@ -35,13 +35,35 @@ function resolveRepoRoot(fromDir: string): string {
 }
 
 const repoRoot = resolveRepoRoot(import.meta.dir);
-const caseRunSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "utf8");
-const caseAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"), "utf8");
+
+// SKILL 分割後、詳細規律文言の正は references/ 配下にあるため、SKILL.md 単独の
+// 読込では分割された文言を取りこぼす。そこで important-change-notification-pins
+// と同一の読込拡張（SKILL.md + references/ 配下 Markdown の決定的名前順連結）を
+// 用いる。assertion は変更しない（読込対象の追加のみ）。
+function readSkillWithReferences(skillDir: string): string {
+  const absolute = join(repoRoot, "src", "common", "skills", skillDir, "SKILL.md");
+  const base = readFileSync(absolute, "utf8");
+  const refsRoot = join(dirname(absolute), "references");
+  if (!existsSync(refsRoot)) return base;
+  const parts: string[] = [base];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const child = join(dir, entry.name);
+      if (entry.isDirectory()) walk(child);
+      else if (entry.name.endsWith(".md")) parts.push(readFileSync(child, "utf8"));
+    }
+  };
+  walk(refsRoot);
+  return parts.join("\n");
+}
+
+const caseRunSkill = readSkillWithReferences("agentdev-workflow-case-run");
+const caseAutoSkill = readSkillWithReferences("agentdev-workflow-case-auto");
 const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "orchestration-stage-model.md"), "utf8");
 const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "step3-orchestration-1.md"), "utf8");
-const caseCloseSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-close", "SKILL.md"), "utf8");
+const caseCloseSkill = readSkillWithReferences("agentdev-workflow-case-close");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
-const adapterSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "SKILL.md"), "utf8");
+const adapterSkill = readSkillWithReferences("agentdev-case-run-execution-adapter");
 const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "references", "harness-delegation.md"), "utf8");
 const ghToolReadme = readFileSync(join(repoRoot, "src", "common", "tools", "agentdev-gh", "README.md"), "utf8");
 const runGateSource = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "scripts", "run-gate.ts"), "utf8");

@@ -27,6 +27,10 @@ implementation:
     - REQ-101-009
     - REQ-101-018
     - REQ-101-019
+  src/common/skills/agentdev-workflow-case-revise/references/capability-connections.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-case-revise/references/step-dependencies.md:
+    - REQ-125-013
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/tests/agreement_change_acknowledgment.test.ts:
     - REQ-101-009

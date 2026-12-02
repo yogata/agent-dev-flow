@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-ready
-description: "case-ready workflow 本体。Definition PR 受入、canonical Definition 再取得、Decision 受理、execution contract と Standard/Epic 構造確定、traceability gate、ready 遷移、draft/RU 削除、冪等再実行を制御する。USE FOR: case-ready の工程制御。DO NOT USE FOR: 単独起動（case-auto 内部段階）、Root Case/Definition PR 作成（case-open）、実装（case-run）、PR 完了判定（case-close）。"
+description: "case-ready workflow 本体。USE FOR: case-ready の工程制御。DO NOT USE FOR: 単独起動（case-auto 内部段階）、Root Case/Definition PR 作成（case-open）、実装（case-run）、PR 完了判定（case-close）。"
 ---
 
 # case-ready workflow スキル
@@ -45,13 +45,13 @@ case-ready command は公開 interface（入出力契約・ガードレール）
 
 ### STEP 間の依存と分岐
 
-- **差し戻し分岐（STEP-2）**: traceability check で missing-design または policy 不正を検出した場合は case-open へ差し戻し、ready へ遷移せず停止（完全性ゲートの所有は STEP-6 のまま）
+**差し戻し分岐（STEP-2）**: traceability check で missing-design または policy 不正を検出した場合は case-open へ差し戻し、ready へ遷移せず停止（完全性ゲートの所有は STEP-6 のまま）
 - **実変更なし分岐（STEP-1）**: 設計PR不在時は現行 main を canonical Definition とし、空の設計PRを作成しない
 - **HITL 分岐（STEP-1）**: 人間に留保された判断の新規確定または安全境界の操作承認を要する場合は停止し、既存 PR を保持してユーザー判断を求める（詳細は references/definition-acceptance.md）
 - **CI 失敗分岐（STEP-1）**: CI / 品質検査失敗時は ready へ遷移せず、既存 PR を保持して停止（修復後に再実行）
 - **Draft 状態分岐（STEP-1）**: merge 前に pr_read の isDraft を確認し、true は pr_merge を実行せず blocked 停止（復旧操作は存在しない）
 - **Epic 分岐（STEP-5）**: Standard 確定時は Child Issue を作成しない
-- **冪等分岐（全体）**: 再実行時、merge 済み Definition、既存 Child Issue、既存 Wave / 依存構造、Decision 受理記録を再利用し、不足分だけを処理する
+詳細は [step-dependencies.md](references/step-dependencies.md) を参照。
 
 ### 再開プロトコル（resume protocol）
 
@@ -66,20 +66,13 @@ case-ready command は公開 interface（入出力契約・ガードレール）
 
 ## 主要 Capability Skill 連携
 
-- `agentdev-req-file-manager` / `agentdev-decision-file-manager` / `agentdev-design-file-manager`（保存実体委譲先）、`agentdev-artifact-validation`（frontmatter id↔filename 整合等の公開検証契約）
-- `agentdev-issue-management`（Issue 操作）、`agentdev-workflow-templates`（テンプレート選定）、`agentdev-workflow-lifecycle`（work_type・ラベル判定）、`agentdev-workflow-orchestration`（capture Split Rule）、`agentdev-traceability`（ゲート判定）、`agentdev-quality-gates`（QG-2 基準）
-- `agentdev_gh`: GitHub I/O 境界（issue_read / issue_update / issue_create / pr_read / pr_merge / comment_create）
-- `agentdev-learning-capture` / `agentdev-intake-pipeline`（capture 委譲）、`agentdev-git-worktree`（並列安全ステージング）、`agentdev-project-extensions`（共有領域解決、fail-open）
-- 横断依存検査エンジン（case-open スキル配下）: 検証ゲート横断比較の単一実装を STEP-5 と共有（重複実装禁止）
+横断依存検査エンジン（case-open スキル配下）: 検証ゲート横断比較の単一実装を STEP-5 と共有（重複実装禁止）
+詳細は [capability-connections.md](references/capability-connections.md) を参照。
 
 ## トレーサビリティ能力の利用
 
-トレーサビリティ完全性ゲートで、対象要件行の Design 対応 1 件以上の存在とトレーサビリティポリシーの有効性を ready 遷移の必要条件として確認する。
-
 - check で確認し、missing-design 残存行または verification policy 不正時は ready へ遷移させない
-- required 行の verification 対応欠落（missing-verification）は本ゲートの ready 拒否条件に含めない（作成・更新は case-run、最終検査は case-close の QG-4）
-- STEP-2 でも機械実行し、不正時は case-open へ差し戻す（0 件・不正残存時は ready へ遷移させず、停止理由と該当行一覧を報告）
-- 問い合わせ結果は候補提供であり最終判断としない。機能不在・失敗・空結果時は README 索引等の代替探索で継続（fail-open）
+詳細は [traceability-gate-detail.md](references/traceability-gate-detail.md) を参照。
 
 ## 重要変更の通知と結果説明
 

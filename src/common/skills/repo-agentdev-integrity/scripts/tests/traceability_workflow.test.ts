@@ -280,8 +280,30 @@ describe("ワークフロー統合の切替検証", () => {
 
   const REPO_ROOT = join(import.meta.dir, "..", "..", "..", "..", "..", "..");
 
+  const REFERENCE_CONCAT_SKILLS = [
+    "agentdev-epic-tracker",
+    "agentdev-adversarial-review",
+    "agentdev-workflow-case-close",
+    "agentdev-workflow-backlog-review",
+    "agentdev-workflow-phase-tasks-update",
+    "agentdev-workflow-case-ready",
+    "agentdev-workflow-req-define",
+    "agentdev-learning-pipeline",
+    "agentdev-workflow-case-run",
+    "agentdev-case-run-execution-adapter",
+  ];
+
   function read(rel: string): string {
-    return readFileSync(join(REPO_ROOT, rel), "utf-8");
+    const base = readFileSync(join(REPO_ROOT, rel), "utf-8");
+    const skillMatch = rel.match(/^src\/common\/skills\/([^/]+)\/SKILL\.md$/);
+    if (!skillMatch || !REFERENCE_CONCAT_SKILLS.includes(skillMatch[1])) return base;
+    const refDir = join(REPO_ROOT, rel.replace(/SKILL\.md$/, ""), "references");
+    if (!existsSync(refDir)) return base;
+    let acc = base;
+    for (const f of readdirSync(refDir).sort()) {
+      if (f.endsWith(".md")) acc += "\n" + readFileSync(join(refDir, f), "utf-8");
+    }
+    return acc;
   }
 
   /** Issue #2361 の対象範囲（Design + Workflow Skill + extension）。

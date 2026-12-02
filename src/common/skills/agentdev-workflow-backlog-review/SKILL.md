@@ -50,11 +50,8 @@ backlog-review workflow は次の8 STEP で構成する。
 
 ### STEP 間の依存と分岐
 
-- **正常経路**: STEP-1 → STEP-2 → STEP-3 → STEP-4（skip 条件該当時は省略）→ STEP-5 → STEP-6 → STEP-7 → STEP-8
-- **構成、review、承認の順序**: STEP-3（統合、分割判定、depends_on 依存解決）で RU 構成案を確定し、続く STEP-4（adversarial-review 呼出、default-on）を経て、STEP-5（ユーザー承認）で承認を確定する。順序の正規所有者は backlog-review command Design「adversarial-review 挿入境界（backlog-review）」節である
-- **矛盾なしの場合の単一承認**: 後続の STEP-6 で矛盾が検出されない場合、STEP-5 の統合、分割判定承認を RU 生成承認（STEP-7）としても扱う。単一承認で処理し、追加の HITL は不要
-- **対象 0 件**: STEP-1 で正常終了（エラー扱いとしない。「対象なし」を報告）
-- **review unresolved 残存時**: RU 生成（STEP-7）、採用済み成果物削除、Git 永続化（STEP-8）等の後続不可逆処理へ進まない
+**review unresolved 残存時**: RU 生成（STEP-7）、採用済み成果物削除、Git 永続化（STEP-8）等の後続不可逆処理へ進まない
+詳細は [step-details.md](references/step-details.md) を参照。
 
 ## 再開プロトコル（永続状態による再開）
 
@@ -66,12 +63,7 @@ HITL（STEP-5）の承認状態は単独では永続状態に記録されない�
 ## 主要 Capability Skill 連携
 
 本スキルは次の Capability Skill を名レベルで参照する（配布成果物の skill 名レベル参照契約）。
-
-- `agentdev-backlog-integration`: 採用済み成果物の読込、分析、統合・分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール（frontmatter、セクション構成、採番、前工程からの引き継ぎ（upstream handoff）転記）、docs/knowledge/ 知識文書保存・知識の削除・保留の処置判定。backlog-review の review 候補判断と内部手続き
-- `agentdev-adversarial-review`: backlog-review の review 呼出（共通契約の正規所有者は共通配布 Skill `agentdev-adversarial-review`、caller integration 共通契約）
-- `agentdev-git-worktree`: ドメイン状態永続化プロシージャ（並列実行安全ステージング、構造化エラー形式）
-- `agentdev-project-extensions`: project extension 読込（5セクション、fail-open。document-model Design の文書7分類モデルは extension 経由で参照）
-- 定型状態確認集約（case-open スキル配下の読取専用の単一実装。実行時パス `.agents/skills/agentdev-workflow-case-open/scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
+詳細は [capability-connections.md](references/capability-connections.md) を参照。
 
 ## 候補探索（独立探索手段）
 

@@ -51,6 +51,8 @@ implementation:
   src/common/skills/agentdev-workflow-templates/templates/issue_comment_record_completion.md:
     - REQ-101-006
     - REQ-101-007
+  src/common/skills/agentdev-workflow-templates/references/comment-templates.md:
+    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-templates/SKILL.md:
     - REQ-100-005
