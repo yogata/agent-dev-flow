@@ -47,7 +47,7 @@
       "merge_commit": "b8a2ee8a8109453bf11cba4a3a5bf4242ace4046",
       "summary": "scripts/self/ の pin テスト 6 ファイル (20 試験) を文書分割後の現行参照へ追随した。bun test ./scripts/ は 410 pass / 20 fail から 430 pass / 0 fail になった。配布文書の変更はなし。",
       "verification": "bun test ./scripts/ 430 pass / 0 fail (20 files)。bun test ./src/common/skills/repo-agentdev-integrity/scripts/ 1556 pass / 0 fail。pre-push hook 通過 (全量整合性 OK 24 / NG 0)。case-close 機械工程 pre-merge 12 step all pass、終了判定記録 accepted で issue_close 済み。",
-      "close_record": "case-close 機械工程 pre-merge は 12 step all pass で終了判定記録 (targetRevision 2026-12-02T06:50:49Z、accepted true) を書出し、agentdev_gh issue_close (completed) で照合受理。post-merge で記録を回収し、worktree とローカル branch を削除した。記録コメント 2 件の投稿までを委譲先セッションが実施し、サー�ー再起動により委譲先が消失したため機械工程以降は親セッションが実行した。証拠: evidence/close-4330-mech-pre-report.json.txt、evidence/close-4330-mech-post-report.json.txt"
+      "close_record": "case-close 機械工程 pre-merge は 12 step all pass で終了判定記録 (targetRevision 2026-12-02T06:50:49Z、accepted true) を書出し、agentdev_gh issue_close (completed) で照合受理。post-merge で記録を回収し、worktree とローカル branch を削除した。記録コメント 2 件の投稿までを委譲先セッションが実施し、サーバー再起動により委譲先が消失したため機械工程以降は親セッションが実行した。証拠: evidence/close-4330-mech-pre-report.json.txt、evidence/close-4330-mech-post-report.json.txt"
     },
     "pre_release_suite": {
       "status": "passed",
