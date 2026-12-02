@@ -10,7 +10,7 @@
 
 ### Input Resolution
 
-1. SSoT 再構成: Issue 本文（要件doc、受け入れ基準、execution contract セクション）、`docs/decisions/README.md` と関連 Decision 本文
+1. SSoT 再構成: Issue 本文（要件doc、受け入れ基準、execution contract セクション）、`docs/decisions/INDEX.md` と関連 Decision 本文
 2. identifier 保持: Issue番号
 3. 最小 scalar: なし
 4. runtime artifact: なし
@@ -22,7 +22,7 @@
 ### Procedure
 
 - Issue本文から要件docと受け入れ基準を抽出する（べき等性: worktree とブランチが既に存在する場合、STEP-S3 の作成処理をスキップする）。`agentdev-req-analysis` のチェックボックス品質基準で検証する
-- 関連Decision特定: `docs/decisions/README.md` を読み込み、関連Decisionがあれば個別に読み込み、実装がDecisionの決定事項に矛盾しないことを確認する
+- 関連Decision特定: `docs/decisions/INDEX.md` を読み込み、関連Decisionがあれば個別に読み込み、実装がDecisionの決定事項に矛盾しないことを確認する
 - **実装開始境界の判断照合**: 実装に必要な確定事項（execution contract、関連Decision、確定済み Design）、未決事項（Issue 本文・draft の未解決質問、保留された判断）、採用判断（Issue 本文の Execution Contract セクションに投影された実現面の変更方針〔realization_actions 由来の既確定契約〕、採用済み所見・外部検討の受理記録）を正規情報から照合する。同じ有効な判断・依存条件に基づいて実行を進められる部分と保留すべき部分（未決に依存する部分）を区別し、保留部分を無断で解決しない。工程駆動で形成・反映済みの正規成果物と変更駆動で確定した要件docのいずれの入力でも同一の照合を行い、工程駆動の操作・遷移を前置必須とせず、Issue を全作業へ一律に要求しない。GitHub 版・Local 版のいずれの I/O 経路でも Custom Tool `agentdev_gh` の同一操作契約（issue_read、comment_list、pr_read）で照合対象を読み取るため、同一の要求が成立する。照合結果（継続部分・保留部分の区別）は STEP-S4 の委譲へ引き渡す
 - work_type 判定: `agentdev-workflow-lifecycle` に従い bugfix/feature/maintenance/docs_chore を判定する（scale は全 work_type に standard/large を設定可、workflow_route は Definition 構成から都度導出し保存しない）
 - **作業起点・PR base**: worktree の作成元と PR の base は main を参照する

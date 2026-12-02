@@ -42,7 +42,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | 対象 | 理由 |
 |------|------|
 | ファイル名 `README.md` | Design インデックスであり Design 文書ではない。repo-agentdev-integrity SKILL.md の Designs 検査カテゴリ規定（README.md は Design inventory/status 同期検査でのみ対象、Design 本文検査では除外）と整合 |
-| `references/` サブディレクトリ配下 | 親 Design の補助資料（詳細・実装固有事項）であり Design 索引の独立行対象外（docs/designs/README.md「references/ の Design は親 Design 行の備考欄で言及し、独立行としては登録しない」）。frontmatter を持たない references 文書（例: foundations/references/concrete-abstraction.md）は Design frontmatter 規約の適用対象外 |
+| `references/` サブディレクトリ配下 | 親 Design の補助資料（詳細・実装固有事項）であり Design 索引の独立行対象外（docs/designs/INDEX.md「references/ の Design は親 Design 行の備考欄で言及し、独立行としては登録しない」）。frontmatter を持たない references 文書（例: foundations/references/concrete-abstraction.md）は Design frontmatter 規約の適用対象外 |
 | `audits/` / `baselines/` 配下 | 歴史記録・baseline（checker-execution-contracts Design「検出対象除外規定」の正規列挙） |
 | `baseline_for` / `audit_for` 信号キー保持ファイル | 監査記録・baseline としての免除規定（checker-execution-contracts Design「検出対象除外規定」） |
 | `updated >= created` の順序比較 | 正典の検出列挙「キー欠落、updated値のキー名欠落、値形式不正」に含まれないため検出対象外。既知の順序不一致（旧ルール群で updated が created より前の実例）は本ルールでは検出しない |

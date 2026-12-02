@@ -19,7 +19,7 @@ case-open STEP-4（実変更判定と設計PR作成）の機械工程（専用 w
 - 計測日収束（REQ-117-011）: 計測日不整合・req-updated-freshness NG（旧 IR-072 検出器。DEC-065 により廃止済み。REQ-117-011 の対応手順として本 step を維持）を trigger 条件として、frontmatter updated 追随と generate_indexes 再実行を script 内の measurement-convergence step で補正 commit まで完結する。対象抽出は req-updated-freshness 報告の REQ ファイル名のみ形式（docs/requirements/ プレフィックスなしのファイル名のみ報告）とプレフィックス付き形式の双方を捕捉し、NG 報告対象と補正適用対象の差分検査（補正漏れの fail-closed 検出）を step に含める。trigger 条件が満たされない場合は本 step を生成せず、既存の一巡実行の挙動は変化しない。手動 contingency は本 step の失敗時救済として維持する
 - 既存の品質ゲート（検証エンジン cli.ts（--changed）、traceability check、generate_indexes 差分検出）は script 内で実行し、省略しない
 - traceability gate を有効にする入力では、判定対象 REQ 集合（traceabilityReqIds）の存在と有効性を gate 実行前に検証する（REQ-030-028）。欠落・空・不整合入力は fail-closed で報告し、空配列への暗黙正規化で入力不備を隠蔽しない
-- REQ 追加を伴う Definition Package 生成時は、docs/README.md 手動管理区間の件数記述の照合を初回の変更・検証範囲に含め（REQ-030-029）、REQ 行数由来の派生物が stage paths に事前包含できない場合は既存の事後突合 contingency 手順に従う
+- REQ 追加を伴う Definition Package 生成時は、docs/INDEX.md 手動管理区間の件数記述の照合を初回の変更・検証範囲に含め（REQ-030-029）、REQ 行数由来の派生物が stage paths に事前包含できない場合は既存の事後突合 contingency 手順に従う
 - script の実装は inspect_cross_dependencies.ts と同じ作りに従う。ゲート実行体の解決と可用性検査、引数検査、--validate-input 相当の入力検査実行など反復可能な機械処理に限り、agentdev-artifact-validation が所有する共有 lib（supported lib interface 経由）を利用できる。工程固有のゲート選択・順序・実行条件・結果解釈は各工程の Design が所有し続け、横断的な共通基盤を新設しない
 - 意味判断（停止判断、deviation 分類、adversarial review、警告の重要度評価）はモデルが担当し続け、script は機械的に確定した手順のみを実行する
 - workflow skill 参照文面（references/*.md）は、LLM が bash コマンドを逐次実行する指示から script 呼び出しと報告 JSON 解釈へ置き換えて短縮する

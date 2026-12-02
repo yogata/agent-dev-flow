@@ -55,7 +55,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 | 対象 | 理由 |
 |------|------|
-| code block 内部 | 例示、パターン説明は検出対象外（integrity-rule-catalog.md「対象ファイル設計」準拠） |
+| code block 内部 | 例示、パターン説明は検出対象外（integrity-rule-catalog.md references/docs-check-scope.md「対象ファイル設計」準拠） |
 | template placeholder（`{xxx}`） | プレースホルダーは実参照ではない |
 | `v2:ADR-\d{4}` 履歴参照 | AG-010 履歴参照保護。`v2:` prefix ありは検出対象外 |
 | `integrity-rule-catalog.md` / `rules/IR-055-*.md` 自身 | 検出ルール自体の記述は正当使用 |

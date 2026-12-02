@@ -11,7 +11,7 @@ case-run が1 Issue 単位の実装作業を実行担当サブエージェント
 
 **入力**: case-run から引き渡される worktree root（相対パス）、ブランチ名、対象 Issue 番号、実行 command 指定。**出力**: result 契約の4状態いずれか（`completed-pr` は PR番号/ PR URL を伴う）。**副作用**: worktree root 配下でのみファイル編集。PR 作成・Issue コメント追加は実行担当が Custom Tool `agentdev_gh` 経由で実施。
 
-case-run 本体は単一 Issue で実行担当サブエージェントを委譲起動し（委譲1件、Epic・Wave の実行制御は case-auto orchestration stage 3 が単一所有）、result を処理する。実装実行は行わない。実行担当サブエージェント（外部実行基盤〔AGENTS.md で選定〕のエージェント型、1 Issue あたり1起動、再解釈・再設計しないアダプター）は委譲 prompt 内で実行 command（harness 提供。success criteria へ分解・observable evidence 要求・品質ゲート実行）を起動する。外部実行基盤は I/O 境界 Design 正規所有で、中間成果物に依存せず PR URL で受領する（透明）。起動手段・用語境界・正規所有者は references/harness-delegation.md・references/execution-boundary-terms.md 参照（用語 SSoT: delegation-contracts Design「case 実行責務の 4 用語と委譲」）。
+case-run 本体は単一 Issue で実行担当サブエージェントを委譲起動し（委譲1件、Epic・Wave の実行制御は case-auto orchestration stage 3 が単一所有）、result を処理する。実装実行は行わない。実行担当サブエージェント（外部実行基盤〔AGENTS.md で選定〕のエージェント型、1 Issue あたり1起動、再解釈・再設計しないアダプター）は委譲 prompt 内で実行 command（harness 提供。success criteria へ分解・observable evidence 要求・品質ゲート実行）を起動する。外部実行基盤は I/O 境界 Design 正規所有で、中間成果物に依存せず PR URL で受領する（透明）。起動手段・用語境界・正規所有者は references/harness-delegation.md・references/execution-boundary-terms.md 参照（用語 SSoT: delegation-contracts Designcase-execution-terms.md「case 実行責務の 4 用語と委譲」）。
 
 ## 実行担当サブエージェントの責務
 

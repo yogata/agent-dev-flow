@@ -131,8 +131,8 @@ export async function run(options: CliOptions, root: string): Promise<void> {
   const sourceSkillsDir = path.join(root, "src", "common", "skills");
   const decisionsDir = path.join(root, "docs", "decisions");
   const reqDir = path.join(root, "docs", "requirements");
-  const decisionReadmePath = path.join(decisionsDir, "README.md");
-  const reqReadmePath = path.join(reqDir, "README.md");
+  const decisionIndexPath = path.join(decisionsDir, "INDEX.md");
+  const reqIndexPath = path.join(reqDir, "INDEX.md");
 
   // IR 管理対象判定: rules dir の存在は check_integrity.ts
   // checkIndexGenerationConsistency（IR-061）が既に使用する同一の存在条件である。
@@ -259,7 +259,7 @@ export async function run(options: CliOptions, root: string): Promise<void> {
 
     // req-impact-map 逆方向対応（REQ → 影響する Rule IDs）の AUTOGEN 更新（B3-1）。
     // ファイル不在・マーカー不在時は人手編集領域として扱い、変更せず記録する
-    // （他 README 系と同一の扱い。fail-fast しない）。
+    // （他索引系と同一の扱い。fail-fast しない）。
     const reqImpactMapOriginal = readText(reqImpactMapPath);
     if (reqImpactMapOriginal === null) {
       console.log(
@@ -323,14 +323,14 @@ export async function run(options: CliOptions, root: string): Promise<void> {
     }
   }
 
-  // Decision README 更新 (AG-008 / DEC-009)。対象ファイル不存在時はスキップ。
-  const decisionReadmeOriginal = readText(decisionReadmePath);
-  if (decisionReadmeOriginal === null) {
+  // Decision INDEX 更新 (AG-008 / DEC-009)。対象ファイル不存在時はスキップ。
+  const decisionIndexOriginal = readText(decisionIndexPath);
+  if (decisionIndexOriginal === null) {
     console.log(
-      `[generate_indexes] Decision README not found, skipping: ${decisionReadmePath}`,
+      `[generate_indexes] Decision INDEX not found, skipping: ${decisionIndexPath}`,
     );
   } else {
-    const decisionReadmeExpectedIds = [
+    const decisionIndexExpectedIds = [
       DECISION_BASELINE_COUNT_BLOCK_ID,
       DECISION_BASELINE_TABLE_BLOCK_ID,
       DECISION_STATUS_ACCEPTED_BLOCK_ID,
@@ -339,27 +339,27 @@ export async function run(options: CliOptions, root: string): Promise<void> {
       DECISION_STATUS_DEPRECATED_BLOCK_ID,
       DECISION_RELATED_REQ_TABLE_BLOCK_ID,
     ];
-    const decisionReadmeMissing = missingAutogenIds(
-      decisionReadmeOriginal,
-      decisionReadmeExpectedIds,
+    const decisionIndexMissing = missingAutogenIds(
+      decisionIndexOriginal,
+      decisionIndexExpectedIds,
     );
-    if (decisionReadmeMissing.length > 0) {
+    if (decisionIndexMissing.length > 0) {
       skipOrExit(
         hasIntegrityStructure,
-        `Decision README AUTOGEN markers not found: ${decisionReadmeMissing.join(", ")}`,
+        `Decision INDEX AUTOGEN markers not found: ${decisionIndexMissing.join(", ")}`,
       );
     }
     // 欠落マーカーがあっても、存在する AUTOGEN 領域は独立に再生成する
     // （PR #3898 本文「マーカーがあれば通常再生成」。部分マーカーで
     // 既存領域の陳腐化を残さない）。replaceAutogenBlock は未検出 block を
     // unchanged で返すため、欠落分は書込み差分にならない。
-    const relatedReqNotes = extractRelatedReqNotes(decisionReadmeOriginal);
+    const relatedReqNotes = extractRelatedReqNotes(decisionIndexOriginal);
     const decisionRelatedReqTable = generateDecisionRelatedReqTable(
       decisionInfos,
       relatedReqNotes,
     );
-    let decisionReadmeUpdated = decisionReadmeOriginal;
-    const decisionReadmeReplacements: Record<string, string[]> = {
+    let decisionIndexUpdated = decisionIndexOriginal;
+    const decisionIndexReplacements: Record<string, string[]> = {
       [DECISION_BASELINE_COUNT_BLOCK_ID]: decisionBaselineCaption,
       [DECISION_BASELINE_TABLE_BLOCK_ID]: decisionBaselineTable,
       [DECISION_STATUS_ACCEPTED_BLOCK_ID]: decisionStatusAccepted,
@@ -368,83 +368,83 @@ export async function run(options: CliOptions, root: string): Promise<void> {
       [DECISION_STATUS_DEPRECATED_BLOCK_ID]: decisionStatusDeprecated,
       [DECISION_RELATED_REQ_TABLE_BLOCK_ID]: decisionRelatedReqTable,
     };
-    for (const blockId of decisionReadmeExpectedIds) {
-      decisionReadmeUpdated = replaceAutogenBlock(
-        decisionReadmeUpdated,
+    for (const blockId of decisionIndexExpectedIds) {
+      decisionIndexUpdated = replaceAutogenBlock(
+        decisionIndexUpdated,
         blockId,
-        decisionReadmeReplacements[blockId]!,
+        decisionIndexReplacements[blockId]!,
       );
     }
-    pushIndexUpdateIfChanged(updates, decisionReadmePath, decisionReadmeOriginal, decisionReadmeUpdated);
+    pushIndexUpdateIfChanged(updates, decisionIndexPath, decisionIndexOriginal, decisionIndexUpdated);
   }
 
-  // REQ README 更新 (AG-009)。マーカー欠落は IR-061 と同一の取り扱い
+  // REQ INDEX 更新 (AG-009)。マーカー欠落は IR-061 と同一の取り扱い
   // （マーカー不在 = 検証対象外）で記録し、本体では従来どおり fail-fast。
   // 欠落があっても存在する AUTOGEN 領域は独立に再生成する。
-  const reqReadmeOriginal = readText(reqReadmePath);
-  if (reqReadmeOriginal === null) {
-    skipOrExit(hasIntegrityStructure, `REQ README not found: ${reqReadmePath}`);
+  const reqIndexOriginal = readText(reqIndexPath);
+  if (reqIndexOriginal === null) {
+    skipOrExit(hasIntegrityStructure, `REQ INDEX not found: ${reqIndexPath}`);
   } else {
-    const reqReadmeExpectedIds = [
+    const reqIndexExpectedIds = [
       REQ_ACTIVE_COUNT_BLOCK_ID,
       REQ_ACTIVE_TABLE_BLOCK_ID,
     ];
-    const reqReadmeMissing = missingAutogenIds(
-      reqReadmeOriginal,
-      reqReadmeExpectedIds,
+    const reqIndexMissing = missingAutogenIds(
+      reqIndexOriginal,
+      reqIndexExpectedIds,
     );
-    if (reqReadmeMissing.length > 0) {
+    if (reqIndexMissing.length > 0) {
       skipOrExit(
         hasIntegrityStructure,
-        `REQ README AUTOGEN markers not found: ${reqReadmeMissing.join(", ")}`,
+        `REQ INDEX AUTOGEN markers not found: ${reqIndexMissing.join(", ")}`,
       );
     }
     // 欠落マーカーがあっても、存在する AUTOGEN 領域は独立に再生成する
     // （PR #3898 本文「マーカーがあれば通常再生成」。部分マーカーで
     // 既存領域の陳腐化を残さない）。
-    let reqReadmeUpdated = reqReadmeOriginal;
-    const reqReadmeReplacements: Record<string, string[]> = {
+    let reqIndexUpdated = reqIndexOriginal;
+    const reqIndexReplacements: Record<string, string[]> = {
       [REQ_ACTIVE_COUNT_BLOCK_ID]: reqActiveCaption,
       [REQ_ACTIVE_TABLE_BLOCK_ID]: reqActiveTable,
     };
-    for (const blockId of reqReadmeExpectedIds) {
-      reqReadmeUpdated = replaceAutogenBlock(
-        reqReadmeUpdated,
+    for (const blockId of reqIndexExpectedIds) {
+      reqIndexUpdated = replaceAutogenBlock(
+        reqIndexUpdated,
         blockId,
-        reqReadmeReplacements[blockId]!,
+        reqIndexReplacements[blockId]!,
       );
     }
-    pushIndexUpdateIfChanged(updates, reqReadmePath, reqReadmeOriginal, reqReadmeUpdated);
+    pushIndexUpdateIfChanged(updates, reqIndexPath, reqIndexOriginal, reqIndexUpdated);
   }
 
-  // docs/README.md 更新 (Phase E 残, Wave 5 / REQ-057-018 readme-req-summary-table)
-  const docsReadmePath = path.join(root, "docs", "README.md");
-  const docsReadmeOriginal = readText(docsReadmePath);
-  if (docsReadmeOriginal === null) {
+  // docs/INDEX.md 更新 (Phase E 残, Wave 5 / REQ-057-018 readme-req-summary-table)
+  const docsIndexPath = path.join(root, "docs", "INDEX.md");
+  const docsOriginal = readText(docsIndexPath);
+  if (docsOriginal === null) {
     skipOrExit(
       hasIntegrityStructure,
-      `docs/README.md not found: ${docsReadmePath}`,
+      `docs/INDEX.md not found: ${docsIndexPath}`,
     );
   } else {
-    const docsReadmeExpectedIds = [
+    const docsIndexExpectedIds = [
       README_REQ_SUMMARY_COUNT_BLOCK_ID,
       README_REQ_SUMMARY_TABLE_BLOCK_ID,
       README_DECISION_SUMMARY_TABLE_BLOCK_ID,
     ];
-    const docsReadmeMissing = missingAutogenIds(
-      docsReadmeOriginal,
-      docsReadmeExpectedIds,
+    const docsIndexMissing = missingAutogenIds(
+      docsOriginal,
+      docsIndexExpectedIds,
     );
-    if (docsReadmeMissing.length > 0) {
+    if (docsIndexMissing.length > 0) {
       skipOrExit(
         hasIntegrityStructure,
-        `docs/README.md AUTOGEN markers not found: ${docsReadmeMissing.join(", ")}`,
+        `docs/INDEX.md AUTOGEN markers not found: ${docsIndexMissing.join(", ")}`,
       );
     }
     // 欠落マーカーがあっても、存在する AUTOGEN 領域は独立に再生成する
-    // （他 README セクションと同一の扱い）。
-    let docsReadmeUpdated = docsReadmeOriginal;
-    const docsReadmeReplacements: Record<string, string[]> = {
+    // （他索引セクションと同一の扱い）。
+    let docsIndexUpdated = docsOriginal;
+    const docsIndexReplacements: Record<string, string[]> = {
       [README_REQ_SUMMARY_COUNT_BLOCK_ID]: readmeReqSummary,
       [README_REQ_SUMMARY_TABLE_BLOCK_ID]: generateReqActiveTable(
         reqInfos,
@@ -454,14 +454,14 @@ export async function run(options: CliOptions, root: string): Promise<void> {
         decisionInfos,
       ),
     };
-    for (const blockId of docsReadmeExpectedIds) {
-      docsReadmeUpdated = replaceAutogenBlock(
-        docsReadmeUpdated,
+    for (const blockId of docsIndexExpectedIds) {
+      docsIndexUpdated = replaceAutogenBlock(
+        docsIndexUpdated,
         blockId,
-        docsReadmeReplacements[blockId]!,
+        docsIndexReplacements[blockId]!,
       );
     }
-    pushIndexUpdateIfChanged(updates, docsReadmePath, docsReadmeOriginal, docsReadmeUpdated);
+    pushIndexUpdateIfChanged(updates, docsIndexPath, docsOriginal, docsIndexUpdated);
   }
 
   if (options.dryRun) {
@@ -480,13 +480,13 @@ export async function run(options: CliOptions, root: string): Promise<void> {
       );
     }
     console.log(
-      `[generate_indexes] Decision README: ${decisionInfos.length} decisions`,
+      `[generate_indexes] Decision INDEX: ${decisionInfos.length} decisions`,
     );
     console.log(
-      `[generate_indexes] REQ README: ${reqInfos.length} REQs`,
+      `[generate_indexes] REQ INDEX: ${reqInfos.length} REQs`,
     );
     console.log(
-      `[generate_indexes] docs/README.md: REQ summary=${reqInfos.length}, table=${reqActiveTable.length - 2} rows, Decision table=${decisionInfos.length} rows`,
+      `[generate_indexes] docs/INDEX.md: REQ summary=${reqInfos.length}, table=${reqActiveTable.length - 2} rows, Decision table=${decisionInfos.length} rows`,
     );
     reportDryRunUpdates(updates);
     process.exit(EXIT_OK);

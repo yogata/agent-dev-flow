@@ -30,10 +30,10 @@ canonical Definition との実変更を判定し、実変更がある場合の�
 
 設計PR作成の機械工程（`prepare_definition_pr` script 呼び出し契約、品質ゲート入力の固定生成と事前検証、traceability check の gate 判定仕様と計測日収束、worktree junction 伝播状態確認、frontmatter updated 再実測対象範囲の特定、PR 作成手順、投影不備判明時の正規訂正経路差し戻し）の詳細は、[prepare-definition-pr-script.md](prepare-definition-pr-script.md)、[quality-gates-and-traceability-gate.md](quality-gates-and-traceability-gate.md)、[definition-pr-adjacent-procedures.md](definition-pr-adjacent-procedures.md) を参照する。
 
-#### artifact_actions 適用後の verbatim 包含突合と docs/README.md 手動管理区間の件数照合（受入検査）
+#### artifact_actions 適用後の verbatim 包含突合と docs/INDEX.md 手動管理区間の件数照合（受入検査）
 
 - **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。再実行前に報告 JSON と git 状態から適用済み工程を確認し、不足分だけを処理する既存の冪等再実行手順を維持する。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
-- **docs/README.md 手動管理区間の件数照合**: REQ 追加を伴う Definition Package 生成時は、docs/README.md 手動管理区間の件数記述の照合を初回の変更・検証範囲に含める。generate_indexes は AUTOGEN ブロック（`readme-req-summary-count` 等）のみを更新し、ブロック外の本文に手動で記述された件数（例: AUTOGEN ブロック直後に続く「現行要件はN件である」等の記述）は更新しないため、REQ 追加で AUTOGEN 件数が変化した場合は手動管理区間の記述が旧件数のまま残り得る。script 実行後、AUTOGEN ブロック内の件数と手動管理区間の件数記述を機械検索で突合し、不一致を検出した場合は docs/README.md の明示パス指定補正 commit で手動管理区間を新件数へ追随させる。検出・補正・証跡を PR 本文の検証記録へ残す。件数不一致の残存を成功扱いにしない（fail-closed）。事後突合と明示パス指定補正 commit は「generate_indexes 派生物の事後突合」の標準 contingency と同一手順であり、REQ 行数由来の派生物が stage paths に事前包含できない場合もこれに従う
+- **docs/INDEX.md 手動管理区間の件数照合**: REQ 追加を伴う Definition Package 生成時は、docs/INDEX.md 手動管理区間の件数記述の照合を初回の変更・検証範囲に含める。generate_indexes は AUTOGEN ブロック（`readme-req-summary-count` 等）のみを更新し、ブロック外の本文に手動で記述された件数（例: AUTOGEN ブロック直後に続く「現行要件はN件である」等の記述）は更新しないため、REQ 追加で AUTOGEN 件数が変化した場合は手動管理区間の記述が旧件数のまま残り得る。script 実行後、AUTOGEN ブロック内の件数と手動管理区間の件数記述を機械検索で突合し、不一致を検出した場合は docs/INDEX.md の明示パス指定補正 commit で手動管理区間を新件数へ追随させる。検出・補正・証跡を PR 本文の検証記録へ残す。件数不一致の残存を成功扱いにしない（fail-closed）。事後突合と明示パス指定補正 commit は「generate_indexes 派生物の事後突合」の標準 contingency と同一手順であり、REQ 行数由来の派生物が stage paths に事前包含できない場合もこれに従う
 
 STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成の排除、不足分のみの処理）、issue_list の絞り込み規律、および横断依存検査（STEP-5 実行時）の実行手順の詳細は [step5-idempotency-and-search-discipline.md](step5-idempotency-and-search-discipline.md) を参照する。
 
@@ -61,7 +61,7 @@ STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成�
 
 - 実変更判定根拠（canonical Definition との差分）、作成した PR 番号、既存成果物の検出結果
 - REQ 行変更または Decision 変更を伴う場合の `generate_indexes.ts` 実行結果、再生成された派生物一覧、および派生物が同一 PR に含まれることの確認結果
-- REQ 追加を伴う Definition 変更時の docs/README.md 手動管理区間件数照合の実行証跡（AUTOGEN ブロック件数と手動管理区間の機械検索突合結果、不一致検出時の検出内容と明示パス指定補正 commit の記録）
+- REQ 追加を伴う Definition 変更時の docs/INDEX.md 手動管理区間件数照合の実行証跡（AUTOGEN ブロック件数と手動管理区間の機械検索突合結果、不一致検出時の検出内容と明示パス指定補正 commit の記録）
 - head branch push の実行証跡（push 出力による refspec 確認結果、push 済み HEAD hash と remote branch 名。実変更時のみ）
 - 並行 case-open 実行時の PR 作成前隔離検査実行証跡（merge-base / diff --stat の結果、救済実施時は差分再構成の記録）
 - 横断依存検査の実行証跡（検査入力、エンジンの報告 JSON、投入者への選択肢提示とその応答）
@@ -73,7 +73,7 @@ STEP-5 の冪等再実行確認（既存成果物の検出手順、重複生成�
 - 実変更がある Case について設計PRが 1 件であること
 - 実変更がある Case について、pr_create の前段で head branch push が実行され、push 先 refspec の確認が記録されていること
 - REQ 行変更を伴う Case について、PR 作成前の missing-design 0 件ゲート確認が行われていること
-- REQ 追加を伴う Definition Package 生成時、docs/README.md 手動管理区間の件数照合が手順上必須として実行され、派生物補正の証跡が残っていること（REQ 追加のない Case では適用なし）
+- REQ 追加を伴う Definition Package 生成時、docs/INDEX.md 手動管理区間の件数照合が手順上必須として実行され、派生物補正の証跡が残っていること（REQ 追加のない Case では適用なし）
 - 並行 case-open 実行時に、PR 作成前隔離検査（自 Case 差分のみ・明示パスステージ・1-writer 侵害検知時の早期断念）が実行されていること
 - 再実行時に Root Case と設計PRの件数が増加しないこと
 - 再利用判定が instruction 単位・Issue 節単位の完了度照合に基づいていること（ファイル単位の近似照合で部分完了を完了扱いにしていないこと）

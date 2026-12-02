@@ -15,10 +15,10 @@ verification_path: [src/common/skills/repo-agentdev-integrity/scripts/rules/rule
 SC-002 Design（`docs/designs/integrity/index-auto-generation.md`）が定める索引類自動生成対象の各ファイルについて、自動生成マーカー（`<!-- AUTOGEN:BEGIN:id=xxx -->` と `<!-- AUTOGEN:END -->`）で囲まれた領域が実ファイル frontmatter と整合していることを検証する。
 
 対象ファイル:
-- `docs/README.md`
-- `docs/decisions/README.md`
-- `docs/requirements/README.md`
-- `docs/designs/README.md`
+- `docs/INDEX.md`
+- `docs/decisions/INDEX.md`
+- `docs/requirements/INDEX.md`
+- `docs/designs/INDEX.md`
 - `docs/designs/integrity/integrity-rule-catalog.md`
 - `docs/designs/integrity/rule-ownership.md`
 

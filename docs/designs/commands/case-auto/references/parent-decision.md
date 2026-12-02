@@ -37,7 +37,7 @@ DEC-008 は歴史的判断記録として参照を維持し、本 Design の現�
 
 case-auto は回答、根拠、または作業仮定を下位 command へ返し、既存 resume point（REQ-006-114）から処理を継続する。
 新規の永続結果型を導入しない。
-resume point の仕様は lifecycle-state-machine Design、delegation-contracts Design「review 経路での parent_decision_required / decision_context 適用」節に従う。
+resume point の仕様は lifecycle-state-machine Design、delegation-contracts Design references/adversarial-review-delegation.md「review 経路での parent_decision_required / decision_context 適用」節に従う。
 adversarial-review の再実行要否は adversarial-review 側の再 review 契約（REQ-014-007/008）に従い、case-auto は独自の再 review 条件を持たない。
 
 ### case-auto が行わないこと（REQ-015-012 維持、DEC-008 決定6）

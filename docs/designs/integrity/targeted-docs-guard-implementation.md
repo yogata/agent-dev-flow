@@ -52,10 +52,10 @@ Phase 1-6 実装計画、report フィールド一覧、完了済み移行作業
 - REQ frontmatter の必須項目とファイル名・IDの一致
 - 要件行ID形式の妥当性
 - WHAT/HOW境界の逸脱検出
-- 新規REQ・タイトル変更時の `docs/requirements/README.md` 同期
+- 新規REQ・タイトル変更時の `docs/requirements/INDEX.md` 同期
 - README 索引更新要否判定
 - Decision参照がある場合の相互参照更新要否判定
-- 関連Design候補がある場合の `docs/designs/README.md` 更新要否判定
+- 関連Design候補がある場合の `docs/designs/INDEX.md` 更新要否判定
 - 文書種別責務と日本語執筆規範の機械化可能範囲の検査
 
 ### Design 保存（case-ready / case-revise、Design files）向け検査
@@ -64,7 +64,7 @@ Phase 1-6 実装計画、report フィールド一覧、完了済み移行作業
 
 - Design frontmatter の必須項目
 - status 値の妥当性
-- `docs/designs/README.md` のstatus表との同期
+- `docs/designs/INDEX.md` のstatus表との同期
 - Designドメイン分類の妥当性
 - 新規Design、移動、改名、主要入口変更時の README 索引更新要否判定
 - 変更Designと近接リンクのリンク整合
@@ -86,7 +86,7 @@ isDesignFile は `docs/designs` 配下の変更ファイルを Design 文書と�
 case-close では保存工程より広めに以下を確認する。
 
 - 変更ファイル対象の targeted docs guard 実行
-- draft→accepted 等の Design status変更時の `docs/designs/README.md` 同期
+- draft→accepted 等の Design status変更時の `docs/designs/INDEX.md` 同期
 - Issue/PRで宣言した文書更新対象と実変更ファイルの対応（`--declared-files` 使用時）
 - full docs-check 実行要否判定
 
@@ -126,7 +126,7 @@ case-close profile の `full_docs_check_recommended` の判定条件（v2:REQ-01
 - `docs/designs/` の大規模移動・改名
 - `repo-agentdev-integrity` の検査スコープ変更
 - 文書分類・責務境界の基準変更
-- `docs/designs/integrity/rules/**`、`integrity-rule-catalog.md`、`rule-ownership.md`、`document-model.md`、`document-type-responsibilities.md`、`docs/designs/README.md`、`.agentdev/doc-inputs/**` の変更
+- `docs/designs/integrity/rules/**`、`integrity-rule-catalog.md`、`rule-ownership.md`、`document-model.md`、`document-type-responsibilities.md`、`docs/designs/INDEX.md`、`.agentdev/doc-inputs/**` の変更
 
 ## false-clean 予防（REQ-010-012 詳細）
 

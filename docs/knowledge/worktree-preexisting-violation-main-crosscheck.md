@@ -20,7 +20,7 @@ worktree で check_integrity full 走査等を実行する Case では、分岐�
 
 ## 根拠
 
-- Case #3190（PR #3205）の Capture 回収。検出 4 件（docs/decisions/README.md 系 3 件・req-health-metrics 計測日 1 件）は PR #3207（merge 1fd42e08）で解消済み、merge 後 main（1084358d）の check_autogen_freshness 再実行 0 件を機械確認
+- Case #3190（PR #3205）の Capture 回収。検出 4 件（docs/decisions/INDEX.md 系 3 件・req-health-metrics 計測日 1 件）は PR #3207（merge 1fd42e08）で解消済み、merge 後 main（1084358d）の check_autogen_freshness 再実行 0 件を機械確認
 - learning inbox #3211 IR-055 エントリ（host main 同一実測で pre-existing を証明する手順）と同型の帰属判定知見
 
 ## 関連知識

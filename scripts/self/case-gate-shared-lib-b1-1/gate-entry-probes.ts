@@ -233,7 +233,7 @@ export function runAcceptHappyPath(): AcceptProbeResult {
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
     overlapGate: probeGateSpec("overlap-cross-check"),
     generateIndexesGate: probeGateSpec("generate_indexes"),
-    autogenDerivedPaths: ["docs/README.md"],
+    autogenDerivedPaths: ["docs/INDEX.md"],
   };
   const runner = {
     run(spec: { command: string; args: readonly string[]; cwd: string }): CommandResult {

@@ -51,7 +51,7 @@ REQ、Decision、Design 固有の内容判断を行わず、決定的検証の�
 
 ## 参照する references
 
-- artifact-contracts.md「Script 所有権と委譲契約」
+- artifact-contracts.md references/script-ownership-and-delegation.md「Script 所有権と委譲契約」
 - artifact-responsibilities.md「操作 skill 正規所有者台帳」
 - lifecycle-state-machine.md（保存内部責務からの共通検証 script 呼出契約）
 

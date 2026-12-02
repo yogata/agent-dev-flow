@@ -46,7 +46,7 @@ REQ/Decision/Skill/Command/Template/Workflow/Link/Canonical/Lifecycle/Namespace/
 docs-check は Decision を現行の番号帯と廃止済みの番号帯に区別して検査する:
 
 - **現行 Decision**（`docs/decisions/DEC-001.md`〜`DEC-{NNN}.md`）: 3桁ID形式。status 遷移の妥当性、参照先 REQ の存在確認、誤分類の兆候検出を検査する
-- 過去版の ADR の参照方法は、Decision インデックスの [過去版の履歴基盤](../decisions/README.md#過去版の履歴基盤) を参照する。
+- 過去版の ADR の参照方法は、Decision インデックスの [過去版の履歴基盤](../decisions/INDEX.md#過去版の履歴基盤) を参照する。
 - 廃止済み Decision への履歴参照は、現行根拠としての引用による警告とは区別して扱う
 
 ### 振り分け先の判定

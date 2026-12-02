@@ -266,9 +266,9 @@ export function buildBlockTargets(root: string): BlockTarget[] {
   );
   const decisionsDir = path.join(root, "docs", "decisions");
   const reqDir = path.join(root, "docs", "requirements");
-  const decisionReadmePath = path.join(decisionsDir, "README.md");
-  const reqReadmePath = path.join(reqDir, "README.md");
-  const docsReadmePath = path.join(root, "docs", "README.md");
+  const decisionIndexPath = path.join(decisionsDir, "INDEX.md");
+  const reqIndexPath = path.join(reqDir, "INDEX.md");
+  const docsIndexPath = path.join(root, "docs", "INDEX.md");
   const reqImpactMapPath = path.join(root, "docs", "designs", "responsibilities", "req-impact-map.md");
 
   const hasRulesDir = fs.existsSync(rulesDir);
@@ -299,59 +299,59 @@ export function buildBlockTargets(root: string): BlockTarget[] {
     }
   }
 
-  // Decision README（7ブロック、decision-* block ID）。DEC-009 移行後の現行契約。
+  // Decision INDEX（7ブロック、decision-* block ID）。DEC-009 移行後の現行契約。
   // docs/decisions/ 配下に Decision ファイルが存在しない場合は対象外。
   const hasDecisionsDir = fs.existsSync(decisionsDir);
   const decisionInfos = hasDecisionsDir ? collectDecisionFiles(decisionsDir) : [];
   if (hasDecisionsDir) {
-    const decisionReadmeText = readText(decisionReadmePath) ?? "";
+    const decisionReadmeText = readText(decisionIndexPath) ?? "";
     const relatedReqNotes = extractRelatedReqNotes(decisionReadmeText);
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_BASELINE_COUNT_BLOCK_ID,
       expected: generateDecisionBaselineCaption(decisionInfos),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_BASELINE_TABLE_BLOCK_ID,
       expected: generateDecisionBaselineTable(decisionInfos),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_STATUS_ACCEPTED_BLOCK_ID,
       expected: generateDecisionStatusList(decisionInfos, "accepted"),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_STATUS_PROPOSED_BLOCK_ID,
       expected: generateDecisionStatusList(decisionInfos, "proposed"),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_STATUS_SUPERSEDED_BLOCK_ID,
       expected: generateDecisionStatusList(decisionInfos, "superseded"),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_STATUS_DEPRECATED_BLOCK_ID,
       expected: generateDecisionStatusList(decisionInfos, "deprecated"),
     });
     targets.push({
-      file: decisionReadmePath,
+      file: decisionIndexPath,
       blockId: DECISION_RELATED_REQ_TABLE_BLOCK_ID,
       expected: generateDecisionRelatedReqTable(decisionInfos, relatedReqNotes),
     });
   }
 
-  // REQ README（2ブロック）。REQ ファイルが存在しない場合は対象外。
+  // REQ INDEX（2ブロック）。REQ ファイルが存在しない場合は対象外。
   if (hasReqDir) {
     targets.push({
-      file: reqReadmePath,
+      file: reqIndexPath,
       blockId: REQ_ACTIVE_COUNT_BLOCK_ID,
       expected: generateReqActiveCaption(reqInfos),
     });
     targets.push({
-      file: reqReadmePath,
+      file: reqIndexPath,
       blockId: REQ_ACTIVE_TABLE_BLOCK_ID,
       expected: generateReqActiveTable(reqInfos),
     });
@@ -359,27 +359,27 @@ export function buildBlockTargets(root: string): BlockTarget[] {
 
   // DOC-MAP（docmap-inventory）検査は docs/DOC-MAP.md 廃止（DEC-009、REQ-013）に伴い除去。
 
-  // docs/README.md（3ブロック）。REQ ファイル群が存在しない場合は計測不能のため対象外。
+  // docs/INDEX.md（3ブロック）。REQ ファイル群が存在しない場合は計測不能のため対象外。
   // readme-req-summary-table は req-active-table と同一生成元・同一構造（REQ-057-018）。
   if (hasReqDir) {
     targets.push({
-      file: docsReadmePath,
+      file: docsIndexPath,
       blockId: README_REQ_SUMMARY_COUNT_BLOCK_ID,
       expected: generateReadmeReqSummaryCount({
         activeReqCount: reqInfos.length,
       }),
     });
     targets.push({
-      file: docsReadmePath,
+      file: docsIndexPath,
       blockId: README_REQ_SUMMARY_TABLE_BLOCK_ID,
       expected: generateReqActiveTable(reqInfos, "requirements/"),
     });
   }
   if (hasDecisionsDir) {
-    const docsReadmeText = readText(docsReadmePath) ?? "";
-    if (findAutogenBlocks(docsReadmeText).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
+    const docsIndexText = readText(docsIndexPath) ?? "";
+    if (findAutogenBlocks(docsIndexText).some((b) => b.id === README_DECISION_SUMMARY_TABLE_BLOCK_ID)) {
       targets.push({
-        file: docsReadmePath,
+        file: docsIndexPath,
         blockId: README_DECISION_SUMMARY_TABLE_BLOCK_ID,
         expected: generateDocsReadmeDecisionTable(decisionInfos),
       });

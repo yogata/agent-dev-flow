@@ -110,12 +110,12 @@ knowledge 見出し一致の機械判定形式: 必須セクションの存在�
 
 | 分類 | 意味 | 取扱い |
 |------|------|--------|
-| `migrated` | 新現行 REQ へ要件内容を移行した | 現行 REQ は `docs/requirements/README.md`、履歴資料は tag `v2.11.0` で参照する |
+| `migrated` | 新現行 REQ へ要件内容を移行した | 現行 REQ は `docs/requirements/INDEX.md`、履歴資料は tag `v2.11.0` で参照する |
 | `retired-no-successor` | 最新方針では不要なため新現行 REQ へ移行しない | 履歴参照として保持 |
 | `historical-only` | 当時の判断、経緯として残すが現行要件ではない | 履歴参照として保持 |
 
 **新基準 REQ 群**を現行仕様の主参照とする。
-現行 REQ の件数、範囲は `docs/README.md` の AUTOGEN 件数ブロックと `docs/requirements/README.md` を正とし、本 Design 本文では件数、範囲を固定値として記述しない。
+現行 REQ の件数、範囲は `docs/INDEX.md` の AUTOGEN 件数ブロックと `docs/requirements/INDEX.md` を正とし、本 Design 本文では件数、範囲を固定値として記述しない。
 
 件数の固定記述を禁止する根拠（v3.0.0 移行時の旧表記残存事象と、当時の検出器不在・full-audit 実行頻度の欠如による未検出経緯）は [../../reports/patterns-v3-migration-old-notation-incident.md](../../reports/patterns-v3-migration-old-notation-incident.md) を参照する。
 表記形式の対象漏れの有無は検出器不在のため未検証であり、検出器実装時に確認する。

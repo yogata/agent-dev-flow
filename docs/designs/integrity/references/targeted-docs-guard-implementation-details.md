@@ -68,8 +68,8 @@ usage メッセージ、--help 出力で区切り形式を明示すること。
 | `failures` | Failure[] | 検出された違反一覧。各 failure は `rule_id`、`severity`、`file`、`line`、`message`、`expected` を持つ |
 | `warnings` | string[] | 警告一覧。`files_checked` 空の場合は理由（`--files` 指定の不備、PR 変更ファイル取得の失敗、検査対象パスの誤り等）の確認を促す内容を含む |
 | `doc_map_update_required` | boolean | README 索引更新要否（後方互換フィールド名、現在は README 索引更新要否判定に使用） |
-| `spec_readme_update_required` | boolean | `docs/designs/README.md` 更新要否 |
-| `requirements_readme_update_required` | boolean | `docs/requirements/README.md` 更新要否 |
+| `spec_readme_update_required` | boolean | `docs/designs/INDEX.md` 更新要否 |
+| `requirements_readme_update_required` | boolean | `docs/requirements/INDEX.md` 更新要否 |
 | `full_docs_check_recommended` | boolean | full docs-check 実行要否 |
 | `extensions_check_required` | boolean | project extensions 検査の必要性 |
 | `declared_files_check` | object | 宣言ファイル検査の実行結果（`--declared-files` 使用時） |
@@ -85,7 +85,7 @@ TargetedDocsReport 型契約の原本は `docs/designs/integrity/integrity-contr
 
 - Design 保存の旧Design直下配置前提（`docs/designs/*.md`、`docs/designs/{topic-slug}.md`、`docs/designs/<existing-spec>.md`、Design 用 `new:{topic-slug}`）を廃止した。
 - 新表現として `docs/designs/{domain}/{topic-slug}.md`、`docs/designs/**/*.md`、`target_design: {operation, domain, slug}` 構造化へ寄せた。
-- `docs/designs/README.md` の Design 配置表現（`designs/*.md`）を `designs/**/*.md` またはドメイン分割説明へ更新した。
+- `docs/designs/INDEX.md` の Design 配置表現（`designs/*.md`）を `designs/**/*.md` またはドメイン分割説明へ更新した。
 - Design 配下の二系統（実行単位: commands/skills/workflows、基盤: foundations/responsibilities/quality/integrity/local/authoring）を説明に含めた。
 - requirements/adr 配下の歴史記載（履歴マーカー付き）は例外として更新対象外とした。
 
@@ -94,6 +94,6 @@ TargetedDocsReport 型契約の原本は `docs/designs/integrity/integrity-contr
 旧 check_integrity.ts 側の対応（v2:REQ-0158 より移管、完了済み）。
 
 - `collectAllArtifactPaths`、`checkSpecReadmeIndexSync`、`checkUpdateNotesInDocs`、`scanned.Specs`、Design inventory 生成・照合処理を `docs/designs/*.md`（直下）から `docs/designs/**/*.md`（再帰）へ更新した。
-- Design本文の検査では `docs/designs/README.md` を除外する。
-- Design inventory/status 同期検査では `docs/designs/README.md` を対象とする。
+- Design本文の検査では `docs/designs/INDEX.md` を除外する。
+- Design inventory/status 同期検査では `docs/designs/INDEX.md` を対象とする。
 - Design 一覧との照合では Design status の重複確認ではなく、入口・読み込み契約との整合を確認する。

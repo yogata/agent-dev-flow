@@ -15,8 +15,8 @@ REQ 構造レビューの判定ロジック（REQ参照ID整合性、第一参�
 
 REQ体系の第一参照導線を確認する:
 
-- **(a) README 導線**: `docs/README.md` のワークフロー入口テーブルから現行 REQ への導線が正しいか
-- **(b) requirements/README.md 導線**: REQ インデックスが現行/廃止の実体と一致するか
+- **(a) README 導線**: `docs/INDEX.md` のワークフロー入口テーブルから現行 REQ への導線が正しいか
+- **(b) requirements/INDEX.md 導線**: REQ インデックスが現行/廃止の実体と一致するか
 
 ## 現行/廃止/世代境界確認
 

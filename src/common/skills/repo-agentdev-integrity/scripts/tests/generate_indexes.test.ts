@@ -454,7 +454,7 @@ describe("doc_decision template related_reqs initial value (REQ-059-004)", () =>
 });
 
 describe("readme-req-summary-table (REQ-057-018)", () => {
-  it("replaces docs/README.md readme-req-summary-table block with REQ ID + title rows", () => {
+  it("replaces docs/INDEX.md readme-req-summary-table block with REQ ID + title rows", () => {
     expect(README_REQ_SUMMARY_TABLE_BLOCK_ID).toBe("readme-req-summary-table");
     expect(README_REQ_SUMMARY_COUNT_BLOCK_ID).toBe("readme-req-summary-count");
     const original = [
@@ -466,7 +466,7 @@ describe("readme-req-summary-table (REQ-057-018)", () => {
       "| [REQ-001](requirements/REQ-001.md) | 旧手動行 |",
       "<!-- AUTOGEN:END -->",
       "",
-      "- [要件インデックス](requirements/README.md)",
+      "- [要件インデックス](requirements/INDEX.md)",
     ].join("\n");
     const rows = [
       { id: "REQ-001", relPath: "requirements/REQ-001.md", title: "文書体系" },

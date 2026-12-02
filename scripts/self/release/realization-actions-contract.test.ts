@@ -29,7 +29,7 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
 const TEMPLATE_REL =
   "src/common/commands/agentdev/templates/req-define/req-draft.md";
-const CONTRACTS_REL = "docs/designs/responsibilities/artifact-contracts.md";
+const CONTRACTS_REL = "docs/designs/responsibilities/references/req-draft-output.md";
 const DOC_MODEL_REL = "docs/designs/foundations/document-model.md";
 
 const EXPECTED_FIELDS: readonly string[] = [
@@ -259,7 +259,7 @@ describe("realization_actions note (document-model.md & artifact-contracts.md)",
       .split(/\r?\n/)
       .find((l) => l.includes("標準データモデル・詳細構造・realization_actions の分離"));
     expect(line).toBeDefined();
-    expect(line!).toContain("artifact-contracts.md「req_draft 出力構造」");
+    expect(line!).toContain("artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」");
   });
 });
 
@@ -280,7 +280,7 @@ describe("3-way field set alignment (template × schema owner × document model)
     const doc = read(DOC_MODEL_REL);
     // document-model.md delegates the detailed field structure to the schema
     // owner and must not re-declare a diverging field list.
-    expect(doc).toContain("artifact-contracts.md「req_draft 出力構造」");
+    expect(doc).toContain("artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」");
     const contracts = read(CONTRACTS_REL);
     const schemaOwnerSection = extractHeadingSection(contracts, "### realization_actions 構造");
     expect(schemaOwnerSection).toContain("正規所有");

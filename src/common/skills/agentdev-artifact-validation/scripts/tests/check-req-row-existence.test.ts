@@ -46,7 +46,7 @@ describe("isRequirementTablePath", () => {
 
   test("rejects non-table paths", () => {
     expect(isRequirementTablePath("docs/designs/x.md")).toBe(false);
-    expect(isRequirementTablePath("docs/requirements/README.md")).toBe(false);
+    expect(isRequirementTablePath("docs/requirements/INDEX.md")).toBe(false);
   });
 });
 

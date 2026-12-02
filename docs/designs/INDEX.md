@@ -1,4 +1,4 @@
-<!-- ADF-COVERS(implementation): REQ-001-025, REQ-001-026, REQ-001-028, REQ-001-065, REQ-001-069, REQ-052-012 -->
+<!-- ADF-COVERS(implementation): REQ-001-025, REQ-001-026, REQ-001-028, REQ-001-065, REQ-001-069, REQ-052-012, REQ-125-011 -->
 # Design インデックス
 
 Design ファイルは、REQ を満たすために現在採用している内部構造、内部動作、責務分担、データ構造、処理方式、規則、パラメータを記述する正規文書である（REQ-001）。
@@ -13,7 +13,7 @@ Design ファイルは、REQ を満たすために現在採用している内部
 後述の各 Design 一覧表の `status` 列で全 Design のライフサイクル状態を集約表示する。
 基盤Design（6ドメイン配下）の status を含め、全 Design の status を追跡対象とする。
 
-- **情報源**: 本ファイル（`docs/designs/README.md`）のみ
+- **情報源**: 本ファイル（`docs/designs/INDEX.md`）のみ
 - **status 値**: `draft` / `accepted` の2つ。新規 Design は `draft` で作成され、確定時に `accepted` へ遷移する
 - **更新タイミング**: case-ready / case-revise（draft 保存。保存実体は Capability Skill 委譲）、case-close（draft から accepted への昇格）の各工程で本ファイルの status 列を更新する。基盤Design も同一工程に従う
 - **欠落扱い**: `status` frontmatter を持たない Design は `accepted` 相当として扱う

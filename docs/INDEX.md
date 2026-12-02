@@ -1,3 +1,4 @@
+<!-- ADF-COVERS(implementation): REQ-010-078, REQ-091-003, REQ-125-011 -->
 # ドキュメント入口
 
 AgentDevFlow の基本原則と管理方式は [DEC-001](decisions/DEC-001.md) と [憲章](guides/charter.md) を参照。
@@ -111,11 +112,11 @@ REQ: 78件
 | [REQ-126](requirements/REQ-126.md) | .agentdev/ の正規構造と版をまたぐ移行基盤 |
 <!-- AUTOGEN:END -->
 
-- [要件インデックス](requirements/README.md)
+- [要件インデックス](requirements/INDEX.md)
 
 ## Decision
 
-現行 Decision の件数と状態別内訳は [Decision インデックス](decisions/README.md) の集計を正とする。
+現行 Decision の件数と状態別内訳は [Decision インデックス](decisions/INDEX.md) の集計を正とする。
 
 <!-- AUTOGEN:BEGIN:id=readme-decision-summary-table -->
 | Decision | タイトル |
@@ -177,7 +178,7 @@ REQ: 78件
 ## 設計（Design）
 
 Design は 3 層構造（commands / skills / workflows）と基盤 6 ドメイン（foundations / responsibilities / quality / integrity / local / authoring）を持つ。
-詳細は [Design インデックス](designs/README.md) 参照。
+詳細は [Design インデックス](designs/INDEX.md) 参照。
 
 ### 横断 Design（`designs/workflows/`）
 
@@ -203,7 +204,7 @@ Design は 3 層構造（commands / skills / workflows）と基盤 6 ドメイ�
 
 基盤 Design は 6 ドメインで構成する。
 各ドメイン直下に主要 Design を置き、詳細・実装固有事項は `references/` サブディレクトリへ分離する。
-status（draft / accepted）を含む完全一覧は [Design インデックス](designs/README.md) を正とする。
+status（draft / accepted）を含む完全一覧は [Design インデックス](designs/INDEX.md) を正とする。
 
 #### foundations/（基盤モデル）
 
@@ -273,11 +274,11 @@ status（draft / accepted）を含む完全一覧は [Design インデックス]
 ## Report
 
 監査・評価・観測記録は Report として `docs/reports/` へ分離している。
-Report は Design インデックスの管理対象外である（`designs/README.md`「Report の分離」参照）。
+Report は Design インデックスの管理対象外である（`designs/INDEX.md`「Report の分離」参照）。
 
 ## ガイド
 
-- [ガイド入口](guides/README.md)
+- [ガイド入口](guides/INDEX.md)
 - [憲章](guides/charter.md)
 - [クイックスタート](guides/quickstart.md)
 - [コマンド選択](guides/command-selection.md)

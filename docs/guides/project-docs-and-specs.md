@@ -31,7 +31,7 @@ Project Contract は Project の現在契約を論理的に再構成する情報
 要件定義の永続基準。
 システムが満たすべき要件を記述する。
 
-- 現行 REQ の一覧、範囲は `docs/requirements/README.md` を正とする
+- 現行 REQ の一覧、範囲は `docs/requirements/INDEX.md` を正とする
 
 > 本ガイドでは REQ の件数・番号範囲を複製しない（REQ の増減に追従しないため）。
 
@@ -43,10 +43,10 @@ Project Contract は Project の現在契約を論理的に再構成する情報
 将来の設計、運用、文書システムを制約する決定とその背景を記録する。
 
 - 現行 Decision は DEC-001〜 の番号範囲を使用する
-- 後継関係は Decision Map（`docs/decisions/README.md`）を参照のこと
+- 後継関係は Decision Map（`docs/decisions/INDEX.md`）を参照のこと
 - 承認済み Decision の決定内容は安定して維持する。変更が必要な場合は新規 Decision を作成する
 - 参照の方向は「参照関係のルール」節を参照する
-- 一覧は `docs/decisions/README.md` に索引がある（現行基準ビュー）
+- 一覧は `docs/decisions/INDEX.md` に索引がある（現行基準ビュー）
 
 ## Design（現在設計）
 
@@ -57,7 +57,7 @@ Project Contract は Project の現在契約を論理的に再構成する情報
 リポジトリ内部の設計文書であり、実行時配布物の依存先ではない。
 監査・評価・観測記録は Report として `docs/reports/` へ分離する。
 
-> 現行 Design の一覧は `docs/designs/README.md`（Design インデックス）を正とする。
+> 現行 Design の一覧は `docs/designs/INDEX.md`（Design インデックス）を正とする。
 > 本ガイドでは Design 一覧を複製しない。
 
 ## Report（監査、観測記録）
@@ -65,7 +65,7 @@ Project Contract は Project の現在契約を論理的に再構成する情報
 **格納先**: `docs/reports/**/*.md`
 
 監査、評価、観測の事実記録。
-Design の管理対象から分離されており、分離の規約は `docs/designs/README.md`「Report の分離」を参照する。
+Design の管理対象から分離されており、分離の規約は `docs/designs/INDEX.md`「Report の分離」を参照する。
 
 ## Knowledge（Project Knowledge）
 

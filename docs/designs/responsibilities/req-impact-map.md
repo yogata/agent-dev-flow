@@ -120,11 +120,11 @@ IR-023（Integrity artifact validator drift）は prose-only 規則であり、�
 
 ### IR-020 削除に伴う交叉参照再配置
 
-IR-020（基準既知（baseline-known）と新規 finding の区別）は独立の機械検出を持たず、検出器名義は IR-055（checkRuntimeUnresolvedReference）と共用であった。baseline 運用契約は Epic #4126 Phase 4（REQ-010-074/079）で撤廃され、その経緯と現行運用は integrity-contracts.md「baseline 分類・免除機構の撤廃」節と「IR-020 移管に伴う追記」節が所有する。規則文書は物理削除した。check_integrity.ts annotateIrIds の IR-020 名義は検出挙動不変の参照整理として除去し、IR-055 共用名義は維持した。
+IR-020（基準既知（baseline-known）と新規 finding の区別）は独立の機械検出を持たず、検出器名義は IR-055（checkRuntimeUnresolvedReference）と共用であった。baseline 運用契約は Epic #4126 Phase 4（REQ-010-074/079）で撤廃され、その経緯と現行運用は integrity-contracts.md references/ir-governance.md「baseline 分類・免除機構の撤廃」節と references/execution-profiles.md「IR-020 移管に伴う追記」節が所有する。規則文書は物理削除した。check_integrity.ts annotateIrIds の IR-020 名義は検出挙動不変の参照整理として除去し、IR-055 共用名義は維持した。
 
 | 旧交叉参照 | 旧タイトル | 再配置元 | 再配置日 | 後継 |
 |---|---|---|---|---|
-| `IR-020` | 基準既知（baseline-known）と新規 finding の区別 | integrity-rule-catalog.md ルールインデックス AUTOGEN（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts annotateIrIds の IR-020 名義 | 2026-11-15 | integrity-contracts.md「baseline 分類・免除機構の撤廃」節・「IR-020 移管に伴う追記」節 |
+| `IR-020` | 基準既知（baseline-known）と新規 finding の区別 | integrity-rule-catalog.md ルールインデックス AUTOGEN（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts annotateIrIds の IR-020 名義 | 2026-11-15 | integrity-contracts.md references/ir-governance.md「baseline 分類・免除機構の撤廃」節・references/execution-profiles.md「IR-020 移管に伴う追記」節 |
 
 ### IR-009/014/021/046/054/057/065/066 削除に伴う交叉参照再配置
 
@@ -137,7 +137,7 @@ IR-009（旧 namespace 残存）、IR-014（reference/ 残存検出）、IR-021�
 | `IR-014` | reference/ 残存検出 | 影響マトリクス REQ-002/REQ-037 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteReferenceDirs | 2026-11-18 | なし（SKILL frontmatter 検査の obsolete reference/ 判定も同時削除） |
 | `IR-021` | 廃止済み skill 参照検出 | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkAbolishedSkillReferences | 2026-11-18 | なし（同上） |
 | `IR-046` | consumer-generated リポジトリ種別誤検知防止 | 影響マトリクス REQ-009 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・lib/distribution-boundary-rules.ts checkIr046 | 2026-11-18 | なし（IR-048 は存続。IR-047 は削除済み・上方の交叉参照再配置節参照） |
-| `IR-054` | draft Design 放置検出 | 影響マトリクス REQ-001 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkDraftSpecStaleness | 2026-11-18 | docs/designs/README.md status 列追跡 + case-close Design 確定工程 |
+| `IR-054` | draft Design 放置検出 | 影響マトリクス REQ-001 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkDraftSpecStaleness | 2026-11-18 | docs/designs/INDEX.md status 列追跡 + case-close Design 確定工程 |
 | `IR-057` | obsolete-spec-path-after-domain-split | 影響マトリクス REQ-001/REQ-009/REQ-036 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteSpecPath・check_changed_docs.ts IR-057 validator | 2026-11-18 | なし（data/obsolete-path-map.yaml も同時削除） |
 | `IR-065` | obsolete-vocabulary-current-use | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteVocabulary | 2026-11-18 | なし（data/obsolete-vocabulary-map.yaml も同時削除。vocabulary-registry 対照表運用は存続） |
 | `IR-066` | legacy-path-removed-name | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteVocabulary / checkDocsDesignsLegacyPathDeclarations | 2026-11-18 | なし（同上） |

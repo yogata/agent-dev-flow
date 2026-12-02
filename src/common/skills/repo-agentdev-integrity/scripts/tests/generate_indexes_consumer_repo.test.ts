@@ -79,7 +79,7 @@ function buildConsumerShape(root: string): void {
   // マーカーなし）と同一の形状。
   writeReqFile(join(root, "docs", "requirements"), "REQ-001");
   writeFile(
-    join(root, "docs", "requirements", "README.md"),
+    join(root, "docs", "requirements", "INDEX.md"),
     [
       "# Requirements",
       "",
@@ -90,7 +90,7 @@ function buildConsumerShape(root: string): void {
     ].join("\n"),
   );
   writeFile(
-    join(root, "docs", "README.md"),
+    join(root, "docs", "INDEX.md"),
     [
       "# docs",
       "",
@@ -112,7 +112,7 @@ describe("generate_indexes on consumer-shaped repo (rules dir absent)", () => {
   it("exits 0, writes nothing, and records skips instead of failing (Issue #3897)", () => {
     buildConsumerShape(consumerRoot);
     const before = readFileSync(
-      join(consumerRoot, "docs", "requirements", "README.md"),
+      join(consumerRoot, "docs", "requirements", "INDEX.md"),
       "utf-8",
     );
 
@@ -123,14 +123,14 @@ describe("generate_indexes on consumer-shaped repo (rules dir absent)", () => {
     expect(result.stdout).toContain("integrity structure absent, skipping");
     expect(result.stdout).toContain("no changes (already up-to-date)");
     const after = readFileSync(
-      join(consumerRoot, "docs", "requirements", "README.md"),
+      join(consumerRoot, "docs", "requirements", "INDEX.md"),
       "utf-8",
     );
     expect(after).toBe(before);
   });
 
   it("still regenerates AUTOGEN-marked regions present in the consumer", () => {
-    const reqReadmePath = join(consumerRoot, "docs", "requirements", "README.md");
+    const reqIndexPath = join(consumerRoot, "docs", "requirements", "INDEX.md");
     const marked = [
       "# Requirements",
       "",
@@ -145,24 +145,24 @@ describe("generate_indexes on consumer-shaped repo (rules dir absent)", () => {
       "<!-- AUTOGEN:END -->",
       "",
     ].join("\n");
-    writeFileSync(reqReadmePath, marked, "utf-8");
+    writeFileSync(reqIndexPath, marked, "utf-8");
 
     const result = runGenerator(consumerRoot);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("[generate_indexes] updated:");
-    const updated = readFileSync(reqReadmePath, "utf-8");
+    const updated = readFileSync(reqIndexPath, "utf-8");
     expect(updated).toContain("REQ-001");
     expect(updated).not.toContain("REQ-999");
     expect(updated).not.toContain("old caption");
   });
 
   it("regenerates present regions independently when markers are partial (PR #3898 regression)", () => {
-    // req-active-table マーカー欠落の consumer README: 既存領域の STALE
+    // req-active-table マーカー欠落の consumer INDEX: 既存領域の STALE
     // 内容を再生成し、欠落マーカーは IR-061 と同一の適用範囲で記録して隠さない。
-    const reqReadmePath = join(consumerRoot, "docs", "requirements", "README.md");
+    const reqIndexPath = join(consumerRoot, "docs", "requirements", "INDEX.md");
     writeFileSync(
-      reqReadmePath,
+      reqIndexPath,
       [
         "# Requirements",
         "",
@@ -178,22 +178,22 @@ describe("generate_indexes on consumer-shaped repo (rules dir absent)", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain(
-      "REQ README AUTOGEN markers not found: req-active-table",
+      "REQ INDEX AUTOGEN markers not found: req-active-table",
     );
     expect(result.stdout).toContain("integrity structure absent, skipping");
     expect(result.stdout).toContain("[generate_indexes] updated:");
-    const updated = readFileSync(reqReadmePath, "utf-8");
+    const updated = readFileSync(reqIndexPath, "utf-8");
     expect(updated).toContain("以下1件");
     expect(updated).not.toContain("STALE COUNT");
   });
 });
 
 describe("generate_indexes on producer-shaped repo (rules dir present)", () => {
-  it("keeps fail-fast when REQ README AUTOGEN markers are missing", () => {
+  it("keeps fail-fast when REQ INDEX AUTOGEN markers are missing", () => {
     const producerRoot = join(TEMP_ROOT, "producer-strict");
     writeReqFile(join(producerRoot, "docs", "requirements"), "REQ-001");
     writeFile(
-      join(producerRoot, "docs", "requirements", "README.md"),
+      join(producerRoot, "docs", "requirements", "INDEX.md"),
       "# Requirements\n\nmarkers removed\n",
     );
     writeFile(
@@ -222,20 +222,20 @@ describe("generate_indexes on producer-shaped repo (rules dir present)", () => {
         "",
       ].join("\n"),
     );
-    // docs/README.md は REQ README より後段のため、本 test の対象外
+    // docs/INDEX.md は REQ INDEX より後段のため、本 test の対象外
     // （欠落のまま到達しない）。
 
     const result = runGenerator(producerRoot);
 
     expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain("REQ README AUTOGEN markers not found");
+    expect(result.stderr).toContain("REQ INDEX AUTOGEN markers not found");
   });
 
   it("keeps fail-fast when the rules dir has no IR-*.md files", () => {
     const producerRoot = join(TEMP_ROOT, "producer-empty-rules");
     writeReqFile(join(producerRoot, "docs", "requirements"), "REQ-001");
     writeFile(
-      join(producerRoot, "docs", "requirements", "README.md"),
+      join(producerRoot, "docs", "requirements", "INDEX.md"),
       "# Requirements\n",
     );
     mkdirp(join(producerRoot, "docs", "designs", "integrity", "rules"));
@@ -256,7 +256,7 @@ describe("generate_indexes on broken producer shape (rules dir absent, producer 
     const brokenProducerRoot = join(TEMP_ROOT, "producer-rules-dir-absent");
     writeReqFile(join(brokenProducerRoot, "docs", "requirements"), "REQ-001");
     writeFile(
-      join(brokenProducerRoot, "docs", "requirements", "README.md"),
+      join(brokenProducerRoot, "docs", "requirements", "INDEX.md"),
       "# Requirements\n",
     );
     writeFile(
@@ -295,7 +295,7 @@ describe("generate_indexes on broken producer shape (rules dir absent, producer 
     const brokenProducerRoot = join(TEMP_ROOT, "producer-rule-ownership-only");
     writeReqFile(join(brokenProducerRoot, "docs", "requirements"), "REQ-001");
     writeFile(
-      join(brokenProducerRoot, "docs", "requirements", "README.md"),
+      join(brokenProducerRoot, "docs", "requirements", "INDEX.md"),
       "# Requirements\n",
     );
     writeFile(

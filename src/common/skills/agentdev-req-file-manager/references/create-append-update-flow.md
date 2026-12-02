@@ -14,7 +14,7 @@ SKILL.md 本文では3モードの要点のみを提示し、個別の操作条�
 | 採番 | 最大REQ番号+1で採番 |
 | パス | `docs/requirements/REQ-{NNNN}.md` |
 | README | `docs/requirements<README>.md` のインデックスに新規REQを追加 |
-| ドキュメントハブ | `docs/README.md` の Requirements セクションに新規REQを追加 |
+| ドキュメントハブ | `docs/INDEX.md` の Requirements セクションに新規REQを追加 |
 
 ### APPEND（既存要件への追加）
 
@@ -23,7 +23,7 @@ SKILL.md 本文では3モードの要点のみを提示し、個別の操作条�
 | 条件 | 既存のREQファイルに新しい要件行を追加する場合 |
 | 操作 | 既存REQファイルの「要件」テーブルに行追記 |
 | frontmatter | `updated` フィールドを現在日時に更新 |
-| ドキュメントハブ | `docs/README.md` の該当REQエントリを更新（必要に応じて） |
+| ドキュメントハブ | `docs/INDEX.md` の該当REQエントリを更新（必要に応じて） |
 
 #### 廃止宣言 APPEND の precedent 利用
 
@@ -45,7 +45,7 @@ precedentに従うことで書式設計のコストを削減し、REQ間で廃�
 | 条件 | 既存のREQファイルの特定セクションを修正する場合 |
 | 操作 | 該当セクションの内容を更新 |
 | frontmatter | `updated` フィールドを現在日時に更新 |
-| ドキュメントハブ | `docs/README.md` の該当REQエントリを更新（必要に応じて） |
+| ドキュメントハブ | `docs/INDEX.md` の該当REQエントリを更新（必要に応じて） |
 
 ## 状況判定基準
 

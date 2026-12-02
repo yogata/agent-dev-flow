@@ -38,7 +38,7 @@ PR 本文読取記述、design-lifecycle-application.md の旧昇格条件文言
 ### 評価と記録
 
 - 各候補について、当該 Case の実装・検証結果と Design の現在構造との整合を確認し、
-  昇格（draft → accepted、designs/README.md status 列の同時更新）または見送りを確定する。
+  昇格（draft → accepted、designs/INDEX.md status 列の同時更新）または見送りを確定する。
   整合確認の証拠は STEP-3-1（docs 検証・局所確認）の「Design 本文と実装の最終矛盾確認」
   結果に基づき、根拠を対応記録コメントへ残す（adversarial-review F3）
 - 判定器（agentdev-artifact-semantics finalize）は、対応宣言・検証資料の実在と対応の成立という
