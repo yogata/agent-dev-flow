@@ -7,7 +7,7 @@ Codex ホスト向けの接続を配置する領域である。ホスト接続�
 | パス | 内容 |
 |---|---|
 | `skill-discovery/` | Skill 探索・読込と公開 command 入口の接続。共通原本の契約（`src/common/skills/agentdev-skill-resolution/`）へ、Codex 公開入口（`.agents/skills/`）と指定 workspace の束縛を行う接続。解決規則は共通原本側に置き、本領域では重複実装しない |
-| `github/` | GitHub 接続 adapter。Custom Tool を登録できない Codex のために共通の agentdev_gh 操作契約（engine・VERIFY）を提供する接続。Codex の GitHub プラグイン（GitHub hosted MCP server）への対応付け（`codex-plugin-mapping.ts`）、プラグインへの呼出し手段（`codex-mcp-transport.ts`）、adapter の入口（`agentdev-gh-adapter.ts`）で構成する。操作契約・fail-closed ゲートは共通 Tool engine が所有し、本領域は接続の配線のみを担う |
+| `github/` | GitHub 接続 adapter。Custom Tool を登録できない Codex のために共通の agentdev_gh 操作契約（engine・VERIFY）を提供する接続。操作の対応付け（`codex-plugin-mapping.ts`）、認可済み GitHub プラグインとの標準入出力を使う接続（`codex-stdio-transport.ts`）、adapter の入口（`agentdev-gh-adapter.ts`）で構成する。操作契約・fail-closed ゲートは共通 Tool engine が所有し、本領域は接続の配線のみを担う |
 | `document-management.md` | 文書管理の接続指示。Codex 上で command を適用する際の workspace 確認・command 全文の適用・全条件適用・副作用前の拒否規則 |
 
 ## 公開入口

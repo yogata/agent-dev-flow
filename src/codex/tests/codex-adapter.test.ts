@@ -152,6 +152,26 @@ function rmrf(p: string): void {
 }
 
 describe("Codex adapter / プラグイン経路（既定）の操作契約", () => {
+  test("書込みの中継失敗は結果不明として自動再試行しない", async () => {
+    let calls = 0;
+    const transport: PluginTransport = { async invoke() {
+      calls++;
+      return { ok: false, kind: "operation-failed", error: "connection lost" };
+    } };
+    const root = makeTempRoot();
+    try {
+      const step = mainOperationSequence("1").find((item) => item.operation === "issue_create");
+      if (!step) throw new Error("missing issue_create fixture");
+      const surface = createAgentdevGhRouteAdapterSurface(depsWithTransport(transport));
+      const result = await surface({ request: { operation: step.operation, ...step.args } }, root);
+      const parsed = JSON.parse(result.output);
+      expect(parsed.ok).toBe(false);
+      expect(parsed.failure.retryable).toBe(false);
+      expect(calls).toBe(1);
+    } finally {
+      rmrf(root);
+    }
+  });
   test("主要操作系列（コメント削除を除く）が engine の VERIFY を通過する", async () => {
     const stub = createPluginFaceStub();
     const surface = createAgentdevGhRouteAdapterSurface(depsWithTransport(stub.transport));
@@ -202,19 +222,19 @@ describe("Codex adapter / プラグイン経路（既定）の操作契約", () 
     }
   });
 
-  test("トークン未設定のプラグイン経路は操作の前に停止する（plugin-unavailable）", async () => {
+  test("中継の入力が閉じた場合は失敗する", async () => {
     const root = makeTempRoot();
     try {
       const deps: AgentdevGhRouteAdapterDeps = {
         host: "codex",
-        createPluginRunnerOf: (repo) => createCodexPluginRouteRunner(repo, null),
+        createPluginRunnerOf: (repo) => createCodexPluginRouteRunner(repo),
         resolveRepo: () => ({ repo: REPO }),
       };
       const r = await runAgentdevGhRouteAdapter(deps, root, { operation: "issue_read", number: 1 });
       expect(r.ok).toBe(false);
       if (!r.ok) {
         expect(r.failure.kind).toBe("operation-failed");
-        expect(r.failure.detail).toContain("GITHUB_PAT_TOKEN is not set");
+        expect(r.failure.detail).toContain("response stream closed");
       }
     } finally {
       rmrf(root);
@@ -242,16 +262,18 @@ describe("Codex adapter / CLI の実起動", () => {
     expect(parsed.failure.kind).toBe("invalid-input");
   });
 
-  test("プラグイン経路・トークンなしは plugin 停止の JSON を出して終了 1", () => {
+  test("プラグイン経路の中継入力が閉じた場合は失敗する", () => {
     const root = makeTempRoot();
     try {
       const requestFile = path.join(root, "request.json");
       fs.writeFileSync(requestFile, JSON.stringify({ operation: "issue_read", number: 1 }));
       const r = runCli(["--input", requestFile], root, { AGENTDEV_GH_REPO: REPO, GITHUB_PAT_TOKEN: "" });
       expect(r.status).toBe(1);
-      const parsed = JSON.parse(r.stdout) as { ok: boolean; failure: { kind: string; detail: string } };
+      const newline = r.stdout.indexOf("\n");
+      expect(JSON.parse(r.stdout.slice(0, newline)).type).toBe("plugin_call");
+      const parsed = JSON.parse(r.stdout.slice(newline + 1)) as { ok: boolean; failure: { kind: string; detail: string } };
       expect(parsed.ok).toBe(false);
-      expect(parsed.failure.detail).toContain("GITHUB_PAT_TOKEN is not set");
+      expect(parsed.failure.detail).toContain("response stream closed");
     } finally {
       rmrf(root);
     }

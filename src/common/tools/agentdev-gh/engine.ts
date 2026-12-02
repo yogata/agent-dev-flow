@@ -245,12 +245,12 @@ async function callRunner(
   request: GhRunnerRequest,
 ): Promise<
   | { readonly ok: true; readonly payload: unknown }
-  | { readonly ok: false; readonly error: string; readonly failureClass: GhRunnerFailureClass }
+  | { readonly ok: false; readonly error: string; readonly failureClass: GhRunnerFailureClass; readonly retryable?: boolean }
 > {
   try {
     const reply = await runner.run(request);
     if (reply.ok) return { ok: true, payload: reply.payload };
-    return { ok: false, error: reply.error, failureClass: reply.failureClass };
+    return { ok: false, error: reply.error, failureClass: reply.failureClass, ...(reply.retryable === undefined ? {} : { retryable: reply.retryable }) };
   } catch (e) {
     return {
       ok: false,
@@ -308,10 +308,11 @@ export async function executeOperation(
   }
   const run = await callRunner(env.runner, spec.buildRequest(validated.request));
   if (!run.ok) {
+    const isSideEffect = CATALOG_BY_OPERATION.get(spec.operation)?.kind === "side-effect";
     return fail(
       spec.operation,
       run.failureClass,
-      run.failureClass !== "verification-incomplete" && run.failureClass !== "path-unresolvable",
+      !(isSideEffect && run.retryable === false) && run.failureClass !== "verification-incomplete" && run.failureClass !== "path-unresolvable",
       `operation execution failed (${run.failureClass}): ${run.error}`,
     );
   }

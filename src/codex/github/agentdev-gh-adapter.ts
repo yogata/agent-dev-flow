@@ -3,7 +3,7 @@
 // Codex は Custom Tool を登録できないため、GitHub 操作は本 adapter が共通の
 // agentdev_gh 操作契約（engine・操作スペック・VERIFY）を提供する。実行経路は
 // 導入先リポジトリの .agentdev/config/github-route.json から解決し、既定は
-// プラグイン経路（Codex の GitHub プラグイン = GitHub hosted MCP server）、
+// プラグイン経路（Codex の認可済み GitHub プラグイン）、
 // 利用者の明示判断による切替後は gh 経路（既存の gh 用 runner）を使う。
 // agent は本ファイルを導入先リポジトリ root から bun で起動する:
 //   bun .agents/agentdev/codex/github/agentdev-gh-adapter.ts --input request.json
@@ -18,17 +18,16 @@ import {
 import { runAgentdevGhAdapterCli } from "../../common/tools/agentdev-gh/route-adapter-cli.ts";
 import { createPluginRunner } from "../../common/tools/agentdev-gh/plugin-runner.ts";
 import type { GhRunner } from "../../common/tools/agentdev-gh/runner.ts";
-import { CODEX_GITHUB_MCP_TOKEN_ENV, createCodexMcpTransport } from "./codex-mcp-transport.ts";
+import { createCodexStdioTransport } from "./codex-stdio-transport.ts";
 import { createCodexPluginMapping } from "./codex-plugin-mapping.ts";
 
 /** プラグイン経路の runner（Codex の mapping と transport を組む）。 */
 export function createCodexPluginRouteRunner(
   repo: string,
-  token: string | null = process.env[CODEX_GITHUB_MCP_TOKEN_ENV] ?? null,
 ): GhRunner {
   return createPluginRunner(
     createCodexPluginMapping({ repo }),
-    createCodexMcpTransport({ token }),
+    createCodexStdioTransport(process.stdin, process.stdout),
   );
 }
 
@@ -53,4 +52,5 @@ if (import.meta.main) {
       stdout: (t) => process.stdout.write(`${t}\n`),
     },
   );
+  process.stdin.destroy();
 }

@@ -73,8 +73,8 @@ export interface PluginMappingContext {
 
 const STOPPED_CLASS: GhRunnerFailureClass = "operation-failed";
 
-function stopped(error: string): GhRunnerReply {
-  return { ok: false, error, exitCode: null, failureClass: STOPPED_CLASS };
+function stopped(error: string, retryable?: boolean): GhRunnerReply {
+  return { ok: false, error, exitCode: null, failureClass: STOPPED_CLASS, ...(retryable === undefined ? {} : { retryable }) };
 }
 
 /** PluginMapping と PluginTransport を既存の runner 契約へ接続する。 */
@@ -100,7 +100,7 @@ export function createPluginRunner(
       for (const call of calls) {
         const reply = await transport.invoke(call);
         if (!reply.ok) {
-          return stopped(reply.error);
+          return stopped(reply.error, reply.kind === "operation-failed" ? false : undefined);
         }
         payloads.push(reply.payload);
       }
@@ -110,7 +110,7 @@ export function createPluginRunner(
           if (next === null) break;
           const reply = await transport.invoke(next);
           if (!reply.ok) {
-            return stopped(reply.error);
+            return stopped(reply.error, reply.kind === "operation-failed" ? false : undefined);
           }
           payloads.push(reply.payload);
         }

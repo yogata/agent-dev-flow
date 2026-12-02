@@ -14,6 +14,14 @@ adapter を導入先リポジトリの root から bun で起動する。要求�
 - Codex: `bun .agents/agentdev/codex/github/agentdev-gh-adapter.ts --input request.json`
 - Antigravity: `bun .agents/agentdev/antigravity/github/agentdev-gh-adapter.ts --input request.json`
 
+Codex のプラグイン経路では adapter の標準出力に `type: plugin_call` の JSON 行が現れたら、Codex の認可済み GitHub プラグインで `call` が示す操作を実行し、同じ `id` の `type: plugin_reply` を標準入力へ JSON 行として返す。成功は `reply: {"ok": true, "payload": ...}`、実行できない場合は `reply: {"ok": false, "kind": "operation-unsupported", "error": ...}` とする。処理の完了まで同じプロセスを維持し、最終の構造化結果を受け取る。書込み結果が不明な場合は再実行せず失敗を返す。
+
+標準入力の行長に収まらない場合は、返す JSON 行全体を 500 文字程度に分割し、各部分を `{"type":"plugin_reply_chunk","id":1,"chunk":"...","final":false}` の JSON 行で順に送る。最後の部分だけ `final: true` にする。`id` は要求の値を使い、途中で別の応答を混ぜない。
+
+`call` の `tool` と `args` は JSON として読み取り、そのまま Codex の GitHub プラグインへ渡す。本文などの引数を手で転記・整形しない。結果の `structuredContent` を `payload` に入れる。操作の引数変換と応答解釈は adapter が行う。
+
+書込みの `call` も Codex の GitHub プラグインにそのまま渡し、結果の `structuredContent` を `payload` に入れる。adapter は必要な読取りを続けて要求し、既存の検証を行う。呼出し結果が不明な場合は失敗を返し、書込みを再実行しない。
+
 副作用操作（Issue・PR・Comment・Release の作成・更新・削除）は、OpenCode と同じく実行前に利用者の承認を得てから起動する（承認の判断は workflow と利用者側に留まり、adapter は判定しない）。書き込みは adapter 内の読戻し照合を通過した場合のみ成功になる（fail-closed）。
 
 ## 実行経路の解決

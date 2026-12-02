@@ -51,7 +51,7 @@ export const CODEX_PLUGIN_CAPABILITIES: readonly CodexPluginCapability[] = [
   { operation: "pr_changed_files", supported: true, tools: ["pull_request_read"], evidence: "pull_request_read (method get_files) lists changed files with page/perPage" },
   { operation: "pr_mergeable", supported: true, tools: ["pull_request_read"], evidence: "pull_request_read (method get) exposes mergeable (true/false/null) for observation" },
   { operation: "pr_update", supported: true, tools: ["update_pull_request"], evidence: "update_pull_request accepts title/body by pullNumber" },
-  { operation: "issue_list", supported: true, tools: ["list_issues"], evidence: "list_issues filters by state/labels with perPage=100; the search axis stays unmapped (empty plan)" },
+  { operation: "issue_list", supported: true, tools: ["list_issues", "search_issues"], evidence: "list and title search filter by repository, state and labels with perPage=100" },
   { operation: "issue_reopen", supported: true, tools: ["issue_read", "issue_write"], evidence: "issue_write (method update) accepts state open" },
   { operation: "comment_create", supported: true, tools: ["add_issue_comment"], evidence: "add_issue_comment accepts body by issue_number" },
   { operation: "comment_list", supported: true, tools: ["issue_read"], evidence: "issue_read (method get_comments) lists comments with page/perPage" },
@@ -310,13 +310,18 @@ export function createCodexPluginMapping(
         ];
       }
       case "issue_list": {
-        // search 軸は tool face の自然言語検索と意味が異なるため対応しない
-        // （空 plan で停止し、暗黙の意味変化を起こさない）。
         const search = str(args.search);
-        if (search !== null && search.length > 0) return [];
         const state = args.state === "open" || args.state === "closed" ? args.state : null;
         const labels = stringArrayOf(args.labels);
         const serverLabels = args.role === "tracking" ? [TRACKING_ROLE_LABEL, ...labels] : labels;
+        if (search !== null && search.length > 0) {
+          if (base === null) return [];
+          const terms = [`repo:${context.repo}`, "is:issue"];
+          if (state !== null) terms.push(`state:${state}`);
+          terms.push(search, "in:title");
+          for (const label of serverLabels) terms.push(label.includes(" ") ? `label:"${label}"` : `label:${label}`);
+          return [{ tool: "search_issues", args: { q: terms.join(" "), perPage: LIST_PER_PAGE } }];
+        }
         const list: Record<string, unknown> = { perPage: LIST_PER_PAGE };
         if (state !== null) list.state = state;
         if (serverLabels.length > 0) list.labels = serverLabels;

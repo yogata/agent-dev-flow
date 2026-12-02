@@ -454,10 +454,12 @@ describe("Codex GitHub プラグイン対応付け", () => {
     expect(issue.labels).toEqual([{ name: "tracking" }, { name: "new-area" }]);
   });
 
-  test("issue_list の search 軸は tool face と意味が異なるため空 plan で停止する", async () => {
+  test("issue_list の search 軸を対象 repo のタイトル検索に渡す", async () => {
     const { reply, calls } = await runOp("issue_list", { search: "test title" }, () => []);
-    expect(calls).toHaveLength(0);
-    expect(reply.ok).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].tool).toBe("search_issues");
+    expect(calls[0].args.q).toContain("test title in:title");
+    expect(reply.ok).toBe(true);
   });
 
   for (const operation of UNSUPPORTED_OPERATIONS) {

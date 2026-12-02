@@ -41,6 +41,7 @@ export type GhRunnerReply =
       readonly error: string;
       readonly exitCode: number | null;
       readonly failureClass: GhRunnerFailureClass;
+      readonly retryable?: boolean;
     };
 
 /**

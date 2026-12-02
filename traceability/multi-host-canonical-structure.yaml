@@ -66,9 +66,15 @@ implementation:
   src/codex/github/codex-plugin-mapping.ts:
     - REQ-099-023
     - REQ-099-035
-  src/codex/github/codex-mcp-transport.ts:
+  src/codex/github/codex-plugin-reads.ts:
     - REQ-099-023
-    - REQ-099-032
+    - REQ-099-035
+  src/codex/github/codex-plugin-writes.ts:
+    - REQ-099-023
+    - REQ-099-035
+  src/codex/github/codex-stdio-transport.ts:
+    - REQ-099-023
+    - REQ-099-035
   src/codex/github/agentdev-gh-adapter.ts:
     - REQ-099-023
     - REQ-099-035
@@ -158,9 +164,9 @@ verification:
   src/codex/tests/codex-plugin-mapping.test.ts:
     - REQ-099-023
     - REQ-099-035
-  src/codex/tests/codex-mcp-transport.test.ts:
+  src/codex/tests/codex-stdio-transport.test.ts:
     - REQ-099-023
-    - REQ-099-032
+    - REQ-099-035
   src/codex/tests/codex-adapter.test.ts:
     - REQ-099-023
     - REQ-099-032
