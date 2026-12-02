@@ -13,7 +13,41 @@ implementation:
   src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-015
     - REQ-125-019
+    - REQ-125-013
+  # Wave-2 unit #4305
+  src/common/skills/agentdev-adversarial-review/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-command-authoring/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-skill-authoring/SKILL.md:
+    - REQ-125-013
+    - REQ-125-016
+  src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md:
+    - REQ-125-016
+  src/common/skills/agentdev-adversarial-review/references/consensus-and-output.md:
+    - REQ-125-016
+  src/common/skills/agentdev-adversarial-review/references/deliberation-operations.md:
+    - REQ-125-016
+  src/common/skills/agentdev-adversarial-review/references/review-strategy.md:
+    - REQ-125-016
+  src/common/skills/agentdev-command-authoring/references/command-authoring-standards.md:
+    - REQ-125-016
+  src/common/skills/agentdev-command-authoring/references/compat-and-runtime-path.md:
+    - REQ-125-016
+  src/common/skills/agentdev-command-authoring/references/delegation-standards.md:
+    - REQ-125-016
+  src/common/skills/agentdev-command-authoring/references/review-checklist.md:
+    - REQ-125-016
+  src/common/skills/agentdev-skill-authoring/references/design-principles.md:
+    - REQ-125-016
+  src/common/skills/agentdev-skill-authoring/references/placement-and-granularity.md:
+    - REQ-125-016
+  src/common/skills/agentdev-skill-authoring/references/triggers-and-disclosure.md:
+    - REQ-125-016
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015
     - REQ-125-019
+    - REQ-125-013
