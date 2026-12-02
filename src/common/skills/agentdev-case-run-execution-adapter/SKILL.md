@@ -50,7 +50,7 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ## adversarial-review 統合（case-run: adapter 委譲内）
 
-実装方針形成、review 呼出、結果反映、blocked 遷移の実行時参照。正規原本は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節、実行手続の原本は references/adversarial-review-integration.md（本 SKILL.md は重複定義しない）。要点（正は Design と reference）: 最初の実装変更前に実施し、既確定文書を実現する内部選択として実装方針を形成（case-run 本体は形成しない、発動条件判定〔ユーザー明示指定〕と review 呼出は分離）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点が残る場合は blocked へ遷移（勝手に仕様変更しない）。非該当時・呼出失敗時は silent skip せず従来フローを維持し、accepted finding の反映は実行担当の責務（再発動は意味内容変更時のみ、同一 finding 再起票禁止）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
+実装方針形成、review 呼出、結果反映、blocked 遷移の実行時参照。正規原本は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節、実行手続の原本は [adversarial-review-integration.md](references/adversarial-review-integration.md)（本 SKILL.md は重複定義しない）。要点（正は Design と reference）: 最初の実装変更前に実施し、既確定文書を実現する内部選択として実装方針を形成（case-run 本体は形成しない、発動条件判定〔ユーザー明示指定〕と review 呼出は分離）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点が残る場合は blocked へ遷移（勝手に仕様変更しない）。非該当時・呼出失敗時は silent skip せず従来フローを維持し、accepted finding の反映は実行担当の責務（再発動は意味内容変更時のみ、同一 finding 再起票禁止）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
 
 ## See Also
 

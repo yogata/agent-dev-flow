@@ -26,7 +26,7 @@ backlog-auto command の workflow 実装本体である。backlog 整理サイ�
 ## 制御平面（STEP 一覧）
 
 backlog-auto workflow は次の11 STEP で構成する。
-詳細: STEP-1〜3 stage-execution.md、STEP-4〜6 fan-in-and-reporting.md、STEP-7〜11 end-to-end-execution.md。
+詳細: STEP-1〜3 [stage-execution.md](references/stage-execution.md)、STEP-4〜6 [fan-in-and-reporting.md](references/fan-in-and-reporting.md)、STEP-7〜11 [end-to-end-execution.md](references/end-to-end-execution.md)。
 
 | STEP | 名称 | 結果 |
 |---|---|---|
