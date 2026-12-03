@@ -22,7 +22,7 @@ Review Checklist と検査観点展開基準は `references/review-checklist.md`
 | ≤150行 | ✅ 目標 | なし |
 | 151〜200行 | ⚠️ 分割検討 | Skill reference/ Script への切り出しを評価 |
 | 201〜250行 | 🔶 分割推奨 | 具体的な切り出し計画を立案 |
-| >250行 | ❌ 必須抽出 | orchestration skill/ reference/ script への切り出しが必須（ir-file-size による機械検査違反。YAML Frontmatter 込み総行数 250 行超過） |
+| >250行 | ❌ 必須抽出 | orchestration skill/ reference/ script への切り出しが必須 |
 
 ### カウント対象
 

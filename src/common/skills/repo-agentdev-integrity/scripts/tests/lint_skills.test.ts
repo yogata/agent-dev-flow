@@ -209,7 +209,7 @@ function makeBloatedMd(): string {
   const lines: string[] = [
     "---",
     "name: agentdev-test-bloated",
-    "description: A bloated skill for testing. USE FOR: bloat detection. DO NOT USE FOR: production.",
+    "description: A bloated skill for testing. USE FOR: body-size regression testing. DO NOT USE FOR: production.",
     "---",
     "",
     "## See Also",
@@ -362,19 +362,28 @@ describe("lint_skills.ts", () => {
     });
   });
 
-  describe("bloated SKILL.md (>500 lines)", () => {
-    it("detects warning for files exceeding 500 lines", async () => {
+  describe("SKILL.md body-size upper limit (removed check)", () => {
+    it("reports no line-count or size finding for a SKILL.md longer than 500 lines", async () => {
       const result = await runScript(issueEnv.scriptPath, ["--json"]);
       const report: JsonReport = JSON.parse(result.stdout);
 
-      const found = report.results.filter(
+      // >500行の fixture が走査対象に含まれていること（検査なしでも他検査の
+      // 結果は出るため、fixture 欠落と「検出なし」を区別できる）
+      const bloatedSkill = report.results.filter(
         (r) =>
-          r.check === "SKILL.md bloat" &&
-          r.file === "agentdev-test-bloated",
+          r.file === "agentdev-test-bloated" ||
+          r.message.includes("agentdev-test-bloated"),
       );
-      expect(found.length).toBe(1);
-      expect(found[0].level).toBe("warning");
-      expect(found[0].message).toContain("exceeds 500");
+      expect(bloatedSkill.length).toBeGreaterThan(0);
+
+      // 個別ファイルの本文サイズ上限の検査は存在しない（REQ-125-005）。
+      // 500行閾値の検査が再導入されたらこの filter が非ゼロになり落ちる。
+      const sizeFindings = report.results.filter(
+        (r) =>
+          r.check === "SKILL.md bloat" ||
+          /exceeds 500|within 500 line limit|line threshold/.test(r.message),
+      );
+      expect(sizeFindings.length).toBe(0);
     });
   });
 
@@ -713,19 +722,16 @@ describe("lint_skills.ts", () => {
   describe("REQ-010-082: NG/warning distinction and local-skill env labels", () => {
     let env: { tempDir: string; scriptPath: string };
 
-    const LOCAL_BLOAT_MD = (name: string): string => {
+    const LOCAL_MISMATCH_MD = (name: string): string => {
       const lines: string[] = [
         "---",
-        `name: ${name}`,
-        "description: A local skill fixture exceeding the 500 line threshold.",
+        `name: ${name}-renamed`,
+        "description: A local skill fixture for env label testing. USE FOR: env label tests. DO NOT USE FOR: production.",
         "---",
         "",
         "## See Also",
         "",
       ];
-      while (lines.length <= 510) {
-        lines.push(`Line ${lines.length}: padding content for env label test.`);
-      }
       return lines.join("\n");
     };
 
@@ -745,9 +751,9 @@ describe("lint_skills.ts", () => {
         },
         {
           name: "explainer-local",
-          content: LOCAL_BLOAT_MD("explainer-local"),
+          content: LOCAL_MISMATCH_MD("explainer-local"),
         },
-        { name: "repo-mytool", content: LOCAL_BLOAT_MD("repo-mytool") },
+        { name: "repo-mytool", content: LOCAL_MISMATCH_MD("repo-mytool") },
       ]);
       const srcSkillsDir = path.join(env.tempDir, "src", "common", "skills");
       const sentinelSrcDir = path.join(
@@ -778,23 +784,27 @@ describe("lint_skills.ts", () => {
       const result = await runScript(env.scriptPath, ["--json"]);
       const report: JsonReport = JSON.parse(result.stdout);
 
-      const localBloat = report.results.filter(
-        (r) => r.check === "SKILL.md bloat" && r.file === "explainer-local",
+      const localWarning = report.results.filter(
+        (r) =>
+          r.check === "Directory naming vs frontmatter name" &&
+          r.file === "explainer-local",
       );
-      expect(localBloat.length).toBe(1);
-      expect(localBloat[0].level).toBe("warning");
-      expect(localBloat[0].message).toContain(
+      expect(localWarning.length).toBe(1);
+      expect(localWarning[0].level).toBe("warning");
+      expect(localWarning[0].message).toContain(
         "[実行環境差: git 管理外ローカルスキル (main root 実行時のみ検出)]",
       );
-      expect(localBloat[0].message).toContain("exceeds 500 line threshold");
+      expect(localWarning[0].message).toContain("does not match");
 
       // repo- 接頭辞（tracked 例外的）のスキルは環境差ラベルを付けない
-      const managedBloat = report.results.filter(
-        (r) => r.check === "SKILL.md bloat" && r.file === "repo-mytool",
+      const managedWarning = report.results.filter(
+        (r) =>
+          r.check === "Directory naming vs frontmatter name" &&
+          r.file === "repo-mytool",
       );
-      expect(managedBloat.length).toBe(1);
-      expect(managedBloat[0].level).toBe("warning");
-      expect(managedBloat[0].message).not.toContain("実行環境差");
+      expect(managedWarning.length).toBe(1);
+      expect(managedWarning[0].level).toBe("warning");
+      expect(managedWarning[0].message).not.toContain("実行環境差");
 
       // warning の隠蔽を行わない: warning は summary に計上され exit 1 を駆動する
       expect(report.summary.warning).toBe(2);
