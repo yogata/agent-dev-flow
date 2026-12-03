@@ -2,7 +2,7 @@
 title: `agentdev-intake-pipeline` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-004, REQ-037-006, REQ-037-007, REQ-037-009 -->
 
@@ -24,7 +24,7 @@ intake-from-github（GitHub 残課題抽出）と intake-promote（review、分�
 - 構造的検出
 - LLM 全文解析
 - intake item 生成
-- Review 観点、採用/保留/却下判定
+- Review 観点、採用/保留/却下判定（確率的・単発事象をプロンプトへのルール追加対象から棄却する Anti-Bloat Gate を含む。REQ-088-003）
 - Split Rule（intake / learning 分離）
 - Git 永続化手順
 

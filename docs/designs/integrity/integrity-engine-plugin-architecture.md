@@ -2,11 +2,10 @@
 title: 検証エンジン プラグインアーキテクチャ Design
 status: accepted
 created: 2026-11-18
-updated: "2026-12-02"
+updated: "2026-12-03"
 ---
-
 <!-- ADF-COVERS(design): REQ-010-071, REQ-010-083（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
-<!-- ADF-COVERS(design): REQ-010-086, REQ-010-087 -->
+<!-- ADF-COVERS(design): REQ-010-087 -->
 
 # 検証エンジン プラグインアーキテクチャ Design
 
@@ -26,23 +25,18 @@ repo-agentdev-integrity 検証エンジンのプラグイン型アーキテク�
 - engine/runner.ts: glob フィルタリング・並列実行オーケストレータ
 - engine/reporter.ts: 標準出力フォーマットと --emit-intake 自動起票
 - rules/index.ts: 全ルールのレジストリ
-- rules/ir-001.ts 〜: 1ルール1ファイル（24+IR-075 モジュール）
+- rules/ir-001.ts 〜: 1ルール1ファイル（ルール数は rules/index.ts の登録が正）
 - lib/: 共通ユーティリティ（minimal-yaml、glob_walk 等）
 - trusted-distribution-gate/: 配布境界検証モジュール群
 - data/: distribution-targets.yaml、skill-projection-manifest.yaml
 
 ## IntegrityRule インターフェース
 
-RuleViolation は ruleId、severity（error / warning / advisory）、filePath、line（任意）、message、remediationHint（任意）を
+RuleViolation は ruleId、severity（error / warning）、filePath、line（任意）、message、remediationHint（任意）を
 持つ。IntegrityRule は id、slug、title、description、relatedReqs、targetGlobs（差分実行のトリガーパス）、
 globalScan（全体整合が必要な相互参照系は true）、severity、check(ctx) を持つ。
 
 RuleViolation の severity は検出時の報告水準であり、ルールの severity（カタログ表記）とは別の属性である。
-advisory の違反は Markdown レポートと --json の results[].violations に他の違反と同じ形式で列挙するが、
-NG・Warning の集計、終了コード、失敗判定には含めない（全量実行、差分実行、--rule 指定、targeted docs guard の全モードで同じ）。
-targeted docs guard では --fail-level の値によらず failures に含めず、検出内容は warnings チャネルへ表示する。
-advisory を用いるルールは、全件修正が完了するまでの間は失敗として扱わない報告に置く IR-075 に限る。
-advisory は Warning として計上しないため、warning の解消管理の対象外とする。
 
 ## 共有コンテキストキャッシュ
 
@@ -59,7 +53,7 @@ cli.ts --changed は git diff --cached --name-only（ステージング空の場
 相互参照ルール）のみを並列実行する。変更ファイルが対象外のみの場合は即座に Exit Code 0 で終了する。
 cli.ts --emit-intake は severity: warning の RuleViolation を
 .agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md として自動生成し、同一 rule-id の自動起票
-ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。severity: advisory の RuleViolation は自動起票の対象としない。
+ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。
 
 差分実行（--changed）と対象指定実行（--files、--rule）の規則選択は、規則ごとの targetGlobs に対して照合する。glob パターンの正規表現への変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を共有する配列を使わない。選択結果はレジストリへの登録順序に依存せず、変更ファイルに対応する規則の選択漏れと対象外の規則の誤選択を検出する回帰試験を持つ（REQ-010-087）。
 
@@ -73,15 +67,13 @@ description、relatedReqs、severity）から docs/designs/integrity/integrity-r
 
 旧構造から以下の検査能力を新構造へ移行して保持する: sidecar malformed-declarations 重複キー検出
 （REQ-117-006）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
-検出（REQ-010-083）、残存24ルールの全検出内容、
-IR-075（対象種別ごとの行数・UTF-8 バイト数判定と超過診断）。
+検出（REQ-010-083）、残存24ルールの全検出内容。
 
 ## テスト構成
 
 scripts/rules/rules.test.ts が残存ルールの正常系・異常系をインメモリ IntegrityContext モックで検証する。
 trusted-distribution-gate の境界テストは boundary-pipeline.test.ts・boundary-gate.test.ts に統合する。
 
-advisory の報告契約の検証は、`scripts/tests/cli-advisory-report-level.e2e.test.ts`（engine の関数を import して仮の規則を流す内部結合試験）と traceability の verification 宣言が担う。CLI プロセス全体を起動する外部試験は現行版では実施しておらず、その経路については証拠不足として扱う（第 1 波 PR #4313 で実施した外部試験の証拠とは区別する）。advisory を使用するルールを導入する場合は、正規 CLI の実行経路で終了コード・出力・自動起票の契約を検証する（REQ-010-086、DEC-078）。
 
 ## 対象外
 

@@ -2,7 +2,7 @@
 title: `agentdev-workflow-templates` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-007-002, REQ-007-003, REQ-007-005, REQ-017-003 -->
 <!-- ADF-COVERS(implementation): REQ-048-001, REQ-048-002, REQ-048-008, REQ-048-016, REQ-014-016 -->
@@ -85,8 +85,7 @@ epic テンプレートは完了条件の評価対象が子 Issue の結果で�
 ### 構造変更 PR の完了条件と契約テスト期待値
 
 - 構造変更（command、skill、template の構造様式変更）を伴う PR の完了条件には、当該構造を固定する契約テストの期待値更新を明示的に含める
-- 本文圧縮・機械的リライトの実施前には、当該ファイルを参照する `*.test.ts` を grep し、期待値に埋め込まれた固定トークン（原文断片）の有無を確認する手順を thin 化手順へ組み込む
-- PR テンプレートの完了条件セクションに、本確認の実施有無を記録する欄を設ける
+- 期待値は構造不変条件で表し、プロンプト本文の文言断片は埋め込まない（agentdev-skill-authoring Design「テスト対象」）
 
 ## execution contract セクション（Issue template 拡張）
 

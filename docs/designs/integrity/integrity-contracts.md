@@ -2,14 +2,13 @@
 title: 整合性契約
 status: accepted
 created: 2026-08-20
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-010-006 -->
 <!-- ADF-COVERS(implementation): REQ-036-022 -->
 <!-- ADF-COVERS(implementation): REQ-007-010 -->
 <!-- ADF-COVERS(implementation): REQ-099-020 -->
 <!-- ADF-COVERS(design): REQ-010-007, REQ-010-008 -->
-<!-- ADF-COVERS(design): REQ-010-086 -->
 
 # 整合性契約
 
@@ -89,9 +88,15 @@ updated: 2026-12-02
 - 形式: JSON / Markdown
 - スキーマ: チェック項目ごとの status（OK / NG / warning / info）+ 検出事項一覧
 
-RuleViolation の severity は検出時の報告水準（error / warning / advisory）であり、深刻度分類の catalog severity（strict / heuristic / observation）とは別の属性である。
-advisory の違反は検出事項一覧に他の違反と同じ形式で列挙するが、NG・Warning の集計、終了コード、失敗判定には含めない。
-advisory は warning の解消管理と --emit-intake による自動起票の対象外とする。
+RuleViolation の severity は検出時の報告水準（error / warning）であり、深刻度分類の catalog severity（strict / heuristic / observation）とは別の属性である。
+
+### TargetedDocsReport 型契約（targeted-docs-guard-implementation.md Phase 2）
+
+検証エンジン cli.ts --workflow（targeted docs guard。明示対象指定による変更文書限定検査）の JSON 出力型である TargetedDocsReport の型定義を固定する。
+必須フィールド: workflow, files_checked, coupled_files_checked, unchecked_reasons, failures, warnings, doc_map_update_required, spec_readme_update_required, requirements_readme_update_required, full_docs_check_recommended, extensions_check_required, declared_files_check。
+上記リストのみを必須フィールドとし、それ以外を許容しない。
+型/戻り値/JSON/text出力/テストが一致する契約とする。
+`files_checked` は入力列挙の写しではなく、実在確認と workflow profile（appliesTo）による絞り込みを通過した実検査対象集合である。入力から除外されたパスは `unchecked_reasons`（not-found / out-of-profile）で機械検証可能に報告し、ワークフロー側は files_checked と検査対象変更ファイルの一致確認に使用する。
 
 ### TargetedDocsReport 型契約（targeted-docs-guard-implementation.md Phase 2）
 
