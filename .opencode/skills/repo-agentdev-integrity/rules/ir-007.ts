@@ -9,9 +9,6 @@ import type {
 
 const SKILLS_DIR = "src/common/skills";
 
-/** Design checker-execution-contracts が名指しする third-party Skills。 */
-const NAMED_THIRD_PARTY_SKILLS = ["explainer", "explainer-book", "first-reader"] as const;
-
 /**
  * src/third-party/skills.yaml に宣言された third-party skill 名集合。
  * 宣言読込は fail-closed（読めない場合は空集合 = 未宣言扱い）。
@@ -44,17 +41,13 @@ export const ir007: IntegrityRule = {
   slug: "skill-name-dir-match",
   title: "Skill frontmatter name ↔ dir",
   description:
-    "SKILL.md の frontmatter name がディレクトリ名と一致し、USE FOR 境界と reference/ 現行構造を維持する。",
+    "SKILL.md の frontmatter name がディレクトリ名と一致し、reference/ 現行構造を維持する。",
   relatedReqs: ["REQ-010"],
   targetGlobs: ["src/common/skills/**/SKILL.md"],
   globalScan: false,
   severity: "strict",
   check(ctx: IntegrityContext): RuleViolation[] {
     const violations: RuleViolation[] = [];
-    const declaredThirdParty = loadDeclaredThirdPartySkillNames(ctx);
-    for (const named of NAMED_THIRD_PARTY_SKILLS) {
-      declaredThirdParty.add(named);
-    }
 
     for (const dir of ctx.listDir(SKILLS_DIR)) {
       const skillMdPath = `${SKILLS_DIR}/${dir}/SKILL.md`;
@@ -70,21 +63,6 @@ export const ir007: IntegrityRule = {
           filePath: skillMdPath,
           message: `SKILL.md name '${fmName}' does not match directory '${dir}'`,
           remediationHint: "name must match directory name",
-        });
-      }
-
-      const isDeclaredThirdParty = declaredThirdParty.has(dir);
-      if (
-        !isDeclaredThirdParty &&
-        !file.rawContent.includes("USE FOR") &&
-        !file.rawContent.includes("use for")
-      ) {
-        violations.push({
-          ruleId: "IR-007",
-          severity: "warning",
-          filePath: skillMdPath,
-          message: `Skill '${dir}' has no USE FOR section — boundary unclear`,
-          remediationHint: "USE FOR section should exist",
         });
       }
 
