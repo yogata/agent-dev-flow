@@ -6,7 +6,7 @@
  *
  * Checks:
  *   Structure: SKILL.md existence, directory name vs frontmatter name
- *   Content: description, USE FOR, DO NOT USE FOR, See Also references
+ *   Content: description, USE FOR double keeping, See Also references
  *   References: resource subdirectories, SKILL.md bloat
  *   Namespace: agentdev- prefix
  *   AG-005 (RU-0018 / Issue #2179): skill 記述基準 層1〜2 machine checks
@@ -491,45 +491,6 @@ function lintSkill(
         "Content",
         "Description presence",
         `Missing or empty description in ${dirName}/SKILL.md frontmatter`,
-        dirName,
-      ),
-    );
-  }
-
-  // Trigger Convention (REQ-0103-097, agentdev-skill-authoring): USE FOR /
-  // DO NOT USE FOR are declared in the frontmatter `description` field, not as
-  // markdown sections. Validate the frontmatter block accordingly.
-  const fmBlock = content.split("---")[1] || "";
-
-  if (/USE FOR/i.test(fmBlock)) {
-    results.push(
-      ok("Content", "USE FOR trigger", `${dirName} declares USE FOR`),
-    );
-  } else {
-    results.push(
-      warn(
-        "Content",
-        "USE FOR trigger",
-        `Missing USE FOR trigger in ${dirName}/SKILL.md frontmatter description`,
-        dirName,
-      ),
-    );
-  }
-
-  if (/DO NOT USE FOR/i.test(fmBlock)) {
-    results.push(
-      ok(
-        "Content",
-        "DO NOT USE FOR trigger",
-        `${dirName} declares DO NOT USE FOR`,
-      ),
-    );
-  } else {
-    results.push(
-      warn(
-        "Content",
-        "DO NOT USE FOR trigger",
-        `Missing DO NOT USE FOR trigger in ${dirName}/SKILL.md frontmatter description`,
         dirName,
       ),
     );

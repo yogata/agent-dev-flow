@@ -9,26 +9,20 @@ description は **3人称** で書く（システムプロンプトに注入さ�
 100+のスキルから正しいものを選ぶために十分な詳細が必要。
 descriptionはスキル選択の要。
 
-### トリガー表記規約（USE FOR/ DO NOT USE FOR）
+### トリガー表記規約（宣言する場合）
 
-`USE FOR:`/ `DO NOT USE FOR:` は skill description 内に **必須** で記述する。
+`USE FOR:`/ `DO NOT USE FOR:` の宣言は必須としない。宣言する場合は skill description 内に記述する。
 
-**配置場所**: frontmatter の `description` フィールド内。
+**配置場所**: frontmatter の `description` フィールド内（本文の見出しには配置しない。二重保持の検査対象）。
 
 **フォーマット**:
 - `USE FOR:` の後にカンマ区切りで適用場面を列挙（インライン）
 - `DO NOT USE FOR:` の後にカンマ区切りで除外場面を列挙
-- 両方とも記述することが推奨。`WHEN:` 形式も可
 - description 全体は3人称、事実ベースで記述する
-
-**スコープ境界の明確化**:
-- Positive trigger は **具体的な操作、場面** を示す（抽象概念は避ける）
-- Negative trigger は **隣接スキルの領域** を除外する
-- trigger 数は 3〜7個が適正
 
 ## トリガー設計
 
-description内に `USE FOR:`/ `DO NOT USE FOR:` を埋め込む。
+descriptionに `USE FOR:`/ `DO NOT USE FOR:` を埋め込む（宣言する場合）。
 agentskills.ioのde facto標準。
 `WHEN:` も可（Microsoft sensei形式）。
 
@@ -40,7 +34,7 @@ description: Manages git worktree creation, switching, and cleanup based on bran
 description: Helps with documents
 ```
 
-トリガー設計のポイント:
+トリガー設計のポイント（宣言する場合）:
 - **Positive triggers** (`USE FOR:`): エージェントがこのスキルを選ぶべき場面を列挙
 - **Negative triggers** (`DO NOT USE FOR:`): 誤選択を防ぐ除外条件を明記
 - トリガーはdescriptionテキスト内に記述（frontmatterの別フィールドにはしない）
@@ -53,12 +47,12 @@ description: Helps with documents
 |---|---|---|---|---|
 | **simple** | 単一関心、<200行 | <200行 | SKILL.mdのみ | <2,000 tokens |
 | **moderate** | 複数関心、参照ファイル必要 | 200-250行 | SKILL.md + 1-2参照ファイル | 2,000-4,000 tokens |
-| **detailed** | 複雑なワークフロー、ドメイン別モジュール | 250行上限（機械検査値。骨格は 150〜200 行目標で references/ 抽出） | SKILL.md + references/ ディレクトリ | 4,000-5,000 tokens |
+| **detailed** | 複雑なワークフロー、ドメイン別モジュール | 250行上限（骨格は 150〜200 行目標で references/ 抽出） | SKILL.md + references/ ディレクトリ | 4,000-5,000 tokens |
 
 デフォルトは **simple**（200行以内が最善）。
 複数の独立した関心事があれば **moderate**。
 ドメイン横断で複数モジュールが必要な場合のみ **detailed**。
-250 行超過は機械検査（ir-file-size）で違反となるため、detailed でも SKILL.md 本体は 250 行以内に収め references/ へ抽出する。
+detailed でも SKILL.md 本体は 250 行以内に収め references/ へ抽出する。
 
 ## 段階的開示
 
