@@ -82,8 +82,6 @@ verification:
     - REQ-101-016
     - REQ-101-020
     - REQ-117-013
-  src/common/skills/agentdev-workflow-case-run/scripts/tests/open-dependency-and-proto-application.test.ts:
-    - REQ-108-013
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-110-033
   src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:
@@ -100,5 +98,3 @@ verification:
     - REQ-021-030
     - REQ-111-017
     - REQ-111-018
-  scripts/self/release/case-run-sibling-cross-check.test.ts:
-    - REQ-035-021
