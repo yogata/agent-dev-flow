@@ -1090,7 +1090,7 @@ realization_actions:
     responsibility: "検証エンジン（repo-agentdev-integrity）の IR-007 と投影の同期（IR-016）"
     ownership_hints:
       - "src/common/skills/repo-agentdev-integrity/rules/ir-007.ts"
-      - "src/common/skills/repo-agentdev-integrity/scripts/lib/cli_utils.ts（検査 ID skill-use-for-boundary の登録と finding 分類）"
+      - "src/common/skills/repo-agentdev-integrity/lib/cli_utils.ts（検査 ID skill-use-for-boundary の登録と finding 分類）"
       - "src/common/skills/repo-agentdev-integrity/references/gate-levels.md（skill-use-for-boundary の行）"
       - "docs/designs/integrity/references/detection-exclusions.md（見出しが削除する検査 ID skill-use-for-boundary を指す。参照先のない記述を残さない範囲で修正する）"
       - ".opencode/skills/repo-agentdev-integrity/（投影）"
@@ -1873,7 +1873,7 @@ draft-meta:
         - "Design 更新の件数の修正（7 ファイルから 9 ファイル・16 セクション）と OU-004・OU-005 の追加"
   important_change_notification:
     issued_before_draft_save: true
-    issued_at: "2026-12-03T19:15:00+09:00"
+    issued_at: "2026-12-03T15:18:23+09:00"
     items:
       - "DEC-065 決定5 と DEC-078 決定1〜4 を置き換える新規 Decision の作成と、報告水準 advisory の廃止（利用者判断 UQ-004）"
       - "REQ-125 の既存行の意味変更（015 の置換、019 の削除、005・013 の参照解消）"
