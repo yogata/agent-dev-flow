@@ -173,6 +173,7 @@ artifact_actions:
     target_area: "## 要件"
     source_items: ["AG-007"]
     content: |
+      REQ-088-003 を次の行へ置き換える:
       | REQ-088-003 | Learning と Observation が無条件に REQ へ昇格しない昇格ガードが、評価・昇格の正規経路に組み込まれる。プロンプトを変更する昇格には、構造的欠陥または複数回の再現の証拠を必須とし、LLM の確率的な見落とし・手順抜け・単発の環境揺らぎをプロンプトへのルール追加の対象から棄却すること |
   - id: ACT-REQ-004
     artifact: req
@@ -181,6 +182,7 @@ artifact_actions:
     target_area: "## 要件"
     source_items: ["AG-010"]
     content: |
+      REQ-038-001 を次の行へ置き換える:
       | REQ-038-001 | learning pipeline は再発防止、抽象化、反映価値のある知見のうち、構造的欠陥または再現性のある事象を蓄積すること。単発の確率的ミスを蓄積対象としないこと |
   - id: ACT-REQ-005
     artifact: req
@@ -1102,7 +1104,7 @@ realization_actions:
     responsibility: "各スキル配下のテストスイートと scripts/self/ 配下のリリース検証テスト"
     ownership_hints:
       - "AG-004 の 24 ファイル"
-      - "src/common/skills/repo-agentdev-integrity/scripts/tests/process-conformance.test.ts（削除対象テストを名指すコメント）"
+      - "src/common/skills/agentdev-workflow-case-run/scripts/tests/process-conformance.test.ts（削除対象テストを名指すコメント）"
     intent: "AG-004 の 24 ファイルを削除し、生存するテストが削除対象を参照していないことを確認する。lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts と機能テスト（prepare_definition_pr.test.ts を含む）は維持する。"
     verification_refs: ["TS-005"]
     source_items: ["AG-004"]
@@ -1122,7 +1124,7 @@ realization_actions:
     ownership_hints:
       - "src/common/skills/agentdev-skill-authoring/SKILL.md"
       - "src/common/skills/agentdev-skill-authoring/references/"
-      - "src/common/skills/agentdev-skill-authoring.md（Design は ACT-DESIGN-007〜010 が保存する）"
+      - "docs/designs/skills/agentdev-skill-authoring.md（Design は ACT-DESIGN-007〜010 が保存する）"
     intent: "固定トークン事前 grep、USE FOR / DO NOT USE FOR 必須、文章品質観点（6項目）を削除し、プロンプト本文の文言をテストで固定しない方針を置く。"
     verification_refs: ["TS-007"]
     source_items: ["AG-006"]
@@ -1340,7 +1342,7 @@ review_dispositions:
     disposition: covered
     reason_code: adopted
     reason: |
-      正規所有者とアンカーは realization_actions の ownership_hints と test_strategy の検証手順に反映した。
+      正規所有者とアンカーは realization_actions の ownership_hints と test_strategy の検証手順に、確認基準（main の 80cc4c43f）は case_open_hints の wave_hints に反映した。
     evidence:
       path: .agentdev/backlog/req-units/RU-0339.md
       section: "正規所有者とアンカー"
@@ -1767,6 +1769,8 @@ case_open_hints:
     - "統合検証は S1〜S3 の後に実行する"
     - "UQ-007 の確定前に実行を開始しない（case-close を本案に加えるかが S2 の対象範囲を変えるため）"
     - "S1 の advisory 廃止（engine/・scripts/tests/）と S2 の lint_skills 変更（scripts/）はいずれも repo-agentdev-integrity 配下を変更するため、同一 Wave で並列させる場合は担当ファイルの重なりを避ける"
+    - "S1 と S3 はいずれも docs/requirements/REQ-125.md を編集する（S1 は ACT-REQ-001 による既存行 005・013・015 の置換と 019 の削除、S3 は ACT-REQ-005 による末尾への 2 行の追加）ため、同一 Wave で並列させる場合は REQ-125.md への編集を 1 つの担当に束ねるか、先行側の完了後に続行する"
+    - "RU-0339 の正規所有者とアンカーの列挙（対象ファイルと削除対象 24 ファイルのパス）の確認基準は main の 80cc4c43f である"
 
 draft-meta:
   work_type_rationale: |-
@@ -1861,7 +1865,7 @@ draft-meta:
       - "F-10: ACT-DEC-001 の決定4 に DEC-001 決定4 の非該当事由を追記"
       - "限定 3 件: CR-003 の記載箇所、TS-001 の Decision 履歴記述の境界、ACT-DESIGN-012 へ実現先選択の限定を反映（同操作の証跡を再生成）"
     rejected:
-      - "F-06: agentdev-skill-authoring Design の機械検査行にある「簡潔トリガー項欠落（AG-004)」の ID 除去。ACT-DESIGN-010 の置換が触れない行で RU-0339 の対象外のため、本 draft では扱わない"
+      - "F-06: agentdev-skill-authoring Design の機械検査行にある「簡潔トリガー項欠落（AG-004)」の ID 除去。ACT-DESIGN-010 の置換内容は当該行を正規 Design の現文言のまま含むが、ID の整理は RU-0339 の対象外のため、本 draft では扱わない"
     delta_notification:
       issued_before_commit: true
       issued_at: "2026-12-03T16:30:10+09:00"
