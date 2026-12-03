@@ -5,12 +5,7 @@ design:
     - REQ-125-016
     - REQ-125-017
     - REQ-125-018
-  docs/designs/integrity/rules/IR-075-ir-file-size.md:
-    - REQ-125-015
 implementation:
-  src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
-    - REQ-125-015
-    - REQ-125-013
   src/common/skills/agentdev-decision-file-manager/SKILL.md:
     - REQ-125-018
     - REQ-125-016
@@ -219,6 +214,7 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-skill-authoring/SKILL.md:
     - REQ-125-013
+    - REQ-125-015
     - REQ-125-016
   src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md:
     - REQ-125-016
@@ -334,11 +330,6 @@ implementation:
     - REQ-125-013
     - REQ-125-016
 verification:
-  src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
-    - REQ-125-015
-    - REQ-125-013
-    # Wave-4 unit #4338 (verification)
-    - REQ-125-004
   src/common/skills/agentdev-decision-file-manager/scripts/tests/validate_checkpoint.test.ts:
     - REQ-125-018
     - REQ-125-016
@@ -348,8 +339,6 @@ verification:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/run-gate.test.ts:
     - REQ-125-001
     - REQ-125-017
-  # Wave-2 unit #4307: 分割文書の恒続的検証手段（サイズ検査は IR-075、パス参照実在は IR-062）
+  # Wave-2 unit #4307: 分割文書の恒続的検証手段（パス参照実在は IR-062）
   src/common/skills/repo-agentdev-integrity/rules/ir-062.ts:
     - REQ-125-016
-  src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
-    - REQ-125-013

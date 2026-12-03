@@ -159,6 +159,3 @@ verification:
     - REQ-030-030
     - REQ-061-046
     - REQ-117-011
-  src/common/skills/agentdev-workflow-case-open/scripts/tests/step4-verbatim-match.test.ts:
-    - REQ-030-027
-    - REQ-030-029

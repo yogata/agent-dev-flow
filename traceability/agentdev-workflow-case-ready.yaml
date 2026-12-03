@@ -135,8 +135,6 @@ implementation:
   src/common/skills/agentdev-workflow-case-ready/references/traceability-gate-detail.md:
     - REQ-125-013
 verification:
-  src/common/skills/agentdev-workflow-case-ready/scripts/tests/handoff-state-transfer-pins.test.ts:
-    - REQ-125-002
   src/common/skills/agentdev-workflow-case-ready/scripts/tests/accept-validate-input.test.ts:
     - REQ-009-053
     - REQ-117-010

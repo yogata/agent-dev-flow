@@ -362,34 +362,6 @@ describe("lint_skills.ts", () => {
     });
   });
 
-  describe("missing required sections", () => {
-    it("detects warning for missing USE FOR trigger", async () => {
-      const result = await runScript(issueEnv.scriptPath, ["--json"]);
-      const report: JsonReport = JSON.parse(result.stdout);
-
-      const found = report.results.filter(
-        (r) =>
-          r.check === "USE FOR trigger" &&
-          r.file === "agentdev-test-nosections",
-      );
-      expect(found.length).toBe(1);
-      expect(found[0].level).toBe("warning");
-    });
-
-    it("detects warning for missing DO NOT USE FOR trigger", async () => {
-      const result = await runScript(issueEnv.scriptPath, ["--json"]);
-      const report: JsonReport = JSON.parse(result.stdout);
-
-      const found = report.results.filter(
-        (r) =>
-          r.check === "DO NOT USE FOR trigger" &&
-          r.file === "agentdev-test-nosections",
-      );
-      expect(found.length).toBe(1);
-      expect(found[0].level).toBe("warning");
-    });
-  });
-
   describe("bloated SKILL.md (>500 lines)", () => {
     it("detects warning for files exceeding 500 lines", async () => {
       const result = await runScript(issueEnv.scriptPath, ["--json"]);
@@ -741,14 +713,21 @@ describe("lint_skills.ts", () => {
   describe("REQ-010-082: NG/warning distinction and local-skill env labels", () => {
     let env: { tempDir: string; scriptPath: string };
 
-    const NO_TRIGGER_MD = (name: string): string => `\
----
-name: ${name}
-description: A skill missing the trigger conventions
----
-
-## See Also
-`;
+    const LOCAL_BLOAT_MD = (name: string): string => {
+      const lines: string[] = [
+        "---",
+        `name: ${name}`,
+        "description: A local skill fixture exceeding the 500 line threshold.",
+        "---",
+        "",
+        "## See Also",
+        "",
+      ];
+      while (lines.length <= 510) {
+        lines.push(`Line ${lines.length}: padding content for env label test.`);
+      }
+      return lines.join("\n");
+    };
 
     beforeAll(() => {
       // distributed layout: projection 走査（sentinel 存在）+ src/common/skills 存在。
@@ -766,9 +745,9 @@ description: A skill missing the trigger conventions
         },
         {
           name: "explainer-local",
-          content: NO_TRIGGER_MD("explainer-local"),
+          content: LOCAL_BLOAT_MD("explainer-local"),
         },
-        { name: "repo-mytool", content: NO_TRIGGER_MD("repo-mytool") },
+        { name: "repo-mytool", content: LOCAL_BLOAT_MD("repo-mytool") },
       ]);
       const srcSkillsDir = path.join(env.tempDir, "src", "common", "skills");
       const sentinelSrcDir = path.join(
@@ -799,36 +778,26 @@ description: A skill missing the trigger conventions
       const result = await runScript(env.scriptPath, ["--json"]);
       const report: JsonReport = JSON.parse(result.stdout);
 
-      const localUseFor = report.results.filter(
-        (r) => r.check === "USE FOR trigger" && r.file === "explainer-local",
+      const localBloat = report.results.filter(
+        (r) => r.check === "SKILL.md bloat" && r.file === "explainer-local",
       );
-      expect(localUseFor.length).toBe(1);
-      expect(localUseFor[0].level).toBe("warning");
-      expect(localUseFor[0].message).toContain(
+      expect(localBloat.length).toBe(1);
+      expect(localBloat[0].level).toBe("warning");
+      expect(localBloat[0].message).toContain(
         "[実行環境差: git 管理外ローカルスキル (main root 実行時のみ検出)]",
       );
-      expect(localUseFor[0].message).toContain("Missing USE FOR trigger");
-
-      const localDoNotUseFor = report.results.filter(
-        (r) =>
-          r.check === "DO NOT USE FOR trigger" && r.file === "explainer-local",
-      );
-      expect(localDoNotUseFor.length).toBe(1);
-      expect(localDoNotUseFor[0].level).toBe("warning");
-      expect(localDoNotUseFor[0].message).toContain(
-        "[実行環境差: git 管理外ローカルスキル (main root 実行時のみ検出)]",
-      );
+      expect(localBloat[0].message).toContain("exceeds 500 line threshold");
 
       // repo- 接頭辞（tracked 例外的）のスキルは環境差ラベルを付けない
-      const managedUseFor = report.results.filter(
-        (r) => r.check === "USE FOR trigger" && r.file === "repo-mytool",
+      const managedBloat = report.results.filter(
+        (r) => r.check === "SKILL.md bloat" && r.file === "repo-mytool",
       );
-      expect(managedUseFor.length).toBe(1);
-      expect(managedUseFor[0].level).toBe("warning");
-      expect(managedUseFor[0].message).not.toContain("実行環境差");
+      expect(managedBloat.length).toBe(1);
+      expect(managedBloat[0].level).toBe("warning");
+      expect(managedBloat[0].message).not.toContain("実行環境差");
 
       // warning の隠蔽を行わない: warning は summary に計上され exit 1 を駆動する
-      expect(report.summary.warning).toBe(4);
+      expect(report.summary.warning).toBe(2);
       expect(result.exitCode).toBe(1);
     });
 
@@ -841,7 +810,7 @@ description: A skill missing the trigger conventions
         "NG は検証不通過、Warning は傾向管理として区別して報告する（REQ-010-082）",
       );
       expect(notes.join("\n")).toContain(
-        "git 管理外ローカルユーザースキル起因の warning: 2 件（explainer-local",
+        "git 管理外ローカルユーザースキル起因の warning: 1 件（explainer-local",
       );
       expect(notes.join("\n")).toContain("無視は行わず");
       // 集約予算 warning が無い環境では漸進回収 note を出さない
@@ -852,12 +821,12 @@ description: A skill missing the trigger conventions
       const result = await runScript(env.scriptPath, []);
       expect(result.exitCode).toBe(1);
       expect(result.stdout).toContain("## サマリ");
-      expect(result.stdout).toContain("| Warning | 4 |");
+      expect(result.stdout).toContain("| Warning | 2 |");
       expect(result.stdout).toContain(
         "- NG は検証不通過、Warning は傾向管理として区別して報告する（REQ-010-082）",
       );
       expect(result.stdout).toContain(
-        "git 管理外ローカルユーザースキル起因の warning: 2 件",
+        "git 管理外ローカルユーザースキル起因の warning: 1 件",
       );
     });
   });
