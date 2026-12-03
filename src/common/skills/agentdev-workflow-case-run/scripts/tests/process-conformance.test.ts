@@ -37,9 +37,9 @@ function resolveRepoRoot(fromDir: string): string {
 const repoRoot = resolveRepoRoot(import.meta.dir);
 
 // SKILL 分割後、詳細規律文言の正は references/ 配下にあるため、SKILL.md 単独の
-// 読込では分割された文言を取りこぼす。そこで important-change-notification-pins
-// と同一の読込拡張（SKILL.md + references/ 配下 Markdown の決定的名前順連結）を
-// 用いる。assertion は変更しない（読込対象の追加のみ）。
+// 読込では分割された文言を取りこぼす。そこで SKILL.md + references/ 配下
+// Markdown の決定的名前順連結の読込拡張を用いる。
+// assertion は変更しない（読込対象の追加のみ）。
 function readSkillWithReferences(skillDir: string): string {
   const absolute = join(repoRoot, "src", "common", "skills", skillDir, "SKILL.md");
   const base = readFileSync(absolute, "utf8");

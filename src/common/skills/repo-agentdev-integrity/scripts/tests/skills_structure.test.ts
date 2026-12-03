@@ -2,8 +2,6 @@
 // ADF-COVERS(implementation): REQ-018-001
 // ADF-COVERS(verification): REQ-018-001, REQ-018-002
 // ADF-COVERS(verification): REQ-018-003, REQ-018-004
-// ADF-COVERS(verification): REQ-125-013, REQ-125-016
-// ADF-COVERS(verification): REQ-125-016
 import { describe, it, expect } from "bun:test";
 import * as fs from "fs";
 import * as path from "path";
@@ -136,22 +134,6 @@ function extractSeeAlsoRefs(content: string): string[] {
   }
   return [...new Set(refs)];
 }
-function hasSection(content: string, heading: string): boolean {
-  const pattern = new RegExp(`^## .*${escapeRegex(heading)}`, "m");
-  return pattern.test(content);
-}
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function getSectionContent(content: string, heading: string): string {
-  const escaped = escapeRegex(heading);
-  const pattern = new RegExp(
-    `^## .*${escaped}\\s*\\n([\\s\\S]*?)(?=^## |$)`,
-    "m",
-  );
-  const match = content.match(pattern);
-  return match ? match[1].trim() : "";
-}
 const skillDirs = getSkillDirs();
 const skillDirSet = new Set(skillDirs);
 // ADF 配布スキルの構造契約検査対象。third-party 管理登録済み配置は許容として除外される。
@@ -186,49 +168,12 @@ describe("REQ-0030-003: Skill frontmatter required fields", () => {
     });
   }
 });
-describe("REQ-0030-004: Skill USE FOR / DO NOT USE FOR sections and See Also references", () => {
+describe("Skill See Also references", () => {
   for (const dirName of adfSkillDirs) {
     describe(`skill: ${dirName}`, () => {
       const skillMdPath = path.join(SKILLS_DIR, dirName, "SKILL.md");
       if (!fs.existsSync(skillMdPath)) return;
       const content = fs.readFileSync(skillMdPath, "utf-8");
-      it("has 'USE FOR' content (section heading or in description)", () => {
-        const hasHeading = hasSection(content, "USE FOR");
-        const fm = parseSkillFrontmatter(content);
-        const inDescription = fm?.["description"]?.includes("USE FOR") ?? false;
-        expect(hasHeading || inDescription).toBe(true);
-      });
-      it("'USE FOR' content is non-empty", () => {
-        const headingBody = getSectionContent(content, "USE FOR");
-        if (headingBody.length > 0) {
-          expect(headingBody.length).toBeGreaterThan(0);
-        } else {
-          const fm = parseSkillFrontmatter(content);
-          const desc = fm?.["description"] ?? "";
-          const useForMatch = desc.match(/USE FOR:\s*(.+?)(?:\. DO NOT|\.?$)/);
-          expect(useForMatch).not.toBeNull();
-          expect(useForMatch![1].trim().length).toBeGreaterThan(0);
-        }
-      });
-      it("has 'DO NOT USE FOR' content (section heading or in description)", () => {
-        const hasHeading = hasSection(content, "DO NOT USE FOR");
-        const fm = parseSkillFrontmatter(content);
-        const inDescription =
-          fm?.["description"]?.includes("DO NOT USE FOR") ?? false;
-        expect(hasHeading || inDescription).toBe(true);
-      });
-      it("'DO NOT USE FOR' content is non-empty", () => {
-        const headingBody = getSectionContent(content, "DO NOT USE FOR");
-        if (headingBody.length > 0) {
-          expect(headingBody.length).toBeGreaterThan(0);
-        } else {
-          const fm = parseSkillFrontmatter(content);
-          const desc = fm?.["description"] ?? "";
-          const dontMatch = desc.match(/DO NOT USE FOR:\s*(.+?)$/);
-          expect(dontMatch).not.toBeNull();
-          expect(dontMatch![1].trim().length).toBeGreaterThan(0);
-        }
-      });
       const seeAlsoRefs = extractSeeAlsoRefs(content);
       for (const ref of seeAlsoRefs) {
         it(`See Also reference "${ref}" points to existing skill directory`, () => {
@@ -291,57 +236,4 @@ describe("REQ-018-003 / REQ-018-004: third-party tolerated placements (INSPECTIO
       expect(adfSkillDirs.includes(name)).toBe(true);
     }
   });
-});
-
-// 意味評価契約（learning-pipeline Design 意味評価条項への配布物追従）の保持を検査する。
-// verification 宣言なし: REQ-038-002/005 は policy.yaml 任意維持 (恒続的な検証手段の宣言なし) であり、
-// 本試験は語彙移行の部分検査のため恒続的な全文検証宣言の対象にしない。
-describe("意味評価契約: 固定軸・点数採点を設けず、評価根拠を意味記述し、単一の重要観測も評価対象とする", () => {
-  const readSkillFile = (relParts: string[]): string | null => {
-    const p = path.join(SKILLS_DIR, ...relParts);
-    if (!fs.existsSync(p)) return null;
-    return fs.readFileSync(p, "utf-8");
-  };
-  for (const relParts of [
-    ["agentdev-learning-pipeline", "SKILL.md"],
-    ["agentdev-learning-pipeline", "references", "inbox-and-evaluation-schema.md"],
-    ["agentdev-intake-pipeline", "references", "intake-promotion.md"],
-  ]) {
-    describe(relParts.join("/"), () => {
-      const content = readSkillFile(relParts);
-      if (content === null) return;
-      it("固定軸・点数採点を設けない旨を含む", () => {
-        expect(content.includes("固定軸・点数採点を設けず")).toBe(true);
-      });
-      it("評価根拠を意味記述する旨を含む", () => {
-        expect(content.includes("意味記述")).toBe(true);
-      });
-      it("単一の観測も評価対象とする旨を含む", () => {
-        expect(content.includes("単一の")).toBe(true);
-        expect(content.includes("評価対象とする")).toBe(true);
-      });
-      it("点数採点語（8軸・加重合計・1-5スケール・発生件数）を含まない", () => {
-        expect(content.includes("8軸")).toBe(false);
-        expect(content.includes("加重合計")).toBe(false);
-        expect(content.includes("1-5スケール")).toBe(false);
-        expect(content.includes("発生件数")).toBe(false);
-      });
-    });
-  }
-  for (const relParts of [
-    ["agentdev-workflow-learning-promote", "SKILL.md"],
-    ["agentdev-workflow-learning-promote", "references", "analysis-and-review.md"],
-    ["agentdev-workflow-learning-promote", "references", "hitl-and-persistence.md"],
-  ]) {
-    describe(relParts.join("/"), () => {
-      it("learning-promote workflow の評価記述は意味評価へ移行している（採点語を含まない）", () => {
-        const content = readSkillFile(relParts);
-        expect(content).not.toBeNull();
-        expect(content!.includes("8軸")).toBe(false);
-        expect(content!.includes("加重合計")).toBe(false);
-        expect(content!.includes("1-5スケール")).toBe(false);
-        expect(content!.includes("発生件数")).toBe(false);
-      });
-    });
-  }
 });

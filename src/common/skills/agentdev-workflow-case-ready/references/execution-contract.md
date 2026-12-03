@@ -38,8 +38,8 @@ execution contract 確定時に、Definition の対象要件行と受け入れ�
 - document、Skill、Command の各変更に対し、それぞれ文書品質査読能力、Skill 品質査読能力、Command 品質能力に相当する必須検証を事前確定する。同一成果物が複数能力を必要とする場合は全て展開する
 - 関連 Decision の拘束条件を確定前に特定し、必要な制約を完了条件または test strategy へ反映する
 - 予定変更内容から事前判定可能な追加検証条件（関数削除時の全利用箇所検査等）を test strategy へ展開する
-- 配布物 references（`src/common/skills/**`、`src/common/commands/**`、templates 等）の本文編集を含む変更では、変更対象行の文言の事前 grep による期待値結合テスト（pin 型・anchor 型）の有無確認と、検出テストの同一 PR 追随更新を test strategy の検証項目へ展開する前置観点として反映する。bun test と typecheck の併用（.ts・型定義を含む変更での併用検証）も同様に反映する。観点の正は docs/knowledge/structure-migration-followup-checklist.md「期待値更新観点・bun test と typecheck の併用観点」と checker 実行契約 Design「bun test と typecheck の併用指針」節であり、本 STEP は test strategy への投影のみを扱う
-- 具体例として、配布物の references や command 本文を変更する Case では、その文言・パス・期待値を参照する pin 試験や契約試験（scripts 配下の試験を含む）を事前 grep で特定し、pin している場合は同一 PR で期待値を追随更新する。pin が検出されない場合も、編集対象を参照・消費する試験（変更ファイルに直接対応しない試験を含む）の有無を確認し、該当する試験を test strategy の検証手段へ列挙してから編集に進む
+- 配布物の .ts・型定義を含む変更では、bun test と typecheck の併用（.ts・型定義を含む変更での併用検証）を test strategy の検証項目へ展開する前置観点として反映する。観点の正は docs/knowledge/structure-migration-followup-checklist.md「bun test と typecheck の併用観点」と checker 実行契約 Design「bun test と typecheck の併用指針」節であり、本 STEP は test strategy への投影のみを扱う
+- 具体例として、配布物の references や command 本文を変更する Case では、編集対象を参照・消費する試験（変更ファイルに直接対応しない試験を含む）の有無を確認し、該当する試験を test strategy の検証手段へ列挙してから編集に進む
 
 ## 検証義務と検証手段の区別記録
 

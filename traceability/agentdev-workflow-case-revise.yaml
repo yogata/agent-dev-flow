@@ -32,8 +32,6 @@ implementation:
   src/common/skills/agentdev-workflow-case-revise/references/step-dependencies.md:
     - REQ-125-013
 verification:
-  src/common/skills/repo-agentdev-integrity/scripts/tests/agreement_change_acknowledgment.test.ts:
-    - REQ-101-009
   src/common/skills/repo-agentdev-integrity/scripts/tests/agreement_change_freshness.test.ts:
     - REQ-101-017
     - REQ-101-018

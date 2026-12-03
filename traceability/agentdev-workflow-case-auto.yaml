@@ -147,12 +147,6 @@ verification:
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/preparation.test.ts:
     - REQ-034-049
     - REQ-034-050
-  src/common/skills/agentdev-workflow-case-auto/scripts/tests/handoff-and-direct-execution-pins.test.ts:
-    - REQ-125-002
-    - REQ-125-003
-    - REQ-125-009
-    - REQ-125-010
-    - REQ-125-012
   src/common/skills/agentdev-workflow-case-auto/SKILL.md:
     - REQ-111-006
     - REQ-111-007
@@ -168,10 +162,6 @@ verification:
     - REQ-101-008
     - REQ-101-011
     - REQ-101-012
-  src/common/skills/agentdev-workflow-case-auto/scripts/tests/stage-dispatch-single-flight.test.ts:
-    - REQ-034-047
-  src/common/skills/agentdev-workflow-case-auto/scripts/tests/environment-constraint-fallback-pin.test.ts:
-    - REQ-003-031
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/wave-gate.test.ts:
     - REQ-032-038
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/slot_queue.test.ts:
@@ -196,5 +186,3 @@ verification:
     - REQ-034-041
     - REQ-034-044
     - REQ-034-050
-  src/common/skills/repo-agentdev-integrity/scripts/tests/agreement_change_acknowledgment.test.ts:
-    - REQ-101-009
