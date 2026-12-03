@@ -1,0 +1,5 @@
+component: agentdev-intake-pipeline
+implementation:
+  src/common/skills/agentdev-intake-pipeline/references/intake-promotion.md:
+    - REQ-125-020
+    - REQ-125-021

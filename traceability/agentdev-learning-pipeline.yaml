@@ -2,12 +2,19 @@ component: agentdev-learning-pipeline
 implementation:
   src/common/skills/agentdev-learning-pipeline/references/disposition-and-artifact-schema.md:
     - REQ-038-007
+    - REQ-125-020
+    - REQ-125-021
   src/common/skills/agentdev-learning-pipeline/SKILL.md:
     - REQ-125-013
+    - REQ-125-020
+    - REQ-125-021
   src/common/skills/agentdev-learning-pipeline/references/artifact-lifecycle.md:
     - REQ-125-013
   src/common/skills/agentdev-learning-pipeline/references/reflection-routes.md:
     - REQ-125-013
+  src/common/skills/agentdev-learning-pipeline/references/inbox-and-evaluation-schema.md:
+    - REQ-125-020
+    - REQ-125-021
 verification:
   src/common/skills/agentdev-learning-pipeline/references/disposition-and-artifact-schema.md:
     - REQ-038-007
