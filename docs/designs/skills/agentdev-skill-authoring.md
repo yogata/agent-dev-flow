@@ -2,7 +2,7 @@
 title: `agentdev-skill-authoring` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
 <!-- ADF-COVERS(verification): REQ-002-004 -->
@@ -25,7 +25,7 @@ OpenCode SKILL.md の作成における品質基準とベストプラクティ�
 
 - 5軸評価基準（明確性、完全性等）
 - 500行ガバナンス（超過時 `references/` 抽出が必須、400行超で推奨）
-- トリガー設計（USE FOR / DO NOT USE FOR、description へのトリガー埋め込み）
+- トリガー設計（description へのトリガー表現。`USE FOR:` / `DO NOT USE FOR:` の記載は必須としない）
 - 段階的開示
 - Frontmatter 規約
 - 複雑構造の扱い
@@ -40,7 +40,7 @@ OpenCode SKILL.md の作成における品質基準とベストプラクティ�
 
 - 簡潔さ優先
 - 500行超で `references/` 抽出が必須、400行超で推奨
-- description にトリガー埋め込み（USE FOR / DO NOT USE FOR）
+- description にトリガーを必要な範囲で記述する（`USE FOR:` / `DO NOT USE FOR:` の記載は必須としない）
 - 実行時パス（`.opencode/skills/`）と source path（`src/opencode/skills/`）の区別
 - サブエージェント編集安全性
 - スキル本文と references の project docs 参照は skill extension に集約する（Design `../foundations/project-extensions.md`）
@@ -77,9 +77,9 @@ skill 執筆ガイダンスは、配布物への実行手順・例示を fenced 
 
 ## 検証観点
 
-- 配布 SKILL.md と references/ の行数・UTF-8 バイト数（250 行・12 KiB 上限、YAML Frontmatter を含む）
 - トークン予算
-- トリガー精度（USE FOR / DO NOT USE FOR）
+- トリガー精度（description のトリガー表現。Workflow Skill の単独起動防止トリガー項の有無）
+- テスト対象（プロンプト本文の日本語文言を文字列照合で固定するテストが存在しないこと。テストはコード / CLI の振る舞いと構造不変条件のみを対象とすること）
 - 構造チェック
 - アンチパターン検出
 - 参照先実ファイル存在確認（skill 本文から `references/`、`scripts/`、`templates/` 等へのパス参照が実ファイルを指すこと。参照のみが存在し実ファイルが不存在する状態を査読で検出する）
@@ -116,6 +116,37 @@ Skill 層（description の DO NOT USE FOR トリガー）と Command 層（本�
 機械検査は、guard 維持対象の 10 Workflow Skill への簡潔トリガー項存在を肯定検証する。
 
 ## skill 記述基準（層1〜3）
+
+### 層1: description のコスト抑制
+
+- description は機能概要とトリガーを伝える最小限の長さとする。単体上限 600 文字（検証不通過）、集約予算は平均 350 文字 × N（N = SKILL.md 実ファイル数、超過時 warn）、OpenCode 仕様上限 1024 文字は検証不通過の安全線とする
+- description に運用規則、内部 ID、soft guard マーカー語（`soft guard`、`直接起動`）を含めない。それらは本文または権威文書へ置く
+
+### 層2: 記述の単一所属
+
+- description は機能 1 文で始め、誤トリガー対策が必要な場合に Do NOT use（少数項目）を置く。`USE FOR:` / `DO NOT USE FOR:` の記載を必須としない。他スキルの責務一覧を DO NOT USE FOR として列挙しない。経路案内は README 入口表へ集約する
+- 本文に `## USE FOR` / `## DO NOT USE FOR` セクションを description と二重に保持しない
+- 制約・ガードレールは command か skill のいずれか一方だけが所有する。「詳細は〜参照」の定型はファイル内 1 回まで。機械検査化に必要な例外規則は次のとおり: (1) project extensions 読込の boilerplate 行（5セクション読み込み手順の定型参照行）は消費対象、(2) project-extensions スキル本文の定義言及（extension 機構そのものの説明としての参照）は例外扱いとする
+- references/ の分割は相互排他または稀にしか併用しない文脈に限る。頻用併用の内容は分割しない。300 行超の参照ファイルは目次を付ける
+- 頻用併用信号規則: 参照選択表の同一行に複数の reference が併記されている状態は頻用併用の信号であり、統合候補として審査する（PR #2187 の統合実績に基づく）。併記が常態化する場合は当該 references の統合を検討する
+
+### 層3: 指示のスタイル
+
+- 工程は前提条件・出力契約・検証基準で記述する。決定論性は検証（QG・validator）で保証する
+- 同一スキル内のルールは少数の不変条件へ集約する（目安: 主要不変条件 10 件以内/スキル、超過時は変換対照表へ例外理由を記録）
+- 否定命令は硬い境界（課金・認証・破壊的操作の禁止等）に限って使う。工程上の選好は肯定形の不変条件で表現する
+- harness や実行基盤の責務・既定動作の再説明を配布物に書かない
+- Markdown 見出し・表などの構造は維持し、削るのは分量と手続き性とする
+
+### 機械検査（本 Design 検証観点への追加）
+
+検証不通過: 1024 超過、単体 600 超過、USE FOR 二重保持、description 内マーカー語・内部 ID、簡潔トリガー項欠落（AG-004)、300 行超 references の目次欠落。warn: 集約予算（平均 350×N）超過。実装は既存検査枠組み（repo-agentdev-integrity / docs-check）へ規則追加する
+
+### テスト対象（プロンプト本文の文言を固定しない）
+
+- テストはコード / CLI の振る舞いと構造不変条件のみを対象とする。SKILL.md や references/ のプロンプト本文の日本語文言を文字列照合で固定する検証を書かない
+- 記述削減・抽象化・機械的リライトに先立つ固定トークンの事前 grep は行わない。変更により構造不変条件が変わった場合は、構造を固定する契約テストの期待値を更新する
+- Workflow Skill の単独起動防止トリガー項など、ハーネスの起動判定が依存する構造要素は構造不変条件として検証できる
 
 ### 層1: description のコスト抑制
 

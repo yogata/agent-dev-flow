@@ -173,6 +173,7 @@ REQ: 78件
 | [DEC-077](decisions/DEC-077.md) | 利用先リポジトリの4エージェント配置対象選択 |
 | [DEC-078](decisions/DEC-078.md) | IR-075 の二段階執行と advisory 報告水準 |
 | [DEC-079](decisions/DEC-079.md) | Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止 |
+| [DEC-080](decisions/DEC-080.md) | コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止 |
 <!-- AUTOGEN:END -->
 
 ## 設計（Design）

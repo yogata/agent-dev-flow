@@ -10,7 +10,7 @@
 DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番であり、対応する Decision ファイルは存在しない。DEC-010 は DEC-076 が、DEC-036 は DEC-073 が、DEC-037 は DEC-074 が、DEC-041 は DEC-075 が、DEC-070 は DEC-077 が、それぞれ現行内容として統合した後継 Decision を保持する。DEC-064 は実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-count -->
-現行の承認済み Decision は51件、提案中の Decision は0件である。
+現行の承認済み Decision は51件、提案中の Decision は1件である。
 <!-- AUTOGEN:END -->
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-table -->
@@ -68,6 +68,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-077 | 利用先リポジトリの4エージェント配置対象選択 | accepted | 2026-11-29 |
 | DEC-078 | IR-075 の二段階執行と advisory 報告水準 | accepted | 2026-12-02 |
 | DEC-079 | Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止 | accepted | 2026-12-02 |
+| DEC-080 | コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止 | proposed | 2026-12-03 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -136,6 +137,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 ### 提案中（proposed）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
+- [DEC-080](DEC-080.md)（コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止）
 <!-- AUTOGEN:END -->
 
 ### 置き換え済み（superseded）
@@ -279,6 +281,7 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-077 | [REQ-099](../requirements/REQ-099.md), [REQ-009](../requirements/REQ-009.md) | - |
 | DEC-078 | [REQ-010](../requirements/REQ-010.md), [REQ-125](../requirements/REQ-125.md) | - |
 | DEC-079 | [REQ-099](../requirements/REQ-099.md) | - |
+| DEC-080 | [REQ-010](../requirements/REQ-010.md), [REQ-038](../requirements/REQ-038.md), [REQ-088](../requirements/REQ-088.md), [REQ-125](../requirements/REQ-125.md) | - |
 <!-- AUTOGEN:END -->
 
 ## 過去版の履歴基盤

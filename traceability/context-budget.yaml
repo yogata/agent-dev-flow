@@ -5,14 +5,11 @@ design:
     - REQ-125-016
     - REQ-125-017
     - REQ-125-018
-    - REQ-125-019
   docs/designs/integrity/rules/IR-075-ir-file-size.md:
     - REQ-125-015
-    - REQ-125-019
 implementation:
   src/common/skills/repo-agentdev-integrity/rules/ir-075.ts:
     - REQ-125-015
-    - REQ-125-019
     - REQ-125-013
   src/common/skills/agentdev-decision-file-manager/SKILL.md:
     - REQ-125-018
@@ -339,7 +336,6 @@ implementation:
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/rules/ir-075.test.ts:
     - REQ-125-015
-    - REQ-125-019
     - REQ-125-013
     # Wave-4 unit #4338 (verification)
     - REQ-125-004

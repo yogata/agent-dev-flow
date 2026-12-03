@@ -2,7 +2,7 @@
 title: `agentdev-learning-capture` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-038-001 -->
 
@@ -10,7 +10,7 @@ updated: 2026-11-18
 
 ## 目的
 
-エージェントが自律的に検知、回避、修正した問題から学びを抽出し、ユーザー承認なしで `.agentdev/backlog/learning/inbox/` に蓄積する。
+エージェントが自律的に検知、回避、修正した問題のうち、構造的欠陥または再現性のある事象から学びを抽出し、ユーザー承認なしで `.agentdev/backlog/learning/inbox/` に蓄積する。
 
 ## 適用対象
 
@@ -26,6 +26,7 @@ updated: 2026-11-18
   （問題事象、発生局面、検知方法、根本原因、自律対応内容、ユーザー確認有無、Decision/REQ/spec 影響、
   横展開観点、再発条件、予防策候補、想定反映先、関連、タグ）を保持する
 - Split Rule（learning vs intake 分離）
+- 保存対象の絞り込み（構造的欠陥または再現性のある事象のみ。単発の確率的ミスは蓄積しない）
 - 閾値チェック（inbox ディレクトリ内の item 15件以上で promote 提案）
 
 
@@ -39,6 +40,8 @@ updated: 2026-11-18
 - ユーザー承認なしで `inbox/` に追記
 - git 永続化は呼出元 command（case-ready / case-revise / case-open / case-close）の責務（後述「呼出元 command 契約」参照）
 - 実観測ベース（実際に検知、回避、修正した問題のみ）
+
+- 保存対象は構造的欠陥または再現性のある事象に限定する。LLM の確率的な見落とし・手順抜け・単発の環境揺らぎは保存しない（REQ-038-001）
 
 ## 呼出元 command 契約
 
@@ -79,6 +82,8 @@ command は他 command を直接呼び出さず、Skill へ一方向に委譲す
 - 実観測ベースか（実際に検知、回避、修正した問題のみ）
 - 13フィールドの完備性
 - learning と intake の分離遵守（Split Rule）
+
+- 保存対象が構造的欠陥または再現性のある事象に限定されているか（単発の確率的ミスを蓄積していないか）
 
 ## See Also
 
