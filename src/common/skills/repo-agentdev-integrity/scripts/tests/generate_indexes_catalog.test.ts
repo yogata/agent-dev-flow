@@ -2,10 +2,9 @@
  * generate_indexes_catalog.test.ts — カタログ自動生成の registry 単一ソース化検証。
  *
  * DEC-065 決定3（カタログ自動生成の単一ソース = rules/index.ts レジストリ）、
- * REQ-122-003（残存23コアルールの4分類構成維持）、REQ-122-006（カタログ自動生成）、
- * REQ-122-011（IR-075 新設・Wave-4 登録）に対応する focused test。レジストリの
- * 4分類割当と IR-075 を固定値としてレジストリと突合し、手編集カタログの再生成による
- * 上書き（単一ソース化）を純文字列 fixture で実証する。
+ * REQ-122-003（残存22コアルールの4分類構成維持）、REQ-122-006（カタログ自動生成）
+ * に対応する focused test。レジストリの4分類割当を固定値としてレジストリと突合し、
+ * 手編集カタログの再生成による上書き（単一ソース化）を純文字列 fixture で実証する。
  *
  * 改変 AUTOGEN ブロック fixture の鮮度検出（scanBlocks 経路）は
  * check_autogen_freshness.test.ts が担当する（生成側と検出側の分業）。
@@ -53,24 +52,18 @@ const WAVE1_CATEGORIES = [
   },
 ] as const;
 
-/** Wave-4（Issue #4156、REQ-122-011）で登録した新設ルール。文書サイズ・行数上限カテゴリ。 */
-const WAVE4_RULE_IDS = ["IR-075"] as const;
-
 describe("rules registry（カタログ単一ソース）", () => {
-  test("残存22ルール + IR-075（Wave-4 登録）と IR 番号順で完全一致する", () => {
+  test("残存22ルールと IR 番号順で完全一致する", () => {
     expect(registryRules.map((r) => r.id)).toEqual([
       "IR-001", "IR-002", "IR-004", "IR-007", "IR-008", "IR-013",
       "IR-016", "IR-024", "IR-044", "IR-053", "IR-055", "IR-056", "IR-058",
       "IR-059", "IR-061", "IR-062", "IR-063", "IR-064", "IR-067", "IR-068",
-      "IR-070", "IR-071", "IR-075",
+      "IR-070", "IR-071",
     ]);
   });
 
-  test("確定の4分類割当（5+8+5+4）が registry から IR-075 を除いた集合を重複・過不足なく覆う", () => {
-    const coreIds = registryRules
-      .map((r) => r.id)
-      .filter((id) => !WAVE4_RULE_IDS.includes(id as "IR-075"))
-      .sort();
+  test("確定の4分類割当（5+8+5+4）が registry の全ルールを重複・過不足なく覆う", () => {
+    const coreIds = registryRules.map((r) => r.id).sort();
     const assigned = WAVE1_CATEGORIES.flatMap((c) => [...c.ids]).sort();
     expect(assigned).toHaveLength(22);
     expect(new Set(assigned).size).toBe(assigned.length);
@@ -83,18 +76,13 @@ describe("rules registry（カタログ単一ソース）", () => {
     ]);
     expect(WAVE1_CATEGORIES.map((c) => c.ids.length)).toEqual([5, 8, 5, 4]);
   });
-
-  test("Wave-4 登録の IR-075 が registry に存在し 23 構成である（REQ-122-011）", () => {
-    expect(registryRules.map((r) => r.id)).toContain("IR-075");
-    expect(registryRules).toHaveLength(23);
-  });
 });
 
 describe("generateCatalogEntries（registry → カタログ行）", () => {
   const entries = generateCatalogEntries(registryRules);
 
-  test("登録ルール1件につき1行を出力する（重複なし・23 行構成）", () => {
-    expect(entries).toHaveLength(23);
+  test("登録ルール1件につき1行を出力する（重複なし・22 行構成）", () => {
+    expect(entries).toHaveLength(22);
     expect(new Set(entries).size).toBe(entries.length);
   });
 

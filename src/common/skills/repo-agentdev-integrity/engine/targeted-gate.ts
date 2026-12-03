@@ -538,16 +538,6 @@ export async function runTargetedDocsGate(
     const checkedSet = new Set([...filesChecked, ...coupledFilesChecked]);
     for (const violation of results.flatMap((r) => r.violations)) {
       if (!checkedSet.has(violation.filePath)) continue;
-      // advisory は failures に含めず、検出内容を warnings チャネルへ表示する
-      // （--fail-level の値によらず失敗判定から除外する。REQ-010-086）。
-      if (violation.severity === "advisory") {
-        const location =
-          violation.line === undefined ? violation.filePath : `${violation.filePath}:${violation.line}`;
-        warnings.push(
-          `[ADVISORY] ${violation.ruleId}: ${violation.message} [${location}]`,
-        );
-        continue;
-      }
       failures.push({
         rule_id: violation.ruleId,
         severity: violation.severity === "error" ? "strict" : "warning",

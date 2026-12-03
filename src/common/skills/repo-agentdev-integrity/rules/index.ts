@@ -1,6 +1,6 @@
 // rules/index.ts — 全ルールのレジストリ（カタログ自動生成の単一ソース）。
 // 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md
-// 「カタログ自動生成（単一ソース）」。残存 23 ルール + IR-075（Wave-4 登録・REQ-122-011）。
+// 「カタログ自動生成（単一ソース）」。残存 22 コアルール。
 
 import type { IntegrityRule } from "../engine/types.ts";
 import { ir001 } from "./ir-001.ts";
@@ -25,9 +25,8 @@ import { ir067 } from "./ir-067.ts";
 import { ir068 } from "./ir-068.ts";
 import { ir070 } from "./ir-070.ts";
 import { ir071 } from "./ir-071.ts";
-import { ir075 } from "./ir-075.ts";
 
-/** 残存 23 コアルール + IR-075 のレジストリ（IR 番号順）。 */
+/** 残存 22 コアルールのレジストリ（IR 番号順）。 */
 export const rules: IntegrityRule[] = [
   ir001,
   ir002,
@@ -51,5 +50,4 @@ export const rules: IntegrityRule[] = [
   ir068,
   ir070,
   ir071,
-  ir075,
 ];
