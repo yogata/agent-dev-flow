@@ -7,7 +7,7 @@ Command作成、改定時に確認する項目:
 
 ### サイズ確認
 
-- [ ] 総行数が250行以内か（機械検査上限。超過する場合は抽出必須。150〜200行目標の分割計画が存在するか）
+- [ ] 総行数が250行以内か（超過する場合は抽出必須。150〜200行目標の分割計画が存在するか）
 - [ ] Stepsが5〜12個か
 - [ ] frontmatterが description 単一か（dev メタデータ禁止: agent/ pattern/ workflow_route/ branch_type/ labels）
 
