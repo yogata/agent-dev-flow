@@ -16,98 +16,32 @@ scale: large
 summary: >-
   RU-0339（Phase 1: 過剰統制・プロンプト文面固定テストの撤廃と intake/learning への Anti-Bloat Gate 導入）を要件化する。
   個別ファイルの行数と UTF-8 バイト数の上限を検査する正規整合性ルール IR-075 を代替の数値上限を置かずに廃止し、ir-007.ts の USE FOR 必須 warning を削除する。
-  プロンプト本文の日本語文言を文字列照合で固定する純粋 prose-pin テスト 25 ファイルを削除して traceability sidecar の dead link を残さず、agentdev-skill-authoring を文面 pin 禁止方針へ改訂する。
+  プロンプト本文の日本語文言を文字列照合で固定する純粋 prose-pin テスト 24 ファイルを削除して traceability sidecar の dead link を残さず、agentdev-skill-authoring を文面 pin 禁止方針へ改訂する。
+  USE FOR / DO NOT USE FOR の必須を lint_skills・構造テスト・REQ-002 でも任意に揃え、検証エンジンの advisory 報告水準を廃止し、固定トークン事前 grep の規定を command-authoring・case-run・case-ready と対応する Design からも削除する（利用者判断による範囲の確定。CR-009〜CR-014）。
   intake / learning パイプラインへ、確率的・単発事象の棄却、Code over Prompt、最小記述・既存置換、capture 入口の絞り込みからなる Anti-Bloat Gate を導入する。
-  利用者判断に残す未解決事項（UQ-001〜UQ-006）があるため auto_ready は false とする。
+  利用者判断に残す未解決事項（UQ-007: case-close の pin 試験の規定の扱い）があるため auto_ready は false とする。
 
 auto_gate:
   auto_ready: false
   unresolved_questions:
-    - id: UQ-001
-      subject: "USE FOR / DO NOT USE FOR 必須の撤廃をどこまで深く適用するか"
+    - id: UQ-007
+      subject: "case-close の最終検証における pin 試験の規定を本案で揃えるか"
       context: |-
-        RU-0339 は agentdev-skill-authoring の必須規定と ir-007.ts の USE FOR 必須 warning を削除対象とする。
-        一方、現行の正規成果物には USE FOR を必須として扱う規定がほかにも存在する。
-        REQ-002-014（description に使用条件を明示する）、REQ-002-018（矛盾しない USE FOR と DO NOT USE FOR を共有する単位）、lint_skills.ts のトリガー規約 warn（同ファイルのコメントは REQ-0103-097 由来と記すが、該当する REQ 行は現行の docs/requirements に存在しない）、skills_structure.test.ts の USE FOR 存在の固定、REQ-027-002 の Workflow Skill 単独起動防止トリガー項（DO NOT USE FOR）である。
-        RU の対象ファイル一覧の範囲で削除すると、必須規定を外した agentdev-skill-authoring と、USE FOR を前提に検査する lint_skills・構造テスト・REQ が併存する。
+        UQ-006 の利用者回答（案B）により、固定トークン事前 grep の規定と、配布物の文言を参照する pin 試験を検証範囲へ含める規定を、agentdev-command-authoring・agentdev-workflow-case-run・agentdev-workflow-case-ready と対応する Design から削除し、期待値は構造不変条件で表す契約試験を対象とする規定へ統一した（AG-006、RA-013、ACT-DESIGN-018・019）。
+        同じ pin 試験を関連試験として扱う規定が agentdev-workflow-case-close に残る。
+        1. src/common/skills/agentdev-workflow-case-close/references/final-verification.md（pin 試験を実行していない case は関連試験の欠落として不合格とする規定）
+        2. docs/designs/commands/case-close.md（同規定の Design 側の記述）
+        この 2 箇所は UQ-006 の回答で挙げられたファイルではない。RU-0339 の対象外には「case-close 等のコアワークフロー本文からの並列・待機・リトライ・稀事象パッチ・空参照の一掃（Phase 3）」が挙げられており、pin 試験の規定はこの一掃の対象には該当しないが、case-close を変更対象に加えるかは利用者の判断による。
       options:
-        - "案A（RU の対象範囲どおり）: agentdev-skill-authoring の必須規定と ir-007.ts の warning のみを削除し、lint_skills.ts・skills_structure.test.ts・REQ-002-014/018 は現状のまま残す。変更範囲は小さいが、必須規定と検査の不整合が残る"
-        - "案B（全体整合）: 案A に加えて lint_skills.ts の USE FOR 関連検査・skills_structure.test.ts の USE FOR 存在の固定・REQ-002-014/018 の必須表現を緩和する。RU の対象ファイル一覧を超える範囲拡大となり、REQ-002 の行更新を含む"
-      recommendation: "案B。ただし REQ-027-002 の Workflow Skill 単独起動防止トリガー項は案B でも必須として残す。既存 55 スキルの description の一括変更は行わない（RU の対象外）"
-      affected: ["ACT-DESIGN-007", "ACT-DESIGN-008", "ACT-DESIGN-010", "RA-005"]
-    - id: UQ-002
-      subject: "削除対象 25 ファイルのうち 3 ファイルは機能テスト・契約シミュレーションに該当する可能性がある"
-      context: |-
-        RU-0339 は 25 ファイルを純粋 prose-pin テストとして削除対象とし、併せてスクリプト/プラグインの機能テストは維持すると定める。
-        調査の結果、次の 3 ファイルはプロンプト本文の文言照合以外の要素を持つ。
-        1. src/common/skills/agentdev-workflow-case-open/scripts/tests/prepare_definition_pr.test.ts（実モジュールと偽の MechanicalRunner を用いる機能単体テスト）
-        2. src/common/skills/agentdev-workflow-backlog-auto/tests/end-to-end-contract.test.ts（マニフェストを読む契約シミュレーション。backlog-auto Design が言及）
-        3. scripts/self/release/wave-composition-purity.test.ts（テスト内に参照モデルを持つ。case-ready Design が言及）
-      options:
-        - "案A: RU どおり 25 ファイルすべてを削除する（受け入れ条件3 の件数は 25 のまま）"
-        - "案B: 上記 3 ファイルを削除対象から外して 22 ファイルの削除とし、外した 3 ファイルは文言 pin 部分だけを取り除いて機能検証として残す（受け入れ条件3 の件数は 22 に変わる）"
-      recommendation: "1 は機能単体テストの性格が強いため残すことを推奨する（その場合は 24 ファイルの削除となり、受け入れ条件3 の件数を 24 に修正する）。2 と 3 は削除する。RU の明示的な列挙を維持する場合は案A"
-      affected: ["AG-004", "AG-005", "AG-014", "RA-003", "RA-008", "TS-005"]
-    - id: UQ-003
-      subject: "削除対象テストのみが検証手段だった要件行の検証対応をどう扱うか"
-      context: |-
-        削除対象 25 ファイルを traceability sidecar の verification 宣言から外すと、調査時点で 57 の要件行が検証手段の宣言を失う（REQ-108・REQ-114・REQ-030・REQ-004・REQ-125 などを中心に分布）。
-        REQ-012-030 は未指定の要件行を検証対応必須として扱い、REQ-021-025 は検証対応必須行の恒久的な対応がない場合に case-close の完了を認めない。
-        REQ-110 の TS-010 行は削除対象の adoption-basis-verification-anchors.test.ts を恒常検証手段として名指す。
-        また IR-075 のルール実装とテストの削除（traceability/context-budget.yaml の verification 宣言）によって、REQ-125-004 と REQ-125-013 が検証対応を失う。これらの行の処置も本 UQ に含める。
-      options:
-        - "案A: 生存する構造・CLI テストで同じ不変条件を検証できる行は付け替え、できない行は traceability/policy.yaml へ検証対応任意として登録する（REQ-012-030・REQ-021-028/029 の定める経路。行ごとに処分と根拠を記録する）"
-        - "案B: すべての行に新規の検証手段を用意する（構造テストの追加。作業量が大きく、文言 pin の再発を招く）"
-        - "案C: 全行を policy.yaml へ一律に任意登録する（付け替え可能な行の検証を放棄する）"
-      recommendation: "案A。REQ-110 の TS-010 行は REQ-110 の行更新として扱う"
-      affected: ["AG-005", "AG-012", "RA-004", "TS-006"]
-    - id: UQ-004
-      subject: "IR-075 の廃止後も advisory 報告水準（DEC-078 決定1）を維持するか"
-      context: |-
-        DEC-078 決定1 は検証エンジンの報告水準に advisory を加えた。gate-levels.md によれば IR-075 は現行すでに第 2 段階（error）で報告されており、advisory を用いるルールは現行レジストリに存在しない。IR-075 の廃止によって実行時の報告内容は変わらない。
-        integrity-engine-plugin-architecture Design の IntegrityRule インターフェース節には「advisory を用いるルールは IR-075 に限る」という規定が残り、参照先のない記述になる。
-      options:
-        - "案A: 報告契約として advisory を維持し、Design の「IR-075 に限る」規定を削除する（DEC-078 決定1 は維持し、新規 Decision が置き換えるのは決定2〜4）。コード変更はないが、advisory を使うルールのない報告水準が残る"
-        - "案B: advisory を廃止し、DEC-078 の決定1〜4 全体を新規 Decision で置き換える。REQ-010-086 の削除、engine 実装（engine/types.ts・reporter.ts・targeted-gate.ts）、advisory 系テスト（cli-advisory-report-level.e2e.test.ts・reporter-advisory.test.ts・targeted-gate.test.ts）、references/gate-levels.md と SKILL.md の該当節の削除を含む。RU の対象ファイル一覧を超える範囲拡大となる"
-      recommendation: "案B。advisory は IR-075 の第 1 段階のために加えた報告水準であり、IR-075 の廃止で使うルールがなくなる。使う予定のない機構を残すことはリポジトリの上位制約（後方互換の維持なし・予防的な抽象化なし）に反するため。案B が選ばれた場合は ACT-DEC-001 と AG-003 を確定後に展開し、REQ-010-086 の削除を artifact_actions へ加える"
-      affected: ["ACT-DEC-001", "AG-003", "RA-001"]
-    - id: UQ-005
-      subject: "Anti-Bloat Gate の原則2・3 をどの REQ に配置するか"
-      context: |-
-        原則1（確率的・単発事象の棄却と昇格の証拠要件）は昇格ガードの要件行 REQ-088-003 に追加し、原則4（capture 入口の絞り込み）は learning pipeline の蓄積要件 REQ-038-001 に追加した。
-        原則2（Code over Prompt）と原則3（最小記述・既存置換）は REQ-125 に新規行として追加した。
-        アーキテクチャ助言では原則2・3 も REQ-088 に集約する案が示された。
-      options:
-        - "案A（本ドラフト）: 原則2・3 を REQ-125 に新規行として追加する（REQ-125 は配布プロンプトのコンテキスト予算を目的とし、対策選択の優先順位は同じ目的に属する）"
-        - "案B: 原則2・3 を REQ-088 に新規行として追加する（昇格ガードと同じ REQ に Anti-Bloat Gate を集約する）"
-      recommendation: "案A"
-      affected: ["ACT-REQ-003", "ACT-REQ-004", "ACT-REQ-005"]
-    - id: UQ-006
-      subject: "固定トークン事前 grep の規定を skill-authoring 以外にも適用して廃止するか"
-      context: |-
-        RU-0339 は agentdev-skill-authoring から「記述削減・抽象化の前段チェック（固定トークン事前 grep）」を削除する。同一内容の規定がほかの配布スキルにもある。
-        agentdev-command-authoring の references/command-authoring-standards.md「本文圧縮・機械的リライト前の固定トークン確認」節、agentdev-workflow-case-run の references/delegation-launch.md の「配布物 references 編集前の事前 grep 前置の引き渡し」、agentdev-workflow-case-ready の references/execution-contract.md の事前 grep 前置の観点である。
-        RU の対象ファイル一覧に含まれないため、本 draft では変更対象としていない。
-      options:
-        - "案A（RU の対象範囲どおり）: 上記 3 箇所は現状のまま残し、agentdev-skill-authoring とその Design、PR テンプレートだけを改訂する。skill-authoring だけ規定が変わるため、配布スキル間で手順が揃わない状態が残る"
-        - "案B（全体整合）: 上記 3 箇所から固定トークン事前 grep の前置を削除し、期待値は構造不変条件で表す規定へ揃える。RU の対象ファイル一覧を超える範囲拡大となり、command-authoring と case-run・case-ready の Design 更新を含む"
-      recommendation: "案B。文面 pin 禁止方針と矛盾する手順が残ると、Phase 2 以降の description 圧縮で同じ手順が再流入するため。Phase 3 でコアワークフロー本文を見直す際に併せて実施するなら案A"
-      affected: ["AG-006", "RA-005", "RA-009", "ACT-DESIGN-011"]
+        - "案A（本案で揃える）: 上記 2 箇所から pin 試験を関連試験として扱う規定を削除し、期待値は構造不変条件で表す契約試験を評価対象とする規定へ揃える。RA-013 と ACT-DESIGN-018・019 に case-close の 2 ファイルを加える"
+        - "案B（本案では変更しない）: 上記 2 箇所は現状のまま残す。本案の完了後、case-run・case-ready は pin 試験を検証範囲に含めない一方で、case-close の最終検証は pin 試験を実行していない case を関連試験の欠落として不合格にし得る状態が残る"
+      recommendation: "案A。同一の配布パイプライン内で case-run・case-ready と case-close の規定が噛み合わない状態を残さないため。変更は 2 ファイルの規定の置き換えに限られる"
+      affected: ["AG-006", "RA-013", "TS-019"]
   unresolved_conflicts: []
   out_of_repo_operations: []
   stop_reasons:
-    - item: UQ-001
-      reason: "USE FOR 必須の撤廃の適用深度（RU の対象範囲を超えるか）が利用者判断として残っている"
-    - item: UQ-002
-      reason: "削除対象 25 ファイルのうち 3 ファイルの分類（純粋 prose-pin か機能テストか）が利用者判断として残っている。AG-004 と AG-014 の件数は RU のとおり 25 を保持している"
-    - item: UQ-003
-      reason: "検証手段を失う 57 要件行と REQ-125-004・REQ-125-013 の処置（付け替え・任意登録・代替手段）が利用者判断として残っている"
-    - item: UQ-004
-      reason: "advisory 報告水準を維持するかが利用者判断として残っている。ACT-DEC-001 は DEC-078 決定2〜4 のみを置き換える構成になっている"
-    - item: UQ-005
-      reason: "原則2・3 の REQ 配置先が利用者確認として残っている"
-    - item: UQ-006
-      reason: "固定トークン事前 grep の規定を skill-authoring 以外（command-authoring・case-run・case-ready）にも適用して廃止するかが利用者判断として残っている"
+    - item: UQ-007
+      reason: "case-close の pin 試験の規定を本案で揃えるかが利用者判断として残っている。UQ-001〜UQ-006 は利用者回答（UQ-005 は監督判断）により解消し、CR-009〜CR-014 に記録した"
     - item: SAVE-POLICY
       reason: "req-define Design の停止状態では未解決の本質的課題が残る場合は draft を保存しないが、利用者から draft を保存して停止報告する旨の明示指示を受けているため、auto_ready: false で保存する"
 
@@ -120,10 +54,11 @@ agreed_items:
       ir-007.ts から USE FOR / use for 必須の warning チェックを削除し、対応するテストを更新する。IR-016 に従い .opencode/skills/repo-agentdev-integrity/ の投影側も同期する。ir-007.ts が他のルールへ提供する関数は残存ルールが利用するため維持する。
   - id: AG-003
     content: |
-      IR-075 を正規ルールとする DEC-065 決定5 と、IR-075 の二段階執行を定める DEC-078 決定2〜4 を、削除可能性と入口統制によるコンテキスト予算の維持を定める新規 Decision が置き換える。旧 Decision の本文は変更せず、新旧の関係は新規 Decision の relations に記録する。DEC-065 の決定1〜4 と DEC-078 決定1（advisory 報告水準の追加）は置き換えの対象外とする。
+      IR-075 を正規ルールとする DEC-065 決定5 と、IR-075 の二段階執行と advisory 報告水準を定める DEC-078 決定1〜4 を、削除可能性と入口統制によるコンテキスト予算の維持を定める新規 Decision が置き換える。旧 Decision の本文は変更せず、新旧の関係は新規 Decision の relations に記録する。DEC-065 の決定1〜4 は置き換えの対象外とする。
+      併せて、検証エンジンの報告水準 advisory を廃止する。使用するルールがなくなる機構を残さない（AGENTS.md 最上位制約1・2）。廃止に伴い、REQ-010-086、engine 実装（engine/types.ts・engine/reporter.ts・engine/targeted-gate.ts）の advisory、advisory 系テスト（cli-advisory-report-level.e2e.test.ts・同 fixtures・reporter-advisory.test.ts、targeted-gate.test.ts の advisory ブロック）、references/gate-levels.md と SKILL.md の advisory の節を削除し、投影を同期する。
   - id: AG-004
     content: |
-      次の純粋 prose-pin テスト 25 ファイルを削除する。lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts 等の構造/CLI テスト、およびスクリプト/プラグインの機能テストは維持する。
+      次の純粋 prose-pin テスト 24 ファイルを削除する。lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts 等の構造/CLI テスト、およびスクリプト/プラグインの機能テスト（実モジュールを検証する agentdev-workflow-case-open/scripts/tests/prepare_definition_pr.test.ts を含む）は維持する。
       - scripts/self/case-intake-cross-inspection/workflow_body_contract.test.ts
       - scripts/self/release/case-ready-definition-readiness.test.ts
       - scripts/self/release/case-revise-definition-revision.test.ts
@@ -138,7 +73,6 @@ agreed_items:
       - src/common/skills/agentdev-workflow-case-auto/scripts/tests/environment-constraint-fallback-pin.test.ts
       - src/common/skills/agentdev-workflow-case-auto/scripts/tests/handoff-and-direct-execution-pins.test.ts
       - src/common/skills/agentdev-workflow-case-auto/scripts/tests/stage-dispatch-single-flight.test.ts
-      - src/common/skills/agentdev-workflow-case-open/scripts/tests/prepare_definition_pr.test.ts
       - src/common/skills/agentdev-workflow-case-open/scripts/tests/step4-verbatim-match.test.ts
       - src/common/skills/agentdev-workflow-case-ready/scripts/tests/handoff-state-transfer-pins.test.ts
       - src/common/skills/agentdev-workflow-case-run/scripts/tests/adoption-basis-verification-anchors.test.ts
@@ -151,14 +85,16 @@ agreed_items:
       - src/common/skills/repo-agentdev-integrity/scripts/tests/verification_diff_contract.test.ts
   - id: AG-005
     content: |
-      上記 25 ファイルを参照している traceability/*.yaml の verification エントリを整合整理し、dead link を残さない。削除対象テストのみが検証手段だった要件行の処置（付け替え・検証対応任意への登録・代替手段）は UQ-003 の利用者判断に従う。
+      上記 24 ファイルを参照している traceability/*.yaml の verification エントリを整合整理し、dead link を残さない。削除対象テストのみが検証手段だった要件行は、生存する構造・CLI テストで同じ不変条件を検証できるものは付け替え、文面のみに依存するものは根拠を記録して traceability/policy.yaml へ検証対応任意（optional）として登録する（REQ-012-030・REQ-021-028/029 の定める経路。行ごとに処分と根拠を記録する）。IR-075 のルール実装とテストの削除によって検証手段の宣言を失う REQ-125-004・REQ-125-013 も同じ方針で扱う。REQ-110 の TS-010 行に削除対象テストを恒常検証手段として名指す記述がある場合は、行の更新として外す。
   - id: AG-006
     content: |
       src/common/skills/agentdev-skill-authoring/SKILL.md（および対応する references/）を次のとおり改訂する。
       1. 「記述削減・抽象化の前段チェック（固定トークン事前 grep）」を削除し、「プロンプト本文の文言をテストで pin しない（テストはコード/CLI の振る舞いと構造不変条件のみを対象とする）」方針へ改める
       2. USE FOR: / DO NOT USE FOR: の必須規定を削除する
       3. 「文章品質観点（6項目）」の記述を削除する
-      agentdev-skill-authoring の Design も同じ内容へ更新する。撤廃の適用深度（lint_skills・構造テスト・REQ-002 に及ぶか）は UQ-001 の利用者判断に従う。
+      agentdev-skill-authoring の Design も同じ内容へ更新する。
+      USE FOR / DO NOT USE FOR の必須を前提とする検査と規定も任意に揃える。lint_skills.ts の USE FOR trigger・DO NOT USE FOR trigger の欠落 warn、lint_skills.test.ts の当該 warn のテスト、skills_structure.test.ts の USE FOR / DO NOT USE FOR の存在確認を削除し、REQ-002-014・REQ-002-018 の必須表現を緩和する。REQ-027-002 の Workflow Skill 単独起動防止トリガー項は目的が異なるため必須のまま維持する。USE FOR を宣言した場合の二重保持の検査（単一所属）は必須を前提としないため維持する。
+      同じ固定トークン事前 grep の規定を、agentdev-command-authoring（references/command-authoring-standards.md「本文圧縮・機械的リライト前の固定トークン確認」節）、agentdev-workflow-case-run（references/step-s3-gates.md の STEP-S3-7、references/delegation-launch.md の事前 grep 前置の引き渡し）、agentdev-workflow-case-ready（references/execution-contract.md の事前 grep 前置の観点）からも削除する。あわせて、配布物の文言を参照する pin 試験を検証範囲へ含める規定を、これらのスキル（references/test-scope-selection.md、references/execution-contract.md を含む）と対応する Design において、期待値は構造不変条件で表す契約試験を対象とする規定へ揃える。観点の正である docs/knowledge/structure-migration-followup-checklist.md の期待値更新観点の項目も削除する。agentdev-workflow-case-close の同一規定の扱いは UQ-007 の利用者判断に従う。
   - id: AG-007
     content: |
       Anti-Bloat Gate の原則1（確率的・単発事象の棄却）: LLM の確率的な見落とし・手順抜け・単発の環境揺らぎはプロンプトへのルール追加対象から棄却する。プロンプト変更を伴う昇格には構造的欠陥または複数回再現の証拠を必須とする。
@@ -196,7 +132,7 @@ agreed_items:
       決定的受け入れ条件は次の 6 件とする。
       1. IR-075（ルール実装・テスト・カタログ登録・投影側同期）が完全に削除され、代替のサイズ上限ゲートが新設されていないこと
       2. IR-007 から USE FOR 必須チェックが削除され、対応するテストが通過すること
-      3. 対象節に列挙した純粋 prose-pin テスト 25 ファイルがすべて削除され、traceability/*.yaml に削除ファイルへの dead link が残っていないこと。また、構造/CLI テスト（lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts）および機能テストが維持されていること
+      3. 対象節に列挙した純粋 prose-pin テスト 24 ファイルがすべて削除され、traceability/*.yaml に削除ファイルへの dead link が残っていないこと。また、構造/CLI テスト（lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts）および機能テスト（prepare_definition_pr.test.ts を含む）が維持されていること
       4. agentdev-skill-authoring/SKILL.md から「固定トークン事前 grep」「USE FOR/DO NOT USE FOR 必須」「文章品質観点（6項目）」が削除され、文面 pin 禁止方針が明記されていること
       5. agentdev-learning-capture・agentdev-learning-pipeline・agentdev-intake-pipeline に Anti-Bloat Gate の4原則が組み込まれ、「単一の観測 item も評価対象とする」「全件無条件自律蓄積」の記述が除去されていること
       6. scripts/git-hooks/pre-push と同等の3検査（① check_autogen_freshness.ts、② .opencode/skills/repo-agentdev-integrity/scripts/cli.ts --root . 全量整合性チェック、③ bun test ./src/common/skills/repo-agentdev-integrity/scripts/）がすべてエラー 0 で通過すること
@@ -256,6 +192,36 @@ artifact_actions:
       要件表の末尾へ次の2行を追加する（行 ID は req-file-manager の採番規則で確定する）:
       | REQ-125-{採番1} | プロンプトへ統制を追加する変更は、決定論的なコード・スクリプト・型・テストによる機械強制、ハーネス設定への委譲、不可逆リスクに限ったプロンプト記述の順で対策を選ぶこと。プロンプトへの注意書きの追加だけを対策とする変更を採用しないこと | TS-014 |
       | REQ-125-{採番2} | プロンプトへ制約を追加する提案には、既存記述の簡素化・置換によってコンテキストの増大を抑える検討を伴わせること | TS-015 |
+  - id: ACT-REQ-006
+    artifact: req
+    operation: update
+    target: docs/requirements/REQ-002.md
+    target_area: "## 要件"
+    source_items: ["AG-006"]
+    content: |
+      REQ-002-014 を次の行へ置き換える:
+      | REQ-002-014 | skill の frontmatter は name と description を基本構造とすること。使用条件（USE FOR / DO NOT USE FOR）は必須とせず、宣言する場合は description に使用条件を明示すること（Workflow Skill の単独起動防止トリガー項は REQ-027-002 が必須とする） |
+
+      REQ-002-018 を次の行へ置き換える:
+      | REQ-002-018 | skill は同一関心、同一責務境界、同一判断モデルを共有する単位とすること。USE FOR と DO NOT USE FOR を宣言する場合は、それらも矛盾なく共有すること |
+  - id: ACT-REQ-007
+    artifact: req
+    operation: update
+    target: docs/requirements/REQ-010.md
+    target_area: "## 要件"
+    source_items: ["AG-003"]
+    content: |
+      REQ-010-086 を要件表から削除する（報告水準 advisory の要件は廃止し、代替の行は設けない）。削除対象の行:
+      | REQ-010-086 | docs-check の検証エンジンは、検出違反の報告水準 advisory を持つこと。advisory の違反は検出結果として省略せずに報告し、NG と warning の集計、終了コード、失敗判定、自動起票のいずれにも含めないこと。既存ルールの報告水準を変更せず、error や warning の違反を advisory へ格下げしないこと。advisory を使用するルールを導入する場合は、正規 CLI の実行経路で終了コード・出力・自動起票の契約を検証すること |
+  - id: ACT-REQ-008
+    artifact: req
+    operation: update
+    target: docs/requirements/REQ-110.md
+    target_area: "## 受け入れ条件対応"
+    source_items: ["AG-005"]
+    content: |
+      TS-010 の行を次の行へ置き換える（削除対象の adoption-basis-verification-anchors.test.ts を恒常検証手段として名指さない）:
+      | TS-010 | REQ-110-033 | 実装対象の確定における採用判断適用の検証。検証義務は case-run の workflow skill と command の手順契約が所有し、対応関係は traceability/ 配下の sidecar の verification 宣言と policy.yaml の検証対応の宣言が所有する |
   - id: ACT-DEC-001
     artifact: decision
     operation: create
@@ -264,9 +230,9 @@ artifact_actions:
     content: |
       ---
       id: "DEC-{採番}"
-      title: "コンテキスト予算の構造による維持（削除可能性と入口統制）"
+      title: "コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止"
       status: proposed
-      related_reqs: [REQ-038, REQ-088, REQ-125]
+      related_reqs: [REQ-010, REQ-038, REQ-088, REQ-125]
       created: "2026-12-03"
       updated: "2026-12-03"
       relations:
@@ -275,7 +241,7 @@ artifact_actions:
           reason: "決定5 の IR-075 を正規ルールとする判断を置き換える"
         - type: relates-to
           target: DEC-078
-          reason: "決定2〜4 の IR-075 の二段階執行を置き換える"
+          reason: "決定1〜4（advisory 報告水準の追加と IR-075 の二段階執行）を置き換える"
         - type: relates-to
           target: DEC-001
           reason: "本決定は hard control を追加せず、決定4 の7条件の立証対象ではない"
@@ -284,29 +250,31 @@ artifact_actions:
           reason: "仮説に基づく既存統制変更原則に従って既存統制を変更する"
       ---
 
-      # コンテキスト予算の構造による維持（削除可能性と入口統制）
+      # コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止
 
       ## 根拠
 
-      配布プロンプトのコンテキスト予算を個別ファイルの行数とバイト数の上限で統制すると、上限への張り付き、改行を潰した高密度化、連番の機械分割が発生し、検査指標は満たされても読みやすさと指示遵守率が改善しない。リポジトリ全体の総量キャップはプロジェクトの正当な成長を阻害する。プロンプト本文の文言をテストで固定する運用は削除を妨げ、確率的な単発事象のルール化はプロンプトへ恒久の注意書きを堆積させる。
+      配布プロンプトのコンテキスト予算を個別ファイルの行数とバイト数の上限で統制すると、上限への張り付き、改行を潰した高密度化、連番の機械分割が発生し、検査指標は満たされても読みやすさと指示遵守率が改善しない。リポジトリ全体の総量キャップはプロジェクトの正当な成長を阻害する。プロンプト本文の文言をテストで固定する運用は削除を妨げ、確率的な単発事象のルール化はプロンプトへ恒久の注意書きを堆積させる。報告水準 advisory は IR-075 の第 1 段階のために加えたものであり、IR-075 の廃止によって使用するルールがなくなる。使用するルールのない報告水準を残すことは、使う予定のない機構を残すことにあたる。
 
       ## 決定
 
       1. 配布プロンプトのコンテキスト予算は、個別ファイルの行数とバイト数の数値上限によらず、削除可能性と入口統制の2つの構造によって維持する。削除可能性は、プロンプト本文の文言をテストで固定せず、記述をいつでも削除・統合・縮小できる状態を指す。入口統制は、確率的・単発事象のプロンプトへのルール化を取り込み・昇格の段階で棄却する Anti-Bloat Gate を指す。
       2. 正規整合性検査は配布プロンプトの個別ファイルの行数とバイト数の上限を検査しない。IR-075（ir-file-size）をルール登録から外し、代替の数値上限ゲートは設けない。
-      3. 対策の選択は、決定論的なコード・スクリプト・型・テストによる機械強制、ハーネス設定への委譲、不可逆リスクに限ったプロンプト記述の順を原則とする。プロンプトへの注意書きの追加だけを対策とする変更は原則として採用しない。プロンプトへ制約を追加する提案には、既存記述の簡素化・置換によるコンテキスト増大の抑制を伴わせる。
-      4. 本決定は DEC-065 決定5 を置き換え、DEC-078 のうち IR-075 の執行に関する決定（決定2〜4）を置き換える。DEC-065 の決定1〜4 と DEC-078 決定1 は維持する。DEC-001 決定4 の7条件は新規の hard control を追加する場合の条件であり、本決定は hard control を追加しないため立証対象ではない。Anti-Bloat Gate は取り込み・昇格の評価経路における棄却基準であり、機械検査・終了コード・検証エンジンによる強制を伴わないため、新規 hard control には該当しない。
-      5. 本変更は DEC-067（仮説に基づく既存統制変更原則）に従う。目的は過剰統制と稀事象パッチの再流入を防ぐ構造の確立、仮説は「削除可能性と入口統制があれば個別ファイルの数値上限がなくても配布プロンプトのコンテキスト圧迫は管理できる」、対象範囲は配布プロンプト（コマンド・スキル・テンプレート）と intake / learning パイプライン、維持条件は QG-1〜QG-4・HITL 境界・配布境界検査・traceability の検証対応義務の既存契約、問題が判明した際の処置は Git 履歴からの復元と再評価である。効果の事前実測は行わず、未測定の効果を実証済みとして扱わない。
+      3. 検証エンジンの違反の報告水準は error と warning の2値とする。advisory 報告水準は廃止し、advisory を使用するルールは導入しない。
+      4. 対策の選択は、決定論的なコード・スクリプト・型・テストによる機械強制、ハーネス設定への委譲、不可逆リスクに限ったプロンプト記述の順を原則とする。プロンプトへの注意書きの追加だけを対策とする変更は原則として採用しない。プロンプトへ制約を追加する提案には、既存記述の簡素化・置換によるコンテキスト増大の抑制を伴わせる。
+      5. 本決定は DEC-065 決定5 を置き換え、DEC-078 の決定1〜4（advisory 報告水準の追加と IR-075 の二段階執行）を置き換える。DEC-065 の決定1〜4 は維持する。DEC-001 決定4 の7条件は新規の hard control を追加する場合の条件であり、本決定は hard control を追加しないため立証対象ではない。Anti-Bloat Gate は取り込み・昇格の評価経路における棄却基準であり、機械検査・終了コード・検証エンジンによる強制を伴わないため、新規 hard control には該当しない。
+      6. 本変更は DEC-067（仮説に基づく既存統制変更原則）に従う。目的は過剰統制と稀事象パッチの再流入を防ぐ構造の確立、仮説は「削除可能性と入口統制があれば個別ファイルの数値上限がなくても配布プロンプトのコンテキスト圧迫は管理できる」、対象範囲は配布プロンプト（コマンド・スキル・テンプレート）と intake / learning パイプライン、維持条件は QG-1〜QG-4・HITL 境界・配布境界検査・traceability の検証対応義務の既存契約、問題が判明した際の処置は Git 履歴からの復元と再評価である。効果の事前実測は行わず、未測定の効果を実証済みとして扱わない。
 
       ## 代替案
 
       - リポジトリ全体の総量キャップ: プロジェクトの正当な成長を阻害するため不採用。
       - IR-075 の維持と上限値の調整: 張り付きと機械分割の構造的原因が残るため不採用。
       - より緩い個別上限への引き下げ: 数値の根拠がなく同じ失敗様式を再生するため不採用。
+      - advisory 報告水準の維持: 使用するルールがなくなるため不採用。
 
       ## 再評価条件
 
-      改行を潰した高密度化や連番の機械分割が再発する、配布プロンプトのコンテキスト消費が指示遵守率の低下とともに増大する、または Anti-Bloat Gate によって本来必要な統制が棄却されたことが判明した場合は再評価する。観測は REQ-048 と REQ-125 の評価契約に従う。
+      改行を潰した高密度化や連番の機械分割が再発する、配布プロンプトのコンテキスト消費が指示遵守率の低下とともに増大する、または Anti-Bloat Gate によって本来必要な統制が棄却されたこと、もしくは失敗扱いとしない報告を必要とする違反が生じたことが判明した場合は再評価する。観測は REQ-048 と REQ-125 の評価契約に従う。
 
       ## 承認記録
 
@@ -643,10 +611,131 @@ artifact_actions:
       - Split Rule（intake / learning 分離）
       - Git 永続化手順
 
+  - id: ACT-DESIGN-018
+    artifact: design
+    operation: update
+    target: docs/designs/commands/case-run.md
+    target_design:
+      operation: update
+      domain: commands
+      slug: case-run
+    target_area: "### 検証義務に基づく試験範囲選択"
+    source_items: ["AG-006"]
+    content: |
+      ### 検証義務に基づく試験範囲選択
+      
+      詳細は references/supporting-sections.md および Skill の references/test-scope-selection.md を参照（遅延読み込み）。
+      case-run は case-ready で確定された検証範囲を実行する。実行試験範囲の選択では、変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-skill-authoring Design「テスト対象」）、./scripts 配下の試験を含む）を評価対象に含める。具体例として、配布 skill の references や command 本文を変更する Case では、当該配布物を参照する試験を選択根拠として列挙し、除外する場合はその根拠を記録する。既存機構（テスト影響範囲検出 gate、変更誘発境界リスク分析）の適用拡大であり、新しい品質ゲート・恒久台帳は追加しない（REQ-017-022）。
+  - id: ACT-DESIGN-019
+    artifact: design
+    operation: update
+    target: docs/designs/commands/case-ready.md
+    target_design:
+      operation: update
+      domain: commands
+      slug: case-ready
+    target_area: "## 受け入れ義務の実行構成への投影完全性（REQ-061-041/042、REQ-017-021〜023、RU-20261004-08）"
+    source_items: ["AG-006"]
+    content: |
+      ## 受け入れ義務の実行構成への投影完全性（REQ-061-041/042、REQ-017-021〜023、RU-20261004-08）
+      
+      Definition 受入と実行構成確定における受け入れ義務保存の実行時投影。
+      
+      - 設計PR受入の忠実性確認は、req-define での最新合意内容との照合を含む。必須受け入れ義務の欠落・縮小・反転を検出した場合は merge しない。
+      - 実行契約・実行構成の確定時、対象要件行と受け入れ義務が各実行単位（Standard Case では対象 Case、Epic では各 Child 実行単位または Epic 横断最終検証義務）のいずれかに対応付けられていることを確認する。対応先のない義務が存在する場合は投影不完全として実行準備完了（ready 遷移）としない。
+      - 完了条件は各条件について検証義務（何を証明するか、どの範囲で成立するか、いかなる反例で不合格か）と検証手段（具体的なテスト・コマンド等）を区別して Issue 本文へ確定する。
+      - 実行契約を生成した合意の変更が発生し影響する場合は、当該実行契約への反映と読み戻し確認が成立するまで、旧実行契約に基づく新規 dispatch または最終受け入れを行わない。
+      - Case / Issue / PR 本文の書込み前に、適用対象の workflow extension rules を解決・適用する必須前置工程を持つ（REQ-017-024）。投稿後の検査を前置規律の代替にしない。
+      - 完了条件・実現方針への投影は、合意された検証義務、必要な証明水準、権限、および利用者等が必須と指定した検証手段を保持する。必須指定のない内部手順や検証環境の具体化は、許可範囲内で実行担当が選択できる裁量として扱い、実行契約で固定しない（REQ-017 の新要件行、RU-0270）
+      - 予見された検証環境の必要条件（環境の種別、検証範囲、利用上の制約、後片付け責任）は、通常と異なる環境を必要とする Case で完了条件・実現方針へ反映する。通常の小規模変更に特殊な検証環境の計画や管理記録を一律に要求しない（RU-0270）
+      - 検証義務の範囲を確定する際、変更対象を参照・消費する試験（変更ファイルに直接対応しない試験を含む）までを評価対象に含める。配布物の skill・command・script や references を変更する Case では、当該配布物のパス・構造・期待値を参照する契約試験（./scripts 配下の試験を含む。期待値は構造不変条件で表す。agentdev-skill-authoring Design「テスト対象」）を完了条件の検証手段へ反映する。既存の検証範囲選択手順への具体例の補足であり、新しい一律検査・検査機構・品質ゲートは追加しない（REQ-017-022）。
+  - id: ACT-DESIGN-020
+    artifact: design
+    operation: update
+    target: docs/designs/integrity/integrity-engine-plugin-architecture.md
+    target_design:
+      operation: update
+      domain: integrity
+      slug: integrity-engine-plugin-architecture
+    target_area: "## IntegrityRule インターフェース"
+    source_items: ["AG-003"]
+    content: |
+      ## IntegrityRule インターフェース
+      
+      RuleViolation は ruleId、severity（error / warning）、filePath、line（任意）、message、remediationHint（任意）を
+      持つ。IntegrityRule は id、slug、title、description、relatedReqs、targetGlobs（差分実行のトリガーパス）、
+      globalScan（全体整合が必要な相互参照系は true）、severity、check(ctx) を持つ。
+      
+      RuleViolation の severity は検出時の報告水準であり、ルールの severity（カタログ表記）とは別の属性である。
+  - id: ACT-DESIGN-021
+    artifact: design
+    operation: update
+    target: docs/designs/integrity/integrity-engine-plugin-architecture.md
+    target_design:
+      operation: update
+      domain: integrity
+      slug: integrity-engine-plugin-architecture
+    target_area: "## 差分実行・自動起票ランナー"
+    source_items: ["AG-003"]
+    content: |
+      ## 差分実行・自動起票ランナー
+      
+      cli.ts --changed は git diff --cached --name-only（ステージング空の場合は git diff --name-only HEAD）から
+      変更ファイル一覧を取得し、各ルールの targetGlobs と照合し、マッチするルール（と globalScan: true の最小限の
+      相互参照ルール）のみを並列実行する。変更ファイルが対象外のみの場合は即座に Exit Code 0 で終了する。
+      cli.ts --emit-intake は severity: warning の RuleViolation を
+      .agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md として自動生成し、同一 rule-id の自動起票
+      ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。
+      
+      差分実行（--changed）と対象指定実行（--files、--rule）の規則選択は、規則ごとの targetGlobs に対して照合する。glob パターンの正規表現への変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を共有する配列を使わない。選択結果はレジストリへの登録順序に依存せず、変更ファイルに対応する規則の選択漏れと対象外の規則の誤選択を検出する回帰試験を持つ（REQ-010-087）。
+  - id: ACT-DESIGN-022
+    artifact: design
+    operation: update
+    target: docs/designs/integrity/integrity-engine-plugin-architecture.md
+    target_design:
+      operation: update
+      domain: integrity
+      slug: integrity-engine-plugin-architecture
+    target_area: "## テスト構成"
+    source_items: ["AG-003"]
+    content: |
+      ## テスト構成
+      
+      scripts/rules/rules.test.ts が残存ルールの正常系・異常系をインメモリ IntegrityContext モックで検証する。
+      trusted-distribution-gate の境界テストは boundary-pipeline.test.ts・boundary-gate.test.ts に統合する。
+  - id: ACT-DESIGN-023
+    artifact: design
+    operation: update
+    target: docs/designs/integrity/integrity-contracts.md
+    target_design:
+      operation: update
+      domain: integrity
+      slug: integrity-contracts
+    target_area: "## レポート形式（Report Format）"
+    source_items: ["AG-003"]
+    content: |
+      ## レポート形式（Report Format）
+      
+      検査結果のレポート形式:
+      
+      - 出力先: `.agentdev/integrity/reports/`
+      - 形式: JSON / Markdown
+      - スキーマ: チェック項目ごとの status（OK / NG / warning / info）+ 検出事項一覧
+      
+      RuleViolation の severity は検出時の報告水準（error / warning）であり、深刻度分類の catalog severity（strict / heuristic / observation）とは別の属性である。
+      
+      ### TargetedDocsReport 型契約（targeted-docs-guard-implementation.md Phase 2）
+      
+      検証エンジン cli.ts --workflow（targeted docs guard。明示対象指定による変更文書限定検査）の JSON 出力型である TargetedDocsReport の型定義を固定する。
+      必須フィールド: workflow, files_checked, coupled_files_checked, unchecked_reasons, failures, warnings, doc_map_update_required, spec_readme_update_required, requirements_readme_update_required, full_docs_check_recommended, extensions_check_required, declared_files_check。
+      上記リストのみを必須フィールドとし、それ以外を許容しない。
+      型/戻り値/JSON/text出力/テストが一致する契約とする。
+      `files_checked` は入力列挙の写しではなく、実在確認と workflow profile（appliesTo）による絞り込みを通過した実検査対象集合である。入力から除外されたパスは `unchecked_reasons`（not-found / out-of-profile）で機械検証可能に報告し、ワークフロー側は files_checked と検査対象変更ファイルの一致確認に使用する。
+
 conflict_resolutions:
   - id: CR-001
     conflict: "DEC-065 決定5（IR-075 を正規ルールとする）と DEC-078 決定2〜4（IR-075 の二段階執行）は accepted であり、IR-075 の廃止はこれらと矛盾する"
-    resolution: "新しいあるべき状態（削除可能性と入口統制によるコンテキスト予算の維持）の意思決定があるため、新規 Decision を作成して置き換える。旧 Decision の本文は変更せず、関係は新規 Decision の relations に記録する（DEC-078 が DEC-065 を部分置換した際の様式）。advisory 報告水準を維持するかは UQ-004 に残す"
+    resolution: "新しいあるべき状態（削除可能性と入口統制によるコンテキスト予算の維持）の意思決定があるため、新規 Decision を作成して置き換える。旧 Decision の本文は変更せず、関係は新規 Decision の relations に記録する（DEC-078 が DEC-065 を部分置換した際の様式）。advisory 報告水準は利用者判断（UQ-004、CR-012）により廃止する"
   - id: CR-002
     conflict: "REQ-125-015 は行数とサイズの上限の唯一の所有者として数値上限を定め、REQ-125-005・REQ-125-013・REQ-125-019 が 015 を参照している"
     resolution: "015 は行 ID を維持して構造による維持の要件へ置き換え、019 は削除し、005 と 013 は 015 への参照を外す。数値上限の要件としての意味は失わせ、代替の数値上限は設けない"
@@ -668,6 +757,24 @@ conflict_resolutions:
   - id: CR-008
     conflict: "req-define Design の停止状態では未解決の本質的課題が残る場合は draft を保存しない"
     resolution: "利用者から draft を保存して停止報告する旨の明示指示を受けているため、未解決の利用者判断事項を auto_gate へ記録した状態で auto_ready: false として保存する"
+  - id: CR-009
+    conflict: "agentdev-skill-authoring の USE FOR / DO NOT USE FOR 必須の撤廃に対し、lint_skills.ts の USE FOR trigger・DO NOT USE FOR trigger の欠落 warn、skills_structure.test.ts の USE FOR / DO NOT USE FOR の存在確認、REQ-002-014・REQ-002-018 の必須表現が USE FOR を必須として扱う（RU-0339 の対象ファイル一覧の範囲外）"
+    resolution: "利用者回答（UQ-001、案B。監督経由）により、上記を任意に揃える。lint_skills.ts と lint_skills.test.ts の当該 warn とそのテスト、skills_structure.test.ts の USE FOR / DO NOT USE FOR の存在確認を削除し、REQ-002-014・REQ-002-018 の必須表現を緩和する（ACT-REQ-006、RA-014）。REQ-027-002 の Workflow Skill 単独起動防止トリガー項は目的が異なるため必須のまま維持する。USE FOR を宣言した場合の二重保持の検査（単一所属）は必須を前提としないため削除対象に含めない"
+  - id: CR-010
+    conflict: "RU-0339 が純粋 prose-pin テストとして削除対象とする 25 ファイルのうち、prepare_definition_pr.test.ts は実モジュールを検証する機能テスト、end-to-end-contract.test.ts と wave-composition-purity.test.ts は本番モジュールを動かさないテスト内模擬を含み、RU の「機能テストは維持する」との区分との対応が定まっていない"
+    resolution: "利用者回答（UQ-002。監督経由）により、prepare_definition_pr.test.ts は維持し、削除対象を 24 ファイル（受け入れ条件3 の件数は 24）とする。end-to-end-contract.test.ts と wave-composition-purity.test.ts は削除する。AG-004・AG-005・AG-014・RA-003・RA-008・TS-005・TS-006 に反映した"
+  - id: CR-011
+    conflict: "削除対象テストを traceability sidecar の verification 宣言から外すと、削除対象テストのみが検証手段だった要件行が検証対応を失う（24 ファイルの削除で 49 行。REQ-108 17、REQ-114 13、REQ-004 9、REQ-030 2、REQ-125 2、REQ-003・REQ-005・REQ-034・REQ-035・REQ-101・REQ-110 各 1）。REQ-012-030 は未指定の要件行を検証対応必須として扱い、REQ-110 の TS-010 行は削除対象テストを恒常検証手段として名指す。IR-075 の削除によって REQ-125-004・REQ-125-013 も検証対応を失う"
+    resolution: "利用者回答（UQ-003、案A。監督経由）により、生存する構造・CLI テストで同じ不変条件を検証できる行は付け替え、文面のみに依存する行は根拠を記録して traceability/policy.yaml へ検証対応任意（optional）として登録する。REQ-110 の TS-010 行は削除対象テストの名指しを外す行更新として ACT-REQ-008 に反映した。AG-005・RA-004・RA-010・TS-006 に反映した"
+  - id: CR-012
+    conflict: "DEC-078 決定1 は検証エンジンの報告水準に advisory を加え、REQ-010-086 がこれを要件として定めるが、advisory を用いるルールは IR-075 に限られ、IR-075 の廃止によって使用箇所がなくなる"
+    resolution: "利用者回答（UQ-004、案B。監督経由）により、advisory 報告水準を廃止する。使用箇所がゼロになる機構は残さない（AGENTS.md 最上位制約1・2）。REQ-010-086 の削除（ACT-REQ-007）、engine 実装と advisory 系テストの削除、references/gate-levels.md と SKILL.md の該当節の削除、投影の同期（RA-012）、DEC-078 の決定1〜4 を置き換える新規 Decision（ACT-DEC-001）を AG-003 に反映した"
+  - id: CR-013
+    conflict: "Anti-Bloat Gate の原則2（Code over Prompt）・原則3（最小記述・既存置換）の配置先について、本 draft は REQ-125 への新規行（案A）、アーキテクチャ助言は REQ-088 への集約（案B）を示した"
+    resolution: "監督の判断（UQ-005。利用者の明示回答ではない）により、ドラフトの案A（原則2・3 を REQ-125 に新規行として置く）のまま確定する。ACT-REQ-003〜005 は変更しない"
+  - id: CR-014
+    conflict: "RU-0339 は agentdev-skill-authoring から固定トークン事前 grep の規定を削除するが、同一内容の規定が agentdev-command-authoring・agentdev-workflow-case-run・agentdev-workflow-case-ready と対応する Design にあり、skill-authoring だけ改訂すると配布スキル間で手順が揃わない"
+    resolution: "利用者回答（UQ-006、案B。監督経由）により、agentdev-command-authoring（command-authoring-standards.md）、agentdev-workflow-case-run（step-s3-gates.md・delegation-launch.md・test-scope-selection.md）、agentdev-workflow-case-ready（execution-contract.md）と対応する Design から固定トークン事前 grep の規定を削除し、文面 pin 禁止・構造不変条件による検証の方針へ統一する（AG-006、RA-013、ACT-DESIGN-018・019）。観点の正である docs/knowledge/structure-migration-followup-checklist.md の期待値更新観点の項目も削除する。agentdev-workflow-case-close の同一規定は回答の範囲外のため UQ-007 に残す"
 
 operation_units:
   - ou_id: OU-001
@@ -689,6 +796,8 @@ operation_units:
     target_design:
       - docs/designs/skills/agentdev-skill-authoring.md
       - docs/designs/skills/agentdev-workflow-templates.md
+      - docs/designs/commands/case-run.md
+      - docs/designs/commands/case-ready.md
     operation: update
     scale: large
     depends_on: []
@@ -722,6 +831,33 @@ operation_units:
     scale: standard
     depends_on: []
     recommended_order: 1
+    issue_policy: epic
+  - ou_id: OU-006
+    source_ru: RU-0339
+    target_req: REQ-002
+    operation: update
+    scale: standard
+    depends_on: []
+    recommended_order: 2
+    issue_policy: epic
+  - ou_id: OU-007
+    source_ru: RU-0339
+    target_req: REQ-010
+    target_design:
+      - docs/designs/integrity/integrity-engine-plugin-architecture.md
+      - docs/designs/integrity/integrity-contracts.md
+    operation: update
+    scale: standard
+    depends_on: []
+    recommended_order: 1
+    issue_policy: epic
+  - ou_id: OU-008
+    source_ru: RU-0339
+    target_req: REQ-110
+    operation: update
+    scale: standard
+    depends_on: []
+    recommended_order: 2
     issue_policy: epic
 result: {}
 
@@ -772,11 +908,11 @@ test_strategy:
   - id: TS-005
     target_item: AG-004
     verification: |
-      AG-004 の 25 ファイルのパスが存在しないことを確認する。
-      lint_skills.test.ts、skills_structure.test.ts、commands_e2e.test.ts が存在することを確認する。
+      AG-004 の 24 ファイルのパスが存在しないことを確認する。
+      lint_skills.test.ts、skills_structure.test.ts、commands_e2e.test.ts、src/common/skills/agentdev-workflow-case-open/scripts/tests/prepare_definition_pr.test.ts が存在することを確認する。
       bun test ./src/common/skills/repo-agentdev-integrity/scripts/ を実行する。
     pass_criteria: |
-      - 削除対象 25 ファイルがすべて存在しないこと
+      - 削除対象 24 ファイルがすべて存在しないこと
       - 維持対象の構造/CLI テストが存在すること
       - テストスイートが合格すること
     on_failure: |
@@ -784,12 +920,13 @@ test_strategy:
   - id: TS-006
     target_item: AG-005
     verification: |
-      traceability/*.yaml を対象に AG-004 の 25 ファイルの basename を検索する。
+      traceability/*.yaml を対象に AG-004 の 24 ファイルの basename を検索する。
       全量整合性検査を実行し、sidecar の参照エラーが 0 件であることを確認する。
-      UQ-003 の確定結果に従って、検証手段を失う要件行への処置（付け替えまたは traceability/policy.yaml への任意登録）が反映されていることを確認する。
+      検証手段を失う要件行への処置（生存する構造・CLI テストへの付け替え、または traceability/policy.yaml への検証対応任意の登録と根拠の記録）が行ごとに反映されていることを確認する。
     pass_criteria: |
       - 削除ファイルへの参照が 0 件であること
       - 全量整合性検査に合格すること
+      - 検証対応を失った要件行のうち policy.yaml へ任意登録した行すべてに根拠の記録があること
     on_failure: |
       fix-and-reverify。dead link を解消して再検証する。
   - id: TS-007
@@ -847,6 +984,7 @@ test_strategy:
     target_item: AG-003
     verification: |
       docs/decisions/ に新規 Decision が proposed で作成され、relations に DEC-065・DEC-078・DEC-001・DEC-067 が記録されていることを確認する。
+      DEC-078 の決定1〜4（advisory 報告水準の追加と IR-075 の二段階執行）を置き換える旨と、報告水準を error と warning の2値とする決定が新規 Decision に記載されていることを確認する。
       DEC-065 と DEC-078 の本文に差分がないことを確認する。
       Decision index の AUTOGEN を再生成し、鮮度検査に合格することを確認する。
     pass_criteria: |
@@ -888,6 +1026,48 @@ test_strategy:
       - 配布プロンプトと Design の両方に原則4の規定があること
     on_failure: |
       fix-and-reverify。受け入れ条件5を満たすまで修正して再検証する。
+  - id: TS-017
+    target_item: AG-006
+    verification: |
+      src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts と .opencode/skills/repo-agentdev-integrity/scripts/lint_skills.ts を対象に、USE FOR trigger・DO NOT USE FOR trigger の欠落 warn を検索する。
+      src/common/skills/repo-agentdev-integrity/scripts/tests/lint_skills.test.ts と skills_structure.test.ts を対象に、USE FOR / DO NOT USE FOR の存在を確認する期待値を検索する。
+      USE FOR を宣言しない fixture と宣言する fixture の両方で lint_skills を実行する。
+      Workflow Skill の単独起動防止トリガー項の soft guard（REQ-027-002）と USE FOR 二重保持の検査が残っていることを確認する。
+      REQ-002-014・REQ-002-018 の行を確認する。
+    pass_criteria: |
+      - USE FOR / DO NOT USE FOR の欠落に関する warn とそのテストが 0 件であること
+      - USE FOR を宣言しない skill について USE FOR 関連の warn と NG が 0 件であること
+      - 単独起動防止トリガー項の soft guard と USE FOR 二重保持の検査が維持されていること
+      - REQ-002-014・REQ-002-018 が使用条件を必須としない表現になっていること
+    on_failure: |
+      fix-and-reverify。欠落 warn と存在確認を削除し、投影を同期して再検証する。
+  - id: TS-018
+    target_item: AG-003
+    verification: |
+      src/common/skills/repo-agentdev-integrity/ の engine/・scripts/tests/・references/・SKILL.md と .opencode/skills/repo-agentdev-integrity/ を対象に advisory を検索する（traceability_core.test.ts の発見候補の区分の記述と agentdev-architecture-advisory のスキル名は対象外）。
+      src/common/skills/repo-agentdev-integrity/scripts/tests/ に cli-advisory-report-level.e2e.test.ts・cli-advisory-report-level.e2e.fixtures.ts・reporter-advisory.test.ts が存在しないことを確認する。
+      bun test ./src/common/skills/repo-agentdev-integrity/scripts/ を実行する。
+      全量整合性検査を実行し、終了コードと NG・Warning の集計を確認する。
+      docs/requirements/REQ-010.md に REQ-010-086 が存在しないことを確認する。
+    pass_criteria: |
+      - 報告水準としての advisory が 0 件であること（対象外の記述は除く）
+      - 削除対象の advisory 系テストが存在しないこと
+      - テストスイートと全量整合性検査が合格すること
+      - REQ-010-086 が存在しないこと
+    on_failure: |
+      fix-and-reverify。advisory の残存箇所を削除し、投影を同期して再検証する。
+  - id: TS-019
+    target_item: AG-006
+    verification: |
+      agentdev-command-authoring の references/command-authoring-standards.md、agentdev-workflow-case-run の references/step-s3-gates.md・delegation-launch.md・test-scope-selection.md、agentdev-workflow-case-ready の references/execution-contract.md、docs/designs/commands/case-run.md・case-ready.md、docs/knowledge/structure-migration-followup-checklist.md を対象に、固定トークン、事前 grep、pin 試験を検索する。
+      agentdev-command-authoring・agentdev-workflow-case-run・agentdev-workflow-case-ready の scripts/tests/ と tests/ 配下のテストスイートを実行する（存在する場合）。
+    pass_criteria: |
+      - 固定トークン事前 grep の規定が 0 件であること
+      - 配布物の文言を参照する pin 試験を検証範囲へ含める規定が 0 件であること
+      - 削除した規定の文言を期待値に持つテストが残っていないこと
+      - テストスイートが合格すること
+    on_failure: |
+      fix-and-reverify。残存する規定と文言を固定するテストを削除して再検証する。
 
 realization_actions:
   - id: RA-001
@@ -910,26 +1090,30 @@ realization_actions:
     responsibility: "検証エンジン（repo-agentdev-integrity）の IR-007 と投影の同期（IR-016）"
     ownership_hints:
       - "src/common/skills/repo-agentdev-integrity/rules/ir-007.ts"
+      - "src/common/skills/repo-agentdev-integrity/scripts/lib/cli_utils.ts（検査 ID skill-use-for-boundary の登録と finding 分類）"
+      - "src/common/skills/repo-agentdev-integrity/references/gate-levels.md（skill-use-for-boundary の行）"
+      - "docs/designs/integrity/references/detection-exclusions.md（見出しが削除する検査 ID skill-use-for-boundary を指す。参照先のない記述を残さない範囲で修正する）"
       - ".opencode/skills/repo-agentdev-integrity/（投影）"
     intent: "ir-007.ts から USE FOR / use for 必須の warning チェックを削除する。他ルールが利用する提供関数は維持する。src/ 側の変更後に .opencode/ 側の投影を同期する。"
     verification_refs: ["TS-003", "TS-004"]
     source_items: ["AG-002"]
   - id: RA-003
-    concern: "純粋 prose-pin テスト 25 ファイルの削除と生存テストの参照清掃"
+    concern: "純粋 prose-pin テスト 24 ファイルの削除と生存テストの参照清掃"
     responsibility: "各スキル配下のテストスイートと scripts/self/ 配下のリリース検証テスト"
     ownership_hints:
-      - "AG-004 の 25 ファイル"
+      - "AG-004 の 24 ファイル"
       - "src/common/skills/repo-agentdev-integrity/scripts/tests/process-conformance.test.ts（削除対象テストを名指すコメント）"
-    intent: "AG-004 の 25 ファイルを削除し、生存するテストが削除対象を参照していないことを確認する。lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts と機能テストは維持する。UQ-002 で 3 ファイルの取り扱いが変わった場合は削除対象を修正する。"
+    intent: "AG-004 の 24 ファイルを削除し、生存するテストが削除対象を参照していないことを確認する。lint_skills.test.ts・skills_structure.test.ts・commands_e2e.test.ts と機能テスト（prepare_definition_pr.test.ts を含む）は維持する。"
     verification_refs: ["TS-005"]
     source_items: ["AG-004"]
   - id: RA-004
     concern: "traceability sidecar の verification 宣言の整合"
     responsibility: "traceability sidecar（要件行と恒常検証手段の対応）と traceability/policy.yaml（検証対応の要否）"
     ownership_hints:
-      - "traceability/*.yaml（AG-004 の 25 ファイルの basename を検索して特定する）"
+      - "traceability/*.yaml（AG-004 の 24 ファイルの basename を検索して特定する）"
       - "traceability/policy.yaml"
-    intent: "削除対象テストを参照する verification エントリを削除する。削除対象テストのみが検証手段だった要件行は、UQ-003 の確定結果に従って、生存する構造・CLI テストへ付け替えるか、policy.yaml へ検証対応任意として処分と根拠を記録して登録する。"
+      - "traceability/agentdev-workflow-case-run.yaml（REQ-110-033 の verification 宣言。ACT-REQ-008）"
+    intent: "削除対象テストを参照する verification エントリを削除する。削除対象テストのみが検証手段だった要件行は、生存する構造・CLI テストで同じ不変条件を検証できるものは付け替え、文面のみに依存するものは根拠を記録して policy.yaml へ検証対応任意（optional）として登録する。"
     verification_refs: ["TS-006"]
     source_items: ["AG-005", "AG-012"]
   - id: RA-005
@@ -939,7 +1123,7 @@ realization_actions:
       - "src/common/skills/agentdev-skill-authoring/SKILL.md"
       - "src/common/skills/agentdev-skill-authoring/references/"
       - "src/common/skills/agentdev-skill-authoring.md（Design は ACT-DESIGN-007〜010 が保存する）"
-    intent: "固定トークン事前 grep、USE FOR / DO NOT USE FOR 必須、文章品質観点（6項目）を削除し、プロンプト本文の文言をテストで固定しない方針を置く。UQ-001 で案B が選ばれた場合は lint_skills.ts・skills_structure.test.ts・REQ-002 の緩和を加える。"
+    intent: "固定トークン事前 grep、USE FOR / DO NOT USE FOR 必須、文章品質観点（6項目）を削除し、プロンプト本文の文言をテストで固定しない方針を置く。"
     verification_refs: ["TS-007"]
     source_items: ["AG-006"]
   - id: RA-006
@@ -959,8 +1143,8 @@ realization_actions:
     responsibility: "配布スキルの構造テスト（repo-agentdev-integrity の scripts/tests）"
     ownership_hints:
       - "src/common/skills/repo-agentdev-integrity/scripts/tests/skills_structure.test.ts"
-    intent: "agentdev-skill-authoring の廃止対象文言（固定トークン事前 grep 等）を期待値とする固定ブロックと、単一の観測も評価対象とする旨を固定するブロック（AG-011 の記述の除去で失敗する）を削除する。新しい方針を文言で固定し直さない。"
-    verification_refs: ["TS-005", "TS-008"]
+    intent: "agentdev-skill-authoring の廃止対象文言（固定トークン事前 grep 等）を期待値とする固定ブロックと、単一の観測も評価対象とする旨を固定するブロック（AG-011 の記述の除去で失敗する）を削除する。あわせて USE FOR / DO NOT USE FOR の存在を確認するテストを削除する（RA-014）。新しい方針を文言で固定し直さない。"
+    verification_refs: ["TS-005", "TS-008", "TS-017"]
     source_items: ["AG-004", "AG-006", "AG-011"]
   - id: RA-008
     concern: "削除対象テストを名指す正規文書の改訂"
@@ -968,7 +1152,7 @@ realization_actions:
     ownership_hints:
       - "src/common/skills/agentdev-quality-gates/references/qg-4-full-suite-normal-form.md"
       - "docs/decisions/DEC-072.md（削除対象テストの言及。意味を変えない参照修正として Decision の更新手順に従う）"
-      - "docs/designs/commands/case-ready.md と docs/designs/skills/agentdev-workflow-backlog-auto.md（UQ-002 で 3 ファイルを残す場合は言及を維持し、削除する場合は言及を外す）"
+      - "docs/designs/commands/case-ready.md と docs/designs/skills/agentdev-workflow-backlog-auto.md（削除する wave-composition-purity.test.ts・end-to-end-contract.test.ts の言及を外す）"
     intent: "削除対象テストへの言及を外し、参照先のない記述を残さない。"
     verification_refs: ["TS-006", "TS-009"]
     source_items: ["AG-004", "AG-012"]
@@ -985,7 +1169,8 @@ realization_actions:
     responsibility: "context-budget の traceability sidecar"
     ownership_hints:
       - "traceability/context-budget.yaml"
-    intent: "traceability/context-budget.yaml から IR-075 の design・implementation・verification 宣言と REQ-125-019 の全エントリを削除し、REQ-125-015 の新しい意味に対応する宣言へ更新する。検証対応を失う REQ-125-004 と REQ-125-013 の処置は UQ-003 の確定結果に従う。"
+      - "docs/designs/workflows/context-budget-execution.md（ADF-COVERS コメントの REQ-125-019）"
+    intent: "traceability/context-budget.yaml から IR-075 の design・implementation・verification 宣言と REQ-125-019 の全エントリを削除し、REQ-125-015 の新しい意味に対応する宣言へ更新する。検証対応を失う REQ-125-004 と REQ-125-013 は、生存するテストへ付け替えるか、根拠を記録して policy.yaml へ検証対応任意として登録する（RA-004）。ADF-COVERS コメントの REQ-125-019 を外す。"
     verification_refs: ["TS-006"]
     source_items: ["AG-001", "AG-005"]
   - id: RA-011
@@ -997,6 +1182,48 @@ realization_actions:
     intent: "ルールカタログ・rule-ownership・docs/INDEX・decisions/INDEX を再生成し、鮮度検査に合格させる。手編集は行わない。"
     verification_refs: ["TS-009", "TS-012"]
     source_items: ["AG-001", "AG-003", "AG-012"]
+  - id: RA-012
+    concern: "advisory 報告水準の廃止"
+    responsibility: "検証エンジン（repo-agentdev-integrity）の engine 実装・テスト・配布参照文書と、投影の同期（IR-016）"
+    ownership_hints:
+      - "src/common/skills/repo-agentdev-integrity/engine/types.ts"
+      - "src/common/skills/repo-agentdev-integrity/engine/reporter.ts"
+      - "src/common/skills/repo-agentdev-integrity/engine/targeted-gate.ts"
+      - "src/common/skills/repo-agentdev-integrity/scripts/tests/cli-advisory-report-level.e2e.test.ts、cli-advisory-report-level.e2e.fixtures.ts、reporter-advisory.test.ts（削除）"
+      - "src/common/skills/repo-agentdev-integrity/scripts/tests/targeted-gate.test.ts（advisory のブロック）"
+      - "src/common/skills/repo-agentdev-integrity/references/gate-levels.md と SKILL.md（advisory の節）"
+      - ".opencode/skills/repo-agentdev-integrity/（投影）"
+      - "traceability/repo-agentdev-integrity.yaml（REQ-010-086 と削除するテストの宣言）"
+      - "docs/designs/integrity/integrity-engine-plugin-architecture.md と docs/designs/integrity/integrity-contracts.md の ADF-COVERS コメント（REQ-010-086）"
+    intent: "報告水準 advisory を engine 実装・テスト・配布参照文書から削除する。使用するルールのない報告水準は残さない。src/ 側の変更後に .opencode/ 側の投影を同期する。"
+    verification_refs: ["TS-018", "TS-009"]
+    source_items: ["AG-003"]
+  - id: RA-013
+    concern: "固定トークン事前 grep の規定の削除（skill-authoring 以外）"
+    responsibility: "agentdev-command-authoring・agentdev-workflow-case-run・agentdev-workflow-case-ready の配布プロンプトと、対応する Design・知識文書"
+    ownership_hints:
+      - "src/common/skills/agentdev-command-authoring/references/command-authoring-standards.md（「本文圧縮・機械的リライト前の固定トークン確認」節の固定トークン事前 grep の規定。構造変更を伴う PR の完了条件に契約テストの期待値更新を含める規定は維持する）"
+      - "src/common/skills/agentdev-workflow-case-run/references/step-s3-gates.md（STEP-S3-7）"
+      - "src/common/skills/agentdev-workflow-case-run/references/delegation-launch.md（事前 grep 前置の引き渡し）"
+      - "src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md（pin 試験を影響範囲へ含める規定）"
+      - "src/common/skills/agentdev-workflow-case-ready/references/execution-contract.md（事前 grep 前置の観点と pin 試験の規定。bun test と typecheck の併用の投影は維持する）"
+      - "docs/designs/commands/case-run.md と docs/designs/commands/case-ready.md（Design は ACT-DESIGN-018・019 が保存する）"
+      - "docs/knowledge/structure-migration-followup-checklist.md（観点の正のうち期待値更新観点の項目）"
+    intent: "固定トークン事前 grep の規定を削除し、配布物の文言を参照する pin 試験ではなく、期待値は構造不変条件で表す契約試験を検証範囲とする規定へ揃える。削除した規定の文言を期待値に持つテストがあれば削除する。agentdev-workflow-case-close の同一規定は UQ-007 の利用者判断に従う。"
+    verification_refs: ["TS-019"]
+    source_items: ["AG-006"]
+  - id: RA-014
+    concern: "USE FOR / DO NOT USE FOR の必須を前提とする検査と規定の緩和"
+    responsibility: "検証エンジン（repo-agentdev-integrity）の lint_skills と構造テスト、REQ-002"
+    ownership_hints:
+      - "src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts（USE FOR trigger・DO NOT USE FOR trigger の欠落 warn）"
+      - "src/common/skills/repo-agentdev-integrity/scripts/tests/lint_skills.test.ts（当該 warn のテスト）"
+      - "src/common/skills/repo-agentdev-integrity/scripts/tests/skills_structure.test.ts（USE FOR / DO NOT USE FOR の存在確認）"
+      - ".opencode/skills/repo-agentdev-integrity/scripts/lint_skills.ts（投影）"
+      - "docs/requirements/REQ-002.md（REQ-002-014・REQ-002-018 は ACT-REQ-006 が保存する）"
+    intent: "USE FOR trigger・DO NOT USE FOR trigger の欠落 warn とそのテスト、USE FOR / DO NOT USE FOR の存在確認を削除する。REQ-027-002 の単独起動防止トリガー項の soft guard と USE FOR 二重保持の検査は維持する。"
+    verification_refs: ["TS-017"]
+    source_items: ["AG-006"]
 
 review_dispositions:
   - id: RD-001
@@ -1005,7 +1232,7 @@ review_dispositions:
     disposition: covered
     reason_code: adopted
     reason: |
-      対象1（IR-075 の廃止、IR-007 の USE FOR 必須 warning の削除、投影側の同期）は AG-001・AG-002 として採用し、ACT-REQ-001・ACT-REQ-002・ACT-DEC-001・ACT-DESIGN-001〜005 と RA-001・RA-002 に反映した。
+      対象1（IR-075 の廃止、IR-007 の USE FOR 必須 warning の削除、投影側の同期）は AG-001・AG-002 として採用し、ACT-REQ-001・ACT-REQ-002・ACT-REQ-007・ACT-DEC-001・ACT-DESIGN-001〜005・ACT-DESIGN-020〜023 と RA-001・RA-002・RA-012 に反映した。
     evidence:
       path: .agentdev/backlog/req-units/RU-0339.md
       section: "対象"
@@ -1017,7 +1244,7 @@ review_dispositions:
     disposition: covered
     reason_code: adopted
     reason: |
-      対象2（純粋 prose-pin テスト 25 ファイルの削除、traceability 整合、agentdev-skill-authoring の改訂）は AG-004〜AG-006 として採用し、ACT-DESIGN-007〜011 と RA-003〜RA-005 に反映した。3 ファイルの分類は UQ-002 に残す。
+      対象2（純粋 prose-pin テスト 25 ファイルの削除、traceability 整合、agentdev-skill-authoring の改訂）は AG-004〜AG-006 として採用し、ACT-REQ-006・ACT-REQ-008・ACT-DESIGN-007〜011・ACT-DESIGN-018・019 と RA-003〜RA-005・RA-013・RA-014 に反映した。削除対象は利用者判断（UQ-002、CR-010）により prepare_definition_pr.test.ts を維持して 24 ファイルとした。
     evidence:
       path: .agentdev/backlog/req-units/RU-0339.md
       section: "対象"
@@ -1423,14 +1650,114 @@ assembly_evidence:
     checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
     diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
     executed_at: "2026-12-03T06:40:42.446Z"
+  # ACT-DESIGN-018 :: ### 検証義務に基づく試験範囲選択
+  - target_file: "docs/designs/commands/case-run.md"
+    target_content_sha256: "6b3a4fb3283473fc8ec3d3b10c12721f877ff512c99c15277668fedd12bbfcbc"
+    check_scope: { heading: "### 検証義務に基づく試験範囲選択", start_line: 206, end_line: 210 }
+    execution_conditions: { operation: replace, old_text_sha256: "df6b3bb750d2e57e96401c0d7697ef3ee43b4c2c777b51c333b18bb766749e94", new_text_sha256: "8ebdd504b6ace21fdae962a97f4bdee546b1610788524c342517e58b50d43108", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:19:23.295Z"
+  # ACT-DESIGN-019 :: ## 受け入れ義務の実行構成への投影完全性（REQ-061-041/042、REQ-017-021〜023、RU-20261004-08）
+  - target_file: "docs/designs/commands/case-ready.md"
+    target_content_sha256: "a3e430b9244445d0a6cbb616536217635623484af7117cf519c5f84152f45797"
+    check_scope: { heading: "## 受け入れ義務の実行構成への投影完全性（REQ-061-041/042、REQ-017-021〜023、RU-20261004-08）", start_line: 70, end_line: 82 }
+    execution_conditions: { operation: replace, old_text_sha256: "99c5c2e4e03a44614b388e3a32f9ae0a8351343915034d8c389e5d1404895089", new_text_sha256: "2c782ac5b030e6863cc0b144a7007466ce28d177be856e06d846a93fedb4dea0", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:19:23.367Z"
+  # ACT-DESIGN-020 :: ## IntegrityRule インターフェース
+  - target_file: "docs/designs/integrity/integrity-engine-plugin-architecture.md"
+    target_content_sha256: "2c860a4db5818f07d5b61d05c9889abcb56be5e975857bf799b337d3433418ca"
+    check_scope: { heading: "## IntegrityRule インターフェース", start_line: 34, end_line: 46 }
+    execution_conditions: { operation: replace, old_text_sha256: "46c1dd558c8dedaee887bf22d77c5bca53256a23d6bfee2e2745d190e876b81e", new_text_sha256: "cf5f7ddf71becd5b2511f935d1ad98d46a0ed9f2e73c56b528fb9d89e89ef403", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 10, added: 5, removed: 10 }
+    executed_at: "2026-12-03T10:28:54.571Z"
+  # ACT-DESIGN-021 :: ## 差分実行・自動起票ランナー
+  - target_file: "docs/designs/integrity/integrity-engine-plugin-architecture.md"
+    target_content_sha256: "2c860a4db5818f07d5b61d05c9889abcb56be5e975857bf799b337d3433418ca"
+    check_scope: { heading: "## 差分実行・自動起票ランナー", start_line: 55, end_line: 65 }
+    execution_conditions: { operation: replace, old_text_sha256: "cad7db0bbcaded85fd7cebcaf237d3f7f1a9c3c618b2a9e77b6431f1040d5574", new_text_sha256: "6ba18c753badeaa25f72f014d169f68523f23ef6a23e993c413d5f70c8520ba6", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:19:23.527Z"
+  # ACT-DESIGN-022 :: ## テスト構成
+  - target_file: "docs/designs/integrity/integrity-engine-plugin-architecture.md"
+    target_content_sha256: "2c860a4db5818f07d5b61d05c9889abcb56be5e975857bf799b337d3433418ca"
+    check_scope: { heading: "## テスト構成", start_line: 79, end_line: 85 }
+    execution_conditions: { operation: replace, old_text_sha256: "a64396d7bbdd6ecc4e3f0867648caf7235e64f70d5d80d32b2c67b8254806680", new_text_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 2, added: 0, removed: 2 }
+    executed_at: "2026-12-03T10:19:23.606Z"
+  # ACT-DESIGN-023 :: ## レポート形式（Report Format）
+  - target_file: "docs/designs/integrity/integrity-contracts.md"
+    target_content_sha256: "ce17612c77b704c46c40f7e6050f6693b5382cf98b478b49e2270873a9dbe469"
+    check_scope: { heading: "## レポート形式（Report Format）", start_line: 84, end_line: 103 }
+    execution_conditions: { operation: replace, old_text_sha256: "2703495d67004ff9196eedd8194d8adee469d3921a1a2ec69e8fa0a9a068ddbc", new_text_sha256: "9ec568ec3b904506f7a04756382e9ac8667844496cc6b9967ad86d50bd0a6b22", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 3, added: 1, removed: 3 }
+    executed_at: "2026-12-03T10:19:23.687Z"
+  # ACT-REQ-006 :: ## 要件
+  - target_file: "docs/requirements/REQ-002.md"
+    target_content_sha256: "27dc2e0e0449186551159c35e07b4b59ebb96891d8d795a2f6bcc57f61cc0354"
+    check_scope: { heading: "## 要件", start_line: 16, end_line: 59 }
+    execution_conditions: { operation: replace, old_text_sha256: "31d9151898d013d82720a0ade0d1cf87f2fb930623f231e352b39628e6bc0ec4", new_text_sha256: "2fe9b6e74f8e9ed300719d2ba2c8dd3de86cd9be84476aaaeae4b22d956bc803", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:26:02.153Z"
+  # ACT-REQ-006 :: ## 要件
+  - target_file: "docs/requirements/REQ-002.md"
+    target_content_sha256: "27dc2e0e0449186551159c35e07b4b59ebb96891d8d795a2f6bcc57f61cc0354"
+    check_scope: { heading: "## 要件", start_line: 16, end_line: 59 }
+    execution_conditions: { operation: replace, old_text_sha256: "bb6f56ba253108a68ea086211e043e733e2e72454205732b785d37d28a482528", new_text_sha256: "bd4ebae07a4eb72143a4af2f75d08f021ef9b3e622deeaf53b2b6ae88f33c90b", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:26:02.234Z"
+  # ACT-REQ-007 :: ## 要件
+  - target_file: "docs/requirements/REQ-010.md"
+    target_content_sha256: "b0201dce4b3bcd900b481b55a5aa539555b11295acf93d1398b6862e6d6d3fa1"
+    check_scope: { heading: "## 要件", start_line: 17, end_line: 54 }
+    execution_conditions: { operation: replace, old_text_sha256: "6f0b2b5d1f7defa5e898931349c10f354b1574a0a5fa353a72c3801c385cd86c", new_text_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 0, removed: 1 }
+    executed_at: "2026-12-03T10:26:02.313Z"
+  # ACT-REQ-008 :: ## 受け入れ条件対応
+  - target_file: "docs/requirements/REQ-110.md"
+    target_content_sha256: "608e5be36823e473e6f21c49457419d0adfef552811b730710c2e1205d0129cc"
+    check_scope: { heading: "## 受け入れ条件対応", start_line: 58, end_line: 78 }
+    execution_conditions: { operation: replace, old_text_sha256: "f019c4e3955fd37ae1a300b85f0c9b8757328eaa1686593663100cef8abff180", new_text_sha256: "6e8cad91ad1b592f7ffbc904c185bf80254b8a3d7a982b77e34864c576c0e3dc", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T10:26:02.394Z"
 
 case_open_hints:
   epic_needed: true
   decomposition:
-    - subject: "S1: IR-075 の廃止と IR-007 の warning 削除（OU-001・OU-005）"
-      suggested_scope: "ir-075 の削除、rules/index.ts の登録削除、ルール定義 Design の削除、ir-007 の warning 削除、投影の同期、AUTOGEN の再生成、REQ-125・REQ-123 の更新、新規 Decision、Design 4 ファイルの更新"
-    - subject: "S2: prose-pin テストの削除と agentdev-skill-authoring の改訂（OU-002）"
-      suggested_scope: "25 ファイルの削除、生存テストと正規文書の参照清掃、traceability sidecar と policy.yaml の整合、agentdev-skill-authoring の改訂、skills_structure.test.ts の固定ブロックの削除、PR テンプレートの確認欄の削除、Design 2 ファイルの更新"
+    - subject: "S1: IR-075 の廃止、IR-007 の warning 削除、advisory 報告水準の廃止（OU-001・OU-005・OU-007）"
+      suggested_scope: "ir-075 の削除、rules/index.ts の登録削除、ルール定義 Design の削除、ir-007 の warning 削除、advisory 報告水準の廃止（engine 実装・advisory 系テスト・gate-levels.md・SKILL.md・REQ-010-086 の削除）、投影の同期、AUTOGEN の再生成、REQ-125・REQ-123・REQ-010 の更新、新規 Decision、Design 5 ファイルの更新"
+    - subject: "S2: prose-pin テストの削除、agentdev-skill-authoring の改訂、USE FOR 必須を前提とする検査の緩和、固定トークン事前 grep の規定の削除（OU-002・OU-006・OU-008）"
+      suggested_scope: "24 ファイルの削除、生存テストと正規文書の参照清掃、traceability sidecar と policy.yaml の整合、REQ-110 の更新、agentdev-skill-authoring の改訂、USE FOR / DO NOT USE FOR の必須を前提とする検査と規定の緩和（lint_skills.ts・lint_skills.test.ts・skills_structure.test.ts・REQ-002）、固定トークン事前 grep の規定の削除（command-authoring・case-run・case-ready と Design 2 ファイル・知識文書）、PR テンプレートの確認欄の削除、Design 4 ファイルの更新"
     - subject: "S3: Anti-Bloat Gate の導入（OU-003・OU-004）"
       suggested_scope: "learning-capture・learning-pipeline・intake-pipeline の配布プロンプトの改訂、REQ-088・REQ-038・REQ-125 の更新、Design 3 ファイルの更新"
     - subject: "統合検証"
@@ -1438,13 +1765,14 @@ case_open_hints:
   wave_hints:
     - "S1・S2・S3 は互いに依存しない。S2 と S3 は skills_structure.test.ts と traceability sidecar を同時に変更するため、同一 Wave で並列させる場合は担当ファイルの重なりを避ける"
     - "統合検証は S1〜S3 の後に実行する"
-    - "UQ-001〜UQ-006 の確定前に実行を開始しない"
+    - "UQ-007 の確定前に実行を開始しない（case-close を本案に加えるかが S2 の対象範囲を変えるため）"
+    - "S1 の advisory 廃止（engine/・scripts/tests/）と S2 の lint_skills 変更（scripts/）はいずれも repo-agentdev-integrity 配下を変更するため、同一 Wave で並列させる場合は担当ファイルの重なりを避ける"
 
 draft-meta:
   work_type_rationale: |-
     新たな統制（Anti-Bloat Gate）の導入と既存統制の置換を伴う振る舞い変更であり、bugfix・maintenance・docs_chore のいずれにも該当しないため feature とする。新規 Decision を伴う。
   scale_rationale: |-
-    実装スコープが検証エンジン（ルール削除・登録削除・投影同期・AUTOGEN 再生成）、テスト 25 ファイルの削除、traceability sidecar 群、4 スキルの配布プロンプト、REQ 4 ファイル・Design 9 ファイル・Decision 1 ファイルにまたがり、複数モジュールを跨ぐため large とする。Issue 階層は case-open が決定する。
+    実装スコープが検証エンジン（ルール削除・登録削除・報告水準 advisory の廃止・投影同期・AUTOGEN 再生成）、テスト 24 ファイルの削除、traceability sidecar 群、7 スキルの配布プロンプト、REQ 7 ファイル・Design 12 ファイル・Decision 1 ファイルにまたがり、複数モジュールを跨ぐため large とする。Issue 階層は case-open が決定する。
   split_forecast:
     - target: REQ-125
       metrics:
@@ -1458,24 +1786,46 @@ draft-meta:
       proposal: "SPLIT しない"
     - target: REQ-088
       metrics:
-        requirement_rows_before: 3
-        requirement_rows_after: 3
+        requirement_rows_before: 7
+        requirement_rows_after: 7
       signals: []
       assessment: "既存行への証拠要件の追加であり、行数を増やさない。SPLIT 予兆なし"
       proposal: "SPLIT しない"
     - target: REQ-038
       metrics:
-        requirement_rows_before: 5
-        requirement_rows_after: 5
+        requirement_rows_before: 6
+        requirement_rows_after: 6
       signals: []
       assessment: "既存行への蓄積対象の絞り込みの追加であり、行数を増やさない。SPLIT 予兆なし"
       proposal: "SPLIT しない"
+    - target: REQ-002
+      metrics:
+        requirement_rows_before: 39
+        requirement_rows_after: 39
+      signals: []
+      assessment: "既存行（014・018）の必須表現の緩和であり、行数を増やさない。SPLIT 予兆なし"
+      proposal: "SPLIT しない"
+    - target: REQ-010
+      metrics:
+        requirement_rows_before: 33
+        requirement_rows_after: 32
+      signals: []
+      assessment: "既存行（086）の削除であり、行数を増やさない。SPLIT 予兆なし"
+      proposal: "SPLIT しない"
+    - target: REQ-110
+      metrics:
+        requirement_rows_before: 41
+        requirement_rows_after: 41
+      signals: []
+      assessment: "既存行（TS-010）の検証手段の記述の更新であり、行数を増やさない。SPLIT 予兆なし"
+      proposal: "SPLIT しない"
   boundary_risk_analysis:
     - boundary: dependency boundary
-      confirmation: "ir-007.ts が他ルールへ提供する関数の利用を維持する。登録ルール数を固定する generate_indexes_catalog.test.ts の期待値を更新する。削除対象テストを名指す生存テストと正規文書を改訂する。"
+      confirmation: "ir-007.ts が他ルールへ提供する関数の利用を維持する。登録ルール数を固定する generate_indexes_catalog.test.ts の期待値を更新する。削除対象テストを名指す生存テストと正規文書を改訂する。報告水準 advisory と USE FOR 必須 warn を期待するテストを削除し、engine と lint_skills の残存する分岐を取り除く。"
       case_specific_risks:
         - "R-1: 削除対象テストへの生存参照による検証エラー"
-      test_strategy_refs: ["TS-003", "TS-005", "TS-006"]
+        - "R-5: 報告水準 advisory の廃止に伴う engine の型・分岐の残存と、削除した報告水準を期待するテストの残存"
+      test_strategy_refs: ["TS-003", "TS-005", "TS-006", "TS-017", "TS-018"]
     - boundary: client/server boundary
       confirmation: "該当なし。公開コマンド・CLI の入出力契約を変更しない。IR-075 の検出項目が正規整合性検査の結果から消えるのみ。"
       case_specific_risks: []
@@ -1523,14 +1873,18 @@ draft-meta:
         - "Design 更新の件数の修正（7 ファイルから 9 ファイル・16 セクション）と OU-004・OU-005 の追加"
   important_change_notification:
     issued_before_draft_save: true
-    issued_at: "2026-12-03T15:18:23+09:00"
+    issued_at: "2026-12-03T19:15:00+09:00"
     items:
-      - "DEC-065 決定5 と DEC-078 決定2〜4 を置き換える新規 Decision の作成（advisory 報告水準の扱いは UQ-004）"
+      - "DEC-065 決定5 と DEC-078 決定1〜4 を置き換える新規 Decision の作成と、報告水準 advisory の廃止（利用者判断 UQ-004）"
       - "REQ-125 の既存行の意味変更（015 の置換、019 の削除、005・013 の参照解消）"
-      - "REQ-088-003・REQ-038-001・REQ-125 新規行への Anti-Bloat Gate の原則の反映（原則2・3 の配置先は UQ-005）"
-      - "Design 9 ファイル・16 セクションの更新"
+      - "REQ-088-003・REQ-038-001・REQ-125 新規行への Anti-Bloat Gate の原則の反映（原則2・3 は REQ-125 に配置。監督判断 UQ-005）"
+      - "REQ-010-086 の削除（advisory 報告水準の要件の廃止。利用者判断 UQ-004）"
+      - "REQ-002-014・REQ-002-018 の必須表現の緩和（利用者判断 UQ-001）"
+      - "REQ-110 の TS-010 行の更新（削除対象テストの名指しの解除）"
+      - "固定トークン事前 grep の規定の削除を command-authoring・case-run・case-ready と対応する Design へ拡大（利用者判断 UQ-006）"
+      - "Design 12 ファイル・22 セクションの更新"
 ```
 
 # summary
 
-RU-0339 を要件化した draft。IR-075 の廃止（代替の数値上限なし）、IR-007 の USE FOR 必須 warning の削除、純粋 prose-pin テスト 25 ファイルの削除と traceability 整合、agentdev-skill-authoring の改訂、intake / learning パイプラインへの Anti-Bloat Gate の導入を含む。利用者判断に残す未解決事項（UQ-001〜UQ-006）があるため auto_ready は false。
+RU-0339 を要件化した draft。IR-075 の廃止（代替の数値上限なし）、IR-007 の USE FOR 必須 warning の削除、純粋 prose-pin テスト 24 ファイルの削除と traceability 整合、USE FOR / DO NOT USE FOR の必須を前提とする検査と REQ-002 の規定の緩和、検証エンジンの advisory 報告水準の廃止（DEC-078 の決定1〜4 を置き換える新規 Decision を含む）、固定トークン事前 grep の規定の削除（skill-authoring に加えて command-authoring・case-run・case-ready と対応する Design）、agentdev-skill-authoring の改訂、intake / learning パイプラインへの Anti-Bloat Gate の導入を含む。利用者判断に残す未解決事項（UQ-007: case-close の pin 試験の規定の扱い）があるため auto_ready は false。
