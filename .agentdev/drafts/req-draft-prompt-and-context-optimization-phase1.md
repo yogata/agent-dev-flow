@@ -18,6 +18,7 @@ summary: >-
   個別ファイルの行数と UTF-8 バイト数の上限を検査する正規整合性ルール IR-075 を代替の数値上限を置かずに廃止し、ir-007.ts の USE FOR 必須 warning を削除する。
   プロンプト本文の日本語文言を文字列照合で固定する純粋 prose-pin テスト 24 ファイルを削除して traceability sidecar の dead link を残さず、agentdev-skill-authoring を文面 pin 禁止方針へ改訂する。
   USE FOR / DO NOT USE FOR の必須を lint_skills・構造テスト・REQ-002 でも任意に揃え、検証エンジンの advisory 報告水準を廃止し、固定トークン事前 grep の規定と配布物の文言を参照する pin 試験を検証範囲へ含める規定を command-authoring・case-run・case-ready・case-close と対応する Design、知識文書からも削除して契約試験を評価対象とする規定へ統一する（利用者判断による範囲の確定。UQ-005 は監督判断。CR-009〜CR-016）。
+  IR-075 の廃止に伴う REQ-125-019 の削除により DEC-078 の 29 行目が削除済みの要件行を引用するため、同行から括弧書き「（REQ-125-019）」を除去することのみを旧 Decision の本文変更として認める（決定内容と DEC-065 は変更しない。利用者判断。CR-017）。
   intake / learning パイプラインへ、確率的・単発事象の棄却、Code over Prompt、最小記述・既存置換、capture 入口の絞り込みからなる Anti-Bloat Gate を導入する。
   未解決の利用者判断は残らないため auto_ready は true とする。
 
@@ -37,7 +38,7 @@ agreed_items:
       ir-007.ts から USE FOR / use for 必須の warning チェックを削除し、対応するテストを更新する。IR-016 に従い .opencode/skills/repo-agentdev-integrity/ の投影側も同期する。ir-007.ts が他のルールへ提供する関数は残存ルールが利用するため維持する。
   - id: AG-003
     content: |
-      IR-075 を正規ルールとする DEC-065 決定5 と、IR-075 の二段階執行と advisory 報告水準を定める DEC-078 決定1〜4 を、削除可能性と入口統制によるコンテキスト予算の維持を定める新規 Decision が置き換える。旧 Decision の本文は変更せず、新旧の関係は新規 Decision の relations に記録する。DEC-065 の決定1〜4 は置き換えの対象外とする。
+      IR-075 を正規ルールとする DEC-065 決定5 と、IR-075 の二段階執行と advisory 報告水準を定める DEC-078 決定1〜4 を、削除可能性と入口統制によるコンテキスト予算の維持を定める新規 Decision が置き換える。旧 Decision の本文は変更せず、新旧の関係は新規 Decision の relations に記録する。ただし DEC-078 については、29 行目（決定3）が引用する削除済み要件行の括弧書き「（REQ-125-019）」の除去のみを認める（ACT-REQ-001 による REQ-125-019 の削除に伴う参照残存の解消。決定内容は変えない。利用者判断 UQ-008、CR-017。編集は ACT-DEC-002）。DEC-065 の決定1〜4 は置き換えの対象外とし、DEC-065 の本文は変更しない。
       併せて、検証エンジンの報告水準 advisory を廃止する。使用するルールがなくなる機構を残さない（AGENTS.md 最上位制約1・2）。廃止に伴い、REQ-010-086、engine 実装（engine/types.ts・engine/reporter.ts・engine/targeted-gate.ts）の advisory、advisory 系テスト（cli-advisory-report-level.e2e.test.ts・同 fixtures・reporter-advisory.test.ts、targeted-gate.test.ts の advisory ブロック）、references/gate-levels.md と SKILL.md の advisory の節を削除し、投影を同期する。
   - id: AG-004
     content: |
@@ -264,6 +265,19 @@ artifact_actions:
       ## 承認記録
 
       本 Decision は proposed として作成する。承認は Decision ライフサイクルの確認手続きに従って記録する。
+  - id: ACT-DEC-002
+    artifact: decision
+    operation: update
+    target: docs/decisions/DEC-078.md
+    target_area: "## 決定"
+    source_items: ["AG-003"]
+    content: |
+      ## 決定
+
+      1. 検証エンジンの検出違反の報告水準（severity）に advisory を加える。advisory の違反は検出結果として省略せずに報告し、NG・Warning の集計、終了コード、失敗判定、自動起票のいずれにも含めない。全実行モード（全量実行、差分実行、ルール指定、targeted docs guard）で同じとする。ルールのカタログ severity（strict / heuristic / observation）と gate_level は変更しない。
+      2. DEC-065 決定5 の IR-075 の執行は二段階とする。配布対象の全件が上限内に収まるまでの間、IR-075 は上限違反を advisory として報告し、正規整合性検査は失敗しない。全件が収まった後は error として報告し、hard fail として既存の pre-push 検査経路で検出する。検出対象、上限値、超過区分、実測値の出力は両段階で維持する。advisory を用いるルールは IR-075 の第 1 段階に限り、error や warning の違反を advisory へ格下げしない。
+      3. 段階的執行は DEC-001 決定4 の7条件で次のように立証する。再現する問題は巨大コマンド・スキルによるコンテキスト圧迫と指示遵守率低下、強制に値する被害は検証忘れ・投影忘れの定着、削除・統合・縮小では防げない理由は認知的制約は文書構造でしか制御できないこと、実行可能性は行数とバイト数の決定的検査と advisory を失敗に含めない報告契約で担保されること、単一の所有者は、二段階の執行は IR-075 ルール定義、advisory を含む報告水準は検証エンジンの報告契約（REQ-010 への追加要件行）にそれぞれ一つ定まる、削減される旧機構はなし、再評価条件は切替後の運用実測と references/ 利用状況の観察とする。
+      4. 本決定は DEC-065 決定5 のうち IR-075 の執行時期と報告水準を部分置換する。DEC-065 のその他の決定と、決定5 の7条件立証は維持する。
   - id: ACT-DESIGN-001
     artifact: design
     operation: update
@@ -735,7 +749,7 @@ artifact_actions:
 conflict_resolutions:
   - id: CR-001
     conflict: "DEC-065 決定5（IR-075 を正規ルールとする）と DEC-078 決定2〜4（IR-075 の二段階執行）は accepted であり、IR-075 の廃止はこれらと矛盾する"
-    resolution: "新しいあるべき状態（削除可能性と入口統制によるコンテキスト予算の維持）の意思決定があるため、新規 Decision を作成して置き換える。旧 Decision の本文は変更せず、関係は新規 Decision の relations に記録する（DEC-078 が DEC-065 を部分置換した際の様式）。advisory 報告水準は利用者判断（UQ-004、CR-012）により廃止する"
+    resolution: "新しいあるべき状態（削除可能性と入口統制によるコンテキスト予算の維持）の意思決定があるため、新規 Decision を作成して置き換える。旧 Decision の本文は変更せず、関係は新規 Decision の relations に記録する（DEC-078 が DEC-065 を部分置換した際の様式）。ただし DEC-078 の 29 行目の削除済み要件行の引用「（REQ-125-019）」の除去は、意味を変えない参照修正として利用者判断（UQ-008、CR-017）により認める。advisory 報告水準は利用者判断（UQ-004、CR-012）により廃止する"
   - id: CR-002
     conflict: "REQ-125-015 は行数とサイズの上限の唯一の所有者として数値上限を定め、REQ-125-005・REQ-125-013・REQ-125-019 が 015 を参照している"
     resolution: "015 は行 ID を維持して構造による維持の要件へ置き換え、019 は削除し、005 と 013 は 015 への参照を外す。数値上限の要件としての意味は失わせ、代替の数値上限は設けない"
@@ -781,6 +795,9 @@ conflict_resolutions:
   - id: CR-016
     conflict: "draft-meta の adversarial_review の F-08 の記録にある ID「REQ-0103-097」が不整形である（出所は src/common/skills/repo-agentdev-integrity/scripts/lint_skills.ts の USE FOR trigger・DO NOT USE FOR trigger の欠落 warn のブロック内のコメントで、docs/requirements に該当する行は存在しない）"
     resolution: "利用者判断（UQ-007 への回答に併記。監督経由）により、修正しない。当該 ID は RA-014 が削除する warn のブロック内のコメントにあり、実装時に当該ブロックごと削除される見込みである"
+  - id: CR-017
+    conflict: "ACT-REQ-001 が REQ-125-019 を要件表から削除すると、docs/decisions/DEC-078.md の 29 行目（決定3）の「IR-075 ルール定義（REQ-125-019）」が存在しない要件行を引用し、整合性検査の IR-067（参照する REQ 行の存在）が 1 件失敗する。AG-003 の「旧 Decision の本文は変更せず」と TS-012 の「旧 Decision の本文に差分がないこと」が、受け入れ条件 6 の 3 検査の通過と両立しない。status の変更は解消にならず、docs/decisions/*.md は検査対象で retired/ への置き場所もない（case-open の子セッションで観測）"
+    resolution: "利用者判断（UQ-008、案A。監督経由。回答では判断7）により、DEC-078 の 29 行目から括弧書きの引用「（REQ-125-019）」を除去することのみを認める。決定内容は変えず、code span など検査の例外に当たる書き方にはしない。DEC-065 と、これ以外の旧 Decision の本文は変更しない。AG-003・TS-012 に反映し、編集は ACT-DEC-002 が保存する"
 
 operation_units:
   - ou_id: OU-001
@@ -992,14 +1009,18 @@ test_strategy:
     verification: |
       docs/decisions/ に新規 Decision が proposed で作成され、relations に DEC-065・DEC-078・DEC-001・DEC-067 が記録されていることを確認する。
       DEC-078 の決定1〜4（advisory 報告水準の追加と IR-075 の二段階執行）を置き換える旨と、報告水準を error と warning の2値とする決定が新規 Decision に記載されていることを確認する。
-      DEC-065 と DEC-078 の本文に差分がないことを確認する。
+      DEC-065 の本文に差分がないことを確認する。
+      DEC-078 の本文の差分が 29 行目の括弧書きの引用「（REQ-125-019）」の除去のみであることを、base ブランチとの差分で確認する。除去後の行に REQ-125-019 が残っていないこと、code span など検査の例外に当たる書き方へ変えていないこと、決定内容が変わっていないことを確認する。
+      全量整合性検査で IR-067 の違反が 0 件であることを確認する。
       Decision index の AUTOGEN を再生成し、鮮度検査に合格することを確認する。
     pass_criteria: |
       - 新規 Decision が存在し、relations が記録されていること
-      - 旧 Decision の本文に差分がないこと
+      - DEC-065 の本文に差分がないこと
+      - DEC-078 の本文の差分が 29 行目の「（REQ-125-019）」の除去のみであること
+      - 全量整合性検査の IR-067 が 0 件であること
       - 鮮度検査に合格すること
     on_failure: |
-      fix-and-reverify。relations と index を修正して再検証する。
+      fix-and-reverify。relations と index、DEC-078 の差分を修正して再検証する。
   - id: TS-013
     target_item: AG-007
     verification: |
@@ -1240,7 +1261,7 @@ review_dispositions:
     disposition: covered
     reason_code: adopted
     reason: |
-      対象1（IR-075 の廃止、IR-007 の USE FOR 必須 warning の削除、投影側の同期）は AG-001・AG-002 として採用し、ACT-REQ-001・ACT-REQ-002・ACT-REQ-007・ACT-DEC-001・ACT-DESIGN-001〜005・ACT-DESIGN-019〜022 と RA-001・RA-002・RA-012 に反映した。
+      対象1（IR-075 の廃止、IR-007 の USE FOR 必須 warning の削除、投影側の同期）は AG-001・AG-002 として採用し、ACT-REQ-001・ACT-REQ-002・ACT-REQ-007・ACT-DEC-001・ACT-DEC-002・ACT-DESIGN-001〜005・ACT-DESIGN-019〜022 と RA-001・RA-002・RA-012 に反映した。
     evidence:
       path: .agentdev/backlog/req-units/RU-0339.md
       section: "対象"
@@ -1368,6 +1389,16 @@ review_dispositions:
     related_removed_items: []
 
 assembly_evidence:
+  # ACT-DEC-002 :: ## 決定
+  - target_file: "docs/decisions/DEC-078.md"
+    target_content_sha256: "f9786acfdcc4412dc094d22d1bdbdb1c5f958d74f947f36bee30196f27ba80d7"
+    check_scope: { heading: "## 決定", start_line: 25, end_line: 31 }
+    execution_conditions: { operation: replace, old_text_sha256: "5739b41be9e0a34b86c27f446b50dc34aac7bbea219b66d48a618c20fba2fb7a", new_text_sha256: "33150d4cade80e01d29da29872664f7b00624a222d6ea525c78e6c152e957425", expected_old_count: 1 }
+    checker: { name: "assemble-draft-section", version: "0.3.0", settings: { heading_match: "exact-after-normalization", old_text_count_check: true } }
+    result_affecting_references: { heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan", scan_scope: "target section only" }
+    checks_summary: { pre: { count: 3, all_ok: true }, post: { count: 3, all_ok: true } }
+    diff_compact: { changed_lines_count: 1, added: 1, removed: 1 }
+    executed_at: "2026-12-03T13:31:18.650Z"
   # ACT-REQ-001 :: ## 要件
   - target_file: "docs/requirements/REQ-125.md"
     target_content_sha256: "c43438bef41ab8b2d700dbebdddde1b51e61695b89f31fc4862c4b1fe57d3c37"
@@ -1773,7 +1804,7 @@ case_open_hints:
   epic_needed: true
   decomposition:
     - subject: "S1: IR-075 の廃止、IR-007 の warning 削除、advisory 報告水準の廃止（OU-001・OU-005・OU-007）"
-      suggested_scope: "ir-075 の削除、rules/index.ts の登録削除、ルール定義 Design の削除、ir-007 の warning 削除、advisory 報告水準の廃止（engine 実装・advisory 系テスト・gate-levels.md・SKILL.md・REQ-010-086 の削除）、投影の同期、AUTOGEN の再生成、REQ-125・REQ-123・REQ-010 の更新、新規 Decision、Design 5 ファイルの更新"
+      suggested_scope: "ir-075 の削除、rules/index.ts の登録削除、ルール定義 Design の削除、ir-007 の warning 削除、advisory 報告水準の廃止（engine 実装・advisory 系テスト・gate-levels.md・SKILL.md・REQ-010-086 の削除）、投影の同期、AUTOGEN の再生成、REQ-125・REQ-123・REQ-010 の更新、新規 Decision、DEC-078 の 29 行目の要件行引用の除去、Design 5 ファイルの更新"
     - subject: "S2: prose-pin テストの削除、agentdev-skill-authoring の改訂、USE FOR 必須を前提とする検査の緩和、固定トークン事前 grep の規定の削除（OU-002・OU-006・OU-008）"
       suggested_scope: "24 ファイルの削除、生存テストと正規文書の参照清掃、traceability sidecar と policy.yaml の整合、REQ-110 の更新、agentdev-skill-authoring の改訂、USE FOR / DO NOT USE FOR の必須を前提とする検査と規定の緩和（lint_skills.ts・lint_skills.test.ts・skills_structure.test.ts・REQ-002）、固定トークン事前 grep の規定と pin 試験を検証範囲へ含める規定の削除（command-authoring・case-run・case-ready・case-close と Design 3 ファイル・知識文書）、PR テンプレートの確認欄の削除、Design 5 ファイルの更新"
     - subject: "S3: Anti-Bloat Gate の導入（OU-003・OU-004）"
@@ -1791,7 +1822,7 @@ draft-meta:
   work_type_rationale: |-
     新たな統制（Anti-Bloat Gate）の導入と既存統制の置換を伴う振る舞い変更であり、bugfix・maintenance・docs_chore のいずれにも該当しないため feature とする。新規 Decision を伴う。
   scale_rationale: |-
-    実装スコープが検証エンジン（ルール削除・登録削除・報告水準 advisory の廃止・投影同期・AUTOGEN 再生成）、テスト 24 ファイルの削除、traceability sidecar 群、8 スキルの配布プロンプト、REQ 7 ファイル・Design 13 ファイル・Decision 1 ファイルにまたがり、複数モジュールを跨ぐため large とする。Issue 階層は case-open が決定する。
+    実装スコープが検証エンジン（ルール削除・登録削除・報告水準 advisory の廃止・投影同期・AUTOGEN 再生成）、テスト 24 ファイルの削除、traceability sidecar 群、8 スキルの配布プロンプト、REQ 7 ファイル・Design 13 ファイル・Decision 2 ファイル（新規 1 件と既存 1 件の 1 行）にまたがり、複数モジュールを跨ぐため large とする。Issue 階層は case-open が決定する。
   split_forecast:
     - target: REQ-125
       metrics:
@@ -1906,4 +1937,4 @@ draft-meta:
 
 # summary
 
-RU-0339 を要件化した draft。IR-075 の廃止（代替の数値上限なし）、IR-007 の USE FOR 必須 warning の削除、純粋 prose-pin テスト 24 ファイルの削除と traceability 整合、USE FOR / DO NOT USE FOR の必須を前提とする検査と REQ-002 の規定の緩和、検証エンジンの advisory 報告水準の廃止（DEC-078 の決定1〜4 を置き換える新規 Decision を含む）、固定トークン事前 grep の規定と pin 試験を検証範囲へ含める規定の削除（skill-authoring に加えて command-authoring・case-run・case-ready・case-close、対応する Design、知識文書）、agentdev-skill-authoring の改訂、intake / learning パイプラインへの Anti-Bloat Gate の導入を含む。未解決の利用者判断は残らないため auto_ready は true。
+RU-0339 を要件化した draft。IR-075 の廃止（代替の数値上限なし）、IR-007 の USE FOR 必須 warning の削除、純粋 prose-pin テスト 24 ファイルの削除と traceability 整合、USE FOR / DO NOT USE FOR の必須を前提とする検査と REQ-002 の規定の緩和、検証エンジンの advisory 報告水準の廃止（DEC-078 の決定1〜4 を置き換える新規 Decision と、DEC-078 の 29 行目の削除済み要件行の引用の除去を含む。利用者判断）、固定トークン事前 grep の規定と pin 試験を検証範囲へ含める規定の削除（skill-authoring に加えて command-authoring・case-run・case-ready・case-close、対応する Design、知識文書）、agentdev-skill-authoring の改訂、intake / learning パイプラインへの Anti-Bloat Gate の導入を含む。未解決の利用者判断は残らないため auto_ready は true。
