@@ -7,7 +7,7 @@
 
 ### Layer 1: Capture フェーズ（学びの記録）
 
-エージェントが13フィールド形式で `.agentdev/backlog/learning/inbox/` に直接追記：
+エージェントが13フィールド形式で `.agentdev/backlog/learning/inbox/` に直接追記する（保存対象は構造的欠陥または再現性のある事象に限定）：
 
 ```markdown
 ## CI lint失敗: コミットメッセージのConventional Commits規約違反
