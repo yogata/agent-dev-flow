@@ -31,13 +31,9 @@ export function computeSummary(results: readonly RuleResult[]): ReportSummary {
       summary.errors += 1;
       continue;
     }
-    // advisory のみのルールは OK に計上する（advisory は NG・Warning 集計に含めない）。
-    if (!result.violations.some((v) => v.severity !== "advisory")) {
-      summary.ok += 1;
-      continue;
-    }
     if (result.violations.some((v) => v.severity === "error")) summary.violations += 1;
-    else summary.warnings += 1;
+    else if (result.violations.some((v) => v.severity === "warning")) summary.warnings += 1;
+    else summary.ok += 1;
   }
   return summary;
 }
@@ -74,8 +70,7 @@ export function formatMarkdownReport(
     }
     for (const violation of result.violations) {
       const location = violation.line === undefined ? violation.filePath : `${violation.filePath}:${violation.line}`;
-      const level =
-        violation.severity === "error" ? "NG" : violation.severity === "advisory" ? "ADVISORY" : "WARNING";
+      const level = violation.severity === "error" ? "NG" : "WARNING";
       detailLines.push(
         `- **[${level}]** ${violation.ruleId}: ${violation.message} [${location}]`,
       );
