@@ -1,8 +1,4 @@
 component: agentdev-learning-pipeline
-design:
-  docs/designs/skills/agentdev-learning-pipeline.md:
-    - REQ-125-020
-    - REQ-125-021
 implementation:
   src/common/skills/agentdev-learning-pipeline/references/disposition-and-artifact-schema.md:
     - REQ-038-007
