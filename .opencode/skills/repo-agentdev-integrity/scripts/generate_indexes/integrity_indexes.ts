@@ -7,7 +7,6 @@ import { sanitizeTableCell } from "./markdown.ts";
 /**
  * rules/index.ts のレジストリから catalog の AUTOGEN ブロック本文を生成する
  * （DEC-065 決定3: カタログ自動生成の単一ソース = rules レジストリ）。
- * IR-075 は Wave-4 でルール登録されるため、登録前は 24 構成となる。
  */
 export function generateCatalogEntries(
   rules: readonly { id: string; title: string; slug: string }[],

@@ -108,7 +108,6 @@ IR エントリ一覧は rules/index.ts のレジストリから `generate_index
 - [IR-068: skill-projection-manifest](rules/IR-068-skill-projection-manifest.md)
 - [IR-070: design-frontmatter-required-keys](rules/IR-070-design-frontmatter-required-keys.md)
 - [IR-071: integrity-rule-related-req-existence](rules/IR-071-integrity-rule-related-req-existence.md)
-- [IR-075: ir-file-size](rules/IR-075-ir-file-size.md)
 <!-- AUTOGEN:END -->
 ## メタ整合性
 
