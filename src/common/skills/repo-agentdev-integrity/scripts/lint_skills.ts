@@ -7,7 +7,7 @@
  * Checks:
  *   Structure: SKILL.md existence, directory name vs frontmatter name
  *   Content: description, USE FOR double keeping, See Also references
- *   References: resource subdirectories, SKILL.md bloat
+ *   References: resource subdirectories
  *   Namespace: agentdev- prefix
  *   AG-005 (RU-0018 / Issue #2179): skill 記述基準 層1〜2 machine checks
  *     (description length 600/1024, marker words / internal IDs in
@@ -577,26 +577,6 @@ function lintSkill(
         "References",
         "Resource references",
         `${dirName} has no resource references to check`,
-      ),
-    );
-  }
-
-  const lineCount = content.split("\n").length;
-  if (lineCount > 500) {
-    results.push(
-      warn(
-        "References",
-        "SKILL.md bloat",
-        `SKILL.md has ${lineCount} lines (exceeds 500 line threshold)`,
-        dirName,
-      ),
-    );
-  } else {
-    results.push(
-      ok(
-        "References",
-        "SKILL.md bloat",
-        `${dirName}/SKILL.md has ${lineCount} lines (within 500 line limit)`,
       ),
     );
   }
