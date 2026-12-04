@@ -26,19 +26,9 @@ summary: |
 
 # auto_gate: case-auto 自走可否の判定材料
 auto_gate:
-  auto_ready: false
-  # STEP-8 の adversarial-review が利用者の判断待ちとした 2 件。draft は各件に既定案を持つが、確定は利用者の回答による
-  unresolved_questions:
-    - >-
-      UQ-1（REQ-117-008 の扱い）: REQ-117-008 の末文「他 skill の description への全面的な一括変更は行わない」が、全スキルの description の一括圧縮（AG-011）と対立して見える（CR-001）。末文は過去の変更の範囲制約とも恒久の禁止規定とも読め、証拠では解消できない。
-      選択肢 (a) REQ-117-008 を変更しない（既定案）。影響: 一括圧縮は RU-0340 の受け入れ条件 4 として利用者が合意済みのため実行できる。受け入れ値（当該 skill の lint 違反 0 件、description 集約合計 20,300 文字以下、投影の同期）は圧縮後も満たされる。末文の字面が REQ 表に残るため、Phase 2b・Phase 3 で再び一括変更を行う際に同じ解釈の論争が再燃し得る。
-      選択肢 (b) 本 Case で REQ-117-008 の末文を削除または改訂する。影響: 既存 REQ 行の意味変更であり RU-0340 の合意内容を超えるため利用者の明示同意が要る。draft へ REQ-117 の update 操作の追加、design 対応の事前確認、ADF-COVERS 宣言の確認が追加で必要になる。将来の一括変更を妨げる文言が消える。
-      推奨: (a)。Phase 2a の実施はどちらの選択でも妨げられない。(b) を選ぶ場合は draft へ REQ-117 の update 操作を追加してから確定する。
-    - >-
-      UQ-2（コミットメッセージの渡し規則の保持・廃棄）: agentdev-conventional-commits の Design「現在の動作」にのみあった渡し規則（非 ASCII を含むメッセージは git commit -F で UTF-8 のファイルを渡す）を、知識として保持するか完全に廃棄するか（CR-009）。移設先の正規性（docs/knowledge/、REQ-056）は証拠で解消済みであり、残るのは利用者の環境知識の取捨である。
-      選択肢 (a) docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する（既定案、RA-008）。影響: cp932 環境でコミットメッセージの文字化けが再発したときに参照できる知識が残る。規範性は持たない。
-      選択肢 (b) 完全に廃棄する。影響: AGENTS.md の Windows 環境のファイル入出力規律と同根の実測知見が失われる。RA-008 から該当の行を除く。
-      推奨: (a)。
+  auto_ready: true
+  # 未解決質問なし。STEP-8 で利用者の判断待ちとなった件の質問と回答は conflict_resolutions（CR-001、CR-009、CR-010）に記録する
+  unresolved_questions: []
   unresolved_conflicts: []
   out_of_repo_operations: []
   stop_reasons: []
@@ -716,10 +706,15 @@ artifact_actions:
 conflict_resolutions:
   - id: CR-001
     conflict: REQ-117-008 の末文「他 skill の description への全面的な一括変更は行わない」が、全スキルの description の一括圧縮（AG-011）と対立して見える。
+    question: >-
+      UQ-1: REQ-117-008 の末文を本 Case で変更するか。(a) REQ-117-008 を変更しない。(b) 本 Case で末文を削除または改訂する。
+    answer: >-
+      (a) REQ-117-008 を変更しない。
+    decision_source: 利用者の判断（2026-12-04。監督が利用者へ照会して得た回答）
     resolution: |
       同項の受け入れ値（当該 skill の lint 違反 0 件、description 集約合計 20,300 文字以下、投影の同期）は圧縮後も満たされる（AG-012 の 7,000 文字以下）。
-      本変更は RU-0340 の受け入れ条件 4 として利用者が合意済みであり、REQ-117-008 を変更しなくても実施できる。この実施可否は確定している。
-      末文の解釈（過去の変更の範囲制約か、恒久の禁止規定か）と、行を改訂するかどうかは auto_gate の未解決質問（UQ-1）として利用者の判断を待つ。
+      本変更は RU-0340 の受け入れ条件 4 として利用者が合意済みであり、REQ-117-008 を変更しなくても実施できる。
+      利用者の判断により REQ-117-008 を変更しない。本 Case で REQ-117 への操作は行わず、一括圧縮（AG-011）を実施する。末文の解釈は確定しないため、末文の字面が残る限り、後続の Phase が一括変更を行う際に同じ解釈の問題が再び生じ得る。
   - id: CR-002
     conflict: 単独起動防止の soft guard を維持する 10 Workflow Skill の description は DO NOT USE FOR に簡潔なトリガー項を必須とする（REQ-002-001、REQ-002-014、REQ-027-002、workflow-skill-model Design「soft guard の二層様式」）。一方で AG-011 は冗長な DO NOT USE FOR の列挙の削除を求める。
     resolution: |
@@ -756,9 +751,24 @@ conflict_resolutions:
       実在するファイルへ反映する。昇格の入口フィルタの記述は inbox-and-evaluation-schema.md と disposition-and-artifact-schema.md、処分区分の判定基準は disposition-categories.md、intake は intake-promotion.md、capture は learning-capture の SKILL.md を対象とする。
   - id: CR-009
     conflict: agentdev-conventional-commits の Design「現在の動作」にのみ記載されたコミットメッセージの渡し規則（非 ASCII を含むメッセージは git commit -F で UTF-8 ファイルを渡す）は、配布物の Markdown に実装手順を残さない REQ-002-040 と技術固有知識を保持しない REQ-002-046 に照らすと配布物へ移設できない。また ADF 固有のコミットメッセージ規約の吸収先として「参照元」と「共通規約」の 2 つの選択肢がある。
+    question: >-
+      UQ-2: コミットメッセージの渡し規則（非 ASCII を含むメッセージは git commit -F で UTF-8 のファイルを渡す）を知識として保持するか完全に廃棄するか。(a) docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する。(b) 完全に廃棄する。
+    answer: >-
+      (a) docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する。
+    decision_source: 利用者の判断（2026-12-04。監督が利用者へ照会して得た回答）
     resolution: |
       日本語で記述する規約、Refs と Closes の使い分け、auto-close の回避の 3 規約は agentdev-workflow-lifecycle の共通規約へ移設する。コミットを発行する workflow が複数あり（req-define、case-ready、case-close、backlog-auto 等）、単一原本への名レベル参照によって規範の重複を避ける（REQ-002-039）。
-      渡し規則は配布物には置かない。docs/knowledge/ へ移設して保持するか完全に廃棄するかは auto_gate の未解決質問（UQ-2）として利用者の判断を待つ（既定案は移設）。
+      渡し規則は配布物には置かない。利用者の判断により、docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する（RA-008）。規範性は持たせず、cp932 環境でコミットメッセージの文字化けが再発したときに参照できる知識として記録する。
+  - id: CR-010
+    conflict: RU-0340 の受け入れ条件には SKILL.md の frontmatter の YAML 妥当性がない。現状の src/common/skills 配下の SKILL.md の 55 件のうち 27 件は、引用符なしの description にコロンと空白の並びが含まれるため、厳密な YAML パーサで frontmatter を parse すると失敗する。lint_skills は frontmatter を YAML として parse せず、各行を最初のコロンで key と value に分割して読むため、TS-011 の既存の合格基準だけでは圧縮後の frontmatter の YAML 妥当性は検証されない。
+    question: >-
+      追加候補: SKILL.md の frontmatter の YAML 妥当性を TS-011 の合格基準に加えるか。(a) TS-011 の合格基準に「全 SKILL.md の frontmatter が YAML として parse できること」を加える。
+    answer: >-
+      (a) TS-011 の合格基準に「全 SKILL.md の frontmatter が YAML として parse できること」を加える。新しい lint 規則や数値の上限は作らない。
+    decision_source: 利用者の判断（2026-12-04。監督が利用者へ照会して得た回答。利用者が明示して承認した基準）
+    resolution: |
+      TS-011 の合格基準に、全 SKILL.md の frontmatter が YAML として parse できることを加える。検証手順に frontmatter を YAML パーサで parse する確認を加える。対象は圧縮後の全 SKILL.md（統合後の 51 スキル）である。
+      本基準は本 Case の受け入れ時に確認する合格基準であり、lint_skills の規則や数値の上限は新設しない（AG-013、CR-004、RD-008）。YAML として parse できない frontmatter は、description の圧縮（RA-009）と同じ変更で YAML として妥当な形へ修正する。
 
 # operation_units: 操作単位ごとの出力。target_req は REQ 操作の対象、target_design は Design 操作の対象
 operation_units:
@@ -895,12 +905,14 @@ test_strategy:
     target_item: AG-011
     verification: |
       src/common/skills/*/SKILL.md の frontmatter の description を抽出し、USE FOR: と DO NOT USE FOR: を含む description の件数と内容を確認する。
+      src/common/skills/*/SKILL.md の全ファイルの frontmatter を YAML パーサで parse し、parse エラーの有無を確認する。
       lint_skills（profile source、全件スキャン）を実行する。
     pass_criteria: |
       USE FOR: を含む description が 0 件であること。
       DO NOT USE FOR: を含む description は単独起動防止の soft guard を維持する 10 Workflow Skill のみであり、それぞれトリガー項のみであること。
       lint_skills の簡潔トリガー項の検出と description の検査の違反が 0 件であること。
-    on_failure: fix-and-reverify。列挙を除去し、役割とトリガー条件へ書き換えて再検査する。発火条件の判定は機械検査で保証できないため、lint の合格だけで済ませず本文確認の結果を Case に記録する。
+      全 SKILL.md の frontmatter が YAML として parse できること。
+    on_failure: fix-and-reverify。列挙を除去し、役割とトリガー条件へ書き換えて再検査する。frontmatter が YAML として parse できない skill は、frontmatter を YAML として妥当な形へ修正して再検査する。発火条件の判定は機械検査で保証できないため、lint の合格だけで済ませず本文確認の結果を Case に記録する。
   - id: TS-012
     target_item: AG-012
     verification: |
@@ -1062,7 +1074,7 @@ realization_actions:
     intent: |
       lifecycle の SKILL.md に「コミットメッセージ規約」の節を新設し、日本語で記述する規約、Refs と Closes の使い分け、コマンド名と Issue 番号を近接させない auto-close の回避を記述する。規約の本文はこの節が単一原本であり、Design は適用境界を示す。Conventional Commits の型と SemVer の対応表などの一般知識は移設しない。
       case-close の該当 Step は lifecycle を名レベルで参照する。auto-close の回避の指示が失われないよう、スキルの削除と同じ変更で張り替える。
-      コミットメッセージの渡し規則（非 ASCII を含むメッセージは git commit -F で UTF-8 のファイルを渡す）は配布物には置かない。docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持することが既定案であり、保持するか廃棄するかは auto_gate の未解決質問（UQ-2）で確定する（CR-009）。
+      コミットメッセージの渡し規則（非 ASCII を含むメッセージは git commit -F で UTF-8 のファイルを渡す）は配布物には置かず、docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する（利用者の判断。CR-009）。
       本 Case 自身のコミットメッセージでも、コマンド名と Issue 番号を #N の形で近接させない。
     verification_refs: ["TS-004"]
     source_items: ["AG-004"]
@@ -1077,6 +1089,7 @@ realization_actions:
       各 description を、skill の役割を 1 文で述べ、発火条件を必要な最小限の長さで続ける形へ書き換える。目安は 1〜2 文、120 文字以内であり、機械検査の上限とはしない。
       他 skill の責務一覧の列挙、内部用語、内部 ID、運用規則の散文を除く。発火条件は、利用者がその skill を選ぶために必要な局面を残す。
       10 Workflow Skill は簡潔なトリガー項を保持し、lint_skills の検出に通る語形を保つ（CR-002）。120 文字に収まらない場合はトリガー項の保持を優先する。
+      圧縮後の全 SKILL.md の frontmatter は YAML として parse できることを TS-011 の合格基準として確認する。YAML 妥当性を検査する lint 規則や数値の上限は新設しない（CR-010）。
       本文（frontmatter 以外）は変更しない。変更は description だけに限定し、Phase 3 の本文のスリム化と混ぜない。
       投影先の同期は manifest の再生成で行う。
     verification_refs: ["TS-011", "TS-012", "TS-013"]
@@ -1224,7 +1237,7 @@ review_dispositions:
       section: 決定
       checked_at_commit: null
     related_removed_items: []
-  # RD-009 以降は STEP-8 の adversarial-review の finding の処置。根拠は読取専用の review セッションの審議結果。採用した finding は draft の対応箇所へ反映済み
+  # RD-009 以降は STEP-8 の adversarial-review の finding の処置。根拠は読取専用の review セッションの審議結果。採用した finding は draft の対応箇所へ反映済み。RD-023 は review セッションの finding ではなく、完了報告で追加候補として挙げた観測の処置である
   - id: RD-009
     source_item: STEP-8.F-01
     disposition: covered
@@ -1379,6 +1392,17 @@ review_dispositions:
       section: null
       checked_at_commit: null
     related_removed_items: []
+  - id: RD-023
+    source_item: STEP-8.追加候補-1
+    disposition: covered
+    reason_code: reflected_in_draft
+    reason: |
+      引用符なしの description にコロンと空白の並びが含まれる SKILL.md は、frontmatter を厳密な YAML パーサで parse すると失敗する。この観測を TS-011 の合格基準に加えるかは利用者の判断事項（追加候補）であった。利用者の判断により加えることが確定し（CR-010）、TS-011 の検証手順と合格基準へ反映した。lint 規則や数値の上限は新設しない。
+    evidence:
+      path: src/common/skills/agentdev-artifact-validation/SKILL.md
+      section: frontmatter の description
+      checked_at_commit: null
+    related_removed_items: []
 
 # assembly_evidence: artifact_actions の append / update 21 件（ACT-DESIGN-018 の create を除く）の組み立て検査の結果。各エントリは assemble-draft-section.ts の evidence に action_id を加えた 1 行 JSON であり、evidence-match.ts が要求する格納フィールドを含む
 assembly_evidence:
@@ -1424,19 +1448,17 @@ case_open_hints:
     description の一括圧縮は全 SKILL.md の frontmatter を変更するため、他の作業と同時進行させない。
     5 スキルの削除は、参照の張り替えと同じ変更で行う。削除だけを先に行うと検証エンジンの整合性検査が参照切れで失敗する。
     同日に取り込まれた未処理の intake・learning の inbox 項目のうち 5 スキルへの言及を含むものは、本 Case の完了後に backlog-review と learning-promote が処理する。
-    auto_gate に未解決質問（UQ-1・UQ-2）が残るため、利用者の回答で確定するまで case-auto は停止する。
 
-# pre_save_notification: 重要変更の事前通知（notification-discipline 準拠）。最初の draft 書込み前に通知済み
+# pre_save_notification: 重要変更の事前通知（notification-discipline 準拠）。最新の draft 書込み前に通知済み
 pre_save_notification:
   notified: true
-  notified_at: "2026-12-04T12:53:20+09:00"
+  notified_at: "2026-12-04T21:23:13+09:00"
   summary: |
-    変更理由: RU-0340 の採用により Phase 2a（常時コンテキスト圧縮、Delta-Only の入口フィルタ拡張、5 スキルの廃止統合）の要件 draft を新規作成する。
-    変更内容と方法: draft-data 形式の YAML を .agentdev/drafts/ 配下へ新規作成し、明示パス指定で 1 ファイルのみを commit する。実コード、正規成果物、配布物は変更しない。
+    変更理由: 利用者の回答（2026-12-04。監督が利用者へ照会して得た回答）により、auto_gate の未解決質問 2 件（UQ-1・UQ-2）と追加候補 1 件（SKILL.md の frontmatter の YAML 妥当性）を要件 draft へ反映する。
+    変更内容と方法: .agentdev/drafts/ 配下の既存の要件 draft を更新し、明示パス指定で 1 ファイルのみを新規 commit する（amend をせず、push もしない）。auto_ready を true へ、unresolved_questions を空へ更新し、CR-001・CR-009 に質問と回答を記録し、CR-010・RD-023 を新設し、TS-011 の合格基準へ「全 SKILL.md の frontmatter が YAML として parse できること」を加え、RA-008・RA-009 を更新する。agreed_items と artifact_actions は変更しない。実コード、正規成果物、配布物は変更しない。
     影響範囲: .agentdev/drafts/req-draft-phase2a-context-compression-delta-only-gate.md の 1 ファイルのみ。
-    確定済み: 合意内容は RU-0340 の記載どおり。要件行 ID の採番は draft 保存時の割当に従う。
-    未確認（ケースで確認が必要）: lint_skills の description 予算の実測値と 7,000 文字への到達可能性、後続工程での Design の反映。参考実測: 現状 55 スキルの description の合計は 18,705 文字（再計測で一致）、廃止 5 スキル分は 1,609 文字、残存 50 スキル分は 17,096 文字であり、統合後の 51 スキルをすべて 120 文字以内に収めた場合の合計上限は 6,120 文字である。
-    未確認（利用者の判断待ち）: auto_gate の未解決質問 2 件（UQ-1: REQ-117-008 の扱い、UQ-2: コミットメッセージの渡し規則の保持・廃棄）。いずれも draft は既定案を持つ。
+    確定済み: UQ-1 は REQ-117-008 を変更しない（CR-001）。UQ-2 はコミットメッセージの渡し規則を docs/knowledge/windows-powershell-bulk-io-corruption.md へ移設して保持する（CR-009、RA-008）。追加候補は TS-011 の合格基準に加え、新しい lint 規則や数値の上限は作らない（CR-010、RA-009）。合意内容は RU-0340 の記載どおり。要件行 ID の採番は draft 保存時の割当に従う。
+    未確認（ケースで確認が必要）: lint_skills の description 予算の実測値と 7,000 文字への到達可能性、後続工程での Design の反映、圧縮後の全 SKILL.md の frontmatter の YAML 妥当性。参考実測: 現状 55 スキルの description の合計は 18,705 文字（引用符を除いた文字列長の合計。再計測で一致）、廃止 5 スキル分は 1,609 文字、残存 50 スキル分は 17,096 文字であり、統合後の 51 スキルをすべて 120 文字以内に収めた場合の合計上限は 6,120 文字である。現状 55 スキルのうち 27 スキル（廃止対象の 4 スキルを含む）は、frontmatter を厳密な YAML パーサで parse すると失敗する。
 ```
 
 # summary
@@ -1444,4 +1466,4 @@ pre_save_notification:
 <!-- 【任意】 人間可読サマリー。後続工程の原本としては扱われない。検討経緯や採用しない方針は処理対象として残さない。 -->
 
 Phase 2a の要件定義ドラフトである。合意内容は上部の draft-data YAML ブロックを正とする。
-STEP-8 のレビューで利用者の判断待ちとなった 2 件（UQ-1・UQ-2）は auto_gate の未解決質問に記録されている。利用者の回答で確定するまで、後続コマンドは停止する。
+STEP-8 のレビューで利用者の判断待ちとなった 2 件（UQ-1・UQ-2）と追加候補 1 件（SKILL.md の frontmatter の YAML 妥当性）は、2026-12-04 の利用者の回答で確定し、conflict_resolutions（CR-001、CR-009、CR-010）に質問と回答が記録されている。auto_gate に未解決項目は残っていない。
