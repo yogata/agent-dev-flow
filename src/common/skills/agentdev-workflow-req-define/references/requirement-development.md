@@ -133,8 +133,7 @@
 ## 関連 Capability Skill
 
 - `agentdev-req-file-manager`: 照合方法論
-- `agentdev-req-analysis`: 分析観点、detailed gates
-- `agentdev-architecture-advisory`: Decision要否確認ゲートの助言委譲
+- `agentdev-req-analysis`: 分析観点、detailed gates、Decision要否確認ゲートの助言委譲（アーキテクチャ助言サブエージェントへの委譲契約）
 - `agentdev-decision-file-manager`: Decision判断基準
 
 関連ガードレールの一覧は [requirement-expansion-gates.md](requirement-expansion-gates.md) を参照する。

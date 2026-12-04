@@ -34,7 +34,7 @@ case-run への最終返却本文（result の報告本文）は、ステータ�
 
 ## 責務境界と worktree 隔離
 
-workflow state 管理は case-run、Epic orchestration は case-auto/ case-run、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-architecture-advisory` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。実行担当サブエージェントは引き渡された worktree root（`.worktrees/{N}-{type}/` 相対パス）配下でのみ作業しメインリポジトリ等では編集しない。作業検知時は直ちに停止し `failed` を返却、詳細は Issue コメントに SSoT 記録。実装開始前に `agentdev-git-worktree` の検証ヘルパー（`worktree-operations.md`「worktree 内判定ヘルパー」参照）で自己検証し、メインリポジトリと判定された場合は開始せず `failed` を返却する。
+workflow state 管理は case-run、Epic orchestration は case-auto/ case-run、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-req-analysis` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。実行担当サブエージェントは引き渡された worktree root（`.worktrees/{N}-{type}/` 相対パス）配下でのみ作業しメインリポジトリ等では編集しない。作業検知時は直ちに停止し `failed` を返却、詳細は Issue コメントに SSoT 記録。実装開始前に `agentdev-git-worktree` の検証ヘルパー（`worktree-operations.md`「worktree 内判定ヘルパー」参照）で自己検証し、メインリポジトリと判定された場合は開始せず `failed` を返却する。
 
 ## 配置契約と STEP model 連携、委譲抽象IF
 

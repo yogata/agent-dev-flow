@@ -31,7 +31,6 @@ generated_at: 2026-12-05
 skills:
   - agentdev-adopted-conventions
   - agentdev-adversarial-review
-  - agentdev-architecture-advisory
   - agentdev-artifact-semantics
   - agentdev-artifact-validation
   - agentdev-authoring
