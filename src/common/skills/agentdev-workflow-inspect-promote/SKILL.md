@@ -57,7 +57,7 @@ inspect-promote の呼出元は backlog-auto workflow（stage 2 inspect 系統�
 
 - `agentdev-adversarial-review`: inspect-promote の review 呼出（共通契約は同 skill が正規所有）
 - `agentdev-git-worktree`: 並列実行安全ステージングプロシージャ（明示パス stage、`git commit -- <paths>`）
-- `agentdev-conventional-commits`: commit message 規約（reject 時の却下理由記載含む）
+- `agentdev-workflow-lifecycle`: commit message 規約（reject 時の却下理由記載含む）
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）
 
 ## 共通制約

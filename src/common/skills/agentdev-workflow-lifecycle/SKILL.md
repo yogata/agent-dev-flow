@@ -102,6 +102,15 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 
 文章品質・書込み規約（反復規則の単一原本。書込み guard の拒否対象・許可対象と拒否後の回復、障害対応知識の条件付き参照を含む）は [references/write-guard-norms.md](references/write-guard-norms.md) を参照する。
 
+## コミットメッセージ規約
+
+コミットを発行する Workflow Skill と command が共通して従うコミットメッセージ規約の本文の原本である。各 command 定義・Workflow Skill は規約本文を複製せず、コミットメッセージを組み立てる Step で本節への名レベル参照を保持する。
+
+- コミットメッセージは日本語で記述する
+- フッター参照形式: `Refs: #N`（参照）、`Closes: #N`（クローズ）を使い分ける
+- auto-close 回避: GitHub の auto-close キーワード（`close` / `closes` / `fix` / `fixes` / `resolve` / `resolves` 等およびこれらを含む複合語〔`case-close` 等のコマンド名を含む〕）と `#N`（Issue 番号参照）を近接させない。コマンド名と Issue 番号は分離し、`#` 記号による近接参照を避ける（例: `case-close for Issue N`。`(case-close #N)` のような括弧内併記をしない）
+- 意図的なクローズ表記（`fixes #123` 等）の運用は維持する。本節が対象とするのは auto-close キーワードを含む複合語と `#N` の近接併存のみである
+
 ## See Also
 
 - **agentdev-issue-management**: Issue作成、更新、リンク、確認の安全手順（操作用Skill）

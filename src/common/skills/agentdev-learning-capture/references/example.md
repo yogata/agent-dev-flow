@@ -54,11 +54,11 @@ SKILL.md 本文では実観測原則、 trigger、禁止事項、 split rule の
 - **自律対応内容**: `git commit --amend` でメッセージを規約準拠形式に修正し、CI再実行で通過を確認
 - **ユーザー確認有無**: なし
 - **Decision/REQ/spec影響**: なし
-- **横展開観点**: コミットメッセージ生成時は常に agentdev-conventional-commits スキルを参照すべき。他のコマンドでもコミット生成箇所があるため同様のリスクあり
-- **再発条件**: `agentdev-conventional-commits` スキルをロードせずにコミットメッセージを生成する場合
-- **予防策候補**: case-run や case-close のコミット生成ステップに agentdev-conventional-commits スキルのロードを必須化する
-- **想定反映先**: `agentdev-conventional-commits` スキル、`case-run` コマンド
-- **関連**: `.agents/skills/agentdev-conventional-commits/SKILL.md`, `.agents/skills/agentdev-workflow-case-run/SKILL.md`
+- **横展開観点**: コミットメッセージ生成時は常に agentdev-workflow-lifecycle スキルの「コミットメッセージ規約」節を参照すべき。他のコマンドでもコミット生成箇所があるため同様のリスクあり
+- **再発条件**: `agentdev-workflow-lifecycle` スキル（コミットメッセージ規約）をロードせずにコミットメッセージを生成する場合
+- **予防策候補**: case-run や case-close のコミット生成ステップに agentdev-workflow-lifecycle スキルのロードを必須化する
+- **想定反映先**: `agentdev-workflow-lifecycle` スキル、`case-run` コマンド
+- **関連**: `.agents/skills/agentdev-workflow-lifecycle/SKILL.md`, `.agents/skills/agentdev-workflow-case-run/SKILL.md`
 - **タグ**: `#ci` `#コミットメッセージ` `#テンプレート逸脱`
 ```
 

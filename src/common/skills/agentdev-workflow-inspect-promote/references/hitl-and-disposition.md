@@ -66,7 +66,7 @@ push 失敗時は共通 template（`.opencode/commands/agentdev/templates/common
 ## 関連 Capability Skill
 
 - `agentdev-git-worktree`: 並列実行安全ステージングプロシージャ（明示パス stage）
-- `agentdev-conventional-commits`: commit message 規約
+- `agentdev-workflow-lifecycle`: commit message 規約
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）
 

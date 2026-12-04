@@ -1,7 +1,7 @@
 ---
 title: Windows PowerShell の一括読み書きによる UTF-8 ファイル破壊リスク
 created: 2026-09-01
-updated: 2026-09-30
+updated: 2026-12-05
 ---
 
 # Windows PowerShell の一括読み書きによる UTF-8 ファイル破壊リスク
@@ -20,6 +20,8 @@ Windows 環境で PowerShell を既存ファイルへ使う場合、次の4系�
 
 PS5.1 表示文言の ASCII 限定規律: Windows PowerShell 5.1（powershell.exe）は BOM なしスクリプトファイルを ANSI（cp932）として解釈するため、スクリプト内に埋め込んだ日本語の表示文言（ログ出力・プロンプト・エラーメッセージ等）は文字化けする。コンソールコードページの影響で出力側でも化け得る。PS5.1 向けに作成・編集するスクリプトへ埋め込む表示文言は ASCII に限定する。日本語を含むコンテンツはスクリプトへ埋め込まず、ファイルベース伝達（一時スクリプトファイル経由の node 実行等）または本書の標準手段で扱う。本規律は標準回避手段（edit ツール・node の readFileSync/writeFileSync・[System.IO.File] の明示エンコーディング指定）のファイル I/O 手段選択を置換するものではなく、スクリプト内リテラルの記述規律として追加する。
 
+コミットメッセージ渡し規則: `git commit -m` は ASCII-only とし、日本語等の非 ASCII 文字を含むコミットメッセージは `git commit -F {utf8-file}` で渡す。PowerShell 既定 cp932 環境で `-m` に日本語を渡すとコンソールエンコーディング変換により mojibake が発生する。utf8-file は UTF-8（BOMなし）、改行コード LF で作成する（作成手段は本書の標準手段に従う）。
+
 ## 適用条件
 
 - Windows 環境（win32）で PowerShell（pwsh / Windows PowerShell）を使用する場合。
@@ -34,6 +36,7 @@ PS5.1 表示文言の ASCII 限定規律: Windows PowerShell 5.1（powershell.ex
 - checker stdout 退避（機械検査出力をファイルへ退避する場面。同じ破壊系統が適用される）。
 - gh CLI 等の外部ツール出力の退避（`gh pr view --json` 、`git show` 等の出力退避。PR #2595 の case-close capture 回収で同一系統を再確認）。
 - PS5.1 スクリプト内の埋め込み表示文言（ログ出力・プロンプト・エラーメッセージ等のリテラル。ASCII 限定規律の適用対象）。
+- コミットメッセージの作成（`git commit -m` への日本語等のメッセージ渡し。コミットメッセージ渡し規則の適用対象）。
 
 ## 根拠
 

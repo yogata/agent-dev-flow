@@ -95,7 +95,7 @@ learning と intake を同一 commit に含める。
 
 > **auto-close 回避の留意点**: 本コマンド名 `case-close` は "close" を含む複合語。
 > コミットメッセージに `(case-close #N)` 等のコマンド名と Issue 番号の近接表記を用いると、GitHub が "close" を auto-close キーワードと誤認し Issue を意図せずクローズするリスクがある。
-> コミットメッセージのフォーマットは `agentdev-conventional-commits` skill の「GitHub auto-close 回避ガイドライン」に従い、コマンド名と Issue 番号を分離し `#` 記号による近接参照を避けること（例: `case-close for Issue N`）
+> コミットメッセージのフォーマットは `agentdev-workflow-lifecycle` skill の「コミットメッセージ規約」節（auto-close 回避を含む）に従い、コマンド名と Issue 番号を分離し `#` 記号による近接参照を避けること（例: `case-close for Issue N`）
 
 #### STEP-6-6: tmp/ 残存確認
 

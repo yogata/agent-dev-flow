@@ -187,7 +187,7 @@ DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候
 |---|---|---|
 | git worktree 並列実行安全ステージング | `agentdev-git-worktree` | case-open、case-close、case-auto、case-run |
 | project extension 読込（5セクション、fail-open） | `agentdev-project-extensions` | 全 Workflow Skill |
-| commit message 規約 | `agentdev-conventional-commits` | case-close、case-run を含む全 commit 発行 workflow |
+| commit message 規約 | `agentdev-workflow-lifecycle` | case-close、case-run を含む全 commit 発行 workflow |
 | REQ/Decision ファイル管理 | `agentdev-req-file-manager`、`agentdev-decision-file-manager` | case-open、case-close（RU 削除、Form Zero）、req-define、case-ready、case-revise（Definition 保存内部責務） |
 | Design ファイル管理 | `agentdev-design-file-manager` | case-close（Design status 昇格）、case-ready、case-revise（Design 保存内部責務） |
 | 決定的検証スクリプト | `agentdev-artifact-validation` | Definition 保存 / Design 保存内部責務、inspect-docs を含む品質検証 workflow |

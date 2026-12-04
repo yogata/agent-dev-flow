@@ -77,7 +77,7 @@ push 失敗時は同プロシージャの構造化エラー形式で停止する
 - `agentdev-req-structure-diagnostics`: 配布物整合性検査、未処理 artifact 確認の判定ロジック
 - `agentdev-doc-diagnostics`: finding 出力契約、NG 分類
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ
-- `agentdev-conventional-commits`: commit message 規約
+- `agentdev-workflow-lifecycle`: commit message 規約
 - `agentdev-project-extensions`: docs-spec-rebuild-integrity Design の extension 経由解決
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）

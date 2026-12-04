@@ -57,7 +57,7 @@ worktree の作成元は main を参照する。PR の base、rebase・同期基
 
 ## 対象外
 
-- 基本的な git 操作（commit/push/pull、`agentdev-conventional-commits` 担当）
+- 基本的な git 操作（commit/push/pull）。コミットメッセージ規約は `agentdev-workflow-lifecycle` 担当
 - worktree を使用しないブランチ管理
 - マージコンフリクト解決（ライフサイクル cleanup を除く）
 
@@ -71,7 +71,7 @@ worktree の作成元は main を参照する。PR の base、rebase・同期基
 
 ## See Also
 
-- [agentdev-conventional-commits.md](agentdev-conventional-commits.md)
+- [agentdev-workflow-lifecycle.md](agentdev-workflow-lifecycle.md)
 - [commands/case-run.md](../commands/case-run.md)
 - [commands/case-close.md](../commands/case-close.md)
 - v2:REQ-0110（Git worktree cleanup 信頼性）
