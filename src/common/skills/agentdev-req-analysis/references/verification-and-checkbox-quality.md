@@ -83,5 +83,5 @@ Issue本文のチェックボックスが満たすべき品質条件。
 
 ### Decision参照
 
-Decisionが必要と判定された場合 → `agentdev-decision-guidelines` スキルを参照する。
+Decisionが必要と判定された場合 → `agentdev-decision-file-manager` スキルの判定基準を参照する。
 Decision候補記録までを責務とし、Decisionファイル作成は Definition 保存内部責務（case-ready / case-revise）+ `agentdev-decision-file-manager` に委譲する。

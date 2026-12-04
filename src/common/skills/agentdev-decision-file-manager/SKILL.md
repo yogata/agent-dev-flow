@@ -10,16 +10,32 @@ description: Manages Decision numbering and decision record file operations (CRE
 - **このスキル（知識）**: Decision番号採番ルール、ファイル操作モード、判定基準、ステータス遷移、整合性チェック
 - **適用先**: Definition 保存内部責務（Decisionファイル保存時）、`case-open`（Issue作成時のDecision参照）、`case-run`（実行時のDecision参照）
 
-**注意**: このスキルはDecisionの**管理、運用**（採番、ステータス遷移、整合性チェック）を担当する。
-Decisionの**作成ガイドライン**（評価基準、Decision必要かどうかの判定）については、`agentdev-decision-guidelines` を参照。
+**注意**: このスキルはDecisionの**管理、運用**（採番、ステータス遷移、整合性チェック）と、Decision の文書種別境界判定基準（作成可否条件、作成できない 10 条件、False Negative 防止基準）を担当する。
 
 ---
 
 ## Decision要否判定の責務境界
 
-本スキルはDecisionファイルの操作（作成、追記、更新）を責務とし、Decisionを作成すべきか否かの**意味的判定**は主責務としない。
-Decision要否の判定は `agentdev-decision-guidelines` スキルが行う。
-本スキルを使用する前に `agentdev-decision-guidelines` による判定が完了していることを前提とする。
+本スキルはDecisionファイルの操作（作成、追記、更新）に加え、Decisionを作成するか、REQ、Design、guide の更新として扱うかを判定する境界判定基準を所有する。
+Decision要否を判定する工程（req-define の Decision判断〔既存Decision重複確認、Decision禁止ゲート、作業手段Decision拒否ゲート〕、learning pipeline の禁止条件フィルタリングゲート等）は本節の作成可否条件を起点に判定基準を適用する。
+
+### 作成可否条件（主題適格の最終境界）
+
+本条件は「作成できない 10 条件」「False Negative 防止基準」（[references/creation-restrictions-and-false-negative.md](references/creation-restrictions-and-false-negative.md)）より優先して適用される主題妥当性の最終境界である。適用順序は「作成可否条件」→「作成できない 10 条件」→「False Negative 防止基準」の順である。
+
+**作成可条件**:
+
+- 新規Decisionは、旧判断を置き換える新しい「あるべき状態」の意思決定が存在する場合のみ作成する
+- Decisionは将来の構造、責務境界、運用原則などの「あるべき状態」を意思決定として記述する
+
+**作成不可条件**:
+
+- 削除、廃止、移行、統合、再構築、完全削除そのものを主題にしたDecisionは作成しない
+- 過去判断を現行基盤から外すだけの場合は、新規Decisionではなくretire/supersedeで処理する
+
+**既存Decision重複確認**:
+
+- Decision作成前に既存accepted Decisionとの内容重複を確認し、重複時は新規Decision作成ではなく既存DecisionのUPDATEを優先する
 
 ## 入力
 
@@ -90,7 +106,7 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 
 ## 主要な判断順序
 
-1. Decision要否は `agentdev-decision-guidelines` の判定完了を前提とする
+1. Decision作成可否の判定（作成可否条件、作成できない 10 条件、False Negative 防止基準の適用。詳細は「Decision要否判定の責務境界」と reference選択表）を先行させる
 2. 操作対象 Decision ファイルの有無で CREATE / 既存操作を判定
 3. 既存操作は「セクション追加（APPEND）」か「内容修正・ステータス変更（UPDATE）」かを判定
 4. 採番（CREATE のみ、最大番号+1、欠番埋め禁止）
@@ -108,6 +124,8 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 | 整合性チェック（README ↔ Decision、Decision ↔ Decision、REQ ↔ Decision、Issue ↔ Decision）が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
 | README 分類ビューの運用、ステータス変更時の README 整合性検証（検証対象ビュー、検証手順、共起必須項目）が必要な場合 | [references/readme-views-and-checklist.md](references/readme-views-and-checklist.md) |
 | APPEND/UPDATE 判定フロー、APPEND条件、UPDATE条件、accepted Decision 直接編集チェックリスト（事前/事後確認、非意味修正6件、上位の契約と矛盾した無効条項の整理、直接編集と操作の判定）が必要な場合 | [references/validation-and-consistency.md](references/validation-and-consistency.md) |
+| 作成できない 10 条件と False Negative 防止基準の適用が必要な場合 | [references/creation-restrictions-and-false-negative.md](references/creation-restrictions-and-false-negative.md) |
+| accepted Decision の更新規則（非意味修正6件、上位の契約と矛盾した無効条項の整理、意味変更6件、直接更新の実行条件、憲章 Decision の移行時識別子の扱い）が必要な場合 | [references/accepted-decision-update-rules.md](references/accepted-decision-update-rules.md) |
 
 ## 所有 template の入口
 
@@ -130,6 +148,5 @@ Decisionテンプレート: @.opencode/skills/`agentdev-decision-file-manager`/t
 
 ## See Also
 
-- **agentdev-decision-guidelines**: Decision作成の必要性判定基準、ライフサイクル定義
 - **agentdev-req-analysis**: 要件分析におけるDecision閾値判定ブリッジ
 - **agentdev-req-file-manager**: REQファイル管理（Decision ↔ REQ整合性チェック）

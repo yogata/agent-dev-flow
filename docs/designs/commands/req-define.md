@@ -89,7 +89,7 @@ updated: "2026-11-21"
     - 項目識別子: TS-NNN 形式（NNNは3桁ゼロ埋め連番）
     - 各項目属性: id（TS-NNN）、target_item（AG-* への参照）、verification、pass_criteria、on_failure
     - on_failure アクション種別: fix-and-reverify（実装を修正して再検証）/ record-in-findings（Findings に out-of-scope として記録）の2値
-- Decision判断（`agentdev-decision-guidelines`）
+- Decision判断（`agentdev-decision-file-manager`）
   - 既存Decision重複確認
   - Decision禁止ゲート
   - Decision判断根拠記録
@@ -239,7 +239,7 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 - `agentdev-workflow-req-define` skill（workflow 実装本体（STEP 構成、resume protocol））
 - `agentdev-req-analysis` skill（要件分析手法）
 - `agentdev-req-file-manager` skill（REQ ファイル管理、照合）
-- `agentdev-decision-guidelines` skill（Decision 判断基準）
+- `agentdev-decision-file-manager` skill（Decision 判定基準）
 - `agentdev-architecture-advisory` skill（アーキテクチャ助言サブエージェント連携）
 - `agentdev-workflow-lifecycle` skill（work_type、scale 判定）
 - REQ-004（要件定義、保存）

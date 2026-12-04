@@ -35,7 +35,7 @@ authoring Skill/Design がそれぞれ担当する。
 | REQ の作成と要件行 | 要件意味品質能力 | agentdev-req-analysis |
 | REQ の事後構造診断 | REQ 構造診断能力 | agentdev-req-structure-diagnostics |
 | docs 横断の意味と文書境界 | 文書意味診断能力 | agentdev-doc-diagnostics |
-| Decision の成立と根拠 | Decision 品質判断能力 | agentdev-decision-guidelines と既存 Decision 関連責務 |
+| Decision の成立と根拠 | Decision 品質判断能力 | agentdev-decision-file-manager と既存 Decision 関連責務 |
 | Command と Skill の作成 | 配布成果物執筆基準能力 | agentdev-authoring |
 | Command と Skill の事後診断 | 配布物意味構造診断能力 | agentdev-inspect-skills |
 | template と references | 内容の成果物種別に応じた意味構造品質能力 | 当該成果物の既存所有能力 |

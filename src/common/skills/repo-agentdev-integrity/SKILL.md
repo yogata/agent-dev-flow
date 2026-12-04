@@ -19,10 +19,10 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 
 ## 対象外
 
-- ドキュメント内容の意味的妥当性判定（→ `agentdev-req-analysis`、`agentdev-decision-guidelines`）
+- ドキュメント内容の意味的妥当性判定（→ `agentdev-req-analysis`、`agentdev-decision-file-manager`）
 - ユーザー承認が必要かどうかの判断（→ 各コマンドの skill）
 - 要件分析・壁打ち（→ `agentdev-req-analysis`）
-- Decision 要否判断（→ `agentdev-decision-guidelines`）
+- Decision 要否判断（→ `agentdev-decision-file-manager`）
 - `gh` 書き込み検証の orchestration（→ Custom Tool `agentdev_gh` は Tool 内部で読み戻し検証を完結）
 - 実装の自動修正（検査対象を直接修正しない原則。許可出力はレポート・intake item のみ）
 - Consumer project での整合性検査（本 skill は self-hosting repo のみ対象）

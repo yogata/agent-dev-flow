@@ -1,6 +1,6 @@
 component: japanese-prose-correction
 implementation:
-  src/common/skills/agentdev-decision-guidelines/SKILL.md:
+  src/common/skills/agentdev-decision-file-manager/references/accepted-decision-update-rules.md:
     - REQ-094-001
     - REQ-094-002
     - REQ-094-004

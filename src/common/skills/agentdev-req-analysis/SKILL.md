@@ -102,5 +102,5 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 ## See Also
 
 - **agentdev-req-file-manager**: REQファイルの作成、追記、更新、分割操作とバリデーション
-- **agentdev-decision-guidelines**: Decision作成の必要性判定基準、ライフサイクル定義
+- **agentdev-decision-file-manager**: Decision 判定基準、ライフサイクル定義
 - **agentdev-workflow-lifecycle**: agentdev-*ワークフロー統括ハブ（フェーズ定義、SSoT遷移、パターン判定）

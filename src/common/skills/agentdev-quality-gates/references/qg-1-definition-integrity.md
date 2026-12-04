@@ -95,4 +95,4 @@ QG-1 の検査をサブエージェントに委譲する場合:
 
 - [common-gate-contract.md](common-gate-contract.md)
 - **agentdev-req-analysis**: チェックボックス品質基準、REQ/Design 分類基準
-- **agentdev-decision-guidelines**: Decision 判定基準
+- **agentdev-decision-file-manager**: Decision 判定基準

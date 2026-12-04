@@ -58,7 +58,7 @@ Learning 評価結果は 7 系統へ振り分けられる。7 系統はループ
 - **無条件の自動REQ化は禁止する**（REQ）。学びは `promoted/` → backlog-review → req-define → case-open → case-ready の昇華経路を経て初めて REQ 化される
 - **保留プール維持**: 昇華不能な知見（deferred 判定、情報断片、出現回数少）は `deferred.md` で維持し REQ 化しない（REQ）
 - raw learning item を実行時コマンド/ skill の直接参照対象にしない
-- Decision 候補分類の前に `agentdev-decision-guidelines` の除外基準（禁止条件フィルタリングゲート）を必須適用する
+- Decision 候補分類の前に `agentdev-decision-file-manager` の除外基準（禁止条件フィルタリングゲート）を必須適用する
 - `case-run` への直接受け渡しは禁止（`backlog-review` → `req-define` を経由すること）
 - **learning-promote は反映先を直接変更しない**: learning 固有の評価責務（学習価値、問題クラス、多軸評価、change_nature、再発条件、docs/knowledge/ 候補判定、重複・陳腐化、保留要否）を維持し、Skill、Command、script 等の具体的な実現先を選ぶ分類・マッピングは行わない。採用済み成果物は、問題、根拠、望ましい状態、制約、既存事実を req-define が変更方針を確定できる自足的な情報として保持する（REQ）
 - **Anti-Bloat Gate（昇格の入口フィルタ）**: LLM の確率的な見落とし・手順抜け・単発の環境揺らぎを、プロンプトを変更する昇格の根拠から棄却する。プロンプトを変更する昇格には、構造的欠陥または複数回の再現の証拠を必須とする。世の中の標準仕様・公式ガイド・モデルが既に保持する一般論の再記述や翻訳コピーをプロンプトやスキルへ追加する提案も同じ入口フィルタで棄却し、ADF 固有の契約と境界の差分のみを採用対象とする。該当するクラスタは処分区分の rejected として処理する（REQ）

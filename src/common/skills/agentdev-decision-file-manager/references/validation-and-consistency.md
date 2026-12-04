@@ -77,7 +77,7 @@ proposed → deprecated
 
 過去の判断を現行基盤から外すだけの場合（削除、廃止、移行、統合、再構築、完全削除）は、新規Decisionを作成せず、対象Decisionのstatus遷移（retire/supersede）で処理する。
 新規Decisionは「あるべき状態」の意思決定が存在する場合のみ作成する。
-削除、廃止、移行そのものを主題にした新規Decision作成は `agentdev-decision-guidelines` の作成不可条件に該当する。
+削除、廃止、移行そのものを主題にした新規Decision作成は本スキルの作成可否条件の作成不可条件に該当する（SKILL.md「Decision要否判定の責務境界」参照）。
 
 ## 整合性チェック
 
@@ -136,7 +136,7 @@ README 分類ビューの運用とステータス変更時の README 整合性�
 
 ## accepted Decision 直接編集チェックリスト
 
-accepted status の Decision へ直接編集（UPDATE）を実施する場合、Design `agentdev-decision-file-manager` の「accepted Decision 直接編集チェックリスト」セクションに従い、以下の全てを満たすことを確認する（`agentdev-decision-guidelines`「accepted Decision の更新規則」準拠）。
+accepted status の Decision へ直接編集（UPDATE）を実施する場合、Design `agentdev-decision-file-manager` の「accepted Decision 直接編集チェックリスト」セクションに従い、以下の全てを満たすことを確認する（[accepted-decision-update-rules.md](accepted-decision-update-rules.md) 準拠）。
 本節は実行入口の要約であり、正規原本は Design とする。
 
 本チェックリストの見出し（`accepted Decision 直接編集チェックリスト`）は歴史的経緯により ADR という語を含まない `accepted Decision` 表記を採用する。
@@ -164,7 +164,7 @@ v2:ADR-* 形式の過去参照は原本 Design 側で保持する。
 上位の契約と矛盾して無効となった条項の整理は、明示承認後に単一 Decision 内の直接改訂として実施できる。
 無効条項の除去または現行規範に一致させる書き換えに限定し、整理対象外の決定の意味は変更しない。
 複数 Decision にまたがる部分置換の整理は直接改訂とせず、統合整理（後継 Decision による置換と旧 Decision の廃止）で処理する。
-直接更新の正と明細は `agentdev-decision-guidelines`「accepted Decision の更新規則」を正とする。
+直接更新の正と明細は [accepted-decision-update-rules.md](accepted-decision-update-rules.md) を正とする。
 
 ### 事後確認
 
@@ -182,6 +182,6 @@ v2:ADR-* 形式の過去参照は原本 Design 側で保持する。
 | accepted Decision へ非意味修正6件のいずれかを適用し、事前/事後確認を全て満たす | 直接編集（UPDATE） |
 | accepted Decision の上位の契約と矛盾した無効条項の整理を、単一 Decision 内で明示承認記録つきで適用し、事前/事後確認を全て満たす | 直接編集（UPDATE・直接改訂） |
 | 複数 Decision にまたがる部分置換の整理 | 統合整理（後継 Decision による置換と旧 Decision の廃止。直接編集しない） |
-| 意味変更6件のいずれかに該当する編集 | 新規 Decision 作成（`agentdev-decision-guidelines` の判定へ委譲） |
+| 意味変更6件のいずれかに該当する編集 | 新規 Decision 作成（後継 Decision。作成可否条件は SKILL.md「Decision要否判定の責務境界」を適用） |
 | accepted Decision へ新規セクションを追加する（補足、参照、履歴注記） | APPEND（本チェックリストは適用外、意味不変の追加であること） |
 | `proposed`/`deprecated`/`superseded` の Decision への編集 | 本チェックリストの対象外。各ステータス遷移ルールに従う |
