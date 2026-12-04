@@ -25,6 +25,7 @@ intake-from-github（GitHub 残課題抽出）と intake-promote（review、分�
 - LLM 全文解析
 - intake item 生成
 - Review 観点、採用/保留/却下判定（確率的・単発事象をプロンプトへのルール追加対象から棄却する Anti-Bloat Gate を含む。REQ-088-003）
+- Delta-Only の昇格フィルタ（世の中の標準仕様、公式ガイド、モデルが既に保持する一般論の再記述や翻訳コピーをプロンプトやスキルへ追加する提案を、採用・昇格の対象から棄却し、ADF 固有の契約と境界の差分のみを採用対象とする）。該当する item は「却下」に分類し、却下理由に Delta-Only への該当を記録する。注意書きの追加だけを対策とする提案の棄却と同じ入口フィルタとして適用する
 - Split Rule（intake / learning 分離）
 - Git 永続化手順
 
