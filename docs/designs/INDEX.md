@@ -124,7 +124,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [skills/agentdev-learning-pipeline.md](skills/agentdev-learning-pipeline.md) | accepted | 補助 | learning pipeline |
 | [skills/agentdev-quality-gates.md](skills/agentdev-quality-gates.md) | accepted | 補助 | quality gates |
 | [skills/agentdev-inspect-skills.md](skills/agentdev-inspect-skills.md) | accepted | 補助 | inspect-skills |
-| [skills/agentdev-authoring.md](skills/agentdev-authoring.md) | draft | 補助 | 配布成果物の執筆規約（command、skill、template の作成・変更に適用する契約、配置、記述基準） |
+| [skills/agentdev-authoring.md](skills/agentdev-authoring.md) | accepted | 補助 | 配布成果物の執筆規約（command、skill、template の作成・変更に適用する契約、配置、記述基準） |
 | [skills/agentdev-backlog-integration.md](skills/agentdev-backlog-integration.md) | accepted | 補助 | backlog integration |
 | [skills/agentdev-project-extensions.md](skills/agentdev-project-extensions.md) | accepted | 補助 | project extensions 読み込み |
 | [skills/agentdev-adversarial-review.md](skills/agentdev-adversarial-review.md) | accepted | 補助 | 対論型レビューの位置づけ（共通配布 Skill の配置、契約所有関係、7呼出元との関係、挿入境界節見出し表記規約）。振る舞い契約・レビュー手続き・caller integration 共通契約の正規所有は共通配布 Skill `agentdev-adversarial-review` |
