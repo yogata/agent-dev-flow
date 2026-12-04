@@ -1,6 +1,6 @@
 ---
 name: agentdev-req-file-manager
-description: Manages REQ numbering and requirement file operations (CREATE/APPEND/UPDATE). USE FOR: creating requirement files, appending sections, updating existing requirements, matching existing REQs for CREATE/APPEND/UPDATE judgment, deleting requirement unit files. DO NOT USE FOR: analyzing requirement quality, creating Decision files, requirement gathering.
+description: Manages REQ numbering and file operations (CREATE/APPEND/UPDATE); use when creating or updating requirement files.
 ---
 
 # REQファイル管理
@@ -139,8 +139,7 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 ## See Also
 
 - **agentdev-req-analysis**: 要件分析手法（要件の展開観点、必達要件記述ガイダンス、要件行の品質観点、壁打ちメソドロジー）
-- **agentdev-decision-file-manager**: Decisionファイル管理（REQ ↔ Decision整合性チェック）
-- **agentdev-decision-guidelines**: Decision作成の必要性判定基準
+- **agentdev-decision-file-manager**: Decisionファイル管理（REQ ↔ Decision整合性チェック）、Decision 判定基準
 
 ## 参考文献
 

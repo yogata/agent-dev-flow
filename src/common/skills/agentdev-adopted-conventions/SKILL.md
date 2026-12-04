@@ -1,6 +1,6 @@
 ---
 name: agentdev-adopted-conventions
-description: "Deterministic resolver for adopted conventions (processes, relations). USE FOR: resolving adopted processes and artifacts, presence judgment ignoring un-adopted refs, blocking pass-by-absence, rejecting cyclic references / invalid ISO 8601 dates / escaping paths (fail-closed), obligations across splits/mergers, end-to-end execution from a duty model. DO NOT USE FOR: authoring declarations, system-model design, progress management, workflow orchestration, traceability coverage."
+description: Deterministic resolver for adopted conventions (processes, relations); use when resolving adopted processes and artifacts.
 ---
 
 # agentdev-adopted-conventions

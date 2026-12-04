@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-intake-promote
-description: "intake-promote workflow 本体（backlog-auto stage 2 が駆動）。inbox 内 intake item の classification、review、HITL、persistence、destructive handling の各 STEP を独立 resume point として所有する。USE FOR: intake-promote 実行時の workflow 制御。DO NOT USE FOR: inbox item の新規保存、単独起動（backlog-auto stage 2 経由で利用すること）。"
+description: "intake-promote workflow 本体。intake item の review・確定・永続化を STEP 単位で制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # intake-promote workflow スキル

@@ -107,9 +107,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [skills/agentdev-req-file-manager.md](skills/agentdev-req-file-manager.md) | accepted | 中核 | REQ ファイル管理 |
 | [skills/agentdev-req-structure-diagnostics.md](skills/agentdev-req-structure-diagnostics.md) | accepted | 中核 | REQ 構造診断 |
 | [skills/agentdev-traceability.md](skills/agentdev-traceability.md) | accepted | 中核 | トレーサビリティ標準配布スキル（coverage、impact、check、対応宣言の解析、正規成果物の直接走査）（REQ-012、DEC-074） |
-| [skills/agentdev-decision-file-manager.md](skills/agentdev-decision-file-manager.md) | accepted | 中核 | Decision ファイル管理 |
-| [skills/agentdev-decision-guidelines.md](skills/agentdev-decision-guidelines.md) | accepted | 中核 | Decision 要否判定 |
-| [skills/agentdev-architecture-advisory.md](skills/agentdev-architecture-advisory.md) | accepted | 中核 | アーキテクチャ助言 |
+| [skills/agentdev-decision-file-manager.md](skills/agentdev-decision-file-manager.md) | accepted | 中核 | Decision ファイル管理、Decision 判定基準 |
 | [skills/agentdev-workflow-orchestration.md](skills/agentdev-workflow-orchestration.md) | accepted | 中核 | ワークフロー orchestration |
 | [skills/agentdev-workflow-routing.md](skills/agentdev-workflow-routing.md) | accepted | 中核 | ワークフロー routing |
 | [skills/agentdev-workflow-lifecycle.md](skills/agentdev-workflow-lifecycle.md) | accepted | 中核 | ワークフロー lifecycle |
@@ -126,9 +124,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [skills/agentdev-learning-pipeline.md](skills/agentdev-learning-pipeline.md) | accepted | 補助 | learning pipeline |
 | [skills/agentdev-quality-gates.md](skills/agentdev-quality-gates.md) | accepted | 補助 | quality gates |
 | [skills/agentdev-inspect-skills.md](skills/agentdev-inspect-skills.md) | accepted | 補助 | inspect-skills |
-| [skills/agentdev-command-authoring.md](skills/agentdev-command-authoring.md) | accepted | 補助 | command authoring |
-| [skills/agentdev-conventional-commits.md](skills/agentdev-conventional-commits.md) | accepted | 補助 | conventional commits |
-| [skills/agentdev-skill-authoring.md](skills/agentdev-skill-authoring.md) | accepted | 補助 | skill authoring |
+| [skills/agentdev-authoring.md](skills/agentdev-authoring.md) | accepted | 補助 | 配布成果物の執筆規約（command、skill、template の作成・変更に適用する契約、配置、記述基準） |
 | [skills/agentdev-backlog-integration.md](skills/agentdev-backlog-integration.md) | accepted | 補助 | backlog integration |
 | [skills/agentdev-project-extensions.md](skills/agentdev-project-extensions.md) | accepted | 補助 | project extensions 読み込み |
 | [skills/agentdev-adversarial-review.md](skills/agentdev-adversarial-review.md) | accepted | 補助 | 対論型レビューの位置づけ（共通配布 Skill の配置、契約所有関係、7呼出元との関係、挿入境界節見出し表記規約）。振る舞い契約・レビュー手続き・caller integration 共通契約の正規所有は共通配布 Skill `agentdev-adversarial-review` |
@@ -236,7 +232,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 
 #### authoring/（執筆規約）
 
-2026-11-18 時点で配下 Design なし（command-file-format.md・vocabulary-registry.md は DEC-065 により廃止。執筆規約は quality-specs.md・agentdev-skill-authoring/agentdev-command-authoring の各 Design が所有する）。
+配下 Design なし（執筆規約は quality-specs.md と skills/agentdev-authoring.md が所有する）。
 
 > 上記分類は段階的に適用する。
 > 既存直下Designの移送は inspect/backlog 経由で個別に行い、一括移送しない。

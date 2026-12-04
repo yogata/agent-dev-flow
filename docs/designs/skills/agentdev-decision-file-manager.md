@@ -4,7 +4,7 @@ status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
-<!-- ADF-COVERS(implementation): REQ-001-056, REQ-001-057, REQ-001-058, REQ-001-059, REQ-001-060, REQ-004-044, REQ-004-045 -->
+<!-- ADF-COVERS(implementation): REQ-001-023, REQ-001-024, REQ-001-056, REQ-001-057, REQ-001-058, REQ-001-059, REQ-001-060, REQ-004-044, REQ-004-045 -->
 <!-- ADF-COVERS(implementation): REQ-059-001 -->
 
 # `agentdev-decision-file-manager` Design
@@ -32,6 +32,8 @@ Decision ファイルの作成、追記、更新を管理する知識ベース�
 ## 参照する references
 
 - `templates/doc_decision.md`（Decision テンプレート）
+- `references/creation-restrictions-and-false-negative.md`（Decision を作成できない 10 条件、False Negative 防止基準）
+- `references/accepted-decision-update-rules.md`（accepted Decision の更新規則）
 
 ## 現在の動作
 
@@ -52,10 +54,14 @@ Decision ファイルの作成、追記、更新を管理する知識ベース�
 - 日付フォーマットの正当性
 - ステータス遷移が許容遷移に従っているか
 - Decision 本文が意思決定文書として成立しているか（決定内容の明示、文脈、根拠、代替案と却下理由、影響、判断主体の明確さ）。要件（満たすべき成果）と現在の実装構成の詳細は REQ/Design への移送候補として提示する（文書種別責務の原本は document-type-responsibilities Design）
+- Decision 候補が作成可否条件（作成不可条件を含む）に該当しないか
+- Decision 候補が作成できない 10 条件に該当しないか
+- 既存 Decision との重複がないか
+- false negative を防止できているか
 
 ## Decision の文書種別境界と作成可否条件
 
-Decision を作成するか、REQ、Design、guide の更新として扱うかを判定する境界を本 Design が所有する（REQ-001-023、REQ-001-024）。Decision の作成要否を判定する工程（req-define の Decision 判断）は本節を適用する。適用順序は「作成可否条件」、「Decision を作成できない 10 条件」、「False Negative 防止基準」の順である。
+Decision を作成するか、REQ、Design、guide の更新として扱うかを判定する境界を本 Design が所有する（REQ-001-023、REQ-001-024）。Decision の作成要否を判定する工程（req-define の Decision 判断〔既存 Decision 重複確認、Decision 禁止ゲート、作業手段 Decision 拒否ゲート〕、learning pipeline の禁止条件フィルタリングゲート）は本節を適用する。適用順序は「作成可否条件」、「Decision を作成できない 10 条件」、「False Negative 防止基準」の順である。
 
 ### 作成可否条件（主題適格の最終境界）
 
@@ -195,6 +201,6 @@ Decision file manager、document-model の accepted Decision 更新規則を本�
 
 ADF v4 の責務分類（正典: DEC-048、foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節）における本 Design の 3 区分（意味判断担当〔閉じた意味評価・開いた推論を所有〕/ 決定的処理委譲先 / 知識提供）。語彙の原本は foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節であり、本節はその確定値を記録する。
 
-- **意味判断担当**: 0 件
+- **意味判断担当**: Decision 要否判定（作成可否条件・作成できない 10 条件・False Negative 防止基準による境界判定）
 - **決定的処理委譲先**: ID 採番 → scripts/src/alloc-decision-number.ts
-- **知識提供**: CREATE/APPEND/UPDATE 判断手順
+- **知識提供**: CREATE/APPEND/UPDATE 判断手順、accepted Decision の更新規則

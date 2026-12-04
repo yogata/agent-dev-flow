@@ -40,7 +40,7 @@ worktree/ローカルブランチ削除（remove 前退避ファイル掃除、`
 - `agentdev-intake-pipeline`: intake inbox への Capture 回収
 - `agentdev-workflow-orchestration`: capture 境界（intake/learning 分離）
 - `agentdev-workflow-templates`: 完了報告 template
-- `agentdev-conventional-commits`: GitHub auto-close 回避ガイドライン
+- `agentdev-workflow-lifecycle`: コミットメッセージ規約（GitHub auto-close 回避を含む）
 - `agentdev-project-extensions`: project extension 読込
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）

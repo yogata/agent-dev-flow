@@ -6,10 +6,9 @@ req-define が利用する Capability Skill 連携とトレーサビリティ能
 
 本スキルは次の Capability Skill を名レベルで参照する。他 Skill の内部構造（protocol 名、Step 名、Section 名、見出し名、references 内部パス）へ直接依存しない。
 
-- `agentdev-req-analysis`: セッションコンテキスト検知、壁打ちメソドロジー、分析観点、detailed gates、チェックボックス品質基準
+- `agentdev-req-analysis`: セッションコンテキスト検知、壁打ちメソドロジー、分析観点、detailed gates、チェックボックス品質基準、Decision要否確認ゲートの助言委譲（アーキテクチャ助言サブエージェントへの委譲契約）
 - `agentdev-req-file-manager`: 既存REQ照合方法論
-- `agentdev-decision-guidelines`: Decision判断基準（manual reference）
-- `agentdev-architecture-advisory`: Decision要否確認ゲートの助言委譲
+- `agentdev-decision-file-manager`: Decision判断基準（manual reference）
 - `agentdev-workflow-lifecycle`: work_type・Scale 判定、前工程引き継ぎ判定
 - `agentdev-adversarial-review`: req-define の review 呼出
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）

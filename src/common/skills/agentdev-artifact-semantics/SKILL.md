@@ -1,6 +1,6 @@
 ---
 name: agentdev-artifact-semantics
-description: "Deterministic assessment of artifact semantics and phase formalization. USE FOR: classifying artifact roles, assessing design basis against the single adopted-conventions resolution, providing structural establishment and evidence lists for phase formalization. DO NOT USE FOR: covers-relation analysis (agentdev-traceability), adopted-convention resolution (agentdev-adopted-conventions), design validity judgment, finalization decision values, editing REQ/Decision/Design files, workflow orchestration."
+description: Deterministically classifies artifact roles and assesses phase formalization; use when judging artifact semantics.
 ---
 
 # agentdev-artifact-semantics

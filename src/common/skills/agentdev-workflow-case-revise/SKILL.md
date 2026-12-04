@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-revise
-description: "内部 lifecycle 段階 case-revise の workflow 実装本体。再合意済み Definition 変更の受入確認、実変更判定、冪等キーによる既存 Amendment PR の検出と再利用、設計修正PR作成、Epic 完了済み Issue の影響再評価、Case 関連 Issue 本文更新、case-ready 引き継ぎ、中断済み成果物の再利用による収束を所有する。USE FOR: case-revise 実行時の workflow 制御。DO NOT USE FOR: 新規要求と Definition の意味判断（req-define）、execution contract の再確定（case-ready）、実装実行（case-run）、単独起動（case-auto の内部段階）。"
+description: "case-revise workflow 本体。再合意済み Definition 変更の受入と設計修正PR 作成を制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 

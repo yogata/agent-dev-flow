@@ -1,6 +1,6 @@
 ---
 name: agentdev-quality-gates
-description: "Defines lightweight quality gates for the AgentDevFlow main workflow. USE FOR: QG definition integrity, QG acceptance criteria coverage, QG implementation deviation, QG final acceptance. DO NOT USE FOR: executing tests, modifying files, creating issues, creating or merging PRs, replacing command-specific procedures."
+description: Defines quality gates QG-1 to QG-4 for the ADF main workflow; use when judging QG integrity or acceptance.
 ---
 
 # Quality Gates スキル

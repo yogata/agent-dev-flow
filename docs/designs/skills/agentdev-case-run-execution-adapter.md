@@ -44,7 +44,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## 対象外
 
-- req-define のアーキテクチャ確認（`agentdev-architecture-advisory` 担当）
+- req-define のアーキテクチャ確認（`agentdev-req-analysis` 担当）
 - ワークフロー状態管理（`agentdev-workflow-lifecycle` 担当）
 - Issue 完了条件チェックボックスの評価、更新（case-close QG-4 責務）
 

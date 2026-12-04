@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-open
-description: "case-open workflow 本体。Root Case と Definition Package を確立し、変更判定、Case ごとの設計PR、冪等再実行、横断依存検査、deviation capture を制御する。USE FOR: case-open の工程制御。DO NOT USE FOR: 単独起動（case-auto 内部段階）、execution contract、Standard/Epic と子Issue/Wave の確定、RU 削除、Decision 受理（case-ready の責務）。"
+description: "case-open workflow 本体。Root Case 確立と設計PR 作成を制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # case-open workflow スキル

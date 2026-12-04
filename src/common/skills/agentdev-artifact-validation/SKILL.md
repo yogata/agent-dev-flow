@@ -1,6 +1,6 @@
 ---
 name: agentdev-artifact-validation
-description: Owns document-type-crosscutting deterministic verification scripts, their shared lib, and the public verification contract. USE FOR: invoking the verification contract for REQ/Decision frontmatter id↔filename consistency, README entry existence, or change-scope validation against an allowed path list. DO NOT USE FOR: REQ/Decision/Design content judgment, file editing, save, user approval, commit, push, or ID allocation.
+description: Owns the public verification contract for deterministic document checks; use for frontmatter or change-scope validation.
 ---
 
 # 文書種別横断検証（artifact-validation）

@@ -49,4 +49,4 @@ manager-orchestrator 以外のコマンドパターンから保存、更新を�
 - v2:ADR-0127（case-auto の工程委譲）
 - v2:ADR-0128（case-run 外部実行委譲）
 - `agentdev-case-run-execution-adapter` skill（case-run 外部実行 adapter）
-- `agentdev-command-authoring` skill（委譲定義記述標準）
+- `agentdev-authoring` skill（委譲定義記述標準）

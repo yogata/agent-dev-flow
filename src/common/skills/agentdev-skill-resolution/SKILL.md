@@ -1,6 +1,6 @@
 ---
 name: agentdev-skill-resolution
-description: Owns the host-independent deterministic contract for skill discovery, public command entry resolution, bundled asset resolution, and workspace root resolution. USE FOR: resolving parent/child skills via entry projections with canonical fallback, resolving the full command text and delegated Workflow Skill for a public entry, workspace containment checks. DO NOT USE FOR: host runtime bindings, skill content judgment, editing skills, installing distributions.
+description: Owns deterministic skill discovery, command entry, bundled asset, and workspace resolution; use when resolving them.
 ---
 
 # Skill 探索・読込と workspace 解決（skill-resolution）

@@ -265,7 +265,7 @@ status（draft / accepted）を含む完全一覧は [Design インデックス]
 
 #### authoring/（執筆規約）
 
-共通の文章品質基準は [品質仕様](designs/quality/quality-specs.md) が所有する。Skill と Command に固有の執筆規約は、それぞれ [Skill 執筆 Design](designs/skills/agentdev-skill-authoring.md) と [Command 執筆 Design](designs/skills/agentdev-command-authoring.md) が所有する。
+共通の文章品質基準は [品質仕様](designs/quality/quality-specs.md) が所有する。Skill と Command に固有の執筆規約は [配布成果物の執筆 Design](designs/skills/agentdev-authoring.md) が所有する。
 
 ## 知識（Knowledge）
 

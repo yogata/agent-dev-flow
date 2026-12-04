@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-artifacts-update
-description: "phase-artifacts-update command workflow。採用済みの内容を現在の正規成果物との照合により、既存成果物への増分反映または新規作成として反映する実装本体。採用根拠は利用者の明示判断に限定し、独立反映可能な項目と衝突・未確認・保存失敗を区別して報告する。REQ・Decision・Design の作成・更新は既存の成果物管理スキルへ委譲する。USE FOR: 同コマンド実行時の入力受理、採用根拠の受領、反映先の照合、増分反映と新規作成、構造再編の受理、部分反映と再投入。DO NOT USE FOR: テーマ形成・更新（phase-tasks-create/update）、独立レビューの実行（phase-review）。"
+description: phase-artifacts-update command workflow。採用済み内容を現行の正規成果物への増分反映または新規作成として反映する実装本体。同コマンド実行時に使用。
 ---
 
 # phase-artifacts-update workflow スキル

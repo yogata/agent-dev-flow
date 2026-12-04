@@ -80,7 +80,7 @@ updated: "2026-11-21"
     - 確定した受け入れ条件は既存の投影契約により test strategy（TS-NNN）へ直列化し、draft-data スキーマ、要件docテンプレート、QG、正規成果物種別を本件のために変更しない
   - 分類ゲート（暫定分類契約は REQ-008。文書7分類モデルは document-model Design）の最終分類確定ステップ（変更後仕様 or 反映作業、REQ/Design 境界判定）。RU 入力の暫定分類（backlog-review が `tentative_classification` に付与）が存在する場合、`docs/designs/foundations/document-model.md` の文書7分類モデルに照らして最終分類を確定し暫定分類を上書きする。確定時のバリデーション（暫定分類の7値チェック、フィールド欠落時の停止、最終分類上書き値の7値チェック）は後述「tentative_classification 最終確定のバリデーション（現行は REQ-008）」に定める
   - 文書分類妥当性検証（Design 分離基準違反残留検出）
-    - Decision要否確認ゲート（`agentdev-architecture-advisory` 経由でアーキテクチャ助言サブエージェントへ委譲）
+    - Decision要否確認ゲート（`agentdev-req-analysis` のアーキテクチャ助言サブエージェント委譲契約に従いアーキテクチャ助言サブエージェントへ委譲）
     - アーキテクチャ助言サブエージェントへの入力標準テンプレート使用 + 出力 4 ラベル構造要求（REQ-004-042）。ラベル構造は soft-contract（DEC-003）とし、分類権限は親が保持する
   - 実行主体分類表（REQ-003-007）（委譲契約を定義する場合、実行主体分類表（adapter skill / command / subagent / harness）を必須とする（`docs/designs/workflows/delegation-contracts.md` 参照））。委譲を含まない要件では省略可
   - Test strategy 定義（要件展開内）
@@ -89,7 +89,7 @@ updated: "2026-11-21"
     - 項目識別子: TS-NNN 形式（NNNは3桁ゼロ埋め連番）
     - 各項目属性: id（TS-NNN）、target_item（AG-* への参照）、verification、pass_criteria、on_failure
     - on_failure アクション種別: fix-and-reverify（実装を修正して再検証）/ record-in-findings（Findings に out-of-scope として記録）の2値
-- Decision判断（`agentdev-decision-guidelines`）
+- Decision判断（`agentdev-decision-file-manager`）
   - 既存Decision重複確認
   - Decision禁止ゲート
   - Decision判断根拠記録
@@ -111,7 +111,7 @@ updated: "2026-11-21"
 - 完了報告（work_type 別テンプレート選択）
 
 req-define は Workflow Skill と手順番号を複製せず、公開目的、入力、成果物、許可される副作用、安全境界、承認境界、停止状態、必須順序、利用 skill 責務によって対応付ける（v2:REQ-0143-005）。
-詳細は `agentdev-command-authoring` Design「command Design と command 定義の対応付け」参照。
+詳細は `agentdev-authoring` Design「command Design と command 定義の対応付け」参照。
 
 ### tentative_classification 最終確定のバリデーション（現行は REQ-008）
 
@@ -237,10 +237,9 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 - [case-ready.md](case-ready.md)（後続コマンド（Definition 確定、REQ/Decision/Design 保存の内部責務実行））
 - [case-revise.md](case-revise.md)（例外経路コマンド（再合意済み Definition 変更の反映））
 - `agentdev-workflow-req-define` skill（workflow 実装本体（STEP 構成、resume protocol））
-- `agentdev-req-analysis` skill（要件分析手法）
+- `agentdev-req-analysis` skill（要件分析手法、アーキテクチャ助言サブエージェント連携）
 - `agentdev-req-file-manager` skill（REQ ファイル管理、照合）
-- `agentdev-decision-guidelines` skill（Decision 判断基準）
-- `agentdev-architecture-advisory` skill（アーキテクチャ助言サブエージェント連携）
+- `agentdev-decision-file-manager` skill（Decision 判定基準）
 - `agentdev-workflow-lifecycle` skill（work_type、scale 判定）
 - REQ-004（要件定義、保存）
 - REQ-008（構造化 req_draft 契約）

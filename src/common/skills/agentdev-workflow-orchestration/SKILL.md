@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-orchestration
-description: case-run の状態機械、サブエージェント protocol、self-healing loop、CI 対応 loop、1 Issue オーケストレーションの知識ベース。USE FOR: case-run の再開ポイント判定、自律修正ループ判定、CI 対応、subagent起動、障害伝播。DO NOT USE FOR: 単一 Issue の基本的な Step 実行手順、子 Issue 選択や Wave 構成生成。
+description: case-run の状態機械、サブエージェント protocol、自律修正ループ、CI 対応 loop の知識ベース。再開ポイント判定や障害伝播の判断時に参照する。
 ---
 
 # case-run オーケストレーションナレッジベース

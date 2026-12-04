@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-ready
-description: "case-ready workflow 本体。USE FOR: case-ready の工程制御。DO NOT USE FOR: 単独起動（case-auto 内部段階）、Root Case/Definition PR 作成（case-open）、実装（case-run）、PR 完了判定（case-close）。"
+description: "case-ready workflow 本体。Definition 受理と execution contract 確定を制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # case-ready workflow スキル

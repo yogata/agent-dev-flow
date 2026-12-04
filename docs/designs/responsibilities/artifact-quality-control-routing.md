@@ -35,9 +35,8 @@ authoring Skill/Design がそれぞれ担当する。
 | REQ の作成と要件行 | 要件意味品質能力 | agentdev-req-analysis |
 | REQ の事後構造診断 | REQ 構造診断能力 | agentdev-req-structure-diagnostics |
 | docs 横断の意味と文書境界 | 文書意味診断能力 | agentdev-doc-diagnostics |
-| Decision の成立と根拠 | Decision 品質判断能力 | agentdev-decision-guidelines と既存 Decision 関連責務 |
-| Command の作成 | Command 品質能力 | agentdev-command-authoring |
-| Skill の作成 | Skill 品質能力 | agentdev-skill-authoring |
+| Decision の成立と根拠 | Decision 品質判断能力 | agentdev-decision-file-manager と既存 Decision 関連責務 |
+| Command と Skill の作成 | 配布成果物執筆基準能力 | agentdev-authoring |
 | Command と Skill の事後診断 | 配布物意味構造診断能力 | agentdev-inspect-skills |
 | template と references | 内容の成果物種別に応じた意味構造品質能力 | 当該成果物の既存所有能力 |
 | 構造と参照および履歴の機械検査 | 整合性検査能力 | 既存の決定的検査器 |
@@ -83,8 +82,7 @@ QG-2（agentdev-quality-gates）は次を検証する。
 - document-type-responsibilities.md は文書種別責務を所有し、本 Design は文書以外の成果物も対象にする。
 - agentdev-textlint-guard Plugin（DEC-047）は文章表層検査の共通基盤を所有し、本 Design は必要な品質能力の投影を所有する。
 - 成果物固有の意味と構造の品質は能力キー定義に示した既存責務が所有する。
-- agentdev-skill-authoring は Skill の品質基準を所有する。
-- agentdev-command-authoring は Command の品質基準を所有する。
+- agentdev-authoring は Skill と Command の品質基準を所有する。
 - agentdev-quality-gates の QG-2 は実行時の投影先として本 Design の規則に従って検証する。
 
 ## 拡張契約

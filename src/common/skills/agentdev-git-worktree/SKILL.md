@@ -1,6 +1,6 @@
 ---
 name: agentdev-git-worktree
-description: Manages git worktree creation, switching, and cleanup based on Issue numbers. USE FOR: creating worktrees, switching between branches, cleaning up completed worktrees (branch cleanup included). DO NOT USE FOR: basic git operations like commit/push/pull, branch management without worktrees, merge conflict resolution.
+description: Manages git worktree creation, switching, and cleanup based on Issue numbers; use when managing worktrees.
 ---
 
 # `agentdev-git-worktree`

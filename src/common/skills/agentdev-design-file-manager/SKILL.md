@@ -1,6 +1,6 @@
 ---
 name: agentdev-design-file-manager
-description: Manages Design file operations (CREATE/APPEND/UPDATE), placement resolution, target_area section replacement, Design integrity, and script invocation contract. USE FOR: creating Design files, appending sections, updating Designs via target_area, Design lifecycle (draft/accepted) application. DO NOT USE FOR: REQ/Decision operations, Design content inference, accepted promotion, user approval, commit, push.
+description: Manages Design file operations (CREATE/APPEND/UPDATE); use when creating or updating Design files.
 ---
 
 

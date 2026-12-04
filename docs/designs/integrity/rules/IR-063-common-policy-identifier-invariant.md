@@ -40,7 +40,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 検査対象は配布物（`src/common/commands/agentdev/**`（templates/ 含む）、`src/common/skills/agentdev-*/**` の .md 全体）である。repo-local command（`.opencode/commands/repo/`）は配布対象外のため機械検査の対象外とする。
 
-ガードレール識別体系の規約（Command 固有境界の ID 不要、共通ポリシーの意味識別子、正規所有先への移管）は `authoring/command-file-format` Design「ガードレール識別体系」が所有し、識別子の定義実体は `agentdev-command-authoring` の共通ポリシー意味識別子 registry（`common-policy-identifiers.md`）が保持する。本ルールは検出意味論のみを所有する。
+ガードレール識別体系の規約（Command 固有境界の ID 不要、共通ポリシーの意味識別子）は `agentdev-authoring` Design「共通ポリシー識別子」が所有し、識別子の定義実体は `agentdev-authoring` の共通ポリシー意味識別子 registry（`common-policy-identifiers.md`）が保持する。本ルールは検出意味論のみを所有する。
 
 ## 前身検査（Gxx 連番検査）の廃止
 
@@ -51,7 +51,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | 対象 | 理由 |
 |------|------|
 | registry ファイル自身 | 定義の実体であり、様式例示（`POL-xxx`）を含むため参照検査の対象外 |
-| registry 所有 skill を含まない配布ツリー | registry 所有 skill（`agentdev-command-authoring`）自体が存在しない最小構成（テスト fixture 等）は本検査の適用対象外 |
+| registry 所有 skill を含まない配布ツリー | registry 所有 skill（`agentdev-authoring`）自体が存在しない最小構成（テスト fixture 等）は本検査の適用対象外 |
 | repo-local command（`.opencode/commands/repo/`） | 配布対象外のため機械検査の対象外 |
 
 ## baseline 運用（撤廃済み）

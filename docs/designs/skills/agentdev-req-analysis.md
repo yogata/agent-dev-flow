@@ -2,9 +2,9 @@
 title: `agentdev-req-analysis` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-05
 ---
-<!-- ADF-COVERS(implementation): REQ-001-048, REQ-001-049, REQ-001-050, REQ-004-007, REQ-004-008, REQ-004-009, REQ-004-024, REQ-004-025, REQ-004-026, REQ-004-027, REQ-004-028, REQ-004-029, REQ-004-030, REQ-004-031, REQ-004-032, REQ-004-033, REQ-004-050, REQ-004-051, REQ-004-052, REQ-056-002 -->
+<!-- ADF-COVERS(implementation): REQ-003-007, REQ-003-008, REQ-003-009, REQ-003-010, REQ-001-048, REQ-001-049, REQ-001-050, REQ-004-007, REQ-004-008, REQ-004-009, REQ-004-024, REQ-004-025, REQ-004-026, REQ-004-027, REQ-004-028, REQ-004-029, REQ-004-030, REQ-004-031, REQ-004-032, REQ-004-033, REQ-004-050, REQ-004-051, REQ-004-052, REQ-056-002 -->
 
 # `agentdev-req-analysis` Design
 
@@ -105,9 +105,14 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 
 アーキテクチャ助言サブエージェントの具体的な起動方法と実行制御パラメータは AGENTS.md および references/<harness>.md が配置する。配布物は起動手段を固定せず、相談プロトコルの知識のみを提供する。
 
+### 非対象
+
+委譲契約の非対象: 実装実行（case-run 責務）、実行計画確認（実装開始前、外部実行基盤責務）、Decision 判断の確定と記録（req-define 親エージェント責務）、ファイル編集。
+
 ## 参照する references
 
 - `@.opencode/skills/agentdev-req-file-manager/templates/doc_requirement.md`（REQ テンプレート）
+- `src/common/skills/agentdev-req-analysis/references/architecture-review-delegation.md`（アーキテクチャ助言サブエージェントの起動方法、委譲時最小契約、相談プロトコル具象）
 
 ## 現在の動作
 
@@ -131,6 +136,7 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 - 要件行が必達要件として記述されているか
 - 要件行の品質（主語、対象、状態、検証可能性、独立性、1行1関心、肯定文主文）を満たしているか（原本は document-type-responsibilities Design「要件行の書き方」「要件性」節）
 - Design 分離基準（REQ-001-067）違反の残留検出
+- アーキテクチャ助言の裏付け: 助言内容が既存文書またはユーザー合意で裏付けられているか、裏付けのない内容を要件本文へ確定事項として混入していないか、ブロッカー分類の適切性
 
 ## pass_criteria 記述基準
 
@@ -182,4 +188,4 @@ ADF v4 の責務分類（正典: DEC-048、foundations/responsibility-boundaries
 
 - **意味判断担当**: requirement analysis
 - **決定的処理委譲先**: なし
-- **知識提供**: 要件品質基準・Decision 閾値判断
+- **知識提供**: 要件品質基準・Decision 閾値判断・アーキテクチャ助言サブエージェントの委譲契約

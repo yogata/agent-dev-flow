@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-close
-description: "case-close workflow 本体。PR merge と conflict 対応、同期リスク検出、QG-4、docs 検証、Design 確定、Capture 回収、Epic Wave クローズを制御する。USE FOR: case-close の完了判定・PR merge・Design/Capture 処理。DO NOT USE FOR: 単独起動（case-auto 内部段階）。"
+description: "case-close workflow 本体。PR merge、QG-4、docs 検証、Design 確定、Wave クローズを制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # case-close workflow スキル

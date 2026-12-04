@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-auto
-description: "case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close（例外経路: case-revise → case-ready 経由）の自走 orchestration、停止伝播、Root Case 再開入口（req-define）停止、v5 有限実行モード契約、結果集約を所有する。USE FOR: case-auto 実行時の workflow 制御（入力解決・工程分岐・orchestration・停止検出・停止理由分類）。DO NOT USE FOR: 下位 workflow（case-open / case-ready / case-revise / case-run / case-close）の工程固有の詳細手順の所有（各 Workflow Skill が正規所有）、req-define の壁打ち対話の自動化。"
+description: case-auto command の workflow 実装本体。case-open → case-ready → case-run → case-close の orchestration、停止伝播を制御する。case-auto 実行時に使用。
 ---
 
 # case-auto workflow スキル

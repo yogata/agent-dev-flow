@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-learning-promote
-description: "learning-promote workflow 本体。inbox 読込・正規化、問題分類・多軸評価、既存対策と廃棄判定、review・確定、成果物生成・deferred 移動・prune・永続化を独立 resume point として制御する。USE FOR: learning-promote の工程制御。DO NOT USE FOR: 学びの検知・inbox 蓄積、単独起動（backlog-auto stage 2 経由で利用）。"
+description: "learning-promote workflow 本体。学びエントリの分類・評価と成果物生成・prune を制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # learning-promote workflow スキル

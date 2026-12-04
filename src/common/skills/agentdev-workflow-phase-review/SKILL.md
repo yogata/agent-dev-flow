@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-review
-description: "phase-review command workflow。現在の正規成果物群・既定要求・検証証拠を照合する独立レビューと、工程全体像の再構成出力の実装本体。独立レビューは所見を確定違反・証拠不足・推測・未採用改善候補の4区分で提示し、工程全体像は採用済み事項・必要な上流前提・未決事項を区別した閲覧像として導出する。工程の完了を認定せず、閲覧像を第二の原本として保存しない。USE FOR: phase-review 実行時の照合対象解決、所見区分判定、工程全体像の再構成出力、提示形式の適用。DO NOT USE FOR: 正規成果物の更新、所見の intake/learning 自動投入、工程完了の認定、遷移操作（agentdev-workflow-phase-transition）、テーマ形成・更新・成果物反映（各 phase-tasks/phase-artifacts workflow）。"
+description: phase-review command workflow。正規成果物群・既定要求・検証証拠の独立レビューと工程全体像の再構成出力を実行する実装本体。phase-review 実行時に使用。
 ---
 
 # phase-review workflow スキル

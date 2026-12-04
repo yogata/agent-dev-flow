@@ -26,20 +26,17 @@
 # （docs/designs/local/third-party-skill-management.md）。
 
 schema_version: 1
-generated_at: 2026-12-04
+generated_at: 2026-12-05
 
 skills:
   - agentdev-adopted-conventions
   - agentdev-adversarial-review
-  - agentdev-architecture-advisory
   - agentdev-artifact-semantics
   - agentdev-artifact-validation
+  - agentdev-authoring
   - agentdev-backlog-integration
   - agentdev-case-run-execution-adapter
-  - agentdev-command-authoring
-  - agentdev-conventional-commits
   - agentdev-decision-file-manager
-  - agentdev-decision-guidelines
   - agentdev-design-file-manager
   - agentdev-doc-diagnostics
   - agentdev-epic-tracker
@@ -57,7 +54,6 @@ skills:
   - agentdev-req-analysis
   - agentdev-req-file-manager
   - agentdev-req-structure-diagnostics
-  - agentdev-skill-authoring
   - agentdev-skill-resolution
   - agentdev-traceability
   - agentdev-workflow-backlog-auto

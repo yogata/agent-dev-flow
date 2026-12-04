@@ -1,6 +1,6 @@
 ---
 name: agentdev-req-analysis
-description: Provides requirement analysis methods with quality criteria and Decision threshold judgment. USE FOR: analyzing requirements, defining acceptance criteria, evaluating requirement completeness. DO NOT USE FOR: creating requirement files, architecture decision evaluation, implementation planning.
+description: Provides requirement analysis and architecture-advisory delegation; use when analyzing requirements or their architecture impact.
 ---
 
 # 要件分析スキル
@@ -28,7 +28,7 @@ description: Provides requirement analysis methods with quality criteria and Dec
 
 ## 責任境界
 
-- **扱う**: 分析観点、品質基準、壁打ちメソドロジー、REQ/Design 境界判定基準、Decision 閾値判定ブリッジ、変更誘発境界リスク分析（5観点境界からの case-specific risk 導出、リスク導出規則の参照契約と不在時挙動、test strategy への投影）、検証手段の質基準（production-equivalent verification の一般原則と test strategy 設計時点への適用、完了時点の証跡契約を正規所有する要件群との時点分担）、プロジェクト知識の参照観点（docs/knowledge/ 配下の知識を判断材料へ加える適用条件判定と知識不在時の分析続行）
+- **扱う**: 分析観点、品質基準、壁打ちメソドロジー、REQ/Design 境界判定基準、Decision 閾値判定ブリッジ、アーキテクチャ助言サブエージェントの委譲契約（実行条件、相談入力の 5 要素テンプレート、出力の 4 ラベル soft-contract、親エージェントの分類権限、利用不可時のブロッカー報告）、変更誘発境界リスク分析（5観点境界からの case-specific risk 導出、リスク導出規則の参照契約と不在時挙動、test strategy への投影）、検証手段の質基準（production-equivalent verification の一般原則と test strategy 設計時点への適用、完了時点の証跡契約を正規所有する要件群との時点分担）、プロジェクト知識の参照観点（docs/knowledge/ 配下の知識を判断材料へ加える適用条件判定と知識不在時の分析続行）
 - **扱わない**:
   - REQファイルの採番、CREATE/APPEND/UPDATE、frontmatter更新、README更新（→ `agentdev-req-file-manager`）
   - コードレベルの work plan（実装計画、タスク分割等の確定）（→ case-auto 内部 lifecycle 段階 case-run の work plan）。どの実現面を変更すべきかの確定は req-define 責務であり case-run へ先送りしない（実現面確定の先送り禁止）
@@ -61,6 +61,68 @@ description: Provides requirement analysis methods with quality criteria and Dec
 知識が不在の場合、または適用条件が一致しない場合は ADF core の一般規則のみで分析を実行する。分析を省略しない（変更誘発境界リスク分析の要件が正規所有する知識不在時の分析省略禁止に従う）。
 知識の存在を理由に REQ/Decision/Design への確認を省略しない。
 
+## アーキテクチャ助言サブエージェントの委譲契約
+
+req-define が要件を確定する前にアーキテクチャ上の影響を確認するため、アーキテクチャ助言サブエージェント（harness 側で選定）へ委譲する際の契約を本スキルが所有する。助言は判断材料であり、最終的な分類と確定は親エージェントが行う。委譲契約の様式の正規所有は delegation-contracts Design であり、本節は ADF 固有の接続要点を記述する。アーキテクチャ助言サブエージェントはファイル編集主体ではなく、ドラフト、REQ、Decision、Design、Issue、PR を直接更新しない。
+
+### 実行条件
+
+req-define は次のいずれかに該当する場合、ドラフト完了前かつ Decision 判断の確定前にアーキテクチャ助言サブエージェントへ確認する。
+
+- 既存 REQ、Decision、Design との衝突可能性
+- 新規 Decision 作成または既存 Decision 更新の候補
+- command、skill、workflow、docs の責務境界変更
+- 外部実行手段、OpenCode プラグイン、サブエージェントの責務境界への影響
+- 複数コマンドにまたがるアーキテクチャ判断
+- ユーザー合意だけでは技術的妥当性を確定しづらい場合
+
+呼出位置は req-define の要件展開の後、Decision 判断の前である。Decision 判断が確定した後の確認は対象外である。
+
+### 相談入力の標準テンプレート
+
+親エージェント（req-define）が次の 5 要素の標準テンプレートで入力を組み立て、欠落要素がないか確認してから渡す。
+
+| 要素 | 内容 |
+|------|------|
+| 要件候補 | 今回確定しようとする要件行候補、対象範囲 |
+| 衝突候補 | 既存 REQ、Decision、Design との矛盾、責務境界変更候補 |
+| Decision 候補 | 新規 Decision 作成または既存 Decision 更新の候補 |
+| 既存 Decision との関連 | 既存 Decision との意味的重複、適用範囲の重なり、relates-to 関係 |
+| 親エージェントの判断質問 | アーキテクチャ助言サブエージェントに答えてほしい具体的質問、未決分岐 |
+
+Design 分離候補は要件候補、衝突候補に付随情報として併記し、独立要素とはしない。
+
+### 出力の 4 ラベル構造（soft-contract）
+
+アーキテクチャ助言サブエージェントへの出力を 4 ラベル構造で要求する。ラベル構造は soft-contract とし、厳格なスキーマ検証を導入しない。アーキテクチャ助言サブエージェントは推奨方針、設計リスク、Decision 要否判断、衝突解消方針、根拠ファイル、確信度を助言内容として含め、各助言にラベルを付ける。最終的なラベル分類の権限は親エージェントが保持する。
+
+| ラベル | 意味 | 親エージェントの扱い |
+|--------|------|---------------------|
+| 確定事項 | 既存文書またはユーザー合意で裏付けられた内容 | ドラフト本文へ反映可能 |
+| 推定事項 | 裏付けがなく推定に留まる内容 | 確定事項としてドラフトへ混入させない |
+| ユーザー確認事項 | ユーザー合意が必要な内容 | ユーザーへ確認する |
+| ブロッカー | 解決不能な未決事項 | ブロッカーとして報告する |
+
+### 親エージェントの分類権限と利用不可時の取り扱い
+
+- 親エージェントはアーキテクチャ助言サブエージェントが付けたラベルを参考にしつつ、最終的な分類を自身で確定する
+- 既存文書またはユーザー合意で裏付けられていない内容を要件本文へ確定事項として混入させない
+- 未決事項が残る場合、req-define は要件doc生成へ進まず壁打ちへ差し戻す
+- 外部助言エージェントが利用できない状態で実行条件に該当する場合、req-define はブロッカーとして報告し、静かにスキップしない
+
+### 非対象
+
+| 非対象 | 責務主体 |
+|--------|----------|
+| 実装実行 | case-run（`agentdev-case-run-execution-adapter`） |
+| 実行計画確認（実装開始前） | 外部実行基盤（利用時） |
+| Decision 判断の確定、記録 | req-define 親エージェント（`agentdev-decision-file-manager`） |
+| ファイル編集 | 親エージェント、各コマンド |
+
+### 起動方法
+
+アーキテクチャ助言サブエージェントの具体的な起動方法、委譲時最小契約、相談プロトコルの具象、利用不可時の取り扱いの詳細は [references/architecture-review-delegation.md](references/architecture-review-delegation.md) 参照。配布物は起動手段を固定せず、各 harness が AGENTS.md および references/<harness>.md で選定した起動方式に従う。
+
 ## reference選択表
 
 通常経路で全 reference を無条件読込しない。
@@ -76,6 +138,7 @@ description: Provides requirement analysis methods with quality criteria and Dec
 | test strategy の数値閾値記述ガイドが必要な場合 | [references/test-strategy-numeric-threshold-guide.md](references/test-strategy-numeric-threshold-guide.md) |
 | pass_criteria 記述ガイドが必要な場合 | [references/pass-criteria-writing-guide.md](references/pass-criteria-writing-guide.md) |
 | verification log 記述形式が必要な場合 | [references/verification-log.md](references/verification-log.md) |
+| アーキテクチャ助言サブエージェントへの委譲（起動方法、委譲時最小契約、相談プロトコル具象、利用不可時の取り扱い）が必要な場合 | [references/architecture-review-delegation.md](references/architecture-review-delegation.md) |
 
 ## 所有 template の入口
 
@@ -102,5 +165,5 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 ## See Also
 
 - **agentdev-req-file-manager**: REQファイルの作成、追記、更新、分割操作とバリデーション
-- **agentdev-decision-guidelines**: Decision作成の必要性判定基準、ライフサイクル定義
+- **agentdev-decision-file-manager**: Decision 判定基準、ライフサイクル定義
 - **agentdev-workflow-lifecycle**: agentdev-*ワークフロー統括ハブ（フェーズ定義、SSoT遷移、パターン判定）

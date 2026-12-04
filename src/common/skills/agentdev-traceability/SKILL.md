@@ -1,6 +1,6 @@
 ---
 name: agentdev-traceability
-description: Requirement-artifact traceability (coverage, impact, check) resolving role-tagged relations from sidecars and the policy. USE FOR: artifacts covering a requirement, reverse lookup of covered requirements, re-confirmation candidates via artifact hops, relation integrity checks, sidecar and policy authoring procedures, check finding interpretation. DO NOT USE FOR: document exploration, path search, diagnostics, dependency exploration, index management, semantic coverage inference.
+description: Resolves requirement-artifact traceability (coverage, impact, check) from sidecars; use for coverage lookups.
 ---
 
 # agentdev-traceability

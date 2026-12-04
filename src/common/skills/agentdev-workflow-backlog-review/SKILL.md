@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-backlog-review
-description: "backlog-review workflow 本体。採用済み成果物の分析・分類、統合/分割と依存解決、知識文書や backlog の処置、review・承認、矛盾検出、RU 生成・削除、永続化を独立 resume point として制御する。USE FOR: backlog-review の工程制御。DO NOT USE FOR: 単独起動（backlog-auto stage 3 経由で利用）。"
+description: "backlog-review workflow 本体。採用済み成果物の分析・分類、RU 生成、永続化を独立 resume point で制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # backlog-review workflow スキル

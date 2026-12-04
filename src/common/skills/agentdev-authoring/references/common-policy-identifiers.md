@@ -1,7 +1,7 @@
 # 共通ポリシー意味識別子 registry
 
-ガードレール識別体系における共通ポリシー意味識別子（`POL-*`）の定義一覧。
-正規の規約は `authoring/command-file-format` Design「ガードレール識別体系」が所有し、本参照は定義の実体を保持する。
+共通ポリシー意味識別子（`POL-*`）の定義一覧。
+正規の規約は本スキルの正典 Design「共通ポリシー識別子」節が所有し、本参照は定義の実体を保持する。
 
 ## 識別子の様式と付与条件
 
@@ -22,5 +22,4 @@
 
 ## See Also
 
-- **agentdev-skill-authoring**: Skill 品質基準
-- **command-file-format Design（authoring/）**: ガードレール識別体系の正規規約
+- **agentdev-authoring**: 配布成果物のオーサリング基準

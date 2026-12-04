@@ -1,6 +1,6 @@
 ---
 name: agentdev-inspect-skills
-description: Diagnoses Command to Skill reference validity, Skill structure, execution subject classification, and semantic integrity across Command/Skill definitions without changing files. USE FOR: reference validity diagnosis, granularity/structure review, execution subject misclassification detection, semantic duplication/contradiction/contract-missing detection, stale references in distributions. DO NOT USE FOR: modifying files, creating issues, executing fixes.
+description: Diagnoses Command/Skill reference validity, structure, and semantic integrity without modifying files.
 ---
 
 # Inspect Skills
@@ -96,7 +96,6 @@ cleanup モデルと処置契約の SSoT は document-model Design であり、�
 
 ## See Also
 
-- **agentdev-skill-authoring**: スキルオーサリングの品質基準
-- **agentdev-command-authoring**: コマンド定義の規約
+- **agentdev-authoring**: 配布成果物のオーサリング基準
 - **document-type-responsibilities Design**: 実行主体分類の査読基準（原本。本スキルの診断観点「実行主体分類の誤認」が参照）
 - **integrity-rule-catalog Design**: 機械判定可能な境界違反ルール（実行主体分類誤認系の機械検出ルール〔load_skills command 誤指定検出、実行主体の skill 表記誤認検出〕、REQ 準拠）

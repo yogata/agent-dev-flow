@@ -124,7 +124,7 @@ req_draft は soft contract（DEC-003）であり、構造化データ（`# draf
 - 全面改定時は例外として、ユーザー承認済みの範囲で deprecated/superseded Decision の最小限を超える編集を許可する（REQ-001-059。編集目的、対象、変更種別、移管先、現行根拠を明示すること）
 - accepted Decision の意味変更は後継 Decision を必須とし、履歴証拠を削除して追跡不能にしない
 
-正規所有: 意味不変原則は REQ-001 と agentdev-decision-guidelines Design、直接編集チェックリストは agentdev-decision-file-manager Design、accepted Decision の扱いは本節。
+正規所有: 意味不変原則と accepted Decision の更新規則は REQ-001 と agentdev-decision-file-manager Design、直接編集チェックリストは agentdev-decision-file-manager Design、accepted Decision の扱いは本節。
 
 ## 文書分類ポリシー
 

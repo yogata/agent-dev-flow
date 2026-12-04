@@ -1,6 +1,6 @@
 ---
 name: agentdev-adversarial-review
-description: "対論型レビューの実行入口。Orchestrator、Reviewer、Reviewee の3論理的役割で構成される審議を通じて本質的争点を抽出する。動的レビュー戦略の構成、対称的相互反証、戦略メタ反証、合意候補形成後の再検証（convergence audit）を行う。USE FOR: 要件案、設計案、規格・仕様案、計画案、実装案の本質的合意形成、未解決争点のユーザー質問化。DO NOT USE FOR: 通常のコードレビューやテストや機械的検査、実装実行やファイル保存やIssue・PR更新、ユーザー承認代行。"
+description: 要件案・設計案・計画案・実装案の合意形成のための対論型レビューの入口。Orchestrator、Reviewer、Reviewee の3役割で本質的争点を抽出し、未解決争点をユーザー質問化する。
 ---
 
 # 対論型レビュー（agentdev-adversarial-review）
@@ -101,10 +101,10 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 
 ## See Also
 
-- **agentdev-architecture-advisory**: アーキテクチャ助言の整理（req-define 事前確認）
+- **agentdev-req-analysis**: アーキテクチャ助言の整理（req-define 事前確認）
 - **agentdev-quality-gates**: QG-1〜QG-4 品質ゲート基準
 - **agentdev-doc-diagnostics**: 証拠付き finding の診断
-- **agentdev-skill-authoring**: スキル設計とレビュー規約
+- **agentdev-authoring**: 配布成果物のオーサリング基準
 - **Design `docs/designs/<skills/agentdev-adversarial-review>.md`**: 振る舞い契約の正典
 - **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き（分岐表の入口）
 - **references/review-strategy.md**: レビュー戦略と争点判定の詳細

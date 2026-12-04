@@ -1,7 +1,7 @@
 # 配置判断フローとスキル粒度
 
-本ファイルは `agentdev-skill-authoring` SKILL.md の補助資料であり、design-principles.md から分割された配置判断フローとスキル粒度・参照妥当性の詳細を扱う。
-description・トリガー・開示の詳細は `references/triggers-and-disclosure.md`、設計原則と参照記述ルールは `references/design-principles.md` を参照する。
+本ファイルは `agentdev-authoring` SKILL.md の補助資料であり、配置判断フローとスキル粒度・参照妥当性の詳細を扱う。
+
 ## 配置判断フロー
 
 新規コンテンツをどこに配置するかの判断フロー:
@@ -37,11 +37,11 @@ Q7: 人間向けナビゲーション・案内か？
 | Skill | 再利用可能、宣言的、複数 command から参照可能 | フェーズ体系、命名規則、状態遷移 |
 | Script | 入力が同じなら出力も同じ。テスト可能 | 採番、validation、INDEX 生成 |
 | Template | 変数置換で使用。ロジックなし | Issue/PR 本文、コメント |
-| Design | 現在の構造、契約、ルールの記述 | system.md、patterns.md |
+| Design | 現在の構造、契約、ルールの記述 | patterns.md、契約一覧 |
 | Decision | 「なぜその決定をしたか」の記録 | 技術選定、方針変更 |
 | Guide | 人間向けの案内、説明 | ワークフロー概要、クイックスタート |
 
-**注意**: skill `references/` は実行時配布物のみを含める（現在は Design system.md で規定）。
+**注意**: skill `references/` は実行時配布物のみを含める。
 authoring-only 資料は `references/` に含めない。
 
 配置判断の補強:

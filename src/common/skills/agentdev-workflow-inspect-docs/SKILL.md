@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-inspect-docs
-description: "inspect-docs workflow 本体。docs 全体の意味整合性と配布物を診断し、finding を inbox に保存して永続化する（read-only）。USE FOR: 対象収集、REQ/文書種別診断、配布検査、finding 出力。DO NOT USE FOR: 対象修正、finding 分類・処分、単独起動（backlog-auto stage 1 経由で利用）。"
+description: "inspect-docs workflow 本体。docs と配布物の意味整合性を診断し finding を inbox 保存する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # inspect-docs workflow スキル
@@ -80,7 +80,7 @@ STEP-2 の意味診断（REQ 体系/6観点、Design、Decision/guides/README）
 - `agentdev-req-structure-diagnostics`: REQ 参照ID整合性、第一参照導線、現行/廃止/世代境界、6観点 structure review、文書分類一貫性、配布物整合性の判定ロジック
 - `agentdev-doc-diagnostics`: 診断カテゴリ、共通証拠構造、finding 出力契約、文書種別別診断へのルーティング
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ（並列実行安全ステージング含む）
-- `agentdev-conventional-commits`: commit message 規約
+- `agentdev-workflow-lifecycle`: commit message 規約
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）
 
 ## 候補探索（独立探索手段）

@@ -141,7 +141,7 @@ prh 機械辞書への新語登録は、文脈非依存性と誤検出ゼロの�
 
 配布 command/skill の本文・コメントは、対象となる契約を定性参照で表現する。
 定性参照とは、対応する規約・Design の名称や概念を示す記述（例: 「トレーサビリティモデルの対応関係の完全性規則」）であり、要件行 ID（`REQ-{NNN}-{NNN}` 形式）を字面として含まない。
-配布物への concrete ID（REQ/Decision/Design の具象参照）の inline 記載排除と対応宣言（ADF-COVERS）の正規配置先（docs 配下の正規成果物）は REQ-029-003、REQ-029-004、および [../skills/agentdev-skill-authoring.md](../skills/agentdev-skill-authoring.md)「配布物執筆時の ID 衛生」が正規所有する。
+配布物への concrete ID（REQ/Decision/Design の具象参照）の inline 記載排除と対応宣言（ADF-COVERS）の正規配置先（docs 配下の正規成果物）は REQ-029-003、REQ-029-004、および [../skills/agentdev-authoring.md](../skills/agentdev-authoring.md)「配布物ゼロ汚染（配布依存境界）」が正規所有する。
 本節は、配布物編集時に参照表記として定性参照を採用する運用を正文化するものである。
 
 配布物の本文・コメントには具象 REQ-ID を記載しない。実行手順の記入例には、配布物執筆時の ID 衛生に従いプレースホルダーを用いる。

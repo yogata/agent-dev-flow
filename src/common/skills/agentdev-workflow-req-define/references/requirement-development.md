@@ -90,7 +90,7 @@
 
 ### Purpose
 
-`agentdev-decision-guidelines`（manual reference）に従ってDecision判断を記録する（Decisionファイル作成は Definition 保存内部責務、case-ready / case-revise の Capability Skill 委譲で実行）。
+`agentdev-decision-file-manager`（manual reference）に従ってDecision判断を記録する（Decisionファイル作成は Definition 保存内部責務、case-ready / case-revise の Capability Skill 委譲で実行）。
 
 ### Input Resolution
 
@@ -105,7 +105,7 @@
 
 ### Procedure
 
-`agentdev-decision-guidelines`（manual reference）に従ってDecision判断を記録する。
+`agentdev-decision-file-manager`（manual reference）に従ってDecision判断を記録する。
 既存 Decision の横断検索・重複候補の探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、判断主体は対象パスが確定している単一 Decision ファイルの限定的確認だけを直接実行して Decision 受理判断・重複確認・禁止ゲート判定を確定する。
 各副ステップ（既存Decision重複確認、Decision禁止ゲート、判断根拠記録、作業手段Decision拒否ゲート、Decision番号指定形式 `new:{topic-slug}`）の詳細、委譲接続点は `agentdev-req-analysis` を参照。
 
@@ -133,8 +133,7 @@
 ## 関連 Capability Skill
 
 - `agentdev-req-file-manager`: 照合方法論
-- `agentdev-req-analysis`: 分析観点、detailed gates
-- `agentdev-architecture-advisory`: Decision要否確認ゲートの助言委譲
-- `agentdev-decision-guidelines`: Decision判断基準
+- `agentdev-req-analysis`: 分析観点、detailed gates、Decision要否確認ゲートの助言委譲（アーキテクチャ助言サブエージェントへの委譲契約）
+- `agentdev-decision-file-manager`: Decision判断基準
 
 関連ガードレールの一覧は [requirement-expansion-gates.md](requirement-expansion-gates.md) を参照する。
