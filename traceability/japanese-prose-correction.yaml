@@ -18,6 +18,7 @@ implementation:
     - REQ-125-013
     - REQ-125-016
     - REQ-038-001
+    - REQ-038-008
   src/common/skills/agentdev-learning-capture/references/example.md:
     - REQ-094-001
     - REQ-094-002
