@@ -5,7 +5,7 @@ description: Agent-first extraction and capture of learnings from problems auton
 
 # `agentdev-learning-capture`
 
-会話中にエージェントが自律的に検知、回避、修正した問題から学びを抽出し、ユーザー承認なしで自律的に `.agentdev/backlog/learning/inbox/` に蓄積するスキルである。
+会話中にエージェントが自律的に検知、回避、修正した問題のうち、構造的欠陥または再現性のある事象から学びを抽出し、ユーザー承認なしで `.agentdev/backlog/learning/inbox/` に蓄積するスキルである。
 
 ## 入力
 
@@ -24,7 +24,8 @@ description: Agent-first extraction and capture of learnings from problems auton
 ## 常に守る不変条件
 
 - **エージェント主体**: エージェントが学びを検知、抽出し、ユーザー承認なしで自律的に inbox/ に蓄積する。蓄積後に内容を通知するが、承認や却下は求めない
-- **実観測ベース**: エージェントが実際に観測した事象に基づいて学び候補を抽出する。推測のみのエントリは保存しない。品質評価は保留し下流（promote）に委ねる。重複は気にしない（統合は promote が行う）
+- **実観測ベース**: エージェントが実際に観測した事象に基づいて学び候補を抽出する。推測のみのエントリは保存しない。重複は気にしない（統合は promote が行う）
+- **保存対象の絞り込み**: 保存対象は構造的欠陥または再現性のある事象に限定する。LLM の確率的な見落とし・手順抜け・単発の環境揺らぎ等の単発の確率的ミスは蓄積しない。入口での絞り込みは capture 段の判断であり、絞り込み後の詳細評価は promote に委ねる
 - **13フィールド完備**: 基準テンプレート（`references/capture-entry-template.md`）に従い全13フィールドを必ず含める。推論でフォーマットを組み立てず、テンプレートから取得する
 - **Decision/REQ/spec反映判断を行わない**: 影響の記録まで。実際のDecision/REQ/spec更新、昇格判断は別スキルの責務
 - **intake item を作成しない**: 学びの抽出過程で具体的な修正対象が残る場合は intake pipeline（`agentdev-intake-pipeline` スキル）に委ねる
