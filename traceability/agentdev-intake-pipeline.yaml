@@ -3,3 +3,4 @@ implementation:
   src/common/skills/agentdev-intake-pipeline/references/intake-promotion.md:
     - REQ-125-020
     - REQ-125-021
+    - REQ-125-022
