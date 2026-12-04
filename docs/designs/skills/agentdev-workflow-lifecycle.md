@@ -29,6 +29,7 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 - 前工程からの引き継ぎ判定、停止条件（`agentdev_handoff: true` 検出時）
 - SSoT 遷移
 - ラベル体系
+- コミットメッセージ規約（コミットを発行する workflow の反復規則。本 Design「コミットメッセージ規約」参照）
 
 ## 参照する references
 
@@ -56,6 +57,13 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 - スケール判定が正しいか（全 work_type、SKILL 本体の standard / large 判定基準）
 - 前工程からの引き継ぎ判定が正しいか
 - フェーズ定義に従っているか
+
+## コミットメッセージ規約
+
+コミットを発行する workflow が共通して従うコミットメッセージ規約の適用境界を本節が示す。規約は、コミットメッセージの記述言語、Issue の参照とクローズの使い分け、コマンド名と Issue 番号の近接による意図しない GitHub の auto-close の回避を扱う。
+規約の本文は agentdev-workflow-lifecycle の SKILL 本体の「コミットメッセージ規約」節が単一原本であり、本 Design、各 Workflow Skill、command は本文を複製せず名レベルで参照する。Conventional Commits の書式など世の中の標準仕様は、この Design と配布物に再記述しない。
+
+- コミットを発行する Workflow Skill と command は、コミットメッセージを組み立てる Step で SKILL 本体の「コミットメッセージ規約」節への名レベル参照を保持する
 
 ## See Also
 

@@ -7,6 +7,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-003-024, REQ-038-001, REQ-038-002, REQ-038-005 -->
 <!-- ADF-COVERS(design): REQ-038-007, REQ-125-020, REQ-125-021 -->
 <!-- ADF-COVERS(design): REQ-038-006（deferred 読込の委譲表現化の構造判断） -->
+<!-- ADF-COVERS(design): REQ-125-022 -->
 
 # `agentdev-learning-pipeline` Design
 
@@ -26,6 +27,7 @@ Learning pipeline（capture → promote）の共通知識。
 - 問題クラス分類基準
 - 意味評価の方針（固定軸・点数採点を設けず、評価根拠を意味記述する）
 - Anti-Bloat Gate（確率的・単発事象のルール化の棄却、Code over Prompt の対策優先順位、最小記述・既存置換。プロンプトを変更する昇格には構造的欠陥または複数回再現の証拠を必須とする。REQ-088-003）。取り込み・昇格の段階ではプロンプトへの注意書きのみを対策とする候補の棄却として適用し、実現先の選択は req-define が行う
+- Delta-Only の昇格フィルタ（世の中の標準仕様、公式ガイド、モデルが既に保持する一般論の再記述や翻訳コピーをプロンプトやスキルへ追加する提案を、採用済み成果物の生成対象から棄却し、ADF 固有の契約と境界の差分のみを採用対象とする）。該当するクラスタは処分区分の rejected として処理し、棄却理由に Delta-Only への該当を記録する。注意書きの追加だけを対策とする提案の棄却と同じ入口フィルタとして適用する
 - evaluation-report スキーマ
 - prune 方針（昇華時必須）
 - 処分区分（7処分区分 + duplicate）
