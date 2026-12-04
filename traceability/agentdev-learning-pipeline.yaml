@@ -4,10 +4,14 @@ implementation:
     - REQ-038-007
     - REQ-125-020
     - REQ-125-021
+    - REQ-125-022
+  src/common/skills/agentdev-learning-pipeline/references/disposition-categories.md:
+    - REQ-125-022
   src/common/skills/agentdev-learning-pipeline/SKILL.md:
     - REQ-125-013
     - REQ-125-020
     - REQ-125-021
+    - REQ-125-022
   src/common/skills/agentdev-learning-pipeline/references/artifact-lifecycle.md:
     - REQ-125-013
   src/common/skills/agentdev-learning-pipeline/references/reflection-routes.md:
@@ -15,6 +19,7 @@ implementation:
   src/common/skills/agentdev-learning-pipeline/references/inbox-and-evaluation-schema.md:
     - REQ-125-020
     - REQ-125-021
+    - REQ-125-022
 verification:
   src/common/skills/agentdev-learning-pipeline/references/disposition-and-artifact-schema.md:
     - REQ-038-007
