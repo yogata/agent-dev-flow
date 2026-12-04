@@ -1,6 +1,6 @@
 ---
 name: agentdev-req-analysis
-description: Provides requirement analysis methods and Decision threshold judgment; use when analyzing requirements.
+description: Provides requirement analysis and architecture-advisory delegation; use when analyzing requirements or their architecture impact.
 ---
 
 # 要件分析スキル
