@@ -1,3 +1,10 @@
+---
+title: `agentdev-authoring` Design
+status: draft
+created: 2026-12-04
+updated: 2026-12-04
+---
+
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
 <!-- ADF-COVERS(verification): REQ-002-004 -->
 <!-- ADF-COVERS(design): REQ-002-049, REQ-002-050 -->
