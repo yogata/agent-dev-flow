@@ -1,6 +1,7 @@
 # 委譲と置換の標準
 
-Command からサブエージェントへの委譲定義、検証委譲（delegated_check）、中間成果の扱い、出力置換の方針、他 Skill 参照境界の標準である。`command-authoring-standards.md` から分割された詳細資料であり、分岐の入口は SKILL.md および `command-authoring-standards.md` である。
+本ファイルは `agentdev-authoring` SKILL.md の補助資料であり、委譲定義の執筆基準の詳細（Command からサブエージェントへの委譲定義、検証委譲（delegated_check）、中間成果の扱い、出力置換の方針、他 Skill 参照境界）を扱う。
+
 ## 委譲定義最小構成
 
 Command に委譲を定義する際の最小構成:

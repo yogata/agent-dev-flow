@@ -85,7 +85,7 @@ epic テンプレートは完了条件の評価対象が子 Issue の結果で�
 ### 構造変更 PR の完了条件と契約テスト期待値
 
 - 構造変更（command、skill、template の構造様式変更）を伴う PR の完了条件には、当該構造を固定する契約テストの期待値更新を明示的に含める
-- 期待値は構造不変条件で表し、プロンプト本文の文言断片は埋め込まない（agentdev-skill-authoring Design「テスト対象」）
+- 期待値は構造不変条件で表し、プロンプト本文の文言断片は埋め込まない（agentdev-authoring Design「テスト対象」）
 
 ## execution contract セクション（Issue template 拡張）
 

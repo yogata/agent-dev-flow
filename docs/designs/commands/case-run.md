@@ -206,7 +206,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 ### 検証義務に基づく試験範囲選択
 
 詳細は references/supporting-sections.md および Skill の references/test-scope-selection.md を参照（遅延読み込み）。
-case-run は case-ready で確定された検証範囲を実行する。実行試験範囲の選択では、変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-skill-authoring Design「テスト対象」）、./scripts 配下の試験を含む）を評価対象に含める。具体例として、配布 skill の references や command 本文を変更する Case では、当該配布物を参照する試験を選択根拠として列挙し、除外する場合はその根拠を記録する。既存機構（テスト影響範囲検出 gate、変更誘発境界リスク分析）の適用拡大であり、新しい品質ゲート・恒久台帳は追加しない（REQ-017-022）。
+case-run は case-ready で確定された検証範囲を実行する。実行試験範囲の選択では、変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-authoring Design「テスト対象」）、./scripts 配下の試験を含む）を評価対象に含める。具体例として、配布 skill の references や command 本文を変更する Case では、当該配布物を参照する試験を選択根拠として列挙し、除外する場合はその根拠を記録する。既存機構（テスト影響範囲検出 gate、変更誘発境界リスク分析）の適用拡大であり、新しい品質ゲート・恒久台帳は追加しない（REQ-017-022）。
 
 ## reference 選択表
 

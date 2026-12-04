@@ -9,7 +9,7 @@ import type {
 import { collectCommandScopeFiles } from "./reference-path-core.ts";
 
 const POLICY_REGISTRY_REL_PATH =
-  "src/common/skills/agentdev-command-authoring/references/common-policy-identifiers.md";
+  "src/common/skills/agentdev-authoring/references/common-policy-identifiers.md";
 const POLICY_DEF_LINE_RE = /^[-*]\s+\*\*(POL-[a-z0-9]+(?:-[a-z0-9]+)*)\*\*/;
 const POLICY_REF_RE = /\bPOL-[a-z0-9]+(?:-[a-z0-9]+)*\b/g;
 const RESIDUAL_GXX_RE = /\bG\d{2}\b/g;
@@ -24,7 +24,7 @@ export const ir063: IntegrityRule = {
   targetGlobs: [
     "src/common/commands/agentdev/**/*.md",
     "src/common/skills/**/*.md",
-    "src/common/skills/agentdev-command-authoring/references/common-policy-identifiers.md",
+    "src/common/skills/agentdev-authoring/references/common-policy-identifiers.md",
   ],
   globalScan: false,
   severity: "strict",
@@ -33,13 +33,13 @@ export const ir063: IntegrityRule = {
     const registry = ctx.readFile(POLICY_REGISTRY_REL_PATH);
 
     if (registry === null) {
-      if (ctx.pathExists("src/common/skills/agentdev-command-authoring")) {
+      if (ctx.pathExists("src/common/skills/agentdev-authoring")) {
         violations.push({
           ruleId: "IR-063",
           severity: "error",
           filePath: POLICY_REGISTRY_REL_PATH,
           message: `Common policy identifier registry missing: ${POLICY_REGISTRY_REL_PATH} not found (REQ-051-005, IR-063)`,
-          remediationHint: "registry file exists at src/common/skills/agentdev-command-authoring/references/",
+          remediationHint: "registry file exists at src/common/skills/agentdev-authoring/references/",
         });
       }
       return violations;

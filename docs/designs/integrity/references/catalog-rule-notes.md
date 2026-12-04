@@ -106,9 +106,9 @@ AG-005 規則群（`lint_skills.ts`、RU-0018 / Issue #2179、PR #2184 で main 
 | references 目次欠落 | hard | 300 行超の references ファイルにおける目次（TOC）欠落 |
 | 集約予算 350 | warn | description 平均 350 文字予算超過（N = `src/common/skills` 配下 SKILL.md ファイル数） |
 
-正規所有者（Design が正、linter は検出ビュー）: `agentdev-skill-authoring` Design「skill 記述基準（層1〜3）」、`agentdev-command-authoring` Design「機械検査対象」。
+正規所有者（Design が正、linter は検出ビュー）: `agentdev-authoring` Design「skill 記述基準（層1〜3）」「機械検査」。
 
-登録判断: 新規カテゴリ追加判定フローに従い、(1) 検出が機械的パターンマッチで完結する、(2) 判定基準の正典が既存 Design（skill authoring 層1〜2）に存在し checker は検出ビューに留まる、(3) 既存 IR カテゴリと検出対象が重複しない、の各条件を満たすため checker カテゴリとして登録し IR 番号付与は行わないものと判定した。検出された違反は baseline による免除管理を行わず（REQ-010-082）、対象側の直接修正で 0 件化する運用とする。
+登録判断: 新規カテゴリ追加判定フローに従い、(1) 検出が機械的パターンマッチで完結する、(2) 判定基準の正典が既存 Design（authoring Design の記述基準 層1〜2）に存在し checker は検出ビューに留まる、(3) 既存 IR カテゴリと検出対象が重複しない、の各条件を満たすため checker カテゴリとして登録し IR 番号付与は行わないものと判定した。検出された違反は baseline による免除管理を行わず（REQ-010-082）、対象側の直接修正で 0 件化する運用とする。
 
 ### IR-055 heuristic 行内複数パターン集計仕様（REQ-029-002〜081）
 

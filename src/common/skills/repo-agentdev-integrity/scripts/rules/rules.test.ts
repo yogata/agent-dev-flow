@@ -435,7 +435,7 @@ describe("IR-063: common-policy-identifier-invariant", () => {
 
   test("異常系: registry 未定義の POL- 参照は違反", () => {
     const ctx = new MemoryContext("/repo", {
-      "src/common/skills/agentdev-command-authoring/references/common-policy-identifiers.md": registry,
+      "src/common/skills/agentdev-authoring/references/common-policy-identifiers.md": registry,
       "src/common/skills/agentdev-sample/SKILL.md":
         "---\nname: agentdev-sample\ndescription: s\n---\n\nPOL-unknown を使用する。\n",
     });
@@ -445,7 +445,7 @@ describe("IR-063: common-policy-identifier-invariant", () => {
 
   test("正常系: 定義済み参照は違反 0", () => {
     const ctx = new MemoryContext("/repo", {
-      "src/common/skills/agentdev-command-authoring/references/common-policy-identifiers.md": registry,
+      "src/common/skills/agentdev-authoring/references/common-policy-identifiers.md": registry,
       "src/common/skills/agentdev-sample/SKILL.md":
         "---\nname: agentdev-sample\ndescription: s\n---\n\n`POL-sample` を使用する。\n",
     });

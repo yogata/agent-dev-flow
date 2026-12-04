@@ -53,8 +53,7 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 ## See Also
 
 - [commands/inspect-skills.md](../commands/inspect-skills.md)
-- [agentdev-skill-authoring.md](agentdev-skill-authoring.md)
-- [agentdev-command-authoring.md](agentdev-command-authoring.md)
+- [agentdev-authoring.md](agentdev-authoring.md)
 - [IR-053: gh 直接記述検出](../integrity/rules/IR-053-gh-direct-invocation-detection.md)（gh 直接記述の検出スコープ）
 - REQ-036（inspect-skills / Command/Skill 参照妥当性検出）
 - REQ-011（GitHub I/O の Custom Tool `agentdev_gh` 操作契約委譲）

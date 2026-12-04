@@ -1,6 +1,0 @@
-component: agentdev-command-authoring
-implementation:
-  src/common/skills/agentdev-command-authoring/references/responsibility-detail.md:
-    - REQ-125-013
-  src/common/skills/agentdev-command-authoring/references/runtime-path-rules.md:
-    - REQ-125-013

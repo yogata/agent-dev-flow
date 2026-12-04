@@ -104,7 +104,7 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 - **agentdev-architecture-advisory**: アーキテクチャ助言の整理（req-define 事前確認）
 - **agentdev-quality-gates**: QG-1〜QG-4 品質ゲート基準
 - **agentdev-doc-diagnostics**: 証拠付き finding の診断
-- **agentdev-skill-authoring**: スキル設計とレビュー規約
+- **agentdev-authoring**: 配布成果物のオーサリング基準
 - **Design `docs/designs/<skills/agentdev-adversarial-review>.md`**: 振る舞い契約の正典
 - **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き（分岐表の入口）
 - **references/review-strategy.md**: レビュー戦略と争点判定の詳細

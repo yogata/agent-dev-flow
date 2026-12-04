@@ -1,0 +1,19 @@
+component: agentdev-authoring
+implementation:
+  src/common/skills/agentdev-authoring/SKILL.md:
+    - REQ-125-013
+    - REQ-125-015
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/command-authoring-standards.md:
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/delegation-standards.md:
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/design-principles.md:
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/placement-and-granularity.md:
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/review-checklist.md:
+    - REQ-125-016
+  src/common/skills/agentdev-authoring/references/runtime-path-rules.md:
+    - REQ-125-013
+    - REQ-125-016

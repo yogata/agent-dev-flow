@@ -1,6 +1,7 @@
 # Review Checklist と検査観点展開基準
 
-Command定義の作成・改定時に確認する詳細チェックリストと、検査観点の Skill reference への展開基準である。`command-authoring-standards.md` から分割された詳細資料であり、分岐の入口は SKILL.md の Review Checklist および `command-authoring-standards.md` である。
+本ファイルは `agentdev-authoring` SKILL.md の補助資料であり、配布成果物（command、skill）の作成・改定時に確認する詳細チェックリストと、検査観点の Skill reference への展開基準を扱う。
+
 ## Review Checklist
 
 Command作成、改定時に確認する項目:
@@ -30,7 +31,7 @@ Command作成、改定時に確認する項目:
 
 ### Skill 参照整合確認
 
-- [ ] command 本文で参照している Skill が `<workflows/workflow-skill-model>` Design の責務分担と整合しているか
+- [ ] command 本文で参照している Skill が workflow-skill-model Design の責務分担と整合しているか
 
 ### Frontmatter 禁止フィールド確認
 
@@ -77,14 +78,13 @@ Command本文でテンプレート、スキル参照のパスを記述する際�
 - [ ] ユーザー確認ポイントが適切に配置されているか
 - [ ] Guardrailsに実行前の前提条件が記載されているか
 - [ ] 完了報告フォーマットが指定されているか（Skill参照も可）
-- [ ] 既存の良い分離（`agentdev-req-analysis`/`agentdev-req-file-manager`等）を維持しているか
+- [ ] 既存の良い分離（要件分析能力と要件ファイル管理能力等）を維持しているか
 
-### 語彙、境界確認（#586 予防ゲート）
+### 語彙、境界確認
 
 - [ ] 旧コマンド名（`issue-*`, `tips-*`, bare slash form）を使用していないか（語彙レジストリ参照）
 - [ ] 廃止済み概念（`req-backlog`, `reference/` 単数形, Pattern A/B/C/D）を参照していないか
-- [ ] 旧スキル名（`issue-lifecycle`, `issue-template-manager` 等）を使用していないか
-- [ ] 廃止済みスキル（integrity check の abolished-skill 検出で網羅）を参照していないか
+- [ ] 廃止済みスキルを参照していないか（integrity check の廃止スキル検出で網羅）
 - [ ] 完了報告フィールド名が正規名称（完了コマンド、対象、結果、検証結果、git永続化、次のコマンド）と一致しているか
 - [ ] REQ範囲表記が実際のactive REQファイル数と一致しているか
 
