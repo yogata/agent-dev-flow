@@ -16,6 +16,8 @@ SKILL.md 本文では処分区分の存在と living pool 維持の不変条件�
 learning-promote が出力する採用済み成果物の形式。
 採用済み成果物は、問題、根拠、望ましい状態、制約、既存事実を req-define が既存 REQ / Decision / Design と実装を再調査して変更方針を確定できる自足的な情報として保持する。
 learning-promote は実現先を確定せず、「反映先候補」は req-define 変更影響分析への情報候補である。
+
+採用済み成果物の生成には昇格の入口フィルタ（Anti-Bloat Gate）を適用する。LLM の確率的な見落とし・手順抜け・単発の環境揺らぎを、プロンプトを変更する昇格の根拠から棄却し、プロンプトを変更する昇格には構造的欠陥または複数回の再現の証拠を必須とする。プロンプトへ統制を追加する提案は、決定論的なコード・スクリプト・型・テストによる機械強制、ハーネス設定への委譲、不可逆リスクに限ったプロンプト記述の順で対策を比較し、プロンプトへの注意書きの追加だけを対策とする提案は棄却する。プロンプトへ制約を追加する提案には、既存記述の簡素化・置換によってコンテキストの増大を抑える検討を必須とする。
 backlog-review workflow（backlog-auto stage 3 駆動） が読み込み、RU 化後に `/agentdev/req-define` に合流する。learning 由来で docs/knowledge/ への知識文書保存に分類された成果物は、backlog-review の利用者承認後に docs/knowledge/ へ直接保存され、RU 化を経ない。
 採用済み成果物は backlog-review 以前の段階（pre-backlog-review）であり、RU への変換は backlog-review が行う。
 
