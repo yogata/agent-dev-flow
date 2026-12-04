@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-transition
-description: "phase-transition command workflow。利用者判断による工程遷移の実装本体。採用済み工程関係から後続工程を解決し、遷移を .agentdev/ 配下の遷移記録へ一度だけ保存し、取消時は現在工程を維持する。中断後の同一要求再実行では確定した遷移だけを復元する。USE FOR: phase-transition 実行時の遷移判断受領、後続0/1/複数の解決、前置複数の既知義務収集、遷移記録の保存・復元・二重実行防止。DO NOT USE FOR: 遷移判断の代理確定、正規成果物の更新、テーマ形成（phase-review は独立レビュー）。"
+description: phase-transition command workflow。利用者の遷移判断を受け、採用済み工程関係から後続工程を解決し遷移記録へ一度だけ記録する実装本体。遷移判断受領時に使用。
 ---
 
 # phase-transition workflow スキル

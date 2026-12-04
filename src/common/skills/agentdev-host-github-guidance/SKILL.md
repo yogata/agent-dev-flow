@@ -1,6 +1,6 @@
 ---
 name: agentdev-host-github-guidance
-description: Guides GitHub operations on hosts without the ADF Custom Tool registration (Codex, Antigravity). USE FOR: invoking the agentdev_gh operation contract through the host connection adapter (the execution route is fixed to gh), stopping and resuming when gh authentication or permission for the target repository is insufficient, comparing GitHub state before resuming an operation whose result is unknown. DO NOT USE FOR: GitHub operations on OpenCode or Senpi (the agentdev_gh tool is available there), implementing MCP, registering ADF tools, hooks, or guards on new hosts.
+description: Guides GitHub operations on hosts without the ADF Custom Tool; use when invoking the agentdev_gh contract via gh.
 ---
 
 # ホスト別 GitHub 操作案内（host-github-guidance）

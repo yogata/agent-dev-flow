@@ -1,6 +1,6 @@
 ---
 name: agentdev-epic-tracker
-description: "Updates the parent Epic execution table and reflects coordination triggers under a per-Epic write gate. USE FOR: case-close status writes, hold/decision_change/completion reflection, retry reset, serialized updates, lost-update prevention, overall completion evaluation. DO NOT USE FOR: creating Epics, non-Epic Issues, general Issue operations."
+description: Updates the parent Epic execution table under a per-Epic write gate; use for case-close status writes.
 ---
 
 # Epic 実行構成追跡（Epic Status Tracker）

@@ -1,6 +1,6 @@
 ---
 name: repo-agentdev-integrity
-description: "Repo-local integrity validation for agent-dev-flow. Plugin verification engine for REQ/Decision/Design/skill/command consistency, index generation, and distribution gate. USE FOR: integrity checks, frontmatter/cross-reference validation, staged-change verification, index regeneration, auto-ticketing warnings. DO NOT USE FOR: semantic evaluation, user approval, requirement analysis, ADR judgment."
+description: Repo-local integrity validation for agent-dev-flow; use for consistency checks and index regeneration.
 ---
 
 # repo-agentdev-integrity

@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-backlog-auto
-description: "backlog-auto command の workflow 実装本体。set-state 永続化、リリース手順と再開経路を所有する。USE FOR: backlog-auto 実行時の workflow 制御（工程間順序制御、昇格3系統の並行実行と競合処理の直列化、fan-in 判定、一気通貫実行の接続、停止伝播、再開）。DO NOT USE FOR: 子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）、Epic/Wave 構成規則・共有並列上限・依存判断・並列実行アルゴリズムの再定義。"
+description: backlog-auto command の workflow 実装本体。工程間順序制御、昇格 3 系統の並行実行と直列化、fan-in 判定、停止伝播、再開を制御する。backlog-auto 実行時に使用。
 ---
 # backlog-auto workflow スキル
 

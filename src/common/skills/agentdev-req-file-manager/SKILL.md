@@ -1,6 +1,6 @@
 ---
 name: agentdev-req-file-manager
-description: Manages REQ numbering and requirement file operations (CREATE/APPEND/UPDATE). USE FOR: creating requirement files, appending sections, updating existing requirements, matching existing REQs for CREATE/APPEND/UPDATE judgment, deleting requirement unit files. DO NOT USE FOR: analyzing requirement quality, creating Decision files, requirement gathering.
+description: Manages REQ numbering and file operations (CREATE/APPEND/UPDATE); use when creating or updating requirement files.
 ---
 
 # REQファイル管理

@@ -135,7 +135,7 @@ describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物
   });
 
   test("実装実行は委譲内（実行担当サブエージェント）であり case-run 本体は実行しない", () => {
-    expect(caseRunSkill).toContain("実装実行そのもの");
+    expect(caseRunSkill).toContain("実装・検証・PR 作成は委譲先が実行する");
   });
 });
 

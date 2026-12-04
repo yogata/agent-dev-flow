@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-migrate
-description: "migrate command workflow。.agentdev/ の構成を配布版の正規構造へ移行する実装本体。版別差分仕様と正規構造一覧に基づく推論移行、旧構造痕跡の検知、削除判断のユーザー確認、決定論的事後検証を制御する。USE FOR: migrate 実行時の版差分と旧痕跡の検知、適用する差分仕様の解決、データ引き継ぎの実行、install.ps1 -Mode check による決定論的検証。DO NOT USE FOR: チェックアウトの取得・更新とプロジェクション配置（install.ps1 の責務）、通常ワークフローの実行、REQ/Decision/Design 等の正規成果物の内容変換。"
+description: migrate command workflow。.agentdev/ 構成を配布版の正規構造へ推論移行し、決定論的事後検証で成立を確認する実装本体。migrate 実行時に使用。
 ---
 
 # migrate workflow スキル

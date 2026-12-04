@@ -1,6 +1,6 @@
 ---
 name: agentdev-req-analysis
-description: Provides requirement analysis methods with quality criteria and Decision threshold judgment. USE FOR: analyzing requirements, defining acceptance criteria, evaluating requirement completeness. DO NOT USE FOR: creating requirement files, architecture decision evaluation, implementation planning.
+description: Provides requirement analysis methods and Decision threshold judgment; use when analyzing requirements.
 ---
 
 # 要件分析スキル

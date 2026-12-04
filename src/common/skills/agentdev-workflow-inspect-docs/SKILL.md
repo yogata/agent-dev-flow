@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-inspect-docs
-description: "inspect-docs workflow 本体。docs 全体の意味整合性と配布物を診断し、finding を inbox に保存して永続化する（read-only）。USE FOR: 対象収集、REQ/文書種別診断、配布検査、finding 出力。DO NOT USE FOR: 対象修正、finding 分類・処分、単独起動（backlog-auto stage 1 経由で利用）。"
+description: "inspect-docs workflow 本体。docs と配布物の意味整合性を診断し finding を inbox 保存する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # inspect-docs workflow スキル

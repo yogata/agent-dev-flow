@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-tasks-create
-description: "phase-tasks-create command workflow。工程初回に参考テーマを形成する実装本体。上流成果物がなくても異常とせず、採用規約の解決を利用して参考候補を帰納的に調整し、既存のテーマ識別・手修正・未決事項を保存して必要な参考候補だけを加える。候補を正式な要求や工程完了の判断へ自動昇格しない。USE FOR: phase-tasks-create 実行時の対象解決、上流不存在の扱い、採用規約4状態の解決利用、帰納的候補調整、次工程初回形成の必須事項保持。DO NOT USE FOR: テーマの追加・具体化・分割・統合・廃止の更新操作（agentdev-workflow-phase-tasks-update）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）。"
+description: phase-tasks-create command workflow。工程初回にテーマ原本へ参考テーマを帰納的に形成する実装本体。候補を正式な要求へ自動昇格しない。同コマンド実行時に使用。
 ---
 
 # phase-tasks-create workflow スキル

@@ -1,6 +1,6 @@
 ---
 name: agentdev-decision-file-manager
-description: Manages Decision numbering and decision record file operations (CREATE/APPEND/UPDATE). USE FOR: creating Decision files, appending sections, updating existing Decisions. DO NOT USE FOR: evaluating whether a Decision is needed, analyzing requirement quality, general document management.
+description: Manages Decision numbering and file operations (CREATE/APPEND/UPDATE); use when creating or updating Decision files.
 ---
 
 # Decisionファイル管理

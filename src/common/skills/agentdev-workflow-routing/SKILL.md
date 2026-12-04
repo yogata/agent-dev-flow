@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-routing
-description: Review rejection handling flows and next-command inference rules for post-review scenarios. USE FOR: handling review NG results, determining the next command after review rejection, classifying rejection types (spec-bug, impl-bug, scope-creep), resolving Epic-related command inference. DO NOT USE FOR: general command execution, requirement analysis, implementation planning.
+description: Review rejection handling flows and next-command inference rules; use for post-review next-command decisions.
 ---
 
 # レビュー後ルーティングスキル

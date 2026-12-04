@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-lifecycle
-description: Development workflow phase definitions, SSoT transitions, work_type classification, scale assessment, command mappings, and docs structure for the agentdev command pipeline. USE FOR: determining workflow phases, work_type classification and scale assessment, resolving command dependencies, understanding docs/ directory layout. DO NOT USE FOR: specific command execution logic, requirement analysis, compliance checking.
+description: Owns workflow phases, SSoT transitions, work_type classification, and command mappings; use when determining phases.
 ---
 
 # AgentDevFlow ライフサイクルスキル

@@ -547,7 +547,7 @@ describe("工程記録の取りまとめ反映の規定（SKILL.md 構造照合�
     expect(caseRunSkill).toContain("判断変更");
     expect(caseRunSkill).toContain("進行状況");
     expect(caseRunSkill).toContain("着手");
-    expect(caseRunSkill).toContain("廃止");
+    expect(caseRunSkill).toContain("着手・引き渡し・再開ではコメントを生成しない");
     expect(caseRunSkill).not.toContain("現在地");
   });
 

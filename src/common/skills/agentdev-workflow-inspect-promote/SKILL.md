@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-inspect-promote
-description: "inspect-promote workflow 本体。finding を promote/defer/reject に分類し、--auto、review、自律確定または HITL、処理、.agentdev 永続化を STEP 単位で制御する。USE FOR: inbox 分類、review、確定、処理、永続化。DO NOT USE FOR: finding 生成、REQ/Decision/Design 変更、単独起動（backlog-auto stage 2 経由で利用）。"
+description: "inspect-promote workflow 本体。finding を promote/defer/reject に分類し永続化する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # inspect-promote workflow スキル

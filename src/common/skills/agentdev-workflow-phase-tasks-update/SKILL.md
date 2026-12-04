@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-phase-tasks-update
-description: "phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止を、テーマ原本の初回形成の前後を問わず独立して実行する実装本体。統合・廃止では継続対象の未決を後継テーマへ引き継ぎ、旧新対応を保持し、実質的な変更がない同一入力の再実行で不当な再編や変更報告を増やさない。USE FOR: phase-tasks-update 実行時のテーマ更新適用、未決事項の引継ぎ、旧テーマ識別の後継解決、外部検討中テーマの改名・分割・統合後の安全な再接続。DO NOT USE FOR: 工程初回の参考テーマ形成（agentdev-workflow-phase-tasks-create）、正規成果物への反映（agentdev-workflow-phase-artifacts-update）、遷移操作（agentdev-workflow-phase-transition）。"
+description: phase-tasks-update command workflow。テーマの追加・具体化・分割・統合・廃止をテーマ原本へ独立して実行する実装本体。未決は後継テーマへ引き継ぐ。同コマンド実行時に使用。
 ---
 
 # phase-tasks-update workflow スキル
