@@ -284,13 +284,12 @@ describe("ワークフロー統合の切替検証", () => {
     "agentdev-epic-tracker",
     "agentdev-adversarial-review",
     "agentdev-workflow-case-close",
-    "agentdev-workflow-backlog-review",
+    "agentdev-workflow-backlog-auto",
     "agentdev-workflow-phase-tasks-update",
     "agentdev-workflow-case-ready",
     "agentdev-workflow-req-define",
-    "agentdev-learning-pipeline",
+    "agentdev-workflow-learning-promote",
     "agentdev-workflow-case-run",
-    "agentdev-case-run-execution-adapter",
   ];
 
   function read(rel: string): string {
@@ -316,16 +315,15 @@ describe("ワークフロー統合の切替検証", () => {
     "docs/designs/commands/case-close.md",
     "docs/designs/commands/inspect-docs.md",
     "docs/designs/commands/backlog-review.md",
-    "docs/designs/skills/agentdev-doc-diagnostics.md",
+    "docs/designs/commands/inspect-docs/references/agentdev-doc-diagnostics.md",
     "docs/designs/skills/agentdev-adversarial-review.md",
     "src/common/skills/agentdev-workflow-req-define/SKILL.md",
     "src/common/skills/agentdev-workflow-case-open/SKILL.md",
     "src/common/skills/agentdev-workflow-case-run/SKILL.md",
     "src/common/skills/agentdev-workflow-case-close/SKILL.md",
     "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
-    "src/common/skills/agentdev-workflow-backlog-review/SKILL.md",
+    "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
     "src/common/skills/agentdev-adversarial-review/SKILL.md",
-    "src/common/skills/agentdev-case-run-execution-adapter/SKILL.md",
     ".agentdev/extensions/skills/agentdev-workflow-req-define.yaml",
     ".agentdev/extensions/skills/agentdev-workflow-case-open.yaml",
     ".agentdev/extensions/skills/agentdev-workflow-case-run.yaml",
@@ -336,12 +334,12 @@ describe("ワークフロー統合の切替検証", () => {
   const DIAGNOSTIC_REVIEW_FILES: readonly string[] = [
     "docs/designs/commands/inspect-docs.md",
     "docs/designs/commands/backlog-review.md",
-    "docs/designs/skills/agentdev-doc-diagnostics.md",
+    "docs/designs/commands/inspect-docs/references/agentdev-doc-diagnostics.md",
     // agentdev-adversarial-review Design は AG-015（Q15(a)）/ TS-011 の Definition 変更で
     // 位置づけの記述に縮小され、探索手段の記述を所有しないため対象から除外する。
     // 契約の正規所有者である共通配布 Skill（下記 SKILL.md）が記述を維持する。
     "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
-    "src/common/skills/agentdev-workflow-backlog-review/SKILL.md",
+    "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
     "src/common/skills/agentdev-adversarial-review/SKILL.md",
   ];
 
@@ -503,7 +501,7 @@ describe("ワークフロー統合の切替検証", () => {
 
     it.each([
       "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
-      "src/common/skills/agentdev-workflow-backlog-review/SKILL.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
       "src/common/skills/agentdev-adversarial-review/SKILL.md",
     ])("診断・レビュー系 Workflow Skill が独立探索手段の節を持つ: %s", (rel) => {
       expect(read(rel).includes("## 候補探索（独立探索手段）")).toBe(true);
@@ -622,7 +620,7 @@ describe("ワークフロー統合の切替検証", () => {
 
   describe("case-run PR 前 check 契約の9検出項目（REQ-021-016、RA-009）", () => {
     it("adapter 本文が9検出項目を列挙し Decision 欠落を非計上とする", () => {
-      const content = read("src/common/skills/agentdev-case-run-execution-adapter/SKILL.md");
+      const content = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
       for (const kind of [
         "malformed-declarations",
         "unknown-roles",
@@ -647,7 +645,6 @@ describe("ワークフロー統合の切替検証", () => {
       "src/common/skills/agentdev-workflow-case-ready",
       "src/common/skills/agentdev-workflow-case-open",
       "src/common/skills/agentdev-workflow-req-define",
-      "src/common/skills/agentdev-case-run-execution-adapter",
     ];
     const LEGACY_BODY_PATTERNS: readonly RegExp[] = [
       /検証対応要否/,

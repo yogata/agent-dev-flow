@@ -233,12 +233,12 @@ describe("corpus 適用（是正パターンでの二入口同一性と bypass �
       after: "# 見出し\n\n- source-of-truth priority 遵守\n",
     },
     {
-      rel: "src/common/skills/agentdev-intake-pipeline/references/intake-promotion.md",
+      rel: "src/common/skills/agentdev-workflow-intake-promote/references/intake-promotion.md",
       before: "# 見出し\n\nreject 時の commit message に却下理由を含める（監査証跠の補強）。\n",
       after: "# 見出し\n\nreject 時の commit message に却下理由を含める（監査証跡の補強）。\n",
     },
     {
-      rel: "src/common/skills/agentdev-req-analysis/references/session-context-detection.md",
+      rel: "src/common/skills/agentdev-workflow-req-define/references/session-context-detection.md",
       before: "# 見出し\n\n推論結果を表示（**陈述形式、質問ではない**）。\n",
       after: "# 見出し\n\n推論結果を表示（**記述形式、質問ではない**）。\n",
     },
