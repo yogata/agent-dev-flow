@@ -1,6 +1,6 @@
 # 状態乖離 DRIFT カテゴリの詳細（Design・Decision）
 
-> **文脈**: 本ファイルは `agentdev-doc-diagnostics` の docs 横断診断カテゴリのうち、状態乖離 DRIFT の 2 カテゴリ（Design 状態乖離 DRIFT、Decision 状態乖離 DRIFT）の判定基準と横断スキャン詳細を定義する。
+> **文脈**: 本ファイルは docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節）のカテゴリのうち、状態乖離 DRIFT の 2 カテゴリ（Design 状態乖離 DRIFT、Decision 状態乖離 DRIFT）の判定基準と横断スキャン詳細を定義する。
 > カテゴリ一覧とルーティングの入口は [diagnostic-categories.md](diagnostic-categories.md) である。
 
 ## Design 状態乖離 DRIFT
@@ -31,7 +31,7 @@ draft Design のうち、実装・検証との整合を評価できる段階に�
 
 ### ルーティング先
 
-判定基準の原本は `agentdev-doc-diagnostics` Design「Design 状態乖離 DRIFT 診断観点」節であり、本カテゴリは本スキルの docs 横断意味診断として直接判定する。
+判定基準の原本は `agentdev-doc-diagnostics` Design「Design 状態乖離 DRIFT 診断観点」節であり、本カテゴリは docs 横断診断の意味診断として直接判定する。
 検出は DRIFT カテゴリの finding として報告し、推奨アクションは case-close の Design 状態評価（棚卸し制）への差し戻しを提示する。
 finding には REQ ファイル単位近似である旨を明示し、見送り記録存在時は該当記録の文脈を添付する。
 診断は読み取りと報告のみとし、Design の status・frontmatter を直接変更しない。
@@ -63,7 +63,7 @@ frontmatter `status: proposed` の Decision のうち、関連 REQ の実装 Cas
 
 ### ルーティング先
 
-判定基準の原本は `agentdev-doc-diagnostics` Design「Decision 状態乖離 DRIFT 診断観点」節であり、本カテゴリは本スキルの docs 横断意味診断として直接判定する。
+判定基準の原本は `agentdev-doc-diagnostics` Design「Decision 状態乖離 DRIFT 診断観点」節であり、本カテゴリは docs 横断診断の意味診断として直接判定する。
 検出は DRIFT カテゴリの finding として報告し、推奨アクションは case-open の Decision 状態評価への差し戻しを提示する。
 finding には REQ ファイル単位近似である旨を明示する。
 診断は読み取りと報告のみとし、Decision の status・frontmatter を直接変更しない。

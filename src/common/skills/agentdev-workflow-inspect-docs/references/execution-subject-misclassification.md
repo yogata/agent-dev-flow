@@ -29,8 +29,8 @@ Command→Skill 参照妥当性診断で、文書内で言及される実行主�
 | command を skill と呼ぶ | 実行 command を skill と記述、`load_skills` に command 名を指定 | execution-subject-misclassification |
 | harness を skill と呼ぶ | 外部実行基盤を skill と記述 | execution-subject-misclassification |
 | subagent を skill と呼ぶ | 実行担当サブエージェントを skill と記述 | execution-subject-misclassification |
-| skill を command と呼ぶ | `agentdev-req-analysis` を `/agentdev-req-analysis` と記述 | execution-subject-misclassification |
-| skill を subagent と呼ぶ | `agentdev-case-run-execution-adapter` を subagent_type に指定 | execution-subject-misclassification |
+| skill を command と呼ぶ | `agentdev-workflow-req-define` を `/agentdev/req-define` と記述 | execution-subject-misclassification |
+| skill を subagent と呼ぶ | `agentdev-workflow-case-run` を subagent_type に指定 | execution-subject-misclassification |
 
 ## 診断手順
 
@@ -74,14 +74,14 @@ Command→Skill 参照妥当性診断で、文書内で言及される実行主�
 ### 5. 委譲契約の主語一貫性
 
 委譲元、委譲先の記述で実行主体の分類が一貫しているかを確認する。
-例: case-run は command、実行担当サブエージェントは subagent、`agentdev-case-run-execution-adapter` は skill、外部実行基盤は harness。
+例: case-run は command、実行担当サブエージェントは subagent、`agentdev-workflow-case-run` は skill、外部実行基盤は harness。
 これらの分類が委譲契約記述全体で一貫しているかを検査する。
 
 
 ## 出力形式
 
 
-検出した誤認は SKILL.md「出力形式」セクションの Finding 形式で報告する。
+検出した誤認は `agentdev-workflow-inspect-docs` の SKILL.md の診断単位節「出力形式」の Finding 形式で報告する。
 Classification には `execution-subject-misclassification` を使用する。
 Recommended route には `command` / `skill` / `references` のいずれかを提示する（誤認の修正先が command 定義、skill 本文、references のいずれかによる）。
 

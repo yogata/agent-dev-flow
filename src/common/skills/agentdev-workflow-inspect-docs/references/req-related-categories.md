@@ -1,6 +1,6 @@
 # REQ 関連カテゴリの詳細（廃止残置・境界違反・粒度過小）
 
-> **文脈**: 本ファイルは `agentdev-doc-diagnostics` の docs 横断診断カテゴリのうち、REQ 体系に関わる 3 カテゴリ（廃止 REQ/Design 由来記述残置、REQ/Design 境界違反、REQ 粒度過小）の横断スキャン詳細を定義する。
+> **文脈**: 本ファイルは docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節）のカテゴリのうち、REQ 体系に関わる 3 カテゴリ（廃止 REQ/Design 由来記述残置、REQ/Design 境界違反、REQ 粒度過小）の横断スキャン詳細を定義する。
 > カテゴリ一覧とルーティングの入口は [diagnostic-categories.md](diagnostic-categories.md) である。
 
 ## 廃止 REQ/Design 由来記述残置
@@ -28,8 +28,8 @@
 - 「現行判断の根拠」として使われている言及を high severity 候補としてルーティングする
 - 履歴参照、移行履歴説明目的の言及は対象外とする（文脈で判定）
 
-詳細な検出パターン、配布物 ID 汚染の判定ルール、配布物統合性検査は `agentdev-req-structure-diagnostics` が所有する。
-本スキルはルーティング対象の特定のみを行う。
+詳細な検出パターン、配布物 ID 汚染の判定ルール、配布物統合性検査は REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節、references/req-structure-review.md）が所有する。
+docs 横断診断の横断スキャンはルーティング対象の特定のみを行う。
 
 ## REQ/Design 境界違反
 
@@ -57,8 +57,8 @@
 
 ### ルーティング先
 
-検出シグナルの詳細カタログ（schema field、enum 値一覧、route 判定表、file pattern、template variant、report format、内部アルゴリズム、作業履歴、実装パラメータ等）、判定ルール、出力 schema は `agentdev-req-structure-diagnostics`（MOVE 観点）が所有する。
-本スキルは横断スキャンでシグナル候補を抽出し、ルーティングする。
+検出シグナルの詳細カタログ（schema field、enum 値一覧、route 判定表、file pattern、template variant、report format、内部アルゴリズム、作業履歴、実装パラメータ等）、判定ルール、出力 schema は REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節、references/req-structure-review.md）の MOVE 観点が所有する。
+docs 横断診断の横断スキャンはシグナル候補を抽出し、ルーティングする。
 
 ## REQ 粒度過小
 
@@ -68,9 +68,9 @@
 
 - 複数 REQ を横断比較し、関心の重複、境界の曖昧さを検出する
 - 1 REQ に複数の関心対象、複数成果物種別、複数 command family、複数 lifecycle 段階が混在していないかを走査する
-- 要件行数、関心分類数、成果物種別数の定量化は補助情報として計上し、SPLIT 要否の判断は `agentdev-req-structure-diagnostics` が正規所有する意味評価で行う
+- 要件行数、関心分類数、成果物種別数の定量化は補助情報として計上し、SPLIT 要否の判断は REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節）が正規所有する意味評価で行う
 
 ### ルーティング先
 
-SPLIT 観点の判定ロジック、シグナルの意味評価、出力 schema（7フィールド）は `agentdev-req-structure-diagnostics` が所有する。
-本スキルは横断比較によるシグナル候補抽出とルーティングのみを行う。
+SPLIT 観点の判定ロジック、シグナルの意味評価、出力 schema（7フィールド）は REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節、references/req-structure-review.md）が所有する。
+docs 横断診断の横断比較はシグナル候補抽出とルーティングのみを行う。

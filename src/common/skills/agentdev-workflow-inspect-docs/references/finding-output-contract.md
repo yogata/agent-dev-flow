@@ -4,19 +4,19 @@ inspect-docs command が出力する docs 横断診断の検出事項（finding�
 REQ 固有診断等の専門診断からルーティングされてきた検出事項も本契約へ適合させる（共通証拠構造の統一）。
 
 本契約は inspect-docs command が出力する最終的な共通証拠構造である。
-専門 skill が内部で保持する診断観点別の出力形式（例: `agentdev-req-structure-diagnostics` の問題候補出力スキーマ7フィールド）は各専門 skill の内部スキーマであり、本契約へ正規化して統合する。
+専門 skill が内部で保持する診断観点別の出力形式（例: REQ 構造診断の問題候補出力スキーマ7フィールド）は各専門 skill の内部スキーマであり、本契約へ正規化して統合する。
 専門 skill の内部スキーマを再定義せず、変換契約のみを本節で定義する。
 
 ## 専門 skill 内部スキーマとの関係
 
 | 専門 skill | 内部スキーマ | 本契約への正規化 |
 |------------|--------------|------------------|
-| `agentdev-req-structure-diagnostics` | 問題候補出力スキーマ7フィールド（観点、対象、根拠、シグナル数、確信度、推奨アクション、req-define入力案） | 観点→category、対象→target、根拠→evidence、シグナル数→notes、確信度→confidence、推奨アクション→recommended_route、req-define入力案→notes へマッピング。severity、source_of_truth、ng_classification は本スキルが横断的に付与 |
+| REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節） | 問題候補出力スキーマ7フィールド（観点、対象、根拠、シグナル数、確信度、推奨アクション、req-define入力案） | 観点→category、対象→target、根拠→evidence、シグナル数→notes、確信度→confidence、推奨アクション→recommended_route、req-define入力案→notes へマッピング。severity、source_of_truth、ng_classification は docs 横断診断の横断処理で付与 |
 
 ## finding schema（共通証拠構造）
 
 各検出事項は以下のフィールドを持つ。
-inspect-docs command は本スキルが定める schema に従い検出事項を出力する。
+inspect-docs command は docs 横断診断の公開知識節が定める schema に従い検出事項を出力する。
 
 | フィールド | 内容 | 必須 |
 |-----------|------|------|
@@ -102,7 +102,7 @@ inspect-docs command は本スキルが定める schema に従い検出事項を
 
 ## NG 分類
 
-検出事項には以下の NG 分類を付ける（docs-spec-rebuild-integrity Design NG 分類表に準拠、`agentdev-req-structure-diagnostics` 配布物統合性検出と共通）。
+検出事項には以下の NG 分類を付ける（docs-spec-rebuild-integrity Design NG 分類表に準拠、REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節）の配布物統合性検出と共通）。
 
 | 分類 | 定義 | 後続対象 |
 |------|------|----------|
@@ -126,7 +126,7 @@ NG 分類は recommended_route とは別軸で付ける。
 
 ## 許可される副作用
 
-本スキルが関与する診断結果の副作用は以下のみを許可する（inspect lifecycle 準拠）。
+docs 横断診断が関与する診断結果の副作用は以下のみを許可する（inspect lifecycle 準拠）。
 
 | 副作用 | 許可 |
 |--------|------|
