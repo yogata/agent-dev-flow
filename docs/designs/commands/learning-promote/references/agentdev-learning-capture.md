@@ -50,7 +50,7 @@ updated: 2026-12-03
 
 本スキルは、主ワークフロー構成工程 command（case-ready / case-revise / case-open / case-close）から委譲を受ける。
 各 command は自工程で実観測した deviation のうち learning 該当分を本スキルへ委譲する。
-command は他 command を直接呼び出さず、Skill へ一方向に委譲する（Command→Skill 依存方向、[artifact-contracts.md](../responsibilities/artifact-contracts.md)「依存方向」、[capture-boundaries.md](../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」参照）。
+command は他 command を直接呼び出さず、Skill へ一方向に委譲する（Command→Skill 依存方向、[artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「依存方向」、[capture-boundaries.md](../../../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」参照）。
 
 ### 呼出元 command と委譲契約の根拠
 
@@ -60,11 +60,11 @@ command は他 command を直接呼び出さず、Skill へ一方向に委譲す
 | case-open | REQ-030-011 | case-open 実行中に実観測した deviation のうち learning 該当分 |
 | case-close | REQ-006-105 | case-close 実行中に実観測した deviation のうち learning 該当分（PR 本文から回収した learning 候補を含む） |
 
-`case-run` は `.agentdev/` 直接変更を禁止し PR 本文記録のみを行うため、本スキルへの委譲を行わない（[capture-boundaries.md](../workflows/capture-boundaries.md)「各コマンドの capture 責務」参照）。
+`case-run` は `.agentdev/` 直接変更を禁止し PR 本文記録のみを行うため、本スキルへの委譲を行わない（[capture-boundaries.md](../../../workflows/capture-boundaries.md)「各コマンドの capture 責務」参照）。
 
 ### 本スキルの責務（呼出元に対する提供）
 
-- 実観測ベースで learning 該当分を判定する（[capture-boundaries.md](../workflows/capture-boundaries.md) Split Rule 準拠）
+- 実観測ベースで learning 該当分を判定する（[capture-boundaries.md](../../../workflows/capture-boundaries.md) Split Rule 準拠）
 - 13フィールド形式で `inbox/` エントリを生成、追記する
 - extraction（知見の分類、抽出）を担う
 
@@ -92,10 +92,10 @@ command は他 command を直接呼び出さず、Skill へ一方向に委譲す
 
 ## See Also
 
-- [agentdev-learning-pipeline.md](agentdev-learning-pipeline.md)
-- [agentdev-workflow-orchestration.md](agentdev-workflow-orchestration.md)
-- [../workflows/capture-boundaries.md](../workflows/capture-boundaries.md)
-- [commands/case-close.md](../commands/case-close.md)
+- [agentdev-learning-pipeline.md](./agentdev-learning-pipeline.md)
+- [agentdev-workflow-orchestration.md](../../case-run/references/agentdev-workflow-orchestration.md)
+- [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
+- [commands/case-close.md](../../case-close.md)
 
 ## v4 責務分類
 

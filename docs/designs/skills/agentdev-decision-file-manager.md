@@ -45,7 +45,7 @@ Decision ファイルの作成、追記、更新を管理する知識ベース�
 
 ## 対象外
 
-- 要件分析手法（`agentdev-req-analysis` 担当）
+- 要件分析手法（`agentdev-workflow-req-define` 担当）
 
 ## 検証観点
 

@@ -12,17 +12,17 @@ updated: "2026-11-18"
 
 # agentdev-doc-diagnostics Design
 
-docs 横断の診断カテゴリ、共通証拠構造、共通 finding 出力契約、文書種別別診断へのルーティングを担う診断判断 skill の仕様を定める。
+docs 横断の診断カテゴリ、共通証拠構造、共通 finding 出力契約、文書種別別診断へのルーティングを担う診断判断（docs diagnostics）の仕様を定める。
 
 > **リポジトリ内部設計文書**: 本 Design は agent-dev-flow リポジトリのリポジトリ内部設計文書である。
 > 実行時配布対象ではなく、実行時コマンドは本ファイルに依存しない（REQ-001）。
 
 ## 目的
 
-`inspect-docs` command の実行時に docs 横断診断の実行を担う診断判断 skill の責務、対象外、境界を定義する。
-REQ 固有診断（`agentdev-req-structure-diagnostics`）、Command/Skill 診断（`agentdev-inspect-skills`）、文章表層検査（`agentdev-textlint-guard`）との責務重複を防ぎ、docs 横断診断の正規所有者を一つに定める。
-探索・導線（索引からの到達性）は README 索引（`docs/designs/INDEX.md` 等の入口表）と独立探索手段（正規成果物の直接読取、`rg` 等）が担い、本 skill の診断対象外とする。
-名称は REQ-036-013 の diagnostics 許容例外境界に基づき `agentdev-doc-diagnostics` を維持する（CR-001）。
+`inspect-docs` command の実行時に docs 横断診断の実行を担う診断判断（docs diagnostics）の責務、対象外、境界を定義する。
+REQ 固有診断（`agentdev-req-structure-diagnostics` Design）、Command/Skill 診断（`agentdev-inspect-skills` Design）、文章表層検査（`agentdev-textlint-guard`）との責務重複を防ぎ、docs 横断診断の正規所有者を一つに定める。
+探索・導線（索引からの到達性）は README 索引（`docs/designs/INDEX.md` 等の入口表）と独立探索手段（正規成果物の直接読取、`rg` 等）が担い、本 Design の診断対象外とする。
+名称は REQ-036-013 の diagnostics 許容例外境界に基づく docs 横断診断（docs diagnostics）の呼称として、統合先 `agentdev-workflow-inspect-docs` 配下に維持する（CR-001）。
 
 ## 適用対象
 
@@ -42,7 +42,7 @@ REQ 固有診断（`agentdev-req-structure-diagnostics`）、Command/Skill 診�
 - REQ、Design、RU の保存（各保存 command の責務）
 - commit、push（command の責務）
 - Issue、PR 操作（case-* command の責務）
-- REQ 固有の SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断（`agentdev-req-structure-diagnostics` の責務）
+- REQ 固有の SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断（`agentdev-req-structure-diagnostics` Design の責務）
 - 文章表層検査（`agentdev-textlint-guard` の責務）
 - 探索・導線（README 索引と独立探索手段（正規成果物の直接読取、`rg` 等）の責務）
 
@@ -56,9 +56,9 @@ REQ 固有診断（`agentdev-req-structure-diagnostics`）、Command/Skill 診�
 
 ### 観点レジストリ
 
-inspect-docs の診断観点は正規の観点レジストリが所有する（本 Design の references 配下レジストリ）。
+inspect-docs の診断観点は正規の観点レジストリが所有する（本 Design と同一ディレクトリのレジストリ）。
 
-- **配置先**: `docs/designs/skills/agentdev-doc-diagnostics/references/perspective-registry.md`（本 Design の references 配下）
+- **配置先**: `docs/designs/commands/inspect-docs/references/perspective-registry.md`（本 Design と同一ディレクトリ）
 - **スキーマ**: 各観点エントリは観点ID（一意）、診断カテゴリ（SPLIT、MERGE、MOVE、DUPLICATE、RETIRE、DRIFT、残余参照、境界違反等）、適用文書種別、正規所有者 skill、詳細参照の項目を持つ
 - 移管対応表（integrity-rule-catalog.md references/catalog-rule-notes.md の inspect-docs 移管記録）で名指しされた観点は当該レジストリへ登録する
 - レジストリの追加、変更は本スキーマに従い、本 Design がスキーマの正規所有者となる
@@ -71,15 +71,15 @@ inspect-docs の診断観点は正規の観点レジストリが所有する（�
 
 ## 現在の動作
 
-- inspect-docs command は診断の実行と finding 出力を担い、診断カテゴリ、証拠構造、出力契約、ルーティングは本 skill が一次所有する（REQ-039-004）
-- REQ 固有診断（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）は `agentdev-req-structure-diagnostics`、Command/Skill 診断は `agentdev-inspect-skills`、文章表層検査は `agentdev-textlint-guard` が担う。探索・導線は README 索引と独立探索手段（正規成果物の直接読取、`rg` 等）が担う（廃止済み探索順スキルの後継構成）
-- 本 skill は横断編成と結果統合のみを所有し、専門診断の再定義を行わない
+- inspect-docs command は診断の実行と finding 出力を担い、診断カテゴリ、証拠構造、出力契約、ルーティングは本 Design が一次所有する（REQ-039-004）
+- REQ 固有診断（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）は `agentdev-req-structure-diagnostics` Design、Command/Skill 診断は `agentdev-inspect-skills` Design、文章表層検査は `agentdev-textlint-guard` が担う。探索・導線は README 索引と独立探索手段（正規成果物の直接読取、`rg` 等）が担う（廃止済み探索順スキルの後継構成）
+- 本 Design は横断編成と結果統合のみを所有し、専門診断の再定義を行わない
 - 診断対象は読み取り専用とし、許可される副作用は `.agentdev/backlog/inspect/inbox/*.md` の生成と `.agentdev/backlog/inspect/` 配下の git 永続化（commit / push）のみ（REQ-036-012-151、inspect lifecycle 準拠）
 
 ## 境界
 
-`agentdev-req-structure-diagnostics`（REQ 固有診断）、`agentdev-inspect-skills`（Command/Skill 診断）、`agentdev-textlint-guard`（文章表層検査）、README 索引と独立探索手段（正規成果物の直接読取、`rg` 等、探索・導線）との責務重複がないこと。
-docs 横断診断は本 skill が正規の所有者となる（REQ-036-013 の diagnostics 許容例外境界、CR-001）。
+`agentdev-req-structure-diagnostics` Design（REQ 固有診断）、`agentdev-inspect-skills` Design（Command/Skill 診断）、`agentdev-textlint-guard`（文章表層検査）、README 索引と独立探索手段（正規成果物の直接読取、`rg` 等、探索・導線）との責務重複がないこと。
+docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の diagnostics 許容例外境界、CR-001）。
 
 ## 対象外
 
@@ -87,7 +87,7 @@ docs 横断診断は本 skill が正規の所有者となる（REQ-036-013 の d
 - promote 判断（`inspect-promote` の責務）
 - REQ、Design、RU の保存（各保存 command の責務）
 - commit、push、Issue/PR 操作（command の責務）
-- REQ 固有診断、文意品質、探索順（各専門 skill の責務）
+- REQ 固有診断、文意品質、探索順（各専門診断 Design の責務）
 
 ## 検証観点
 
@@ -151,7 +151,7 @@ docs 横断診断は本 skill が正規の所有者となる（REQ-036-013 の d
 
 ## See Also
 
-- [agentdev-req-structure-diagnostics.md](agentdev-req-structure-diagnostics.md)（REQ 固有診断 skill）
+- [agentdev-req-structure-diagnostics.md](./agentdev-req-structure-diagnostics.md)（REQ 固有診断 Design）
 - REQ-036-013（diagnostics 命名許容例外境界）
 - REQ-039-004（inspect-docs と diagnostics skill の責務分離）
 

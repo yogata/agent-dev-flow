@@ -87,8 +87,8 @@ case-close は統合・クローズ工程の読取・検証の実作業（PR 差
 - git 操作: `git pull --ff-only`、`git fetch origin main:main`（非 main ブランチ占有時の代替同期、REQ-031-008）、`git add` / `git commit` / `git push`（`.agentdev/` 配下、明示パスステージング。並行 Case git 規律は REQ-030-017）
 - worktree / ローカルブランチ削除: `agentdev-git-worktree` 手順に従う。リモートブランチ削除は GitHub の deleteBranchOnMerge 自動削除に委譲し case-close は実行しない（REQ-032-029、REQ-009-052）
 - capture 回収: PR 本文から intake / learning を分離回収し `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/inbox/` へ保存
-- deviation capture（自工程）: case-close 実行中に実観測した deviation を agentdev-learning-capture skill または
-  agentdev-intake-pipeline（自動capture向け item 生成操作）へ委譲して保存。
+- deviation capture（自工程）: case-close 実行中に実観測した deviation を agentdev-workflow-learning-promote skill または
+  agentdev-workflow-intake-promote（自動capture向け item 生成操作）へ委譲して保存。
   保存先は capture-boundaries.md の Split Rule に従う。
 - git 永続化: capture 成果物を case-close 自身の既存 commit/push 処理内で永続化。
 - 完了報告: 保存した capture 成果物のパス・分類・保存結果を `Capture結果` 小節（`結果` 内）に含める。
@@ -229,9 +229,8 @@ case-run 側の事前検査とは独立に実施する。検証手段との対�
 - `agentdev-quality-gates` skill（QG-4）
 - `agentdev-git-worktree` skill（worktree、ブランチ削除）
 - `agentdev-epic-tracker` skill（実行構成表の子状態更新）
-- `agentdev-learning-capture` skill（学びの検知）
-- `agentdev-learning-pipeline` skill（deferred/ ルール）
-- `agentdev-workflow-orchestration` skill（Capture 境界、達成判定プロトコル）
+- `agentdev-workflow-learning-promote` skill（学びの検知、deferred/ ルール）
+- `agentdev-workflow-case-run` skill（Capture 境界、達成判定プロトコル）
 - Custom Tool `agentdev_gh`（GitHub I/O 操作契約。[custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)）
 - `agentdev-issue-management` skill（Issue 操作安全性）
 - REQ-006（case-close / 完了処理）

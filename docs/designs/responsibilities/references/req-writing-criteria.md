@@ -66,7 +66,7 @@ learning/intake 成果物から後続工程（RU、req-define、case-ready / cas
 ## 実行主体分類の査読基準
 
 文書内で言及される実行主体は、以下の分類に従って正確に記述すること。
-この基準は `agentdev-inspect-skills`（REQ-010-010）の診断対象である。
+この基準は `agentdev-workflow-inspect-docs`（REQ-010-010）の診断対象である。
 
 | 分類 | 説明 | 判定方法 |
 |---|---|---|
@@ -82,7 +82,7 @@ learning/intake 成果物から後続工程（RU、req-define、case-ready / cas
 - subagent を skill と呼ぶ
 
 これらの誤認は `load_skills` への誤指定や文書種別間の契約不整合を引き起こすため、査読で検出する。
-具体的な誤認事例と修正方向性は `agentdev-inspect-skills` skill の診断観点を参照。
+具体的な誤認事例と修正方向性は `agentdev-workflow-inspect-docs` skill の診断観点を参照。
 
 ## 要件行の書き方
 

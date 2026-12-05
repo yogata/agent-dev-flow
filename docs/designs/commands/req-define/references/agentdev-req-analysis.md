@@ -112,7 +112,7 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 ## 参照する references
 
 - `@.opencode/skills/agentdev-req-file-manager/templates/doc_requirement.md`（REQ テンプレート）
-- `src/common/skills/agentdev-req-analysis/references/architecture-review-delegation.md`（アーキテクチャ助言サブエージェントの起動方法、委譲時最小契約、相談プロトコル具象）
+- `src/common/skills/agentdev-workflow-req-define/references/architecture-review-delegation.md`（アーキテクチャ助言サブエージェントの起動方法、委譲時最小契約、相談プロトコル具象）
 
 ## 現在の動作
 
@@ -172,14 +172,14 @@ pass_criteria が「存在」「変更」を検証する場合、対象に応じ
 
 ### 共通 pass_criteria と正規所有
 
-複数 REQ にまたがる共通 pass_criteria リスク、REQ 個別期待値推奨、変更対象外 REQ 検証の正しい表現、存在確認の使用条件の運用基準は [agentdev-workflow-templates.md](agentdev-workflow-templates.md)「test strategy 記述ガイドライン」を正規所有とする。
+複数 REQ にまたがる共通 pass_criteria リスク、REQ 個別期待値推奨、変更対象外 REQ 検証の正しい表現、存在確認の使用条件の運用基準は [agentdev-workflow-templates.md](../../../skills/agentdev-workflow-templates.md)「test strategy 記述ガイドライン」を正規所有とする。
 本 Design は意味的等価許容、存在確認と diff 確認の使い分けに限定する。
 
 ## See Also
 
-- [agentdev-req-file-manager.md](agentdev-req-file-manager.md)
-- [agentdev-req-structure-diagnostics.md](agentdev-req-structure-diagnostics.md)
-- [commands/req-define.md](../commands/req-define.md)
+- [agentdev-req-file-manager.md](../../../skills/agentdev-req-file-manager.md)
+- [agentdev-req-structure-diagnostics.md](../../inspect-docs/references/agentdev-req-structure-diagnostics.md)
+- [commands/req-define.md](../../req-define.md)
 - REQ-004（要件定義、保存）
 
 ## v4 責務分類

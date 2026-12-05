@@ -59,8 +59,8 @@ docs/ 配下の文書（REQ/Decision/Design/guides/README）および AGENTS.md 
 | Skill | 提供能力、粒度、段階的開示、参照と実行主体の整合 |
 | guide と README | 案内先、説明対象と現行成果物の整合 |
 
-REQ 作成時の分析は agentdev-req-analysis、事後構造診断は agentdev-req-structure-diagnostics が所有する。
-docs 横断診断と専門能力への振分けは agentdev-doc-diagnostics が所有する。
+REQ 作成時の分析は agentdev-workflow-req-define、事後構造診断は agentdev-workflow-inspect-docs が所有する。
+docs 横断診断と専門能力への振分けは agentdev-workflow-inspect-docs が所有する。
 Command と Skill は既存の作成支援と事後診断の責務を維持する。
 case-open、case-ready、case-revise、case-run、case-close の Design は、case-auto が起動する内部工程の契約を所有する（DEC-055）。
 Decision の要否は既存の判断能力が、文書保存は既存のファイル管理能力が担い、意味品質の観点をこれらの既存責務へ接続する。

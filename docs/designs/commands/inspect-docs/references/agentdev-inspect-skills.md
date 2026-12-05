@@ -23,7 +23,7 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 - USE FOR / DO NOT USE FOR 照合
 - Skill 分割候補検出
 - Command 固有手順の Skill 流入検出
-- gh 直接記述の委譲漏れ検出（REQ-011）。スキャン対象、除外対象は [IR-053: gh 直接記述検出](../integrity/rules/IR-053-gh-direct-invocation-detection.md) 参照
+- gh 直接記述の委譲漏れ検出（REQ-011）。スキャン対象、除外対象は [IR-053: gh 直接記述検出](../../../integrity/rules/IR-053-gh-direct-invocation-detection.md) 参照
 - 出力形式生成（Finding / Classification / Route）
 
 ## 参照する references
@@ -53,8 +53,8 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 ## See Also
 
 - [commands/inspect-skills.md](../commands/inspect-skills.md)
-- [agentdev-authoring.md](agentdev-authoring.md)
-- [IR-053: gh 直接記述検出](../integrity/rules/IR-053-gh-direct-invocation-detection.md)（gh 直接記述の検出スコープ）
+- [agentdev-authoring.md](../../../skills/agentdev-authoring.md)
+- [IR-053: gh 直接記述検出](../../../integrity/rules/IR-053-gh-direct-invocation-detection.md)（gh 直接記述の検出スコープ）
 - REQ-036（inspect-skills / Command/Skill 参照妥当性検出）
 - REQ-011（GitHub I/O の Custom Tool `agentdev_gh` 操作契約委譲）
 

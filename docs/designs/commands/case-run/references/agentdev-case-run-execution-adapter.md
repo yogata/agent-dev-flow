@@ -44,7 +44,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## 対象外
 
-- req-define のアーキテクチャ確認（`agentdev-req-analysis` 担当）
+- req-define のアーキテクチャ確認（`agentdev-workflow-req-define` 担当）
 - ワークフロー状態管理（`agentdev-workflow-lifecycle` 担当）
 - Issue 完了条件チェックボックスの評価、更新（case-close QG-4 責務）
 
@@ -58,9 +58,9 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## See Also
 
-- [agentdev-workflow-orchestration.md](agentdev-workflow-orchestration.md)
-- [agentdev-git-worktree.md](agentdev-git-worktree.md)
-- [commands/case-run.md](../commands/case-run.md)
+- [agentdev-workflow-orchestration.md](./agentdev-workflow-orchestration.md)
+- [agentdev-git-worktree.md](../../../skills/agentdev-git-worktree.md)
+- [commands/case-run.md](../../case-run.md)
 - REQ-006（case-run / 実装パイプライン）
 - REQ-003（外部エージェント統合契約）
 - REQ-011（case-auto 最大自走モード）

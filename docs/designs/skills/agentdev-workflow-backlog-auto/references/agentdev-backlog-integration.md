@@ -40,8 +40,8 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 
 ## 対象外
 
-- intake 抽出、promote（`agentdev-intake-pipeline` 担当）
-- REQ 構造診断（`agentdev-req-structure-diagnostics` 担当）
+- intake 抽出、promote（`agentdev-workflow-intake-promote` 担当）
+- REQ 構造診断（`agentdev-workflow-inspect-docs` 担当）
 - work_type 判定（`agentdev-workflow-lifecycle` 担当）
 
 ## 検証観点
@@ -53,10 +53,10 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 
 ## See Also
 
-- [agentdev-intake-pipeline.md](agentdev-intake-pipeline.md)
-- [agentdev-learning-pipeline.md](agentdev-learning-pipeline.md)
-- [commands/backlog-review.md](../commands/backlog-review.md)
-- [../workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（継続コラボレーションループ: RU 生成・合流のループ統合、v3 backlog-artifact-lifecycle Design からの吸収記録）
+- [agentdev-intake-pipeline.md](../../../commands/intake-promote/references/agentdev-intake-pipeline.md)
+- [agentdev-learning-pipeline.md](../../../commands/learning-promote/references/agentdev-learning-pipeline.md)
+- [commands/backlog-review.md](../../../commands/backlog-review.md)
+- [../workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: RU 生成・合流のループ統合、v3 backlog-artifact-lifecycle Design からの吸収記録）
 - REQ-008（RU lifecycle）
 - REQ-039（バックログ統合）
 

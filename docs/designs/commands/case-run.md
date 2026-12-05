@@ -36,10 +36,10 @@ execution contract に投影された実現面の変更方針（realization_acti
 case-run から実行担当サブエージェントへの委譲契約を以下に正規化する。
 
 - **委譲先**: case-run は実行担当サブエージェントへ実装作業を委譲する。起動手段、実行制御パラメータは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。
-- **adapter skill**: AgentDevFlow 側の case-run 実行 adapter skill（`agentdev-case-run-execution-adapter`）を指定する。adapter skill は委譲契約、result 契約、worktree 隔離等の case-run 固有知識を提供する。adapter skill 経由で委譲を起動する。
+- **adapter skill**: AgentDevFlow 側の case-run 実行 adapter skill（`agentdev-workflow-case-run`）を指定する。adapter skill は委譲契約、result 契約、worktree 隔離等の case-run 固有知識を提供する。adapter skill 経由で委譲を起動する。
 - **委譲 prompt**: 実行 command を prompt 内に含めて委譲する。実行担当サブエージェントは prompt 内で指定された command を起動する。command の具体名は AGENTS.md および references/<harness>.md 参照。
 - **実行主体分類**: 委譲 prompt 内で実行される command は skill ではなく command である。`load_skills` には command 名を指定せず、adapter skill 名を指定する。
-- **完了条件の検証項目の test-fix ループ（REQ-031-008/030）**: 完了条件に検証項目（3要素構造: verification / pass_criteria / on_failure）が含まれる場合、委譲契約は各項目の検証、不合格時の処置（実装修正して再検証、または Findings 記録）、全項目処理までの反復を実行担当サブエージェントに要求する。詳細な責務は adapter skill（`agentdev-case-run-execution-adapter`）が定義する。
+- **完了条件の検証項目の test-fix ループ（REQ-031-008/030）**: 完了条件に検証項目（3要素構造: verification / pass_criteria / on_failure）が含まれる場合、委譲契約は各項目の検証、不合格時の処置（実装修正して再検証、または Findings 記録）、全項目処理までの反復を実行担当サブエージェントに要求する。詳細な責務は adapter skill（`agentdev-workflow-case-run`）が定義する。
 
 ## 承認・HITL 境界
 
@@ -76,7 +76,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ### フェーズ判定（再開ポイント検出、実行モード分岐）
 
-`agentdev-workflow-orchestration` に従い再開フェーズを判定。実行モード分岐:
+`agentdev-workflow-case-run` に従い再開フェーズを判定。実行モード分岐:
 - 単一 Issue 実行モード: case-run は常に単一 Issue を処理し、当該1 Issue を実行担当サブエージェントに委譲する。Epic Issue 入力経由での Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動は行わない（REQ-031-015）。Epic 再指定時の次 Wave 処理も引き受けない（Epic 全体の進行管理は case-auto が所有。REQ-031-016）
 
 前工程からの引き継ぎ停止判定: `agentdev_handoff: true` 含まれる場合は実装開始せず停止
@@ -85,7 +85,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 べき等性: worktreeとブランチが既に存在する場合、worktree作成をスキップして委譲フェーズへ移行
 
-- Issue本文から要件docと受け入れ基準を抽出 → `agentdev-req-analysis` チェックボックス品質基準で検証
+- Issue本文から要件docと受け入れ基準を抽出 → `agentdev-workflow-req-define` チェックボックス品質基準で検証
 - 関連Decision特定、実装がDecision決定事項に矛盾しないことを確認
 - work_type 判定（`agentdev-workflow-lifecycle`）
 - Worktree作成、ブランチ準備（`agentdev-git-worktree`）（`origin/main` ベース明示指定、べき等チェック）
@@ -94,16 +94,16 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ### 実行担当サブエージェント委譲フェーズ
 
-- 実行担当サブエージェント起動（adapter protocol: `agentdev-case-run-execution-adapter`）（v2:ADR-0128, REQ-034-015/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-002-002）
+- 実行担当サブエージェント起動（adapter protocol: `agentdev-workflow-case-run`）（v2:ADR-0128, REQ-034-015/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-002-002）
  - 委譲プロンプト: 実行 command を prompt 内で指定（command の具体名は AGENTS.md 参照）
  - 実行担当サブエージェント責務: 委譲 prompt 内で指定された command による目標分解、observable evidence 要求、品質ゲート（code review + QA review + gate review）、test strategy 項目の test-fix ループ（各項目ごとの検証、不合格時処置（fix-and-reverify / record-in-findings）、全項目処理までの反復、REQ-031-009）
  - 委譲起動失敗、異常終了時の扱い: 即 `failed` とせず**実装完了、検証未完了**として扱う（REQ-031-004）。委譲起動不能の場合は `delegation-unavailable` として報告する（REQ-002-003/004）
- - 委譲起動手段が制限された harness での起動不能時経路（REQ-031-033）: 実行担当の接合を起動できない場合、直ちに delegation-unavailable と判断せず、能力検出→接合形態の決定（委譲実行者によるプロセス内直接実装と、result 4状態・3点ゲート・PR 本文 SSoT の契約 self-apply）→記録の経路に従う。本経路は起動前の事前判定であり、上記の起動後の事後処理規定と排他的でなく接続する。接合形態決定の実行詳細は adapter skill reference（harness-delegation.md）が所有し、配布 SKILL（`agentdev-case-run-execution-adapter` SKILL.md）の委譲契約自体は変更しない（REQ-031-007、起動手段は harness 責務）
+ - 委譲起動手段が制限された harness での起動不能時経路（REQ-031-033）: 実行担当の接合を起動できない場合、直ちに delegation-unavailable と判断せず、能力検出→接合形態の決定（委譲実行者によるプロセス内直接実装と、result 4状態・3点ゲート・PR 本文 SSoT の契約 self-apply）→記録の経路に従う。本経路は起動前の事前判定であり、上記の起動後の事後処理規定と排他的でなく接続する。接合形態決定の実行詳細は adapter skill reference（harness-delegation.md）が所有し、配布 SKILL（`agentdev-workflow-case-run` SKILL.md）の委譲契約自体は変更しない（REQ-031-007、起動手段は harness 責務）
  - case-run が直接行わない（実行担当サブエージェント責務）: work plan生成、実装実行、TDD、乖離検出（QG-3）、specs更新、関連ドキュメント整合性確認、ローカル検証、PR本文作成、PR作成、デプロイ検証
  - PR URL 受領: 実行担当サブエージェントが直接 PR 作成し PR URL を委譲 result として返却
  - Findings / Capture 候補: 実行担当サブエージェントが PR 本文の `## Findings / Capture候補` に記録
  - Design確定候補: 実行担当サブエージェントが PR 本文の `## Design確定候補` セクションに記録（v2:ADR-0123 Decision #4, REQ-001-015）
-- 実行担当サブエージェント result 処理（`agentdev-case-run-execution-adapter` result 契約の4状態のいずれかを処理）
+- 実行担当サブエージェント result 処理（`agentdev-workflow-case-run` result 契約の4状態のいずれかを処理）
  - completed-pr: 実装完了、PR作成済み。PR番号を受け取りクリーンアップフェーズへ
  - blocked: 回答可能な blocker。詳細本文は Issue コメントに SSoT として記録済み
  - failed: repository context で回答不能な blocker。詳細本文は Issue コメントに構造化して記録済み
@@ -163,7 +163,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 - Issue番号省略時の `gh issue list` 等の open issue 一覧取得
 - Epic 全体（複数 Wave）の一括実行、Wave 境界（PR マージ）（case-close 責務）
 - case-run 本体による work plan生成、実装、乖離検出、specs更新、PR作成（実行担当サブエージェント責務）
-- 実行担当サブエージェント result 以外の状態扱い（`agentdev-case-run-execution-adapter` result 契約に従う）
+- 実行担当サブエージェント result 以外の状態扱い（`agentdev-workflow-case-run` result 契約に従う）
 - 完了条件チェックボックスの評価、更新（case-close QG-4 責務、`POL-completion-checkbox-single-writer`）
 - blocked / failed SSoT の一時会話コンテキスト、中間ファイル使用（Issue コメント、PR 本文が SSoT）
 - 外部実行ハーネス中間成果物の内部構造依存処理、検証（REQ-003-007）
@@ -229,12 +229,11 @@ case-run は case-ready で確定された検証範囲を実行する。実行�
 - [case-close.md](case-close.md)（後続コマンド（PR マージ、Issue クローズ））
 - [case-auto.md](case-auto.md)（自走モード）
 - `agentdev-workflow-case-run` skill（workflow 実装本体（single workflow））
-- `agentdev-workflow-orchestration` skill（フェーズ判定、エラー処理）
-- `agentdev-case-run-execution-adapter` skill（委譲統合、result 契約）
+- `agentdev-workflow-case-run` skill（フェーズ判定、エラー処理、委譲統合、result 契約）
 - `agentdev-git-worktree` skill（worktree 作成、precondition gate）
 - `agentdev-workflow-lifecycle` skill（work_type 判定）
-- `agentdev-req-analysis` skill（チェックボックス品質基準）
-- [case-auto の並列 orchestration](case-auto/references/parallel-orchestration.md)（Wave 実行制御）
+- `agentdev-workflow-req-define` skill（チェックボックス品質基準）
+- [case-auto の並列 orchestration](./case-auto/references/parallel-orchestration.md)（Wave 実行制御）
 - REQ-006（case-run / 実装パイプライン）
 - REQ-003（外部エージェント統合契約）
 - REQ-011（case-auto 最大自走モード）

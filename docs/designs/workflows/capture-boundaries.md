@@ -107,8 +107,8 @@ command は capture 成果物の生成を他 command へ移管せず、Skill へ
 
 | 種別 | 委譲先 Skill | 役割 |
 |---|---|---|
-| learning | `agentdev-learning-capture` skill | 失敗、回避、修正、判断ミスの知見抽出と `inbox/` エントリ生成 |
-| intake | `agentdev-intake-pipeline` skill | 作業候補、不整合、規約違反の item 生成操作 |
+| learning | `agentdev-workflow-learning-promote` skill | 失敗、回避、修正、判断ミスの知見抽出と `inbox/` エントリ生成 |
+| intake | `agentdev-workflow-intake-promote` skill | 作業候補、不整合、規約違反の item 生成操作 |
 
 git 永続化（commit、push）は呼出元 command が担う。
 Skill は候補生成と file 書き込みまでを担い、commit 実行は委譲しない。
@@ -149,7 +149,7 @@ req-define の明示入力としてルーティングする（backlog-review 経
 
 `case-run` および `case-close` での本筋外発見の退避仕様。
 
-- 一次参照: `agentdev-workflow-orchestration` skill の `references/capture-boundaries.md`
+- 一次参照: `agentdev-workflow-case-run` skill の `references/capture-boundaries.md`
 - case-run 退避方針: case-run command Design 参照
 - case-close post-run capture: case-close command Design 参照
 
@@ -165,7 +165,7 @@ v3 backlog-artifact-lifecycle Design の検出事項プロトコル（検出事�
 - [collaboration-loop.md](collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、採用済み成果物の .agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収記録）
 - [../responsibilities/artifact-contracts.md](../responsibilities/artifact-contracts.md)（Command→Skill 依存方向、`Capture結果` 小節の共通意味契約）
 - 各 command Design（`docs/designs/commands/`）
-- `agentdev-workflow-orchestration` skill（capture 境界の詳細）
-- `agentdev-learning-capture` skill、`agentdev-intake-pipeline` skill（capture 成果物の生成委譲先）
+- `agentdev-workflow-case-run` skill（capture 境界の詳細）
+- `agentdev-workflow-learning-promote` skill、`agentdev-workflow-intake-promote` skill（capture 成果物の生成委譲先）
 - REQ-006（Case実行オーケストレーション / Epic、Wave、各工程分散型 capture 責務 REQ-030-011/105〜108）
 - REQ-037（REQ 再構成 intake）

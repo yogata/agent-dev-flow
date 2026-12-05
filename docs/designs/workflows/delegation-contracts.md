@@ -48,5 +48,5 @@ manager-orchestrator 以外のコマンドパターンから保存、更新を�
 - v2:ADR-0112（サブエージェント委譲の一般概念）
 - v2:ADR-0127（case-auto の工程委譲）
 - v2:ADR-0128（case-run 外部実行委譲）
-- `agentdev-case-run-execution-adapter` skill（case-run 外部実行 adapter）
+- `agentdev-workflow-case-run` skill（case-run 外部実行 adapter）
 - `agentdev-authoring` skill（委譲定義記述標準）

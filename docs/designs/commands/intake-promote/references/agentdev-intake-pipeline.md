@@ -42,7 +42,7 @@ intake 系 command が呼び出す操作と、主ワークフロー各工程 com
 ### 自動 capture 向け item 生成操作
 
 各工程 command（`case-ready` / `case-revise` / `case-open` / `case-close`）からの自動 deviation capture 要求を受ける item 生成操作。
-Command→Skill 依存方向（[artifact-contracts.md](../responsibilities/artifact-contracts.md)「依存方向」、[capture-boundaries.md](../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」参照）に従い、command は `intake-capture` 等の他 command を直接呼び出さず本スキルへ一方向に委譲する。
+Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「依存方向」、[capture-boundaries.md](../../../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」参照）に従い、command は `intake-capture` 等の他 command を直接呼び出さず本スキルへ一方向に委譲する。
 
 #### 呼出元 command と委譲契約の根拠
 
@@ -52,13 +52,13 @@ Command→Skill 依存方向（[artifact-contracts.md](../responsibilities/artif
 | `case-open` | REQ-030-011 | `case-open` 実行中に実観測した deviation のうち intake 該当分 |
 | `case-close` | REQ-006-105 | `case-close` 実行中に実観測した deviation のうち intake 該当分（PR 本文から回収した intake 候補を含む） |
 
-`case-run` は `.agentdev/` 直接変更を禁止し PR 本文記録のみを行うため、本操作の呼出元とならない（[capture-boundaries.md](../workflows/capture-boundaries.md)「各コマンドの capture 責務」参照）。
+`case-run` は `.agentdev/` 直接変更を禁止し PR 本文記録のみを行うため、本操作の呼出元とならない（[capture-boundaries.md](../../../workflows/capture-boundaries.md)「各コマンドの capture 責務」参照）。
 
 #### 本操作の責務（呼出元に対する提供）
 
-- 実観測ベースで intake 該当分を判定する（[capture-boundaries.md](../workflows/capture-boundaries.md) Split Rule 準拠）
+- 実観測ベースで intake 該当分を判定する（[capture-boundaries.md](../../../workflows/capture-boundaries.md) Split Rule 準拠）
 - `.agentdev/backlog/intake/inbox/*.md` へ intake item を生成、保存する。REQ 再構成 intake は `.agentdev/backlog/intake/inbox/req-restructure/` 配下へ配置する（REQ-037）
-- Split Rule に基づき learning 該当分を `agentdev-learning-capture` skill へ分割指示する（混在させない）
+- Split Rule に基づき learning 該当分を `agentdev-workflow-learning-promote` skill へ分割指示する（混在させない）
 
 #### 呼出元 command の責務（本操作が委譲しないもの）
 
@@ -92,7 +92,7 @@ Command→Skill 依存方向（[artifact-contracts.md](../responsibilities/artif
 
 - Issue 作成（case-open 責務）
 - RU 生成（backlog-review 責務）
-- REQ 構造診断（`agentdev-req-structure-diagnostics` 担当）
+- REQ 構造診断（`agentdev-workflow-inspect-docs` 担当）
 - work_type 判定（`agentdev-workflow-lifecycle` 担当）
 
 ## 検証観点
@@ -103,10 +103,10 @@ Command→Skill 依存方向（[artifact-contracts.md](../responsibilities/artif
 
 ## See Also
 
-- [agentdev-backlog-integration.md](agentdev-backlog-integration.md)
+- [agentdev-backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/agentdev-backlog-integration.md)
 - [commands/intake-from-github.md](../commands/intake-from-github.md)
-- [commands/intake-promote.md](../commands/intake-promote.md)
-- [../workflows/capture-boundaries.md](../workflows/capture-boundaries.md)
+- [commands/intake-promote.md](../../intake-promote.md)
+- [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
 - REQ-037（Intake command群）
 
 ## adversarial-review 候補判断と内部挿入

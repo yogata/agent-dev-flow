@@ -64,12 +64,12 @@ updated: "2026-11-21"
 
 - セッションコンテキスト検知（引数なし単体実行時のみ）（当該セッション履歴、現在コンテキストを Requirement Source 候補として評価）
 - 明示入力ファイル読込（指定時）（RU 自動検出を含む）
-- 壁打ち対話（`agentdev-req-analysis` に従い深掘り）
+- 壁打ち対話（`agentdev-workflow-req-define` に従い深掘り）
   - 前工程からの引き継ぎ判定（`agentdev_handoff: true` フラグ処理）
 - 既存REQ照合（`agentdev-req-file-manager` 照合方法論）
   - 定量的データ検証（`glob docs/requirements/REQ-*.md` で AGENTS.md 記載レンジと照合）
   - SPLIT 予兆計測（既存REQの健全性メトリクス計測。定量化は補助情報とし、分割の判断は自律的意味評価で行う）
-- 要件展開（`agentdev-req-analysis` 分析観点）
+- 要件展開（`agentdev-workflow-req-define` 分析観点）
   - 変更影響候補抽出
     - キーワード抽出と glob/grep 前処理による調査スコープの絞り込み。前処理と複数の読込や検索を伴う調査は読取専用の探索サブエージェントが実行する（「探索委譲と構造化サマリ受領」節）。絞り込みは調査優先対象リストのみに適用（ヒントでありハードフィルタではない）し、実ファイル列挙（REQ-004-002）の完全性は維持する
   - 非機能受け入れ条件の条件付き確認（work_type に関わらず常に実行。REQ-004-050〜053）
@@ -80,7 +80,7 @@ updated: "2026-11-21"
     - 確定した受け入れ条件は既存の投影契約により test strategy（TS-NNN）へ直列化し、draft-data スキーマ、要件docテンプレート、QG、正規成果物種別を本件のために変更しない
   - 分類ゲート（暫定分類契約は REQ-008。文書7分類モデルは document-model Design）の最終分類確定ステップ（変更後仕様 or 反映作業、REQ/Design 境界判定）。RU 入力の暫定分類（backlog-review が `tentative_classification` に付与）が存在する場合、`docs/designs/foundations/document-model.md` の文書7分類モデルに照らして最終分類を確定し暫定分類を上書きする。確定時のバリデーション（暫定分類の7値チェック、フィールド欠落時の停止、最終分類上書き値の7値チェック）は後述「tentative_classification 最終確定のバリデーション（現行は REQ-008）」に定める
   - 文書分類妥当性検証（Design 分離基準違反残留検出）
-    - Decision要否確認ゲート（`agentdev-req-analysis` のアーキテクチャ助言サブエージェント委譲契約に従いアーキテクチャ助言サブエージェントへ委譲）
+    - Decision要否確認ゲート（`agentdev-workflow-req-define` のアーキテクチャ助言サブエージェント委譲契約に従いアーキテクチャ助言サブエージェントへ委譲）
     - アーキテクチャ助言サブエージェントへの入力標準テンプレート使用 + 出力 4 ラベル構造要求（REQ-004-042）。ラベル構造は soft-contract（DEC-003）とし、分類権限は親が保持する
   - 実行主体分類表（REQ-003-007）（委譲契約を定義する場合、実行主体分類表（adapter skill / command / subagent / harness）を必須とする（`docs/designs/workflows/delegation-contracts.md` 参照））。委譲を含まない要件では省略可
   - Test strategy 定義（要件展開内）
@@ -138,7 +138,7 @@ req-define の探索・影響調査（コードベース探索、要件・設計
 | 実行主体 | 変更後の責務 |
 |---|---|
 | Command | 判断主体として壁打ち、Decision 受理判断、draft の確定と保存を行い、対象パスが確定している単一ファイルの限定的確認だけを直接実行する |
-| Adapter Skill | 該当なし（専用の adapter skill は置かず、委譲プロンプトの構成は req-define の Workflow Skill と agentdev-req-analysis の references が担う） |
+| Adapter Skill | 該当なし（専用の adapter skill は置かず、委譲プロンプトの構成は req-define の Workflow Skill と agentdev-workflow-req-define の references が担う） |
 | Subagent | 既存本文や全索引の大量逐語再出力を求めず、全文は既存の機械的手段で抽出し、最終本文を探索サマリに限定する |
 | Harness | 起動、起動時刻制御および結果転送を担う |
 
@@ -205,7 +205,7 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 
 - QG-1（Definition Integrity Gate）: 定義完全性ゲートで要件doc構造的完全性を検証（REQ/Design 分類、Decision ゲート、チェックボックス測可能性、必須フィールド完全性、artifact_actions 構成妥当性）
  - test_strategy 3要素完全性検査: 各 test strategy 項目が verification（検証手順）、pass_criteria（合格基準）、on_failure（不合格時の処置）の3要素を完全に保持すること。いずれかが欠落する項目を検出した場合、fail とする
-- チェックボックス品質基準: `agentdev-req-analysis` に従い測定可能で一意
+- チェックボックス品質基準: `agentdev-workflow-req-define` に従い測定可能で一意
 - artifact_actions 構成: REQ/Decision/Design 別 action が適切に統合されているか
 - OU 構造検証: 要件doc確認工程で ou_id、operation、target_req/target_design、depends_on、result 整合性
 
@@ -237,7 +237,7 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 - [case-ready.md](case-ready.md)（後続コマンド（Definition 確定、REQ/Decision/Design 保存の内部責務実行））
 - [case-revise.md](case-revise.md)（例外経路コマンド（再合意済み Definition 変更の反映））
 - `agentdev-workflow-req-define` skill（workflow 実装本体（STEP 構成、resume protocol））
-- `agentdev-req-analysis` skill（要件分析手法、アーキテクチャ助言サブエージェント連携）
+- `agentdev-workflow-req-define` skill（要件分析手法、アーキテクチャ助言サブエージェント連携）
 - `agentdev-req-file-manager` skill（REQ ファイル管理、照合）
 - `agentdev-decision-file-manager` skill（Decision 判定基準）
 - `agentdev-workflow-lifecycle` skill（work_type、scale 判定）

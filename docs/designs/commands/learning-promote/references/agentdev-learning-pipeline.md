@@ -49,13 +49,13 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 
 ## 現在の動作
 
-- capture と promote の責務分界を明確化（capture は独立スキル `agentdev-learning-capture`）
+- capture と promote の責務分界を明確化（capture は learning-promote workflow の capture 層）
 - promote が本スキルを参照してスキーマ、基準を取得
 - 既存対策優先（新規 X 化より既存 X へ反映）
 
 ## 対象外
 
-- `agentdev-learning-capture`（独立スキル）
+- capture 層の詳細（`agentdev-learning-capture` Design 参照）
 - req-define（参照のみ）
 - 一般的なコマンド作成
 
@@ -68,9 +68,9 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 
 ## See Also
 
-- [agentdev-learning-capture.md](agentdev-learning-capture.md)
-- [agentdev-backlog-integration.md](agentdev-backlog-integration.md)
-- [commands/learning-promote.md](../commands/learning-promote.md)
+- [agentdev-learning-capture.md](./agentdev-learning-capture.md)
+- [agentdev-backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/agentdev-backlog-integration.md)
+- [commands/learning-promote.md](../../learning-promote.md)
 - REQ-038（学習パイプライン（learning））
 
 ## adversarial-review 候補判断と内部挿入
@@ -134,7 +134,7 @@ adversarial-review 自体を恒久的な統制ゲートとしない。
 | 意味 | 正規所有者 |
 |---|---|
 | learning-promote の発動条件、挿入位置、戻り先、Step 6 戻しループ（command 視点） | learning-promote command Design（ACT-SPEC-009） |
-| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細） | 本 Design（agentdev-learning-pipeline domain skill Design、ACT-SPEC-013） |
+| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細） | 本 Design（agentdev-learning-pipeline Design、ACT-SPEC-013） |
 | 共通 caller integration 契約 | 共通配布 Skill `agentdev-adversarial-review` |
 
 ## v4 責務分類

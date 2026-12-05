@@ -64,7 +64,7 @@ Learning 評価結果は次の 7 系統へ振り分けられる。7 系統はル
    deferred は振り分け先ではなく、未評価 Observation として living pool に滞留する。
    終了は情報寿命の終結であり、8 寿命のいずれにも分類されない。
 
-7 系統・処分区分・8 寿命の三方対応表の正は agentdev-learning-pipeline の処分区分
+7 系統・処分区分・8 寿命の三方対応表の正は agentdev-workflow-learning-promote の処分区分
 スキーマ参照ファイルが所有する。
 
 先送り記録: Project Policy と Intake/Backlog に処分区分の対応カテゴリが存在しない語彙的欠落は本 Design の注記で埋める。REQ 級で 7 系統を正式に所有する場合は、将来段階で REQ-038 の行変更が別途必要である（本段では REQ 行文言を不変とする）。

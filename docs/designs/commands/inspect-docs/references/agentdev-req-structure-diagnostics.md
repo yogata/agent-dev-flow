@@ -12,7 +12,7 @@ updated: 2026-11-18
 ## 目的
 
 inspect-docs コマンドの REQ 構造診断ロジックの知識ベースとして判定基準と検出シグナルを提供する。
-検査対象を直接修正しない診断専用スキル。
+検査対象を直接修正しない診断専用の診断単位。
 
 ## 適用対象
 
@@ -40,8 +40,8 @@ inspect-docs コマンドの REQ 構造診断ロジックの知識ベースと�
 
 ## 対象外
 
-- backlog 統合手順（`agentdev-backlog-integration` 担当）
-- intake pipeline（`agentdev-intake-pipeline` 担当）
+- backlog 統合手順（`agentdev-workflow-backlog-auto` 担当）
+- intake pipeline（`agentdev-workflow-intake-promote` 担当）
 - work_type 判定（`agentdev-workflow-lifecycle` 担当）
 
 ## 検証観点
@@ -54,8 +54,8 @@ inspect-docs コマンドの REQ 構造診断ロジックの知識ベースと�
 
 ## See Also
 
-- [agentdev-doc-diagnostics.md](agentdev-doc-diagnostics.md)
-- [commands/inspect-docs.md](../commands/inspect-docs.md)
+- [agentdev-doc-diagnostics.md](./agentdev-doc-diagnostics.md)
+- [commands/inspect-docs.md](../../inspect-docs.md)
 - REQ-036（inspect-docs / REQ 再構成運用）
 - REQ-001（Design 分離基準違反検出強化）
 

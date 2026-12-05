@@ -48,11 +48,11 @@ updated: 2026-12-03
 
 | 検出事項種別 | 経路 | 対応先 |
 |---|---|---|
-| document-drift | intake | 会話経由の intake capture（`agentdev-intake-pipeline` スキル） |
-| broken-reference | intake | 会話経由の intake capture（`agentdev-intake-pipeline` スキル） |
-| obsolete-structure | intake | 会話経由の intake capture（`agentdev-intake-pipeline` スキル） |
+| document-drift | intake | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） |
+| broken-reference | intake | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） |
+| obsolete-structure | intake | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） |
 | canonical-conflict | req-define | `/agentdev/req-define` |
-| workflow-gap | intake + learning | 会話経由の intake capture（`agentdev-intake-pipeline` スキル） + `learning-capture` |
+| workflow-gap | intake + learning | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） + `learning-capture` |
 | integrity-rule-gap | learning | `learning-capture` |
 
 ## 整合性検査カテゴリ（Integrity Check Categories）

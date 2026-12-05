@@ -53,12 +53,12 @@ case-run の状態機械、サブエージェントプロトコル、自律修�
 
 ## See Also
 
-- [agentdev-workflow-lifecycle.md](agentdev-workflow-lifecycle.md)
-- [agentdev-workflow-routing.md](agentdev-workflow-routing.md)
-- [agentdev-case-run-execution-adapter.md](agentdev-case-run-execution-adapter.md)
-- [commands/case-run.md](../commands/case-run.md)
-- [commands/case-close.md](../commands/case-close.md)
-- [../workflows/capture-boundaries.md](../workflows/capture-boundaries.md)
+- [agentdev-workflow-lifecycle.md](../../../skills/agentdev-workflow-lifecycle.md)
+- [agentdev-workflow-routing.md](../../../skills/agentdev-workflow-lifecycle/references/agentdev-workflow-routing.md)
+- [agentdev-case-run-execution-adapter.md](./agentdev-case-run-execution-adapter.md)
+- [commands/case-run.md](../../case-run.md)
+- [commands/case-close.md](../../case-close.md)
+- [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
 - REQ-006（case-run / 実装パイプライン）
 
 ## v4 責務分類

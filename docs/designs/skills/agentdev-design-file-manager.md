@@ -32,7 +32,7 @@ REQ/Decision 操作 skill（`agentdev-req-file-manager`、`agentdev-decision-fil
 **DO NOT USE FOR**:
 
 - REQ 操作、Decision 操作（`agentdev-req-file-manager`、`agentdev-decision-file-manager` の責務）
-- Design 内容の新規推論（req-define、`agentdev-req-analysis` の責務）
+- Design 内容の新規推論（req-define、`agentdev-workflow-req-define` の責務）
 - accepted 昇格判断（case-close の責務、v2:ADR-0123 / REQ-001-024 準拠）
 - ユーザー承認（親エージェントの責務）
 - commit、push（command の責務）
@@ -99,13 +99,13 @@ Design 操作は本 skill が正規の所有者となる。
 `agentdev-artifact-validation` との責務重複がないこと。
 共通検証 script は `agentdev-artifact-validation` が所有し、本 skill は内部 script パスを直接参照せず公開検証契約へ委譲する。
 
-`agentdev-doc-diagnostics` との責務重複がないこと。
-docs 横断診断、証拠構造、finding 出力契約は `agentdev-doc-diagnostics` が所有し、本 skill は Design 操作（作成、更新、配置判断）に限定する。
+`agentdev-workflow-inspect-docs` との責務重複がないこと。
+docs 横断診断、証拠構造、finding 出力契約は `agentdev-workflow-inspect-docs` が所有し、本 skill は Design 操作（作成、更新、配置判断）に限定する。
 
 ## 対象外
 
 - REQ 操作、Decision 操作（各操作 skill の責務）
-- Design 内容の新規推論（req-define、`agentdev-req-analysis` の責務）
+- Design 内容の新規推論（req-define、`agentdev-workflow-req-define` の責務）
 - accepted 昇格判断（case-close の責務、v2:ADR-0123 / REQ-001-024 準拠）
 - ユーザー承認、commit、push（command、親エージェントの責務）
 - 共通 script の重複実装（`agentdev-artifact-validation` へ委譲）
@@ -126,7 +126,7 @@ docs 横断診断、証拠構造、finding 出力契約は `agentdev-doc-diagnos
 - [agentdev-req-file-manager.md](agentdev-req-file-manager.md)（REQ 操作 skill）
 - [agentdev-decision-file-manager.md](agentdev-decision-file-manager.md)（Decision 操作 skill）
 - [agentdev-artifact-validation.md](agentdev-artifact-validation.md)（共通検証 skill）
-- [agentdev-doc-diagnostics.md](agentdev-doc-diagnostics.md)（docs 横断診断 skill）
+- [agentdev-doc-diagnostics.md](../commands/inspect-docs/references/agentdev-doc-diagnostics.md)（docs 横断診断 skill）
 - v2:ADR-0123（Design lifecycle と保存内部責務の導入）
 - REQ-001（REQ/Design 責務分離）、REQ-002-016（script は該当 skill の scripts/ 配下へ配置し所有 skill の公開操作契約経由で呼び出す）、REQ-008-058（Design operation enum 公式契約。別名不受理）
 

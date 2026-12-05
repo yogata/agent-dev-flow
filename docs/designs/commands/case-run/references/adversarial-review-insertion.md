@@ -34,7 +34,7 @@ case-run の adapter 委譲内統合は他の6呼出元（req-define、inspect-p
 ### case-run 本体は実装方針を生成・審査しない（REQ-015-010）
 
 case-run 本体（全フェーズの orchestration）は実装方針の生成、審査、review を行わない（REQ-015-010）。
-実装方針の形成、adversarial-review 呼出、結果反映は委譲内で agentdev-case-run-execution-adapter の委譲契約に従い、最初の実装変更前に実施する。
+実装方針の形成、adversarial-review 呼出、結果反映は委譲内で agentdev-workflow-case-run の委譲契約に従い、最初の実装変更前に実施する。
 case-run 本体が実装方針を生成、保持、審査するステップを新設しない。
 委譲 result（4状態）のみで adapter 委譲内の結果を受領する。
 

@@ -39,7 +39,7 @@ updated: 2026-11-18
 ## 対象外
 
 - 一般的なコマンド実行
-- 要件分析（`agentdev-req-analysis` 担当）
+- 要件分析（`agentdev-workflow-req-define` 担当）
 - 実装計画
 
 ## 検証観点
@@ -51,10 +51,10 @@ updated: 2026-11-18
 
 ## See Also
 
-- [agentdev-workflow-lifecycle.md](agentdev-workflow-lifecycle.md)
-- [agentdev-quality-gates.md](agentdev-quality-gates.md)
-- [commands/case-run.md](../commands/case-run.md)
-- [commands/case-revise.md](../commands/case-revise.md)
+- [agentdev-workflow-lifecycle.md](../../agentdev-workflow-lifecycle.md)
+- [agentdev-quality-gates.md](../../agentdev-quality-gates.md)
+- [commands/case-run.md](../../../commands/case-run.md)
+- [commands/case-revise.md](../../../commands/case-revise.md)
 - REQ-031（case-run 実行契約）
 
 ## v4 責務分類
