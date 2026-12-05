@@ -2,7 +2,7 @@
 title: backlog-auto Design
 status: accepted
 created: 2026-08-17
-updated: "2026-11-21"
+updated: "2026-12-05"
 ---
 <!-- ADF-COVERS(implementation): REQ-041-001, REQ-041-002, REQ-041-003, REQ-041-004, REQ-041-005, REQ-041-006, REQ-041-007, REQ-041-008, REQ-041-009, REQ-041-010, REQ-041-011, REQ-041-012, REQ-041-013, REQ-041-014, REQ-041-015, REQ-041-016 -->
 <!-- ADF-COVERS(design): REQ-108-011 -->
@@ -18,7 +18,7 @@ updated: "2026-11-21"
 
 `/agentdev/backlog-auto` 公開コマンド。backlog 整理サイクル（inspect-docs → 昇格3系統 → backlog-review）を1 回起動で実行する薄いオーケストレータの利用者向け入口、引数の受渡し、Workflow Skill への委譲宣言を定義する。入出力契約と確認境界は対応する公開 Workflow Skill（`agentdev-workflow-backlog-auto`）が正規所有する。workflow 実装本体は `agentdev-workflow-backlog-auto` Workflow Skill が所有する。対象は、backlog 整理サイクルに加えて RU 一式の要件定義・実行・検証・統合・全体完了判定・パッチリリース作成への接続（一気通貫実行）まで拡張する。一気通貫実行の実行契約は REQ-114 が所有する。
 
-既存5処理（内部 workflow: inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review）は置換しない。backlog-auto は backlog-driven の要求入口であり、整理結果（RU）は req-define → case-auto へ接続する。
+既存5処理（内部 workflow: inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review）は置換しない。backlog-review は `agentdev-workflow-backlog-auto` の内部工程、inspect-promote は `agentdev-workflow-inspect-docs` の処分工程として実現される。backlog-auto は backlog-driven の要求入口であり、整理結果（RU）は req-define → case-auto へ接続する。
 
 ## 入力
 
