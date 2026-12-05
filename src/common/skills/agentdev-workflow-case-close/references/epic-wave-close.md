@@ -116,8 +116,8 @@ QG-4 観点8 のスコープ切替（中間 Wave vs 最終 Wave）で Epic Issue
 - Custom Tool `agentdev_gh`: Epic Issue 本文読込・更新、子Issue PR マージ・クローズ、対応記録コメント（pr_mergeable の UNKNOWN ポーリングは workflow 側）
 - `agentdev-git-worktree`: squash merge 後分岐ハンドリング、コンフリクト解消 rebase（Level 1）
 - `agentdev-quality-gates`: QG-4 チェックボックス評価・更新、観点8 スコープ切替
-- `agentdev-workflow-orchestration`: capture 境界（intake/learning 分離、Epic 横断回収）
-- `agentdev-learning-capture` / `agentdev-intake-pipeline`: Capture 回収
+- `agentdev-workflow-case-run`: capture 境界（intake/learning 分離、Epic 横断回収）
+- `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote`: Capture 回収
 - integrity checker skill（自己ホストリポジトリ固有）: E4-1 配布依存境界 最終 gate（STEP-3-1 と同一 detector）
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）

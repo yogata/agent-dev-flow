@@ -40,7 +40,7 @@ git rev-parse --show-toplevel
 ### 3. 適用箇所
 
 - **case-run STEP-S3（precondition gate）**: 実行担当サブエージェント起動前に本ヘルパーで検証し、worktree 内にいない場合は起動を停止して当該 STEP へ戻る
-- **実行担当サブエージェントの自己検証**: 実装作業開始前に本ヘルパーで worktree 内にいることを自己検証する（詳細は `agentdev-case-run-execution-adapter` 参照）
+- **実行担当サブエージェントの自己検証**: 実装作業開始前に本ヘルパーで worktree 内にいることを自己検証する（詳細は `agentdev-workflow-case-run` の公開知識節「実行担当委譲契約（外部実行アダプター）」参照）
 
 ## gitignore 対象ファイル受け渡し不可
 

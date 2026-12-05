@@ -42,5 +42,5 @@ ID を配布物本文へ直書きすると、配布依存境界検査（配布�
 - **description 使用条件との重複を避ける**: description に既に記載されている委譲先、除外条件を See Also に重複して記述しない
 - **別 SSoT 管理対象を含めない**: 全コマンド一覧等は skill 内に保持せず、該当する README 等を参照する
 
-**OK**: `- **agentdev-req-analysis**: 要件分析手法`（発見導線）
+**OK**: `- **agentdev-workflow-req-define**: 要件分析手法`（発見導線）
 **NG**: `- **agentdev-gh**: gh オプションの運用詳細`（実行判断材料）

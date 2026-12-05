@@ -37,5 +37,5 @@ case-revise workflow STEP-5 の実行詳細（SKILL.md「制御平面（STEP 一
 
 ## deviation capture
 
-- 自工程で実観測した deviation は `agentdev-learning-capture` skill または `agentdev-intake-pipeline`（自動capture向け item 生成操作）へ委譲して保存する（保存先は Split Rule（`agentdev-workflow-orchestration` 参照）に従う）
+- 自工程で実観測した deviation は `agentdev-workflow-learning-promote` skill または `agentdev-workflow-intake-promote`（自動capture向け item 生成操作）へ委譲して保存する（保存先は Split Rule（`agentdev-workflow-case-run` 参照）に従う）
 - capture 本文は完了報告に含めず、保存した成果物のパス・分類・保存結果のみを含める

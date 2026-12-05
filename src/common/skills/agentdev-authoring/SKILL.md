@@ -137,5 +137,5 @@ skill、command 作成時に次の文章品質観点を検査し、違反を残�
 
 ## See Also
 
-- **agentdev-inspect-skills**: 配布成果物の意味構造診断
+- **agentdev-workflow-inspect-docs**: 配布成果物の意味構造診断
 - **agentdev-project-extensions**: project docs 参照の集約先

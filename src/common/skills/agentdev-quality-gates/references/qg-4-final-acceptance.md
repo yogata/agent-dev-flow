@@ -101,5 +101,5 @@ QG-4 は最終受け入れの二値性が強く、`pass`/ `fail` を基本とす
 
 - [common-gate-contract.md](common-gate-contract.md)
 - [qg-3-implementation-deviation.md](qg-3-implementation-deviation.md)（前工程の実装乖離検出。QG-4 は QG-3 pass を前提とする）
-- **agentdev-workflow-orchestration**: 達成判定プロトコル、証拠ソース
+- **agentdev-workflow-case-run**: 達成判定プロトコル、証拠ソース
 - **agentdev-issue-management**: Issue 本文更新、前後内容比較

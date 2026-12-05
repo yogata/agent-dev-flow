@@ -21,7 +21,7 @@ QG-2 Acceptance Criteria Coverage Gate の検査観点 6〜9 の判定基準で�
 - **warn**: 閾値は到達可能だが根拠が曖昧。設定根拠の明示を推奨。
 - **pass**: 閾値が到達可能、または数値閾値を含まない。対象の範囲（.github 配下など）が明示された0件という要求で、成果物に経緯として語を記載する場合は合格とする。
 
-test strategy 策定時の具体的な閾値設定手順は `agentdev-req-analysis` の [test-strategy-numeric-threshold-guide.md](../../agentdev-req-analysis/references/test-strategy-numeric-threshold-guide.md) を参照。
+test strategy 策定時の具体的な閾値設定手順は `agentdev-workflow-req-define` の [test-strategy-numeric-threshold-guide.md](../../agentdev-workflow-req-define/references/test-strategy-numeric-threshold-guide.md) を参照。
 
 traceability 数値期待（missing-design、missing-implementation、missing-verification 等の件数閾値）を完了条件・pass_criteria に設定する場合は、増減理由型（baseline・新規行数・宣言解消数・policy 効果の内訳）で記述されているかを確認する。REQ 行追加による missing 数の必然的な増加を不合格とする固定スナップショット閾値には設定根拠を要求する。実際値との乖離時は内訳記録を要求する。既存 Definition の数値期待を遡って本様式へ書き換えることは要求しない（記述様式の詳細は同ガイド「traceability 数値期待の増減理由型記述」節参照）。
 

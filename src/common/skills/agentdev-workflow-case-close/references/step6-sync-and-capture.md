@@ -72,10 +72,10 @@ worktree/ローカルブランチ削除、親Epic 自動クローズ判定、実
 
 ##### 学び検知
 
-`agentdev-learning-capture` スキル（manual reference）に従い、エージェントが自ら学びの有無を判断（**ユーザーに学びの有無を問うことは禁止**）。
+`agentdev-workflow-learning-promote` スキル「learning capture（学びの入口）」節（manual reference）に従い、エージェントが自ら学びの有無を判断（**ユーザーに学びの有無を問うことは禁止**）。
 
 - 学びあり → `.agentdev/backlog/learning/inbox/` に直接追記 → 通知
-- 採用済み成果物取り込み判定 → `agentdev-learning-pipeline`（manual reference）の deferred ルール
+- 採用済み成果物取り込み判定 → `agentdev-workflow-learning-promote` スキル「learning pipeline 共通知識（capture → promote）」節（manual reference）の deferred ルール
 
 ##### Capture 回収責務
 
@@ -84,7 +84,7 @@ PR 本文の `## Findings / Capture候補` セクションから intake/ learnin
 - **intake 候補**: `.agentdev/backlog/intake/inbox/`
 - **learning 候補**: `.agentdev/backlog/learning/inbox/`
 - **Epic 横断回収**: Epic 単位で一括回収
-- **Capture 境界**: intake/ learning 境界は `agentdev-workflow-orchestration`（capture-boundaries）を参照。intake と learning を別々の成果物として扱う
+- **Capture 境界**: intake/ learning 境界は `agentdev-workflow-case-run` の公開知識節「case-run オーケストレーション知識」を参照。intake と learning を別々の成果物として扱う
 - **一時会話コンテキスト不入力**: case-run の一時会話コンテキスト（ローカル変数、中間ファイル等）を capture の入力として使用しない。capture 情報の入力源は PR 本文のみ
 - **verify-only closure の N/A 適用**: verify-only closure（PR も carrier commit も存在しない Issue 完了）では PR 本文が存在しないため capture 回収は N/A とする。SSoT コメントを capture 入力源として扱わない（SSoT コメントは検証証跡チャネルであり capture チャネルではない）
 
