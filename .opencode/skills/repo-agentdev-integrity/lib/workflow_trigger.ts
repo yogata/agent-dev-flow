@@ -104,13 +104,11 @@ export function listCommandBoundWorkflowSkills(repoRoot: string): Set<string> {
  */
 export const CAPABILITY_WORKFLOW_PREFIX_SKILLS: ReadonlySet<string> = new Set([
   "agentdev-workflow-lifecycle",
-  "agentdev-workflow-routing",
-  "agentdev-workflow-orchestration",
   "agentdev-workflow-templates",
 ]);
 
 /**
- * soft guard 維持 Workflow Skill 対象集合（内部 10）。
+ * soft guard 維持 Workflow Skill 対象集合（内部 8）。
  *
  * src/common/skills 配下の agentdev-workflow-* のうち、公開 command 結び
  * （command-bound）でなく、Capability Skill 的スキル（上記名簿）でもないもの。
