@@ -99,4 +99,4 @@ Comment 操作4種（comment_create、comment_list、comment_update、comment_de
 - `rules/status.yaml`: role 条件付き status 値域と状態遷移の機械可読定義
 - `rules/labels.yaml`: role 条件付き labels 値域の機械可読定義
 - `rules/headings.yaml`: role 条件付き見出し一覧の機械可読定義
-- `docs/designs/skills/agentdev-issue-tracking.md`: role、kind、状態の意味論の正
+- `docs/designs/skills/agentdev-issue-management/references/agentdev-issue-tracking.md`: role、kind、状態の意味論の正

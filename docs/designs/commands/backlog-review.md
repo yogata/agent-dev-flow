@@ -48,12 +48,12 @@ backlog-review が扱うのは backlog 自体の処置（RU 化、docs/knowledge
 ## 現在の動作
 
 処理段階（外部から意味のある順序）。
-各段階の詳細手順は Workflow Skill（`agentdev-workflow-backlog-review`）が正規情報源である。
+各段階の詳細手順は Workflow Skill（`agentdev-workflow-backlog-auto`）が正規情報源である。
 
 - 実行前同期（`git pull --ff-only`）
 - 成果物検出（引数有無切り替え（引数あり: 指定ファイルのみ / 引数なし: `promoted/` 全件））
-- 成果物読込、分析 + 暫定分類付与（`agentdev-backlog-integration` 参照）。暫定分類は `docs/designs/foundations/document-model.md` の文書7分類モデルを参照して付与し、RU frontmatter `tentative_classification` に記録する（暫定分類契約は REQ-008）。`tentative_classification` の許容値、7値以外入力時、フィールド欠落時の取り扱いは REQ-008 および後述「tentative_classification フィールド仕様」に定める。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本コマンドが確定しない
-- 統合分割判定 + depends_on 依存解決 + ユーザー承認（判断の確定、REQ-003-003）（`agentdev-backlog-integration` 参照）
+- 成果物読込、分析 + 暫定分類付与（`agentdev-workflow-backlog-auto` 参照）。暫定分類は `docs/designs/foundations/document-model.md` の文書7分類モデルを参照して付与し、RU frontmatter `tentative_classification` に記録する（暫定分類契約は REQ-008）。`tentative_classification` の許容値、7値以外入力時、フィールド欠落時の取り扱いは REQ-008 および後述「tentative_classification フィールド仕様」に定める。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本コマンドが確定しない
+- 統合分割判定 + depends_on 依存解決 + ユーザー承認（判断の確定、REQ-003-003）（`agentdev-workflow-backlog-auto` 参照）
 - 矛盾検出（矛盾検出時のみ追加判断を求める（REQ-003-009））。矛盾なしの場合、統合、分割判定承認を RU 生成承認として扱い、単一承認で処理する。自動解決しない
 - RU 生成（採用済み成果物の単純コピー（パススルー）は禁止（REQ-008））
 - 成果物削除（RU 生成失敗成果物は削除しない）
@@ -73,7 +73,7 @@ backlog-review が docs/knowledge/ への知識文書保存へ処置すると判
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 3 が駆動する内部 workflow となった。
-- workflow 実装本体（工程構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-backlog-review`）が所有し、本 Design はこれらを複製しない。
+- workflow 実装本体（工程構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-backlog-auto`）が所有し、本 Design はこれらを複製しない。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（command 定義本文に soft guard 宣言節を持たない構成である）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 
@@ -104,7 +104,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 ## 検証観点
 
 - depends_on に RU-ID のみ許容
-- 統合分割判定ロジック: `agentdev-backlog-integration` 参照
+- 統合分割判定ロジック: `agentdev-workflow-backlog-auto` 参照
 
 ## tentative_classification と分類根拠伝播
 
@@ -180,8 +180,8 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 
 - [intake-promote.md](intake-promote.md), [learning-promote.md](learning-promote.md), [inspect-promote.md](inspect-promote.md)（前段コマンド）
 - [req-define.md](req-define.md)（後続コマンド（RU を入力として要件定義））
-- `agentdev-workflow-backlog-review` skill（workflow 実装本体）
-- `agentdev-backlog-integration` skill（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）
+- `agentdev-workflow-backlog-auto` skill（workflow 実装本体）
+- `agentdev-backlog-integration` Design（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）
 - REQ-008（RU lifecycle）
 - REQ-039（バックログ統合）
 
@@ -196,7 +196,7 @@ adversarial-review 自身の振る舞い契約、再 review 条件、停止条�
 
 backlog-review の処理段階へ review 挿入境界を次のとおり一意に特定する。
 発動条件判定と review 呼出を分離する（REQ-015-001）。
-本節は挿入境界の正典であり、Workflow Skill（`agentdev-workflow-backlog-review`）内の発動条件判定手順が実行時実装先となる。
+本節は挿入境界の正典であり、Workflow Skill（`agentdev-workflow-backlog-auto`）内の発動条件判定手順が実行時実装先となる。
 
 | 段階 | 対応処理 | 役割 |
 |---|---|---|
@@ -226,7 +226,7 @@ review 挿入境界は既存処理段階を追加、削除、並べ替えせず�
 
 ### 矛盾の扱い（REQ-015-008）
 
-adversarial-review 審議で採用済み成果物間の矛盾が指摘された場合、当該矛盾は backlog-review の既存矛盾検出（agentdev-backlog-integration 矛盾検出ロジック）へ渡す。
+adversarial-review 審議で採用済み成果物間の矛盾が指摘された場合、当該矛盾は backlog-review の既存矛盾検出（agentdev-workflow-backlog-auto 矛盾検出ロジック）へ渡す。
 adversarial-review 自身は矛盾を自動解決せず（REQ-015-008）、矛盾の解決、採用、却下、partial success 扱いは既存矛盾検出と HITL（REQ-003-009）へ委ねる。
 review 内で矛盾が発生したことを理由に対象 RU を自動除外、自動承認しない。
 

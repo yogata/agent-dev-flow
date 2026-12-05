@@ -271,7 +271,7 @@ describe("REQ-048-004/005: 識別情報欠落時の N/A 記録と非停止", () 
 describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応", () => {
   const delegationPromptPath = path.join(
     SOURCE_SKILLS_DIR,
-    "agentdev-case-run-execution-adapter",
+    "agentdev-workflow-case-run",
     "references",
     "delegation-prompt-construction.md",
   );

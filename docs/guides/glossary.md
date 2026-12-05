@@ -12,14 +12,14 @@ AgentDevFlow で使う用語の定義。
 | case-open | ケース、オープン | case-auto の内部工程。要件から GitHub Issue を作成する |
 | case-run | ケース、ラン | case-auto の内部工程。Issue に基づいて実装し、PR を作成する |
 | case-close | ケース、クローズ | case-auto の内部工程。PR をマージし、Issue をクローズする |
-| intake | インテイク | 具体的な修正対象が特定できる作業候補を収集するパイプライン。気づき・課題の inbox 記録は会話経由の `agentdev-intake-pipeline` スキルが担う |
+| intake | インテイク | 具体的な修正対象が特定できる作業候補を収集するパイプライン。気づき・課題の inbox 記録は会話経由の `agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節が担う |
 | intake-promote（内部 workflow） | インテイク、プロモート | inbox の項目をレビュー、採用、却下、保留判定し、採用済み成果物に整形する内部 workflow（backlog-auto stage 2 が駆動） |
 | learning-capture（スキル） | ラーニング、キャプチャ | 観測から再発防止知見を inbox/ に蓄積するスキル（コマンドではなくスキルとして提供される） |
 | learning-promote（内部 workflow） | ラーニング、プロモート | Learning エントリを分析、分類、昇華判定し、採用済み成果物を生成する内部 workflow（backlog-auto stage 2 が駆動） |
 | backlog-review（内部 workflow） | バックログ、レビュー | 採用済み成果物を分析、統合し、ユーザー承認後に RU を生成する内部 workflow（backlog-auto stage 3 が駆動） |
 | backlog-auto | バックログ、オート | backlog 整理サイクル（検出→昇格→統合）を1回で実行し、承認確定 RU 一式を要件定義・実行・全体完了判定・パッチリリース作成まで一気通貫で接続実行するコマンド |
 | docs-check | ドックス、チェック | ドキュメント、スキル、コマンドの整合性を検証するコマンド。配布対象外コマンド `/repo/docs-check` に配置し、`/agentdev/*` コマンド体系とは区別する（DEC-001、REQ-010） |
-| 追跡Issue | ついせき、イシュー | 開発中の未解決事項の育成管理単位。起票、検索・参照、更新、コメント追加、保留、再評価、実行準備完了、解決、反映確認、クローズ、再オープンを会話経由の自然言語で行う（`agentdev-issue-tracking` スキル）。読み書きは Tool 操作契約経由 |
+| 追跡Issue | ついせき、イシュー | 開発中の未解決事項の育成管理単位。起票、検索・参照、更新、コメント追加、保留、再評価、実行準備完了、解決、反映確認、クローズ、再オープンを会話経由の自然言語で行う（`agentdev-issue-management` スキル）。読み書きは Tool 操作契約経由 |
 | third-party Skill | サードパーティー、スキル | ADF が製作していない外部由来の skill。宣言（skills.yaml）に基づき取得機構 CLI（`bun .opencode/tools/agentdev-third-party/cli.ts`）で取得・同期する |
 | inspect-docs（内部 workflow） | インスペクト、ドックス | docs 全体の意味整合性を検出し、検出事項（finding）を出力する内部 workflow（backlog-auto stage 1 が駆動） |
 | inspect-promote（内部 workflow） | インスペクト、プロモート | 検出事項（finding）を分類（promote/defer/reject）し、採用済み成果物を生成する内部 workflow（backlog-auto stage 2 が駆動） |

@@ -54,7 +54,7 @@ projection  = .opencode/       （実行時投影）
 - 判別の根拠となった実行目的が自明でない場合は、項目に目的の要約を併記する。
 - 単一の正規情報源（docs、Issue 本文、PR 本文）は判別なしで正規参照先として扱う。
 
-工程間の直列化形式は `structured-stage-handoff.md` が、委譲時の直列化形式は `agentdev-case-run-execution-adapter` スキルの委譲プロンプト雛形が所有する。本参照は判別の内容のみを定め、直列化形式を重複して定義しない。
+工程間の直列化形式は `structured-stage-handoff.md` が、委譲時の直列化形式は `agentdev-workflow-case-run` の委譲契約（委譲プロンプト雛形）が所有する。本参照は判別の内容のみを定め、直列化形式を重複して定義しない。
 
 ## 制約
 
@@ -68,5 +68,5 @@ projection  = .opencode/       （実行時投影）
 - `<workflows/lifecycle-state-machine>` Design（解決済み参照先の正規参照先渡し）
 - 「OpenCode ソース・プロジェクション分離」を定める Decision（source / projection 責務境界の原本）
 - `structured-stage-handoff.md`（工程間の直列化形式の所有者）
-- `agentdev-case-run-execution-adapter` スキルの委譲プロンプト雛形（委譲時の直列化形式の所有者）
+- `agentdev-workflow-case-run` の委譲契約（委譲プロンプト雛形。委譲時の直列化形式の所有者）
 - `agentdev-workflow-case-run` の `references/delegation-and-result.md`（配布依存境界 最終 gate における双方反映検証の適用形）

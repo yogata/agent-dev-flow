@@ -95,15 +95,15 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 |--------|----------|
 | QG-1〜QG-4 品質ゲート | 各工程のコマンド、`agentdev-quality-gates` |
 | 通常のコードレビュー、テスト、機械的検査 | 実装担当、CI |
-| inspect-docs/inspect-skills 診断 | `agentdev-doc-diagnostics`、`agentdev-inspect-skills` |
+| inspect-docs/inspect-skills 診断 | `agentdev-workflow-inspect-docs` |
 | 実装実行、ファイル編集、commit、push、merge、Issue・PR更新 | case-run、各コマンド |
 | ユーザー承認の代行 | ユーザー |
 
 ## See Also
 
-- **agentdev-req-analysis**: アーキテクチャ助言の整理（req-define 事前確認）
+- **agentdev-workflow-req-define**: アーキテクチャ助言の整理（req-define 事前確認）
 - **agentdev-quality-gates**: QG-1〜QG-4 品質ゲート基準
-- **agentdev-doc-diagnostics**: 証拠付き finding の診断
+- **agentdev-workflow-inspect-docs**: 証拠付き finding の診断
 - **agentdev-authoring**: 配布成果物のオーサリング基準
 - **Design `docs/designs/<skills/agentdev-adversarial-review>.md`**: 振る舞い契約の正典
 - **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き（分岐表の入口）

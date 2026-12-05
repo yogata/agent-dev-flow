@@ -56,12 +56,10 @@ describe("原本資産の値と導出挙動", () => {
     );
   });
 
-  test("CAPABILITY_WORKFLOW_PREFIX_SKILLS 名簿は Design 節の4スキルを固定する", () => {
+  test("CAPABILITY_WORKFLOW_PREFIX_SKILLS 名簿は Design 節の2スキルを固定する", () => {
     expect(CAPABILITY_WORKFLOW_PREFIX_SKILLS).toEqual(
       new Set([
         "agentdev-workflow-lifecycle",
-        "agentdev-workflow-routing",
-        "agentdev-workflow-orchestration",
         "agentdev-workflow-templates",
       ]),
     );

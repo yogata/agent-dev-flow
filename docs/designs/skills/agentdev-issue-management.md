@@ -14,7 +14,7 @@ GitHub Issue の作成、更新、リンク、確認を安全に行うための�
 
 ## 適用対象
 
-- case-open、case-ready、case-revise、case-close、追跡Issue操作（agentdev-issue-tracking スキル）での Issue 操作後の VERIFY 手順
+- case-open、case-ready、case-revise、case-close、追跡Issue操作での Issue 操作後の VERIFY 手順
 - Parent/Child リンク確認（`親Epic: #{N}` パターン検証）
 - Epic 実行構成表更新の安全手順
 - 追跡Issueと Case Issue の関連参照の整合確認
@@ -54,7 +54,6 @@ Case Issue 本文から元追跡Issueへの参照形式は、Epic/child 専用�
 
 - Epic/child Issue の作成順序（case-open 責務）
 - Issue 本文の構造、テンプレート（`agentdev-workflow-templates` 担当）
-- 追跡Issueの論理スキーマ（agentdev-issue-tracking Design が所有）
 - RU 削除（case-open 責務）
 - work_type 判定（`agentdev-workflow-lifecycle` 担当）
 
@@ -66,7 +65,7 @@ Case Issue 本文から元追跡Issueへの参照形式は、Epic/child 専用�
 
 ## See Also
 
-- [agentdev-issue-tracking.md](agentdev-issue-tracking.md)
+- [agentdev-issue-tracking.md](./agentdev-issue-management/references/agentdev-issue-tracking.md)
 - [custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)（GitHub I/O の Custom Tool 操作契約）
 - [agentdev-workflow-templates.md](agentdev-workflow-templates.md)
 - [agentdev-epic-tracker.md](agentdev-epic-tracker.md)

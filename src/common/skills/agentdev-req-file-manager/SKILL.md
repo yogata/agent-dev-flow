@@ -138,7 +138,7 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 
 ## See Also
 
-- **agentdev-req-analysis**: 要件分析手法（要件の展開観点、必達要件記述ガイダンス、要件行の品質観点、壁打ちメソドロジー）
+- **agentdev-workflow-req-define**: 要件分析手法（要件の展開観点、必達要件記述ガイダンス、要件行の品質観点、壁打ちメソドロジー）
 - **agentdev-decision-file-manager**: Decisionファイル管理（REQ ↔ Decision整合性チェック）、Decision 判定基準
 
 ## 参考文献

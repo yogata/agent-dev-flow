@@ -1,7 +1,7 @@
 # STEP-3 / STEP-4: 配布物整合性検査・検出事項出力・永続化（distribution-check-and-output）
 
-> 本 reference は `agentdev-workflow-inspect-docs` SKILL.md の制御平面（STEP 一覧）STEP-3、STEP-4 詳細である。
-> read-only-diagnostic型のため resume point を持たない。
+> 本 reference は `agentdev-workflow-inspect-docs` SKILL.md の診断工程節の制御平面（STEP 一覧）STEP-3、STEP-4 詳細である。
+> 診断工程のため resume point を持たない（STEP ラベルは順序ラベルであり、中断時は先頭から再実行する）。
 
 ## 開始条件
 
@@ -19,7 +19,7 @@
 ### STEP-3-1: 配布物整合性検査
 
 配布物（`.opencode/commands/agentdev/`、`.agents/skills/agentdev-*/`）について、docs-spec-rebuild-integrity Design（extension 経由）が定義する検査パターンに従い、構文健全性（frontmatter 重複、見出し重複、Markdown 構文破損、存在しない command 参照、エンコーディング不整合）、文意保持（壊れた括弧、壊れた参照表現、主語/目的語欠落文）、責務整合（command 本体と Design 間の責務説明照合、case-open/run/close/auto の責務境界一致）を診断する。
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 配布物整合性検査は STEP-2 意味診断の並列委譲の対象外であり、親が従来どおり逐次で実行する（並列化による本工程の結果品質への影響を生まない）。
 
@@ -33,7 +33,7 @@
 
 ### STEP-3-3: 未処理 artifact 確認
 
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 ### STEP-4-1: 検出事項出力
 
@@ -72,10 +72,10 @@ push 失敗時は同プロシージャの構造化エラー形式で停止する
 - 前: STEP-2（scan-and-doc-diagnostics）
 - 次: なし（workflow 終了）
 
-## 関連 Capability Skill
+## 関連する判定基準（公開知識節）と Capability Skill
 
-- `agentdev-req-structure-diagnostics`: 配布物整合性検査、未処理 artifact 確認の判定ロジック
-- `agentdev-doc-diagnostics`: finding 出力契約、NG 分類
+- REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節、references/req-structure-review.md）: 配布物整合性検査、未処理 artifact 確認の判定ロジック
+- docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節、references/finding-output-contract.md）: finding 出力契約、NG 分類
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ
 - `agentdev-workflow-lifecycle`: commit message 規約
 - `agentdev-project-extensions`: docs-spec-rebuild-integrity Design の extension 経由解決

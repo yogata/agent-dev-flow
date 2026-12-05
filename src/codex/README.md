@@ -14,7 +14,7 @@ Codex ホスト向けの接続を配置する領域である。ホスト接続�
 
 Codex の公開入口は `.agents/skills/` 配下のスキル投影である。公開9コマンド（req-define、backlog-auto、case-auto、phase 系5操作、migrate）は `agentdev-workflow-<業務名>` スキルを公開入口とする。入口は command 全文（`src/common/commands/agentdev/<業務名>.md`）と委譲先 Workflow Skill と無改変の引数を返す。
 
-導入先への投影は installer が行う。入口投影 `.agents/skills/` は全4エージェントの共通配置であり、選択集合が空でない限り（配置前に空選択は拒否される）共通原本（`src/common/skills/`）の `agentdev-*` スキルがジャンクション投影される。Codex 接続領域（`.agents/agentdev/codex`）の接続投影は `-AgentHosts` で Codex が選択された場合に配置される。本領域は repo 内で検証可能な接続のみを配置する。GitHub 操作はホスト接続領域の adapter（`github/`）が共通の agentdev_gh 操作契約を gh（既存の gh CLI runner）に接続して行う（実行経路は gh 固定。案内は共通案内スキル `agentdev-host-github-guidance`）。gh CLI の既存の認証を使い、認証または権限が不足する場合は GitHub 操作を利用者の判断まで停止する。
+導入先への投影は installer が行う。入口投影 `.agents/skills/` は全4エージェントの共通配置であり、選択集合が空でない限り（配置前に空選択は拒否される）共通原本（`src/common/skills/`）の `agentdev-*` スキルがジャンクション投影される。Codex 接続領域（`.agents/agentdev/codex`）の接続投影は `-AgentHosts` で Codex が選択された場合に配置される。本領域は repo 内で検証可能な接続のみを配置する。GitHub 操作はホスト接続領域の adapter（`github/`）が共通の agentdev_gh 操作契約を gh（既存の gh CLI runner）に接続して行う（実行経路は gh 固定。案内は共通案内スキル `agentdev-issue-management`）。gh CLI の既存の認証を使い、認証または権限が不足する場合は GitHub 操作を利用者の判断まで停止する。
 
 ## 拘束条件
 

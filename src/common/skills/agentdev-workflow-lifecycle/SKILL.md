@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-lifecycle
-description: Owns workflow phases, SSoT transitions, work_type classification, and command mappings; use when determining phases.
+description: Owns workflow phases, SSoT transitions, work_type classification, command mappings, review rejection routing and typing.
 ---
 
 # AgentDevFlow ライフサイクルスキル
@@ -111,11 +111,30 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 - auto-close 回避: GitHub の auto-close キーワード（`close` / `closes` / `fix` / `fixes` / `resolve` / `resolves` 等およびこれらを含む複合語〔`case-close` 等のコマンド名を含む〕）と `#N`（Issue 番号参照）を近接させない。コマンド名と Issue 番号は分離し、`#` 記号による近接参照を避ける（例: `case-close for Issue N`。`(case-close #N)` のような括弧内併記をしない）
 - 意図的なクローズ表記（`fixes #123` 等）の運用は維持する。本節が対象とするのは auto-close キーワードを含む複合語と `#N` の近接併存のみである
 
+## レビュー後ルーティング（レビューNG時の次コマンド推論）
+
+レビューNG時の対応フロー、次コマンド推論ルール、拒否タイプ分類を提供する（レビュー後ルーティングの知識を本スキルが併せて提供する）。
+本スキル自身は workflow STEP を所有せず、case-run / case-revise の各 Workflow Skill が所有する STEP から参照される。
+
+### 対象コマンド
+
+| コマンド | 使用目的 |
+|----------|----------|
+| case-run | レビューNG対応フロー参照 |
+| case-revise | レビューNG後の再合意済み Definition 変更反映フロー参照 |
+
+### ルーティング結果と Input Resolution
+
+レビュー NG 時の次コマンド推論結果は、呼出元 STEP から次 STEP への遷移入力として扱われる。
+Input Resolution は永続状態の優先順位（`<foundations/durable-state-and-recovery>` Design）に従い、ルーティング結果は自然言語の引き継ぎのみに依存せず、Issue ラベル、PR 番号等の identifier と組み合わせて復元される。
+STEP reference 8 要素、STEP 識別子、永続状態復元契約は `<foundations/durable-state-and-recovery>` Design に従う。
+
+レビューNG理由の定義、対応フロー、レビューNGコメント投稿の詳細は [references/review-ng.md](references/review-ng.md) を、次コマンド推論ルールと Epic関連推論ルールの詳細は [references/next-command-rules.md](references/next-command-rules.md) を参照する。
+
 ## See Also
 
 - **agentdev-issue-management**: Issue作成、更新、リンク、確認の安全手順（操作用Skill）
-- **agentdev-intake-pipeline**: intake抽出、promote review/分類/整形/振り分け基準
-- **agentdev-backlog-integration**: backlog-review統合、分割判定、矛盾検出、RU生成
-- **agentdev-req-structure-diagnostics**: inspect-docs/ REQ構造診断基準
-- **agentdev-workflow-routing**: レビューNG時の対応フロー、次コマンド推論
-- **agentdev-workflow-orchestration**: case-run状態機械、自律修正ループ
+- **agentdev-workflow-intake-promote**: intake抽出、promote review/分類/整形/振り分け基準（公開知識節）
+- **agentdev-workflow-backlog-auto**: backlog-review統合、分割判定、矛盾検出、RU生成（公開知識節）
+- **agentdev-workflow-inspect-docs**: REQ構造診断基準（公開知識節）
+- **agentdev-workflow-case-run**: case-run状態機械、自律修正ループ、委譲契約

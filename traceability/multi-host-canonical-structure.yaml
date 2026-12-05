@@ -86,7 +86,7 @@ implementation:
     - REQ-099-035
   src/common/skills/agentdev-skill-resolution/scripts/src/command-entry.ts:
     - REQ-099-022
-  src/common/skills/agentdev-host-github-guidance/SKILL.md:
+  src/common/skills/agentdev-issue-management/references/host-adapter-guidance.md:
     - REQ-099-023
     - REQ-099-028
     - REQ-099-024

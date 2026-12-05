@@ -39,7 +39,7 @@ inbox/ → promoted/（採用 item の inbox 元ファイルは削除）
 
 | 前工程の生成物 | 実行主体 | 出力 |
 |----------|------|------|
-| ユーザー手動入力・クローズ済み Issue/PR の残課題抽出 | 会話経由の intake capture（`agentdev-intake-pipeline` スキル） | `inbox/` |
+| ユーザー手動入力・クローズ済み Issue/PR の残課題抽出 | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節） | `inbox/` |
 | `inbox/` | intake-promote workflow（backlog-auto stage 2 が駆動） | `promoted/`（inbox 元ファイルは削除） |
 
 ### 各ディレクトリの役割
@@ -129,7 +129,7 @@ RU は一時成果物であり、永続化未完了の場合は残置する。
 
 ## 追跡Issue（別系統）
 
-追跡Issue（会話経由の `agentdev-issue-tracking` スキル利用）は、開発中の未解決事項を管理する Intake / Learning とは別系統の課題管理である。
+追跡Issue（会話経由の `agentdev-issue-management` スキル利用）は、開発中の未解決事項を管理する Intake / Learning とは別系統の課題管理である。
 
 - **管理単位**: GitHub Issue（role: tracking）。docs/ 配下に課題ファイルの文書種別は設けない（REQ-049）
 - **操作**: 起票、検索・参照、更新、コメント追加、保留、再評価、実行準備完了、解決、反映確認、クローズ、再オープン。読み書きは Custom Tool `agentdev_gh` の操作契約経由で行う

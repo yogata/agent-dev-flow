@@ -10,7 +10,7 @@
 - `agentdev-issue-management`: Issue 操作の安全手続き、Issue 更新時の前後内容比較、テンプレート構造維持の確認
 - `agentdev-workflow-templates`: Issue 本文 / PR 本文 / 完了報告テンプレート選定、実行識別情報セクション形式、【必須】セクション維持
 - `agentdev-workflow-lifecycle`: work_type 判定基準
-- `agentdev-workflow-orchestration`: capture 境界の Split Rule、deviation capture 委譲
+- `agentdev-workflow-case-run`: capture 境界の Split Rule、deviation capture 委譲
 - `agentdev-traceability`: coverage / impact による Definition 変更の影響再評価候補の確認（fail-open。候補提供であり最終判断ではない）
 - Custom Tool `agentdev_gh`: GitHub I/O 境界（issue_read、issue_update、issue_create、pr_read、pr_create、comment_create。VERIFY は Tool 内部）
-- `agentdev-learning-capture` / `agentdev-intake-pipeline`: deviation capture 委譲（実観測時）
+- `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote`: deviation capture 委譲（実観測時）

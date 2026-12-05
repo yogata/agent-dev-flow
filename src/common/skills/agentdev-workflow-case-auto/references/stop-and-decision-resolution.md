@@ -128,7 +128,7 @@ user-decision-required（adversarial-review 由来）は停止伝播に付随す
 
 ## 関連 Capability Skill
 
-- `agentdev-workflow-orchestration`: capture 境界、bg task 破棄検知時の回復
+- `agentdev-workflow-case-run`: capture 境界、bg task 破棄検知時の回復
 - `agentdev-adversarial-review`: 停止伝播のみ受領（case-auto は直接起動しない）、再 review 条件・停止条件の正
 - `agentdev-project-extensions`: case-auto command Design extension 経由（停止伝播契約、bounded parent decision resolution）
 

@@ -29,7 +29,7 @@ req-define の委譲契約セクションは、各委譲について実行主体
 
 | 分類 | 意味 | 例 |
 |---|---|---|
-| adapter skill | 委譲契約、プロンプト構成、起動仕様をカプセル化した skill | `agentdev-case-run-execution-adapter` |
+| adapter skill | 委譲契約、プロンプト構成、起動仕様をカプセル化した skill | `agentdev-workflow-case-run` |
 | command | `/agentdev/*` 公開コマンド自体を起動主体として扱う場合 | `case-open` / `case-ready` / `case-revise` |
 | subagent | 委譲で起動されるエージェント型 | 実行担当サブエージェント（AGENTS.md で選定） |
 | harness | case-run 実行ハーネス（外部実行基盤） | 外部実行基盤（AGENTS.md で選定） |

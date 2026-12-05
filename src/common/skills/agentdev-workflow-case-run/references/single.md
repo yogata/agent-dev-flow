@@ -99,8 +99,8 @@
 - `agentdev-git-worktree`: worktree 作成、worktree 内判定ヘルパー
 - `agentdev-epic-tracker`: 親Epic 実行構成表の子状態更新
 - `agentdev-quality-gates`: QG-3 前置 staleness check
-- `agentdev-workflow-orchestration`: 再開フェーズ判定
-- `agentdev-req-analysis`: チェックボックス品質基準
+- 本スキル「再開プロトコル（resume protocol）」節: 再開フェーズ判定
+- `agentdev-workflow-req-define`: チェックボックス品質基準
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）
 
@@ -110,11 +110,11 @@
 
 ## 関連ガイドライン
 
-- **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（L-014、PR #1140 / #1139 Epic #1138 由来。詳細は `agentdev-req-analysis` 参照）
+- **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（L-014、PR #1140 / #1139 Epic #1138 由来。詳細は `agentdev-workflow-req-define` 参照）
 - **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: 検証・比較系タスク（Issue 本文読取、検証結果の文字列突合、stdout 退避等）で PowerShell 経由の gh / git 出力を扱う場合の防御手順（Issue #2634 の4障害事例由来）。PowerShell はネイティブコマンド（gh、git）の UTF-8 出力をコンソールコードページ（cp932）でデコードするため、パイプ・変数キャプチャ・リダイレクト経由の文字列処理で mojibake と静かな情報欠落が発生する:
   - (1) Issue/PR 書き込み系: gh CLI 書き込み操作（Issue 本文更新等の body-file 渡し）では UTF-8 ファイル文字化けが発生した事例があるため、UTF-8 (BOM なし) JSON ファイル渡しと読み戻し検証が Tool 実装の内側に隠蔽された Custom Tool `agentdev_gh` 経路へ標準化済みである。Issue/PR 操作は Custom Tool `agentdev_gh` を標準とし、gh 書き込み系の直接実行は行わない。書き込み後の検証は Tool の VERIFY 手順（読み戻し検証）で行う
   - (2) gh 読み取り系: `--jq` は複数行文字列を正しく扱えない事例がある（実際の文字数より大幅に少なく取得される）。`--json` 全体取得 + `ConvertFrom-Json` パースへ標準化する。`--jq` は単一行フィールドに限定し、取得結果の文字数突合 VERIFY を必須とする
   - (3) 退避・書き戻し: stdout 直接パイプ・変数キャプチャで多バイト文字列を受け取らない。UTF-8 明示のファイル退避（`Out-File -Encoding utf8`）→ Read ツール参照に置き換える。書き戻しは JSON payload + `gh api --input` に統一する
   - (4) git 出力解析: `[Console]::OutputEncoding` の UTF-8 設定に加え、生バイト系コマンド（`git grep` 等の件数カウント）によるクロスチェックを行う。Windows 環境での git 出力処理の詳細は `agentdev-git-worktree` の「Windows git 出力のエンコーディング処理」（`references/git-common-procedures.md`）を参照する
   - **静かな欠落の運用指針**: エンコーディング破損と情報欠落は例外を投げず、部分的な成功として通過する。検証・比較系タスクでは、取得文字数と件数の突合を検証手順に含め、欠落の疑義を検証結果に残す
-- **エラー処理**: エラー発生時の対応は `agentdev-workflow-orchestration` に従う。result が blocked/failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントをユーザーに報告する
+- **エラー処理**: エラー発生時の対応は本スキル公開知識節「case-run オーケストレーション知識」に従う。result が blocked/failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントをユーザーに報告する

@@ -56,8 +56,8 @@ canonical Definition に実変更がある場合のみ設計PRを作成する。
 
 - 事前設定確認（REQ-030-018）: GitHub Issue・PR を利用する場合、DEC-050 に従い `gh repo view --json deleteBranchOnMerge` で設定を照会する。照会は読み取り専用の環境確認であり、`agentdev_gh` のカタログ操作は追加しない。設定無効と照会不能は区別して警告し、警告後に Root Case の本文候補を生成する。操作の認証・権限・必要な読み書きが成立しない場合は安全契約に従って停止する。ローカル版では設定を照会しない。
 - GitHub I/O: Root Case 作成、設計PR作成（Custom Tool `agentdev_gh` 操作契約。Tool 内 VERIFY 付き）
-- deviation capture: case-open 実行中に実観測した deviation を agentdev-learning-capture skill または
-  agentdev-intake-pipeline（自動capture向け item 生成操作）へ委譲して保存する（REQ-030-011）。
+- deviation capture: case-open 実行中に実観測した deviation を agentdev-workflow-learning-promote skill または
+  agentdev-workflow-intake-promote（自動capture向け item 生成操作）へ委譲して保存する（REQ-030-011）。
   保存先は capture-boundaries.md の Split Rule に従う。
 - git 永続化: capture 成果物を明示パス指定（並列実行安全ステージング規律）で commit / push する。
 - 完了報告: 保存した capture 成果物のパス・分類・保存結果を `Capture結果` 小節に含める。
@@ -136,7 +136,7 @@ case-open が使用する検査ツール（[integrity-contracts.md](../integrity
 - Root Case 本文、PR 本文の文字列変数での持ち回り、親エージェントによる本文再構成の禁止
 - スイープ操作（`git add -A` / `git add .` / `git commit -a` / `git checkout .` / `git reset --hard` / `git stash` 等）の実行（並行作業隔離と 1-writer 検知規律は REQ-030-017）
 - 明示パス指定以外のステージ、コミット（REQ-030-017）
-- intake / learning capture パイプライン自体の操作（保存は agentdev-learning-capture / agentdev-intake-pipeline 委譲内で行い、case-open 自身は直接変更しない）
+- intake / learning capture パイプライン自体の操作（保存は agentdev-workflow-learning-promote / agentdev-workflow-intake-promote 委譲内で行い、case-open 自身は直接変更しない）
 
 ## 検証観点
 
@@ -182,7 +182,7 @@ case-open が使用する検査ツール（[integrity-contracts.md](../integrity
 - `agentdev-issue-management` skill（Issue 操作、テンプレート充足）
 - `agentdev-workflow-templates` skill（テンプレート選定、実行識別情報・レビュー判断セクション規約）
 - `agentdev-workflow-lifecycle` skill（work_type、ラベル付与、引き継ぎ停止判定）
-- `agentdev-learning-capture` / `agentdev-intake-pipeline` skill（deviation capture 委譲）
+- `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote` skill（deviation capture 委譲）
 - Custom Tool `agentdev_gh`（GitHub I/O 操作契約。[custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)）
 - REQ-030（case-open 実行契約）
 - REQ-061（case-ready 実行契約）

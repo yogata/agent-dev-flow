@@ -87,7 +87,7 @@ Decision 対象となる判断を REQ/Design/guide のみとして扱う判断�
 - 長期間有効な技術選定: 一時的な仕様ではなく、将来の実装、運用判断を拘束する選定である
 
 予防策として、req-define は Decision 不要と判断した場合でも除外基準と根拠事実を記録すること。
-上記リスク指標のいずれかに該当する場合、`agentdev-req-analysis` の Decision 閾値と `agentdev-decision-file-manager` の除外基準（作成できない 10 条件）を再適用し、Decision 不要の理由が技術判断不在、仕様変更のみ等に明確に該当することを確認すること。
+上記リスク指標のいずれかに該当する場合、`agentdev-workflow-req-define` の Decision 閾値と `agentdev-decision-file-manager` の除外基準（作成できない 10 条件）を再適用し、Decision 不要の理由が技術判断不在、仕様変更のみ等に明確に該当することを確認すること。
 
 ---
 

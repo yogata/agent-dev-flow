@@ -14,10 +14,10 @@
 | Root Case Issue がある | `/agentdev/case-auto`（Root Case 指定） | 実装済みブランチ + PR |
 | Root Case Issue があり PR が未マージ | `/agentdev/case-auto`（内部 lifecycle の case-close 段階） | マージ済み + クローズ済み |
 | 再合意済み Definition の変更を既存 Case に反映 | `/agentdev/case-auto`（例外経路 case-revise → case-ready を駆動） | Amendment と再確定済み Definition |
-| 具体的な作業候補を収集したい | 会話で intake item として蓄積（`agentdev-intake-pipeline` スキル。backlog-auto の intake 系統で処理） | inbox 項目 |
+| 具体的な作業候補を収集したい | 会話で intake item として蓄積（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節。backlog-auto の intake 系統で処理） | inbox 項目 |
 | 再発防止知見を蓄積したい | `learning-capture`（スキル） | inbox/ エントリ |
 | RU がある | `/agentdev/req-define` | 要件doc（draft） |
-| 未解決事項を課題として追跡したい | 会話で追跡Issue として操作（`agentdev-issue-tracking` スキル。Tool 操作契約経由） | 追跡Issue |
+| 未解決事項を課題として追跡したい | 会話で追跡Issue として操作（`agentdev-issue-management` スキル。Tool 操作契約経由） | 追跡Issue |
 | 要件docから Root Case 確立〜マージまでを一括実行したい / 既存 Root Case Issue の番号、URL から再開したい | `/agentdev/case-auto` | マージ済み + クローズ済み |
 | backlog整理サイクル（検出→昇格→統合）を1回で実行したい | `/agentdev/backlog-auto` | 検出事項、採用済み成果物、`RU-*.md` |
 | backlog整理サイクルからパッチリリース作成までを一気通貫で接続実行したい | `/agentdev/backlog-auto`（一気通貫実行） | 一気通貫の実行結果報告（全体完了判定結果、リリース結果または保留理由） |
@@ -72,7 +72,7 @@ work_type（bugfix / feature / maintenance / docs_chore）による固定判定�
 
 - 各コマンドの入出力の詳細は [要件定義 → Case実行フロー](req-case-flow.md) を参照
 - Intake / Learning パイプラインの詳細は [Intake / Learning / Backlog フロー](intake-learning-backlog-flow.md) を参照
-- 追跡Issue（会話経由の `agentdev-issue-tracking` スキル利用）は Intake / Learning、Decision、RU とは別系統の課題管理である。詳細は [Intake / Learning / Backlog フロー](intake-learning-backlog-flow.md) の「追跡Issue（別系統）」節を参照
+- 追跡Issue（会話経由の `agentdev-issue-management` スキル利用）は Intake / Learning、Decision、RU とは別系統の課題管理である。詳細は [Intake / Learning / Backlog フロー](intake-learning-backlog-flow.md) の「追跡Issue（別系統）」節を参照
 - `/agentdev/case-auto` は標準実行コマンド。要求入口 2 つ（`/agentdev/req-define`、`/agentdev/backlog-auto`）から合流する標準経路（`/agentdev/req-define` → `/agentdev/case-auto`）を構成する
 - `/agentdev/backlog-auto` は backlog 整理サイクル（検出→昇格→統合）を1回で実行する backlog-driven の要求入口。承認確定した RU 一式がある場合、一気通貫実行として `/agentdev/req-define` → `/agentdev/case-auto` へ自動接続し、一式全体の完了判定とパッチリリース作成まで進める（利用者判断境界は維持。手動の `/agentdev/req-define` 起動も従来どおり利用可能）
 - inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review は公開コマンドではなく、backlog-auto が Workflow Skill として駆動する内部 workflow である（単独の公開起動入口は持たない）

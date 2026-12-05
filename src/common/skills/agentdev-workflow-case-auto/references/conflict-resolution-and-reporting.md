@@ -32,7 +32,7 @@ PR マージコンフリクト発生時は、以下3レベルのエスカレー�
 | Level 2 | case-auto | 両PR の diff を読み取りコンフリクト箇所を特定しコンフリクト文脈を付けてインライン case-run を再実行、最大2回（元の並列実行を含む計3回の case-run 実行） | Level 3 へ |
 | Level 3 | case-auto | マージ順序変更、blocked 単位の隔離 | 停止（STEP-4 停止条件 (8)） |
 
-Level 2 コンフリクト文脈付きインライン case-run 再実行、Level 3 オーケストレーション級判断、発生元非依存、停止条件の段階化の詳細は `agentdev-workflow-orchestration` を参照。
+Level 2 コンフリクト文脈付きインライン case-run 再実行、Level 3 オーケストレーション級判断、発生元非依存、停止条件の段階化の詳細は `agentdev-workflow-case-run` の公開知識節「case-run オーケストレーション知識」を参照。
 
 ### Result
 
@@ -68,8 +68,8 @@ Level 2 コンフリクト文脈付きインライン case-run 再実行、Level
 
 ## 関連 Capability Skill
 
-- `agentdev-workflow-orchestration`: コンフリクト解消 Level 2/3 詳細、オーケストレーション級判断、停止条件の段階化、bg task 破棄検知時の回復
-- `agentdev-case-run-execution-adapter`: Level 2 インライン case-run 再実行時の委譲契約
+- `agentdev-workflow-case-run`: コンフリクト解消 Level 2/3 詳細、オーケストレーション級判断、停止条件の段階化、bg task 破棄検知時の回復
+- `agentdev-workflow-case-run` の公開知識節「実行担当委譲契約（外部実行アダプター）」: Level 2 インライン case-run 再実行時の委譲契約
 - `agentdev-git-worktree`: コンフリクト解消 rebase パス補助、並列実行安全ステージング
 - `agentdev-epic-tracker`: Epic Issue 本文実行構成表（読取のみ、Epic テーブル単一書き手制約）
 

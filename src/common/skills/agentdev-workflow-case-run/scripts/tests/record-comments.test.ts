@@ -23,7 +23,7 @@ import {
 const repoRoot = join(import.meta.dir, "..", "..", "..", "..", "..", "..");
 const caseRunSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "utf8");
 const caseCloseSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-close", "SKILL.md"), "utf8");
-const adapterSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "SKILL.md"), "utf8");
+const adapterSkill = caseRunSkill;
 const templatesSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-templates", "SKILL.md"), "utf8");
 
 function templateBody(kind: (typeof RECORD_KINDS)[number]): string {

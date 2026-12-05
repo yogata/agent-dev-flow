@@ -48,8 +48,7 @@ baseline 件数は次の2軸で明記する。
 抽出元は integrity 検査の warning level であり、マッチ単位・ファイル単位の件数は下記リストの実項目数から導出する。
 
 1. `src/opencode/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md`:110:gh CLI 直接呼出し（`gh pr view`）:IR-053 (gh-direct-invocation)
-2. `src/opencode/skills/agentdev-inspect-skills/SKILL.md`:63:`docs/designs/` 参照:IR-055 (runtime-unresolved-reference, heuristic)
-3. `src/opencode/skills/agentdev-req-analysis/references/investigation-scope-refinement.md`:55:`docs/designs/` 参照:IR-055 (runtime-unresolved-reference, heuristic)
+2. `src/common/skills/agentdev-workflow-req-define/references/investigation-scope-refinement.md`:50:`docs/designs/` 参照:IR-055 (runtime-unresolved-reference, heuristic)
 
 ## 関連
 

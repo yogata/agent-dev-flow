@@ -7,7 +7,7 @@
 // 持たず、gh の認証・権限が不足する場合は GitHub 操作の前に停止する。
 // agent は本ファイルを導入先リポジトリ root から bun で起動する:
 //   bun .agents/agentdev/antigravity/github/agentdev-gh-adapter.ts --input request.json
-// （起動手順の案内は agentdev-host-github-guidance スキルが所有する）
+// （起動手順の案内は agentdev-issue-management スキルが所有する）
 
 import * as fs from "node:fs";
 import {

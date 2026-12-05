@@ -75,7 +75,7 @@ Issue に基づいて実装し、PR を作成する内部 lifecycle 段階（cas
 | クリーンアップ | 委譲結果の処理、worktree クリーンアップ |
 
 > **委譲フェーズのサブエージェント作業**: Plan 策定、実装、テスト、docs/designs 整合性確認は委譲内の実行担当サブエージェントの作業である。
-> 実装方針の形成は case-run 本体ではなく、`agentdev-case-run-execution-adapter` の委譲契約内（REQ-015-010）で行う。
+> 実装方針の形成は case-run 本体ではなく、`agentdev-workflow-case-run` スキルの公開知識節「実行担当委譲契約（外部実行アダプター）」の委譲契約内（REQ-015-010）で行う。
 
 > **完了条件チェックボックスは case-close の責務**: case-run は完了条件チェックボックスの更新を case-close に委ねる。
 > チェックボックスの評価、更新は case-close QG-4 で行う。
@@ -84,7 +84,7 @@ Issue に基づいて実装し、PR を作成する内部 lifecycle 段階（cas
 
 検証失敗時（ローカル検証、CI/CD 検証）、ユーザー判断を待たずに実装フェーズへループバックし修正を試みる。最大各3回。
 
-現行の case-run STEP 構成、自律修正ループと CI 対応ループの停止条件の正は、REQ-031（case-run 実行契約）と `agentdev-workflow-orchestration` スキルが所有する。
+現行の case-run STEP 構成、自律修正ループと CI 対応ループの停止条件の正は、REQ-031（case-run 実行契約）と `agentdev-workflow-case-run` スキルの公開知識節「case-run オーケストレーション知識」が所有する。
 
 ## case-close
 

@@ -1,4 +1,0 @@
-component: agentdev-doc-diagnostics
-implementation:
-  src/common/skills/agentdev-doc-diagnostics/references/diagnostic-categories.md:
-    - REQ-036-026

@@ -89,9 +89,9 @@ backlog-review が付与する `tentative_classification`（現行の暫定分�
 修正の要否を検討する際、実現面（ソースコード、スクリプト、スキル定義ファイル等の変更）と Design 面（docs/designs/ 配下の文書変更）の両面を分析し、各面の修正対象と修正内容を明示する。
 片面のみの分析で修正要否を断定しない。
 
-#### agentdev-req-analysis SKILL 連携
+#### agentdev-workflow-req-define SKILL 連携
 
-上記手順の詳細（質問運用ルール、分析フレーム選択基準）は `agentdev-req-analysis` SKILL（共通原本 `src/common/skills/agentdev-req-analysis/SKILL.md`。実行時投影先は `.opencode/skills/agentdev-req-analysis/`）の「質問運用ルール」「要件分析観点」セクションに反映する。
+上記手順の詳細（質問運用ルール、分析フレーム選択基準）は `agentdev-workflow-req-define` SKILL（共通原本 `src/common/skills/agentdev-workflow-req-define/SKILL.md`。実行時投影先は `.opencode/skills/agentdev-workflow-req-define/`）の「質問運用ルール」「要件分析観点」セクションに反映する。
 本 Design は手順の要件を定義し、SKILL は実装詳細を定義する（原本 src → 配置先 .opencode の文書間投影規則に準拠）。
 
 ### 記述単位・寿命の判定項目追加

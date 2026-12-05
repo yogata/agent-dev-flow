@@ -26,10 +26,10 @@ REQ 操作、Decision 操作、Design 内容推論、accepted 昇格判断、ユ
 | `search-target-area.ts` 呼出契約 | ✓ | |
 | REQ 番号採番、REQ ファイル操作 | | `agentdev-req-file-manager` |
 | Decision 番号採番、Decision ファイル操作 | | `agentdev-decision-file-manager` |
-| Design 内容の新規推論 | | `agentdev-req-analysis`（req-define 経由） |
+| Design 内容の新規推論 | | `agentdev-workflow-req-define` |
 | accepted 昇格判断 | | `case-close` |
 | 共通検証（frontmatter 整合性、エントリ存在、変更範囲） | | `agentdev-artifact-validation` の公開検証契約へ委譲 |
-| docs 横断診断 | | `agentdev-doc-diagnostics` |
+| docs 横断診断 | | `agentdev-workflow-inspect-docs` |
 
 ---
 
@@ -118,7 +118,7 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 - **agentdev-req-file-manager**: REQ ファイル管理（REQ ↔ Design 整合性の境界）
 - **agentdev-decision-file-manager**: Decision ファイル管理
 - **agentdev-artifact-validation**: 共通検証 script の公開検証契約（委譲先）
-- **agentdev-doc-diagnostics**: docs 横断診断
+- **agentdev-workflow-inspect-docs**: docs 横断診断
 - Design ライフサイクルと保存内部責務の導入（本体 Decision 参照）
 - REQ/Design 責務分離、script 所有権（本体 REQ 参照）
 

@@ -1,8 +1,0 @@
-component: agentdev-inspect-skills
-implementation:
-  src/common/skills/agentdev-inspect-skills/references/semantic-diagnostic-perspectives.md:
-    - REQ-036-027
-  src/common/skills/agentdev-inspect-skills/references/spec-operation-contract-consistency.md:
-    - REQ-036-027
-  src/common/skills/agentdev-inspect-skills/references/diagnostic-classes.md:
-    - REQ-125-013

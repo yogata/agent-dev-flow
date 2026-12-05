@@ -6,7 +6,7 @@ implementation:
     - REQ-094-005
     - REQ-094-010
     - REQ-094-011
-  docs/designs/skills/agentdev-doc-diagnostics/references/perspective-registry.md:
+  docs/designs/commands/inspect-docs/references/perspective-registry.md:
     - REQ-094-001
     - REQ-094-004
     - REQ-094-005

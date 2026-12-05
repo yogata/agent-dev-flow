@@ -148,5 +148,5 @@ Decisionテンプレート: @.opencode/skills/`agentdev-decision-file-manager`/t
 
 ## See Also
 
-- **agentdev-req-analysis**: 要件分析におけるDecision閾値判定ブリッジ
+- **agentdev-workflow-req-define**: 要件分析におけるDecision閾値判定ブリッジ
 - **agentdev-req-file-manager**: REQファイル管理（Decision ↔ REQ整合性チェック）

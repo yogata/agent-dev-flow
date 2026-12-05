@@ -51,7 +51,7 @@
 
 ### Purpose
 
-`agentdev-req-analysis` の分析観点に従って網羅し、REQ/Decision/Design 境界を確定する。
+SKILL.md の要件分析の公開知識節の分析観点に従って網羅し、REQ/Decision/Design 境界を確定する。
 
 ### Input Resolution
 
@@ -66,9 +66,9 @@
 
 ### Procedure
 
-詳細ゲート、委譲接続点は `agentdev-req-analysis` の各 Phase を参照。
+詳細ゲート、委譲接続点は [requirement-expansion-gates.md](requirement-expansion-gates.md) と SKILL.md の要件分析の公開知識節を参照。
 
-- **変更影響候補抽出**: 変更影響候補を抽出しドラフトに保持する。キーワード抽出、ファイル列挙・検索の前処理、調査優先対象リスト（ヒント）構築、および複数の読込・検索を伴う実現面・変更影響候補の探索・既存テスト構造の調査は読取専用の探索サブエージェントへ委譲して実行する（詳細は `agentdev-req-analysis`「調査スコープ洗練手順」参照）。実ファイル完全列挙と全件存在確認は機械処理として維持し、完全列挙をキーワード検索で代替せず、調査優先対象をヒントとして扱う規律を前処理委譲後も維持する。探索サブエージェントからの返却は委譲契約の上限目安に従う構造化サマリ（判定要約、関連ファイルパス〔行・節を含む〕、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨）に限定し、生の本文全文や大量の検索結果を判断主体の会話コンテキストへ持ち込まず、取得不能や未確認を成功として扱わない。判断主体はサマリ記載の参照のうち対象パスが確定している単一ファイルの限定的確認だけを直接実行する
+- **変更影響候補抽出**: 変更影響候補を抽出しドラフトに保持する。キーワード抽出、ファイル列挙・検索の前処理、調査優先対象リスト（ヒント）構築、および複数の読込・検索を伴う実現面・変更影響候補の探索・既存テスト構造の調査は読取専用の探索サブエージェントへ委譲して実行する（詳細は [investigation-scope-refinement.md](investigation-scope-refinement.md)「調査スコープ洗練手順」参照）。実ファイル完全列挙と全件存在確認は機械処理として維持し、完全列挙をキーワード検索で代替せず、調査優先対象をヒントとして扱う規律を前処理委譲後も維持する。探索サブエージェントからの返却は委譲契約の上限目安に従う構造化サマリ（判定要約、関連ファイルパス〔行・節を含む〕、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨）に限定し、生の本文全文や大量の検索結果を判断主体の会話コンテキストへ持ち込まず、取得不能や未確認を成功として扱わない。判断主体はサマリ記載の参照のうち対象パスが確定している単一ファイルの限定的確認だけを直接実行する
 調査委譲の全文抽出、並列化、分類ゲート、design 対応事前確認、文書分類妥当性検証、Decision 要否確認ゲート、実行主体分類表、変更誘発境界リスク分析、test strategy 定義、検索系検証の網羅範囲・修正対象列挙一致確認、REQ 新設時の検証対応 3 段確認、REQ 行廃止・移管時の参照残存確認の詳細は [requirement-expansion-gates.md](requirement-expansion-gates.md) を参照する。
 ### Result
 
@@ -107,7 +107,7 @@
 
 `agentdev-decision-file-manager`（manual reference）に従ってDecision判断を記録する。
 既存 Decision の横断検索・重複候補の探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、判断主体は対象パスが確定している単一 Decision ファイルの限定的確認だけを直接実行して Decision 受理判断・重複確認・禁止ゲート判定を確定する。
-各副ステップ（既存Decision重複確認、Decision禁止ゲート、判断根拠記録、作業手段Decision拒否ゲート、Decision番号指定形式 `new:{topic-slug}`）の詳細、委譲接続点は `agentdev-req-analysis` を参照。
+各副ステップ（既存Decision重複確認、Decision禁止ゲート、判断根拠記録、作業手段Decision拒否ゲート、Decision番号指定形式 `new:{topic-slug}`）の詳細、委譲接続点は [requirement-expansion-gates.md](requirement-expansion-gates.md) を参照。
 
 ### Result
 
@@ -133,7 +133,7 @@
 ## 関連 Capability Skill
 
 - `agentdev-req-file-manager`: 照合方法論
-- `agentdev-req-analysis`: 分析観点、detailed gates、Decision要否確認ゲートの助言委譲（アーキテクチャ助言サブエージェントへの委譲契約）
+- SKILL.md の要件分析の公開知識節: 分析観点、detailed gates、Decision要否確認ゲートの助言委譲（アーキテクチャ助言サブエージェントへの委譲契約）
 - `agentdev-decision-file-manager`: Decision判断基準
 
 関連ガードレールの一覧は [requirement-expansion-gates.md](requirement-expansion-gates.md) を参照する。
