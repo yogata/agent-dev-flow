@@ -62,7 +62,7 @@ stage 2 の系統別結果状態から backlog-review の開始可否を判定�
 ### Purpose
 
 backlog-review を実行し、採用済み成果物の分析、統合、ユーザー承認を経た RU 生成を行う。
-工程内部の手続きは `agentdev-workflow-backlog-review` が正規の処理主体である。
+工程内部の手続きは本 Workflow Skill の backlog-review 工程が正規の処理主体である。orchestration stage は backlog-review 工程を名レベルで委譲し、分類、評価、昇格、RU 生成の内部ロジックを本 STEP に取り込まない。
 
 ### Input Resolution
 
@@ -77,7 +77,7 @@ backlog-review を実行し、採用済み成果物の分析、統合、ユー�
 
 ### Procedure
 
-`agentdev-workflow-backlog-review` を権威情報源として backlog-review を実行する（引数なし、全ディレクトリの採用済み成果物が対象。実行前から存在する promoted を含む）。
+本 Workflow Skill の backlog-review 工程（SKILL.md「backlog-review 工程」節）を名レベルで委譲して backlog-review を実行する（引数なし、全ディレクトリの採用済み成果物が対象。実行前から存在する promoted を含む）。
 
 backlog-review の HITL（RU 作成承認）、矛盾検出時のユーザー指示待機、破壊的変更の明示承認を backlog-review 側の所有する境界として維持する。
 stage 3 は単独実行であるため直列化キューは使用しない。
@@ -102,7 +102,7 @@ stage 3 は単独実行であるため直列化キューは使用しない。
 
 ### Resume-Idempotency
 
-- 再開点の再構成は `agentdev-workflow-backlog-review` の既存 STEP model 再開契約（promoted/ 残存成果物、RU 実ファイルと frontmatter）に委譲する
+- 再開点の再構成は本 Workflow Skill の backlog-review 工程の再開契約（工程単位の resume point。promoted/ 残存成果物、RU 実ファイルと frontmatter）に従う
 
 ## STEP-6: 完了報告
 

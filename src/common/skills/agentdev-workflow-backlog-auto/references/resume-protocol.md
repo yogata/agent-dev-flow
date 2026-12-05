@@ -1,6 +1,6 @@
 # 再開プロトコル（永続状態による再開・backlog-review）
 
-本ファイルは agentdev-workflow-backlog-review SKILL.md「再開プロトコル」節の分担資料であり、永続状態による current STEP 再構成の優先順位と再構成規則を扱う。
+本ファイルは `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節「再開プロトコル」の分担資料であり、永続状態による current STEP 再構成の優先順位と再構成規則を扱う。
 
 ## 再開プロトコル（永続状態による再開）
 

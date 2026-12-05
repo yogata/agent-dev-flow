@@ -1,6 +1,6 @@
 # STEP 詳細: 矛盾検出 / RU 生成・成果物削除 / Git 永続化・完了報告（backlog-review）
 
-> 本 reference は `agentdev-workflow-backlog-review` SKILL.md の制御平面（STEP 一覧）STEP-6〜STEP-7 詳細である。
+> 本 reference は `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節の制御平面（STEP 一覧）STEP-6〜STEP-7 詳細である。
 > SKILL.md は control plane として STEP 遷移を管理し、本 reference は各 STEP の実行詳細を提供する。
 
 ## 目次
@@ -17,7 +17,7 @@
 ### Input Resolution
 
 - STEP-5 で承認確定した RU 構成案（中断時は promoted/ 実ファイルから再構築する）
-- 矛盾検出ロジック、出力形式は `agentdev-backlog-integration` の公開操作契約に従う
+- 矛盾検出ロジック、出力形式は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
 - STEP-4 の review で指摘された矛盾は本 STEP へ引き継がれる（矛盾の判定、partial success 扱い、ユーザー追加判断への委ねは本 STEP の既存ロジックが正）
 
 ### Preconditions
@@ -59,9 +59,9 @@ RU を生成し、承認済みの docs/knowledge/ 知識文書保存を実行し
 ### Input Resolution
 
 - STEP-5 で承認確定した RU 構成案、STEP-6 の矛盾検出結果（durable state: promoted/ 実ファイル、RU-ID）
-- RU 生成ルール、frontmatter スキーマ、depends_on 検証は `agentdev-backlog-integration` の公開操作契約に従う
-- docs/knowledge/ 知識文書保存・知識の削除・保留の実行境界は `agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
-- docs/knowledge/ 直接保存手順の正規原本は backlog-review Design「learning 由来プロジェクト知識の docs/knowledge/ 直接保存」節、操作種別判定基準は `agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
+- RU 生成ルール、frontmatter スキーマ、depends_on 検証は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
+- docs/knowledge/ 知識文書保存・知識の削除・保留の実行境界は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
+- docs/knowledge/ 直接保存手順の正規原本は backlog-review Design「learning 由来プロジェクト知識の docs/knowledge/ 直接保存」節、操作種別判定基準は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
 - session由来RU の生成形式は一時成果物ライフサイクル要件と artifact-contracts Design「RU アーティファクト契約（session由来RU）」セクションを正規原本とする
 
 ### Preconditions
@@ -73,7 +73,7 @@ RU を生成し、承認済みの docs/knowledge/ 知識文書保存を実行し
 ### Procedure
 
 1. RU 構成案に基づき `.agentdev/backlog/req-units/RU-*.md` を生成する（frontmatter: `source_type`, `generated_by`, `generated_at`, `status`, `depends_on`, `tentative_classification`, `sources` / 本文: Sources, Source Summary, 統合理由, 要件化の方向）
-   - **採番の git 履歴検査（生成の前置・fail-closed）**: `agentdev-backlog-integration` の RU 生成採番規則に従い、採番の前に git 履歴検査（`git log --all` 相当、消費済み・削除済み RU 番号を含む使用済み集合の収集）を実行する。履歴検査が実行できない環境では採番を確定せず、履歴検査不能の理由（実行した手段と失敗内容）を報告して停止する（履歴検査不能を検査済みとして扱わない）
+   - **採番の git 履歴検査（生成の前置・fail-closed）**: `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の RU 生成採番規則に従い、採番の前に git 履歴検査（`git log --all` 相当、消費済み・削除済み RU 番号を含む使用済み集合の収集）を実行する。履歴検査が実行できない環境では採番を確定せず、履歴検査不能の理由（実行した手段と失敗内容）を報告して停止する（履歴検査不能を検査済みとして扱わない）
    - **履歴検査実施記録**: 履歴検査の実施（実行手段、収集した使用済み番号の範囲、衝突の有無、確定した提案番号）を進捗記録（Evidence）に残す。衝突により採番を進めた場合は代替番号の決定根拠も記録する
 2. session由来RU（`source_type: chat`、`generated_by: session`）の場合は、正規原本（一時成果物ライフサイクル要件、artifact-contracts Design「RU アーティファクト契約（session由来RU）」）へ委譲した要件（二段階承認、frontmatter 必須フィールド、`agreement_confirmed_at`、session 論理URI、RU 本文必須8セクション、永続ID 採番）に従う
 3. depends_on 検証を実行する（RU-ID のみ許容、unresolved、循環の検証）

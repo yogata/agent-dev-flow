@@ -27,11 +27,11 @@ function findRepoRoot(start: string): string {
 
 const REPO_ROOT = findRepoRoot(import.meta.dir);
 const INTEGRATION = fs.readFileSync(
-  path.join(REPO_ROOT, "src", "common", "skills", "agentdev-backlog-integration", "references", "integration-judgment.md"),
+  path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-backlog-auto", "references", "integration-judgment.md"),
   "utf-8",
 );
 const PERSISTENCE = fs.readFileSync(
-  path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-backlog-review", "references", "contradiction-ru-and-persistence.md"),
+  path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-backlog-auto", "references", "contradiction-ru-and-persistence.md"),
   "utf-8",
 );
 

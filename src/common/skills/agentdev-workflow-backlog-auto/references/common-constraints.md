@@ -1,13 +1,13 @@
 # 共通制約（backlog-review）
 
-本ファイルは agentdev-workflow-backlog-review SKILL.md「共通制約」節の分担資料であり、RU フォーマット、session由来RU、docs/knowledge/ 知識文書保存、削除条件、git 永続化、完了報告等の共通制約を扱う。
+本ファイルは `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節「共通制約」の分担資料であり、RU フォーマット、session由来RU、docs/knowledge/ 知識文書保存、削除条件、git 永続化、完了報告等の共通制約を扱う。
 
 ## 共通制約
 
-- **RU フォーマット**: RU-*.md の構造（frontmatter: `source_type`, `generated_by`, `generated_at`, `status`, `depends_on`, `tentative_classification`, `sources` / 本文: Sources, Source Summary, 統合理由, 要件化の方向）は `agentdev-backlog-integration` を正とする。`tentative_classification` は document-model Design（extension 経由）の文書7分類モデル（REQ、挙動Design、カタログDesign、guide、learning維持、作業記録、対象外）のいずれかを記録する。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本 workflow は確定しない
+- **RU フォーマット**: RU-*.md の構造（frontmatter: `source_type`, `generated_by`, `generated_at`, `status`, `depends_on`, `tentative_classification`, `sources` / 本文: Sources, Source Summary, 統合理由, 要件化の方向）は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」を正とする。`tentative_classification` は document-model Design（extension 経由）の文書7分類モデル（REQ、挙動Design、カタログDesign、guide、learning維持、作業記録、対象外）のいずれかを記録する。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本 workflow は確定しない
 - **session由来RU**: `source_type: chat` かつ `generated_by: session` の RU は、一時成果物ライフサイクル要件と artifact-contracts Design「RU アーティファクト契約（session由来RU）」セクションを正規原本とする（frontmatter 必須フィールド、二段階承認、`agreement_confirmed_at`、session 論理URI、RU 本文必須8セクション、永続ID 採番）。本 workflow は再定義しない
 - **単純コピー禁止**: 採用済み成果物のパススルー（単純コピー）を生成しない。`depends_on` に採用済み成果物パスを指定しない（RU-ID のみ許容）
-- **docs/knowledge/ 知識文書保存と backlog 自体の処置**: backlog-review が docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物（source type は問わない）は、利用者承認後に docs/knowledge/ へ直接保存され、RU 化を経ない。docs/knowledge/ への書き込みは git 永続化対象の副作用である。docs/knowledge/ 直接保存の手順は次のとおりである（正規原本は backlog-review Design「learning 由来プロジェクト知識の docs/knowledge/ 直接保存」節。実行詳細は [references/contradiction-ru-and-persistence.md](references/contradiction-ru-and-persistence.md) の STEP-7、操作種別判定は `agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約参照）:
+- **docs/knowledge/ 知識文書保存と backlog 自体の処置**: backlog-review が docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物（source type は問わない）は、利用者承認後に docs/knowledge/ へ直接保存され、RU 化を経ない。docs/knowledge/ への書き込みは git 永続化対象の副作用である。docs/knowledge/ 直接保存の手順は次のとおりである（正規原本は backlog-review Design「learning 由来プロジェクト知識の docs/knowledge/ 直接保存」節。実行詳細は [contradiction-ru-and-persistence.md](contradiction-ru-and-persistence.md) の STEP-7、操作種別判定は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約参照）:
   1. 知識候補の内容を知識文書契約（1知識1ファイル、kebab-case slug、必須内容5項目）へ整形する
   2. 既存 docs/knowledge/ 配下ファイルとの重複・陳腐化を確認し、新規、更新、置換、削除の操作種別を判定する
   3. 操作種別ごとの変更内容を利用者へ提示し、承認を得る。承認なしの書き込みは行わない（docs/knowledge/ 知識文書契約の利用者承認要件）

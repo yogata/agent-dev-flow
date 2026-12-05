@@ -1,6 +1,6 @@
 # STEP 詳細: Git 永続化・完了報告（backlog-review）
 
-> 本 reference は `agentdev-workflow-backlog-review` SKILL.md の制御平面（STEP 一覧）STEP-8 詳細である。
+> 本 reference は `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節の制御平面（STEP 一覧）STEP-8 詳細である。
 > SKILL.md は control plane として STEP 遷移を管理し、本 reference は STEP-8 の実行詳細を提供する。
 
 ## 目次

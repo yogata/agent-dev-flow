@@ -33,7 +33,7 @@
 
 | 系統 | 正常完了 | 対象なし終了 | blocked / failed |
 |---|---|---|---|
-| learning-promote | HITL 承認を経た永続化と完了報告の受領 | `inbox/` に未処理エントリなし。`inbox/` 不在時の子コマンドのエラー報告（`agentdev-learning-capture` 案内）も、処理対象が存在しないことを意味するため対象なし終了として扱い、案内内容は完了報告に付記する | 子コマンドの blocked / failed 報告 |
+| learning-promote | HITL 承認を経た永続化と完了報告の受領 | `inbox/` に未処理エントリなし。`inbox/` 不在時の子コマンドのエラー報告（`agentdev-workflow-learning-promote` 案内）も、処理対象が存在しないことを意味するため対象なし終了として扱い、案内内容は完了報告に付記する | 子コマンドの blocked / failed 報告 |
 | intake-promote | 分類確定と永続化の完了報告の受領 | `.agentdev/backlog/intake/inbox/` に item なし | 同上 |
 | inspect-promote | 分類確定と処理実行の完了報告の受領 | `.agentdev/backlog/inspect/inbox/` に検出事項なし（子ワークフロー STEP-1 の「対象なし」終了と同一判定） | 同上 |
 

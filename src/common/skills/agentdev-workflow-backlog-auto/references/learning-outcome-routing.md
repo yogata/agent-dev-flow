@@ -1,7 +1,7 @@
 # docs/knowledge/ 知識文書保存と backlog 自体の処置（backlog-review）
 
 backlog-review が promoted artifact を source type に依存しない共通モデルで分析し、docs/knowledge/ への知識文書保存、重複・陳腐化した知識の削除、現時点で反映不能なものの保留等の backlog 自体の処置を確定する契約である。
-本 reference は `agentdev-backlog-integration` SKILL.md の当該節の詳細であり、docs/knowledge/ 直接保存の判定基準と実行境界を提供する。
+本 reference は `agentdev-workflow-backlog-auto` SKILL.md 公開知識節「バックログレビュー統合知識」の当該契約の詳細であり、docs/knowledge/ 直接保存の判定基準と実行境界を提供する。
 
 ## 適用対象
 
@@ -30,7 +30,7 @@ docs/knowledge/ への知識文書保存は、利用者承認後に backlog-revi
 3. 操作種別ごとの変更内容を利用者へ提示し、承認を得る。承認なしの書き込みは行わない
 4. 承認後、docs/knowledge/ へファイルを書き込み、保存に成功した採用済み成果物を promoted から削除する
 
-docs/knowledge/ は ADF リポジトリ内の git 管理対象（ドメイン状態の永続化対象）であり、当該書き込みは git 永続化対象の副作用である。保存の実行詳細は `agentdev-workflow-backlog-review`（backlog-review workflow 実装本体）が所有する。
+docs/knowledge/ は ADF リポジトリ内の git 管理対象（ドメイン状態の永続化対象）であり、当該書き込みは git 永続化対象の副作用である。保存の実行詳細は `agentdev-workflow-backlog-auto` の backlog-review 工程が所有する。
 構造整合性（正規配置、命名、必須内容）は docs-check 系の機械検査が担保し、意味的妥当性は機械で確定しない。
 既存 REQ / Decision / Design への反映を含むシステム変更を必要とするものは、要件化の方向に実現の方向を明記した RU 生成により、承認を経た要件化経路（req-define）へ渡す。
 

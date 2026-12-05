@@ -41,8 +41,8 @@ STEP-6（完了報告）での所要時間算出の基準として使用する�
 | stage 1（inspect-docs） | 下流工程の進行痕跡、直近実行の完了証跡（`.agentdev/backlog/inspect/inbox/` の検出事項ファイル群または検出事項なし完了） | 下流工程に進行痕跡がある、または完了証跡が確定できる場合は完了。確定できない場合は未完了扱いで先頭から再実行 |
 | stage 2 learning 系統 | `inbox/`（処理済みファイルの削除）、`evaluation-report.md`、`promoted/`、`deferred/` | 系統内の再開点の再構成は `agentdev-workflow-learning-promote` の既存 STEP model 再開契約に委譲 |
 | stage 2 intake 系統 | `.agentdev/backlog/intake/inbox/` と `.agentdev/backlog/intake/promoted/` の実ファイル状態、分類確定状態 | `agentdev-workflow-intake-promote` の既存再開契約に委譲 |
-| stage 2 inspect 系統 | `.agentdev/backlog/inspect/inbox/`、`.agentdev/backlog/inspect/promoted/`、auto-promote-log | `agentdev-workflow-inspect-promote` の既存再開契約に委譲 |
-| stage 3（backlog-review） | 各 `promoted/` 残存成果物、`.agentdev/backlog/req-units/` の `RU-*.md` 実ファイルと frontmatter | `agentdev-workflow-backlog-review` の既存再開契約に委譲 |
+| stage 2 inspect 系統 | `.agentdev/backlog/inspect/inbox/`、`.agentdev/backlog/inspect/promoted/`、auto-promote-log | `agentdev-workflow-inspect-docs` の処分工程の既存再開契約に委譲 |
+| stage 3（backlog-review） | 各 `promoted/` 残存成果物、`.agentdev/backlog/req-units/` の `RU-*.md` 実ファイルと frontmatter | 本 Workflow Skill の backlog-review 工程の再開契約（工程単位の resume point）に従う（SKILL.md「backlog-review 工程」節を名レベルで参照） |
 | stage 4〜7（一気通貫実行） | set-state 実ファイル（`.agentdev/backlog/runs/` 配下の一式識別子別 state） | set-state 永続化契約と一式再開経路に従う。詳細は `end-to-end-execution.md` を参照 |
 
 初回起動（未実行）と判定した場合は stage 1 から開始する。
@@ -70,7 +70,7 @@ STEP-6（完了報告）での所要時間算出の基準として使用する�
 ### Purpose
 
 inspect-docs を単独直列実行し、docs 全体の意味整合診断の検出事項を `.agentdev/backlog/inspect/inbox/` へ出力する。
-工程内部の手続きは `agentdev-workflow-inspect-docs` が正規の処理主体である。
+工程内部の手続きは `agentdev-workflow-inspect-docs` の診断工程が正規の処理主体である（診断工程は読み取りと診断結果の出力に限定する工程であり、処分工程は stage 2 で再開委譲する）。
 
 ### Input Resolution
 
@@ -86,7 +86,7 @@ inspect-docs を単独直列実行し、docs 全体の意味整合診断の検�
 
 ### Procedure
 
-`agentdev-workflow-inspect-docs` を権威情報源として inspect-docs を実行する（引数なし、単独直列）。
+`agentdev-workflow-inspect-docs` を権威情報源として inspect-docs の診断工程を実行する（引数なし、単独直列）。
 
 結果の分類:
 
@@ -118,7 +118,7 @@ inspect-docs の既存ガードレール（診断専用、検出事項ファイ�
 
 learning-promote、intake-promote、inspect-promote の3系統を、系統相互の先行依存なしに実行する。
 競合する処理のみ直列化キューで排他する。
-各系統内部の手続きは各子 Workflow Skill が正規の処理主体である。
+learning 系統・intake 系統の各系統内部の手続きは各子 Workflow Skill が正規の処理主体であり、inspect 系統は `agentdev-workflow-inspect-docs` の処分工程の再開委譲である。
 
 ### Input Resolution
 
@@ -143,7 +143,7 @@ learning-promote、intake-promote、inspect-promote の3系統を、系統相互
 
 - learning 系統: `agentdev-workflow-learning-promote`
 - intake 系統: `agentdev-workflow-intake-promote`
-- inspect 系統: `agentdev-workflow-inspect-promote`（通常実行で起動し `--auto` は渡さない。`--auto` は利用者が inspect-promote を単独実行して明示的に opt-in した場合のみ有効化される）
+- inspect 系統: `agentdev-workflow-inspect-docs` の処分工程を再開委譲する（通常実行で起動し `--auto` は渡さない。`--auto` は利用者が inspect-promote を単独実行して明示的に opt-in した場合のみ有効化される。通常の backlog-auto 実行によって inspect-promote --auto を暗黙的に有効化しない）
 
 競合する処理は「直列化キュー」の規則に従って排他する。
 ユーザー対話（HITL、確認、承認）は直列化し、対話の冒頭で対象系統を識別表示する（例: `[learning-promote]`）。

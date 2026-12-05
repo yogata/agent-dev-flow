@@ -1,6 +1,6 @@
 # STEP 詳細: review（adversarial-review）/ HITL（backlog-review）
 
-> 本 reference は `agentdev-workflow-backlog-review` SKILL.md の制御平面（STEP 一覧）STEP-4〜STEP-5 詳細である。
+> 本 reference は `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節の制御平面（STEP 一覧）STEP-4〜STEP-5 詳細である。
 > SKILL.md は control plane として STEP 遷移を管理し、本 reference は各 STEP の実行詳細を提供する。
 
 ## 目次
@@ -18,7 +18,7 @@ RU 構成案の意味的決定を adversarial-review で検証し、accepted fin
 ### Input Resolution
 
 - STEP-3 で確定した RU 構成案（runtime artifact。中断時は promoted/ 実ファイルから再構築する）
-- 候補判断基準、内部手続きは `agentdev-backlog-integration` の公開操作契約に従う
+- 候補判断基準、内部手続きは `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
 - 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` である
 
 ### Preconditions
@@ -70,7 +70,7 @@ RU 構成案をユーザーに提示し、明示的な承認を得る。
 ### Input Resolution
 
 - STEP-3 / STEP-4 の RU 構成案（中断時は promoted/ 実ファイルから再構築する）
-- 承認フローは `agentdev-backlog-integration` の公開操作契約に従う
+- 承認フローは `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
 
 ### Preconditions
 

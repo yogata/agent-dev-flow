@@ -1,6 +1,6 @@
 # STEP 詳細: 実行前同期・成果物検出 / 分析・暫定分類 / 統合分割判定 / review / HITL（backlog-review）
 
-> 本 reference は `agentdev-workflow-backlog-review` SKILL.md の制御平面（STEP 一覧）STEP-1〜STEP-3 詳細である。
+> 本 reference は `agentdev-workflow-backlog-auto` SKILL.md「backlog-review 工程」節の制御平面（STEP 一覧）STEP-1〜STEP-3 詳細である。
 > SKILL.md は control plane として STEP 遷移を管理し、本 reference は各 STEP の実行詳細を提供する。
 
 ## 目次
@@ -60,8 +60,8 @@
 ### Input Resolution
 
 - STEP-1 の対象成果物一覧（durable state: promoted/ 実ファイル）
-- 分析基準、前工程からの引き継ぎメタデータ付与ルールは `agentdev-backlog-integration` の公開操作契約に従う
-- docs/knowledge/ 知識文書保存・重複・陳腐化した知識の削除・保留の処置候補判定は `agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
+- 分析基準、前工程からの引き継ぎメタデータ付与ルールは `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
+- docs/knowledge/ 知識文書保存・重複・陳腐化した知識の削除・保留の処置候補判定は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う
 - document-model Design（extension 経由）の文書7分類モデルを参照する
 
 ### Preconditions
@@ -72,7 +72,7 @@
 
 1. 各採用済み成果物を読み込み、分析する
 2. 各 RU 候補について、document-model Design（extension 経由）の文書7分類モデル（REQ、挙動Design、カタログDesign、guide、learning維持、作業記録、対象外）を参照して暫定分類を付与する
-3. docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物（source type は問わない。learning-promote が知識としての保存適否ありと判定して受け渡したものを含む）については、`agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従い処置候補（docs/knowledge/ 知識文書保存、知識の削除、保留）を判定する。docs/knowledge/ 知識文書保存の処置候補については、既存 docs/knowledge/ 配下ファイルとの重複・陳腐化を確認し、新規、更新、置換、削除の操作種別を判定する。REQ / Decision / Design 反映、ガードレール移管、Project Extension 接続、通常の Issue による修正等の具体的実現先へのルーティングは learning 由来を含めて行わず、システム変更を必要とするものは RU 構成案へ含める
+3. docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物（source type は問わない。learning-promote が知識としての保存適否ありと判定して受け渡したものを含む）については、`agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従い処置候補（docs/knowledge/ 知識文書保存、知識の削除、保留）を判定する。docs/knowledge/ 知識文書保存の処置候補については、既存 docs/knowledge/ 配下ファイルとの重複・陳腐化を確認し、新規、更新、置換、削除の操作種別を判定する。REQ / Decision / Design 反映、ガードレール移管、Project Extension 接続、通常の Issue による修正等の具体的実現先へのルーティングは learning 由来を含めて行わず、システム変更を必要とするものは RU 構成案へ含める
 4. 分析結果と併せて RU frontmatter に `tentative_classification` として記録する（記録は STEP-7 の RU 生成時。本 STEP は付与内容を確定する）
 
 ### Result
@@ -103,7 +103,7 @@
 ### Input Resolution
 
 - STEP-2 の分析結果、暫定分類（中断時は promoted/ 実ファイルから STEP-2 を再構築して導出する）
-- 統合、分割判定基準、depends_on 依存解決ルールは `agentdev-backlog-integration` の公開操作契約に従う
+- 統合、分割判定基準、depends_on 依存解決ルールは `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の判断基準に従う
 
 ### Preconditions
 
@@ -114,7 +114,7 @@
 1. 統合、分割判定を行う（N:1 統合 / 1:N 分割 / 1:1）
 2. depends_on 依存解決を行う（未解決、循環、並べ替え可能性の検証）
 3. RU 構成案（統合・分割判定結果、depends_on 解決結果、暫定分類付与結果）を確定する
-4. docs/knowledge/ 知識文書保存、知識の削除、保留の処置と判定された成果物を RU 構成案から除外し、RU 以外の処置案として承認提示対象へ含める（処置内容は `agentdev-backlog-integration` の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う）
+4. docs/knowledge/ 知識文書保存、知識の削除、保留の処置と判定された成果物を RU 構成案から除外し、RU 以外の処置案として承認提示対象へ含める（処置内容は `agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識」の docs/knowledge/ 知識文書保存と backlog 自体の処置の契約に従う）
 
 ### Result
 
