@@ -79,7 +79,7 @@ SPLIT 要否の判断は担当エージェントの自律的意味評価で行�
 
 1. **要件行数**: 対象 REQ（または生成ドラフトの要件テーブル）の `^| REQ-NNNN-\d{3} |` に一致する行数を計上する。
 目的、適用範囲セクションの散文は除外する。
-2. **関心分類**: 以下のシグナルを検出する（`agentdev-req-structure-diagnostics` スキルの SPLIT 観点に準拠）:
+2. **関心分類**: 以下のシグナルを検出する（`agentdev-workflow-inspect-docs` 公開知識節（REQ 構造診断）の SPLIT 観点に準拠）:
  - 関心対象（要件の主題となる対象領域）の複数混在
  - 複数成果物種別の混在（command + skill + template 等）
  - 複数 command family の混在

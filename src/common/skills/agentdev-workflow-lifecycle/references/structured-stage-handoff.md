@@ -12,7 +12,7 @@ AgentDevFlow の工程間（req-define → case-open → case-ready → case-run
 ## 直列化形式（10意味）
 
 工程間の引き継ぎは、委譲時の構造化文脈と同一の意味集合を扱う。
-委譲時の直列化形式（委譲時最小契約の入力内への直列化）の所有者は `agentdev-case-run-execution-adapter` スキルの委譲プロンプト雛形であり、本形式と意味対応を保つ。
+委譲時の直列化形式（委譲時最小契約の入力内への直列化）の所有者は `agentdev-workflow-case-run` の委譲契約（委譲プロンプト雛形）であり、本形式と意味対応を保つ。
 
 工程間の引き継ぎでは、次のキーをトップレベルに持つ構造化ブロックを用いる。
 
@@ -45,7 +45,7 @@ workflow_phase: {現在の ADF 工程（req-define / case-open / case-ready / ca
 - 前工程は完了報告または次工程への委譲起動時に、構造化文脈を次工程へ渡す。
 - case-auto 等の orchestrator による工程委譲では、委譲 prompt の入力内に構造化文脈を直列化する（委譲時の形式に従う）。
 - structured_context の作業内容・purpose は、後工程対象の Issue 本文の概要または正規 REQ から抽出する。親セッションの会話コンテキスト由来の推定・波及解釈を注入しない。
-- 委譲 prompt として直列化する場合は、委譲先 Issue 番号と structured_context に含める対象成果物パスの一致を検査し、不一致の場合は委譲を開始しない（委譲時の抽出制約・突合検査の詳細は `agentdev-case-run-execution-adapter` スキルの委譲実装ノート参照）。
+- 委譲 prompt として直列化する場合は、委譲先 Issue 番号と structured_context に含める対象成果物パスの一致を検査し、不一致の場合は委譲を開始しない（委譲時の抽出制約・突合検査の詳細は `agentdev-workflow-case-run` の委譲契約参照）。
 - 手動で次のコマンドを起動する運用では、構造化文脈は独立した受け渡し媒体を新設せず、既存の durable state（要件doc、Issue 本文、PR 本文等の正規成果物）から次工程が再構成する。
 - 各フィールドの値は要約と正規参照先で構成し、全文履歴や巨大な計画本文の複製を含めない。
 - canonical_references の各項目は、配布物参照において目的判別（正規原本確認、実行時投影確認、双方整合確認）を含める。判別と直列化の表記は本スキルの参照先解決ポリシー（`references/reference-resolution.md`）に従う。
@@ -71,6 +71,6 @@ workflow_phase: {現在の ADF 工程（req-define / case-open / case-ready / ca
 - `<workflows/lifecycle-state-machine>` Design（原本仕様）
 - `<workflows/delegation-contracts>` Design「構造化文脈引き継ぎ（委譲時）の直列化契約」（委譲時の原本仕様）
 - `<workflows/delegation-contracts>` Design「structured_context の SSoT 抽出制約」（structured_context の SSoT 抽出と Issue 番号×対象成果物パス突合の原本仕様）
-- `agentdev-case-run-execution-adapter` スキルの委譲プロンプト雛形（委譲時の直列化形式、意味対応先）
+- `agentdev-workflow-case-run` の委譲契約（委譲プロンプト雛形。委譲時の直列化形式、意味対応先）
 - 参照先解決ポリシー（`references/reference-resolution.md`。canonical_references の source / projection 目的判別）
 - 前工程からの引き継ぎ 共通方針（agentdev_handoff、consumer リポジトリの引き継ぎ停止）

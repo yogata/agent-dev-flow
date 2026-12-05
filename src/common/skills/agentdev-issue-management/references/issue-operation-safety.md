@@ -33,7 +33,7 @@ Issue 本文、タイトルを書き込む操作（issue_create、issue_update�
 
 ## 操作・role 別の受理フィールド対応表
 
-`agentdev_gh` の受理フィールドは操作・role 別に異なる。呼び出し側は本対応表で受理可否を確認してから呼び出す（原本は `agentdev-issue-tracking` SKILL.md「論理スキーマ（要約）」節と Tool 操作契約の受理仕様。物理ラベル写像の機械適用は Tool 内実装の責務であり、本表は呼出側の運用規律のみを扱う）。
+`agentdev_gh` の受理フィールドは操作・role 別に異なる。呼び出し側は本対応表で受理可否を確認してから呼び出す（原本は SKILL.md「論理スキーマ（要約）」節と Tool 操作契約の受理仕様。物理ラベル写像の機械適用は Tool 内実装の責務であり、本表は呼出側の運用規律のみを扱う）。
 
 | フィールド | issue_create | issue_update | issue_list | 備考 |
 |---|---|---|---|---|

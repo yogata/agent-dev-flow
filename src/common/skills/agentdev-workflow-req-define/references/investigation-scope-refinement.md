@@ -21,7 +21,7 @@ req-define の変更影響候補抽出および横断探索において、調査
 
 | 抽出元 | キーワード種別 | 例 |
 |--------|---------------|-----|
-| frontmatter | `source_artifact`, `target_artifact`, `area` 等の対象示唆フィールド | `REQ`, `req-define`, `agentdev-req-analysis` |
+| frontmatter | `source_artifact`, `target_artifact`, `area` 等の対象示唆フィールド | `REQ`, `req-define` |
 | 本文見出し | 対象 command/skill/文書名 | `case-run`, `agentdev-issue-management` |
 | 本文 | 既存 REQ/Decision/Design の参照 ID（`REQ-NNNN`, `DEC-NNN`, Design パス） | `REQ`, `DEC`, `<command Design>` |
 | 本文 | ドメイン用語、対象機能名 | `委譲`, `I/O 境界`, `soft-contract` |
@@ -53,7 +53,7 @@ grep -rl "<keyword>" `docs/designs/`
 REQ/ADR は ID 直接参照（`REQ-NNNN`, `ADR-NNNN`）が含まれる場合は当該ファイルを確実に含める。
 Design はパス参照（docs 配下の Design 文書パス）と用語参照の双方で検索する。
 
-**完全列挙の維持**: 上記 glob は関連候補の事前特定に用いるが、REQ/Decision の実ファイル完全列挙自体は別途 `agentdev-req-analysis` の「既存REQ/Decisionの定量的照合」で実施する。
+**完全列挙の維持**: 上記 glob は関連候補の事前特定に用いるが、REQ/Decision の実ファイル完全列挙自体は別途 SKILL.md の要件分析の公開知識節の「既存REQ/Decisionの定量的照合」（詳細は [wall-methodology.md](wall-methodology.md)）で実施する。
 本前処理が完全列挙を代替、省略することはない。
 完全列挙の結果（全 REQ/Decision ファイル一覧）と事前特定結果（キーワード一致ファイル）は独立に保持し、サブエージェント調査委譲へ両方を渡す。
 
@@ -109,6 +109,6 @@ Design はパス参照（docs 配下の Design 文書パス）と用語参照の
 
 ## See Also
 
-- `agentdev-req-analysis` SKILL.md「既存REQ/Decisionの定量的照合」（REQ 完全列挙）
+- SKILL.md の要件分析の公開知識節「既存REQ/Decisionの定量的照合」（REQ 完全列挙。詳細は [wall-methodology.md](wall-methodology.md)）
 - delegation-contracts Design（委譲時最小契約）
 - REQ（本前処理の要件）

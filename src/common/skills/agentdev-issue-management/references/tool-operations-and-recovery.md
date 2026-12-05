@@ -1,7 +1,7 @@
 # Tool 操作と復帰手順の詳細
 
-> **文脈**: 本ファイルは `agentdev-issue-tracking` の詳細手続きであり、SKILL.md が要約する操作別の Tool 操作契約と状態遷移、`issue_list` の絞り込み挙動、Tool 呼出の 3 規則、verification-incomplete 復帰手順を定義する。
-> 分岐の入口は SKILL.md「状態遷移と Tool 操作の対応（要約）」節と「Tool 呼出の 3 規則（要約）」節である。
+> **文脈**: 本ファイルは `agentdev-issue-management` の詳細手続きであり、SKILL.md が要約する操作別の Tool 操作契約と状態遷移、`issue_list` の絞り込み挙動、Tool 呼出の 3 規則、verification-incomplete 復帰手順を定義する。
+> 分岐の入口は SKILL.md「状態遷移と Tool 操作の対応（要約）」節と「Tool 呼出の 3 規則（tracking 軸限定・要約）」節である。
 
 ## 状態遷移と Tool 操作の対応
 

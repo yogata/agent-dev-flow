@@ -1,8 +1,3 @@
----
-name: agentdev-host-github-guidance
-description: Guides GitHub operations on hosts without the ADF Custom Tool; use when invoking the agentdev_gh contract via gh.
----
-
 # ホスト別 GitHub 操作案内（host-github-guidance）
 
 Codex と Antigravity で ADF の業務を行う際の GitHub 操作の案内である。両ホストは ADF の Custom Tool（`agentdev_gh`、`agentdev_third_party`）の登録対象外であるため、GitHub 操作は各ホスト接続領域の adapter が共通の agentdev_gh 操作契約（engine・操作スペック・読戻し照合〔VERIFY〕・失敗の意味）を提供する。上位の command と skill は agentdev_gh の操作契約のみを参照し、agentdev_gh を参照する配布スキルを両ホストの動作保証から除外しない。ADF は MCP を実装せず、両ホストへの Tool 登録・hook・guard・取得機構の登録も行わない。
