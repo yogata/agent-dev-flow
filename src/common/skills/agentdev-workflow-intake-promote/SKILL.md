@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-intake-promote
-description: "intake-promote workflow 本体。intake item の review・確定・永続化を STEP 単位で制御する。USE FOR: 会話経由の intake capture 入口と公開知識節の参照。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "intake-promote workflow 本体。intake item の review・確定・永続化を STEP 単位で制御する。USE FOR: 会話経由の intake capture 入口と公開知識節の参照。DO NOT USE FOR: intake-promote workflow 本体の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # intake-promote workflow スキル
@@ -41,20 +41,6 @@ intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）�
 |----------|------|
 | 会話経由の intake capture（本節） | ユーザー手動入力やクローズ済み Case Issue/PR の残課題抽出（role: tracking の追跡Issueは抽出対象外）を inbox item として保存する |
 | intake-promote workflow（backlog-auto stage 2 駆動） | inbox item を review、分類、整形、振り分けし promoted/ に保存する |
-
-### adversarial-review 候補判断と内部手続き（intake-promote）
-
-intake-promote の review 候補判断と内部手続きの実行詳細は references/intake-promotion.md に保持する。
-正典は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節（caller 統合要件の intake 挿入条項）であり、本節は重複定義しない（caller 統合共通契約の一つの意味の一つの原本への集約条項）。
-
-| 項目 | 要件 | 概要 |
-|---|---|---|
-| 挿入位置 | caller 統合要件・intake 挿入条項 | Step 4（暫定分類生成）完了後、Step 5（ユーザ提示）開始前 |
-| 発動条件判定 / review 呼出 Step 分離 | caller 統合要件・Step 分離条項 | 発動条件判定 Step と review 呼出 Step を独立手順として分離 |
-| default-on と skip 条件 | caller 統合要件・default-on 条項 | 原則発動。skip 条件（重複確実等）該当時は省略して従来フローを継続。ユーザー明示指示は通常の指示としてその場で実行する（専用の検出・フラグ・保存・伝播を持たない） |
-| 条件非該当時の従来フロー維持 | caller 統合要件・skip 時従来フロー継続条項 | 条件非該当時は従来フローを維持 |
-
-挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（caller 統合共通契約の正規所有条項）が正とする。
 
 ### 永続成果物と Input Resolution
 
@@ -101,6 +87,19 @@ intake-promote workflow は次の6 STEP で構成する。
 - **review unresolved 残存時**: 該当 item は自律確定せず STEP-3 の既存 HITL 経由で扱い、保存、inbox 削除等の不可逆処理へ進まない
 詳細は [step-dependencies.md](references/step-dependencies.md) を参照。
 
+### adversarial-review 候補判断と内部手続き（intake-promote）
+
+intake-promote の review 候補判断と内部手続きの実行詳細は references/intake-promotion.md に保持する。
+正典は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節（caller 統合要件の intake 挿入条項）であり、本節は重複定義しない（caller 統合共通契約の一つの意味の一つの原本への集約条項）。
+
+| 項目 | 要件 | 概要 |
+|---|---|---|
+| 挿入位置 | caller 統合要件・intake 挿入条項 | STEP-1（暫定分類）完了後、STEP-3（ユーザー確認）開始前 |
+| 発動条件判定 / review 呼出 Step 分離 | caller 統合要件・Step 分離条項 | 発動条件判定 Step と review 呼出 Step を独立手順として分離 |
+| default-on と skip 条件 | caller 統合要件・default-on 条項 | 原則発動。skip 条件（重複確実等）該当時は省略して従来フローを継続。ユーザー明示指示は通常の指示としてその場で実行する（専用の検出・フラグ・保存・伝播を持たない） |
+| 条件非該当時の従来フロー維持 | caller 統合要件・skip 時従来フロー継続条項 | 条件非該当時は従来フローを維持 |
+
+挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（caller 統合共通契約の正規所有条項）が正とする。
 
 ## 自律確定とHITL境界・再開プロトコルの分割先
 
@@ -110,7 +109,7 @@ intake-promote workflow は次の6 STEP で構成する。
 
 本スキルは次の Capability Skill を名レベルで参照する。他 Skill の内部構造（protocol 名、Step 名、Section 名、見出し名、references 内部パス）へ直接依存しない。
 
-- intake capture 入口（inbox 確認、Review 観点、分類提示形式、採用 item 整形、保存と振り分け、Git 永続化の判定基準）は Capability Skill ではなく本スキルの公開知識節が所有する
+- intake pipeline の公開知識（会話経由の intake capture 入口と、inbox 確認、Review 観点、分類提示形式、採用 item 整形、保存と振り分け、Git 永続化の判定基準）は Capability Skill ではなく本スキルの公開知識節が所有する
 - `agentdev-adversarial-review`: intake-promote の review 呼出（共通契約の正規所有者は共通配布 Skill `agentdev-adversarial-review`。caller 統合共通契約の正規所有条項）
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ（並列実行安全ステージング、構造化エラー形式）
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）

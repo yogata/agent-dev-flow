@@ -135,6 +135,6 @@ STEP reference 8 要素、STEP 識別子、永続状態復元契約は `<foundat
 
 - **agentdev-issue-management**: Issue作成、更新、リンク、確認の安全手順（操作用Skill）
 - **agentdev-workflow-intake-promote**: intake抽出、promote review/分類/整形/振り分け基準（公開知識節）
-- **agentdev-workflow-backlog-auto**: backlog-review統合、分割判定、矛盾検出、RU生成（内部工程）
+- **agentdev-workflow-backlog-auto**: backlog-review統合、分割判定、矛盾検出、RU生成（公開知識節）
 - **agentdev-workflow-inspect-docs**: REQ構造診断基準（公開知識節）
 - **agentdev-workflow-case-run**: case-run状態機械、自律修正ループ、委譲契約

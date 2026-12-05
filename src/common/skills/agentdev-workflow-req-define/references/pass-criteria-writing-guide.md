@@ -62,7 +62,7 @@ pass_criteria: |
 
 ### QG-4 との連動
 
-QG-4 は意味的等価性で pass_criteria 充足を判定する（[qg-4-final-acceptance.md](../../agentdev-quality-gates/references/qg-4-final-acceptance.md) 観点6「test strategy 処理完了」、観点9「識別子中心評価の運用実例集」）。
+QG-4 は意味的等価性で pass_criteria 充足を判定する（`agentdev-quality-gates` の QG-4 観点6「test strategy 処理完了」、観点9「識別子中心評価の運用実例集」）。
 req-define は意味的等価を許容する表現で pass_criteria を策定することで、QG-4 評価時の食い違いを未然に防ぐ。
 
 ## 「存在しないこと」と「変更されていないこと」の使い分け
@@ -104,5 +104,4 @@ pass_criteria が「存在」「変更」を検証する場合、対象に応じ
 
 - agentdev-req-analysis Design「pass_criteria 記述基準」（正規原本）
 - [test-strategy-numeric-threshold-guide.md](test-strategy-numeric-threshold-guide.md)（数値閾値策定ガイド）
-- [qg-4-final-acceptance.md](../../agentdev-quality-gates/references/qg-4-final-acceptance.md)（QG-4 最終受け入れゲート）
-- [qg-2-acceptance-criteria-coverage.md](../../agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md)（QG-2 完了条件網羅性）
+- `agentdev-quality-gates`（QG-4 最終受け入れゲート、QG-2 完了条件網羅性）

@@ -58,9 +58,9 @@ STEP-5 で実行する backlog-review 工程は本スキルの内部工程であ
 
 本節は内部工程（workflow STEP を持つ）であり、担当する workflow は backlog-review（backlog-auto stage 3 が Workflow Skill 連携で駆動する内部 workflow）である。
 `.agentdev/backlog/intake/promoted/*.md`、`.agentdev/backlog/learning/promoted/*.md`、`.agentdev/backlog/inspect/promoted/*.md` の採用済み成果物を読み込み、分析、統合してユーザーに判定を提示し、承認後に直接 RU（Requirement Unit）を生成する制御構造を所有する。
-backlog-review が docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物（source type は問わない）は、利用者承認後に docs/knowledge/ へ直接保存され、RU 化を経ない。docs/knowledge/ への書き込みは git 永続化対象の副作用である。REQ / Decision / Design 反映、ガードレール移管、Project Extension 接続、通常の Issue による修正等の具体的実現先へのルーティングは learning 由来を含めて行わず、システム変更を必要とするものは RU として req-define へ渡す（バックログ統合要件の正規昇華経路規定）。
+backlog-review が docs/knowledge/ への知識文書保存へ処置すると判定した採用済み成果物の取り扱いを含む、docs/knowledge/ 知識文書保存と backlog 自体の処置の契約は「バックログレビュー統合知識（公開知識節）」を参照する。
 ユーザー承認は RU 作成承認を兼ねる。
-backlog-review 工程の入出力契約・ガードレール・RU フォーマット委譲契約の正規情報源は backlog-review command Design（`docs/designs/commands/backlog-review.md`）であり、orchestration stage（STEP-5）は本工程を名レベルで委譲して、工程の内部ロジック（分類、評価、昇格、RU 生成）を STEP に取り込まない。
+backlog-review 工程の入出力契約・ガードレール・RU フォーマット委譲契約の正規情報源は backlog-review command Design であり、orchestration stage（STEP-5）は本工程を名レベルで委譲して、工程の内部ロジック（分類、評価、昇格、RU 生成）を STEP に取り込まない。
 
 ### 開始条件・入出力・停止条件
 
@@ -103,11 +103,35 @@ HITL（STEP-5）の承認状態は単独では永続状態に記録されない�
 本工程は次の Capability Skill を名レベルで参照する（配布成果物の skill 名レベル参照契約）。
 詳細は [references/capability-connections.md](references/capability-connections.md) を参照。
 
+### adversarial-review 候補判断と内部挿入（backlog-review）
+
+本節は backlog-review（adversarial-review caller integration 対象コマンド）における adversarial-review の候補判断基準と内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）の実行時参照を提供する。
+正規原本は `agentdev-backlog-integration` Design「adversarial-review 候補判断と内部挿入」節である（adversarial-review caller integration 共通契約の正規所有指定に従う）。
+本節は重複定義せず、詳細は `references/integration-judgment.md`「adversarial-review 候補判断と内部挿入（backlog-review）」節を参照。
+
+呼出元（backlog-review 工程 STEP-4）と本節の主な契約（詳細は Design と reference を正とする）:
+
+| 契約 | 要件 | 概要 |
+|---|---|---|
+| 候補判断基準 | caller 統合運用要件（backlog-review の review 挿入境界） | review 対象は構成完了時点の RU 構成案。候補判断は補助情報であり自動発動根拠ではない |
+| 候補確定位置 | caller 統合運用要件（backlog-review の review 挿入境界） | STEP-3（統合・分割判定 + depends_on 解決）完了時点で RU 構成案を確定する |
+| 呼出タイミング | caller 統合運用要件（backlog-review の review 挿入境界） | 構成（STEP-3）完了後、承認（STEP-5）前に挿入（順序の正は backlog-review command Design） |
+| 矛盾検出への引き渡し | caller 統合運用要件（backlog-review の review 挿入境界） | review で指摘された矛盾は既存矛盾検出ロジックへ渡し、review 内で自動解決しない |
+| 発動条件 | 共通の発動契約と呼出元固有のスキップ条件 | 原則実行（初期値オン）。ユーザー明示指定を必須とせず、スキップは backlog-review command Design に定める条件に従う |
+| 従来フロー維持 | caller 統合運用要件（backlog-review の review 挿入境界） | 条件非該当時、呼出失敗時は従来フローを維持（順序の正は backlog-review command Design） |
+| 副作用境界 | caller integration 共通契約 | `semantic_review`（書き込み禁止型）、新規 artifact 非生成（正は共通配布 Skill `agentdev-adversarial-review`、delegation-contracts Design） |
+| accepted finding 反映 | caller integration 共通契約 | accepted finding の RU 構成案への反映は呼出元責務（正は共通配布 Skill `agentdev-adversarial-review`） |
+| 再 review 条件 | caller integration 共通契約 | 意味内容変更時のみ再発動可能、同一 finding 再起票禁止（正は共通配布 Skill `agentdev-adversarial-review`） |
+| unresolved 時の扱い | caller integration 共通契約 | unresolved 残時は不可逆処理へ進まない（正は共通配布 Skill `agentdev-adversarial-review`） |
+| 呼出失敗時の扱い | caller integration 共通契約 | silent skip 禁止、従来フロー維持（正は共通配布 Skill `agentdev-adversarial-review`） |
+
 ### 共通制約
 
 RU フォーマットと `tentative_classification`、session由来RU、単純コピー禁止、docs/knowledge/ 知識文書保存と backlog 自体の処置（直接保存の手順と操作種別判定）、削除条件、非更新対象、矛盾検出時の扱い、破壊的変更の明示承認、git 永続化（並列実行安全ステージング）、完了報告テンプレートの各制約の詳細は [references/common-constraints.md](references/common-constraints.md) を参照（遅延読み込み）。
 
 ## 候補探索（独立探索手段）
+
+本節は backlog-review 工程（内部工程）の一部であり、担当する workflow は backlog-review である。
 
 backlog-review 工程の既存正規成果物との関係候補の探索は、採用済み成果物に含まれる REQ、Decision、Design、canonical owner 等の明示情報を起点に、README 索引、正規成果物の直接読取、`rg` 等の独立探索手段で行う。
 agentdev-traceability の coverage、impact、check を一般文書探索、構造診断、依存関係探索の用途に利用しない。
@@ -128,28 +152,6 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 |----------|------|
 | [integration-judgment.md](references/integration-judgment.md) | 成果物の読み込み、分析、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成の判定ロジック。adversarial-review 候補判断と内部挿入（backlog-review）の実行時参照 |
 | [learning-outcome-routing.md](references/learning-outcome-routing.md) | docs/knowledge/ 知識文書保存と backlog 自体の処置の契約（source type 非依存）。docs/knowledge/ 直接保存の手順、操作種別判定、ユーザー承認境界、git 永続化対象の副作用、成果物ライフサイクルの実行時参照 |
-
-### adversarial-review 候補判断と内部挿入（backlog-review）
-
-本節は backlog-review（adversarial-review caller integration 対象コマンド）における adversarial-review の候補判断基準と内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）の実行時参照を提供する。
-正規原本は `agentdev-backlog-integration` Design「adversarial-review 候補判断と内部挿入」節である（adversarial-review caller integration 共通契約の正規所有指定に従う）。
-本節は重複定義せず、詳細は `references/integration-judgment.md`「adversarial-review 候補判断と内部挿入（backlog-review）」節を参照。
-
-呼出元（backlog-review 工程 STEP-4）と本節の主な契約（詳細は Design と reference を正とする）:
-
-| 契約 | 要件 | 概要 |
-|---|---|---|
-| 候補判断基準 | caller 統合運用要件（backlog-review の review 挿入境界） | review 対象は構成完了時点の RU 構成案。候補判断は補助情報であり自動発動根拠ではない |
-| 候補確定位置 | caller 統合運用要件（backlog-review の review 挿入境界） | Step 4（統合・分割判定 + depends_on 解決）完了時点で RU 構成案を確定する |
-| 呼出タイミング | caller 統合運用要件（backlog-review の review 挿入境界） | 構成（STEP-3）完了後、承認（STEP-5）前に挿入（順序の正は backlog-review command Design） |
-| 矛盾検出への引き渡し | caller 統合運用要件（backlog-review の review 挿入境界） | review で指摘された矛盾は既存矛盾検出ロジックへ渡し、review 内で自動解決しない |
-| 発動条件 | 共通の発動契約と呼出元固有のスキップ条件 | 原則実行（初期値オン）。ユーザー明示指定を必須とせず、スキップは backlog-review command Design に定める条件に従う |
-| 従来フロー維持 | caller 統合運用要件（backlog-review の review 挿入境界） | 条件非該当時、呼出失敗時は従来フローを維持（順序の正は backlog-review command Design） |
-| 副作用境界 | caller integration 共通契約 | `semantic_review`（書き込み禁止型）、新規 artifact 非生成（正は共通配布 Skill `agentdev-adversarial-review`、delegation-contracts Design） |
-| accepted finding 反映 | caller integration 共通契約 | accepted finding の RU 構成案への反映は呼出元責務（正は共通配布 Skill `agentdev-adversarial-review`） |
-| 再 review 条件 | caller integration 共通契約 | 意味内容変更時のみ再発動可能、同一 finding 再起票禁止（正は共通配布 Skill `agentdev-adversarial-review`） |
-| unresolved 時の扱い | caller integration 共通契約 | unresolved 残時は不可逆処理へ進まない（正は共通配布 Skill `agentdev-adversarial-review`） |
-| 呼出失敗時の扱い | caller integration 共通契約 | silent skip 禁止、従来フロー維持（正は共通配布 Skill `agentdev-adversarial-review`） |
 
 ### docs/knowledge/ 知識文書保存と backlog 自体の処置（backlog-review）
 

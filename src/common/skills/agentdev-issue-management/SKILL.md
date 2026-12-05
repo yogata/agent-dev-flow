@@ -118,6 +118,9 @@ Codex と Antigravity は ADF の Custom Tool（`agentdev_gh`、`agentdev_third_
 
 ## See Also
 
+- `agentdev-decision-file-manager`（解決結果を Decision へ反映する際の委譲先）
+- `agentdev-req-file-manager`（解決結果を REQ へ反映する際の委譲先）
+- `agentdev-design-file-manager`（解決結果を Design へ反映する際の委譲先）
 - Custom Tool `agentdev_gh`（GitHub I/O 操作。エンコーディング、一時ファイル運用、読み戻し検証は Tool 内部。検証失敗時のリトライ判断は呼び出し側。）
 - `agentdev-workflow-templates`（Issue 本文の構造、テンプレート（`issue_desc_feature.md`, `issue_desc_bug.md`, `issue_desc_epic.md`, `issue_desc_child.md`）、コメントテンプレート、完了報告テンプレート、リポジトリ参照リンク規約。）
 - `scripts/`（取りまとめ反映の読み戻し突合・重複防止・回復記録生成の決定的実装。reflect-reconcile CLI。純関数 + argv 入力 + stdout JSON 出力）

@@ -52,7 +52,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 ## Workflow Skill の単独起動防止トリガー項
 
 - 単独起動を防止すべき Workflow Skill の description の DO NOT USE FOR に置く簡潔なトリガー項: 単独起動（対応する /agentdev/* コマンド経由で利用すること）
-- 適用対象は内部 lifecycle 段階の 5 Workflow Skill（case-open、case-ready、case-revise、case-run、case-close）と backlog 駆動の 5 Workflow Skill（backlog-review、inspect-docs、inspect-promote、intake-promote、learning-promote）である。公開操作に対応する 9 Workflow Skill はトリガー項を持たず直接起動できるため適用対象外である。公開操作の集合の正は command README の正規参照表である
+- 適用対象は内部 lifecycle 段階の 5 Workflow Skill（case-open、case-ready、case-revise、case-run、case-close）と backlog 駆動の 3 Workflow Skill（inspect-docs、intake-promote、learning-promote）である（backlog-review と inspect-promote は単独で起動できる skill を持たない内部工程のため対象外）。公開操作に対応する 9 Workflow Skill はトリガー項を持たず直接起動できるため適用対象外である。公開操作の集合の正は command README の正規参照表である
 - 二層様式の正規所有は workflow-skill-model Design「単独起動防止トリガー項の二層様式」である。description にはトリガー項以外のマーカー語、内部 ID、運用規則の散文を置かない
 
 ## skill 記述基準（層1〜3）

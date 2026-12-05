@@ -31,7 +31,7 @@ case-run は background 委譲の起動直後消失を検知した場合、委�
 
 本 reference は、case-run Workflow Skill の `execute` STEP から委譲起動される実行担当サブエージェントの詳細仕様である（`<workflows/workflow-skill-model>` Design）。
 
-本スキル自身は case-run workflow の STEP を所有せず、委譲契約（4状態 result）で case-run 側 STEP へ接合する。
+実行担当サブエージェント自身は case-run workflow の STEP を所有せず、委譲契約（4状態 result）で case-run 側 STEP へ接合する。
 
 ## 委譲コンテキストと Input Resolution
 

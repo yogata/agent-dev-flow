@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-inspect-docs
-description: "inspect-docs workflow 本体。docs と配布物の意味整合性診断と検出事項の処分を制御する。USE FOR: docs 横断診断と REQ 構造診断の公開知識節の参照、skill 構造診断（診断単位）の会話経由での利用。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "inspect-docs workflow 本体。docs と配布物の意味整合性診断と検出事項の処分を制御する。USE FOR: docs 横断診断と REQ 構造診断の公開知識節の参照、skill 構造診断（診断単位）の会話経由での利用。DO NOT USE FOR: 診断工程・処分工程の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # inspect-docs workflow スキル
@@ -120,7 +120,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 ### 共通制約（処分工程の必須ゲート）
 
-- **HITL 承認必須**: 自動 promote 対象（`--auto`）と自律確定対象を除き、ユーザーの明示的な承認なしに採用済み成果物を生成しない（`POL-promoted-artifact-requires-approval`）
+- **HITL 承認必須**: 自動 promote 対象（`--auto`）と自律確定対象（次節の判定基準に従う）を除き、ユーザーの明示的な承認なしに採用済み成果物を生成しない（`POL-promoted-artifact-requires-approval`）
 - **reject は即時削除**: `archive/rejected/` への移動は廃止。即時削除以外の取扱を禁止し、reject 時の commit message に却下理由を含める（command 不変条件）
 - **defer は inbox 残置**: defer となった検出事項を `.agentdev/backlog/inspect/inbox/` から移動しない（command 不変条件）
 - **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は responsibility-boundaries Design（extension 経由）が定義する自動 promote 対象カテゴリに合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
@@ -269,6 +269,7 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 
 ## See Also
 
+- **`agentdev-authoring`**: 配布成果物のオーサリング基準
 - **`<workflows/workflow-skill-model>` Design**: Workflow Skill 固有契約の正規所有者（公開知識節と内部工程の併持の宣言方法を含む）
 - **inspect-docs command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）
 - **inspect-promote Design**: 処分工程（inspect-promote）の契約の正規情報源

@@ -134,11 +134,11 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ## 公開知識節：case-run オーケストレーション知識
 
-本節は公開知識節（workflow STEP を持たない）であり、担当 workflow は case-run である。case-run コマンドの状態機械、サブエージェントプロトコル、自律修正ループ、CI 対応ループ、エラー回復の判断基盤を提供し、再開ポイント判定や障害伝播の判断時に参照される。状態機械と STEP 識別子の対応は「制御平面（STEP 一覧）」節に置く。
+本節は公開知識節（workflow STEP を持たない）であり、担当 workflow は case-run である。実行担当サブエージェントへ公開する worktree 環境の既知の制約（Windows + ジャンクション環境の projection 未伝播）、driver サブエージェント引き継ぎプロンプトの制約と関連参照先を提供し、再開ポイント判定や障害伝播の判断時に参照される。状態機械と STEP 識別子の対応は「制御平面（STEP 一覧）」節に置く。
 
 ### 準備フェーズの既知の制約（Windows + ジャンクション環境）
 
-メインリポジトリで `self-sync.ps1`/ `install.ps1` が作成する `.opencode/` 配下のジャンクションリンクは git worktree（`.worktrees/{N}`）へ伝播しないため、worktree 作成後に個別に再作成が必要になる場合がある。worktree 内でジャンクション依存の整合性検査（`source-projection-sync` 等）を実行すると、projection 側が存在せず失敗することがある。ジャンクション再作成は既存手順に準拠し、本節で新規手順は定義しない。詳細と復旧手順は `references/self-healing-and-errors.md` の該当セクションを参照。
+メインリポジトリで `self-sync.ps1`/ `install.ps1` が作成する `.opencode/` 配下のジャンクションリンクは git worktree（`.worktrees/{N}`）へ伝播しないため、worktree 作成後に個別に再作成が必要になる場合がある。worktree 内でジャンクション依存の整合性検査（`source-projection-sync` 等）を実行すると、projection 側が存在せず失敗することがある。提出フェーズのローカル検証に整合性検査を含める場合は、projection 未伝播による検査失敗の可能性を踏まえて実行する。ジャンクション再作成は既存手順に準拠し、本節で新規手順は定義しない。詳細と復旧手順は `references/self-healing-and-errors.md` の該当セクションを参照。
 
 ### driver サブエージェント引き継ぎプロンプト制約
 

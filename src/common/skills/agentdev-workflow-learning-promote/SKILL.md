@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-learning-promote
-description: "learning-promote workflow 本体。learning pipeline 共通知識を持ち、学びエントリの分類・評価と成果物生成・prune を制御する。USE FOR: 会話経由の learning capture 入口と公開知識節の参照。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "learning-promote workflow 本体。learning pipeline 共通知識を持ち、学びエントリの分類・評価と成果物生成・prune を制御する。USE FOR: 会話経由の learning capture 入口と公開知識節の参照。DO NOT USE FOR: learning-promote workflow 本体の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # learning-promote workflow スキル
@@ -50,7 +50,7 @@ learning-promote の呼出元は backlog-auto workflow（stage 2 learning 系統
 - **実観測ベース**: エージェントが実際に観測した事象に基づいて学び候補を抽出する。推測のみのエントリは保存しない。重複は気にしない（統合は promote が行う）
 - **保存対象の絞り込み**: 保存対象は構造的欠陥または再現性のある事象に限定する。LLM の確率的な見落とし・手順抜け・単発の環境揺らぎ等の単発の確率的ミスは蓄積しない。一般知識の不足を補う説明や一般的な解説の追記を改善案とする学習項目は蓄積しない（Delta-Only の入口フィルタ）。ADF 固有の契約や境界に起因する構造的欠陥または再現性のある事象のみを蓄積対象とする。入口での絞り込みは capture 段の判断であり、絞り込み後の詳細評価は promote に委ねる
 - **13フィールド完備**: 基準テンプレート（`references/capture-entry-template.md`）に従い全13フィールドを必ず含める。推論でフォーマットを組み立てず、テンプレートから取得する
-- **Decision/REQ/spec反映判断を行わない**: 影響の記録まで。実際のDecision/REQ/spec更新、昇格判断は別スキルの責務
+- **Decision/REQ/spec反映判断を行わない**: 影響の記録まで。実際のDecision/REQ/spec更新は別スキルの責務
 - **intake item を作成しない**: 学びの抽出過程で具体的な修正対象が残る場合は intake pipeline（`agentdev-workflow-intake-promote` 公開知識節）に委ねる
 
 #### いつトリガーするか
@@ -89,7 +89,7 @@ learning-promote の呼出元は backlog-auto workflow（stage 2 learning 系統
 
 learning は「改善提案そのもの」ではなく「改善提案へ昇華されうる再発防止知見」である。
 単一の観測が同時に learning item と intake item の両方を生み出す場合、learning capture は learning item のみを生成し、intake item の生成は intake pipeline（`agentdev-workflow-intake-promote` 公開知識節）に委ねる。
-1つの観測から得られた知見を単一エントリに混在させてはならない（capture-boundaries.md の split rule に準拠）。
+1つの観測から得られた知見を単一エントリに混在させてはならない（capture 境界の split rule に準拠。正は `agentdev-workflow-case-run` の公開知識節）。
 
 #### 計測前提を含む記録の baseline 明記（採番時点）
 
