@@ -1,6 +1,6 @@
 ---
 name: agentdev-issue-management
-description: GitHub Issue の作成・更新・リンク・確認の安全手順と、追跡Issue の論理スキーマ・状態遷移・Comment 規律を提供する運用 skill。Issue 操作と操作後 VERIFY、追跡Issue の状態遷移や Comment 適用可否判断時に参照する。
+description: GitHub Issue の作成・更新・リンク・確認の安全手順と、追跡Issue の論理スキーマ・状態遷移・Comment 規律を扱う運用 skill。Issue 操作と VERIFY、追跡Issue の Comment 判断時に参照する。
 ---
 
 # `agentdev-issue-management`

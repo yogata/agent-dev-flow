@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-intake-promote
-description: "intake-promote workflow 本体。intake capture 入口の知識を併せ持ち、intake item の review・確定・永続化を STEP 単位で制御する。USE FOR: 会話経由の intake capture 入口と公開知識節の参照。DO NOT USE FOR: intake-promote workflow 本体の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "intake-promote workflow 本体。intake item の review・確定・永続化を STEP 単位で制御する。USE FOR: 会話経由の intake capture 入口と公開知識節の参照。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # intake-promote workflow スキル

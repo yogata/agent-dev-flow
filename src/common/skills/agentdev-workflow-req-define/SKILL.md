@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-req-define
-description: req-define command の workflow 実装本体。要件整理の壁打ち対話から要件展開、Decision 判断、要件doc 生成までの対話型 workflow を制御し、要件分析の公開知識節を提供する。req-define 実行時に使用。
+description: req-define command の workflow 実装本体。要件整理の壁打ち対話から要件展開、Decision 判断、要件doc 生成までを制御し、要件分析の公開知識節を持つ。実行時に使用。
 ---
 
 

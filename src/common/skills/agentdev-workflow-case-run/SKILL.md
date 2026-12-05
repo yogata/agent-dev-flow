@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-run
-description: "case-run workflow 本体。単一 Issue 実行の実行担当サブエージェント委譲と result 4状態処理を制御し、実行担当委譲契約（外部実行アダプター）とオーケストレーション知識（状態機械・サブエージェント protocol・エラー回復）の公開知識節を提供する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "case-run workflow 本体。単一 Issue 実行の実行担当サブエージェント委譲と result 4状態処理を制御する。USE FOR: 実行担当委譲契約と状態機械の公開知識節の参照。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # case-run workflow スキル

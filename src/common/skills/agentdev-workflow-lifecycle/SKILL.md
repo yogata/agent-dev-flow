@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-lifecycle
-description: Owns workflow phases, SSoT transitions, work_type classification, command mappings, and review rejection routing; use when determining phases or post-review routing.
+description: Owns workflow phases, SSoT transitions, work_type classification, command mappings, review rejection routing and typing.
 ---
 
 # AgentDevFlow ライフサイクルスキル

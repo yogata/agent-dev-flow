@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-learning-promote
-description: "learning-promote workflow 本体。learning capture 入口と learning pipeline 共通知識を併せ持ち、学びエントリの分類・評価と成果物生成・prune を制御する。USE FOR: 会話経由の learning capture 入口と公開知識節の参照。DO NOT USE FOR: learning-promote workflow 本体の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "learning-promote workflow 本体。learning pipeline 共通知識を持ち、学びエントリの分類・評価と成果物生成・prune を制御する。USE FOR: 会話経由の learning capture 入口と公開知識節の参照。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # learning-promote workflow スキル

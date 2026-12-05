@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-inspect-docs
-description: "inspect-docs workflow 本体。docs と配布物の意味整合性診断（診断工程）と検出事項の処分（処分工程 inspect-promote）を制御する。USE FOR: docs 横断診断と REQ 構造診断の公開知識節の参照、skill 構造診断（診断単位）の会話経由での利用。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "inspect-docs workflow 本体。docs と配布物の意味整合性診断と検出事項の処分を制御する。USE FOR: docs 横断診断と REQ 構造診断の公開知識節の参照、skill 構造診断（診断単位）の会話経由での利用。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # inspect-docs workflow スキル

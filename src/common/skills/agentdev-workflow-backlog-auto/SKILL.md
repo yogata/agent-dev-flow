@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-backlog-auto
-description: backlog-auto command の workflow 実装本体。工程間順序制御、昇格 3 系統の並行実行と直列化、fan-in 判定、停止伝播、再開の制御に加え、backlog-review 工程とバックログレビュー統合知識（公開知識節）を併せ持ち、backlog-auto 実行時に使用する。
+description: backlog-auto command の workflow 実装本体。工程間順序、昇格 3 系統の並行実行と直列化、fan-in 判定、停止伝播、再開を制御し、backlog-review 工程とバックログレビュー統合知識を持つ。実行時に使用。
 ---
 # backlog-auto workflow スキル
 
