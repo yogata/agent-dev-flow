@@ -1,6 +1,6 @@
 # 処分区分と採用済み成果物スキーマ
 
-本ファイルは `agentdev-learning-pipeline` SKILL.md の補助資料であり、採用済み成果物スキーマ、req-define 変更影響分析への情報候補、プロジェクト固有知識の振り分け、prune 方針の詳細を扱う。
+本ファイルは `agentdev-workflow-learning-promote` SKILL.md の公開知識節（learning pipeline 共通知識）の補助資料であり、採用済み成果物スキーマ、req-define 変更影響分析への情報候補、プロジェクト固有知識の振り分け、prune 方針の詳細を扱う。
 SKILL.md 本文では処分区分の存在と living pool 維持の不変条件のみを提示し、判定基準表、schema 雛形、prune 対象特定基準は本ファイルを参照する。
 処分区分の判定基準表、継続コラボレーションループと三方対応表、既存対策照合の詳細は [disposition-categories.md](disposition-categories.md) を参照する。
 

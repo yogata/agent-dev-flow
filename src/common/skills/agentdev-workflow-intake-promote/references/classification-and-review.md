@@ -17,7 +17,7 @@ inbox 内の intake item を読み込み、評価し、暫定分類（採用/ �
 ### Input Resolution
 
 - `.agentdev/backlog/intake/inbox/` 内の intake item ファイル群（durable state 最優先。SSoT 再構成）
-- inbox 確認、item 読込、Review 観点、分類提示形式の判定基準は `agentdev-intake-pipeline` の公開操作契約に従う
+- inbox 確認、item 読込、Review 観点、分類提示形式の判定基準は 本スキルの公開知識節（intake pipeline）の契約に従う
 
 ### Preconditions
 
@@ -63,7 +63,7 @@ inbox 内の intake item を読み込み、評価し、暫定分類（採用/ �
 ### Input Resolution
 
 - STEP-1 の暫定分類表（runtime artifact。中断時は inbox 実ファイルから STEP-1 を再構築して導出する）
-- 発動条件判定、候補判断基準、内部手続きは `agentdev-intake-pipeline` の公開操作契約に従う
+- 発動条件判定、候補判断基準、内部手続きは 本スキルの公開知識節（intake pipeline）の契約に従う
 - 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` である
 
 ### Preconditions

@@ -1,6 +1,6 @@
 # inbox entry schema と評価ディメンション
 
-本ファイルは `agentdev-learning-pipeline` SKILL.md の補助資料であり、inbox entry の schema（13フィールド、正規化ルール）、問題クラス分類基準、意味評価の方針、禁止条件フィルタリングゲート、evaluation-report schema の詳細を扱う。
+本ファイルは `agentdev-workflow-learning-promote` SKILL.md の公開知識節（learning pipeline 共通知識）の補助資料であり、inbox entry の schema（13フィールド、正規化ルール）、問題クラス分類基準、意味評価の方針、禁止条件フィルタリングゲート、evaluation-report schema の詳細を扱う。
 SKILL.md 本文では schema の存在と不変条件のみを提示し、フィールド一覧、分類基準、評価根拠の記録形式、レポート雛形は本ファイルを参照する。
 
 ## 目次

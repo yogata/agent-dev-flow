@@ -1,6 +1,6 @@
 # 実例ワークフロー
 
-本ファイルは `agentdev-learning-capture` SKILL.md の補助資料であり、捕捉対象カテゴリと具体例、学び抽出〜通知の手順実例、ヒント、pipeline 全体像を扱う。
+本ファイルは learning capture 入口（`agentdev-workflow-learning-promote` SKILL.md 公開知識節）の補助資料であり、捕捉対象カテゴリと具体例、学び抽出〜通知の手順実例、ヒント、pipeline 全体像を扱う。
 SKILL.md 本文では実観測原則、 trigger、禁止事項、 split rule のみを提示し、具体手順と記入例は本ファイルを参照する。
 
 ## 目次
@@ -139,7 +139,7 @@ SKILL.md 本文では実観測原則、 trigger、禁止事項、 split rule の
 - **横展開観点**: REQ作成時は常に既存specs/Decisionとの整合性確認を必須とすべき
 - **再発条件**: 新規REQ作成時に既存ドキュメントとの整合性チェックをスキップする場合
 - **予防策候補**: Definition 保存（case-ready / case-revise の Capability Skill 委譲）の実行ステップに specs/Decision 整合性チェックを追加する
-- **想定反映先**: `agentdev-req-file-manager` スキル（Definition 保存内部責務）、`agentdev-req-analysis` スキル
+- **想定反映先**: `agentdev-req-file-manager` スキル（Definition 保存内部責務）、`agentdev-workflow-req-define` スキル
 - **関連**: `docs/requirements/{REQ-ID}.md`, design-principles Design, Issue #{issue_number}
 - **タグ**: `#仕様矛盾` `#REQ更新` `#Decision影響`
 ```

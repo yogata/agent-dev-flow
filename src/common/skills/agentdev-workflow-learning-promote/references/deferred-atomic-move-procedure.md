@@ -9,7 +9,7 @@ learning-promote コマンドの Step 13 で実行する deferred 移動（inbox
 ## 前提
 
 - Step 12（採用済み成果物生成）が完了していること
-- inbox.md、deferred.md が `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）に従うこと
+- inbox.md、deferred.md が本スキルの `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）に従うこと
 
 ## 手順
 
@@ -55,4 +55,4 @@ Step 2 の検証成功時のみ、inbox.md をヘッダーのみにクリアす�
 
 command 側（learning-promote Step 13）には以下のように参照する:
 
-- 「`agentdev-learning-pipeline` の deferred 移動原子的操作プロシージャ（`references/deferred-atomic-move-procedure.md`）に従い、inbox.md 全エントリの deferred.md 追記、書込検証、inbox.md クリアを実行」
+- 「`agentdev-workflow-learning-promote` の deferred 移動原子的操作プロシージャ（`references/deferred-atomic-move-procedure.md`）に従い、inbox.md 全エントリの deferred.md 追記、書込検証、inbox.md クリアを実行」

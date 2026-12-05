@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-intake-promote
-description: "intake-promote workflow 本体。intake item の review・確定・永続化を STEP 単位で制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
+description: "intake-promote workflow 本体。intake capture 入口の知識を併せ持ち、intake item の review・確定・永続化を STEP 単位で制御する。USE FOR: 会話経由の intake capture 入口と公開知識節の参照。DO NOT USE FOR: intake-promote workflow 本体の単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # intake-promote workflow スキル
@@ -11,6 +11,7 @@ classification → review → HITL → persistence → destructive handling の�
 
 intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）であり、入出力契約・ガードレール・分類値契約は本スキルと intake-promote Design が所有する（責務3層分化と1:N分割原則、intake pipeline 要件〔蓄積・capture 整理・分類確定・配置先限定〕）。
 各 item の分類確定は、横断契約Designの HITL 判断確定原則に基づき、取得可能な根拠から正規契約からの導出または委譲された裁量の範囲で確定できる item を自律確定し、人間判断への引き上げ条件（intake 分類確定契約。`<foundations/responsibility-boundaries>` Design「人間判断への引き上げ条件」節）に該当する item のみを HITL 対象とする（後述「自律確定とHITL境界」）。
+会話経由の intake capture 入口（intake-from-github を含む）の知識を公開知識節として併せ持つ（「公開知識節（intake pipeline）」節）。
 
 ## 入力
 
@@ -29,6 +30,54 @@ intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）�
 - 採用 item の inbox 元ファイル削除、reject item の即時削除（保留 item は inbox に残置）
 - `.agentdev/backlog/intake/` 配下の変更の commit / push
 - 当該 Workflow Skill は worktree root 配下以外を編集しない（intake-promote command の worktree 隔離に従う）
+
+## 公開知識節（intake pipeline）
+
+本節は公開知識節である（workflow STEP を持たず、宣言的定義と判断基準のみを持つ）。担当する workflow は intake-promote である。他の Workflow Skill と Capability Skill は本節を intake-promote スキルの公開知識として名レベルで参照し、節の内部構造（references/ 配下のファイル、見出し、Step 名）へ依存しない。
+
+### 対象 workflow・入口
+
+| 対象 | 目的 |
+|----------|------|
+| 会話経由の intake capture（本節） | ユーザー手動入力やクローズ済み Case Issue/PR の残課題抽出（role: tracking の追跡Issueは抽出対象外）を inbox item として保存する |
+| intake-promote workflow（backlog-auto stage 2 駆動） | inbox item を review、分類、整形、振り分けし promoted/ に保存する |
+
+### adversarial-review 候補判断と内部手続き（intake-promote）
+
+intake-promote の review 候補判断と内部手続きの実行詳細は references/intake-promotion.md に保持する。
+正典は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節（caller 統合要件の intake 挿入条項）であり、本節は重複定義しない（caller 統合共通契約の一つの意味の一つの原本への集約条項）。
+
+| 項目 | 要件 | 概要 |
+|---|---|---|
+| 挿入位置 | caller 統合要件・intake 挿入条項 | Step 4（暫定分類生成）完了後、Step 5（ユーザ提示）開始前 |
+| 発動条件判定 / review 呼出 Step 分離 | caller 統合要件・Step 分離条項 | 発動条件判定 Step と review 呼出 Step を独立手順として分離 |
+| default-on と skip 条件 | caller 統合要件・default-on 条項 | 原則発動。skip 条件（重複確実等）該当時は省略して従来フローを継続。ユーザー明示指示は通常の指示としてその場で実行する（専用の検出・フラグ・保存・伝播を持たない） |
+| 条件非該当時の従来フロー維持 | caller 統合要件・skip 時従来フロー継続条項 | 条件非該当時は従来フローを維持 |
+
+挿入境界、発動条件、戻り先は intake-promote command Design「adversarial-review 挿入境界（intake-promote）」節が正であり、共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（caller 統合共通契約の正規所有条項）が正とする。
+
+### 永続成果物と Input Resolution
+
+本節が扱う intake item（`.agentdev/backlog/intake/inbox/*.md`）、採用済み成果物（`.agentdev/backlog/intake/promoted/*.md`）は永続状態の優先順位に従う。
+(1) SSoT 再構成（inbox/ promoted/ 配下の永続ファイル、REQ/Decision/Design は docs/ 配下）、(2) identifier 保持（item path、promoted item path）、(3) 最小 scalar、(4) runtime artifact（暫定分類、評価結果、adversarial-review findings、caller 統合共通契約の finding lifecycle）。
+優先順位の詳細は `<foundations/durable-state-and-recovery>` Design 参照。
+
+intake-promote workflow の各 STEP は本節が扱う出力（採用済み成果物、分類結果レポート）を STEP の result evidence として扱い、次 STEP の Input Resolution で再取得できる。
+STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参照。
+
+### 継続コラボレーションループにおける位置づけ
+
+intake capture（intake-from-github を含む）と intake-promote は継続コラボレーションループ（`<workflows/collaboration-loop>` Design）の Intake 段の実現手段であり、intake-from-github のクローズ済み成果物からの抽出は Observe 段の実現手段の一部でもある。
+受容した観測結果は inbox に未評価 Observation として蓄積され、採用後に backlog-review を経て RU へ合流する。
+
+### 詳細 reference
+
+通常経路で全 reference を無条件読込しない。必要な条件に応じて読む reference を選択する。
+
+| ファイル | 内容 |
+|----------|------|
+| `references/intake-extraction.md` | GitHub残課題抽出ロジック: 期間解釈、データ取得、構造検出、LLM全文解析、intake item生成 |
+| `references/intake-promotion.md` | intake-promote詳細手順: Inbox確認、Review観点、分類提示、ユーザー確認、採用item整形、保存と振り分け、Git永続化、adversarial-review候補判断と内部手続き（intake-promote） |
 
 ## 制御平面（STEP 一覧）
 
@@ -61,7 +110,7 @@ intake-promote workflow は次の6 STEP で構成する。
 
 本スキルは次の Capability Skill を名レベルで参照する。他 Skill の内部構造（protocol 名、Step 名、Section 名、見出し名、references 内部パス）へ直接依存しない。
 
-- `agentdev-intake-pipeline`: inbox 確認、Review 観点、分類提示形式、採用 item 整形、保存と振り分け、Git 永続化の判定基準。intake-promote の review 候補判断と内部手続き
+- intake capture 入口（inbox 確認、Review 観点、分類提示形式、採用 item 整形、保存と振り分け、Git 永続化の判定基準）は Capability Skill ではなく本スキルの公開知識節が所有する
 - `agentdev-adversarial-review`: intake-promote の review 呼出（共通契約の正規所有者は共通配布 Skill `agentdev-adversarial-review`。caller 統合共通契約の正規所有条項）
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ（並列実行安全ステージング、構造化エラー形式）
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open）
@@ -85,4 +134,6 @@ intake-promote workflow は次の6 STEP で構成する。
 - **`<foundations/durable-state-and-recovery>` Design**: 永続状態の優先順位、current STEP 再構成
 - **責務3層分化と1:N分割原則**: Command は公開入口、Workflow Skill は工程の実装、Capability Skill は共通能力を所有する。Workflow Skill の分割は制御構造の実質差異に基づき評価し、操作の違いだけでは分割しない
 - **STEP resume point と会話記憶非依存**: 安定した STEP 識別子と永続情報から再開点を再構成する。再開点を決める契約と、実行基盤による現在 STEP の選択処理を区別する。
+- **`agentdev-workflow-lifecycle`**: work_type 判定基準、フェーズ定義
+- **backlog-review workflow（backlog-auto 内部工程、`agentdev-workflow-backlog-auto`）**: 採用済み成果物から RU への変換
 - **intake-promote command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）

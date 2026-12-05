@@ -1,6 +1,6 @@
 # 処分区分と既存対策照合の詳細
 
-> **文脈**: 本ファイルは `agentdev-learning-pipeline` の補助資料 disposition-and-artifact-schema.md から分割された詳細であり、処分区分（7カテゴリ + duplicate）の判定基準表、継続コラボレーションループと三方対応表、既存対策照合を定義する。
+> **文脈**: 本ファイルは `agentdev-workflow-learning-promote` の補助資料 disposition-and-artifact-schema.md から分割された詳細であり、処分区分（7カテゴリ + duplicate）の判定基準表、継続コラボレーションループと三方対応表、既存対策照合を定義する。
 > 分岐の入口は disposition-and-artifact-schema.md 冒頭の参照である。
 
 ## 処分区分

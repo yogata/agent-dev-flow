@@ -1,6 +1,6 @@
 # pipeline 全体像の実例（capture → promote）
 
-本ファイルは agentdev-learning-capture SKILL.md の補助資料 example.md の分担資料であり、3層フロー全体（capture → promote）の実例を扱う。
+本ファイルは learning capture 入口（`agentdev-workflow-learning-promote` SKILL.md 公開知識節）の補助資料 example.md の分担資料であり、3層フロー全体（capture → promote）の実例を扱う。
 シナリオ別の具体例、学び抽出から通知までの手順実例、ヒントは example.md を参照する。
 
 ## 全パイプライン実例（3層フロー全体）

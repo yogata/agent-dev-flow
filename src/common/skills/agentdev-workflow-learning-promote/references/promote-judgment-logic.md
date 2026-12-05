@@ -11,7 +11,7 @@ learning-promote コマンドの Steps における判定ロジック（schema �
 
 - inbox.md と deferred.md の読込は、プールサイズに依存しない突合スコープで行う。第1フェーズのインデックススキャンでエントリ一覧を取得し、第2フェーズで判定対象の候補を絞り込む
 - 候補0件または判定が曖昧なエントリは、全面読みフォールバックの対象とする
-- **schema 正規化**を必ず実施。schema は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）を参照
+- **schema 正規化**を必ず実施。schema は 本スキルの `references/inbox-and-evaluation-schema.md`（Inbox Entry Schema）を参照
 - 正規化は解析時のみ適用し、元ファイル（inbox.md/ deferred.md）の内容は書き換えない
 - schema に存在しないフィールドや欠損フィールドは空文字として扱う（推測補完はしない）。読み取れないエントリ（見出し・エントリ区切りの不整合等）は当該エントリをスキップし警告を出力。処理は継続
 
@@ -19,18 +19,18 @@ learning-promote コマンドの Steps における判定ロジック（schema �
 
 ### 問題クラス分類
 
-- 分類基準は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（問題クラス分類基準）を参照
+- 分類基準は 本スキルの `references/inbox-and-evaluation-schema.md`（問題クラス分類基準）を参照
 - テーマクラスタリングではなく、**問題クラス**（根本原因 + 再発条件 + 予防策が同じ単位）で分類する。単独のエントリも1つの問題クラスとして評価対象とする
 
 ### 多軸評価
 
-- 評価の方針は `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（意味評価の方針）を参照
+- 評価の方針は 本スキルの `references/inbox-and-evaluation-schema.md`（意味評価の方針）を参照
 - 固定軸・点数採点を設けず、評価観点を対象に応じて動的に選択し、評価根拠を意味記述する。単一の重要観測も評価対象とする
 
 ### evaluation-report.md の生成、更新
 
 - パス: `.agentdev/backlog/learning/evaluation-report.md`（毎回上書き、追記しない）
-- スキーマは `agentdev-learning-pipeline` skill の `references/inbox-and-evaluation-schema.md`（Evaluation-Report Schema）に従う
+- スキーマは 本スキルの `references/inbox-and-evaluation-schema.md`（Evaluation-Report Schema）に従う
 - evaluation-report.md は本コマンドの評価根拠中間成果物であり、外部コマンドの入力としての依存関係を持たない
 
 ## Phase 4: 廃棄判定 + 既存対策確認
@@ -38,13 +38,13 @@ learning-promote コマンドの Steps における判定ロジック（schema �
 ### 廃棄判定（7カテゴリ + duplicate）
 
 - **主入力**: Phase 3 で生成した evaluation-report.md の問題クラスラスタ（raw learning item の再分類は禁止）
-- 処分カテゴリ一覧は `agentdev-learning-pipeline` skill の `references/disposition-and-artifact-schema.md`（処分区分）を参照
+- 処分カテゴリ一覧は 本スキルの `references/disposition-and-artifact-schema.md`（処分区分）を参照
 - 各クラスタの処分区分を learning 固有の評価結果に基づき判定する
 
 ### 既存対策確認
 
 - 各クラスタの内容に対し、既存の恒久契約、知識、配布物に類似対策が存在するか確認
-- 確認対象とギャップ分類は `agentdev-learning-pipeline` skill の `references/disposition-and-artifact-schema.md`（既存対策照合）を参照
+- 確認対象とギャップ分類は 本スキルの `references/disposition-and-artifact-schema.md`（既存対策照合）を参照
 - 確認結果は既存事実の整備状況として採用済み成果物へ記録する（実現先の選択は行わない）
 
 ## Phase 4-R: adversarial-review 候補判断と内部挿入（learning-promote）
