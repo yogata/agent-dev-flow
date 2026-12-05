@@ -2,7 +2,7 @@
 title: Workflow Skill Model
 status: accepted
 created: 2026-08-10
-updated: 2026-12-03
+updated: 2026-12-05
 ---
 <!-- ADF-COVERS(design): REQ-125-013 -->
 <!-- ADF-COVERS(implementation): REQ-002-001, REQ-002-002, REQ-002-003, REQ-002-004, REQ-002-017, REQ-002-018, REQ-002-034 -->
@@ -49,14 +49,14 @@ Workflow Skill は STEP model の適用有無により次の4型に分類され�
 
 | 型 | 対象 | STEP model | resume point / export / import |
 |---|---|---|---|
-| 標準型 | req-define、case-open、case-ready、case-revise、case-run、case-close、case-auto、intake-promote、learning-promote、backlog-review、backlog-auto、inspect-promote | 対象 | 持つ（DEC-011） |
+| 標準型 | req-define、case-open、case-ready、case-revise、case-run、case-close、case-auto、intake-promote、learning-promote、backlog-auto、inspect-docs | 対象 | 持つ（DEC-011）。backlog-auto は backlog-review 工程を、inspect-docs は診断工程と処分工程（inspect-promote）を内部工程として持つ |
 | capture-only 型 | third-party-sync | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
-| read-only-diagnostic 型 | inspect-docs、inspect-skills | 対象外 | 持たない。工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する |
+| read-only-diagnostic 型 | なし（型の定義は維持する） | 対象外 | 持たない。工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する |
 | 対話操作完結型 | issue、migrate | 対象外 | 持たない。各操作が1完結単位であり、追跡Issue自体が durable state（管理単位・永続状態）であるため、中断時は同一指示から再実行して現在状態を再構成できる。migrate の移行操作は1完結単位であり、移行の実態（.agentdev/ 配下の配置）が durable state であるため、中断後の同一要求再実行では実在配置の再観測から現状を再構成する |
 
-read-only-diagnostic 型の SKILL.md は次の標準セクション構成を持つ。
+read-only-diagnostic 型の SKILL.md、および標準型の Workflow Skill が持つ読み取りと診断結果の出力に限定する工程（inspect-docs の診断工程。skill 構造診断（inspect-skills）はその工程内の診断単位であり、独立の節構成は持たない）は、次の標準セクション構成を工程単位で持つ。
 
-1. 型判定節（read-only-diagnostic 型である旨と、STEP model 対象外である旨の宣言）
+1. 型判定節（read-only-diagnostic 型の SKILL.md は read-only-diagnostic 型である旨と、STEP model 対象外である旨を、標準型内の工程は読み取りと診断結果の出力に限定する工程である旨と STEP model 対象外である旨を宣言する）
 2. 工程一覧（STEP ラベルは順序ラベルであり resume point ではない旨の宣言を伴う）
 3. 冪等性の根拠（診断が読み取りと検出事項ファイル生成のみの副作用であり、中断時は先頭から再実行できる根拠）
 4. 終了条件（termination）
@@ -94,6 +94,7 @@ Capability Skill は workflow STEP を所有しない。
 要件 1 は Workflow Skill との区別（REQ-002-018）を担保する。
 要件 2 は1Workflow で完結する能力を Workflow Skill 内 `references/` 配下へ配置する基準との区別を担保する。
 要件 3 は workflow 制御と混在しない単一責務境界を担保する。
+3要件を満たす場合でも、特定の workflow 系の入力経路または実行機構の一部として成立し、単独の制御構造を持たない能力は、Capability Skill として抽出せず、当該 Workflow Skill の公開知識節または内部工程として配置する（REQ-002-003、REQ-027-001。「Capability Skill と Workflow Skill の責務境界」節の「Workflow Skill の公開知識節」）。この例外は、複数の Workflow Skill または Capability Skill から名レベルで参照される公開知識節として当該 Workflow Skill が提供することを前提とし、1Workflow で完結する能力を Workflow Skill 内 `references/` 配下へ配置する基準を替えるものではない。
 要件 3 への照合にあたり、当該能力が閉じた意味評価・開いた推論として所有すべき判断（判断方法3分類の正典: DEC-048、foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節）のいずれにも該当しない場合、その能力は決定的処理側（script / Custom Tool）または知識提供層（[../foundations/responsibility-boundaries.md](../foundations/responsibility-boundaries.md)）への配置を検討する（新要件は設けない。語彙の正典は DEC-048 と同 Design「v4 責務分類語彙の後継」節が所有する）。
 
 ### Capability Skill の配置と命名
@@ -142,8 +143,22 @@ Capability Skill と Workflow Skill は異なる責務境界・判断モデル�
 | 責務境界 | 特定 workflow の実装本体 | 複数 workflow 共通能力 |
 | 判断モデル | workflow 状態遷移に基づく制御判断 | 宣言的ルール、分類基準（決定的変換は script/Tool 参照） |
 
-1つの skill が両側面を持つ場合、責務境界を明示的に分離し、2つの skill へ分割する。
+1つの skill が両側面を持つ場合、責務境界を明示的に分離し、2つの skill へ分割する。ただし、同一の workflow 系に属する内部工程と、他の Workflow Skill から名レベルで参照される公開知識を、節単位で責務境界と判断モデルを明示して Workflow Skill 内に併せ持つ場合は分割の対象外とする（「Workflow Skill の公開知識節」節、REQ-002-003）。
 新規に作成する skill は作成時にどちらの層へ属するかを判定基準（「Capability Skill の判定基準」節）に照らして確定する。
+
+### Workflow Skill の公開知識節（REQ-002-003）
+
+Workflow Skill は、同一の workflow 系に属する内部工程と、他の Workflow Skill または Capability Skill から名レベルで参照される公開知識を、節単位で責務境界と判断モデルを明示して併せ持つことができる（REQ-002-003 の例外）。
+
+公開知識節は workflow STEP を持たず、宣言的定義と判断基準のみを持つ。制御構造（STEP 順序、分岐、停止条件）を持つ部分は公開知識節に含めず、内部工程として区分する。
+
+内部工程は同じ Workflow Skill の SKILL.md または references/ 配下に工程別の節として配置し、開始条件、入出力、停止条件を工程単位で宣言する。同じ Workflow Skill 内の工程間の委譲も名レベルで行い、呼出側の工程は委譲先工程の内部構造に依存しない。
+
+節を追加する Workflow Skill は、節の先頭にその節が公開知識節（STEP を持たない）か内部工程（STEP を持つ）かの別と、担当する workflow 名を宣言する。SKILL.md の USE FOR / DO NOT USE FOR は併せ持つ節の責務境界と矛盾しない（REQ-002-018）。DO NOT USE FOR の単独起動防止のトリガー項は workflow 本体（内部工程）の起動に限定し、公開知識節への参照とコマンドを持たない会話経由の入口は USE FOR に宣言する。
+
+参照元の Workflow Skill と Capability Skill は、公開知識節と内部工程を提供する Workflow Skill の名前と用途のみを知り、節の内部構造（references/ 配下のファイル、見出し、Step 名）へ直接依存しない（REQ-002-017。Capability Skill の参照契約と同じ拘束力を持つ）。
+
+Capability Skill の判定基準のうち「複数 workflow からの参照」を満たす能力であっても、特定の workflow 系の入力経路または実行機構の一部として成立し、単独の制御構造を持たない能力は、Capability Skill として抽出せず、当該 Workflow Skill の公開知識節または内部工程として配置する（REQ-027-001 の例外。「Capability Skill の判定基準」節）。
 
 ### Workflow / Capability 機械分類規則
 
@@ -195,9 +210,13 @@ DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候
 | Issue 操作の安全手続き | `agentdev-issue-management` | case-open、case-ready、case-revise、case-close |
 | Epic 進捗・Wave 構成 | `agentdev-epic-tracker` | case-open、case-close、case-auto |
 | 品質ゲート | `agentdev-quality-gates` | case-open（QG-2）、case-close（QG-4）、req-define |
-| Capture 境界・学び検知 | `agentdev-intake-pipeline`、`agentdev-learning-capture`、`agentdev-learning-pipeline` | case-close、case-auto、intake-from-github、intake-promote |
-| 対論型レビュー | `agentdev-adversarial-review` | req-define、inspect-promote、intake-promote、learning-promote、backlog-review、case-open、case-run adapter 委譲内（7呼出元）。case-auto は停止伝播のみ受領 |
-| case-run 外部実行 adapter | `agentdev-case-run-execution-adapter` | case-run、case-auto |
+| Capture 境界・学び検知 | `agentdev-workflow-intake-promote`、`agentdev-workflow-learning-promote`（公開知識節） | case-close、case-auto、intake-from-github、intake-promote |
+| 対論型レビュー | `agentdev-adversarial-review` | req-define、inspect-promote、intake-promote、learning-promote、backlog-review、case-open、case-run の実行担当サブエージェント委譲内（7呼出元）。case-auto は停止伝播のみ受領 |
+| case-run 実行担当サブエージェント委譲契約 | `agentdev-workflow-case-run`（内部工程の委譲契約） | case-run、case-auto |
+| 要件分析の品質基準 | `agentdev-workflow-req-define`（公開知識節） | req-define、agentdev-quality-gates（QG-1） |
+| REQ 構造診断・docs 横断診断 | `agentdev-workflow-inspect-docs`（公開知識節） | inspect-docs の診断工程、req-define（REQ 構造診断の SPLIT 観点） |
+
+公開知識節・内部工程を提供元に持つ行は Capability Skill ではなく、Workflow Skill が公開知識節または内部工程として提供する能力である（「Workflow Skill の公開知識節」節）。
 
 ### workflow-* プレフィックスを持つ Capability Skill 的スキル
 
@@ -207,34 +226,35 @@ DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候
 
 | スキル | 提供能力 | 参照元 Workflow Skill |
 |---|---|---|
-| `agentdev-workflow-lifecycle` | work_type/scale 判定、SSoT 遷移、上位引き継ぎ停止判定 | req-define、case-open、case-run、case-close、case-auto |
-| `agentdev-workflow-routing` | review NG 時の次コマンド推論、拒否タイプ分類 | case-run、case-revise |
-| `agentdev-workflow-orchestration` | case-run 状態機械、自律修正ループ、Capture 境界、Subagent 委譲プロトコル | case-run、case-close、case-auto |
+| `agentdev-workflow-lifecycle` | work_type/scale 判定、SSoT 遷移、上位引き継ぎ停止判定、review NG 時の次コマンド推論、拒否タイプ分類 | req-define、case-open、case-revise、case-run、case-close、case-auto |
 | `agentdev-workflow-templates` | Issue/PR/comment template 選定とセクション規約 | case-open、case-ready、case-revise、case-close |
 
 ## 依存方向
 
 Command → Workflow Skill（名レベル参照）→ STEP reference（references/ 配下）。
 Workflow Skill → Capability Skill（名レベル参照）。
-循環依存禁止。
+Workflow Skill → 他の Workflow Skill の公開知識節・内部工程（名レベル参照。節の内部構造には依存しない）。
+循環依存禁止。委譲で呼出元と実行を担う側になる Workflow Skill 間の往復参照（呼出元が実行を委譲し、実行を担う側が呼出元の再開契約を参照するもの）は循環依存の集計から除外する。Capability Skill が Workflow Skill を参照し、その Workflow Skill の公開知識節を同じ Capability Skill が参照する往復も循環依存の集計から除外する。他の Workflow Skill の references/ 内部への相対リンクは置かない。
 Capability Skill → Capability Skill（名レベル参照、循環依存禁止）。
+Capability Skill → Workflow Skill の公開知識節（名レベル参照。節の内部構造には依存しない）。
 
 ## soft guard の二層様式
 
 Workflow Skill の単独起動防止（soft guard）は OpenCode 1.18.15 が skill 直接起動を機械的に防止できないため、宣言による様式で担保する。
 guard の適用対象は Workflow Skill の公開性で区分する（REQ-002-001、REQ-027-002）。
 公開操作に対応する 9 公開 Workflow Skill（req-define、case-auto、phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review、phase-transition、backlog-auto、migrate）は soft guard を持たず、直接起動できる。公開操作の集合の正は正規参照表（src/common/commands/agentdev/README.md）である。
-内部 lifecycle 5 Workflow Skill（case-open、case-ready、case-revise、case-run、case-close）と backlog 駆動 5 Workflow Skill（backlog-review、intake-promote、learning-promote、inspect-docs、inspect-promote）は単独起動防止の soft guard を維持する。
+内部 lifecycle 5 Workflow Skill（case-open、case-ready、case-revise、case-run、case-close）と backlog 駆動 3 Workflow Skill（intake-promote、learning-promote、inspect-docs）は単独起動防止の soft guard を維持する。backlog-review は公開 Workflow Skill である backlog-auto の内部工程、inspect-promote は guard を維持する inspect-docs の処分工程であり、いずれも単独で起動できる skill を持たない。両工程に対して新たな guard は設けない。両者は単独で起動できる単位を持たず、guard の目的は構造的に成立する。8 件の列挙の原則は DEC-076 決定5 を部分置換する後継 Decision が所有し、この節は現行の一覧を所有する。
 guard を維持する Workflow Skill の実効層は次のとおりである。
 
-| 層 | 実装 | guard 維持 Workflow Skill（10）での実装有無 |
+| 層 | 実装 | guard 維持 Workflow Skill（8）での実装有無 |
 |---|---|---|
-| Skill 層 | Workflow Skill description の DO NOT USE FOR に置く簡潔なトリガー項（「単独起動（対応する /agentdev/* コマンド経由で利用すること）」） | guard 維持対象の 10 Workflow Skill で実装（実効の主層） |
-| Command 層 | command 定義本文 workflow 節の soft guard 宣言節（grep 可能な `soft guard` マーカー） | guard 維持対象の 10 Workflow Skill は case-auto または backlog-auto が駆動する内部 workflow であり、対応する command 定義本文を持たない。Skill 層のみで実効する |
+| Skill 層 | Workflow Skill description の DO NOT USE FOR に置く簡潔なトリガー項（「単独起動（対応する /agentdev/* コマンド経由で利用すること）」） | guard 維持対象の 8 Workflow Skill で実装（実効の主層） |
+| Command 層 | command 定義本文 workflow 節の soft guard 宣言節（grep 可能な `soft guard` マーカー） | guard 維持対象の 8 Workflow Skill は case-auto または backlog-auto が駆動する内部 workflow であり、対応する command 定義本文を持たない。Skill 層のみで実効する |
 
 マーカー語、内部 ID、運用規則の散文は description に置かない。
 
 command 定義本文に宣言節を持たない構成でも Skill 層の DO NOT USE FOR トリガーにより soft guard は実効する。
+トリガー項の適用範囲は workflow 本体（内部工程）の起動に限定する。公開知識節への参照、読み取りと診断結果の出力に限定する診断単位の利用、コマンドを持たない会話経由の入口（intake capture、learning capture、skill 構造診断）は単独起動に含めない。該当する Workflow Skill の description は USE FOR に入口を宣言し、DO NOT USE FOR のトリガー項は起動を禁止する工程名で限定する。
 Command Design の delegated responsibility 記述は、当該 command の実効層構成（二層または Skill 層のみ）を反映する。
 
 ## 実行時 SKILL 本文と条件付き参照

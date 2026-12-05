@@ -2,7 +2,7 @@
 title: agentdev-workflow-backlog-auto Design
 status: accepted
 created: 2026-08-17
-updated: 2026-11-18
+updated: 2026-12-05
 ---
 <!-- ADF-COVERS(implementation): REQ-041-003, REQ-041-004, REQ-041-005, REQ-041-006, REQ-041-009, REQ-041-010, REQ-041-011, REQ-041-012, REQ-041-013, REQ-041-014, REQ-041-015 -->
 <!-- ADF-COVERS(implementation): REQ-041-002, REQ-041-003, REQ-041-004, REQ-041-005, REQ-041-006, REQ-041-007, REQ-041-008, REQ-041-009, REQ-041-010, REQ-041-011, REQ-041-012, REQ-041-013, REQ-041-014, REQ-041-015, REQ-041-016 -->
@@ -16,17 +16,19 @@ updated: 2026-11-18
 backlog-auto command の workflow 実装本体。
 工程間制御（順序、並列と直列化、fan-in、停止伝播、再開）を所有し、子ワークフロー内部の分類、評価、昇格、RU 生成ロジックを保持しない。
 
+backlog-review は本 Workflow Skill が所有する内部工程であり、その本体は references/ 配下に配置する。orchestration stage は backlog-review 工程を名レベルで委譲し、その内部ロジックを orchestration stage の STEP に取り込まない。
+
 ## 適用対象
 
 - USE FOR: `/agentdev/backlog-auto` コマンド起動時の workflow 制御（工程間順序制御、昇格3系統の並行実行と競合処理の直列化、fan-in 判定、停止伝播、再開）
-- DO NOT USE FOR: 子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（各子 Workflow Skill が正規の処理主体）
+- DO NOT USE FOR: orchestration stage による子ワークフロー内部の分類、評価、昇格、RU 生成ロジックの所有（学習・取り込み・診断・処分の各処理は各子 Workflow Skill が、backlog-review は本 Skill の backlog-review 工程が正規の処理主体）
 
 ## 提供する判断、操作
 
 - orchestration stage 構成（stage 1: inspect-docs 単独直列実行、stage 2: 昇格3系統、stage 3: backlog-review、stage 4〜7: 一気通貫実行の接続）
 - 直列化契約（Git 同期、commit、push、共有成果物への競合書き込み、ユーザー対話の排他）
 - fan-in 判定（backlog-review 開始条件、部分停止時の独立系統継続）
-- resume 契約（子ワークフローの既存再開契約の利用、トップレベル進行状態の管理）
+- resume 契約（子ワークフローと内部工程の既存再開契約の利用、トップレベル進行状態の管理）
 - 停止条件の伝播（inspect-docs 失敗時の下流工程非開始、全系統完了前の backlog-review 非開始、全体完了報告の抑制）
 
 ## 参照する references
@@ -37,9 +39,9 @@ backlog-auto command の workflow 実装本体。
 
 ### orchestration stage 構成
 
-- stage 1: inspect-docs（単独、直列実行）
-- stage 2: 昇格3系統（learning-promote、intake-promote、inspect-promote。安全に並行可能な処理は並行実行、Git 操作、共有成果物への競合書き込み、ユーザー対話は直列化）
-- stage 3: backlog-review（stage 2 全系統の正常完了または対象なし終了後に開始）
+- stage 1: inspect-docs（単独、直列実行。`agentdev-workflow-inspect-docs` の診断工程を実行し、処分工程は stage 2 で再開する）
+- stage 2: 昇格3系統（learning-promote、intake-promote、inspect-promote〔`agentdev-workflow-inspect-docs` の処分工程の再開〕。安全に並行可能な処理は並行実行、Git 操作、共有成果物への競合書き込み、ユーザー対話は直列化）
+- stage 3: backlog-review（本 Workflow Skill の内部工程。stage 2 全系統の正常完了または対象なし終了後に開始）
 - stage 4: 要件定義接続（単一 req-define 実行、入力は一式 RU の明示列挙、単一要件doc 確定）
 - stage 5: 実行接続（要件doc 明示指定の単一 case-auto 実行）
 - stage 6: 全体完了判定（set-state 義務スナップショットと要件定義・実行対象・検証結果の突合）
@@ -68,13 +70,14 @@ backlog-auto command の workflow 実装本体。
 | failed（実行失敗、external failure） | failed |
 | 未完了（タイムアウト、中断） | 未完了 |
 
-直列化キューの実行単位（子ワークフロー定義の永続化ポイント = commit 単位）は各子 Workflow Skill の reference 詳細に従い、本 Design では再定義しない。
+直列化キューの実行単位（子ワークフロー定義の永続化ポイント = commit 単位）は、子ワークフロー（learning-promote、intake-promote、inspect-docs の処分工程）の工程定義の reference 詳細に従い、本 Design では再定義しない。
 
 ### resume 契約
 
-- 各工程は子ワークフローの既存再開契約（durable state、STEP model）を利用する
+- 各工程は子ワークフロー（req-define、case-auto、整理サイクルの learning-promote、intake-promote、inspect-docs の処分工程）の既存再開契約（durable state、STEP model）を利用する
+- backlog-review 工程は同じ Workflow Skill 内の内部工程として宣言した工程単位の開始条件と停止条件に従い、工程単位の resume point を持つ
 - トップレベルの進行状態は既存 STEP model / durable state 契約に従い管理する
-- inspect-docs は STEP model 対象外（中断時は先頭から再実行）
+- inspect-docs の診断工程は STEP model 対象外（中断時は先頭から再実行）。stage 2 の inspect 系統で再開委譲する処分工程は STEP model の resume point を持つ
 
 ### set-state 永続化形式
 
@@ -109,7 +112,7 @@ backlog-auto command の workflow 実装本体。
 
 ### 委譲
 
-- 子ワークフロー（req-define、case-auto、整理サイクル各コマンド）への委譲は既存の委譲契約に従う
+- 子ワークフロー（req-define、case-auto、整理サイクルの learning-promote、intake-promote、inspect-docs の処分工程）への委譲は既存の委譲契約に従う。backlog-review 工程は同じ Workflow Skill 内の内部工程として名レベルで委譲し、orchestration stage はその内部ロジック（分類、評価、昇格、RU 生成）を取り込まない（REQ-041-003）。backlog-review 工程の契約の正規情報源は docs/designs/commands/backlog-review.md である
 - Release 公開の実行は Custom Tool カタログの公開操作（release_publish）経由で行う（承認根拠を入力契約に必須とする）。カタログに含まれない操作はワークフローが準備までを行い、実行は承認後の所定経路とし、その場合の公開実行形態は例外経路として set-state へ記録する
 
 ### 実装分類
@@ -135,7 +138,7 @@ REQ-114-013（3 採用形態での共通 E2E 挙動確認）の実装・検証�
 
 ## 対象外
 
-- 子ワークフロー内部の分類基準、評価基準、昇格基準、RU 生成ロジック（各子 Workflow Skill の責務）
+- orchestration stage による子ワークフロー内部の分類基準、評価基準、昇格基準、RU 生成ロジックの所有（学習・取り込み・診断・処分の各処理は各子 Workflow Skill の責務。backlog-review は本 Skill の backlog-review 工程の責務であり、orchestration stage の対象外）
 - 既存5処理（内部 workflow）の廃止、置換、単独実行契約の変更
 - capture 系コマンド（learning-capture、intake-capture、intake-from-github）、inspect-skills の自動起動
 

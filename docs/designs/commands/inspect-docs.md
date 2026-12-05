@@ -2,7 +2,7 @@
 title: inspect-docs Design
 status: accepted
 created: 2026-06-21
-updated: "2026-11-21"
+updated: "2026-12-05"
 ---
 
 <!-- ADF-COVERS(implementation): REQ-021-021 -->
@@ -19,10 +19,11 @@ updated: "2026-11-21"
 docs 全体（REQ/Decision/Design/guides）の意味整合性を診断し、検出事項を `.agentdev/backlog/inspect/inbox/` へ出力する。
 検査対象を直接修正しない診断専用コマンド。
 REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて Design、Decision、guides、README の意味診断を含む。
+本 Design は診断工程を対象とする。検出事項の分類と処分（inspect-promote）は同じ Workflow Skill（`agentdev-workflow-inspect-docs`）の処分工程が担い、その契約は内部 workflow の Design である docs/designs/commands/inspect-promote.md が正規情報源である。
 
 ## 承認・HITL 境界
 
-- 承認点を持たない（診断と検出事項出力のみ。採用、分類の判断は inspect-promote workflow（backlog-auto stage 2 駆動）が担う）。
+- 診断工程は承認点を持たない（診断と検出事項出力のみ。採用、分類の判断は同じ Workflow Skill の処分工程（inspect-promote。backlog-auto stage 2 駆動）が担う）。処分工程の承認・HITL 境界は処分工程の Design（docs/designs/commands/inspect-promote.md）が正規情報源である。
 
 ## 入力
 
@@ -35,6 +36,8 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 
 ## 副作用
 
+本節は診断工程の副作用を定める。処分工程が行う採用済み成果物の保存、inbox からの削除、git 永続化の副作用は処分工程の Design（docs/designs/commands/inspect-promote.md）が正規情報源である。
+
 - ファイル作成: `.agentdev/backlog/inspect/inbox/inspect-docs-finding-*.md` のみ（診断専用の例外許可）
 - git commit/push: `.agentdev/backlog/inspect/` 配下のみ（commit message: `chore(agentdev): capture inspect-docs finding`）
 - 実行前同期: `git pull --ff-only`
@@ -46,24 +49,24 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 ## 現在の動作
 
 処理段階（外部から意味のある順序）。
-各段階の詳細手順は Workflow Skill（`agentdev-workflow-inspect-docs`）が正規情報源である（read-only-diagnostic 型、REQ-027-003 により STEP model 対象外）。
+各段階の詳細手順は Workflow Skill（`agentdev-workflow-inspect-docs`）が正規情報源である（本 Design の対象は診断工程であり、read-only-diagnostic 型と同じ節構成の読み取り専用工程として REQ-027-003 により STEP model 対象外）。
 
 - スキャン対象の収集（`docs/requirements/`, `docs/decisions/`, `docs/designs/`, `docs/guides/`, `README.md`, `.opencode/`）
-- REQ 参照 ID 整合性確認（`agentdev-req-structure-diagnostics`）
-- 第一参照導線確認（`agentdev-req-structure-diagnostics`）
-- 現行/廃止/世代境界確認（`agentdev-req-structure-diagnostics`）
+- REQ 参照 ID 整合性確認（`agentdev-workflow-inspect-docs`）
+- 第一参照導線確認（`agentdev-workflow-inspect-docs`）
+- 現行/廃止/世代境界確認（`agentdev-workflow-inspect-docs`）
 - Design 意味診断（Design が REQ/Decision/guides の代替、将来計画の混入、実行時依存先としての不適切扱いを確認）
 - Decision 意味診断（承認済み Decision のみを現行判断の根拠として扱っているか確認）
 - guides 意味診断（guides が navigation layer の範囲を超えていないか確認）。履歴混入検出時は route 追加（guides 意味診断契約は REQ-036-029 系）
 - README 索引診断（README 索引が導線の範囲を超えていないか確認）。内容過多検出時は分割誘導
-- REQ structure review（6観点）（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT（`agentdev-req-structure-diagnostics`））
+- REQ structure review（6観点）（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT（`agentdev-workflow-inspect-docs`））
 - 文書分類一貫性検査（`docs/designs/foundations/document-model.md` の classification policy への適合確認）。REQ 要件行への Design 分離基準違反残留（スキーマ field、enum 値一覧、判定表、file pattern、テンプレート種別、report format、内部アルゴリズム、作業履歴、実装パラメータ等）自動検出
-- 配布物整合性検査。配布物（`src/common/commands/agentdev/`、`src/common/skills/agentdev-*/`）について、`docs/designs/integrity/docs-spec-rebuild-integrity.md` が定義する検査パターンに従い、構文健全性（frontmatter 重複、見出し重複、Markdown 構文破損）、文意保持（壊れた括弧、壊れた参照表現、主語/目的語欠落文）、責務整合（command 本体と Design 間の責務説明照合、case-open/run/close/auto の責務境界一致）を診断する（`agentdev-req-structure-diagnostics` 参照）
+- 配布物整合性検査。配布物（`src/common/commands/agentdev/`、`src/common/skills/agentdev-*/`）について、`docs/designs/integrity/docs-spec-rebuild-integrity.md` が定義する検査パターンに従い、構文健全性（frontmatter 重複、見出し重複、Markdown 構文破損）、文意保持（壊れた括弧、壊れた参照表現、主語/目的語欠落文）、責務整合（command 本体と Design 間の責務説明照合、case-open/run/close/auto の責務境界一致）を診断する（`agentdev-workflow-inspect-docs` 参照）
 - docs-check route 判定（意味的疑いのうち機械的検査に落とせるものを docs-check ルール／検査データ候補として提示）
 
 意味診断系の段階（REQ 参照 ID 整合性確認から文書分類一貫性検査までの、Workflow Skill の工程定義において STEP-2 に属する意味診断・構造診断群）は、範囲が重複しない診断担当への並列委譲で実行できる。各診断担当は読取専用で候補・file:line 形式の根拠・正規情報源・不確実性を親へ返し、親が fan-in して横断矛盾判定・候補の重複排除・6観点の網羅確認を行う。配布物整合性検査は並列化の対象外とし、STEP-2 完了後の後続工程（Workflow Skill の工程定義において STEP-3 に相当）で従来どおり実行して結果品質を維持する。委譲は同期方式（同期委譲で完了できる単位）または非同期方式（子の完了まで親の実行コンテキストを維持）を選択し、失敗した診断担当のみを識別して再実行または取得済みの結果から回収する。finding の生成と .agentdev/backlog/inspect/ 配下の git 永続化は親の単一 writer のまま維持する。担当分割、同期/非同期の選択基準、fan-in と再実行の詳細な実行手順は Workflow Skill（agentdev-workflow-inspect-docs）が正規情報源であり、本 Design は複製しない。
 
-- 未処理 artifact 確認（`agentdev-req-structure-diagnostics`）
+- 未処理 artifact 確認（`agentdev-workflow-inspect-docs`）
 - 検出事項出力（`.agentdev/backlog/inspect/inbox/inspect-docs-finding-{timestamp}.md`）。source-of-truth priority: 現行 REQ > 承認済み Decision > Design > guides
 - 実行前同期（`git pull --ff-only`、失敗時は git-error-messages template で停止）
 - `.agentdev/backlog/inspect/` 変更の commit と push（変更なし時は commit/push せず「変更なし」報告、変更あり時は `.agentdev/backlog/inspect/` のみ `git add`、commit、push、push 失敗時は停止）
@@ -72,7 +75,7 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 1 が駆動する内部 workflow となった。
-- workflow 実装本体（工程構成、各診断観点の実行手順、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。本 workflow は read-only-diagnostic 型であり、STEP model の対象外である（REQ-027-003）。resume point、export、import を持たず、工程一覧のラベルは順序ラベルである。中断時は先頭から再実行する。
+- workflow 実装本体（工程構成、各診断観点の実行手順、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。Workflow Skill（`agentdev-workflow-inspect-docs`）は標準型であり、診断工程と処分工程を内部工程として持つ。診断工程は読み取りと診断結果の出力に限定する工程であり、read-only-diagnostic 型と同じ節構成を持ち、STEP model の対象外である（REQ-027-003）。診断工程は resume point、export、import を持たず、工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する。処分工程は STEP model の resume point を持つ。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（Phase B で公開コマンド定義は廃止済み。soft guard 宣言節の二層構成は解消）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 
