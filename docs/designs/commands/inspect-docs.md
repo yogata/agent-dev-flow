@@ -126,7 +126,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 - [inspect-skills.md](inspect-skills.md)（Command/Skill 参照妥当性検出）
 - [inspect-promote.md](inspect-promote.md)（検出事項分類、昇格）
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（工程構成、冪等性、終了条件））
-- `agentdev-req-structure-diagnostics` skill（REQ 構造検査ロジック）
+- [inspect-docs/references/agentdev-req-structure-diagnostics.md](./inspect-docs/references/agentdev-req-structure-diagnostics.md)（REQ 構造検査ロジック）
 - REQ-036（inspect-docs / REQ 再構成運用）
 - REQ-036（inspect-* 検出コマンド群）
 

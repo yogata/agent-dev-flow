@@ -19,7 +19,7 @@
 
 - STEP-2〜STEP-4 の評価・判定結果（中断時は evaluation-report.md と inbox.md 実ファイルから再構築する）
 - 自律確定可否の判定基準（人間判断への引き上げ条件の完全な一覧と promote 系への適用）は横断契約Design `<foundations/responsibility-boundaries>`「HITL 判断確定原則」節が集約所有する（extension 経由で解決）。本 reference は判定表を複製しない
-- 提示形式、承認フローは `agentdev-learning-pipeline` の公開操作契約に従う
+- 提示形式、承認フローは 本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 
 ### Preconditions
 
@@ -64,7 +64,7 @@
 ### Input Resolution
 
 - STEP-5 で確定した判定（durable state: inbox.md / deferred.md / promoted/ 実ファイル）
-- 採用済み成果物スキーマ、deferred 移動の原子的操作契約、prune 方針は `agentdev-learning-pipeline` の公開操作契約に従う
+- 採用済み成果物スキーマ、deferred 移動の原子的操作契約、prune 方針は 本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 - ドメイン状態永続化プロシージャは `agentdev-git-worktree` に従う
 
 ### Preconditions
@@ -77,7 +77,7 @@
 1. `git pull --ff-only` を実行する。失敗時は共通 template（`.opencode/commands/agentdev/templates/common/git-error-messages.md`）の該当形式で表示して停止する（自動解消しない）
 2. 採用済み成果物を `.agentdev/backlog/learning/promoted/{disposal-category}-{name}.md` に生成する（staging 領域のみ。`.opencode/` 直接書込、`case-run` への直接受け渡し禁止）
 3. deferred 移動（原子的操作）を実行する。
-`agentdev-learning-pipeline` の deferred 移動操作契約（入力: inbox.md 全エントリと deferred.md、出力: 追記済み deferred.md とクリア済み inbox.md、停止条件: 検証失敗時は inbox.md を変更せずエラー内容を報告）に従い、全エントリの deferred.md 追記、書込検証、inbox.md クリア（ヘッダーのみ）を実行する。
+本スキルの公開知識節（learning pipeline 共通知識）の deferred 移動操作契約（入力: inbox.md 全エントリと deferred.md、出力: 追記済み deferred.md とクリア済み inbox.md、停止条件: 検証失敗時は inbox.md を変更せずエラー内容を報告）に従い、全エントリの deferred.md 追記、書込検証、inbox.md クリア（ヘッダーのみ）を実行する。
 データ喪失防止のため検証失敗時は inbox.md を変更しない
 4. prune を実行する。
 対象は staged（採用済み成果物生成済み）/ rejected / duplicate のエントリのみ。

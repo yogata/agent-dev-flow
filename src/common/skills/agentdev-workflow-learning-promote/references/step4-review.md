@@ -12,7 +12,7 @@ evaluation-report.md を adversarial-review で検証し、accepted finding を�
 ### Input Resolution
 
 - STEP-2 / STEP-3 の結果が反映された evaluation-report.md（durable state）
-- learning-promote の候補判断、呼出タイミング、evaluation-report 戻しループの実行詳細は `agentdev-learning-pipeline` の公開操作契約に従う
+- learning-promote の候補判断、呼出タイミング、evaluation-report 戻しループの実行詳細は references/promote-judgment-logic.md と本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 - 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` である
 
 ### Preconditions

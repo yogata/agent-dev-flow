@@ -35,10 +35,10 @@ worktree/ローカルブランチ削除（remove 前退避ファイル掃除、`
 - Custom Tool `agentdev_gh`: Issue 本文更新、Issue close、comment_create による対応記録コメント、子Issue 状態取得
 - `agentdev-git-worktree`: worktree/branch 削除、重複ファイルチェック、git 同期リスク検出、`git pull --ff-only`、並列実行安全ステージング
 - `agentdev-epic-tracker`: 親Epic Issue 本文ステータステーブル更新、Epic 自動クローズ判定
-- `agentdev-learning-capture`: 学び検知・抽出（エージェント自律）
-- `agentdev-learning-pipeline`: deferred ルール、採用済み成果物取り込み判定
-- `agentdev-intake-pipeline`: intake inbox への Capture 回収
-- `agentdev-workflow-orchestration`: capture 境界（intake/learning 分離）
+- `agentdev-workflow-learning-promote` スキル「learning capture（学びの入口）」節: 学び検知・抽出（エージェント自律）
+- `agentdev-workflow-learning-promote` スキル「learning pipeline 共通知識（capture → promote）」節: deferred ルール、採用済み成果物取り込み判定
+- `agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節: intake inbox への Capture 回収
+- `agentdev-workflow-case-run`: capture 境界（intake/learning 分離）
 - `agentdev-workflow-templates`: 完了報告 template
 - `agentdev-workflow-lifecycle`: コミットメッセージ規約（GitHub auto-close 回避を含む）
 - `agentdev-project-extensions`: project extension 読込

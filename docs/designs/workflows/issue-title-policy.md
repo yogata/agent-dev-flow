@@ -96,7 +96,7 @@ ADF が起票する Issue タイトルの具体書式を所有する単一参照
 - case-open: references/root-case-and-definition-package.md（Root Case 起票）
 - case-ready: references/execution-structure.md（Epic 確定・子 Issue 作成）
 - workflow-templates: SKILL.md のテンプレート選定ルール（本文テンプレートはタイトルを規定しない旨と参照）
-- 追跡Issue起票: agentdev-issue-tracking SKILL.md
+- 追跡Issue起票: agentdev-issue-management SKILL.md
 - 読取・書込の安全手順: agentdev-issue-management references/issue-operation-safety.md
 - ローカル版: docs/designs/local/local-case-file.md、agentdev-gh local case-schema の title 値域
 - PR タイトル生成（case-auto Design）: 子 Issue タイトルに依存する生成である旨の整合確認

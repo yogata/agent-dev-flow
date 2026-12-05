@@ -129,7 +129,7 @@ Epic Issue・子 Issue テンプレートの次の正規形を本 Design が正�
 
 - ワークフローのフェーズ定義や遷移ロジック（`agentdev-workflow-lifecycle` 担当）
 - パターン分類や判定基準（`agentdev-workflow-lifecycle` 担当）
-- 要件分析手法や品質基準（`agentdev-req-analysis` 担当）
+- 要件分析手法や品質基準（`agentdev-workflow-req-define` 担当）
 
 ## 検証観点
 

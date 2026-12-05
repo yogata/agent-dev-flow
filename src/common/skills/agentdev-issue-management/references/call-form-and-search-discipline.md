@@ -33,7 +33,7 @@ Issue 本文、タイトルを書き込む操作（issue_create、issue_update�
 
 ### tracking 軸操作の 3 規則（labels 省略・read-back 確認・論理値指定）
 
-追跡Issue（role: tracking）の操作では、次の 3 規則を標準呼出形式に重ねて適用する。規則の正は `agentdev-issue-tracking` SKILL.md「Tool 呼出の 3 規則（tracking 軸限定）」節であり、本節は安全手続き側の適用形を定める（agentdev_gh 内部実装の変更は前提としない）。
+追跡Issue（role: tracking）の操作では、次の 3 規則を標準呼出形式に重ねて適用する。規則の正は SKILL.md「Tool 呼出の 3 規則（tracking 軸限定・要約）」節であり、本節は安全手続き側の適用形を定める（agentdev_gh 内部実装の変更は前提としない）。
 
 - **labels 省略**: `issue_create` は labels 必須（空配列も明示）。`issue_update` で labels を省略した場合、Tool は追跡軸（role）のラベルを維持する
 - **read-back 確認**: 書き込み系操作の成功応答は Tool 内部の読み戻し検証済みであり、成功応答をもって反映確認として扱う。機械的な同一内容の再読込を重複実行しない

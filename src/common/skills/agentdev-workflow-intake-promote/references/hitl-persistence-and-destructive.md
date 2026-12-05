@@ -20,7 +20,7 @@
 ### Input Resolution
 
 - STEP-2 の暫定分類と自律確定候補/ユーザー判断必要の判定（runtime artifact。中断時は inbox 実ファイルから STEP-1 を再構築して導出する）
-- ユーザー確認手続き、承認フローは `agentdev-intake-pipeline` の公開操作契約に従う
+- ユーザー確認手続き、承認フローは 本スキルの公開知識節（intake pipeline）の契約に従う
 - 自律確定可否の判定基準は横断契約Design（extension 経由で解決）「HITL 判断確定原則」節を正とし、本 reference は重複保持しない
 
 ### Preconditions
@@ -63,7 +63,7 @@
 ### Input Resolution
 
 - STEP-3 で確定した採用 item（durable state は inbox 実ファイル。中断再開時、promoted 実ファイルの存在が承認済み証跡となる）
-- 整形、保存の判定基準は `agentdev-intake-pipeline` の公開操作契約に従う
+- 整形、保存の判定基準は 本スキルの公開知識節（intake pipeline）の契約に従う
 
 ### Preconditions
 
@@ -105,7 +105,7 @@
 ### Input Resolution
 
 - STEP-3 で確定した分類、STEP-4 の採用済み成果物（durable state: inbox / promoted 実ファイル）
-- 保存と振り分け、Git 永続化の判定基準は `agentdev-intake-pipeline` の公開操作契約に従う
+- 保存と振り分け、Git 永続化の判定基準は 本スキルの公開知識節（intake pipeline）の契約に従う
 - ドメイン状態永続化プロシージャは `agentdev-git-worktree` に従う
 
 ### Preconditions

@@ -55,7 +55,7 @@ REQ ファイルの作成、追記、更新を管理する知識ベースとし�
 
 ## 対象外
 
-- 要件分析手法、要件行の品質観点（`agentdev-req-analysis` 担当）
+- 要件分析手法、要件行の品質観点（`agentdev-workflow-req-define` 担当）
 - Decision ファイル作成、更新（`agentdev-decision-file-manager` 担当）
 - 要件収集
 
@@ -86,7 +86,7 @@ REQ ファイルの作成、追記、更新を管理する知識ベースとし�
 
 ## See Also
 
-- [agentdev-req-analysis.md](agentdev-req-analysis.md)
+- [agentdev-req-analysis.md](../commands/req-define/references/agentdev-req-analysis.md)
 - [agentdev-decision-file-manager.md](agentdev-decision-file-manager.md)
 - REQ-001（文書、REQ 管理基準）
 - REQ-004（要件定義、保存）

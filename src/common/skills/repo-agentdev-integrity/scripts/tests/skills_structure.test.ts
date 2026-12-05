@@ -35,9 +35,9 @@ const SKILLS_DIR = fs.existsSync(path.join(PROJECTION_SKILLS_DIR, "agentdev-work
   ? PROJECTION_SKILLS_DIR
   : SOURCE_SKILLS_DIR;
 // soft guard の契約対象区分（workflow-skill-model Design「soft guard の二層様式」節）。
-// 公開 9 は soft guard なし直接起動可、内部 10 は description DO NOT USE FOR の
+// 公開 9 は soft guard なし直接起動可、内部 8 は description DO NOT USE FOR の
 // 簡潔トリガー項を維持する。agentdev-workflow-* プレフィックスの Capability Skill
-// 的 4 スキルは workflow skill 公開性区分の対象外。
+// 的 2 スキルは workflow skill 公開性区分の対象外。
 const PUBLIC_WORKFLOW_SKILLS = new Set([
   "agentdev-workflow-req-define",
   "agentdev-workflow-case-auto",
@@ -55,11 +55,9 @@ const SOFT_GUARD_WORKFLOW_SKILLS = new Set([
   "agentdev-workflow-case-revise",
   "agentdev-workflow-case-run",
   "agentdev-workflow-case-close",
-  "agentdev-workflow-backlog-review",
   "agentdev-workflow-intake-promote",
   "agentdev-workflow-learning-promote",
   "agentdev-workflow-inspect-docs",
-  "agentdev-workflow-inspect-promote",
 ]);
 // third-party 取得機構経由で配置された投影物のうち、skill-projection-manifest の
 // third_party_skills 宣言（third-party 由来であることの宣言）に登録済みのものは

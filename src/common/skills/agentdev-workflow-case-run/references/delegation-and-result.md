@@ -28,8 +28,8 @@
 
 ## 関連 Capability Skill
 
-- `agentdev-case-run-execution-adapter`: adapter protocol、result 契約、adapter 委譲内 adversarial-review、異常終了時事後処理
-- `agentdev-workflow-orchestration`: 障害伝播、capture 境界
+- 本スキル公開知識節「実行担当委譲契約（外部実行アダプター）」: adapter protocol、result 契約、adapter 委譲内 adversarial-review、異常終了時事後処理
+- 本スキル公開知識節「case-run オーケストレーション知識」: 障害伝播、capture 境界
 - `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）
 - integrity checker skill（repo 固有）: check_distribution_boundary.ts（--profile source / --profile link）、generate_indexes.ts（AUTOGEN 索引再生成）
 

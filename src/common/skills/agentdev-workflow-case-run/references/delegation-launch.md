@@ -8,7 +8,7 @@
 
 ## STEP-S4: 実行担当サブエージェント委譲（adapter 委譲内 adversarial-review 含む）
 
-case-auto が先行作業の成果を渡した場合は、正式 case-run の依存充足後に、[先行作業の投入・取り込み](../../agentdev-workflow-case-auto/references/preparation.md) の採用判定を実行する。採用分も正式ブランチ上で個別試験を再実行し、最終 HEAD の品質ゲートに含める。採用できない成果があれば残件を通常経路で実行する。
+case-auto が先行作業の成果を渡した場合は、正式 case-run の依存充足後に、`agentdev-workflow-case-auto` の「先行作業の投入・取り込み」の採用判定を実行する。採用分も正式ブランチ上で個別試験を再実行し、最終 HEAD の品質ゲートに含める。採用できない成果があれば残件を通常経路で実行する。
 
 ### Purpose
 
@@ -27,8 +27,8 @@ case-auto が先行作業の成果を渡した場合は、正式 case-run の依
 
 ### Procedure
 
-- 実装実行を adapter skill（`agentdev-case-run-execution-adapter`）を読み込んだ実行担当サブエージェントへ委譲する（委譲 prompt 内で実行 command を指定）。起動手段は AGENTS.md および references/<harness>.md 参照。adapter protocol は同 skill 参照
-- **委譲識別情報の発行と記録**: 委譲 prompt に委譲識別情報ブロック（委譲単位識別子 `DEL-{N}-{seq}`）を含める。case-run が委譲単位識別子を発行し、委譲単位識別子の形式（N = 対象 Issue 番号）と委譲 prompt の構造化文脈（workflow_phase、execution_unit）から親子実行関係を導出する（harness 側識別子は付加情報に限定）。記録先割当は durable-state-and-recovery Design「ADF 実行識別情報の記録契約」節に従う。実行担当サブエージェントが当該ブロックの委譲単位識別子を PR 本文の実行識別情報セクションへ転記する。詳細なブロック形式は `agentdev-case-run-execution-adapter` references 参照
+- 実装実行を本スキル公開知識節「実行担当委譲契約（外部実行アダプター）」に従う実行担当サブエージェントへ委譲する（委譲 prompt 内で実行 command を指定）。起動手段は AGENTS.md および references/<harness>.md 参照。adapter protocol は同節参照
+- **委譲識別情報の発行と記録**: 委譲 prompt に委譲識別情報ブロック（委譲単位識別子 `DEL-{N}-{seq}`）を含める。case-run が委譲単位識別子を発行し、委譲単位識別子の形式（N = 対象 Issue 番号）と委譲 prompt の構造化文脈（workflow_phase、execution_unit）から親子実行関係を導出する（harness 側識別子は付加情報に限定）。記録先割当は durable-state-and-recovery Design「ADF 実行識別情報の記録契約」節に従う。実行担当サブエージェントが当該ブロックの委譲単位識別子を PR 本文の実行識別情報セクションへ転記する。詳細なブロック形式は references/delegation-prompt-construction.md「委譲識別情報ブロック」参照
 - **検証差分の記録指示**: 委譲 prompt で、実施する各検証（test strategy 項目検証、bun test フル suite、配布依存境界 gate、targeted docs guard、トレーサビリティ check、品質ゲート等）について検証種別、検証結果、finding 差分（新規、修正済み、既出、撤回、無効の5分類）を PR 本文の検証差分セクションへ実行工程 case-run の行として記録するよう実行担当サブエージェントへ指示する。形式は `agentdev-workflow-templates` の検証差分セクション規約に従う。前段階の同種検証が存在しない初回検証では全 finding を新規として記録し、後続工程（case-close）が対応記録コメントへ同一形式の case-close 行を記録する前提で工程間比較可能にする
 - **docs 変更委譲の check_integrity 単独実行必須指示**: 委譲 prompt で、docs の内容変更を伴う委譲の場合に限り、check_integrity 相当の全体整合検査の単独実行（bun run 形式。`bun run <integrity-skill-root>/scripts/cli.ts`。`<integrity-skill-root>` は OpenCode 導入時は `.opencode/skills/<integrity-detector-skill>`、OpenCode 非選択の Codex / Antigravity / Senpi 導入時は `.agents/agentdev/common/skills/<integrity-detector-skill>`、本体リポジトリでは `src/common/skills/<integrity-detector-skill>` に解決する。検証エンジン移行により旧 check_integrity.ts は検証エンジン cli.ts 全量実行へ統合済み）を委譲 context の必須指示として含める。docs の内容変更を伴わない委譲（コードのみ・Issue 操作のみ等）では当該必須指示を含めない（無条件適用しない）。docs 変更の完了報告の前に当該検査の実行結果を報告することを実行担当サブエージェントへ指示する
 - **検証義務と検証手段の分離渡し**: 委譲 prompt で、完了条件ごとの検証義務（何を証明する必要があるか、どの範囲で成立する必要があるか、いかなる反例が存在すれば不合格か）を、検証手段（証明に用いる具体的なテスト、検索、実行等）と分離して実行担当へ渡す。STEP-S2（single.md）で区別読取した検証義務と検証手段の対応を委譲 prompt に転記し、区別を崩さない。テストまたは checker の成功だけでは、当該検査が検証義務を十分に観測していることの立証なしに達成証拠としない（被覆確認なしの pass 拒否）ことを委譲契約として実行担当へ明示する

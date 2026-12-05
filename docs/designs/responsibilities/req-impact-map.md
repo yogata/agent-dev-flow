@@ -48,9 +48,9 @@ REQ-002-027 は更新後の意味（実行時依存として使用するパス�
 
 | 要件行 | 影響するアーティファクト / スキル / コマンド | 経由 |
 |--------|-------------------------------------|------|
-| REQ-001-067〜069 | document-model.md, `agentdev-req-analysis` skill, `agentdev-quality-gates` skill, docs-check command (IR-044 経由), inspect-docs command (REQ-039-003 経由) | IR-044 |
-| REQ-004-031〜033 | `agentdev-req-analysis` skill, `agentdev-quality-gates` skill | IR-044 |
-| REQ-039-003 | req-impact-map.md (本節), `agentdev-req-structure-diagnostics` skill | IR-044 |
+| REQ-001-067〜069 | document-model.md, `agentdev-workflow-req-define` skill, `agentdev-quality-gates` skill, docs-check command (IR-044 経由), inspect-docs command (REQ-039-003 経由) | IR-044 |
+| REQ-004-031〜033 | `agentdev-workflow-req-define` skill, `agentdev-quality-gates` skill | IR-044 |
+| REQ-039-003 | req-impact-map.md (本節), `agentdev-workflow-inspect-docs` skill | IR-044 |
 
 ## 再発トリアージ（Recurrence Triage）
 

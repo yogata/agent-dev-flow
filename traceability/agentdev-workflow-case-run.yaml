@@ -1,6 +1,9 @@
 component: agentdev-workflow-case-run
 implementation:
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
+    - REQ-003-030
+    - REQ-007-014
+    - REQ-007-015
     - REQ-031-004
     - REQ-031-006
     - REQ-031-010
@@ -11,27 +14,33 @@ implementation:
     - REQ-031-029
     - REQ-031-030
     - REQ-031-032
+    - REQ-035-021
+    - REQ-101-006
     - REQ-101-008
     - REQ-101-014
     - REQ-108-001
     - REQ-108-013
-    - REQ-108-025
-    - REQ-108-029
-    - REQ-035-021
+    - REQ-108-014
     - REQ-108-017
     - REQ-108-018
     - REQ-108-019
     - REQ-108-020
+    - REQ-108-023
+    - REQ-108-025
+    - REQ-108-029
     - REQ-110-033
     - REQ-111-017
     - REQ-111-018
     - REQ-118-001
     - REQ-118-002
     - REQ-118-004
+    - REQ-118-005
+    - REQ-118-008
     - REQ-125-001
     - REQ-125-004
     - REQ-125-006
     - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-014-016
     - REQ-017-022
@@ -47,6 +56,28 @@ implementation:
     - REQ-101-014
     - REQ-031-035
     - REQ-108-013
+  src/common/skills/agentdev-workflow-case-run/references/adversarial-review-integration.md:
+    - REQ-014-016
+  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
+    - REQ-003-030
+    - REQ-007-014
+    - REQ-007-015
+    - REQ-017-019
+    - REQ-017-020
+    - REQ-030-017
+    - REQ-031-032
+    - REQ-031-033
+    - REQ-031-036
+    - REQ-108-013
+    - REQ-110-033
+    - REQ-118-004
+    - REQ-118-005
+    - REQ-118-008
+    - REQ-125-001
+    - REQ-125-003
+    - REQ-125-008
+  src/common/skills/agentdev-workflow-case-run/references/executor-responsibilities.md:
+    - REQ-125-013
   src/common/skills/agentdev-workflow-case-run/references/single.md:
     - REQ-007-014
     - REQ-007-015
@@ -83,7 +114,13 @@ verification:
     - REQ-101-020
     - REQ-117-013
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
+    - REQ-003-030
     - REQ-110-033
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/startup-cadence-pins.test.ts:
+    - REQ-125-003
+    - REQ-125-012
+  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
+    - REQ-003-030
   src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:
     - REQ-110-033
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
@@ -98,3 +135,7 @@ verification:
     - REQ-021-030
     - REQ-111-017
     - REQ-111-018
+  docs/reports/req-118-migration-residue-verification.md:
+    - REQ-118-001
+    - REQ-118-002
+    - REQ-118-004

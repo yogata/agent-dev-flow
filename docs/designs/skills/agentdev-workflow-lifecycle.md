@@ -46,9 +46,9 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 ## 対象外
 
 - Issue 本文生成、Issue 作成、Epic/child Issue 生成（`agentdev-issue-management`、case-open 責務）
-- Intake パイプライン（`agentdev-intake-pipeline` 担当）
-- inspect-docs 診断（`agentdev-req-structure-diagnostics` 担当）
-- backlog-review 統合手順（`agentdev-backlog-integration` 担当）
+- Intake パイプライン（`agentdev-workflow-intake-promote` 担当）
+- inspect-docs 診断（`agentdev-workflow-inspect-docs` 担当）
+- backlog-review 統合手順（`agentdev-workflow-backlog-auto` 担当）
 - command 固有 Step 番号、command 固有実行順序
 
 ## 検証観点
@@ -67,8 +67,8 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 
 ## See Also
 
-- [agentdev-workflow-routing.md](agentdev-workflow-routing.md)
-- [agentdev-workflow-orchestration.md](agentdev-workflow-orchestration.md)
+- [agentdev-workflow-routing.md](./agentdev-workflow-lifecycle/references/agentdev-workflow-routing.md)
+- [agentdev-workflow-orchestration.md](../commands/case-run/references/agentdev-workflow-orchestration.md)
 - [../workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)
 - REQ-001（Decision ライフサイクル、文書体系基盤）
 - REQ-005（workflow-lifecycle 宣言的純化）

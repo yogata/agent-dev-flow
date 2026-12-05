@@ -33,7 +33,7 @@
 ### 1. REQ/ Design 分類
 
 各要件行候補が「変更後仕様（REQ/Design 相当）」か「反映作業（コマンド実行、ファイル移動等）」か正しく分類されているか。
-詳細な分類基準は `agentdev-req-analysis` を参照。
+詳細な分類基準は `agentdev-workflow-req-define` の公開知識節「要件分析の公開知識節」を参照。
 
 - **fail**: REQ にすべき内容が反映作業として扱われている、またはその逆。
 - **warn**: 分類は妥当だが境界が曖昧な候補がある。
@@ -49,7 +49,7 @@ Decision 候補が REQ/Design 相当でないか（Decision禁止ゲート）。
 ### 3. チェックボックス測可能性
 
 要件doc のチェックボックスが測定可能（measurable）かつ一意（unambiguous）か。
-基準は `agentdev-req-analysis` の品質基準に従う。
+基準は `agentdev-workflow-req-define` の公開知識節「要件分析の公開知識節」の品質基準に従う。
 
 - **fail**: チェックボックスが測定不能（例: 「適切に処理する」等の主観表現のみ）。
 - **warn**: 測定可能だが粒度が粗い、または複数の意味を含む。
@@ -94,5 +94,5 @@ QG-1 の検査をサブエージェントに委譲する場合:
 ## See Also
 
 - [common-gate-contract.md](common-gate-contract.md)
-- **agentdev-req-analysis**: チェックボックス品質基準、REQ/Design 分類基準
+- **agentdev-workflow-req-define**: チェックボックス品質基準、REQ/Design 分類基準
 - **agentdev-decision-file-manager**: Decision 判定基準

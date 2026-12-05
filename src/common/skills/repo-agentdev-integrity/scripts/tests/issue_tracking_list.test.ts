@@ -608,7 +608,7 @@ describe("上位層の Tool 操作契約経由（直接読み書きなし）", (
 
   it("追跡Issue操作の能力スキルが自然言語操作種別を網羅する", () => {
     const capability = fs.readFileSync(
-      path.join("src", "common", "skills", "agentdev-issue-tracking", "SKILL.md"),
+      path.join("src", "common", "skills", "agentdev-issue-management", "SKILL.md"),
       "utf8",
     );
     for (const op of [
@@ -625,14 +625,14 @@ describe("上位層の Tool 操作契約経由（直接読み書きなし）", (
       "再オープン",
     ]) {
       if (!capability.includes(op)) {
-        throw new Error(`agentdev-issue-tracking SKILL.md misses operation: ${op}`);
+        throw new Error(`agentdev-issue-management SKILL.md misses operation: ${op}`);
       }
     }
   });
 
   it("GitHub 実装詳細の把握をユーザーに要求せず、リポジトリ内課題ファイルを作成しない境界が明示される", () => {
     const capability = fs.readFileSync(
-      path.join("src", "common", "skills", "agentdev-issue-tracking", "SKILL.md"),
+      path.join("src", "common", "skills", "agentdev-issue-management", "SKILL.md"),
       "utf8",
     );
     expect(capability).toContain("サブコマンド、ラベル名、Issue Type、Field 名等の GitHub 実装詳細の把握をユーザーに要求しない");
@@ -640,7 +640,7 @@ describe("上位層の Tool 操作契約経由（直接読み書きなし）", (
 
   it("起票時の事前解決・重複回避・代理確定禁止とコメント正規履歴が定義される", () => {
     const capability = fs.readFileSync(
-      path.join("src", "common", "skills", "agentdev-issue-tracking", "SKILL.md"),
+      path.join("src", "common", "skills", "agentdev-issue-management", "SKILL.md"),
       "utf8",
     );
     expect(capability).toContain("事前解決の試行");

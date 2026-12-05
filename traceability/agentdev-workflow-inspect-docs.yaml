@@ -2,10 +2,31 @@ component: agentdev-workflow-inspect-docs
 implementation:
   src/common/skills/agentdev-workflow-inspect-docs/SKILL.md:
     - REQ-036-034
+    - REQ-096-004
+    - REQ-096-018
     - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-inspect-docs/references/distribution-check-and-output.md:
     - REQ-036-034
   src/common/commands/agentdev/templates/inspect-docs/standard.md:
     - REQ-036-034
   src/common/skills/agentdev-workflow-inspect-docs/references/candidate-exploration.md:
     - REQ-125-013
+  src/common/skills/agentdev-workflow-inspect-docs/references/auto-promote-and-review.md:
+    - REQ-096-007
+    - REQ-096-008
+    - REQ-096-023
+  src/common/skills/agentdev-workflow-inspect-docs/references/hitl-and-disposition.md:
+    - REQ-096-004
+    - REQ-096-018
+    - REQ-096-019
+  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-categories.md:
+    - REQ-036-026
+  src/common/skills/agentdev-workflow-inspect-docs/references/semantic-diagnostic-perspectives.md:
+    - REQ-036-027
+  src/common/skills/agentdev-workflow-inspect-docs/references/spec-operation-contract-consistency.md:
+    - REQ-036-027
+  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-classes.md:
+    - REQ-125-013
+  src/common/skills/agentdev-workflow-inspect-docs/references/req-structure-review.md:
+    - REQ-001-044

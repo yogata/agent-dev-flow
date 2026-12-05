@@ -76,7 +76,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
   - auto_gate preflight（auto_gate.auto_ready が false または未解決項目が残る場合は停止）
 - 各工程の実行
   - 委譲工程（case-open / case-ready / case-revise / case-close）: 各コマンド委譲契約に従い実行担当サブエージェントとして起動。委譲起動不能時に delegation-unavailable 報告（REQ-002-003/004）
-  - case-run（インライン実行）: case-auto が case-run の Workflow Skill（`agentdev-workflow-case-run`）を正規情報源として読み込み、準備/クリーンアップフェーズを自ら実行。実行担当サブエージェント委譲フェーズでは case-auto から直接実行担当サブエージェントへ委譲（委譲起点の折りたたみ/002）。adapter skill（agentdev-case-run-execution-adapter）を case-auto が読み込む
+  - case-run（インライン実行）: case-auto が case-run の Workflow Skill（`agentdev-workflow-case-run`）を正規情報源として読み込み、準備/クリーンアップフェーズを自ら実行。実行担当サブエージェント委譲フェーズでは case-auto から直接実行担当サブエージェントへ委譲（委譲起点の折りたたみ/002）。adapter 契約（case-run Workflow Skill 内部の委譲契約知識）を case-auto が読み込む
   - 結果状態の4次元集約（REQ-034-031）: 各工程の output_contract から (1) 工程結果 pass/warn/fail、(2) artifact_action 適用結果 applied/skipped/failed/no-op、(3) 定義適用工程完了状態、(4) OU ライフサイクル完了状態を収集し混同なく保持する。集約規則の詳細は後述「結果状態の4次元集約（REQ-034-031）」セクション
 - Wave 反復制御（Epic Issue 指定時）
   - case-auto が Epic Issue 番号を記録。Epic Issue 本文の実行構成から Wave 構成、各子Issue 状態を読み取る（読み取りのみ。Epic Issue 本文の書き込みは case-close 相当の統合処理の責務）
@@ -200,9 +200,8 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 - [case-open.md](case-open.md), [case-ready.md](case-ready.md), [case-revise.md](case-revise.md), [case-run.md](case-run.md), [case-close.md](case-close.md)（構成工程）
 - `agentdev-workflow-case-auto` skill（workflow 実装本体（orchestration stage モデル、Wave 反復制御、停止理由分類））
 - `agentdev-quality-gates` skill（QG-1〜QG-4（各工程で適用））
-- `agentdev-case-run-execution-adapter` skill（case-run 外部実行委譲）
+- `agentdev-workflow-case-run` skill（case-run 外部実行委譲、Capture 境界）
 - `agentdev-git-worktree` skill（並列実行安全 git 操作）
-- `agentdev-workflow-orchestration` skill（Capture 境界）
 - REQ-006（case-auto 最大自走モード）
 - v2:REQ-0137（並列実行安全 git 操作規律）
 - REQ-008（構造化 req_draft 契約）

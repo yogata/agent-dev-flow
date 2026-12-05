@@ -60,10 +60,10 @@ $unpackedRoot = Join-Path $temp "agentdev-release-<sha>"
 
 Codex と Antigravity では、GitHub 操作（Issue・PR・Comment・Release）はホスト接続領域の adapter が共通の agentdev_gh 操作契約を提供する。実行経路は gh CLI（gh 固定）であり、経路の選択・切替の仕組みは存在しない。
 
-- GitHub 操作の実行は、導入先リポジトリのルートから `bun .agents/agentdev/<ホスト>/github/agentdev-gh-adapter.ts --input request.json` で行う（案内は共通案内スキル `agentdev-host-github-guidance`）
+- GitHub 操作の実行は、導入先リポジトリのルートから `bun .agents/agentdev/<ホスト>/github/agentdev-gh-adapter.ts --input request.json` で行う（案内は `agentdev-issue-management` スキル「ホスト別 GitHub 操作（Custom Tool 未登録ホスト）」節）
 - gh CLI の既存の認証を使い、別途 PAT を要求しない。認証や対象リポジトリへの権限が不足する場合は GitHub 操作を停止して構造化失敗を返す（別の実行経路への暗黙の切り替えは行わない）
 
-`gh` CLI の認証と対象リポジトリへの権限は操作前に確認される。詳細な停止と再開は共通案内スキルとマルチホスト運用ガイドを参照する。
+`gh` CLI の認証と対象リポジトリへの権限は操作前に確認される。詳細な停止と再開は `agentdev-issue-management` スキルとマルチホスト運用ガイドを参照する。
 
 ### 導入後の確認と起動
 

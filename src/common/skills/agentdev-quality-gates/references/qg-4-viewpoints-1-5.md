@@ -31,7 +31,7 @@ Issue 本文の `完了条件` セクションの全チェックボックスが 
 #### 達成判定
 
 unchecked 項目を達成判定する。
-証拠ソース（コミット、PR、CI 結果等）に基づき、`agentdev-workflow-orchestration` のプロトコルに従い達成可否を判定する。
+証拠ソース（コミット、PR、CI 結果等）に基づき、`agentdev-workflow-case-run` のプロトコルに従い達成可否を判定する。
 
 #### 未達項目の取り扱い
 

@@ -69,7 +69,7 @@ runtime-package-boundary.md「5 種のリポジトリ種別」表の Type ID 列
 
 以下のいずれかに該当する語句は識別子とし、バッククォートで囲むことを必須とする。
 
-- コマンド名、スキル名、ファイル名、ディレクトリパス（`/agentdev/req-define`、`agentdev-req-analysis`、`docs/designs/foundations/system.md`）
+- コマンド名、スキル名、ファイル名、ディレクトリパス（`/agentdev/req-define`、`agentdev-workflow-req-define`、`docs/designs/foundations/system.md`）
 - REQ/Decision/Design/RU/OU/IR 等の成果物 ID（`REQ-001`、`DEC-001`、`RU-0005`）
 - frontmatter キー、YAML フィールド名、enum 値
 - 英字 kebab-case / snake_case / CamelCase の技術識別子（`self-hosting`、`work_type`、`auto_ready`）
@@ -98,7 +98,7 @@ runtime-package-boundary.md「5 種のリポジトリ種別」表の Type ID 列
 - URL、ファイルパスそのもの（リンクテキスト部は自然言語記述として扱う）。
 
 この対象外範囲は、`src/common/commands/agentdev/` の Command 原本と `src/common/skills/agentdev-*/SKILL.md` の Skill 原本の frontmatter にも適用する（DEC-049）。
-`SKILL.md` の frontmatter `name:` 行の検出基準は、`agentdev-inspect-skills` の「SKILL.md frontmatter `name:` バッククォート検出」診断観点を参照する。
+`SKILL.md` の frontmatter `name:` 行の検出基準は、`agentdev-workflow-inspect-docs` の「SKILL.md frontmatter `name:` バッククォート検出」診断観点を参照する。
 
 ### 意味説明すべき概念の文章説明方針
 

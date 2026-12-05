@@ -166,5 +166,5 @@ skill 作成時に次の文章品質観点を検査し、違反を残さない�
 
 - [workflow-skill-model.md](../workflows/workflow-skill-model.md)
 - [project-extensions.md](../foundations/project-extensions.md)
-- [agentdev-inspect-skills.md](agentdev-inspect-skills.md)
+- [agentdev-inspect-skills.md](../commands/inspect-docs/references/agentdev-inspect-skills.md)
 - REQ-002（配布成果物の責務境界）

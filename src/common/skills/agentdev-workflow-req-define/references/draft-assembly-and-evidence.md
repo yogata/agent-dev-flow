@@ -20,7 +20,7 @@ STEP-6 の局所修正・追記の決定的組立と検査、決定的な局所�
 
 **finding 由来 draft の target_design 実パス実在確認**: finding 由来の draft で design 操作を `artifact_actions` へ転記する前に、`target_design` の宣言と実配置（docs/designs/{domain}/ 配下の実ファイル）の一致を実パス実在確認（grep による本文一意性確認を含む）で検証する。宣言と実配置が不一致の場合は、slug・該当行番号・文言の3点一致による機械的照合で実配置を正と判定し、不在パスを正として採用しない（配置移動済み文書を旧配置の domain で参照する finding の機械的転記による誤パス更新の防止。正規所有は req-define command Design「finding 由来 draft の target_design 実パス実在確認」節）。
 
-各副ステップ（定義完全性ゲート QG-1、operation_units 生成、depends_on/recommended_order 定義、artifact_actions 生成、target_area/content 形式、Design action 分類根拠出力、test_strategy 生成、review_dispositions 生成）の詳細、フィールドスキーマ、委譲接続点は `agentdev-req-analysis` の req-define detailed gates、および req-define command Design（extension 経由）の各フィールドスキーマを参照。
+各副ステップ（定義完全性ゲート QG-1、operation_units 生成、depends_on/recommended_order 定義、artifact_actions 生成、target_area/content 形式、Design action 分類根拠出力、test_strategy 生成、review_dispositions 生成）の詳細、フィールドスキーマ、委譲接続点は [req-define-detailed-gates.md](req-define-detailed-gates.md)、および req-define command Design（extension 経由）の各フィールドスキーマを参照。
 `target_design`、`canonical_owner`、`on_failure`、`review_dispositions` の出力形式も同 Design を正とする。
 
 ### 決定的な局所組立・検査

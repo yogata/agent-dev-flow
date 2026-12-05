@@ -81,17 +81,17 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | Design | status | 責務 |
 |------|--------|------|
 | [commands/_template.md](commands/_template.md) | accepted | command Design テンプレート |
-| [commands/req-define.md](commands/req-define.md) | accepted | `/agentdev/req-define` |
+| [commands/req-define.md](commands/req-define.md) | accepted | `/agentdev/req-define`。references/ 配下に要件分析の Design（agentdev-req-analysis.md） |
 | [commands/case-open.md](commands/case-open.md) | accepted | case-open（内部 lifecycle 段階、case-auto 駆動） |
 | [commands/case-ready.md](commands/case-ready.md) | accepted | case-ready（内部 lifecycle 段階、case-auto 駆動。Definition 受入と実行準備完了への状態遷移） |
 | [commands/case-revise.md](commands/case-revise.md) | accepted | case-revise（内部 lifecycle 例外経路段階、case-auto 駆動。再合意済み Definition 変更の既存 Case 反映） |
-| [commands/case-run.md](commands/case-run.md) | accepted | case-run（内部 lifecycle 段階、case-auto 駆動） |
+| [commands/case-run.md](commands/case-run.md) | accepted | case-run（内部 lifecycle 段階、case-auto 駆動）。references/ 配下に case-run 外部実行 adapter（agentdev-case-run-execution-adapter.md）、workflow orchestration（agentdev-workflow-orchestration.md）の Design |
 | [commands/case-close.md](commands/case-close.md) | accepted | case-close（内部 lifecycle 段階、case-auto 駆動） |
 | [commands/case-auto.md](commands/case-auto.md) | accepted | `/agentdev/case-auto` |
-| [commands/intake-promote.md](commands/intake-promote.md) | accepted | intake-promote（内部 workflow、backlog-auto 駆動） |
-| [commands/learning-promote.md](commands/learning-promote.md) | accepted | learning-promote（内部 workflow、backlog-auto 駆動） |
+| [commands/intake-promote.md](commands/intake-promote.md) | accepted | intake-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に intake pipeline の Design（agentdev-intake-pipeline.md） |
+| [commands/learning-promote.md](commands/learning-promote.md) | accepted | learning-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に learning capture・learning pipeline の Design（agentdev-learning-capture.md、agentdev-learning-pipeline.md） |
 | [commands/backlog-review.md](commands/backlog-review.md) | accepted | backlog-review（内部 workflow、backlog-auto 駆動） |
-| [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動） |
+| [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動）。references/ 配下に docs 横断診断（agentdev-doc-diagnostics.md、perspective-registry.md）、REQ 構造診断（agentdev-req-structure-diagnostics.md）、Command/Skill 診断（agentdev-inspect-skills.md）の Design |
 | [commands/inspect-promote.md](commands/inspect-promote.md) | accepted | inspect-promote（内部 workflow、backlog-auto 駆動） |
 | [commands/backlog-auto.md](commands/backlog-auto.md) | accepted | `/agentdev/backlog-auto` |
 | [commands/migrate.md](commands/migrate.md) | accepted | `/agentdev/migrate`（構成移行の公開入口。版別差分仕様と正規構造に基づく推論移行と決定論的検証） |
@@ -103,34 +103,22 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | Design | status | 分類 | 責務 |
 |------|--------|------|------|
 | [skills/_template.md](skills/_template.md) | accepted | template | skill Design テンプレート |
-| [skills/agentdev-req-analysis.md](skills/agentdev-req-analysis.md) | accepted | 中核 | 要件分析 |
 | [skills/agentdev-req-file-manager.md](skills/agentdev-req-file-manager.md) | accepted | 中核 | REQ ファイル管理 |
-| [skills/agentdev-req-structure-diagnostics.md](skills/agentdev-req-structure-diagnostics.md) | accepted | 中核 | REQ 構造診断 |
 | [skills/agentdev-traceability.md](skills/agentdev-traceability.md) | accepted | 中核 | トレーサビリティ標準配布スキル（coverage、impact、check、対応宣言の解析、正規成果物の直接走査）（REQ-012、DEC-074） |
 | [skills/agentdev-decision-file-manager.md](skills/agentdev-decision-file-manager.md) | accepted | 中核 | Decision ファイル管理、Decision 判定基準 |
-| [skills/agentdev-workflow-orchestration.md](skills/agentdev-workflow-orchestration.md) | accepted | 中核 | ワークフロー orchestration |
-| [skills/agentdev-workflow-routing.md](skills/agentdev-workflow-routing.md) | accepted | 中核 | ワークフロー routing |
-| [skills/agentdev-workflow-lifecycle.md](skills/agentdev-workflow-lifecycle.md) | accepted | 中核 | ワークフロー lifecycle |
+| [skills/agentdev-workflow-lifecycle.md](skills/agentdev-workflow-lifecycle.md) | accepted | 中核 | ワークフロー lifecycle。references/ 配下に workflow routing の Design（agentdev-workflow-routing.md） |
 | [skills/agentdev-workflow-templates.md](skills/agentdev-workflow-templates.md) | accepted | 中核 | ワークフロー templates |
 | [skills/agentdev-design-file-manager.md](skills/agentdev-design-file-manager.md) | accepted | 中核 | Design ファイル管理（作成、更新、配置判断、target_area、Design 固有整合性、Design 固有 script 呼出契約） |
-| [skills/agentdev-doc-diagnostics.md](skills/agentdev-doc-diagnostics.md) | accepted | 中核 | docs 横断診断カテゴリ、共通証拠構造、finding 出力契約、文書種別別診断へのルーティング。観点レジストリの正規実体は references/perspective-registry.md |
 | [skills/agentdev-artifact-validation.md](skills/agentdev-artifact-validation.md) | accepted | 中核 | 文書種別横断の決定的検証 script と共有 lib の所有、公開検証契約、JSON 結果契約 |
-| [skills/agentdev-case-run-execution-adapter.md](skills/agentdev-case-run-execution-adapter.md) | accepted | 補助 | case-run 外部実行 adapter |
-| [skills/agentdev-issue-management.md](skills/agentdev-issue-management.md) | accepted | 補助 | Issue 管理 |
+| [skills/agentdev-issue-management.md](skills/agentdev-issue-management.md) | accepted | 補助 | Issue 管理。references/ 配下に追跡Issue論理スキーマの Design（agentdev-issue-tracking.md） |
 | [skills/agentdev-epic-tracker.md](skills/agentdev-epic-tracker.md) | accepted | 補助 | Epic 進捗追跡 |
 | [skills/agentdev-git-worktree.md](skills/agentdev-git-worktree.md) | accepted | 補助 | git worktree 操作 |
-| [skills/agentdev-intake-pipeline.md](skills/agentdev-intake-pipeline.md) | accepted | 補助 | intake pipeline |
-| [skills/agentdev-learning-capture.md](skills/agentdev-learning-capture.md) | accepted | 補助 | learning capture |
-| [skills/agentdev-learning-pipeline.md](skills/agentdev-learning-pipeline.md) | accepted | 補助 | learning pipeline |
 | [skills/agentdev-quality-gates.md](skills/agentdev-quality-gates.md) | accepted | 補助 | quality gates |
-| [skills/agentdev-inspect-skills.md](skills/agentdev-inspect-skills.md) | accepted | 補助 | inspect-skills |
 | [skills/agentdev-authoring.md](skills/agentdev-authoring.md) | accepted | 補助 | 配布成果物の執筆規約（command、skill、template の作成・変更に適用する契約、配置、記述基準） |
-| [skills/agentdev-backlog-integration.md](skills/agentdev-backlog-integration.md) | accepted | 補助 | backlog integration |
 | [skills/agentdev-project-extensions.md](skills/agentdev-project-extensions.md) | accepted | 補助 | project extensions 読み込み |
 | [skills/agentdev-adversarial-review.md](skills/agentdev-adversarial-review.md) | accepted | 補助 | 対論型レビューの位置づけ（共通配布 Skill の配置、契約所有関係、7呼出元との関係、挿入境界節見出し表記規約）。振る舞い契約・レビュー手続き・caller integration 共通契約の正規所有は共通配布 Skill `agentdev-adversarial-review` |
 | [skills/agentdev-git-worktree-test-fallback.md](skills/agentdev-git-worktree-test-fallback.md) | accepted | 補助 | worktree 構造系テスト fallback 契約（junction 未設定時の src/opencode/ fallback、構造的制約の明示） |
-| [skills/agentdev-workflow-backlog-auto.md](skills/agentdev-workflow-backlog-auto.md) | accepted | 中核 | backlog-auto workflow 実装本体（orchestration stage 構成、直列化契約、fan-in 判定、resume 契約） |
-| [skills/agentdev-issue-tracking.md](skills/agentdev-issue-tracking.md) | accepted | 中核 | 追跡Issue論理スキーマの一元管理（role/kind/状態遷移、物理マッピング表、本文標準構造、反映追跡） |
+| [skills/agentdev-workflow-backlog-auto.md](skills/agentdev-workflow-backlog-auto.md) | accepted | 中核 | backlog-auto workflow 実装本体（orchestration stage 構成、直列化契約、fan-in 判定、resume 契約）。references/ 配下に backlog integration の Design（agentdev-backlog-integration.md） |
 | [skills/agentdev-workflow-migrate.md](skills/agentdev-workflow-migrate.md) | accepted | 中核 | migrate workflow 実装本体（差分仕様の解決、移行実行、削除判断のユーザー確認、決定論的事後検証への接続） |
 
 `repo-agentdev-integrity` は repo-local、配布対象外のため対象外。

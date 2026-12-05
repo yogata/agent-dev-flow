@@ -42,7 +42,7 @@ updated: "2026-11-18"
 ## 現在の動作
 
 処理段階（外部から意味のある順序）。
-各段階の詳細手順は Workflow Skill（`agentdev-workflow-inspect-promote`）が正規情報源である。
+各段階の詳細手順は Workflow Skill（`agentdev-workflow-inspect-docs`）が正規情報源である。
 
 - 実行前同期（`git pull --ff-only`）
 - inbox スキャン
@@ -62,7 +62,7 @@ updated: "2026-11-18"
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
-- workflow 実装本体（STEP 構成、resume protocol、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-promote`）が所有し、本 Design はこれらを複製しない。検出事項ごとの分類確定状態の再構成規則（durable state からの復元）は本 Design が正規所有する（v3 backlog-artifact-lifecycle Design からの移管。帰属の記録は collaboration-loop Design「v3 backlog-artifact-lifecycle Design からの吸収」節）。
+- workflow 実装本体（STEP 構成、resume protocol、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。検出事項ごとの分類確定状態の再構成規則（durable state からの復元）は本 Design が正規所有する（v3 backlog-artifact-lifecycle Design からの移管。帰属の記録は collaboration-loop Design「v3 backlog-artifact-lifecycle Design からの吸収」節）。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（Phase B で公開コマンド定義は廃止済み。soft guard 宣言節の二層構成は解消）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 
@@ -122,7 +122,7 @@ updated: "2026-11-18"
 
 - [inspect-docs.md](inspect-docs.md), [inspect-skills.md](inspect-skills.md)（前段コマンド（検出事項生成））
 - [backlog-review.md](backlog-review.md)（後続コマンド（RU 生成））
-- `agentdev-workflow-inspect-promote` skill（workflow 実装本体（STEP 構成、resume protocol））
+- `agentdev-workflow-inspect-docs` skill（workflow 実装本体（STEP 構成、resume protocol））
 - REQ-036（inspect-promote / 検出事項分類、昇格）
 - REQ-001（inspect-promote 自動 promote（REQ-001-016））
 

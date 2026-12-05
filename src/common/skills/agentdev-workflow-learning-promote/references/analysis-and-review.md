@@ -21,12 +21,12 @@ deferred.md はインデックススキャン → 候補エントリ本文読込
 
 - `.agentdev/backlog/learning/inbox/`（必須。durable state 最優先）
 - `.agentdev/backlog/learning/deferred/`（任意。不存在は空として扱う）
-- 正規化ルール、entry schema は `agentdev-learning-pipeline` の公開操作契約に従う
+- 正規化ルール、entry schema は 本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 
 ### Preconditions
 
 - learning-promote command が起動されている
-- inbox.md が存在する（不存在時はエラー終了。「先に `agentdev-learning-capture` skill で学びを追加してください」）
+- inbox.md が存在する（不存在時はエラー終了。「先に learning capture 入口（本スキルの公開知識節）で学びを追加してください」）
 
 ### Procedure
 
@@ -67,7 +67,7 @@ schema 正規化の対象区分は inbox.md が全面読込・正規化、deferr
 ### Input Resolution
 
 - STEP-1 の正規化済みエントリ群（中断時は inbox.md 実ファイルから STEP-1 を再構築して導出する）
-- 問題クラス分類基準、意味評価の方針、evaluation-report schema は `agentdev-learning-pipeline` の公開操作契約に従う
+- 問題クラス分類基準、意味評価の方針、evaluation-report schema は 本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 
 ### Preconditions
 
@@ -107,7 +107,7 @@ schema 正規化の対象区分は inbox.md が全面読込・正規化、deferr
 
 - STEP-2 の evaluation-report.md（durable state。実ファイルから再取得する）
 - STEP-1 で構成した deferred.md の候補一覧と候補エントリ本文（中断時は deferred.md 実ファイルから STEP-1 を再構築して導出する）
-- 処分区分、既存対策照合、prune 方針の判定基準は `agentdev-learning-pipeline` の公開操作契約に従う
+- 処分区分、既存対策照合、prune 方針の判定基準は 本スキルの公開知識節（learning pipeline 共通知識）の契約に従う
 
 ### Preconditions
 

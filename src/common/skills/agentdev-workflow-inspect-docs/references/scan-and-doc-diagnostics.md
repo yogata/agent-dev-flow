@@ -1,7 +1,7 @@
 # STEP-1 / STEP-2: スキャン対象収集・候補整理・REQ 体系・文書種別別意味診断（scan-and-doc-diagnostics）
 
-> 本 reference は `agentdev-workflow-inspect-docs` SKILL.md の制御平面（STEP 一覧）STEP-1、STEP-2 詳細である。
-> read-only-diagnostic型のため resume point を持たない。
+> 本 reference は `agentdev-workflow-inspect-docs` SKILL.md の診断工程節の制御平面（STEP 一覧）STEP-1、STEP-2 詳細である。
+> 診断工程のため resume point を持たない（STEP ラベルは順序ラベルであり、中断時は先頭から再実行する）。
 
 ## 目次
 
@@ -52,15 +52,15 @@ docs 配下の requirements / decisions / designs / guides 文書群、README.md
 
 ### STEP-2-2: REQ 参照ID整合性確認（REQ 体系担当）
 
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 ### STEP-2-3: 第一参照導線確認（REQ 体系担当）
 
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 ### STEP-2-4: 現行/廃止/世代境界確認（REQ 体系担当）
 
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 ### STEP-2-5: Design 意味診断（Design 担当）
 
@@ -83,12 +83,12 @@ README 索引が導線の範囲を超えていないか確認する。
 ### STEP-2-9: REQ structure review（6観点）（REQ 体系担当）
 
 SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT。
-`agentdev-req-structure-diagnostics` 参照。
+REQ 構造診断（公開知識節、references/req-structure-review.md）参照。
 
 ### STEP-2-10: 文書分類一貫性検査（REQ 体系担当）
 
 document-model Design（extension 経由）の classification policy への適合確認。
-REQ 要件行に schema field、enum 値一覧、route/category/status 判定表、file pattern、テンプレート種別、report format、内部アルゴリズム、作業履歴、実装パラメータ等の Design分離基準違反が残留していないかを `agentdev-req-structure-diagnostics` に従って自動検出する。
+REQ 要件行に schema field、enum 値一覧、route/category/status 判定表、file pattern、テンプレート種別、report format、内部アルゴリズム、作業履歴、実装パラメータ等の Design分離基準違反が残留していないかを REQ 構造診断（公開知識節、references/req-structure-review.md）に従って自動検出する。
 
 - STEP-2-2〜2-10 の工程番号は診断担当内部での実行順序の整理ラベルであり、担当間の実行順序を規定しない（診断担当は並列に実行される）
 - 診断担当は対象を変更せず、候補、file:line 形式の根拠、正規情報源、不確実性を親へ返す
@@ -107,10 +107,10 @@ REQ 要件行に schema field、enum 値一覧、route/category/status 判定表
 - 前: なし（workflow 先頭）
 - 次: STEP-3（distribution-check-and-output）
 
-## 関連 Capability Skill
+## 関連する判定基準（公開知識節）と Capability Skill
 
-- `agentdev-req-structure-diagnostics`: STEP-2-2〜2-4、2-9、2-10 の判定ロジック
-- `agentdev-doc-diagnostics`: 診断カテゴリ、証拠構造、文書種別別ルーティング
+- REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節、references/req-structure-review.md）: STEP-2-2〜2-4、2-9、2-10 の判定ロジック
+- docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節、references/diagnostic-categories.md、references/diagnostic-routing.md）: 診断カテゴリ、証拠構造、文書種別別ルーティング
 - `agentdev-project-extensions`: document-model Design の extension 経由解決
 
 ## 関連ガードレール（command 側で宣言、本 reference は詳細実装）
