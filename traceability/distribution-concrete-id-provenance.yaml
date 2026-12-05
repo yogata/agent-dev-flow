@@ -12,6 +12,11 @@ links:
       - docs/decisions/DEC-076.md
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-002.md
+      - docs/requirements/REQ-005.md
+      - docs/requirements/REQ-008.md
+      - docs/requirements/REQ-014.md
+      - docs/requirements/REQ-015.md
+      - docs/requirements/REQ-031.md
       - docs/requirements/REQ-101.md
       - docs/designs/foundations/durable-state-and-recovery.md
       - docs/designs/integrity/rules/IR-056-project-extensions-integrity.md
@@ -23,12 +28,6 @@ links:
     src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
       - docs/requirements/REQ-021.md
       - docs/requirements/REQ-061.md
-    src/common/skills/agentdev-case-run-execution-adapter/SKILL.md:
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-005.md
-      - docs/requirements/REQ-014.md
-      - docs/requirements/REQ-015.md
-      - docs/requirements/REQ-031.md
     src/common/skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md:
       - docs/designs/foundations/responsibility-boundaries.md
       - docs/requirements/REQ-096.md
@@ -134,32 +133,22 @@ links:
     src/common/skills/agentdev-req-file-manager/scripts/src/alloc-req-number.ts:
       - docs/designs/responsibilities/artifact-contracts.md
       - docs/designs/skills/agentdev-req-file-manager.md
-    src/common/skills/agentdev-backlog-integration/SKILL.md:
-      - docs/requirements/REQ-014.md
-      - docs/requirements/REQ-015.md
     src/common/skills/agentdev-workflow-backlog-auto/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-041.md
-    src/common/skills/agentdev-workflow-backlog-review/references/analysis-composition-and-review.md:
-      - docs/requirements/REQ-056.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-backlog-review/references/contradiction-ru-and-persistence.md:
-      - docs/requirements/REQ-039.md
-      - docs/requirements/REQ-056.md
-    src/common/skills/agentdev-workflow-backlog-review/SKILL.md:
       - docs/decisions/DEC-076.md
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-002.md
       - docs/requirements/REQ-008.md
       - docs/requirements/REQ-014.md
+      - docs/requirements/REQ-015.md
+      - docs/requirements/REQ-039.md
+      - docs/requirements/REQ-041.md
+      - docs/requirements/REQ-056.md
+    src/common/skills/agentdev-workflow-backlog-auto/references/analysis-composition-and-review.md:
+      - docs/requirements/REQ-056.md
+      - docs/requirements/REQ-096.md
+    src/common/skills/agentdev-workflow-backlog-auto/references/contradiction-ru-and-persistence.md:
       - docs/requirements/REQ-039.md
       - docs/requirements/REQ-056.md
-    src/common/skills/agentdev-intake-pipeline/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/requirements/REQ-014.md
-      - docs/requirements/REQ-015.md
-      - docs/requirements/REQ-027.md
     src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
       - docs/decisions/DEC-076.md
       - docs/decisions/DEC-011.md
@@ -168,32 +157,25 @@ links:
       - docs/designs/workflows/capture-boundaries.md
       - docs/requirements/REQ-002.md
       - docs/requirements/REQ-014.md
+      - docs/requirements/REQ-015.md
+      - docs/requirements/REQ-027.md
       - docs/requirements/REQ-037.md
     src/common/skills/agentdev-workflow-intake-promote/references/classification-and-review.md:
       - docs/requirements/REQ-037.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-inspect-skills/SKILL.md:
-      - docs/designs/integrity/rules/IR-007-skill-name-dir-match.md
-      - docs/designs/integrity/rules/IR-053-gh-direct-invocation-detection.md
-      - docs/requirements/REQ-036.md
-    src/common/skills/agentdev-learning-pipeline/SKILL.md:
-      - docs/requirements/REQ-014.md
-      - docs/requirements/REQ-015.md
     src/common/skills/agentdev-workflow-inspect-docs/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/requirements/REQ-002.md
-      - docs/requirements/REQ-027.md
-      - docs/requirements/REQ-036.md
-    src/common/skills/agentdev-workflow-inspect-promote/references/auto-promote-and-review.md:
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-inspect-promote/references/hitl-and-disposition.md:
-      - docs/requirements/REQ-036.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-inspect-promote/SKILL.md:
       - docs/decisions/DEC-076.md
       - docs/decisions/DEC-011.md
       - docs/decisions/DEC-048.md
+      - docs/designs/integrity/rules/IR-007-skill-name-dir-match.md
+      - docs/designs/integrity/rules/IR-053-gh-direct-invocation-detection.md
       - docs/requirements/REQ-002.md
+      - docs/requirements/REQ-027.md
+      - docs/requirements/REQ-036.md
+      - docs/requirements/REQ-096.md
+    src/common/skills/agentdev-workflow-inspect-docs/references/auto-promote-and-review.md:
+      - docs/requirements/REQ-096.md
+    src/common/skills/agentdev-workflow-inspect-docs/references/hitl-and-disposition.md:
       - docs/requirements/REQ-036.md
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-learning-promote/references/analysis-and-review.md:
@@ -206,6 +188,7 @@ links:
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-002.md
       - docs/requirements/REQ-014.md
+      - docs/requirements/REQ-015.md
       - docs/requirements/REQ-038.md
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-req-define/references/requirement-development.md:
@@ -215,9 +198,6 @@ links:
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-002.md
       - docs/requirements/REQ-005.md
-      - docs/requirements/REQ-008.md
-    src/common/skills/agentdev-req-analysis/SKILL.md:
-      - docs/decisions/DEC-076.md
       - docs/requirements/REQ-008.md
       - docs/requirements/REQ-027.md
     src/common/skills/agentdev-quality-gates/SKILL.md:
@@ -245,16 +225,7 @@ links:
     src/common/commands/agentdev/req-define.md:
       - docs/decisions/DEC-076.md
       - docs/requirements/REQ-008.md
-    src/common/skills/agentdev-doc-diagnostics/SKILL.md:
-      - docs/requirements/REQ-036.md
     src/common/skills/agentdev-workflow-lifecycle/SKILL.md:
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-005.md
-    src/common/skills/agentdev-workflow-orchestration/SKILL.md:
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-005.md
-      - docs/requirements/REQ-008.md
-    src/common/skills/agentdev-workflow-routing/SKILL.md:
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-005.md
     src/common/skills/agentdev-workflow-case-auto/references/stop-and-decision-resolution.md:
