@@ -2,11 +2,11 @@
 
 AgentDevFlow 側（case-run）から実行担当サブエージェントを委譲起動するための実装ノート。
 読者は AgentDevFlow の case-run 実装者。
-抽象IF（ハーネス非依存）は親の `SKILL.md` 参照。
+抽象IF（ハーネス非依存）は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」参照。
 本ファイルは harness 固有の委譲起動仕様を扱う。
 具体的な harness の選定は AGENTS.md 参照。
 
-case-run は AGENTS.md で選定された外部実行基盤のエージェント型（実行担当サブエージェント）へ、adapter skill（`agentdev-case-run-execution-adapter`）を読み込んで委譲を起動する（委譲 prompt 内で実行 command を指定）。
+case-run は AGENTS.md で選定された外部実行基盤のエージェント型（実行担当サブエージェント）へ、case-run Workflow Skill（`agentdev-workflow-case-run`）の公開知識節「実行担当委譲契約（外部実行アダプター）」に従い委譲を起動する（委譲 prompt 内で実行 command を指定）。
 起動手段、実行制御パラメータの詳細は本ファイルおよび AGENTS.md 参照。
 
 ## 目次
@@ -30,7 +30,7 @@ case-run は AGENTS.md で選定された外部実行基盤のエージェント
 
 ## result 受領
 
-実行担当サブエージェントの委譲 result は以下の4状態いずれかである（`agentdev-case-run-execution-adapter` の result 契約）:
+実行担当サブエージェントの委譲 result は以下の4状態いずれかである（`agentdev-workflow-case-run` 公開知識節「実行担当委譲契約（外部実行アダプター）」の result 契約）:
 
 - **`completed-pr`**: PR番号/ PR URL を含む。case-run は PR URL を受け取りクリーンアップフェーズへ
 - **`blocked`**: 回答可能な blocker の内容。実行担当サブエージェントが Issue コメントに SSoT として詳細本文を記録済み。case-run はエラー処理に従い停止、ユーザー報告
@@ -43,7 +43,7 @@ case-run は AGENTS.md で選定された外部実行基盤のエージェント
 
 - 上限を超過する場合も八項目と詳細参照先を欠落させず、超過している旨を明示する。長大な詳細は返却本文に含めず、Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または PR 本文・Issue コメント等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める
 - 報告用ステータスは result 4状態を変更しない。case-run は返却本文のサマリと3点ゲートの必須欄（commit hash・PR URL または停止理由と再開情報）を突合して進行を判定し、サマリの `completed` から PR 完了やゲート合格を導出しない
-- 契約の正は委譲契約 Design「親セッション向け委譲結果サマリ」節、配布物側の正は `agentdev-case-run-execution-adapter` SKILL.md「最終返却本文のサマリ上限（八項目・1,500 文字目安・詳細参照）」節。受領・返却の雛形は後述「返却サマリ雛形（委譲契約必須テンプレート）」参照
+- 契約の正は委譲契約 Design「親セッション向け委譲結果サマリ」節、配布物側の正は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」内の「最終返却本文のサマリ上限（八項目・1,500 文字目安・詳細参照）」節。受領・返却の雛形は後述「返却サマリ雛形（委譲契約必須テンプレート）」参照
 
 ### 終了コード、異常終了の活用
 

@@ -1,7 +1,7 @@
 # 従来フロー（review 非発動時）
 
-> 本 reference は references/adversarial-review-integration.md「従来フロー（review 非発動時）」の詳細実装である。
-> caller 共通契約の意味所有は adversarial-review skill Design が維持する（原本宣言は references/adversarial-review-integration.md 冒頭を参照する）。
+> 本 reference は adversarial-review-integration.md「従来フロー（review 非発動時）」の詳細実装である。
+> caller 共通契約の意味所有は adversarial-review skill Design が維持する（原本宣言は adversarial-review-integration.md 冒頭を参照する）。
 
 ## 従来フロー（review 非発動時）
 

@@ -1,14 +1,14 @@
 # 委譲起動環境（launch-environment）
 
-> 本 reference は references/harness-delegation.md「起動方式（委譲）」「worktree 取り扱い」「並行 Case 委譲の作業隔離」「PR 作成と URL 受領」「timeout、中断」「実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）」の詳細実装である。
-> 契約の正（抽象IF・返却サマリ契約）は親 SKILL.md と references/harness-delegation.md を参照する。
+> 本 reference は harness-delegation.md「起動方式（委譲）」「worktree 取り扱い」「並行 Case 委譲の作業隔離」「PR 作成と URL 受領」「timeout、中断」「実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）」の詳細実装である。
+> 契約の正（抽象IF・返却サマリ契約）は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」と harness-delegation.md を参照する。
 
 ## 起動方式（委譲）
 
 case-run は実行担当サブエージェントを委譲起動する。
 具体的な起動コード、API は AGENTS.md で選定された harness の仕様に従う。
 
-- adapter skill（`agentdev-case-run-execution-adapter`）: AgentDevFlow 側の adapter skill を読み込む。委譲契約、result 契約、worktree 隔離等の case-run 固有知識を提供する
+- case-run Workflow Skill（`agentdev-workflow-case-run`）: AgentDevFlow 側の case-run スキルを読み込む。委譲契約、result 契約、worktree 隔離等の case-run 固有知識を公開知識節として提供する
 - 委譲プロンプト: 実行 command を prompt 内で指定し Issue #N の実装を指示する（command の具体名は AGENTS.md 参照）。実行 command は Issue を success criteria に分解、各 criterion に observable evidence を要求、品質ゲート（code review + QA review + gate review）を実行する
 - 委譲プロンプト（worktree 指定）: 実行 command 指定以降に worktree root とブランチ名を含める（後述「委譲プロンプト構築例」参照）
 
@@ -20,14 +20,14 @@ case-run は実行担当サブエージェントを委譲起動する。
 
 ## worktree 取り扱い
 
-case-auto から先行作業を起動する場合も1回に1件の背景委譲とし、[先行作業の投入・取り込み](../../agentdev-workflow-case-auto/references/preparation.md) の同時枠と起動間隔に従う。先行担当の委譲は指定された別 worktree・別ローカルブランチで個別試験とローカルコミットまでとする。正式担当だけが採用、GitHub 書込み、統合品質ゲートを扱う。
+case-auto から先行作業を起動する場合も1回に1件の背景委譲とし、`agentdev-workflow-case-auto` の「先行作業の投入・取り込み」の同時枠と起動間隔に従う。先行担当の委譲は指定された別 worktree・別ローカルブランチで個別試験とローカルコミットまでとする。正式担当だけが採用、GitHub 書込み、統合品質ゲートを扱う。
 
 - case-run が委譲の prompt 内で worktree root（`.worktrees/{N}-{type}/`）を相対パスで明示的に指定する。メインリポジトリパスは渡さない
 - 実行担当サブエージェントは worktree 内で作業する。ランタイム作業領域（実行監査トレイル等）は worktree 配下に作成され、AgentDevFlow 側は関与しない。worktree 削除時にランタイム作業領域も破棄される（永続状態として扱わない）
 
 ## 並行 Case 委譲の作業隔離
 
-並行して複数 Case を委譲実行する場合（case-auto orchestration stage 3 の Wave 並列、Standard Issue 並列等）の作業隔離 protocol。当該規律の正規所有は case-open Design の並行 case-open 作業隔離規律節であり、本節は委譲実行者（実行担当サブエージェント）が従う旨の protocol を定める。遵守違反時の result 処理は `agentdev-case-run-execution-adapter` SKILL.md「worktree 隔離の遵守」節に従う。
+並行して複数 Case を委譲実行する場合（case-auto orchestration stage 3 の Wave 並列、Standard Issue 並列等）の作業隔離 protocol。当該規律の正規所有は case-open Design の並行 case-open 作業隔離規律節であり、本節は委譲実行者（実行担当サブエージェント）が従う旨の protocol を定める。遵守違反時の result 処理は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」の「責務境界と worktree 隔離」節に従う。
 
 - **専用 worktree**: 実行担当サブエージェントは引き渡された worktree root 配下でのみ作業する。メインリポジトリ、他 Case の worktree、共有 working tree は使用しない
 - **明示パスステージ**: 変更のステージは明示パス指定で行い、スイープ操作（`git add -A` 等）は行わない

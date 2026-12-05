@@ -1,6 +1,6 @@
 # 委譲プロトコルと category 設計（category-design）
 
-> 本 reference は references/harness-delegation.md「委譲プロトコルと category 設計」の詳細実装である。
+> 本 reference は harness-delegation.md「委譲プロトコルと category 設計」の詳細実装である。
 
 ## 委譲プロトコルと category 設計
 
@@ -32,4 +32,4 @@ adapter skill 経由の委譲（case-run からの実行担当サブエージェ
 - **プロンプトテンプレート**: category 選定基準と MUST NOT DO 記載要件を統合した形式とし、特定 command 名と category 名の意味的距離が大きい場合の注意事項を含む
 
 adapter skill は本要件を宣言的に定義し、case-run からの委譲 prompt 構築時に参照される。
-詳細な category 選定ガイドラインは `case-auto.md` の「Subagent 委譲プロトコル」節、MUST NOT DO 記載要件は `agentdev-workflow-orchestration/references/capture-boundaries.md` 参照。
+詳細な category 選定ガイドラインは `case-auto.md` の「Subagent 委譲プロトコル」節、MUST NOT DO 記載要件は `capture-boundaries.md` 参照。

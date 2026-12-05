@@ -1,6 +1,6 @@
 # orchestration stage モデルへの復帰と並列委譲の回復（stage-return-and-parallel-recovery）
 
-> 本 reference は `agentdev-workflow-orchestration` references `case-auto-recovery.md` の「orchestration stage モデルへの復帰（接続規則）」以降の節である。stage モデルへの復帰、対象別 stage 進行度再構成規則、並列委譲の bg task 破棄回復、Epic Wave 並列委譲への拡張可能性を提供する。
+> 本 reference は `case-auto-recovery.md` の「orchestration stage モデルへの復帰（接続規則）」以降の節である。stage モデルへの復帰、対象別 stage 進行度再構成規則、並列委譲の bg task 破棄回復、Epic Wave 並列委譲への拡張可能性を提供する。
 
 ## orchestration stage モデルへの復帰（接続規則）
 

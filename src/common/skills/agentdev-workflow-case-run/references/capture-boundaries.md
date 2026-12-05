@@ -18,7 +18,7 @@ AgentDevFlow コマンド群における Intake/ Learning キャプチャの責�
 再発防止に向けた知見、判断基準、運用ルール。
 
 - **性質**: 予防策、判断ミスの分析、手順漏レの気づきなど、汎用的な知見
-- **保存先**: `.agentdev/backlog/learning/inbox/`（learning-capture スキル経由のみ）
+- **保存先**: `.agentdev/backlog/learning/inbox/`（learning capture 入口（`agentdev-workflow-learning-promote` 公開知識節）経由のみ）
 - **後続ルート**: learning-promote workflow → backlog-review workflow → RU（backlog-auto が駆動）
 
 ## 分割ルール（観測の分割）
@@ -97,12 +97,12 @@ subagent 委譲を実施する agentdev command（case-auto、case-open、case-r
   - 当該 command 責務外のファイル作成、 REQ/ Design/ src の直接修正の禁止
   - capture 情報を一時会話コンテキスト、ローカル変数、中間ファイル経由で引き継ぐことの禁止（PR 本文経由のみ許可）
 - **由来**: Issue #1538 で case-open を `category=writing` で委譲した際、MUST NOT DO が未明示で subagent が `.agentdev/drafts/` 配下へ draft を作成した事象
-- **関連**: `case-auto.md` の「Subagent 委譲プロトコル」節、`agentdev-case-run-execution-adapter` SKILL の「委譲プロトコルと category 設計」節参照
+- **関連**: `case-auto.md` の「Subagent 委譲プロトコル」節、harness-delegation.md「委譲プロトコルと category 設計」節参照
 
 ## 委譲可否 probe と Inability 記録
 
 case-run は委譲起動前にハーネス能力を probe し、委譲可否を判断する。
-probe 手順、委譲可否判定の詳細は `agentdev-case-run-execution-adapter` SKILL「ハーネス制約適応（call_omo_agent schema 制約時）」参照。
+probe 手順、委譲可否判定の詳細は launch-environment.md「実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）」と launch-failure-recovery.md「委譲起動不能時の事前判定経路」参照。
 本節は委譲不可時の Inability 記録境界のみを定める。
 
 ### Inability 明示タイミング
@@ -126,7 +126,7 @@ Inability の内容は既存の分割ルール（「分割ルール（観測の�
 
 ## See Also
 
-- **agentdev-learning-capture**: Learning 抽出の具体的スキル（13 項目形式、実観測ベース原則）
+- **agentdev-workflow-learning-promote**: learning capture 公開知識節（Learning 抽出の 13 項目形式、実観測ベース原則）
 - **agentdev-workflow-lifecycle**: 分割ルールの上位概念（Intake/ Learning 境界）
 - **agentdev-workflow-templates**: PR 本文テンプレート（`pr_desc.md`）
 

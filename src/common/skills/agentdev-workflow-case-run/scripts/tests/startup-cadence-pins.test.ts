@@ -33,7 +33,7 @@ function readHarnessDelegation(): string {
     "src",
     "common",
     "skills",
-    "agentdev-case-run-execution-adapter",
+    "agentdev-workflow-case-run",
     "references",
   );
   return [
@@ -48,7 +48,7 @@ function readInstructionDiscipline(): string {
     "src",
     "common",
     "skills",
-    "agentdev-case-run-execution-adapter",
+    "agentdev-workflow-case-run",
     "references",
   );
   return fs.readFileSync(

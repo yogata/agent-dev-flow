@@ -63,8 +63,8 @@ const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills"
 const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "step3-orchestration-1.md"), "utf8");
 const caseCloseSkill = readSkillWithReferences("agentdev-workflow-case-close");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
-const adapterSkill = readSkillWithReferences("agentdev-case-run-execution-adapter");
-const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-case-run-execution-adapter", "references", "harness-delegation.md"), "utf8");
+const adapterSkill = caseRunSkill;
+const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "references", "harness-delegation.md"), "utf8");
 const ghToolReadme = readFileSync(join(repoRoot, "src", "common", "tools", "agentdev-gh", "README.md"), "utf8");
 const runGateSource = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "scripts", "run-gate.ts"), "utf8");
 

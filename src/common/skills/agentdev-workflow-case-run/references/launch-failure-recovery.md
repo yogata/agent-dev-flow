@@ -1,12 +1,12 @@
 # 委譲起動不能・異常終了時の取扱い（launch-failure-recovery）
 
-> 本 reference は references/harness-delegation.md「委譲起動不能時の事前判定経路」「委譲起動失敗、異常終了時事後処理」の詳細実装である。
+> 本 reference は harness-delegation.md「委譲起動不能時の事前判定経路」「委譲起動失敗、異常終了時事後処理」の詳細実装である。
 
 ## 委譲起動不能時の事前判定経路
 
 委譲起動手段が制限された harness（実行担当サブエージェント型の不許可、起動 API の制限等）で実行担当の接合を起動できない場合、直ちに `delegation-unavailable` と判断せず、能力検出、接合形態の決定、記録の経路に従う（case-run Design「実行担当サブエージェント委譲フェーズ」節の起動不能時経路参照）。
 本経路は委譲起動**前**の事前判定であり、後述「委譲起動失敗、異常終了時事後処理」（委譲起動**後**の異常終了に対する事後処理）とは対象段階が異なり、排他的でなく接続する。
-配布 SKILL（`agentdev-case-run-execution-adapter` SKILL.md）の委譲契約自体は変更しない（起動手段は harness 責務）。
+配布 SKILL（`agentdev-workflow-case-run` SKILL.md）の委譲契約自体は変更しない（起動手段は harness 責務）。
 
 1. **起動不能の事前判定（能力検出）**: 委譲起動前に、実行担当サブエージェント型の利用可否、起動 API の状態、実行 command の起動可否等の能力を検出する。検出された制限は直ちに `delegation-unavailable` の根拠とせず、次の接合形態決定の入力とする
 2. **接合形態の決定**: 能力検出の結果、委譲起動が不可能な場合は、委譲実行者によるプロセス内直接実装を接合形態として決定する。プロセス内直接実装では、result 契約（4状態）、3点ゲート（4状態 result 必須＋状態別必須欄。completed-pr は commit hash・PR URL、blocked・failed・delegation-unavailable は停止理由と再開情報〔SSoT 記録先を含む〕）、PR 本文 SSoT の委譲契約を self-apply する（Case #3086 で実証済みの履行形態）。これは配布 SKILL の委譲契約の変更ではなく、同一契約の自己適用である。プロセス内直接実装も不可能な場合に限り `delegation-unavailable` とする（実行未試行のため Issue を `pending` に戻す）

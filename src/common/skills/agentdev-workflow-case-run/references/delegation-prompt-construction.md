@@ -1,7 +1,7 @@
 # 委譲プロンプト構築（delegation-prompt-construction）
 
-> 本 reference は references/harness-delegation.md「委譲プロンプト構築例」「委譲識別情報ブロック」「委譲プロンプト雛形（委譲契約必須テンプレート）」「Findings / Capture候補」「委譲契約必須要約（雛形埋め込み）」の詳細実装である。
-> 契約の正（返却サマリ契約・八項目）は references/harness-delegation.md「返却サマリ雛形（委譲契約必須テンプレート）」節を参照する。
+> 本 reference は harness-delegation.md「委譲プロンプト構築例」「委譲識別情報ブロック」「委譲プロンプト雛形（委譲契約必須テンプレート）」「Findings / Capture候補」「委譲契約必須要約（雛形埋め込み）」の詳細実装である。
+> 契約の正（返却サマリ契約・八項目）は harness-delegation.md「返却サマリ雛形（委譲契約必須テンプレート）」節を参照する。
 
 ## 委譲プロンプト構築例
 

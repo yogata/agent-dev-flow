@@ -2,7 +2,7 @@
 title: 実行手順の詳細規律（context 再確認・配布物記述規約・検証証跡・内蔵ツール規律）
 ---
 
-<!-- 親: agentdev-case-run-execution-adapter SKILL.md「実行担当サブエージェントの責務」節および「委譲抽象IF」節から参照される詳細仕様（遅延読み込み）。 -->
+<!-- 親: agentdev-workflow-case-run SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」の「実行担当サブエージェントの責務」節および「配置契約と STEP model 連携、委譲抽象IF」節から参照される詳細仕様（遅延読み込み）。 -->
 
 # context 再確認の詳細規律
 

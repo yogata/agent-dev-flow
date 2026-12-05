@@ -1,6 +1,6 @@
 # 委譲指示規律（delegation-instruction-discipline）
 
-> 本 reference は references/harness-delegation.md「委譲指示規律（canonical 参照は節名のみ・traceability sidecar への記録）」の詳細実装である。
+> 本 reference は harness-delegation.md「委譲指示規律（canonical 参照は節名のみ・traceability sidecar への記録）」の詳細実装である。
 
 ## 委譲指示規律（canonical 参照は節名のみ・traceability sidecar への記録）
 

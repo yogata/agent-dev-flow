@@ -16,7 +16,10 @@ type Unit = {
 const UNITS: Unit[] = [
   {
     skillDir: "src/common/skills/agentdev-workflow-case-run",
-    entryDocs: ["src/common/skills/agentdev-workflow-case-run/SKILL.md"],
+    entryDocs: [
+      "src/common/skills/agentdev-workflow-case-run/SKILL.md",
+      "src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md",
+    ],
     splitDocs: [
       "src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md",
       "src/common/skills/agentdev-workflow-case-run/references/delegation-launch.md",
@@ -31,6 +34,13 @@ const UNITS: Unit[] = [
       "src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md",
       "src/common/skills/agentdev-workflow-case-run/references/traceability-usage.md",
       "src/common/skills/agentdev-workflow-case-run/references/verify-only-closure.md",
+      "src/common/skills/agentdev-workflow-case-run/references/adversarial-review-conventional-flow.md",
+      "src/common/skills/agentdev-workflow-case-run/references/category-design.md",
+      "src/common/skills/agentdev-workflow-case-run/references/delegation-instruction-discipline.md",
+      "src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md",
+      "src/common/skills/agentdev-workflow-case-run/references/launch-environment.md",
+      "src/common/skills/agentdev-workflow-case-run/references/launch-failure-recovery.md",
+      "src/common/skills/agentdev-workflow-case-run/references/structured-context-serialization.md",
     ],
   },
   {
@@ -61,22 +71,6 @@ const UNITS: Unit[] = [
       "src/common/skills/agentdev-workflow-backlog-auto/references/release-verification.md",
       "src/common/skills/agentdev-workflow-backlog-auto/references/set-state-initiation.md",
       "src/common/skills/agentdev-workflow-backlog-auto/references/stage2-queue-and-state.md",
-    ],
-  },
-  {
-    skillDir: "src/common/skills/agentdev-case-run-execution-adapter",
-    entryDocs: [
-      "src/common/skills/agentdev-case-run-execution-adapter/SKILL.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/harness-delegation.md",
-    ],
-    splitDocs: [
-      "src/common/skills/agentdev-case-run-execution-adapter/references/adversarial-review-conventional-flow.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/category-design.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/delegation-instruction-discipline.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/delegation-prompt-construction.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/launch-environment.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/launch-failure-recovery.md",
-      "src/common/skills/agentdev-case-run-execution-adapter/references/structured-context-serialization.md",
     ],
   },
 ];

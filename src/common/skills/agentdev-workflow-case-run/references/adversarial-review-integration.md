@@ -3,7 +3,7 @@
 本ファイルは、adversarial-review caller integration の共通実行手続の原本である。原本化対象の caller は case-run adapter 委譲内、case-open、req-define（STEP-8）であり、各 caller は本ファイルを参照する。
 case-run adapter 委譲内の正規原本は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節である。
 本ファイルは Design を補完する実行手続きのみを保持する原本であり、共通 caller integration 契約の意味所有は adversarial-review skill Design「adversarial-review caller integration 共通契約」節が維持する。本ファイルは Design と矛盾する場合は Design を正とし、意味所有へ昇格しない。本ファイルは共通契約を再定義しない。
-caller 固有の挿入境界、審議対象、戻り先、記録先等は各 caller の参照ファイルに残す: `.agents/skills/agentdev-workflow-case-open/references/adversarial-review-integration.md`、`.agents/skills/agentdev-workflow-req-define/references/adversarial-review-integration.md`。
+caller 固有の挿入境界、審議対象、戻り先、記録先等は各 caller Workflow Skill（case-open、req-define）の adversarial-review 統合設定に残す。
 case-run adapter 委譲内では、挿入境界、委譲内実施、実装方針限定、blocked 遷移の契約は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節が正であり、本ファイルは参照レベルに留める。
 各節の適用範囲: 「実装方針形成」「blocked 遷移」および「発動条件判定と review 呼出」内の実装方針に紐づく詳細は case-run adapter 委譲内に適用し、他節は全 caller に適用する。
 
@@ -76,7 +76,7 @@ accepted finding の審議対象への反映は呼出元の責務である。
 - 既存 Decision の決定事項の変更、撤回
 - 既存 Design の契約、手続き、責務の変更
 
-これらは adapter 委譲内で解決せず、ユーザー判断、REQ 更新プロセス（req-define、再合意済み Definition 変更は case-revise → case-ready）、追跡Issue操作（`agentdev-issue-tracking` スキル。`agentdev_gh` issue_update）経由の Issue 本文更新等の正規経路へ引き渡すため blocked とする。
+これらは adapter 委譲内で解決せず、ユーザー判断、REQ 更新プロセス（req-define、再合意済み Definition 変更は case-revise → case-ready）、追跡Issue操作（`agentdev-issue-management` スキル。`agentdev_gh` issue_update）経由の Issue 本文更新等の正規経路へ引き渡すため blocked とする。
 
 ### 要件、仕様問題の検出
 
@@ -115,4 +115,4 @@ adversarial-review は delegation-contracts Design の `semantic_review`（書�
 共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節が正とする。
 本ファイルはこれらを再定義しない。
 case-run adapter 委譲内では、挿入境界（委譲内実施、STEP-S4 投影、実装方針限定、blocked 遷移）は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節が正であり、adapter 委譲内の内部手続き（実装方針形成、review 呼出、結果反映、blocked 遷移）の詳細は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節が正とする。
-case-open、req-define の各 caller は、共通実行手続を本ファイルへ参照し、caller 固有の挿入境界、審議対象、戻り先、記録先等は各 caller の参照ファイル（`.agents/skills/agentdev-workflow-case-open/references/adversarial-review-integration.md`、`.agents/skills/agentdev-workflow-req-define/references/adversarial-review-integration.md`）を正とする。
+case-open、req-define の各 caller は、共通実行手続を本ファイルへ参照し、caller 固有の挿入境界、審議対象、戻り先、記録先等は各 caller Workflow Skill（case-open、req-define）の adversarial-review 統合設定を正とする。

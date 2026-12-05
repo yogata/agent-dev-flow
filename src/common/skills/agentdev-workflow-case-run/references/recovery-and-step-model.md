@@ -2,7 +2,7 @@
 title: 報告契約の詳細、background 委譲の回復手順、STEP model 連携
 ---
 
-<!-- 親: agentdev-case-run-execution-adapter SKILL.md「実行担当の報告契約」節および「委譲起動不能時の取扱い」節から参照される詳細仕様（遅延読み込み）。 -->
+<!-- 親: agentdev-workflow-case-run SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」の「報告契約（記録契機向け）と background 委譲の回復」節および harness-delegation.md「委譲起動不能時の事前判定経路」節から参照される詳細仕様（遅延読み込み）。 -->
 
 # 実行担当の報告契約の詳細
 
@@ -29,7 +29,7 @@ case-run は background 委譲の起動直後消失を検知した場合、委�
 
 # STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
 
-本スキルは Capability Skill として、case-run Workflow Skill の `execute` STEP（`agentdev-workflow-orchestration` 参照）から委譲起動される（`<workflows/workflow-skill-model>` Design）。
+本 reference は、case-run Workflow Skill の `execute` STEP から委譲起動される実行担当サブエージェントの詳細仕様である（`<workflows/workflow-skill-model>` Design）。
 
 本スキル自身は case-run workflow の STEP を所有せず、委譲契約（4状態 result）で case-run 側 STEP へ接合する。
 
@@ -49,4 +49,4 @@ STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参
 
 # 委譲起動後の異常終了との対象段階の区別
 
-`references/harness-delegation.md`「委譲起動失敗、異常終了時事後処理」は**委譲起動後**の異常終了に対する事後処理である。委譲起動不能（事前判定）と対象段階が異なる。委譲起動失敗時の事後処理（worktree git status 確認、変更残留時の分類、残留箇所の grep 検出、手動修正または PR 化）は `references/harness-delegation.md` を参照する。
+`harness-delegation.md`「委譲起動失敗、異常終了時事後処理」は**委譲起動後**の異常終了に対する事後処理である。委譲起動不能（事前判定）と対象段階が異なる。委譲起動失敗時の事後処理（worktree git status 確認、変更残留時の分類、残留箇所の grep 検出、手動修正または PR 化）は `harness-delegation.md` を参照する。
