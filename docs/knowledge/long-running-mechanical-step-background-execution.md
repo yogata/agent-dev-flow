@@ -1,14 +1,14 @@
 ---
 title: 長時間機械工程の背景起動実行形態（timeout 切断耐性と証跡の stdout/stderr 分離退避）
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-12-06
 ---
 
 # 長時間機械工程の背景起動実行形態（timeout 切断耐性と証跡の stdout/stderr 分離退避）
 
 ## 知識内容
 
-case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の mergeable ポーリング + traceability + full integrity suite 3 分割 + textlint 最終 gate。実測約 7.5 分）を foreground の bash ツール呼び出しで起動すると、既定 timeout 120s で tool 呼び出しが切断される。Windows 環境では打ち切りが子プロセス（bun）の即時 kill を伴わない一方、spawnSync のメモリ捕捉（stdout 捕捉）のみに依存する実行形態では、打ち切りと同時に証跡が失われる。
+case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の mergeable ポーリング + traceability + full integrity suite 3 分割。実測約 7.5 分）を foreground の bash ツール呼び出しで起動すると、既定 timeout 120s で tool 呼び出しが切断される。Windows 環境では打ち切りが子プロセス（bun）の即時 kill を伴わない一方、spawnSync のメモリ捕捉（stdout 捕捉）のみに依存する実行形態では、打ち切りと同時に証跡が失われる。
 
 長時間機械工程の標準候補の実行形態は次のとおりである。
 
@@ -22,13 +22,13 @@ case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の 
 
 - 長時間機械工程を foreground 実行し、かつ証跡退避がメモリ（spawnSync stdout 捕捉）のみの場合。
 - 機械工程の所要時間が tool 呼び出し既定 timeout（120s）を超え得る場合。
-- case-close / case-run で full integrity suite、textlint 全件走査、AUTOGEN 再生成等の長時間検証を実行する場合。
+- case-close / case-run で full integrity suite、AUTOGEN 再生成等の長時間検証を実行する場合。
 
 ## 適用対象
 
 - case-close / case-run の機械工程実行手順（references または docs/knowledge で規律を記載する場所）。
 - spawnSync 経由で gate を起動して報告 JSON を組み立てる機械工程 script の実行形態。
-- 120s を超え得る検証実行全般（integrity suite 分割、textlint 最終 gate、AUTOGEN 再生成）。
+- 120s を超え得る検証実行全般（integrity suite 分割、AUTOGEN 再生成）。
 
 ## 根拠
 

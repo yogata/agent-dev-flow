@@ -20,7 +20,7 @@ Issue 本文の Execution Contract セクションに投影された実現面の
 
 実際に要件を実現する成果物へ実装対応を、実際に要件を検証する恒常的な検証手段へ検証対応を、対応先の配置層に応じて sidecar（配布対象成果物）または inline（producer 側文書）により明示する（単に変更されたファイルであることを理由に、そのファイルを要件へ自動的に対応付けない）。
 
-新規配布物（配布 command、skill、template、runtime script 等の consumer distribution closure 対象成果物）の作成を含む委譲では、委譲 prompt に作成時の予防観点として引き渡された配布物本文の記述規約に従う: 配布物の本文・コメントへ producer 側トレーサビリティ metadata（inline ADF-COVERS 宣言、要件行 ID、Decision ID 等の concrete ID）を直書きせず、対応関係は repository top-level の `traceability/` 配下 sidecar へ登録する。この引き渡しは作成時予防であり、配布依存境界 checker（事前書き込み gate・最終 gate）による事後検知と両面運用で両立し、検知機構の代替にも検知機構の変更にもしない。配布物を作成しない委譲では、producer 側成果物の対応宣言は inline 宣言または sidecar のいずれかでよい（作成先は成果物の配布境界で決定する）。
+新規配布物（配布 command、skill、template、runtime script 等の consumer distribution closure 対象成果物）の作成を含む委譲では、委譲 prompt に作成時の予防観点として引き渡された配布物本文の記述規約に従う: 配布物の本文・コメントへ producer 側トレーサビリティ metadata（inline ADF-COVERS 宣言、要件行 ID、Decision ID 等の concrete ID）を直書きせず、対応関係は repository top-level の `traceability/` 配下 sidecar へ登録する。この引き渡しは作成時予防であり、配布依存境界 checker（最終 gate）による事後検知と両面運用で両立し、検知機構の代替にも検知機構の変更にもしない。配布物を作成しない委譲では、producer 側成果物の対応宣言は inline 宣言または sidecar のいずれかでよい（作成先は成果物の配布境界で決定する）。
 
 # 検証証跡の保持経路
 

@@ -1,7 +1,7 @@
 ---
 title: Windows Git Bash 経由の inline・heredoc コンテンツ伝達破損（3機構）は別個の検知方法で判別する
 created: 2026-09-27
-updated: 2026-10-05
+updated: 2026-12-06
 ---
 
 # Windows Git Bash 経由のインライン・ヒアドキュメントコンテンツ伝達破損（3機構）は別個の検知方法で判別する
@@ -31,7 +31,7 @@ Windows 環境の bash ラッパー経由でコードや長大な日本語コン
 
 ## 適用対象
 
-- worktree-operations.md「書込み guard 運用指針」節の標準手段（RU-0152 で集約。将来 Case で反映）
+- agentdev-git-worktree の worktree-operations.md が案内する標準手段（RU-0152 で集約。将来 Case で反映）
 - checker 出力の機械解析・ファイル配置を行う全工程（case-run / case-close / inspect 系）
 - 対象外: PowerShell 経由のファイル I/O（windows-powershell-bulk-io-corruption.md の対象）
 
@@ -45,4 +45,4 @@ Windows 環境の bash ラッパー経由でコードや長大な日本語コン
 
 - [Windows PowerShell の一括読み書きによる UTF-8 ファイル破壊リスク](windows-powershell-bulk-io-corruption.md)（PowerShell 経由ファイル I/O の破損。本知識は Git Bash インライン・ヒアドキュメント系統）
 - [PowerShell コンソール出力の CRLF 化と bash パイプ](powershell-console-stdout-crlf-bash-pipe.md)（PS→bash パイプ系統の別現象）
-- worktree-operations.md「書込み guard 運用指針」節（RU-0152 での標準手段集約・相互参照先）
+- worktree-operations.md（標準手段の集約・相互参照先）

@@ -532,7 +532,7 @@ describe("IR-068: skill-projection-manifest", () => {
   const skillMd = (name: string): string =>
     `---\nname: ${name}\ndescription: sample skill\n---\n\nUSE FOR: sample\n`;
   const manifestYaml = (copy: string): string =>
-    `schema_version: 1\ngenerated_at: 2026-11-18\n\nskills:\n  - agentdev-sample\n\nthird_party_skills:\n  - explainer\n${copy}`;
+    `schema_version: 1\ngenerated_at: 2026-11-18\n\nskills:\n  - agentdev-sample\n${copy}`;
 
   test("異常系: manifest 未掲載の src skill は違反", () => {
     const ctx = new MemoryContext(

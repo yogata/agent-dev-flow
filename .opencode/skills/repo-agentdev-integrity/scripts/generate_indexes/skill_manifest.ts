@@ -1,8 +1,7 @@
 // skill-projection-manifest.yaml の skills セクション再生成（B3-3）
 // （generate_indexes.ts 分割モジュール）。
 // 正規情報源は src/common/skills/ のディレクトリ列挙。checker は IR-068 で
-// manifest↔src の差分を厳格検出する。third_party_skills は third-party 取得
-// 機構の管理登録（判断列）であり導出対象外。
+// manifest↔src の差分を厳格検出する。
 
 const path = require("path") as typeof import("path");
 const fs = require("fs") as typeof import("fs");
@@ -12,8 +11,8 @@ export const SKILL_PROJECTION_MANIFEST_REL =
 
 /**
  * src/common/skills/ のディレクトリ列挙から manifest skills リストを導出する。
- * repo-*（repo-local integrity skill）は third-party / ADF 投影スキルではなく
- * 検出対象外のため除外する（IR-068 loadSkillProjectionManifest の投影列挙と同一規則）。
+ * repo-*（repo-local integrity skill）は検出対象外のため除外する
+ * （IR-068 loadSkillProjectionManifest の投影列挙と同一規則）。
  */
 export function deriveSkillProjectionManifestSkills(skillsDir: string): string[] {
   let entries: import("fs").Dirent[];

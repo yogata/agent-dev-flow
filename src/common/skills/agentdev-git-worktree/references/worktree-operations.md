@@ -10,8 +10,8 @@
 | bun test 実行の環境前提（依存整備手順・junction 作成・処理系差） | [worktree-bun-test-environment.md](worktree-bun-test-environment.md) |
 | bun test 実行の依存整備・検証運用規則（--frozen-lockfile・手段選択基準・追随差） | [worktree-bun-test-dependency-rules.md](worktree-bun-test-dependency-rules.md) |
 | main root 実体 + `--root` 指定による読取系 checker 実行手順 | [worktree-checker-execution.md](worktree-checker-execution.md) |
-| 書込み guard 運用指針（guard 対象操作・標準手段・fail-closed 維持・複数 edit の規律） | [worktree-write-guard.md](worktree-write-guard.md) |
-| 書込み guard のブロック事例・退避ファイルの統一配置 | [worktree-write-guard-cases.md](worktree-write-guard-cases.md) |
+| 書込みの標準手段と複数 edit の規律（Windows エンコーディング破壊回避の集約） | [worktree-write-guard.md](worktree-write-guard.md) |
+| gh 書込み guard のブロック事例・退避ファイルの統一配置 | [worktree-write-guard-cases.md](worktree-write-guard-cases.md) |
 | git stash 運用手順（一時退避） | [worktree-stash-procedures.md](worktree-stash-procedures.md) |
 | 削除手順（クリーンアップ・ブランチ削除） | [worktree-cleanup-procedures.md](worktree-cleanup-procedures.md) |
 | 削除失敗時のフォールバック | [worktree-remove-fallbacks.md](worktree-remove-fallbacks.md) |

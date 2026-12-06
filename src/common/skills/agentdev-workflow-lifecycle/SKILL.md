@@ -100,7 +100,7 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 自律確定はユーザー承認の擬制ではなく、保留・未処理の対象を自動削除しない安全境界は維持する。
 自律確定可否の詳細判定（確定権限3分類〔正規契約からの導出・委譲された裁量・人間に留保された判断〕の判定表、人間判断への引き上げ条件）は responsibility-boundaries Design（extension 経由で解決）「ADF判断アーキテクチャ詳細基準」節が集約所有し、本節と各 command 定義・Workflow Skill は判定表を複製しない。
 
-文章品質・書込み規約（反復規則の単一原本。書込み guard の拒否対象・許可対象と拒否後の回復、障害対応知識の条件付き参照を含む）は [references/write-guard-norms.md](references/write-guard-norms.md) を参照する。
+文章品質・書込み規約（反復規則の単一原本。GitHub 書込み guard の拒否対象・許可対象、障害対応知識の条件付き参照を含む）は [references/write-guard-norms.md](references/write-guard-norms.md) を参照する。
 
 ## コミットメッセージ規約
 

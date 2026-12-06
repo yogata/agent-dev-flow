@@ -7,7 +7,6 @@
 - **bun run --cwd の .bin 解決要件**: `bun run --cwd <dir>` のスクリプト実行は `<dir>` の package 直下 `node_modules/.bin` を解決する。親ディレクトリの `.bin` は解決対象外であるため、実行対象 package の配下に依存整備（対象ディレクトリ集合の両方・前述）が適用済みであることを前置で確認する
 - **tsc PATH 解決失敗時のフォールバック**: `tsc` が PATH から解決できない場合、対象 package 配下の `./node_modules/.bin/tsc --noEmit` 直接起動へフォールバックする（整備済み package 配下で有効。フォールバック実行の旨を環境ラベルへ記録する）
 - **整備後の再実行手順**: 依存整備実施後、依存解決失敗で fail したテスト・型検証を同一 worktree で再実行し、当該 fail が解消したことを確認する。再実行結果には依存整備実施済みの旨を環境ラベル（依存パッケージ状態）へ記録し、整備前の fail と整備後の結果を混在させない
-- **textlint guard plugin 依存成果物の前提**: plugin 配下のテスト（engine-bundle 系を含む）と最終検査は、plugin package 配下での依存成果物再生成（`bun install && bun run build:engine`。ネットワーク取得を含む）を前置する。`vendor/` 配下の依存成果物は版固定情報のみが git 管理対象のため worktree へ未伝播であり、欠落のまま実行すると導入系スクリプト・検査が fail-closed で停止する
 - **整備手段の選択基準（junction 作成と bun install の使い分け）**: 上記2手段は次の判断基準で使い分ける。判断根拠は検証記録の環境ラベルへ記録する
   - **node_modules 伝播状態の確認手順（手段選択の前置）**: 手段を選択する前に、次の2点を確認し、結果を環境ラベルへ記録する
     1. **main 側 `node_modules` の存否**: 対象ディレクトリの main 側実体（SoT パス）配下に `node_modules` が存在するかを確認する。存在しない場合は main 側未整備の状態である

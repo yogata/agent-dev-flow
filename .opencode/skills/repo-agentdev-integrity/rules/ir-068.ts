@@ -24,7 +24,9 @@ function listProjectionSkillEntries(ctx: IntegrityContext): {
   const resolvable = new Set<string>();
   const broken: string[] = [];
   for (const name of ctx.listDir(ENTRY_PROJECTION_SKILLS_REL)) {
-    if (name.startsWith("repo-")) continue;
+    // 走査対象は ADF 管理スキル (agentdev-*) に限定する。
+    // repo-* は copy 投影登録の管理対象、それ以外（third-party 起源等）は突合対象外。
+    if (!name.startsWith("agentdev-")) continue;
     if (ctx.readRaw(`${ENTRY_PROJECTION_SKILLS_REL}/${name}`) !== null) {
       broken.push(name);
       continue;
@@ -51,7 +53,6 @@ export const ir068: IntegrityRule = {
   check(ctx: IntegrityContext): RuleViolation[] {
     const violations: RuleViolation[] = [];
     const manifest = loadProjectionManifest(ctx);
-    const toleratedThirdParty = new Set(manifest.thirdPartySkills);
     for (const w of manifest.warnings) {
       violations.push({
         ruleId: "IR-068",
@@ -115,7 +116,6 @@ export const ir068: IntegrityRule = {
       }
       for (const name of [...projSet].sort()) {
         if (!srcSet.has(name)) {
-          if (toleratedThirdParty.has(name)) continue;
           violations.push({
             ruleId: "IR-068",
             severity: "error",

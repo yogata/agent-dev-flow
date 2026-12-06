@@ -1,7 +1,7 @@
 ---
 title: Bun offline bundle の配置場所独立性（資産同梱・相対解決・生成条件）
 created: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-06
 ---
 
 # Bun offline bundle の配置場所独立性（資産同梱・相対解決・生成条件）
@@ -23,7 +23,6 @@ Windows + Bun で配布用単一 ESM bundle を生成する場合、ビルド環
 
 ## 適用対象
 
-- `src/opencode/plugins/agentdev-textlint-guard/vendor/` 配下の vendored engine bundle 再生成・配布。
 - Bun.build を用いる配布物生成スクリプト全般。
 - offline bundle の単独実行検証手順。
 

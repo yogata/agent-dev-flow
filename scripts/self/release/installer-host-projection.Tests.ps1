@@ -230,10 +230,6 @@ function New-ProtectedAssets {
     # repo-local 成果物（実ディレクトリ）
     New-Item -ItemType Directory -Path (Join-Path $Root '.opencode\skills\repo-my-skill') -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $Root '.opencode\skills\repo-my-skill\SKILL.md') -Value '# repo skill'
-    # third-party Skill 配置（実ディレクトリ + provenance マーカー）
-    New-Item -ItemType Directory -Path (Join-Path $Root '.opencode\skills\third-party-placed') -Force | Out-Null
-    Set-Content -LiteralPath (Join-Path $Root '.opencode\skills\third-party-placed\SKILL.md') -Value '# third-party skill'
-    Set-Content -LiteralPath (Join-Path $Root '.opencode\skills\third-party-placed\.agentdev-third-party.json') -Value '{"tool":"agentdev_third_party","name":"third-party-placed"}'
     # project extensions（.agentdev/extensions/**）
     New-Item -ItemType Directory -Path (Join-Path $Root '.agentdev\extensions\skills') -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $Root '.agentdev\extensions\skills\agentdev-workflow-case-run.yaml') -Value "version: 1`nkind: workflow-extension`nid: agentdev-workflow-case-run"
@@ -251,8 +247,7 @@ function Get-ProtectedStateDigest {
     $targets = @(
         (Join-Path $Root 'AGENTS.md'),
         (Join-Path $Root '.agentdev\extensions'),
-        (Join-Path $Root '.opencode\skills\repo-my-skill'),
-        (Join-Path $Root '.opencode\skills\third-party-placed')
+        (Join-Path $Root '.opencode\skills\repo-my-skill')
     )
     $parts = [System.Collections.Generic.List[string]]::new()
     foreach ($t in $targets) {
@@ -445,7 +440,7 @@ function Invoke-Ts005ExplicitChangeAndRemoval {
             (($applySenpi.ExitCode -eq 0) -and $ocProjectionGone -and $senpiProjectionIntact) $applySenpi.Output
 
         $protectedAfter = Get-ProtectedStateDigest -Root $root
-        Assert-True 'TS-005 protected assets (repo-local, third-party, extensions, AGENTS.md) unchanged across removals (REQ-099-012)' `
+        Assert-True 'TS-005 protected assets (repo-local, extensions, AGENTS.md) unchanged across removals (REQ-099-012)' `
             ($protectedAfter -eq $protectedBefore) ''
     } finally {
         Remove-TempRepo $root

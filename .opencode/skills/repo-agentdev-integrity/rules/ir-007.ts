@@ -9,33 +9,6 @@ import type {
 
 const SKILLS_DIR = "src/common/skills";
 
-/**
- * src/third-party/skills.yaml に宣言された third-party skill 名集合。
- * 宣言読込は fail-closed（読めない場合は空集合 = 未宣言扱い）。
- */
-export function loadDeclaredThirdPartySkillNames(ctx: IntegrityContext): Set<string> {
-  const names = new Set<string>();
-  const decl = ctx.readFile("src/third-party/skills.yaml");
-  if (decl === null || decl.frontmatter !== null) return names;
-  let parsed: unknown;
-  try {
-    parsed = Bun.YAML.parse(decl.rawContent);
-  } catch {
-    return names;
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return names;
-  }
-  const skills = (parsed as { skills?: unknown }).skills;
-  if (!Array.isArray(skills)) return names;
-  for (const entry of skills) {
-    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) continue;
-    const name = (entry as { name?: unknown }).name;
-    if (typeof name === "string" && name.length > 0) names.add(name);
-  }
-  return names;
-}
-
 export const ir007: IntegrityRule = {
   id: "IR-007",
   slug: "skill-name-dir-match",
