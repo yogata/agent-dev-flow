@@ -84,15 +84,6 @@ GitHub版 / Local版等価性:
 - 操作一覧と定型入力検査の原本は `src/common/tools/agentdev-gh/operation-catalog.ts` の `GH_TOOL_OPERATION_DEFINITIONS` 単一テーブルである（B3-5c・Epic #4026）。操作名称・副作用分類・入力フィールド宣言・not-a-record 様式を原本テーブルで所有し、`GH_TOOL_OPERATIONS` / `GH_TOOL_OPERATION_CATALOG` / 公開スキーマの enum と説明文 / specs の共通入力検査を派生させる。specs 登録（buildRequest / parseSuccess / verify の操作固有実装）は自動派生不可能な差分実装として原本テーブルの対象外である。共通入力検査の detail メッセージ文言は原本の定型形式へ正規化するが、機械契約（error code / field 名）は不変とする
 - ローカル版 rules yaml の実行時消費範囲（required フィールド、id パターン、role enum、forbidden フィールド、comment_seq minimum）は前書きの値域・必須・パターンの正である（G-007・Epic #4026）。`LocalIssueFrontmatter` の TS 型はコンパイル時契約として残置する。forbidden フィールド混入と required: true フィールド欠落の読取拒否（fail-closed）を実行時に強制する
 
-「third-party Skill 取得」操作契約:
-
-- 入力: third-party 宣言（skills.yaml）の対象 Skill 名（省略時は全件）、dry-run 指定
-- 出力: 取得結果報告（対象一覧、取得成否、配置パス、管理外衝突の検出状況）
-- 保証: 取得結果の検証後に成功を返す。取得開始前に存在した正常な配置を取得失敗時に破壊しない。機構管理外の既存配置を無断で上書きしない
-- 失敗: 失敗を成功扱いとしない。部分取得状態を開始前状態へ解消し、失敗要因を報告する
-
-取得プロファイル（単一 SKILL.md URL 型・GitHub Skill ディレクトリ型の判定、正規化、再帰取得、相対構造保持、Skill ディレクトリ外非取得）の詳細は Design third-party-skill-management が所有する。
-
 ### issue_close の終了前提（Case Issue）
 
 issue_close は、対象が Case Issue（case role の Issue）である場合、終了操作の前提として機械受理の判定記録を検証する。判定記録は case-close 機械工程が生成し、決定的な保存場所（メイン repo root の `.agentdev/close-acceptance/issue-{NNNN}.json`）に置かれる。Tool は呼出元の申告を受け取らず、自ら記録を読み取り、対象 Issue 番号と判定対象版（close 時点の対象を識別する版情報。様式はライフサイクル Design が所有）への束縛と判定内容（変更後の正規完了判定に基づく機械受理の成立）を検証してから副作用を実行する。記録が存在しない、読み取れない、対象 Issue または対象版と一致しない（過去の合格結果の再利用を含む）、判定が不成立のいずれかの場合は副作用を実行せず構造化失敗を返す（fail-closed、REQ-052-004 と同型）。追跡Issue（tracking role）の終了には本前提を適用しない。記録の保存場所はメイン repo root に固定し、Tool は worktree コンテキストから呼び出された場合も main repo root 側の保存場所へ解決する（呼出側の cwd に依存しない単一の決定的解決規則）。判定記録の様式・保存場所・回収は検証に伴う一時資材の取扱いと後片付け責任 Design が所有する。同一マシン上の呼出元による判定記録の偽造防止は本契約の対象外（事故的迂回と規律欠落の抑止を対象とする）とし、生 gh WRITE の迂回検出は REQ-052-002 の既存 Plugin/Hook guard が担う。
@@ -117,11 +108,11 @@ respawn 検討（起動環境障害の contingency）: 起動環境障害（harn
 Plugin / Hook の設定契約:
 
 - 強制境界 Plugin の設定は環境変数経由で行う。gh-write-guard Plugin は `AGENTDEV_GH_WRITE_GUARD_CONFIG`（JSON、`enforcedTools` 一覧）を受け付け、未設定時は既定の強制対象で動作し、設定を解釈できない場合は対象副作用を実行せず fail-closed で拒否する（REQ-052-004）。gh-tool Plugin は `AGENTDEV_GH_REPO` で対象リポジトリを指定できる。リポジトリ解決に失敗した場合、failure detail には試行した解決手段（環境変数、gh repo view）、外部コマンドの終了コードと stderr の要因を診断情報として含め、環境変数設定による解決手続きへの導線を維持する（REQ-052-013）
-- 正規経路の Custom Tool 名は `agentdev_gh`（GitHub Issue / PR 操作）と `agentdev_third_party`（third-party Skill 取得）である。配布物の実行手順はこれらのツール名を経由し、生 gh WRITE の直接実行を正規経路としない（REQ-011-021、REQ-052-010）
+- 正規経路の Custom Tool 名は `agentdev_gh`（GitHub Issue / PR 操作）である。配布物の実行手順はこれらのツール名を経由し、生 gh WRITE の直接実行を正規経路としない（REQ-011-021、REQ-052-010）
 
 ## v4 adapter 経由の harness 接続
 
-Custom Tool の操作契約（本 Design 既有）は、v4 では Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-073）を経由して harness へ接続する。現行の plugins/ による tool 登録配線（agentdev-gh-tool・agentdev-third-party-tool）がこの形態の OpenCode 実装例である。
+Custom Tool の操作契約（本 Design 既有）は、v4 では Harness/Backend adapter 境界（ADF v4 実装責務境界 Design・DEC-073）を経由して harness へ接続する。現行の plugins/ による tool 登録配線（agentdev-gh-tool）がこの形態の OpenCode 実装例である。
 
 adapter の追加は必要になった時点で行い、未使用 adapter を先回りして実装しない。種別契約の正は REQ-052、操作契約の正は本 Design、境界定義の正は responsibility-boundaries が所有する。
 
@@ -142,3 +133,4 @@ GitHub I/O の操作契約、VERIFY、失敗時動作、環境依存隠蔽、ロ
 旧 Design が実装対応宣言の対象としていた各行（REQ-011-001、REQ-011-002、REQ-011-003、REQ-011-005、REQ-011-008、REQ-011-009、REQ-011-013、REQ-011-014、REQ-011-015）の被覆を本 Design が引き継ぎ、本 Design の実装対応宣言へ上記の各行を追記した。
 
 ローカル版の正規原本は `src/common/tools/agentdev-gh/local/` とし、通常版 `src/common/tools/agentdev-gh/` と同一の `agentdev-gh` 名で対応させる。
+

@@ -30,10 +30,10 @@ docs/ 配下の文書（REQ/Decision/Design/guides/README）および AGENTS.md 
 配布 command/skill 本文のプロジェクト固有 Decision、REQ、Design 具体 ID、具体パス、固定 URL への非依存は REQ-029-003、REQ-029-004 が正規所有し、traceability 補完は extension 機構（`../foundations/project-extensions.md`）と協調する。
 意味境界の検出契約は `../integrity/distribution-boundary.md` を参照する。
 
-> **文章表層品質の SSoT は textlint 共通基盤**: 基本的な表層規則、用語辞書、文体規則は `agentdev-textlint-guard` Plugin とプロジェクト用語 prh 辞書を参照する。
+> **文章表層品質の正規参照点を持たない**: ADF は文章表層品質の共通自動検査機構を持たない。日本語文章リントが必要なリポジトリでは、標準の textlint CLI（.textlintrc）を都度利用する。
 > 本 Design は文書種別の配置基準とリポジトリ固有の用語政策に特化し、文章表層規則を複製しない。
 >
-> **AI-slop 検出基準は含めない**: AI-slop 概念は完全廃止し、文章表層品質の判定は textlint 共通基盤に委譲する。
+> **AI-slop 検出基準は含めない**: AI-slop 概念は完全廃止し、文章表層品質の判定は各リポジトリの textlint 運用に委譲する。
 > 対応表は作成しない。
 
 ## 参照分離（references/）
@@ -47,7 +47,7 @@ docs/ 配下の文書（REQ/Decision/Design/guides/README）および AGENTS.md 
 
 ## 文書種別ごとの意味品質
 
-文章表層品質は共通 textlint 基盤の対象判定と規則構成に従う。
+文章表層品質は各リポジトリの textlint 運用（標準 textlint CLI・.textlintrc）に従う。
 文書種別に固有の意味と構造は各責務の品質能力が確認する。
 
 | 文書種別 | 意味と構造の確認対象 |

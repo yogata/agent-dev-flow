@@ -33,10 +33,14 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 |---|----------|--------|
 | 1 | manifest のスキル集合が src/common/skills のディレクトリ列挙と一致すること（manifest-only / src-only を検出） | strict fail |
 | 2 | junction 環境において、src の全スキルが .agents/skills 投影に存在すること（projection-missing を検出） | strict fail |
-| 3 | junction 環境において、投影に src 側に存在しない非 repo-* スキル（解決可能な stale junction）が残存しないこと（projection-extra を検出） | strict fail |
+| 3 | junction 環境において、走査範囲（ADF 管理スキル）のうち投影に src 側に存在しない `agentdev-*` スキル（解決可能な stale junction）が残存しないこと（projection-extra を検出） | strict fail |
 | 4 | junction 環境において、ディレクトリとして解決できない投影エントリ（リンク先欠損の stale junction、混入物）が残存しないこと（projection-broken を検出） | strict fail |
 | 5 | junction 不在環境（worktree）では投影比較を skip し、manifest ↔ src 比較のみ実施すること | 設計要件 |
 | 6 | manifest エントリの重複・不正形式を silent skip せず警告すること | heuristic fail |
+
+## 走査範囲
+
+走査範囲は ADF 管理スキル（`agentdev-*`、`repo-*`）へ限定する。これらの接頭辞を持たない投影エントリ（ホスト標準のプラグイン管理や既存ツールによる導入物）は stale entry 検出の対象外とする。
 
 ## IR-016（source-projection-integrity）との関係
 
@@ -48,7 +52,6 @@ IR-016 系の投影検査（`checkSourceProjectionConsistency`、`checkBrokenJun
 |------|------|
 | `repo-*` プレフィックスの投影専用スキル | repo-local 成果物（v2:ADR-0020 / v2:REQ-0159-002）。src 側への昇格検査は IR-058 が所有する |
 | junction 不在環境（worktree 等）の投影比較 | REQ-018 構造的制約（junction は worktree へ伝播しない）。info で skip |
-| third-party 取得機構経由で配置された投影物（管理登録済み） | third-party 取得機構（agentdev_third_party 操作契約）経由で配置された投影物は管理対象として許容する（INSPECTION-TOLERATED）。許容対象の機械的識別は skill-projection-manifest の管理登録（third-party 由来であることの宣言）で行い、未登録の third-party 起源配置は引き続き検出する。許容は検出ノイズ抑制であり走査除外ではない（ru-batch-20260903） |
 
 ## baseline 運用（撤廃済み）
 
@@ -59,3 +62,4 @@ baseline による既知違反の免除管理・delta 運用は撤廃済みで�
 - [rule-ownership.md](../rule-ownership.md)
 - [../../local/runtime-package-boundary.md](../../local/runtime-package-boundary.md)（link mode・junction 契約の正規所有者）
 - [checker-execution-contracts.md](../checker-execution-contracts.md)（宣言的データ YAML の schema 原則）
+

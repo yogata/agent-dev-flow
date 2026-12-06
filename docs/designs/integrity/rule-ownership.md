@@ -84,7 +84,7 @@ REQ-047 が定める対象規則（command format、ガードレール番号、�
 | 対象規則 | 正規契約（意味の所有者） | 派生定義（機械判定可能な定義） | 実装詳細（checker） | 検証資産（test） |
 |---|---|---|---|---|
 | ガードレール識別体系 | REQ-051-005/006、REQ-010-064/068（検出要件行）+ [IR-063](rules/IR-063-common-policy-identifier-invariant.md)（検出契約。共通ポリシーの意味識別子） | なし（検出は checker 内の抽出パターン。data yaml を持たない） | `check_integrity.ts`（checkCommonPolicyIdentifierInvariant） | `check_integrity.test.ts` IR-063 describe |
-| 配布境界 | REQ-029 + DEC-014 + [distribution-boundary.md](distribution-boundary.md)（検証モデル）+ [runtime-package-boundary.md](../local/runtime-package-boundary.md)（リポジトリ種別・命名規約） | `data/distribution-targets.yaml`（検出定義データ。現行 checker〔IR-047/048〕は本 yaml を fail-closed 読込して検出に使用する。同期条件は下表） | `check_distribution_boundary.ts` + `lib/distribution-boundary-*.ts`、`src/opencode/plugins/agentdev-distribution-boundary-guard/` | `check_distribution_boundary.test.ts`、`distribution_boundary_routing_contract.test.ts`、boundary 系 test 群 |
+| 配布境界 | REQ-029 + DEC-014 + [distribution-boundary.md](distribution-boundary.md)（検証モデル）+ [runtime-package-boundary.md](../local/runtime-package-boundary.md)（リポジトリ種別・命名規約） | `data/distribution-targets.yaml`（検出定義データ。現行 checker〔IR-047/048〕は本 yaml を fail-closed 読込して検出に使用する。同期条件は下表） | `check_distribution_boundary.ts` + `lib/distribution-boundary-*.ts` | `check_distribution_boundary.test.ts`、`distribution_boundary_routing_contract.test.ts`、boundary 系 test 群 |
 | 同種の integrity 検査定義（IR 体系一般） | [integrity-contracts.md](integrity-contracts.md)（strict/heuristic/observation 分類と検査カテゴリ）+ [integrity-rule-catalog.md](integrity-rule-catalog.md)（スキーマ）+ `rules/IR-NNN-*.md`（個別検出契約） | 各 data yaml（検出用ビュー） | `check_integrity.ts` ほか checker 群 | 各 checker 対応の `*.test.ts` と回帰テスト群 |
 
 ### 同期条件と独立所有の明示（REQ-047-003）
@@ -149,7 +149,7 @@ IR-* ファイル（`rules/IR-NNN-*.md`）の frontmatter / Field/Value 表か�
 
 | 重複ルール | 旧参照箇所 | 原本所有者 | 状態 |
 |-----------|-----------|----------------|------|
-| Frontmatter 許可フィールド | REQ-002-044, REQ-039-002 | REQ-002-044 (primary) | ✅ |
+| Frontmatter 許可フィールド | REQ-039-002 | REQ-039-002 (primary) | ✅ |
 | `references/` 正規化 | REQ-002-013/039, REQ-037-006/007 | REQ-002-013 (primary) | ✅ |
 | Template 配置規約 | REQ-002-005/046, v2:REQ-0107-013/022, REQ-038-002 | REQ-002-005 (primary) | ✅ |
 | Namespace 予約 | REQ-002-009/056, REQ-036-004 | REQ-002-009 (primary) | ✅ |

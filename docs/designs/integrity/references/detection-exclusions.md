@@ -1,11 +1,11 @@
 ---
-title: 検出対象除外と third-party Skill 境界
+title: 検出対象除外
 status: accepted
 created: "2026-12-03"
 updated: "2026-12-03"
 ---
 
-# 検出対象除外と third-party Skill 境界
+# 検出対象除外
 
 > 本ファイルは ../checker-execution-contracts.md（checker 実行契約と検出基盤規則）から分離した単一トピックの詳細である。契約の位置づけと適用範囲は親 Design を正とする。
 
@@ -32,13 +32,3 @@ updated: "2026-12-03"
 - 完全性判定の根拠: inline declaration は producer-only serialization であり、対応関係の完全性判定は sidecar を正規情報源として行うため、inline 走査の拡張子制限が完全性判定を制限しない
 - 宣言配置規約（対象外拡張子ファイルの対応宣言）: inline 宣言の走査対象は拡張子 .md / .ts の producer-only artifact のみであり（現行の走査対象方針を維持）、対象外拡張子のファイル（.ps1 等のスクリプト）の implementation / design 対応は top-level traceability/ 配下の sidecar へ宣言する。対象外拡張子ファイル内の ADF-COVERS 形式コメントは正規の対応宣言として扱わず、新規に配置しない。既存の対象外拡張子ファイル内の同形式コメントは sidecar 宣言への集約後に撤去する
 IR-067 の docs/reports 免除と同一の位置づけであり
-
-
-## third-party Skill 境界使用の扱い（skill-use-for-boundary 免除の代替扱い）
-
-third-party Skill 3件（explainer、explainer-book、first-reader）の `.opencode/skills/` 配下に伴う境界検出の扱いを本節に定める（REQ-010-074）。
-
-- 現行の扱い: third-party Skill は DEC-023 の取得機構（`src/third-party/skills.yaml` 宣言、agentdev_third_party 取得）で管理され、IR-058（distribution-untracked-skill-reference）の skills.yaml 宣言 carve-out と IR-068 の INSPECTION-TOLERATED 判定が検出器レベルの正規扱いを持つ。独立の免除登録は行わない
-- 再取得時の再発受容: third-party Skill の再取得（third-party-sync）で検出違反が再発した場合は、コードレベルの豁免（検出器の正当使用例外パス追加）または個別修正と再取得時の再発受容（同内容の再検出は既知の実行環境差として扱い、都度の免除登録を行わない）のいずれかで処理する。免除レジストリの再設置は行わない
-- 検出器の正当使用例外（IR-055 exempt path 等の checker 実装内パターン）を追加する場合は、本 Design「除外設定の文書化要件」に従い根拠を PR 本文へ記載する
-

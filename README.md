@@ -1,4 +1,4 @@
-<!-- ADF-COVERS(implementation): REQ-050-014, REQ-005-010, REQ-029-012, REQ-111-013 -->
+<!-- ADF-COVERS(implementation): REQ-050-014, REQ-005-010, REQ-111-013 -->
 # agent-dev-flow
 
 AgentDevFlow は AI エージェントによる開発ワークフローを支えるプラグインである。

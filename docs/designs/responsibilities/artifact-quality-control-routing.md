@@ -80,7 +80,6 @@ QG-2（agentdev-quality-gates）は次を検証する。
 
 - artifact-responsibilities.md は成果物責任表を所有する。
 - document-type-responsibilities.md は文書種別責務を所有し、本 Design は文書以外の成果物も対象にする。
-- agentdev-textlint-guard Plugin（DEC-047）は文章表層検査の共通基盤を所有し、本 Design は必要な品質能力の投影を所有する。
 - 成果物固有の意味と構造の品質は能力キー定義に示した既存責務が所有する。
 - agentdev-authoring は Skill と Command の品質基準を所有する。
 - agentdev-quality-gates の QG-2 は実行時の投影先として本 Design の規則に従って検証する。
@@ -90,3 +89,4 @@ QG-2（agentdev-quality-gates）は次を検証する。
 新たな artifact type または品質能力キーを追加する場合、本 Design の対応表を更新する。
 新規能力キーの提供 skill は対応する authoring Skill/Design が定義する。本 Design は
 能力キーと artifact type の対応関係のみを更新する。
+

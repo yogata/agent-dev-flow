@@ -50,7 +50,7 @@ Workflow Skill は STEP model の適用有無により次の4型に分類され�
 | 型 | 対象 | STEP model | resume point / export / import |
 |---|---|---|---|
 | 標準型 | req-define、case-open、case-ready、case-revise、case-run、case-close、case-auto、intake-promote、learning-promote、backlog-auto、inspect-docs | 対象 | 持つ（DEC-011）。backlog-auto は backlog-review 工程を、inspect-docs は診断工程と処分工程（inspect-promote）を内部工程として持つ |
-| capture-only 型 | third-party-sync | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
+| capture-only 型 | なし（型の定義は維持する） | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
 | read-only-diagnostic 型 | なし（型の定義は維持する） | 対象外 | 持たない。工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する |
 | 対話操作完結型 | issue、migrate | 対象外 | 持たない。各操作が1完結単位であり、追跡Issue自体が durable state（管理単位・永続状態）であるため、中断時は同一指示から再実行して現在状態を再構成できる。migrate の移行操作は1完結単位であり、移行の実態（.agentdev/ 配下の配置）が durable state であるため、中断後の同一要求再実行では実在配置の再観測から現状を再構成する |
 
