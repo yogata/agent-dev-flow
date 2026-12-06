@@ -14,7 +14,7 @@ docs-check / docs-review の finding を適切な是正ルートに振り分け�
 |-------------|----------|---------|
 | 機械的修正可能な不整合 | 対象ファイルの直接修正 | frontmatter 修正、リンク修正、index 同期 |
 | 語彙の不整合 | vocabulary-registry.md 更新 | 旧語彙 → 正規語彙の対照表更新 + 検出パターン同期 |
-| docs 日本語表現・文意整合違反（旧 IR-045 観点・廃止済み。意味診断層〔inspect-docs・textlint 相当〕へ委譲） | 対象ファイルの直接修正 → inspect-docs（意味判断が必要な場合） | 英字混じり抽象用語の日本語説明併記、`read-only` 系表現の許可/禁止操作への分解、具体許可操作への置換 |
+| docs 日本語表現・文意整合違反（旧 IR-045 観点・廃止済み。意味診断層〔inspect-docs〕へ委譲） | 対象ファイルの直接修正 → inspect-docs（意味判断が必要な場合） | 英字混じり抽象用語の日本語説明併記、`read-only` 系表現の許可/禁止操作への分解、具体許可操作への置換 |
 | gate-level 不整合 | gate-levels.md 更新 | 検査カテゴリ・根拠 REQ の追加・修正 |
 | fixture 追加が必要なパターン | regression fixture 追加 | テスト fixture ディレクトリに代表パターンを追加 |
 | source / projection 不整合 | source / projection 修正 | `src/` 側ソースと `.opencode/` 側投影の同期 |

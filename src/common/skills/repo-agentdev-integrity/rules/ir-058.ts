@@ -6,7 +6,6 @@ import type {
   IntegrityRule,
   RuleViolation,
 } from "../engine/types.ts";
-import { loadDeclaredThirdPartySkillNames } from "./ir-007.ts";
 
 /** 配布物として参照スキャンの対象となるルート。 */
 const DISTRIBUTION_SCAN_GLOBS = [
@@ -55,12 +54,11 @@ export const ir058: IntegrityRule = {
   slug: "distribution-untracked-skill-reference",
   title: "distribution-untracked-skill-reference",
   description:
-    "投影限定の未宣言 skill 名が配布物から参照されていないことを 3 分岐判断で検証する（repo-local 除外・宣言済み third-party 除外・未宣言参照は違反）。",
+    "投影限定の skill 名が配布物から参照されていないことを検証する（repo-local 除外・投影限定参照は違反）。",
   relatedReqs: ["REQ-002-001", "REQ-002-002", "REQ-002-003"],
   targetGlobs: [
     "src/common/commands/agentdev/**/*.md",
     "src/common/skills/**/*.md",
-    "src/third-party/skills.yaml",
     ".opencode/skills/**",
   ],
   globalScan: true,
@@ -77,14 +75,6 @@ export const ir058: IntegrityRule = {
       return violations;
     }
 
-    const declaredSkillNames = loadDeclaredThirdPartySkillNames(ctx);
-    const undeclaredProjectionOnly = projectionOnlySkills.filter(
-      (d) => !declaredSkillNames.has(d),
-    );
-    if (undeclaredProjectionOnly.length === 0) {
-      return violations;
-    }
-
     const seen = new Set<string>();
     const targets: string[] = [];
     for (const glob of DISTRIBUTION_SCAN_GLOBS) {
@@ -95,7 +85,7 @@ export const ir058: IntegrityRule = {
       }
     }
 
-    for (const skillName of undeclaredProjectionOnly) {
+    for (const skillName of projectionOnlySkills) {
       const refPattern = buildReferencePattern(skillName);
       let evidence: { file: string; line: number; text: string } | null = null;
       for (const targetPath of targets) {
@@ -123,9 +113,9 @@ export const ir058: IntegrityRule = {
           line: evidence.line,
           message:
             `Skill '${skillName}' is referenced by distribution (${evidence.file}:${evidence.line}) ` +
-            "but exists only in .opencode/skills/ and is not declared in src/third-party/skills.yaml. " +
-            "Promote to src/common/skills/ or register it in src/third-party/skills.yaml (v2:ADR-0134/v2:REQ-0159-001).",
-          remediationHint: `src/common/skills/${skillName}/ or src/third-party/skills.yaml declaration of '${skillName}'`,
+            "but exists only in .opencode/skills/ and not in src/common/skills/. " +
+            "Promote it to src/common/skills/ or remove the distribution reference.",
+          remediationHint: `src/common/skills/${skillName}/`,
         });
       }
     }

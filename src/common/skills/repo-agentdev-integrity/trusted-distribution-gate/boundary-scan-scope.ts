@@ -27,16 +27,6 @@
 //
 // Side-effect-free: pure path predicate, no I/O.
 
-// Repo-local plugin originals stay in the SOURCE projection (producer-side
-// audit of the canonical tree) but are excluded from the consumer
-// distribution projection (link): the canon forbids placing them in
-// consumer environments, so they can never appear in that projection's
-// scan targets either. Kept as an independent scan-scope list, consistent
-// with the manifest audit expectation's I-004 reservation.
-const REPO_LOCAL_PLUGIN_PREFIXES: readonly string[] = [
-  "src/opencode/plugins/agentdev-distribution-boundary-guard/",
-];
-
 /**
  * Decide whether a candidate-tree canonical source path is a boundary scan
  * target. Returns false for paths inside the Design-owned exclusion
@@ -56,14 +46,4 @@ export function isBoundaryScanTarget(sourcePath: string): boolean {
     return !seg.includes("tests");
   }
   return true;
-}
-
-/**
- * Decide whether a runtime source path is scanned in the consumer
- * distribution projection (link). Returns false for repo-local plugin
- * originals (not distributed to consumers).
- */
-export function isConsumerProjectionScanTarget(sourcePath: string): boolean {
-  const norm = sourcePath.replace(/\\/g, "/");
-  return !REPO_LOCAL_PLUGIN_PREFIXES.some((p) => norm.startsWith(p));
 }

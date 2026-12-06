@@ -13,7 +13,7 @@ docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節）は横
 | 配布物 ID 汚染（`配布物ルート` の内部 ID 残留） | REQ 構造診断（公開知識節、references/req-structure-review.md） | 横断スキャンで検出、ルーティング | 該当なし（常に委譲） |
 | 配布物統合性（構文健全性、文意保持、責務整合） | REQ 構造診断（公開知識節、references/req-structure-review.md） | 対象範囲の特定、ルーティング | 該当なし（常に委譲） |
 | Design 三層構造違反（commands/skills/workflows 層分離） | REQ 構造診断（公開知識節、references/req-structure-review.md） | 横断的に Design を比較、シグナル抽出、ルーティング | 該当なし（常に委譲） |
-| 文章表層品質（LLM っぽい表現、空虚な形容/動詞、英語混じり表現） | 共通 textlint 基盤（`agentdev-textlint-guard`） | docs 横断診断は検査しない（共通基盤が検査） | 該当なし（docs 横断診断の対象外） |
+| 文章表層品質（LLM っぽい表現、空虚な形容/動詞、英語混じり表現） | 各リポジトリの textlint 運用 | docs 横断診断は検査しない（textlint 運用が検査） | 該当なし（docs 横断診断の対象外） |
 | 実行主体分類の誤認（command を skill と呼ぶ等） | docs 配下は docs 横断診断の意味診断、配布物（Command/Skill 記述）は skill 構造診断（診断単位） | docs 配下の横断意味診断で検出。配布物は独立実行を促す | inspect-docs から配布物側はルーティングせず、独立実行を促す |
 | Command/Skill 参照妥当性、Skill 構造 | skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位） | ルーティングしない（会話経由と docs-check からの route の対象） | inspect-docs からはルーティングせず、独立実行を促す |
 
@@ -97,6 +97,6 @@ docs 横断診断と他の検査能力との責務重複がないことを、以
 | 検査能力 | 専門領域 | docs 横断診断との境界 |
 |-------|----------|------------------|
 | REQ 構造診断（`agentdev-workflow-inspect-docs` の公開知識節） | REQ 固有 SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断、REQ 参照 ID 整合性、配布物統合性、Design 三層構造 | docs 横断診断は横断スキャン、シグナル抽出、ルーティングのみ。判定ロジック、シグナルの意味評価、出力 schema（7フィールド）は再定義しない |
-| 共通 textlint 基盤（`agentdev-textlint-guard`） | 文章表層品質の検査（標準規則とプロジェクト用語 prh 辞書） | docs 横断診断は文章表層検査を保持しない。docs 横断の意味診断に限定する |
+| 各リポジトリの textlint 運用 | 文章表層品質の検査（標準規則とプロジェクト用語 prh 辞書） | docs 横断診断は文章表層検査を保持しない。docs 横断の意味診断に限定する |
 
 境界違反を検出した場合（docs 横断診断が専門診断を再定義している、専門診断単位が横断編成を所有している等）は stop-and-fix で即時修正する。

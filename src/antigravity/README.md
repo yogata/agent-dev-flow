@@ -23,7 +23,7 @@ Antigravity の公開入口は `.agents/skills/` 配下のスキル投影であ�
 - 本領域に共通業務 Workflow 本文・Capability Skill 本文・command 業務契約・template を重複配置しない（独立編集構造を持たない）
 - 本領域の `.ts` は `src/common/`（共通原本）と `node:` 組込みモジュールのみを参照する。他ホスト接続領域（`src/opencode/`、`src/senpi/`、`src/codex/`）は参照しない（横断構造テストで固定）
 - 業務名（req-define、case-auto 等）と引数の意味を維持し、表記が異なる場合は同じ Workflow Skill へ到達させる
-- textlint の事前書き込み hook、gh 書き込み guard、配布境界 guard、third-party 取得機構の4種を本ホストへ登録しない（品質確認は既存の終了時ゲートを利用）
+- gh 書き込み guard を本ホストへ登録しない（品質確認は既存の終了時ゲートを利用）
 
 ## テスト実行
 

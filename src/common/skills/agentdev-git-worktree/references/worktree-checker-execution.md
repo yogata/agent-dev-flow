@@ -3,18 +3,15 @@
 > **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、junction 未伝播の checker・gate を main root 実体から `--root <worktree root>` 指定で実行する手順を定義する（agentdev-git-worktree-test-fallback Design 由来）。
 > junction 依存 checker の skip 挙動は [worktree-verification-environment.md](worktree-verification-environment.md)、分岐の入口は [worktree-operations.md](worktree-operations.md) の分岐表である。
 
-**前置確認（.opencode 状態の実測）**: checker 起動前に worktree 内の `.opencode/` の実在構成を実測して確認する。worktree 内では `.opencode/skills/` に git 管理対象の repo 検査基盤実体（`repo-` プレフィックス検査基盤の skill）のみが存在し、`agentdev-*` junction は伝播しない。この前置確認は、main root 実体側起動へ切替すべき対象（junction 系 skill scripts・plugins 系 gate）を事前に特定するために行う。
+**前置確認（.opencode 状態の実測）**: checker 起動前に worktree 内の `.opencode/` の実在構成を実測して確認する。worktree 内では `.opencode/skills/` に git 管理対象の repo 検査基盤実体（`repo-` プレフィックス検査基盤の skill）のみが存在し、`agentdev-*` junction は伝播しない。この前置確認は、main root 実体側起動へ切替すべき対象（junction 系 skill scripts）を事前に特定するために行う。
 
 ```bash
 # worktree 内 .opencode/skills の実在構成確認（git 管理対象実体と junction の区別）
 ls .opencode/skills/
-ls .opencode/plugins/ 2>/dev/null || echo "(plugins junction 未伝播)"
 ```
 
-junction 系 skill scripts および plugins 系 gate を用いる検査で、skip せずに実行する必要がある読取系 check は、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行できる。
+junction 系 skill scripts を用いる検査で、skip せずに実行する必要がある読取系 check は、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行できる。
 worktree 内から `.agents/skills/agentdev-*` 配下の script を直接実行すると junction 未伝播により Module not found で失敗するため、script の起動パスを main root 実体側へ置き、検査対象だけを worktree へ向ける。
-
-`.opencode/plugins/` 配下の junction も worktree へ未伝播である。textlint final gate（`agentdev-textlint-guard` plugin）も同様に、配布投影実体を直接起動せず、src 側原本の main root 実体から起動する。実在引数は `--root <project-root>` と `--json` であり、`--files` は受け付けない。そのため gate は検査対象 root 全体に対して実行し、変更ファイル限定が必要な場合は `--files` 併用に対応する checker 側の gate で行う。
 
 手順:
 
@@ -31,9 +28,6 @@ bun run .opencode/skills/repo-agentdev-integrity/scripts/cli.ts --workflow case-
 
 # traceability check（--root 必須。--req は対象要件行 ID のカンマ区切り個別指定のみ。.. 範囲構文は非対応）
 bun src/common/skills/agentdev-traceability/scripts/src/check.ts --root <worktree 絶対パス> --req REQ-{NNNN}-{MMM}
-
-# textlint final gate（plugins 系 gate。src 側原本の main root 実体から起動し、検査対象 root に worktree を指定。対応引数は --root と --json）
-bun run src/opencode/plugins/agentdev-textlint-guard/gate.ts --root <worktree 絶対パス>
 
 # 契約テスト（配布物の構造様式を固定する *.test.ts。--root を取らないため main root 実体側の状態が検査対象になる）
 bun test ./.opencode/skills/repo-agentdev-integrity/scripts/skills_structure.test.ts

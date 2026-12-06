@@ -23,7 +23,7 @@
 // （実行結果・差分・警告・提案本文の4要素）。終了コード: 成功 0、要判断 2、
 // 失敗 1。script は処理を省略せず、失敗時は途中結果とともに非 0 で終了する。
 // 対象品質ゲート（traceability check、full integrity suite、AUTOGEN 再生成差分
-// 検出、textlint 最終検査）の省略は入力検証で拒否し、ゲート実行体は起動前に
+// 検出）の省略は入力検証で拒否し、ゲート実行体は起動前に
 // 配布先での存在検査を行う（欠落時は正規の代替経路の案内を報告へ含めて
 // fail-closed で停止する）。実装は inspect_cross_dependencies.ts と同じ作り
 // （工程別個別 script）であり、ゲート実行体の解決と可用性検査、引数検査、
@@ -337,7 +337,6 @@ export interface CloseMechanicalInput {
    * 結果・除外根拠の記録を検査する。
    */
   verificationScope?: VerificationScopeSelection;
-  textlintGate?: GateCommandSpec;
   cleanup?: { removeWorktree: boolean; removeBranch: string | null };
   acceptanceSubjectKind?: SubjectKind;
   acceptanceVerdicts?: readonly ConditionVerdict[];
@@ -371,7 +370,6 @@ export const REQUIRED_GATES_PRE_MERGE = [
   "generate_indexes",
   "traceability-check",
   "full-integrity-suite",
-  "textlint-final-check",
 ] as const;
 
 /** post-merge 段階で必須のステップ（品質ゲートはマージ前に完了済み）。 */
@@ -417,7 +415,6 @@ export function runValidateInputOnly(
   const gates = [
     validated.generateIndexesGate,
     validated.traceabilityGate,
-    validated.textlintGate,
     ...(validated.integrityGates ?? []),
   ].filter((gate): gate is GateCommandSpec => gate != null);
   return runGatePreValidation("close_mechanical_steps", gates, KNOWN_GATE_ARG_CONTRACTS, exists);
@@ -619,7 +616,6 @@ export function validateInput(value: unknown): CloseMechanicalInput {
     if (!Array.isArray(v.integrityGates) || v.integrityGates.length === 0) {
       missing.push("full-integrity-suite");
     }
-    if (v.textlintGate == null) missing.push("textlint-final-check");
     if (typeof v.issueBodyPath !== "string" || (v.issueBodyPath as string).length === 0) {
       missing.push("issue-body-extraction");
     }
@@ -1696,11 +1692,11 @@ export function runCloseMechanicalSteps(
   }
 
   if (input.phase === "pre-merge") {
-    for (const spec of [...(input.integrityGates ?? []), input.generateIndexesGate, input.traceabilityGate, input.textlintGate]) {
+    for (const spec of [...(input.integrityGates ?? []), input.generateIndexesGate, input.traceabilityGate]) {
       if (spec != null) preValidateGateSpec(spec);
     }
     const availability = evaluateGateAvailability(
-      [...(input.integrityGates ?? []), input.generateIndexesGate, input.traceabilityGate, input.textlintGate].filter(
+      [...(input.integrityGates ?? []), input.generateIndexesGate, input.traceabilityGate].filter(
         (spec): spec is GateCommandSpec => spec != null,
       ),
       (absolutePath) => runner.exists(absolutePath),
@@ -2047,15 +2043,6 @@ export function runCloseMechanicalSteps(
       observedFailCounts: input.integrityMachineAcceptance?.observedFailCounts ?? [],
       failureOrigins: input.integrityMachineAcceptance?.failureOrigins ?? [],
     };
-
-    if (input.textlintGate) {
-      const lint = runSpec(runner, input.textlintGate);
-      steps.push({
-        name: "textlint-final-check",
-        status: lint.exitCode === 0 ? "pass" : "fail",
-        detail: { exitCode: lint.exitCode, stderrTail: lint.stderr.trim().slice(-400) },
-      });
-    }
 
     if (input.epicBodyPath && input.epicChildStatusUpdates) {
       const epicBody = runner.readTextFile(input.epicBodyPath);

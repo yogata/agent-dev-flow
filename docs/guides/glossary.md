@@ -20,7 +20,7 @@ AgentDevFlow で使う用語の定義。
 | backlog-auto | バックログ、オート | backlog 整理サイクル（検出→昇格→統合）を1回で実行し、承認確定 RU 一式を要件定義・実行・全体完了判定・パッチリリース作成まで一気通貫で接続実行するコマンド |
 | docs-check | ドックス、チェック | ドキュメント、スキル、コマンドの整合性を検証するコマンド。配布対象外コマンド `/repo/docs-check` に配置し、`/agentdev/*` コマンド体系とは区別する（DEC-001、REQ-010） |
 | 追跡Issue | ついせき、イシュー | 開発中の未解決事項の育成管理単位。起票、検索・参照、更新、コメント追加、保留、再評価、実行準備完了、解決、反映確認、クローズ、再オープンを会話経由の自然言語で行う（`agentdev-issue-management` スキル）。読み書きは Tool 操作契約経由 |
-| third-party Skill | サードパーティー、スキル | ADF が製作していない外部由来の skill。宣言（skills.yaml）に基づき取得機構 CLI（`bun .opencode/tools/agentdev-third-party/cli.ts`）で取得・同期する |
+| third-party Skill | サードパーティー、スキル | ADF が製作していない外部由来の skill。導入する場合はホスト標準のプラグイン管理や `npx skills add` 等の既存ツールを利用する |
 | inspect-docs（内部 workflow） | インスペクト、ドックス | docs 全体の意味整合性を検出し、検出事項（finding）を出力する内部 workflow（backlog-auto stage 1 が駆動） |
 | inspect-promote（内部 workflow） | インスペクト、プロモート | 検出事項（finding）を分類（promote/defer/reject）し、採用済み成果物を生成する内部 workflow（backlog-auto stage 2 が駆動） |
 | case-auto | ケース、オート | 標準実行コマンド。内部 lifecycle（case-open → case-ready → case-run → case-close、再合意変更時は case-revise → case-ready）を順次駆動する（DEC-055） |
@@ -40,7 +40,6 @@ AgentDevFlow で使う用語の定義。
 | Report | 監査・評価・観測の事実記録。`docs/reports/**/*.md` に配置 |
 | README | ドキュメント入口、各ディレクトリの索引。`docs/INDEX.md` 等 |
 | guides | 利用者向けの参照用読み物。`docs/guides/*.md` に配置 |
-| third-party 成果物 | ADF が製作していないが、配布成果物が依存し、宣言に基づいて導入時に ADF の管理下で配置・解決する成果物。Skill 形式（宣言の正は skills.yaml〔src/third-party/ または .agentdev/third-party/〕、取得機構による解決、配置先は `.opencode/skills/<name>/`）と package 形式（宣言の正は版固定情報〔依存宣言と lockfile〕、導入時生成による解決、配置先は plugin 配下の依存成果物領域）の2形態がある。環境ツール（bun、git、gh、OpenCode 自身等）は動作環境であって依存ではないため対象外。詳細は Design `third-party-skill-management.md` を参照 |
 | RU（Requirement Unit） | Intake/Learning の採用済み成果物を統合した構造化成果物。`.agentdev/backlog/req-units/RU-*.md` に配置 |
 | 採用済み成果物（promoted artifact） | backlog-review の入力となる整形済み成果物。Intake/Learning それぞれの `promoted/` に配置 |
 | 追跡Issue（tracking Issue） | 課題、ToDo、アイデア、リスク等の未解決事項の育成管理単位。GitHub Issue を共通管理単位とし、role: tracking として機械判定される。docs/ 配下の文書種別ではなく管理単位・永続状態として扱う（REQ-049）。操作は Tool 操作契約経由 |

@@ -5,7 +5,7 @@
 
 ## STEP-4-2 詳細: mergeable UNKNOWN ポーリング（機械工程の script 呼び出し）
 
-mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する。script は読み取り系 gh CLI サブコマンドによる mergeable 状態の取得ポーリング（既定 10 秒間隔・入力で間隔と上限を指定。CONFLICTING 遷移時は即時に要判断を返しコンフリクト解消パス〔STEP-4-5〕へ接続、上限超過時は警告付き要判断）と、worktree の未コミット変更検査・branch 確認、完了条件チェックボックスの機械的抽出、AUTOGEN 再生成差分検出、traceability check、full integrity suite、textlint 最終検査、Epic 実行構成表の解析を 1 回の呼び出しで実行し、報告 JSON（実行結果・差分・警告・提案本文）を stdout へ返す。ポーリング間隔・上限値は入力 JSON が所有する。報告 JSON の意味レビュー（コンフリクト解消への分岐判断、警告の重要度評価）と pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
+mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する。script は読み取り系 gh CLI サブコマンドによる mergeable 状態の取得ポーリング（既定 10 秒間隔・入力で間隔と上限を指定。CONFLICTING 遷移時は即時に要判断を返しコンフリクト解消パス〔STEP-4-5〕へ接続、上限超過時は警告付き要判断）と、worktree の未コミット変更検査・branch 確認、完了条件チェックボックスの機械的抽出、AUTOGEN 再生成差分検出、traceability check、full integrity suite、Epic 実行構成表の解析を 1 回の呼び出しで実行し、報告 JSON（実行結果・差分・警告・提案本文）を stdout へ返す。ポーリング間隔・上限値は入力 JSON が所有する。報告 JSON の意味レビュー（コンフリクト解消への分岐判断、警告の重要度評価）と pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
 
 - 対象 PR の `mergeable` 状態事前確認（script の mergeable-polling step）
 - `UNKNOWN` ポーリング待機（script 内で実行）

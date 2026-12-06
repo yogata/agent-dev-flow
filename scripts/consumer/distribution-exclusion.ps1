@@ -24,6 +24,7 @@
 #>
 
 # Repo-local plugin names excluded from consumer distribution.
-# The set is a single fixed name; additions are prohibited without a
-# repository design contract update (consistency tests pin this set).
-$RepoLocalPluginNames = @('agentdev-distribution-boundary-guard')
+# The set is currently empty: every repo-local plugin (agentdev-gh-tool,
+# agentdev-gh-write-guard) is consumer-distributed. Additions are prohibited
+# without a repository design contract update (consistency tests pin this set).
+$RepoLocalPluginNames = @()

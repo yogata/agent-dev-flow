@@ -7,7 +7,7 @@
 機械工程の script 呼び出しと品質ゲート実行の前に、worktree 内 `.opencode/` の実在構成を実測し、junction 伝播状態を確認する。
 
 1. worktree 内 `.opencode/skills/` の実在構成を実測する。git 管理対象の repo 検査基盤実体のみが存在し、`agentdev-*` junction は伝播しない（`.opencode/plugins/` の junction も未伝播）。確認結果は実行記録の環境ラベル（実行環境、junction 伝播状態、依存パッケージ状態）へ記録する
-2. junction 系 skill scripts および plugins 系 gate を用いる検査は、`agentdev-git-worktree` references（worktree 構造的制約）「main root 実体 + --root 指定による読取系 checker 実行手順」節の汎用手順に従い、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行する
+2. junction 系 skill scripts を用いる検査は、`agentdev-git-worktree` references（worktree 構造的制約）「main root 実体 + --root 指定による読取系 checker 実行手順」節の汎用手順に従い、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行する
 3. 検査対象が 0 件に解決された実行を clean 扱いや検査省略として採用しない。checker 側の zero-targets 事前警告を含む出力を確認してから結果を採用する
 
 #### frontmatter updated 再実測の対象範囲の特定

@@ -19,7 +19,7 @@ AgentDevFlow は共通原本とホスト別接続領域に分かれる。
 
 両ホストの公開入口は同じ共通原本を参照する。ホスト別の業務手順のコピーは存在せず、共通原本への編集が両ホストへ反映される。
 
-Codex 接続と Antigravity 接続は限定配布である（DEC-069）。接続領域の原本（`src/codex/`、`src/antigravity/`）はリリースアーカイブに同梱され、installer は `-AgentHosts` による導入先リポジトリ単位の明示選択に応じて共有入口 root（`.agents/skills/`）へ共通原本の `agentdev-*` スキルを投影する。移管しない4機構と GitHub 操作の境界は「Codex と Antigravity の限定配布」節のとおりである。
+Codex 接続と Antigravity 接続は限定配布である（DEC-069）。接続領域の原本（`src/codex/`、`src/antigravity/`）はリリースアーカイブに同梱され、installer は `-AgentHosts` による導入先リポジトリ単位の明示選択に応じて共有入口 root（`.agents/skills/`）へ共通原本の `agentdev-*` スキルを投影する。移管しない機構と GitHub 操作の境界は「Codex と Antigravity の限定配布」節のとおりである。
 
 ## 対応を確認した組合せ
 
@@ -30,7 +30,7 @@ Codex 接続と Antigravity 接続は限定配布である（DEC-069）。接続
 | ADF | Wave 2 接続実装を統合した main（2026-10-02 時点） | 各 Wave 2 PR の検証記録 |
 | OpenCode | OmO v4.19.4 を想定した接続（first-class reference harness） | 共通 resolver 契約テスト、installer projection テスト |
 | Senpi | OmO Native v5 を想定した接続 | senpi-skill-discovery 契約テスト、Senpi Tool 登録テスト、guard 接続テスト |
-| Codex | 限定配布（Skill 探索と入口構成に加え GitHub 接続 adapter。Tool 登録・hook・guard・取得機構なし。installer は `-AgentHosts` による選択投影） | codex-skill-discovery 契約テスト、構造テスト、Codex GitHub 接続 adapter の契約テスト、installer 選択投影の振る舞い試験（実機での組合せ検証なし） |
+| Codex | 限定配布（Skill 探索と入口構成に加え GitHub 接続 adapter。Tool 登録・hook・guard なし。installer は `-AgentHosts` による選択投影） | codex-skill-discovery 契約テスト、構造テスト、Codex GitHub 接続 adapter の契約テスト、installer 選択投影の振る舞い試験（実機での組合せ検証なし） |
 | Antigravity | 限定配布（同上。GitHub 接続は能力表が全操作未確認のため停止。実機確認は利用者） | antigravity-skill-discovery 契約テスト、構造テスト、Antigravity GitHub 接続 adapter の契約テスト、installer 選択投影の振る舞い試験（実機での組合せ検証なし） |
 | バックエンド | GitHub 実装とローカルIssue実現（操作契約は Custom Tool 操作契約に限定） | Tool engine の共通契約テスト |
 
@@ -49,29 +49,28 @@ Codex 接続と Antigravity 接続は限定配布である（DEC-069）。接続
 
 Codex と Antigravity への対応は限定配布である（DEC-069、GitHub 接続は DEC-079 が gh 経路固定へ置換）。取り込みの根拠と境界は次のとおりである。
 
-- **取り込みの根拠**: ADF が補うのは共通原本への接続（Skill 探索、command 全文の適用）、GitHub 操作の接続（agentdev_gh 操作契約の adapter 提供）、品質の終了時確認に限定する。ホストが既に持つ能力（GitHub プラグイン等）を ADF で再実装しない
-- **移管しない機構**: Custom Tool 登録（`agentdev_gh`、`agentdev_third_party`）、hook、guard、third-party 取得機構の4機構は両ホストへ移管しない。MCP サーバー化と ADF 独自の MCP 接続も行わない
+- **取り込みの根拠**: ADF が補うのは共通原本への接続（Skill 探索、command 全文の適用）、GitHub 操作の接続（agentdev_gh 操作契約の adapter 提供）に限定する。ホストが既に持つ能力（GitHub プラグイン等）を ADF で再実装しない
+- **移管しない機構**: Custom Tool 登録（`agentdev_gh`）と gh 書込み guard（hook）の2機構は両ホストへ移管しない。MCP サーバー化と ADF 独自の MCP 接続も行わない
 - **GitHub 操作**: ホスト接続領域の adapter が共通の agentdev_gh 操作契約（engine・読戻し照合・失敗の意味）を gh CLI 経由で行う。操作契約を参照する上位の command と skill は OpenCode・Senpi と同じ参照先を使う
-- **OpenCode の併用**: 終了時の品質ゲートのために限定する。GitHub 操作の引き渡しを前提としない。それ以外の機能に OpenCode の併用を前提としない
+- **OpenCode の併用**: GitHub 操作の引き渡しを前提としない。それ以外の機能に OpenCode の併用を前提としない
 
 ### 能力比較
 
 | 項目 | OpenCode | Senpi | Codex・Antigravity |
 |---|---|---|---|
 | 公開入口 | `/agentdev/<業務名>` slash command | `agentdev-workflow-<業務名>` スキル | `agentdev-workflow-<業務名>` スキル |
-| Custom Tool（`agentdev_gh` 等） | 登録あり | 登録あり | 登録なし（ホスト接続領域の adapter が同じ操作契約を提供） |
+| Custom Tool（`agentdev_gh`） | 登録あり | 登録あり | 登録なし（ホスト接続領域の adapter が同じ操作契約を提供） |
 | guard・hook | 接続あり | 接続あり | なし |
 | installer 投影・リリース同梱 | 対象 | 対象 | 限定（`-AgentHosts` 明示選択時に共有入口 root のみ投影。接続領域原本はリリースアーカイブに同梱） |
 
 ### 取り込みとその根拠
 
-取り込みは次の3つである。ホストの既存能力に同等のものがあるかどうかと、取り込むと判断した根拠を併記する。ホストの能力は公開資料に基づき、公開資料に記載のないものは「記載なし」とする。取り込まない機構と GitHub 操作の扱いは、本節冒頭の4項目のとおりである。
+取り込みは次の2つである。ホストの既存能力に同等のものがあるかどうかと、取り込むと判断した根拠を併記する。ホストの能力は公開資料に基づき、公開資料に記載のないものは「記載なし」とする。取り込まない機構と GitHub 操作の扱いは、本節冒頭の4項目のとおりである。
 
 | 取り込み | ホスト既存の能力 | 不足と判断した根拠 | 対象契約 |
 |---|---|---|---|
 | Skill 探索の接続 | あり（`.agents/skills` 配下のスキルを name と description で発見し、選択時に `SKILL.md` を読み込む） | 指定 workspace への拘束と、共通原本 `src/common/skills/` への fallback の記載がない | `src/common/skills/agentdev-skill-resolution/`（skill-resolution） |
 | command 全文の適用 | 記載なし | スキルの読込前に command 本文を適用する機構の記載がない | `src/common/skills/agentdev-skill-resolution/`（command-entry） |
-| 終了時の品質ゲート | 未確認 | ホスト側に同等の最終検査があることを公開資料で確認できていないため、ADF 既存の `gate.ts` を使う | `src/opencode/plugins/agentdev-textlint-guard/gate.ts` |
 
 ### 公開典拠
 
@@ -107,25 +106,11 @@ Codex と Antigravity の GitHub 操作は、ホスト接続領域の adapter �
 | 書込先の拘束 | 共通原本領域外への書込が接続の判定で拒否される |
 | GitHub 操作の実行 | adapter の起動（`bun .agents/agentdev/<ホスト>/github/agentdev-gh-adapter.ts --input request.json`）で GitHub 操作が共通の操作契約により実行され、構造化応答（JSON）が返る |
 | GitHub 操作の能力確認 | gh の認証・権限不足や未対応操作は構造化失敗で停止する（暗黙の経路切り替えなし）。Codex は実機での確認、Antigravity は実機検証を利用者が行う |
-| 終了時の品質ゲート | 対象 worktree に対する最終検査（`gate.ts`）の終了コードが `0` である。違反がある場合は終了コード `1` となり、成功として扱われない |
+| 終了時の品質ゲート | 終了時の必須検査（`bun test` 等）が選択したホストにかかわらず実施され、その失敗は成功として扱われない |
 
 ### 終了時の品質ゲート
 
-両ホストには書込み前 hook を登録しない。終了時の品質ゲートは導入の選択に応じて区別する。
-
-- OpenCode を選択した導入では、作業に使った worktree を閉じる前に OpenCode 向けの最終検査（`gate.ts`）を対象 worktree に対して実行し、不合格のまま閉じない
-- OpenCode を選択していない導入では、OpenCode 用 plugin に依存する検査（`gate.ts` による文章品質検査）を終了時の品質ゲートの対象外とし、結果にその旨を記録する。plugin に依存しない終了時の必須検査（`bun test` 等）は実施し、その失敗を成功として扱わない
-
-OpenCode を選択した導入での `gate.ts` の実行手順は次のとおりである。
-
-1. 対象 worktree で変更を確定させる
-2. AgentDevFlow が導入済みの配置にある `gate.ts` を、`--root` に対象 worktree のパスを指定して実行する（`gate.ts` の配置場所は plugin の README「導入時の依存生成手順」の表を参照）
-
-```bash
-bun <plugin 配置>/gate.ts --root <対象 worktree のパス>
-```
-
-期待結果は終了コード `0`（拒否対象の違反ゼロ）である。終了コード `1`（違反あり、検査不能、未完了、対象 0 件）と `2`（引数エラー）は不合格であり、成功として扱わない。検査対象は対象 worktree の `docs/` 配下の Markdown ファイルと、追加対象として設定したファイルである。plugin の依存成果物が未生成の場合は検査不能として不合格になるため、事前に plugin の README に従って生成する。
+終了時の品質ゲートは OpenCode 用 plugin に依存する検査を持たない。選択したホストにかかわらず終了時の必須検査（`bun test` 等）を実施し、その失敗を成功として扱わない。文章リントが必要な場合は標準の textlint CLI（`.textlintrc`）を都度利用する（停止条件ではない）。
 
 接続領域の構成と手順の詳細は `src/codex/README.md` と `src/antigravity/README.md` を参照する。
 

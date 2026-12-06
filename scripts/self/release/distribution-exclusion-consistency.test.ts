@@ -70,8 +70,6 @@ const UNIFIED_FUNCTIONS = [
   "Get-UnmanagedAgentProjectionJunctionRels",
   "New-PluginLoaderShimContent",
   "Show-RuntimeDiagnostics",
-  "Get-ThirdPartyDeclaredNames",
-  "Invoke-ThirdPartyDriftCheck",
 ] as const;
 
 interface RunResult {
@@ -104,7 +102,6 @@ describe("distribution exclusion canon / single-derivation structure", () => {
     const sync = read("scripts/self-sync.ps1");
     expect(sync).toContain("distribution-exclusion.ps1");
     expect(sync).not.toMatch(/\$RepoLocalPluginNames\b.*-notin/);
-    expect(sync).not.toContain("agentdev-textlint-guard");
   });
 
   test("the canon is the only definition of the exclusion set", () => {
@@ -113,7 +110,7 @@ describe("distribution exclusion canon / single-derivation structure", () => {
     expect(matches).not.toBeNull();
     if (matches !== null) {
       const names = matches[1].split(",").map((s) => s.trim().replace(/^['"]|['"]$/g, "")).filter((s) => s.length > 0);
-      expect(names).toEqual(["agentdev-distribution-boundary-guard"]);
+      expect(names).toEqual([]);
     }
   });
 });
@@ -140,12 +137,12 @@ describe("shared judgment module / duplicate elimination structure", () => {
 });
 
 describe("distribution exclusion canon / resolution equality across entry contexts", () => {
-  test("canon load yields the identical single-name set", () => {
+  test("canon load yields the identical (currently empty) exclusion set", () => {
     const r = runPwshScript(
       `$ErrorActionPreference='Stop'; . '${CANON_PS1.replace(/\\/g, "/")}'; (@($RepoLocalPluginNames) -join ',')`,
     );
     expect(r.exitCode).toBe(0);
-    expect(r.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
+    expect(r.stdout.trim()).toBe("");
   });
 
   test("canon resolution hits the consumer scripts layout", () => {
@@ -163,7 +160,7 @@ describe("distribution exclusion canon / resolution equality across entry contex
       ].join("; ");
       const r = runPwshScript(snippet);
       expect(r.exitCode).toBe(0);
-      expect(r.stdout.trim()).toBe("agentdev-distribution-boundary-guard");
+      expect(r.stdout.trim()).toBe("");
     } finally {
       fs.rmSync(consumerLayout, { recursive: true, force: true });
     }

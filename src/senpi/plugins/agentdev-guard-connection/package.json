@@ -2,7 +2,7 @@
   "name": "agentdev-guard-connection",
   "version": "0.1.0",
   "private": true,
-  "description": "Senpi host guard connection. Interprets Senpi edit operations (write/edit/patch equivalents) and raw command write paths into the canonical guard common judgments (src/common/guards/). Host-specific edit semantics are localised in this interpretation layer; no side effects on rejection; uninterpretable inputs fail closed. Repo-local connection: excluded from consumer distribution and projected by the self-host sync.",
+  "description": "Senpi host guard connection. Interprets Senpi raw command write paths into the canonical gh WRITE bypass detection common judgment (src/common/guards/gh-write/). Host-specific command semantics are localised in this interpretation layer; no side effects on rejection; uninterpretable inputs fail closed. Repo-local connection: excluded from consumer distribution and projected by the self-host sync.",
   "type": "module",
   "scripts": {
     "test": "bun test",

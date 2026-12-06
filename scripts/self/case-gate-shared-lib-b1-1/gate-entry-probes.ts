@@ -305,7 +305,6 @@ export function runCloseMissingGatePreMerge(): {
     integrityGates: [
       { ...probeGateSpec("full-integrity-suite"), args: [".agentdev/tmp/del4014-char/missing-gate.ts", "--gate", "full-integrity-suite"] },
     ],
-    textlintGate: probeGateSpec("textlint-final-check"),
     issueBodyPath: ".agentdev/tmp/del4014-char/issue-body.md",
     issueUpdatedAt: "2026-11-11T00:00:00.000Z",
     issueNumber: 4014,

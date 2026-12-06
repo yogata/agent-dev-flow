@@ -114,7 +114,7 @@ Comment 更新・削除の適用可否判断規律の正は本節の操作知識
 
 ### ホスト別 GitHub 操作（Custom Tool 未登録ホスト）
 
-Codex と Antigravity は ADF の Custom Tool（`agentdev_gh`、`agentdev_third_party`）の登録対象外であり、GitHub 操作は各ホスト接続領域の adapter が共通の `agentdev_gh` 操作契約（engine・操作スペック・読戻し照合〔VERIFY〕・失敗の意味）を提供する。上位の command と skill は `agentdev_gh` の操作契約のみを参照し、本スキルを両ホストの動作保証から除外しない。adapter の起動方法、操作前の事前確認と停止、結果が不明な操作をまたぐ再開、対象と対象外の詳細は [references/host-adapter-guidance.md](references/host-adapter-guidance.md) を参照する。
+Codex と Antigravity は ADF の Custom Tool `agentdev_gh` の登録対象外であり、GitHub 操作は各ホスト接続領域の adapter が共通の `agentdev_gh` 操作契約（engine・操作スペック・読戻し照合〔VERIFY〕・失敗の意味）を提供する。上位の command と skill は `agentdev_gh` の操作契約のみを参照し、本スキルを両ホストの動作保証から除外しない。adapter の起動方法、操作前の事前確認と停止、結果が不明な操作をまたぐ再開、対象と対象外の詳細は [references/host-adapter-guidance.md](references/host-adapter-guidance.md) を参照する。
 
 ## See Also
 

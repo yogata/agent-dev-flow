@@ -49,7 +49,7 @@ base 移動の検出は squash merge を妨げない。squash merge 可否は ST
 
 ### STEP-4-2: squash merge 前の mergeable UNKNOWN ポーリング（機械工程の script 呼び出し）
 
-mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する（mergeable 取得ポーリング〔既定 10 秒間隔・CONFLICTING 遷移時は要判断〕、worktree 検査・チェックボックス抽出・AUTOGEN 差分検出・traceability check・full integrity suite・textlint 最終検査・実行構成表解析を 1 回の呼び出しで実行し報告 JSON を返す）。報告 JSON の意味レビューと pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
+mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する（mergeable 取得ポーリング〔既定 10 秒間隔・CONFLICTING 遷移時は要判断〕、worktree 検査・チェックボックス抽出・AUTOGEN 差分検出・traceability check・full integrity suite・実行構成表解析を 1 回の呼び出しで実行し報告 JSON を返す）。報告 JSON の意味レビューと pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
 
 squash merge 可否の判定は pr_mergeable の mergeStateStatus（CLEAN）を基準とする。ポーリング上限超過（GitHub 側の再計算遅延）と infra-transient（ツール基盤故障・4条件同時成立。判定の正規所有は case-auto Design「停止理由分類」節）は区別する。step 構成・停止報告の記載要件・ポーリング契約の維持条件は [merge-mechanics-details.md](merge-mechanics-details.md) を参照する。
 

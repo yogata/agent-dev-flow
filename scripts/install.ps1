@@ -182,8 +182,7 @@ $ErrorActionPreference = 'Stop'
 
 # 共有判定の単一定義モジュール（両公開入口共有。ジャンクション原本判定、所有権判定、
 # stale / 管理外投影の判定、原本解決、配置対象ホストの検出・確定、Codex/Antigravity
-# 配置選択の確定と .agents 共有投影の管理判定、plugin loader shim 内容、実行環境診断、
-# third-party Skill 宣言の解決と drift 検知）
+# 配置選択の確定と .agents 共有投影の管理判定、plugin loader shim 内容、実行環境診断）
 . (Join-Path $PSScriptRoot 'consumer\install-sync-common.ps1')
 
 # 配布除外の原本（repo-local Plugin の consumer 配布除外。3 consumer 配布経路の
@@ -241,13 +240,6 @@ $ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 # In LocalMode the agentdev-gh Custom Tool implementation is redirected from
 # src/common/tools/agentdev-gh/local/ (REQ-009-020).
 $LocalModeRedirectToolRel = 'tools\agentdev-gh'
-
-# textlint guard plugin の導入時生成依存（vendor 成果物）。版固定情報（package.json +
-# bun.lock）のみが配布され、vendor 実体は導入時に利用者が生成する（REQ-029-012）。
-# 欠落（部分生成状態を含む）検知時に fail-closed で停止し導入手順を案内する。
-# 導入系スクリプトは依存の生成もネットワーク取得も行わない（DEC-016）。
-$TextlintGuardBundleRel = 'plugins\agentdev-textlint-guard\vendor\textlint-engine.bundle.json'
-$TextlintGuardDictRel = 'plugins\agentdev-textlint-guard\vendor\kuromoji-dict'
 
 # 配布版マーカーと版状態記録（REQ-126-003）。src/common/VERSION（1行・semantic version）
 # が配布版の原本であり、apply 完了時に .agentdev/install-state.json へ記録する。
@@ -683,85 +675,6 @@ function Write-UnmanagedJunctionReport {
     return $conflicts
 }
 
-function Test-TextlintGuardPluginPresent {
-    <#
-    .SYNOPSIS
-        チェックアウトが textlint guard plugin package を含むか判定する。
-        plugin を含まないチェックアウトは vendor 検査の対象外とする。
-    #>
-    return Test-Path -LiteralPath (Join-Path $OpencodeHostSourceDir 'plugins\agentdev-textlint-guard')
-}
-
-function Test-TextlintVendorReady {
-    <#
-    .SYNOPSIS
-        textlint guard plugin の導入時生成依存（vendor 成果物）が完全に存在するか検査する。
-        engine bundle と kuromoji 辞書の両方が必須であり、部分生成状態（bundle のみ存在し
-        辞書が欠損 等）は欠落として扱う。plugin package を含まないチェックアウトは
-        検査対象外（$true）とする。
-    #>
-    if (-not (Test-TextlintGuardPluginPresent)) { return $true }
-    $bundlePath = Join-Path $OpencodeHostSourceDir $TextlintGuardBundleRel
-    if (-not (Test-Path -LiteralPath $bundlePath)) { return $false }
-    $dictDir = Join-Path $OpencodeHostSourceDir $TextlintGuardDictRel
-    if (-not (Test-Path -LiteralPath $dictDir)) { return $false }
-    $dictFiles = @(Get-ChildItem -LiteralPath $dictDir -File -Filter '*.dat.gz' -ErrorAction SilentlyContinue)
-    return ($dictFiles.Count -gt 0)
-}
-
-function Show-TextlintVendorGuidance {
-    <#
-    .SYNOPSIS
-        vendor 成果物の欠落検知時の導入手順案内を表示する（依存の生成とネットワーク取得は
-        本スクリプトが行わない。利用者が plugin package 配下で実行する）。
-    #>
-    $pluginPackageRel = ($TextlintGuardBundleRel -split '\\')[0..1] -join '/'
-    Write-Host "[ERROR] textlint guard plugin の依存成果物（vendor）が未生成または不完全です（$pluginPackageRel/vendor/）"
-    Write-Host "導入手順: plugin package 配下（$PluginDir/$pluginPackageRel/）で次の順に実行してください（bun install はネットワーク取得を含みます）:"
-    Write-Host '  1. bun install'
-    Write-Host '  2. bun run build:engine'
-    Write-Host 'その後、本スクリプトを再実行してください。導入系スクリプトは依存の生成とネットワーク取得を行いません。'
-}
-
-function Test-TextlintBundleVersionsMatchPin {
-    <#
-    .SYNOPSIS
-        生成済み engine bundle に埋め込まれた依存版と、plugin package の版固定情報
-        （bun.lock pin）の乖離（版乖離）を検査する。一致する場合は $true、乖離または
-        検査不能（bundle 未生成等）を返す。検査不能の理由を第二戻り値で返す。
-    #>
-    $bundlePath = Join-Path $OpencodeHostSourceDir $TextlintGuardBundleRel
-    $pluginPackageDir = Split-Path (Split-Path $bundlePath -Parent) -Parent
-    $pkgJsonPath = Join-Path $pluginPackageDir 'package.json'
-    $lockPath = Join-Path $pluginPackageDir 'bun.lock'
-    if (-not (Test-Path -LiteralPath $pkgJsonPath) -or -not (Test-Path -LiteralPath $lockPath)) {
-        return $false, 'version pin metadata (package.json / bun.lock) missing'
-    }
-    try {
-        $bundleEnvelope = [System.IO.File]::ReadAllText($bundlePath) | ConvertFrom-Json
-        $pkg = [System.IO.File]::ReadAllText($pkgJsonPath) | ConvertFrom-Json
-        $lockText = [System.IO.File]::ReadAllText($lockPath)
-    } catch {
-        return $false, "failed to read plugin package metadata ($($_.Exception.Message))"
-    }
-    foreach ($prop in $pkg.dependencies.PSObject.Properties) {
-        $name = $prop.Name
-        $embedded = $bundleEnvelope.versions.$name
-        if ($null -eq $embedded) {
-            return $false, "bundle versions missing dependency: $name"
-        }
-        $pattern = '"?' + [regex]::Escape($name) + '@([0-9][^"\s,)]*)"?'
-        $m = [regex]::Match($lockText, $pattern)
-        if (-not $m.Success) {
-            return $false, "cannot find pinned version of $name in bun.lock"
-        }
-        if ($embedded -ne $m.Groups[1].Value) {
-            return $false, "version divergence: $name (bundle $embedded vs bun.lock pin $($m.Groups[1].Value))"
-        }
-    }
-    return $true, ''
-}
-
 # --- Mechanical-step script prerequisite check (REQ-009-053) ---
 
 # 配布物の主要な機械工程 script（定義PR準備、定義PR受入検査、クローズ機械工程、
@@ -880,7 +793,6 @@ function New-MechanicalStepProbeInput {
                 generateIndexesGate = @{ name = 'generate_indexes'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot }
                 traceabilityGate = @{ name = 'traceability-check'; command = 'bun'; args = @($traceChecker, '--root', $RepoRoot, '--req', $probeReqId); cwd = $RepoRoot }
                 integrityGates = @(@{ name = 'full-integrity-suite'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot })
-                textlintGate = @{ name = 'textlint-final-check'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot }
                 contractStateCheck = @{ contractStatePaths = @('.agentdev/backlog/learning/inbox/'); approvalEntries = @() }
                 issueUpdatedAt = '2025-01-01T00:00:00Z'
                 issueNumber = 1
@@ -1071,28 +983,6 @@ if ($ResolvedAgentHosts -contains 'antigravity' -and -not (Test-Path -LiteralPat
     exit 1
 }
 
-# textlint guard 依存成果物の前置確認（OpenCode 配置対象を含む場合のみ。plugin package は
-# OpenCode 接続領域の配布物のため）。check モード以外は欠落・部分生成状態で fail-closed
-# 停止し導入手順を案内する。check は乖離報告として扱う。
-if ($ResolvedHosts -contains 'opencode' -and $Mode -ne 'check' -and -not (Test-TextlintVendorReady)) {
-    Write-Host '=== textlint guard 依存生成の前置確認 ==='
-    Show-TextlintVendorGuidance
-    exit 1
-}
-
-# third-party Skill drift 検知（全モード共通。宣言済みで配置欠落は ERROR 停止し、
-# 宣言ファイルが解決できない環境は検査対象外として正常扱いする）。
-# 選択された配置対象ホストごとに実施する（宣言と third-party Skill 配置先の突合は
-# 各ホスト導入の依存であり、選択されないホストでは要求しない）。
-# OpenCode は .opencode\skills、Senpi は Senpi 向け skillsRoot（.senpi\skills）を
-# 検査対象とする（third-party Skill 管理 Design「ホスト別の取得先と欠落検査・復旧案内」節）。
-if ($ResolvedHosts -contains 'opencode') {
-    Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir $SkillsDir -CliCommandHint 'bun .opencode/tools/agentdev-third-party/cli.ts'
-}
-if ($ResolvedHosts -contains 'senpi') {
-    Invoke-ThirdPartyDriftCheck -RootDir $RepoRoot -SkillsRootDir (Join-Path $RepoRoot '.senpi\skills') -CliCommandHint 'Custom Tool agentdev_third_party（Senpi 向け接続）'
-}
-
 # LocalMode requires the local redirect target (Local 実装 Tool) to exist
 if ($LocalMode) {
     $localRedirectSource = $LocalSourceDir
@@ -1238,28 +1128,6 @@ if ($Mode -eq 'check') {
             $divergences++
         } else {
             Write-Host "[OK] Local redirect source exists: $PluginDir/src/common/tools/agentdev-gh/local/"
-        }
-    }
-
-    # 2c. textlint guard plugin dependency（導入時生成依存）: vendor 完全性と版乖離。
-    # plugin package を含むチェックアウトのみ対象。欠落（部分生成状態を含む）は乖離
-    # として報告し、導入手順を案内する。plugin package は OpenCode 接続領域の
-    # 配布物のため、OpenCode 配置対象を含む場合のみ検査する。
-    if ($ResolvedHosts -contains 'opencode' -and (Test-TextlintGuardPluginPresent)) {
-        if (-not (Test-TextlintVendorReady)) {
-            Write-Host "[DIVERGENCE] textlint guard plugin dependency (vendor) missing or incomplete: $TextlintGuardBundleRel / $TextlintGuardDictRel"
-            Show-TextlintVendorGuidance
-            $divergences++
-        } else {
-            Write-Host "[OK] textlint guard plugin dependency (vendor) exists"
-            $pinState, $pinDetail = Test-TextlintBundleVersionsMatchPin
-            if (-not $pinState) {
-                Write-Host "[DIVERGENCE] textlint guard plugin dependency version divergence: $pinDetail"
-                Write-Host '再生成手順: plugin package 配下で bun install && bun run build:engine を実行してください。'
-                $divergences++
-            } else {
-                Write-Host '[OK] textlint guard plugin dependency versions match the bun.lock pins'
-            }
         }
     }
 

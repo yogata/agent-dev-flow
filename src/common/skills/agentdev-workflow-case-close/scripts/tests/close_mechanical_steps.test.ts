@@ -65,7 +65,6 @@ function preMergeInput(overrides: Partial<CloseMechanicalInput> = {}): CloseMech
     generateIndexesGate: gate("generate_indexes"),
     traceabilityGate: gate("traceability-check"),
     integrityGates: [gate("check_integrity"), gate("check_autogen_freshness")],
-    textlintGate: gate("textlint-final-check"),
     contractStateCheck: {
       contractStatePaths: [".agentdev/backlog/intake/inbox", ".agentdev/backlog/learning/inbox/"],
       approvalEntries: [],
@@ -190,7 +189,7 @@ function fakeRunner(overrides: {
 describe("入力検証（品質ゲートの省略禁止）", () => {
   test("pre-merge で必須品質ゲートが欠落する入力を拒否する", () => {
     const base = preMergeInput() as unknown as Record<string, unknown>;
-    for (const field of ["generateIndexesGate", "traceabilityGate", "textlintGate"]) {
+    for (const field of ["generateIndexesGate", "traceabilityGate"]) {
       const broken = { ...base, [field]: undefined };
       expect(() => validateInput(broken)).toThrow(/omission forbidden/);
     }
@@ -1150,7 +1149,6 @@ describe("pre-merge 機械工程の実行（品質ゲート省略なし・報告
       "autogen-regeneration-diff",
       "traceability-check",
       "full-integrity-suite",
-      "textlint-final-check",
       "epic-table-analysis",
     ]) {
       expect(stepNames).toContain(required);
@@ -1546,7 +1544,7 @@ describe("対象 REQ 行 0 件案件の traceability の門の正規経路（REQ
       ),
     ).toThrow(/traceabilityKnownMissingBaseline is required/);
     const launchedGates = runner.calls.filter((c) =>
-      ["generate_indexes", "traceability-check", "check_integrity", "check_autogen_freshness", "textlint-final-check"]
+      ["generate_indexes", "traceability-check", "check_integrity", "check_autogen_freshness"]
         .some((gateName) => c.args.includes(gateName)),
     );
     expect(launchedGates).toHaveLength(0);
@@ -2404,7 +2402,7 @@ describe("終了判定記録の書出し（変更後の正規完了判定への�
     } as unknown as CloseMechanicalInput;
     const runner = fakeRunner({
       issueBody: "- [x] 条件1\n",
-      integrityExitCodes: { "textlint-final-check": 1 },
+      integrityExitCodes: { "check_integrity": 1 },
       previousAcceptanceRecord: JSON.stringify({
         issueNumber: 3931,
         targetRevision: issueUpdatedAt,
