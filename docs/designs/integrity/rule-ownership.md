@@ -2,7 +2,7 @@
 title: ルール所有権マトリックス
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-06"
 ---
 
 <!-- ADF-COVERS(design): REQ-047-013 -->

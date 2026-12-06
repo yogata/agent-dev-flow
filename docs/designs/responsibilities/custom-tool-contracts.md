@@ -2,7 +2,7 @@
 title: Custom Tool 操作契約
 status: accepted
 created: 2026-08-24
-updated: "2026-11-26"
+updated: "2026-12-06"
 ---
 <!-- ADF-COVERS(design): REQ-011-022, REQ-011-025, REQ-011-026, REQ-011-033 -->
 <!-- ADF-COVERS(design): REQ-011-034, REQ-011-035（pr_create の対象識別契約と読戻し照合3項目。custom-tool-contracts「対象操作の境界（初期セット）」節対応） -->

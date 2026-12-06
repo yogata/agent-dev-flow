@@ -2,7 +2,7 @@
 title: 検出対象除外
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-06"
 ---
 
 # 検出対象除外

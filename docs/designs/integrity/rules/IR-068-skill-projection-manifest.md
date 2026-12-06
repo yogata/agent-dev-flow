@@ -2,7 +2,7 @@
 title: "IR-068: skill-projection-manifest"
 status: accepted
 created: 2026-08-22
-updated: "2026-11-18"
+updated: "2026-12-06"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-068.ts, src/common/skills/repo-agentdev-integrity/rules/projection-manifest.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts

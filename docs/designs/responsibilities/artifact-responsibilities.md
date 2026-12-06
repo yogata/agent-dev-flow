@@ -2,7 +2,7 @@
 title: 成果物責任表
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-06"
 ---
 
 <!-- ADF-COVERS(implementation): REQ-053-040 -->

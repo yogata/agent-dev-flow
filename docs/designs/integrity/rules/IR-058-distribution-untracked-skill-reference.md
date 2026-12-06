@@ -2,7 +2,7 @@
 title: "IR-058: distribution-untracked-skill-reference"
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-06"
 detection_method_class: machine-check
 implementation_path: src/common/skills/repo-agentdev-integrity/rules/ir-058.ts
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
