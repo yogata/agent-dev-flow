@@ -2,7 +2,7 @@
 title: Artifact Quality Control Routing Design
 status: accepted
 created: 2026-08-09
-updated: 2026-11-18
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-017-004, REQ-017-005, REQ-017-006, REQ-054-003 -->
 <!-- ADF-COVERS(implementation): REQ-124-004（文書種別・配置モデル系基盤 Design の現行原本への現行化） -->
@@ -31,7 +31,6 @@ authoring Skill/Design がそれぞれ担当する。
 
 | 対象 | 品質能力 | 提供責務 |
 |---|---|---|
-| 共通基盤の対象 Markdown | 文章表層検査能力 | 共通 textlint 基盤 |
 | REQ の作成と要件行 | 要件意味品質能力 | agentdev-workflow-req-define |
 | REQ の事後構造診断 | REQ 構造診断能力 | agentdev-workflow-inspect-docs |
 | docs 横断の意味と文書境界 | 文書意味診断能力 | agentdev-workflow-inspect-docs |
@@ -42,8 +41,7 @@ authoring Skill/Design がそれぞれ担当する。
 | 構造と参照および履歴の機械検査 | 整合性検査能力 | 既存の決定的検査器 |
 
 能力キーは具体的な Skill の呼出順を固定しない。
-対象判定は共通 textlint 基盤が所有し、doc-diagnostics は src/opencode の対象化を所有しない。
-標準対象外の template 等に文章表層検査を適用する場合はプロジェクトの追加対象設定を利用する。
+doc-diagnostics は src/opencode の対象化を所有しない。
 同じ成果物に複数の能力が必要なら全てを test strategy に投影する。
 既存の QG と変更誘発境界リスクに基づく品質要求を維持する。
 

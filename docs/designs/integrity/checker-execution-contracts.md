@@ -2,7 +2,7 @@
 title: checker 実行契約と検出基盤規則
 status: accepted
 created: 2026-08-15
-updated: "2026-11-18"
+updated: "2026-12-06"
 ---
 <!-- ADF-COVERS(design): REQ-010-009 -->
 <!-- ADF-COVERS(implementation): REQ-002-035 -->
@@ -94,7 +94,7 @@ baseline 未整備環境での対照実行による合格判定（新規違反 d
 
 ### 実行ランタイム選択規律（依存 API 別対応表）
 
-vendored bundle（blob: URL 動的 import）を含む checker は bun 経由で実行する。node は vendor 非依存 checker 向けの選択肢である。node v26 の既定 ESM loader は blob: URL 動的 import を fail-closed ブロックするため、vendored engine bundle（textlint-engine.bundle.json）を含む checker ラッパを node --experimental-strip-types で実行すると検査不能（exit 1・0 inspected・Case #3970 実測）となる。
+vendored bundle（blob: URL 動的 import）を含む checker は bun 経由で実行する。node は vendor 非依存 checker 向けの選択肢である。node v26 の既定 ESM loader は blob: URL 動的 import を fail-closed ブロックするため、vendored engine bundle を含む checker ラッパを node --experimental-strip-types で実行すると検査不能（exit 1・0 inspected・Case #3970 実測）となる。
 
 checker の依存 API 別の実行経路は次の対応表に従う。
 
