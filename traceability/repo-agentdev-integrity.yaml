@@ -22,7 +22,6 @@ implementation:
     - REQ-010-082
     - REQ-125-005
   src/common/skills/repo-agentdev-integrity/rules/ir-068.ts:
-    - REQ-018-003
     - REQ-002-020
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_core.test.ts:
     - REQ-123-002

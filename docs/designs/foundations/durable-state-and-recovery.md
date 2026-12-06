@@ -2,7 +2,7 @@
 title: ADF durable state と再構成・恢復（配置表・権威移行・部分失敗調整）
 status: accepted
 created: 2026-09-19
-updated: 2026-11-18
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-001-034, REQ-001-043, REQ-008-001, REQ-008-002, REQ-008-004, REQ-008-005, REQ-008-006, REQ-008-007, REQ-008-009, REQ-008-012, REQ-008-014 -->
 <!-- ADF-COVERS(implementation): REQ-002-036, REQ-005-002, REQ-005-003, REQ-005-004, REQ-005-024, REQ-048-001, REQ-048-002, REQ-048-003, REQ-048-004, REQ-048-005 -->
@@ -70,11 +70,10 @@ workflow-contracts Design から移行した契約（REQ-048-001〜005 被覆）
 
 検証差分の checker 別必須要素と件数突合系 gate の実行契約を次のとおり定める。
 
-件数突合系 gate（textlint の hard 件数・traceability の計数等）は、まとめて 1 回の実行結果の引用で済ませず、gate 種別ごとに個別に実行し、各実行の出力を証跡として退避する。
+件数突合系 gate（traceability の計数等）は、まとめて 1 回の実行結果の引用で済ませず、gate 種別ごとに個別に実行し、各実行の出力を証跡として退避する。
 
 検証差分の checker 別必須要素は次のとおり。
 
-- textlint 系 checker: hard findings の集合を JSON 形式で実測退避する（対象ファイル数・violation 数・内訳の機械的再構成が可能な形式）。
 - traceability 系 checker: `summary`（pass/fail 計数）と、`agentdev-traceability` の `check` が出力する検出分類をすべて列挙する（0 件の分類も省略しない）。
 
 上記要素は検証差分記録の必須構成であり、checker 出力側の契約（検証エンジン cli.ts 等）と区分を保って相互参照する。件数突合系 gate の個別実行記録と証跡退避（case-close 検証差分）は本節の記録契約に従って完結する。

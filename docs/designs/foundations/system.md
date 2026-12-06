@@ -2,7 +2,7 @@
 title: システム仕様
 status: accepted
 created: 2026-08-20
-updated: 2026-11-21
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-001-033 -->
 <!-- ADF-COVERS(implementation): REQ-002-009, REQ-002-010, REQ-002-012 -->
@@ -45,7 +45,7 @@ backlog 系は stage 構成（stage 1 inspect-docs / stage 2 昇格3系統 / sta
 
 ## コマンドカタログ
 
-AgentDevFlow（`/agentdev/*` コマンド体系）は req/case、intake、learning、backlog、inspect、課題管理、third-party、phase の各パイプラインで構成され、開発ワークフローを提供する。
+AgentDevFlow（`/agentdev/*` コマンド体系）は req/case、intake、learning、backlog、inspect、課題管理、phase の各パイプラインで構成され、開発ワークフローを提供する。
 コマンドの構成、系統、主入力、主出力を次のカタログ表に統合する。各コマンドの目的と責務は専用 Design および Workflow Architecture Inventory に記述する。
 実行エージェントの選定、起動方法は harness の責務であり、本 Design の対象外（v2:ADR-0136）。
 

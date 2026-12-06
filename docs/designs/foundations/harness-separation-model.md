@@ -2,7 +2,7 @@
 title: harness 分離モデル
 status: accepted
 created: 2026-07-12
-updated: 2026-11-18
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-001-031, REQ-001-032 -->
 <!-- ADF-COVERS(implementation): REQ-011-018 -->
@@ -107,7 +107,7 @@ bg task API、実行エージェント選定、実行担当サブエージェン
 
 OpenCode を first-class reference harness と位置づける。他 harness へのアダプターは必要になった時点で追加し、未使用の Harness/Backend adapter を先回りして実装しない。Senpi（OmO Native v5）接続はこの契機に従って追加された最初の追加ホスト接続であり、共通原本とホスト別接続領域の分離（src/common/、src/opencode/、src/senpi/）として具現化する。配備形態（原本配置・投影モデル）の原本は Decision「ADF 共通原本とホスト接続領域の分離」およびマルチホスト原本モデル Design が所有し、責務境界（semantic contract と実行機構の分離）と adapter 追加契機は DEC-073 が所有する。
 
-Custom Tool（`agentdev-gh`、`agentdev-third-party`）とガードはこの境界の OpenCode 側実装例である。共通処理は共通原本に、OpenCode への登録・配線は `src/opencode/` に置く。Senpi 側の接続も配布物の harness 非依存原則に従う。
+Custom Tool（`agentdev-gh`）とガードはこの境界の OpenCode 側実装例である。共通処理は共通原本に、OpenCode への登録・配線は `src/opencode/` に置く。Senpi 側の接続も配布物の harness 非依存原則に従う。
 
 定義の所有は responsibility-boundaries と DEC-073 にあり、本節は参照にとどまる。既存節は不変とする。
 

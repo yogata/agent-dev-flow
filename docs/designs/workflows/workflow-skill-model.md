@@ -2,7 +2,7 @@
 title: Workflow Skill Model
 status: accepted
 created: 2026-08-10
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(design): REQ-125-013 -->
 <!-- ADF-COVERS(implementation): REQ-002-001, REQ-002-002, REQ-002-003, REQ-002-004, REQ-002-017, REQ-002-018, REQ-002-034 -->
@@ -50,7 +50,7 @@ Workflow Skill は STEP model の適用有無により次の4型に分類され�
 | 型 | 対象 | STEP model | resume point / export / import |
 |---|---|---|---|
 | 標準型 | req-define、case-open、case-ready、case-revise、case-run、case-close、case-auto、intake-promote、learning-promote、backlog-auto、inspect-docs | 対象 | 持つ（DEC-011）。backlog-auto は backlog-review 工程を、inspect-docs は診断工程と処分工程（inspect-promote）を内部工程として持つ |
-| capture-only 型 | third-party-sync | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
+| capture-only 型 | なし（型の定義は維持する） | 対象外 | 持たない。工程は逐次実行し、中断時は先頭から再実行する。intake capture 前段処理は intake-promote 内部 workflow の入力経路であり、単独 command としては存在しない |
 | read-only-diagnostic 型 | なし（型の定義は維持する） | 対象外 | 持たない。工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する |
 | 対話操作完結型 | issue、migrate | 対象外 | 持たない。各操作が1完結単位であり、追跡Issue自体が durable state（管理単位・永続状態）であるため、中断時は同一指示から再実行して現在状態を再構成できる。migrate の移行操作は1完結単位であり、移行の実態（.agentdev/ 配下の配置）が durable state であるため、中断後の同一要求再実行では実在配置の再観測から現状を再構成する |
 
@@ -277,4 +277,4 @@ artifact-contracts.md の肥大化シグナル（500行超）に対応し、Work
 - 障害対応知識（文字コード破壊・実行形態差等）は docs/knowledge/ を参照先とする条件付き参照へ整理でき、例外回復の規則は必要なときだけ参照される構造にできる。通常工程の常時手順が縮小しても障害時の回復手順へ到達できることを維持する
 - B2-1 の集約先選定と節構成の確定（Epic #4026）: 共通報告・Decision・自律確定規則の原本を lifecycle skill（agentdev-workflow-lifecycle）SKILL.md の「共通報告・Decision・自律確定規約（反復規則の単一原本）」節へ集約し、小節4種（完了報告の必須要素 / decision 成果物の役割と基準の優先度への参照 / promote 系操作の自律確定と HITL 境界 / inspect-* コマンド選択 routing）の節構成を確定した。節名は名レベル参照の識別子として使用する公開契約面であり、配置変更は公開契約の変更として扱う
 - B2-2 の集約先選定と節構成の確定（Epic #4026）: 文章品質・書込み規則の原本を同一 SKILL.md の「文章品質・書込み規約（反復規則の単一原本）」節へ集約し、小節2種（書込み guard の拒否対象・許可対象と拒否後の回復 / 障害対応知識の条件付き参照）の節構成と集約先選定を確定した。7工程拡張 rules は節名を名レベル参照の識別子として使用する
-- 書込み guard 3種の拒否対象・許可対象は、原本節の表形式で検出器の実効範囲と一致する運用契約として規定する（B2-2）。guard の lib 実装は検出対象と代表例で文面と一致させ、実装詳細の Design 反映を要求しない
+- gh 書込み guard の拒否対象・許可対象は、原本節の表形式で検出器の実効範囲と一致する運用契約として規定する（B2-2）。guard の lib 実装は検出対象と代表例で文面と一致させ、実装詳細の Design 反映を要求しない

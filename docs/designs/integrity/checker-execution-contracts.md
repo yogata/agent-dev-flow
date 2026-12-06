@@ -2,7 +2,7 @@
 title: checker 実行契約と検出基盤規則
 status: accepted
 created: 2026-08-15
-updated: "2026-11-18"
+updated: "2026-12-06"
 ---
 <!-- ADF-COVERS(design): REQ-010-009 -->
 <!-- ADF-COVERS(implementation): REQ-002-035 -->
@@ -53,7 +53,7 @@ checker の新規実装・修正時に適用するパターンマッチと網羅
 
 単一トピック単位の詳細契約は次の references/ サブファイルへ分離した（REQ-125-011）。
 
-- [検出対象除外と third-party Skill 境界](references/detection-exclusions.md)
+- [検出対象除外](references/detection-exclusions.md)
 - [宣言的データ YAML の schema 原則と運用](references/declarative-data-yaml.md)
 - [再帰ファイル探索と CLI 引数解析の標準API移行](references/cli-standard-api.md)
 - [bun test 実行形態契約](references/bun-test-execution.md)
@@ -94,7 +94,7 @@ baseline 未整備環境での対照実行による合格判定（新規違反 d
 
 ### 実行ランタイム選択規律（依存 API 別対応表）
 
-vendored bundle（blob: URL 動的 import）を含む checker は bun 経由で実行する。node は vendor 非依存 checker 向けの選択肢である。node v26 の既定 ESM loader は blob: URL 動的 import を fail-closed ブロックするため、vendored engine bundle（textlint-engine.bundle.json）を含む checker ラッパを node --experimental-strip-types で実行すると検査不能（exit 1・0 inspected・Case #3970 実測）となる。
+vendored bundle（blob: URL 動的 import）を含む checker は bun 経由で実行する。node は vendor 非依存 checker 向けの選択肢である。node v26 の既定 ESM loader は blob: URL 動的 import を fail-closed ブロックするため、vendored engine bundle を含む checker ラッパを node --experimental-strip-types で実行すると検査不能（exit 1・0 inspected・Case #3970 実測）となる。
 
 checker の依存 API 別の実行経路は次の対応表に従う。
 
@@ -115,7 +115,7 @@ docs/designs/** のDesign frontmatterは `title` / `status` / `created` / `updat
 
 checker 系スクリプトは bun 前提で記述されており、node 実行系（node --experimental-strip-types 等）での実行は
 require is not defined で失敗する。安定実行経路は bun run を使用する（Case #3252 実績）。
-spawnSync 型テストの固定 timeout は検査対象規模の増加（third-party 配布物追加等）で超過し得るため、
+spawnSync 型テストの固定 timeout は検査対象規模の増加で超過し得るため、
 実測分布に基づく値（30〜60秒）を設定し、main と PR head の同条件比較実行を
 環境起因切り分けの標準手順とする。
 

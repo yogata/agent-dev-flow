@@ -28,23 +28,16 @@ implementation:
   src/common/guards/gh-write/gh-command-detector.ts:
     - REQ-099-013
     - REQ-099-014
-  src/common/guards/distribution-boundary/distribution-boundary-guard-paths.ts:
-    - REQ-099-013
-    - REQ-099-019
   src/common/skills/agentdev-skill-resolution/scripts/src/skill-resolution.ts:
     - REQ-099-004
   src/senpi/skill-discovery/senpi-skill-discovery.ts:
     - REQ-099-004
-  src/common/guards/distribution-boundary/distribution-boundary-guard-env.ts:
-    - REQ-099-013
-    - REQ-099-014
   docs/guides/multi-host-operations.md:
     - REQ-099-003
     - REQ-099-017
     - REQ-099-018
     - REQ-099-023
     - REQ-099-024
-    - REQ-099-025
     - REQ-099-026
     - REQ-099-027
     - REQ-099-028
@@ -106,7 +99,6 @@ verification:
     - REQ-099-018
     - REQ-099-023
     - REQ-099-024
-    - REQ-099-025
     - REQ-099-026
     - REQ-099-027
     - REQ-099-028

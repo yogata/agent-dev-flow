@@ -10,7 +10,7 @@
 DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番であり、対応する Decision ファイルは存在しない。DEC-010 は DEC-076 が、DEC-036 は DEC-073 が、DEC-037 は DEC-074 が、DEC-041 は DEC-075 が、DEC-070 は DEC-077 が、それぞれ現行内容として統合した後継 Decision を保持する。DEC-064 は実験前提に基づく既存統制変更原則の採用に関する判断であったが、現行の判断実体は DEC-067（仮説に基づく既存統制変更原則）が部分置換・継承しており、ファイルはスリム化整理で削除された。削除後の参照解決は Git 履歴で行う。
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-count -->
-現行の承認済み Decision は53件、提案中の Decision は0件である。
+現行の承認済み Decision は52件、提案中の Decision は1件である。
 <!-- AUTOGEN:END -->
 
 <!-- AUTOGEN:BEGIN:id=decision-baseline-table -->
@@ -40,7 +40,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-038 | ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則） | accepted | 2026-09-19 |
 | DEC-039 | ADF v4 authority・副作用統制と冪等・並行性モデル | accepted | 2026-09-19 |
 | DEC-042 | case-auto 最大並列維持と同期逐次フォールバック禁止 | accepted | 2026-09-24 |
-| DEC-047 | textlint 依存実体の版固定情報解決への転換 | accepted | 2026-09-29 |
+| DEC-047 | textlint 依存実体の版固定情報解決への転換〔superseded by DEC-082。新設 Decision「文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化」（DEC-082）により、全決定（textlint Plugin の依存実体の版固定情報解決、Plugin 製品としての維持、THIRD-PARTY-NOTICES による通知保持）を置換する。Plugin 本体の廃止に伴い維持決定はない。〕 | superseded | 2026-09-29 |
 | DEC-048 | ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル | accepted | 2026-10-01 |
 | DEC-049 | ADF 共通原本とホスト接続領域の分離によるマルチホスト配布モデル | accepted | 2026-10-02 |
 | DEC-050 | マージ済みリモートブランチの削除と操作安全性 | accepted | 2026-10-04 |
@@ -70,6 +70,7 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 | DEC-079 | Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止 | accepted | 2026-12-02 |
 | DEC-080 | コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止 | accepted | 2026-12-03 |
 | DEC-081 | Workflow Skill の公開知識節と内部工程の併持、および soft guard 対象の現行化 | accepted | 2026-12-05 |
+| DEC-082 | 文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化 | proposed | 2026-12-06 |
 <!-- AUTOGEN:END -->
 
 - [利用者向け要約（charter.md）](../guides/charter.md)
@@ -106,7 +107,6 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 - [DEC-038](DEC-038.md)（ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則））
 - [DEC-039](DEC-039.md)（ADF v4 authority・副作用統制と冪等・並行性モデル）
 - [DEC-042](DEC-042.md)（case-auto 最大並列維持と同期逐次フォールバック禁止）
-- [DEC-047](DEC-047.md)（textlint 依存実体の版固定情報解決への転換）
 - [DEC-048](DEC-048.md)（ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル）
 - [DEC-049](DEC-049.md)（ADF 共通原本とホスト接続領域の分離によるマルチホスト配布モデル）
 - [DEC-050](DEC-050.md)（マージ済みリモートブランチの削除と操作安全性）
@@ -140,11 +140,13 @@ DEC-010、DEC-018、DEC-036、DEC-037、DEC-041、DEC-064、DEC-070 は欠番で
 ### 提案中（proposed）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-proposed -->
+- [DEC-082](DEC-082.md)（文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化）
 <!-- AUTOGEN:END -->
 
 ### 置き換え済み（superseded）
 
 <!-- AUTOGEN:BEGIN:id=decision-status-superseded -->
+- [DEC-047](DEC-047.md)（textlint 依存実体の版固定情報解決への転換）〔superseded by DEC-082。新設 Decision「文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化」（DEC-082）により、全決定（textlint Plugin の依存実体の版固定情報解決、Plugin 製品としての維持、THIRD-PARTY-NOTICES による通知保持）を置換する。Plugin 本体の廃止に伴い維持決定はない。〕
 - [DEC-071](DEC-071.md)（新ホストの GitHub 接続と gh 経路切替）〔新設 Decision「Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止」（DEC-079）により、第2項の GitHub プラグイン経路の既定採用、切替スクリプト（scripts/switch-github-route.ps1）と経路設定（github-route.json）による gh 経路への切替、経路別の停止と復旧の区別、第3項の公開入口4本化を置換する。gh 経路の既存 gh CLI runner と共通 engine の再利用、操作前の承認と書込み後の読戻し照合、結果不明な操作をまたぐ再開前の照合、agentdev_gh の MCP サーバー化と ADF 独自の MCP 接続を導入しないこと、gh 書込み禁止 guard・配布領域 guard・agentdev_third_party・textlint 書込み前 hook の非移設、終了時の品質ゲートの区別、OpenCode・Senpi の既存経路は維持する。〕
 <!-- AUTOGEN:END -->
 
@@ -285,6 +287,7 @@ Decision Map（現行 Decision と過去版 ADR の履歴上の関連）。
 | DEC-079 | [REQ-099](../requirements/REQ-099.md) | - |
 | DEC-080 | [REQ-010](../requirements/REQ-010.md), [REQ-038](../requirements/REQ-038.md), [REQ-088](../requirements/REQ-088.md), [REQ-125](../requirements/REQ-125.md) | - |
 | DEC-081 | [REQ-002](../requirements/REQ-002.md), [REQ-027](../requirements/REQ-027.md), [REQ-041](../requirements/REQ-041.md) | - |
+| DEC-082 | [REQ-002](../requirements/REQ-002.md), [REQ-009](../requirements/REQ-009.md), [REQ-018](../requirements/REQ-018.md), [REQ-029](../requirements/REQ-029.md), [REQ-053](../requirements/REQ-053.md), [REQ-099](../requirements/REQ-099.md) | - |
 <!-- AUTOGEN:END -->
 
 ## 過去版の履歴基盤

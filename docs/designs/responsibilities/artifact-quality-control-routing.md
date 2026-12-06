@@ -2,7 +2,7 @@
 title: Artifact Quality Control Routing Design
 status: accepted
 created: 2026-08-09
-updated: 2026-11-18
+updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-017-004, REQ-017-005, REQ-017-006, REQ-054-003 -->
 <!-- ADF-COVERS(implementation): REQ-124-004（文書種別・配置モデル系基盤 Design の現行原本への現行化） -->
@@ -31,7 +31,6 @@ authoring Skill/Design がそれぞれ担当する。
 
 | 対象 | 品質能力 | 提供責務 |
 |---|---|---|
-| 共通基盤の対象 Markdown | 文章表層検査能力 | 共通 textlint 基盤 |
 | REQ の作成と要件行 | 要件意味品質能力 | agentdev-workflow-req-define |
 | REQ の事後構造診断 | REQ 構造診断能力 | agentdev-workflow-inspect-docs |
 | docs 横断の意味と文書境界 | 文書意味診断能力 | agentdev-workflow-inspect-docs |
@@ -42,8 +41,7 @@ authoring Skill/Design がそれぞれ担当する。
 | 構造と参照および履歴の機械検査 | 整合性検査能力 | 既存の決定的検査器 |
 
 能力キーは具体的な Skill の呼出順を固定しない。
-対象判定は共通 textlint 基盤が所有し、doc-diagnostics は src/opencode の対象化を所有しない。
-標準対象外の template 等に文章表層検査を適用する場合はプロジェクトの追加対象設定を利用する。
+doc-diagnostics は src/opencode の対象化を所有しない。
 同じ成果物に複数の能力が必要なら全てを test strategy に投影する。
 既存の QG と変更誘発境界リスクに基づく品質要求を維持する。
 
@@ -80,7 +78,6 @@ QG-2（agentdev-quality-gates）は次を検証する。
 
 - artifact-responsibilities.md は成果物責任表を所有する。
 - document-type-responsibilities.md は文書種別責務を所有し、本 Design は文書以外の成果物も対象にする。
-- agentdev-textlint-guard Plugin（DEC-047）は文章表層検査の共通基盤を所有し、本 Design は必要な品質能力の投影を所有する。
 - 成果物固有の意味と構造の品質は能力キー定義に示した既存責務が所有する。
 - agentdev-authoring は Skill と Command の品質基準を所有する。
 - agentdev-quality-gates の QG-2 は実行時の投影先として本 Design の規則に従って検証する。
@@ -90,3 +87,4 @@ QG-2（agentdev-quality-gates）は次を検証する。
 新たな artifact type または品質能力キーを追加する場合、本 Design の対応表を更新する。
 新規能力キーの提供 skill は対応する authoring Skill/Design が定義する。本 Design は
 能力キーと artifact type の対応関係のみを更新する。
+

@@ -2,7 +2,7 @@
 title: `agentdev-authoring` Design
 status: accepted
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 ---
 
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
@@ -121,7 +121,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 
 ### 文章品質観点（作成時）
 
-skill 作成時に次の文章品質観点を検査し、違反を残さない。文章表層品質の判定基準は textlint 共通基盤の規則構成（標準規則とプロジェクト用語 prh 辞書）、契約は配布物の文章品質契約 REQ（REQ-053）である。
+skill 作成時に次の文章品質観点を検査し、違反を残さない。文章表層品質の判定基準は各リポジトリの textlint 運用（標準 textlint CLI・.textlintrc）に従い、契約は配布物の文章品質契約 REQ（REQ-053）である。
 
 - メタ指示残留: 実行時に意味を持たない LLM 宛指示文を残さない
 - 文の完結性: 主述が完結しない文を残さない

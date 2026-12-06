@@ -2,7 +2,7 @@
 title: トレーサビリティ能力の利用・cleanup 判定・参照する横断 Design と検査ツール
 status: accepted
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2026-12-06"
 ---
 
 <!-- 親: docs/designs/commands/case-run.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -54,7 +54,6 @@ case-run が使用する検査ツール（[integrity-contracts.md](../integrity/
 - 検証エンジン cli.ts（全量実行）: PR 対象ファイルに docs/** 変更を含む case では commit 前に full 実行し、検出違反の前段階差分（既出/新規）を分離して新規 0 件を確認する（baseline による既知違反の免除は REQ-010-074/079 で撤廃済み。差分分類は検証差分セクションの5分類に従う）「docs 変更を含む case での commit 前 full check_integrity 工程」参照）
 - check_extensions.ts（IR-056）: `src/common/commands/agentdev/**/*.md`, `src/common/skills/agentdev-*/SKILL.md`, `src/common/skills/agentdev-*/references/**/*.md`, `.agentdev/extensions/**` のいずれかを変更した場合に実行
 - test_strategy: Issue 完了条件検証（REQ-031-008/030）
-- textlint 品質基盤（用途選択入口）: 文章品質検査の起動は、工程スクリプトが正規契約から用途（書込み前検査、通常最終検査、必須独立検査、結果表示）を決定的に選択して入口を起動し、完結した結果（用途、対象範囲、対象状態、完了状態、合否、実規則実行数と再利用数を含む）を受理して進行を判定する。LLM が毎回の検査範囲・目的・再利用可否を選択しない。同じ判定を各呼出元で再実装しない
 
 case-run は 検証エンジン cli.ts（全量実行）を、docs 変更を含む case での commit 前検査として条件付きで使用する（base 既知違反と新規違反の分離、新規違反 0 件確認）。targeted docs guard（PR 単位の targeted 検査）は維持する。docs 変更を含まない case での全体監査は /repo/docs-check の責務である。
 

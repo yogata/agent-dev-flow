@@ -2,7 +2,7 @@
 title: 実行時パッケージ境界
 status: accepted
 created: 2026-08-20
-updated: "2026-12-03"
+updated: "2026-12-06"
 ---
 <!-- ADF-COVERS(implementation): REQ-002-007, REQ-002-008, REQ-002-011, REQ-002-019, REQ-002-027（REQ-002-020 は distribution-boundary 側へ移管〔REQ-123-003〕） -->
 <!-- ADF-COVERS(implementation): REQ-113-001, REQ-113-002（tsconfig 参照共有と typecheck 組込みの実装対応） -->
@@ -11,9 +11,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-011-006 -->
 <!-- ADF-COVERS(implementation): REQ-050-001, REQ-050-004, REQ-050-007, REQ-050-008, REQ-050-010, REQ-050-013（REQ-050-002/003/005/015 はジャンクション判定の install-script-usability へ移管に伴い同 Design 側へ移動〔REQ-123-003〕） -->
 <!-- ADF-COVERS(implementation): REQ-052-007（scripts/install.ps1 の宣言を docs 正規配置先へ移管） -->
-<!-- ADF-COVERS(implementation): REQ-029-012, REQ-029-013（textlint guard 依存実体の版固定情報解決と 3rd-party 依存の通知） -->
 <!-- ADF-COVERS(implementation): REQ-112-001, REQ-112-002, REQ-112-003（local ツール package の tsconfig 参照共有と typecheck 検査契約節が implementation 実体） -->
-<!-- ADF-COVERS(design): REQ-029-012, REQ-029-013（本体リポジトリ sync 節と 3rd-party 依存の通知小節が design 実体） -->
 <!-- 注: install/self-sync 各 ps1（scripts/）は走査対象拡張子外のため、導入器実装行の宣言は本 Design（正規仕様所有者）へ配置。実装実体は scripts/install.ps1、scripts/self-sync.ps1（内部処理は scripts/consumer/、scripts/self/ 配下） -->
 <!-- ADF-COVERS(design): REQ-002-047 -->
 <!-- ADF-COVERS(design): REQ-009-002, REQ-050-001（同期とインストール分離と REQ-050-001 3本構成の現行化の構造判断） -->
@@ -57,8 +55,6 @@ src/opencode/                    → OpenCode 接続領域（plugin/hook 原本�
 
 - 原本編集は `src/common/` と `src/opencode/` で実施。`scripts/self-sync.ps1` が各対象を個別ジャンクション管理（`agentdev-*` グロブ動的列挙）
 - **scripts/ 配下の配布境界**: 配布対象は `*.ts`、`lib/*.ts`、`tests/*.test.ts`、`package.json`、`tsconfig.json`、`bun.lock`、`.gitignore`、`README.md`。除外は `node_modules/`（consumer 側で再生成）。テスト一時フィクスチャ生成先は `os.tmpdir()`
-- **vendored bundle 再生成**: vendored engine bundle（`vendor/textlint-engine.bundle.json`、`vendor/kuromoji-dict/`）は git 管理対象外とし `bun install && bun run build:engine` で再生成（REQ-029-012）。導入系スクリプトは vendor 欠落検知時に fail-closed 停止（DEC-016）。焼き付きパス検出は plugin 本体実装仕様が所有
-- **3rd-party 依存の通知**: third-party 依存とライセンス種別は THIRD-PARTY-NOTICES.md（repo root）が宣言（REQ-029-013）。様式・範囲・更新契機は当該文書を正とする
 
 ### Consumer 種別（導入済み・ローカル・ローカル版 link mode）
 
@@ -146,3 +142,4 @@ repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契�
 - [配布依存境界](../integrity/distribution-boundary.md)（検証モデル・gate 契約・src 昇格・repo-local Plugin 配布除外）
 - [ローカルIssue共通スキーマ](local-case-file.md)（ローカルIssueスキーマ）
 - REQ-009-006~065、REQ-009（リポジトリ種別 / `.opencode/` 意味 / 命名 / 導入 / 同期範囲 / link mode）
+

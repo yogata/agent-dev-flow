@@ -2,7 +2,7 @@
 title: "IR-058: distribution-untracked-skill-reference"
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-06"
 detection_method_class: machine-check
 implementation_path: src/common/skills/repo-agentdev-integrity/rules/ir-058.ts
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
@@ -29,13 +29,10 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 ## 検査項目
 
-検査判定を 3 分岐へ更新する:
+検査判定を 2 分岐とする:
 
 1. 参照される skill 名が repo-* の場合: 従来どおり除外（本体専用の repo-local skill）
-2. 参照される skill 名が third-party 宣言ファイル（src/third-party/skills.yaml）に宣言されている場合: 適合（宣言済み third-party 参照）。参照点集約規律（REQ-002-044）の運用確認は本検査の対象外とする
-3. いずれでもない場合: strict fail。triage として src/common/skills/ への昇格（配布物依存スキル）または skills.yaml への宣言登録を案内する
-
-逆検査を追加する: 配布成果物が third-party Skill 名を参照するが skills.yaml 未宣言の場合も fail とする（検出対象名集合の決定方法は本 Design が所有する）。
+2. いずれでもない場合: strict fail。triage として src/common/skills/ への昇格（配布物依存スキル）を案内する
 
 per-skill exemption は本規定では新設しない（個別特例の正規経路化を禁止する）。既存の未宣言参照の是正完了まで、本検査の未宣言検出は triage 案内の提示に限定する。是正の期限・対象と管理は本 Design を所有せず、実装 execution contract が所有する。
 
@@ -77,3 +74,4 @@ full audit を即 fail gate 化する。
 - [integrity-rule-catalog.md](../integrity-rule-catalog.md)
 - [rule-ownership.md](../rule-ownership.md)
 - [../distribution-boundary.md](../distribution-boundary.md)（配布物依存スキルの src 昇格）
+

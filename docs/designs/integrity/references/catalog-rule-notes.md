@@ -2,7 +2,7 @@
 title: ルールインデックス個別注記
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-06"
 ---
 
 # ルールインデックス個別注記
@@ -23,7 +23,7 @@ updated: "2026-12-03"
 
 ### IR-045: （削除）docs 日本語表現、文意整合検査
 
-> **削除済み（REQ-010-003、REQ-036-023）**: IR-045 の検査は docs-check の機械検出対象から除外し、文意品質の意味診断は docs 横断診断・inspect 系診断（`agentdev-workflow-inspect-docs`）、文章表層品質は textlint 共通基盤（`agentdev-textlint-guard`）へ移管した。
+> **削除済み（REQ-010-003、REQ-036-023）**: IR-045 の検査は docs-check の機械検出対象から除外し、文意品質の意味診断は docs 横断診断・inspect 系診断（`agentdev-workflow-inspect-docs`）、文章表層品質は各リポジトリの textlint 運用（標準 textlint CLI・.textlintrc）に従う。
 > docs-check は意味判断を要する文意整合検査を保持しない（機械化原則 REQ-010-003、REQ-036-008）。
 > catalog↔実装双方向同期運用手順（REQ-010-003）に従い baseline_status: resolved の上で本エントリを削除した。
 > IR-045 識別子は語彙対照表運用の廃止（DEC-065・後継レジストリなし）後は欠番参照であり、現行の語彙基準の正は品質仕様（quality-specs.md）が所有する。

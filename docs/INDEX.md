@@ -23,10 +23,10 @@ AgentDevFlow の基本原則と管理方式は [DEC-001](decisions/DEC-001.md) �
 ## 要件
 
 <!-- AUTOGEN:BEGIN:id=readme-req-summary-count -->
-REQ: 78件
+REQ: 77件
 <!-- AUTOGEN:END -->
 
-現行要件は78件である。
+現行要件は77件である。
 各 REQ の詳細は各 REQ ファイル本文を参照。
 
 <!-- AUTOGEN:BEGIN:id=readme-req-summary-table -->
@@ -85,7 +85,6 @@ REQ: 78件
 | [REQ-094](requirements/REQ-094.md) | ADF の Markdown 日本語表現および用語選択基準 |
 | [REQ-095](requirements/REQ-095.md) | agentdev_gh 起票・読取操作の呼出側規律 |
 | [REQ-096](requirements/REQ-096.md) | ADF判断アーキテクチャ（判断方法・確定権限・人間判断境界） |
-| [REQ-097](requirements/REQ-097.md) | third-party 成果物の運用前提と導入検知 |
 | [REQ-099](requirements/REQ-099.md) | ADF 共通原本とホスト接続領域の分離によるマルチホスト併存利用 |
 | [REQ-100](requirements/REQ-100.md) | ADF が起票する Issue タイトルの記述規則 |
 | [REQ-101](requirements/REQ-101.md) | Case Issue 工程記録モデル |
@@ -145,7 +144,7 @@ REQ: 78件
 | [DEC-038](decisions/DEC-038.md) | ADF v4 durable state 配置と再構成の契約（状態権威・証跡分離・非原子調整原則） |
 | [DEC-039](decisions/DEC-039.md) | ADF v4 authority・副作用統制と冪等・並行性モデル |
 | [DEC-042](decisions/DEC-042.md) | case-auto 最大並列維持と同期逐次フォールバック禁止 |
-| [DEC-047](decisions/DEC-047.md) | textlint 依存実体の版固定情報解決への転換 |
+| [DEC-047](decisions/DEC-047.md) | textlint 依存実体の版固定情報解決への転換（superseded by DEC-082〔新設 Decision「文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化」（DEC-082）により、全決定（textlint Plugin の依存実体の版固定情報解決、Plugin 製品としての維持、THIRD-PARTY-NOTICES による通知保持）を置換する。Plugin 本体の廃止に伴い維持決定はない。〕） |
 | [DEC-048](decisions/DEC-048.md) | ADF判断アーキテクチャ: 判断方法・確定権限・人間判断境界の統一モデル |
 | [DEC-049](decisions/DEC-049.md) | ADF 共通原本とホスト接続領域の分離によるマルチホスト配布モデル |
 | [DEC-050](decisions/DEC-050.md) | マージ済みリモートブランチの削除と操作安全性 |
@@ -175,6 +174,7 @@ REQ: 78件
 | [DEC-079](decisions/DEC-079.md) | Codex・Antigravity の GitHub 実行経路の gh 固定と経路選択機構の廃止 |
 | [DEC-080](decisions/DEC-080.md) | コンテキスト予算の構造による維持（削除可能性と入口統制）と advisory 報告水準の廃止 |
 | [DEC-081](decisions/DEC-081.md) | Workflow Skill の公開知識節と内部工程の併持、および soft guard 対象の現行化 |
+| [DEC-082](decisions/DEC-082.md) | 文章品質・配布境界・third-party 取得の自前機構廃止と機械強制の pre-push 一本化 |
 <!-- AUTOGEN:END -->
 
 ## 設計（Design）
@@ -262,7 +262,6 @@ status（draft / accepted）を含む完全一覧は [Design インデックス]
 - [実行時パッケージ境界](designs/local/runtime-package-boundary.md)
 - [ローカルIssue共通スキーマ](designs/local/local-case-file.md)
 - [導入スクリプトの使いやすさ詳細](designs/local/install-script-usability.md)
-- [third-party Skill 管理](designs/local/third-party-skill-management.md)
 
 #### authoring/（執筆規約）
 
@@ -294,3 +293,4 @@ Report は Design インデックスの管理対象外である（`designs/INDEX
 - [トラブルシューティング](guides/troubleshooting.md)
 - [Supervisor 環境向け opencode credential 供給ブリッジ導入](guides/supervisor-credential-bridge.md)
 - [用語集](guides/glossary.md)
+
