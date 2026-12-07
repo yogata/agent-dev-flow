@@ -26,14 +26,16 @@ Issue 番号に基づいて安全かつ一貫性のある方法で git worktree 
 
 - 命名規則（worktree: `.worktrees/{N}-{type}`、branch: `{type}/issue-{N}`）。type 定義域は実装側 SKILL.md「`{type}` の定義」テーブルを正とし、設計側 worktree・ブランチの type として `definition`（case-open の設計PR 用）と `definition-amend`（case-revise の設計修正PR 用）を含める。作成元は origin/main（既存と同一）。設計系ブランチのリモート削除は行わず、GitHub の deleteBranchOnMerge 自動削除に委譲する既存規定を維持する
 - origin/main 鮮度確認（並列 Wave 実行時、PR merge 後再開時に worktree 作成前に `git fetch origin` を実行）
-- worktree 操作手順（作成、切り替え、削除、リトライ）
+- worktree 操作手順（作成、切り替え、削除）。ADF 固有の命名・作成元・安全境界に影響する手順のみを持ち、一般的な git worktree の操作解説は持たない（REQ-002-049）。リトライの待機秒数等の実行制御の数値は本文に置かない
 - 並列実行安全ステージングプロシージャ（明示パス `git add <path>` + `git commit -- <paths>` の --only pathspec 形式、v2:REQ-0137-002/005）
 - worktree 内判定ヘルパー（`git worktree list`、`git rev-parse --show-toplevel`）
+- worktree の構造的制約と一時ファイルの配置規律（REQ-018-002、REQ-018-005、REQ-018-008、REQ-018-009）
 
 ## 参照する references
 
-- `references/worktree-operations.md`
-- `references/git-common-procedures.md`
+配下の `references/` は特定条件でのみ読む例外手順、テンプレート、スキーマに限定し、通常経路は SKILL.md 単体で完結させる。ファイルの一覧は SKILL.md の条件分岐表が正とし、本 Design は重複して列挙しない。REQ-018-002・REQ-018-005・REQ-018-009 が求める worktree の構造的制約と掃除手順の明文化は、SKILL.md の分岐表が示す `references/` 配下のファイルが保持する。
+
+
 
 ## 現在の動作
 
@@ -47,7 +49,7 @@ Issue 番号に基づいて安全かつ一貫性のある方法で git worktree 
 
 Git 操作（ドメイン状態永続化の push を含む）の認証規律の正規所有者は実行環境側の設定・起動規律（AGENTS.md「ハーネス選定」および docs/knowledge/ の実行環境知識文書）であり、配布 skill と本 Design は具体的な認証コマンドを直書きしない。
 
-- references/git-common-procedures.md「2. ドメイン状態永続化」の push 失敗時の構造化エラーには、認証起因（認証失敗、対話要求、タイムアウト）の分類を含める。認証起因と判定した場合は必要な処置と再開条件を報告し、認証条件を変更しない同一条件での長時間待機を無条件に再試行しない
+- ドメイン状態永続化プロシージャの push 失敗時の構造化エラーには、認証起因（認証失敗、対話要求、タイムアウト）の分類を含める。認証起因と判定した場合は必要な処置と再開条件を報告し、認証条件を変更しない同一条件での長時間待機を無条件に再試行しない
 - 認証方式は環境側で非対話実行可能な正規の経路から選定する。当環境での採用実績は知識文書に記録し、唯一の方式として固定しない
 - 資格情報の値を解析証拠やログへ出力しない（REQ-091-005 と同じ規律）
 
