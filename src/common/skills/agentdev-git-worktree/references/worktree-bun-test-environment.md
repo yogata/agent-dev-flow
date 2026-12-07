@@ -1,6 +1,6 @@
 # bun test 実行の環境前提
 
-> **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、bun test 実行の環境前提と依存整備の手順を定義する（agentdev-git-worktree-test-fallback Design 由来）。
+> **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、bun test 実行の環境前提と依存整備の手順を定義する。
 > 分岐の入口は [worktree-operations.md](worktree-operations.md) の分岐表である。依存整備後の運用規則は [worktree-bun-test-dependency-rules.md](worktree-bun-test-dependency-rules.md) を参照する。
 
 ## bun test 実行の環境前提
@@ -30,5 +30,5 @@ bun test によるフル suite 実行は、次の環境前提を踏まえて実�
        - 削除の正規手段は node fs.rmdirSync。junction エントリのみを削除し、参照先実体を破壊しない
        - Git Bash の `rmdir` は junction を空でないディレクトリとして扱い削除を拒否する。補記であり正規手段ではない
        - PowerShell の `Remove-Item` は環境・対象の内容により確認プロンプトが出ることがあり、手順転記では応答待ちの停止要因になる。補記であり正規手段ではない
-       - junction 存在判定は Dirent ベース判定（`fs.readdirSync` のエントリ種別・`dirent.isSymbolicLink()` 等）では使用不可（Windows の junction は Dirent 種別で symlink として報告されない実装差がある）。判定には `fs.lstatSync` の `isSymbolicLink()` または PowerShell `Get-Item` の `LinkType -eq 'Junction'` を使用する（出典: docs/knowledge/windows-junction-detection-not-symlink-in-dirent.md）
+       - junction 存在判定は Dirent ベース判定（`fs.readdirSync` のエントリ種別・`dirent.isSymbolicLink()` 等）では使用不可（Windows の junction は Dirent 種別で symlink として報告されない実装差がある）。判定には `fs.lstatSync` の `isSymbolicLink()` または PowerShell `Get-Item` の `LinkType -eq 'Junction'` を使用する
        - junction 列挙・復元系スクリプト手順では、列挙結果の期待件数突合を実施し、期待件数が 1 件以上である手順で 0 件が観測された場合は異常として fail-fast で停止する（判定方法の欠陥や参照先不在を 0 件の正常とみなさない）。期待件数の根拠（対象の実在・手順の前提）を環境ラベルへ記録する

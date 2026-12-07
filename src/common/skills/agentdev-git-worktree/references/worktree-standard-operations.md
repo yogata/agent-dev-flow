@@ -5,7 +5,7 @@
 
 ## worktree 標準運用ガイド
 
-worktree 環境の運用落とし穴に対する標準運用ガイド（L-003, L-008, L-009, L-013、PR #1036/#1099/#1128 由来）。
+worktree 環境の運用落とし穴に対する標準運用ガイド。
 
 ### source 側ツリー直接参照（SoT パス）
 
@@ -25,11 +25,6 @@ worktree へは git 管理外の実体（`node_modules`、`.opencode/skills/` �
 
 `isInsideWorktree` で worktree 実行を判定し、junction 依存検査（`checkSourceProjectionConsistency` 等）に適用すること。
 worktree 内で junction が再作成されない場合の偽陽性を防止するためである。
-
-### isInsideWorktree 適用範囲の拡張候補
-
-`checkSourceProjectionConsistency` 以外の junction 依存検査に対する `isInsideWorktree` 適用を評価対象として明記すること。
-junction 依存の整合性検査全般に worktree 実行判定を拡張する候補を個別に評価し、偽陽性の発生する検査から順次適用する。
 
 ## ツール実行規約
 

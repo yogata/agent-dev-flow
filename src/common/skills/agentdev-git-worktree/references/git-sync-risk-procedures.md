@@ -6,7 +6,7 @@
 ## 9. git 同期リスク事前検出
 
 `git pull --ff-only` 実行前に、worktree 状態（dirty tree）・並列実行による ref lock 競合・main 以外のブランチ占有の3リスクを事前検出し、安全な代替同期手順を選択する。
-暗黙の手順順序依存を明示的な事前チェックに置き換える（3件の pull 失敗事象: worktree 状態、並列実行コンテキスト、main 以外のブランチ占有に基づく）。
+暗黙の手順順序依存を明示的な事前チェックに置き換える。
 case-close STEP-6-3 から参照される。
 case-close STEP-4-1 の PR base 移動判定は、`git fetch origin main` による remote-tracking 更新のみで pull を伴わないため、本プロシージャの適用対象外である。
 
@@ -56,7 +56,7 @@ git rev-parse --abbrev-ref HEAD
 |---|---|
 | なし | 通常の `git pull --ff-only`（手順1 実行前同期プロシージャ） |
 | リスク1（dirty tree） | 構造化エラーで停止。ユーザーによる対応（stash/commit/checkout）を待つ。スイープ操作禁止（[git-commit-staging-procedures.md](git-commit-staging-procedures.md) 手順3 並列実行安全ステージングプロシージャ準拠） |
-| リスク2（ref lock 競合） | 直列化待機: 短い間隔（5秒）で lock 解放を待機（最大60秒）し、解放後に `git pull --ff-only` を再試行。上限超過時は構造化エラーで停止 |
+| リスク2（ref lock 競合） | 直列化待機: lock 解放を待機し、解放後に `git pull --ff-only` を再試行。上限超過時は構造化エラーで停止 |
 | リスク3（main 以外のブランチ占有） | `git fetch origin main:main` による非チェックアウト同期（後述）。現在のブランチを維持したまま main ref を更新 |
 | リスク1 + リスク2/3 | リスク1 を優先し構造化エラーで停止 |
 
@@ -90,8 +90,8 @@ worktree が main 以外のブランチを保持している場合や、他セ�
 ## Git 同期リスク検出エラー（ref lock 競合）
 
 **対象ブランチ**: {current_branch}
-**待機時間**: {elapsed_seconds}秒（上限60秒）
-**停止理由**: 他セッションが ref lock を保持したまま60秒以内に解放しなかったため、直列化待機を中止した
+**待機時間**: {elapsed_seconds}秒
+**停止理由**: 他セッションが ref lock を保持したまま待機上限以内に解放しなかったため、直列化待機を中止した
 **ユーザーアクション**: 並列セッションの完了を確認後、再実行してください
 ```
 
