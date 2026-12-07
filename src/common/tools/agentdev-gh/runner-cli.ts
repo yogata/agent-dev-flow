@@ -18,6 +18,17 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { defaultCloseAcceptanceIo, verifyCloseAcceptanceForClose, type CloseAcceptanceIo } from "./close-acceptance.ts";
+import {
+  classifyMergeFailure,
+  defaultMergeRetryClock,
+  MERGE_RETRY_INTERVAL_MS,
+  MERGE_RETRY_MAX_ATTEMPTS,
+  MERGE_RATE_LIMIT_FALLBACK_WAIT_SECONDS,
+  parseIncludeResponse,
+  type MergeFailureClassification,
+  type MergeFailureObservation,
+  type MergeRetryClock,
+} from "./merge-retry.ts";
 import type {
   GhRunner,
   GhRunnerFailureClass,
@@ -76,6 +87,8 @@ export interface CliRunnerOptions {
   readonly tempDir: string;
   /** gh 実行の注入点（省略時は既定実装）。 */
   readonly exec?: GhExec;
+  /** pr_merge の一時的失敗再試行の待機 clock（省略時は既定実装）。 */
+  readonly mergeRetryClock?: MergeRetryClock;
   readonly closeAcceptanceIo?: CloseAcceptanceIo;
   readonly workspaceRoot?: string;
 }
@@ -127,6 +140,7 @@ export class CliRunner implements GhRunner {
   private readonly repo: string;
   private readonly tempDir: string;
   private readonly exec: GhExec;
+  private readonly mergeRetryClock: MergeRetryClock;
   private readonly closeAcceptanceIo: CloseAcceptanceIo;
   private readonly workspaceRoot: string;
   private tempCounter = 0;
@@ -135,6 +149,7 @@ export class CliRunner implements GhRunner {
     this.repo = options.repo;
     this.tempDir = options.tempDir;
     this.exec = options.exec ?? defaultGhExec();
+    this.mergeRetryClock = options.mergeRetryClock ?? defaultMergeRetryClock();
     this.closeAcceptanceIo = options.closeAcceptanceIo ?? defaultCloseAcceptanceIo();
     this.workspaceRoot = options.workspaceRoot ?? process.cwd();
   }
@@ -742,28 +757,224 @@ export class CliRunner implements GhRunner {
     return { ok: true, payload: { number, files: paths } };
   }
 
-  private prMerge(args: Record<string, unknown>): GhRunnerReply {
+  /**
+   * pr_merge。一時的失敗（HTTP 5xx・要求送信前の接続失敗・レート制限）は
+   * 副作用未発生が確定できる失敗に限って再試行する。再試行の前には PR の
+   * 状態を読み、既に merged ならマージ要求を再送せず VERIFY へ進む。
+   * 応答 timeout は副作用の有無が確定しないため再送せず、PR 状態読取で判定する。
+   * 上限超過・状態読取失敗は検証未了のまま成功を返さない（verification-incomplete）。
+   */
+  private async prMerge(args: Record<string, unknown>): Promise<GhRunnerReply> {
     const number = this.requireNumber(args);
     if (number === null) return this.fail("pr_merge requires number", 0, "invalid-input");
     const method = str(args.method) ?? "merge";
-    return this.apiWithInput(
-      "PUT",
-      `repos/${this.repo}/pulls/${number}/merge`,
-      { merge_method: method },
-      (rec) => {
-        if (rec.merged !== true) {
-          return this.fail(str(rec.message) ?? "pr merge reply is not merged", 0);
+    let sendFailures = 0;
+    let rateLimitRetried = false;
+    for (;;) {
+      const outcome = this.mergeApiRequest(number, method);
+      if (outcome.kind !== "transport-failure") return outcome.reply;
+      const observation = outcome.observation;
+      const classified = classifyMergeFailure(observation);
+      switch (classified.kind) {
+        case "non-retryable":
+          return this.failFromObservation(observation, classified);
+        case "timeout":
+          return this.judgeAfterUncertainSend(number, observation, "merge request timed out");
+        case "rate-limit": {
+          if (rateLimitRetried) {
+            return this.verificationIncomplete(
+              "rate limited again after the single allowed retry",
+              observation,
+            );
+          }
+          rateLimitRetried = true;
+          await this.mergeRetryClock.sleep(
+            (classified.retryAfterSeconds ?? MERGE_RATE_LIMIT_FALLBACK_WAIT_SECONDS) * 1000,
+          );
+          const judged = this.judgeRetryPrerequisite(number, observation);
+          if (judged !== null) return judged;
+          continue;
         }
-        const mergeCommit = str(rec.sha);
+        case "http-5xx":
+        case "connection-before-send": {
+          if (sendFailures >= MERGE_RETRY_MAX_ATTEMPTS) {
+            return this.verificationIncomplete(
+              `merge request kept failing after the retry limit (${classified.kind})`,
+              observation,
+            );
+          }
+          sendFailures += 1;
+          await this.mergeRetryClock.sleep(MERGE_RETRY_INTERVAL_MS);
+          const judged = this.judgeRetryPrerequisite(number, observation);
+          if (judged !== null) return judged;
+          continue;
+        }
+      }
+    }
+  }
+
+  /**
+   * pr_merge の 1 回分のマージ要求。HTTP 失敗・接続失敗・timeout は観測値ごと
+   * 返して分類を呼び出し側へ委ねる。要求は --include 付きで送り、応答ヘッダを
+   * 失敗分類の根拠として観測可能にする。
+   */
+  private mergeApiRequest(
+    number: number,
+    method: string,
+  ):
+    | { readonly kind: "merged"; readonly reply: GhRunnerReply }
+    | { readonly kind: "failure"; readonly reply: GhRunnerReply }
+    | { readonly kind: "transport-failure"; readonly observation: MergeFailureObservation } {
+    const temp = this.writeTempJson({ merge_method: method });
+    try {
+      const r = this.exec("gh", [
+        "api",
+        "-X",
+        "PUT",
+        `repos/${this.repo}/pulls/${number}/merge`,
+        "--input",
+        temp,
+        "--include",
+      ]);
+      if (r.status === null) {
+        return { kind: "failure", reply: this.failFromExec(r) };
+      }
+      if (r.status !== 0) {
         return {
+          kind: "transport-failure",
+          observation: { status: r.status, stdout: r.stdout, stderr: r.stderr },
+        };
+      }
+      // 成功応答: --include のヘッダブロックを分離してから JSON として解釈する。
+      const parsed = parseIncludeResponse(r.stdout);
+      let rec: unknown;
+      try {
+        rec = JSON.parse(parsed.body) as unknown;
+      } catch (e) {
+        return {
+          kind: "failure",
+          reply: this.fail(
+            `gh reply is not valid JSON: ${e instanceof Error ? e.message : String(e)}`,
+            r.status,
+          ),
+        };
+      }
+      if (!isRecord(rec)) {
+        return { kind: "failure", reply: this.fail("gh api reply is not an object", r.status) };
+      }
+      if (rec.merged !== true) {
+        return {
+          kind: "failure",
+          reply: this.fail(str(rec.message) ?? "pr merge reply is not merged", r.status),
+        };
+      }
+      const mergeCommit = str(rec.sha);
+      return {
+        kind: "merged",
+        reply: {
           ok: true,
           payload: {
             number,
             merged: true,
             ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
           },
-        };
+        },
+      };
+    } finally {
+      fs.rmSync(temp, { force: true });
+    }
+  }
+
+  /** 再試行判定のための PR 状態読取（READ 操作）。読取失敗は state: null。 */
+  private readMergeState(
+    number: number,
+  ): { readonly state: "merged" | "open" | "closed" | null; readonly mergeCommit: string | null } {
+    const reply = this.prView({ number });
+    if (!reply.ok || !isRecord(reply.payload)) return { state: null, mergeCommit: null };
+    const state = normalizePrState(reply.payload.state);
+    if (state !== "merged" && state !== "open" && state !== "closed") {
+      return { state: null, mergeCommit: null };
+    }
+    const mergeCommit = str(reply.payload.mergeCommit);
+    return {
+      state,
+      mergeCommit: mergeCommit !== null && mergeCommit.length > 0 ? mergeCommit : null,
+    };
+  }
+
+  private mergedReplyFromReadback(
+    number: number,
+    read: { readonly state: string | null; readonly mergeCommit: string | null },
+  ): GhRunnerReply {
+    return {
+      ok: true,
+      payload: {
+        number,
+        merged: true,
+        ...(read.mergeCommit !== null ? { mergeCommit: read.mergeCommit } : {}),
       },
+    };
+  }
+
+  /** 再試行の前の PR 状態読取。merged なら合成成功 reply、読取失敗なら検証未了、非 merged は null（再試行続行）。 */
+  private judgeRetryPrerequisite(
+    number: number,
+    observation: MergeFailureObservation,
+  ): GhRunnerReply | null {
+    const read = this.readMergeState(number);
+    if (read.state === "merged") return this.mergedReplyFromReadback(number, read);
+    if (read.state === null) {
+      return this.verificationIncomplete(
+        "the PR state could not be read before resending the merge request",
+        observation,
+      );
+    }
+    return null;
+  }
+
+  /** timeout 後の判定。マージ要求は再送せず、PR 状態読取だけで副作用の有無を確定する。 */
+  private judgeAfterUncertainSend(
+    number: number,
+    observation: MergeFailureObservation,
+    reason: string,
+  ): GhRunnerReply {
+    const read = this.readMergeState(number);
+    if (read.state === "merged") return this.mergedReplyFromReadback(number, read);
+    const stderr = observation.stderr.trim();
+    if (read.state === null) {
+      return this.fail(
+        `${reason} (stderr: ${stderr}) and the PR state could not be read to confirm the outcome`,
+        observation.status,
+        "verification-incomplete",
+      );
+    }
+    return this.fail(
+      `${reason} without producing a merge; the PR state is ${read.state} (stderr: ${stderr})`,
+      observation.status,
+      "operation-failed",
+    );
+  }
+
+  /** 再試行しない失敗の reply。終了コード・stderr・分類を診断情報として保持する。 */
+  private failFromObservation(
+    observation: MergeFailureObservation,
+    classified: MergeFailureClassification,
+  ): GhRunnerReply {
+    const stderr = observation.stderr.trim();
+    return this.fail(
+      `gh exited with code ${observation.status ?? "null"} (${classified.kind}); stderr: ${stderr}`,
+      observation.status,
+    );
+  }
+
+  private verificationIncomplete(
+    detail: string,
+    observation: MergeFailureObservation,
+  ): GhRunnerReply {
+    return this.fail(
+      `${detail}; last stderr: ${observation.stderr.trim()}`,
+      observation.status,
+      "verification-incomplete",
     );
   }
 
