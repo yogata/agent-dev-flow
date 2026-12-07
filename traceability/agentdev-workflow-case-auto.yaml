@@ -147,6 +147,7 @@ verification:
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/preparation.test.ts:
     - REQ-034-049
     - REQ-034-050
+    - REQ-125-003
   src/common/skills/agentdev-workflow-case-auto/SKILL.md:
     - REQ-111-006
     - REQ-111-007
@@ -186,3 +187,4 @@ verification:
     - REQ-034-041
     - REQ-034-044
     - REQ-034-050
+    - REQ-125-012
