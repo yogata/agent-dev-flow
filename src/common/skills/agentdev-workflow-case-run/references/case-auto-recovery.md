@@ -40,8 +40,8 @@ case-auto 親ループは当該子 task の worktree で `git status` を実行�
 
 | 状態 | 判定条件 | 回復手順の参照先 |
 |---|---|---|
-| (a) commit 済み、PR 未作成 | commit 履歴があるが PR が未作成 | Design「状態 (a) の回復」 |
-| (b) 未コミット変更あり | worktree に未コミット変更が残留 | Design「状態 (b) の回復」 |
+| (a) commit 済み、PR 未作成 | commit 履歴があるが PR が未作成 | case-auto Design「子 task 中断回復パス」節の状態 (a) 回復手順 |
+| (b) 未コミット変更あり | worktree に未コミット変更が残留 | case-auto Design「子 task 中断回復パス」節の状態 (b) 回復手順 |
 | (c) クリーン | commit 履歴も未コミット変更もない | 後述「状態 (c) の取扱い」 |
 
 状態 (a) は rebase、push、PR 作成代行、`completed-pr` 記録、case-close 合流の順に進む。

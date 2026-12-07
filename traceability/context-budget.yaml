@@ -16,8 +16,6 @@ implementation:
     - REQ-125-017
   src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/adversarial-review-conventional-flow.md:
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/category-design.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-instruction-discipline.md:

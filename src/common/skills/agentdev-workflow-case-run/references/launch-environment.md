@@ -12,22 +12,22 @@ case-run は実行担当サブエージェントを委譲起動する。
 - 委譲プロンプト: 実行 command を prompt 内で指定し Issue #N の実装を指示する（command の具体名は AGENTS.md 参照）。実行 command は Issue を success criteria に分解、各 criterion に observable evidence を要求、品質ゲート（code review + QA review + gate review）を実行する
 - 委譲プロンプト（worktree 指定）: 実行 command 指定以降に worktree root とブランチ名を含める（後述「委譲プロンプト構築例」参照）
 
-複数の実行担当サブエージェントを並列委譲する場合（Epic Wave 並列委譲、case-auto orchestration stage 3）、起動バーストによる実行基盤・モデル provider への瞬間的なリクエスト集中を抑えるため、委譲起動ごとに10秒の起動間隔を置く（runtime-execution-model Design「runtime 制御ループ」節〔起動間隔・並列数制御〕）。
+複数の実行担当サブエージェントを並列委譲する場合（Epic Wave 並列委譲、case-auto orchestration stage 3）、起動バーストによる実行基盤・モデル provider への瞬間的なリクエスト集中を抑えるため、委譲起動ごとに runtime-execution-model Design「runtime 制御ループ」節〔起動間隔・並列数制御〕が定める起動間隔を置く。
 起動間隔の待機は起動だけの専用往復ターンとして発生させない。前後の他の処理（前件の result 受領と状態管理、空き枠補充候補の収集、次対象の委譲プロンプト構築等）と同一ターン内に組み合わせて待機を消化するか、実行側の最小待機手段（スクリプト側待機）へ統合する。待機単独の往復を削減しても、起動間隔・並列性・共有枠およびスロット型補充の現行規律は維持する。
 同一のTool呼び出し一括ブロックで複数の委譲起動を発行しない（1ブロック1委譲起動）。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックへの切替は行わない（case-auto Design「工程・投入境界のハンドオフ」節）。
 
-各ツール呼び出しは120秒 timeout で保護され、ハングアップは構造的に検知される。
+各ツール呼び出しは timeout で保護され、ハングアップは構造的に検知される。timeout 値は実行基盤側（harness 責務）が所有する。
 
 ## worktree 取り扱い
 
-case-auto から先行作業を起動する場合も1回に1件の背景委譲とし、`agentdev-workflow-case-auto` の「先行作業の投入・取り込み」の同時枠と起動間隔に従う。先行担当の委譲は指定された別 worktree・別ローカルブランチで個別試験とローカルコミットまでとする。正式担当だけが採用、GitHub 書込み、統合品質ゲートを扱う。
+case-auto から先行作業を起動する場合も単一の背景委譲とし、`agentdev-workflow-case-auto` の「先行作業の投入・取り込み」の同時枠と起動間隔に従う。先行担当の委譲は指定された別 worktree・別ローカルブランチで個別試験とローカルコミットまでとする。正式担当だけが採用、GitHub 書込み、統合品質ゲートを扱う。
 
 - case-run が委譲の prompt 内で worktree root（`.worktrees/{N}-{type}/`）を相対パスで明示的に指定する。メインリポジトリパスは渡さない
 - 実行担当サブエージェントは worktree 内で作業する。ランタイム作業領域（実行監査トレイル等）は worktree 配下に作成され、AgentDevFlow 側は関与しない。worktree 削除時にランタイム作業領域も破棄される（永続状態として扱わない）
 
 ## 並行 Case 委譲の作業隔離
 
-並行して複数 Case を委譲実行する場合（case-auto orchestration stage 3 の Wave 並列、Standard Issue 並列等）の作業隔離 protocol。当該規律の正規所有は case-open Design の並行 case-open 作業隔離規律節であり、本節は委譲実行者（実行担当サブエージェント）が従う旨の protocol を定める。遵守違反時の result 処理は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」の「責務境界と worktree 隔離」節に従う。
+並行して複数 Case を委譲実行する場合（case-auto orchestration stage 3 の Wave 並列、Standard Issue 並列等）の作業隔離 protocol。当該規律の正は case-open Design の並行 case-open 作業隔離規律節であり、本節は委譲実行者（実行担当サブエージェント）が従う旨の protocol を定める。遵守違反時の result 処理は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」の「責務境界と worktree 隔離」節に従う。
 
 - **専用 worktree**: 実行担当サブエージェントは引き渡された worktree root 配下でのみ作業する。メインリポジトリ、他 Case の worktree、共有 working tree は使用しない
 - **明示パスステージ**: 変更のステージは明示パス指定で行い、スイープ操作（`git add -A` 等）は行わない
@@ -54,7 +54,7 @@ case-run は result から PR URL（PR番号）を取り出す。
 
 ## timeout、中断
 
-- 実行担当サブエージェントの各ツール呼び出しごとに120秒 timeout が適用される
+- 実行担当サブエージェントの各ツール呼び出しには timeout が適用される
 - ツール呼び出し timeout が発生した場合は、実行担当サブエージェント内部でリトライまたは blocker 評価が行われ、最終的に result 契約（4状態）のいずれかとして case-run に返却される
 - 委譲起動失敗、異常終了時の事後処理は本ファイル後述「委譲起動失敗、異常終了時事後処理」参照
 - 中断時の worktree クリーンアップは case-run 側の責務（実行担当サブエージェント側にクリーンアップを期待しない）

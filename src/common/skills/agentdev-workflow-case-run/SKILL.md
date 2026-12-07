@@ -60,7 +60,7 @@ Input Resolution（case-run workflow）: 各 STEP の開始時に入力を解決
 ## 委譲結果と停止
 
 - result は `completed-pr`、`blocked`、`failed`、`delegation-unavailable`。前者には commit hash と PR URL、停止結果には理由と再開情報（SSoT 記録先）を求める。不足は再委譲または継続指示で解消し、要約を証拠に代用しない。起動不能は `pending` に戻す。
-- **委譲応答の返却サマリ上限**: 委譲応答（実行担当から case-run への最終返却本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリとし、本文の上限目安を 1,500 文字以内とする。上限を超過する場合も八項目と詳細参照先を欠落させず超過を明示する。長大な詳細は詳細参照先（Case に紐づく一時ファイル、Case 外の既存作業専用一時領域、PR 本文・Issue コメント等）に置き、返却本文にはその参照のみを含める。case-run はサマリと詳細参照先の証拠を参照して進行判定を行い、報告用ステータスから PR 完了やゲート合格を導出しない（詳細は本スキル公開知識節「実行担当委譲契約（外部実行アダプター）」参照）。
+- **委譲応答の返却サマリ上限**: 公開知識節「最終返却本文のサマリ上限」を正とする。case-run はサマリと詳細参照先の証拠を参照して進行判定を行い、報告用ステータスから PR 完了やゲート合格を導出しない。
 - completed の SSoT は PR 本文、`blocked` / `failed` は Issue コメント。verify-only closure では PR・carrier commit を要求せず、必要な検証を省略しない。3検査と検証結果、実行・非実行の範囲と根拠、再実行可能なコマンドを Issue コメントに保存する。
 - **blocked 正規再開経路**: 既存 Issue scope 内で処理可能な内部実装上の影響は自律処理する。Issue scope、完了条件、REQ/Decision/Design、必須品質統制の追加変更が必要な場合は blocked とし、Root Case 指定による正規再開経路（経路解決は Root Case の正規状態、Epic 実行構成、既存成果物、実行の生存状況の照合で行う。人間に留保された判断の新規確定が必要な場合は req-define、再合意済みの場合は case-revise）に従う。staleness check で差異を検出した場合も Issue 本文を単独で書き換えず、差異を報告して blocked とし同一の正規再開経路に従う。
 - STEP-S4 で一時資材の作成・利用・回収義務を渡し、STEP-S5 で片付け結果・根拠・残件を確認する。権限外の副作用は停止する。Findings と Design 確定候補は PR 本文の別節に記録する。
@@ -110,9 +110,9 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 
 case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕）。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める。PR も carrier commit もない verify-only closure は SSoT コメントで判定し、不足扱いにしない。起動手段とインライン代替は references/harness-delegation.md、異常終了時は references/recovery-and-step-model.md を参照。
 
-#### 最終返却本文のサマリ上限（八項目・1,500 文字目安・詳細参照）
+#### 最終返却本文のサマリ上限
 
-case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。上限を超過する場合も八項目と詳細参照先を欠落させず、超過している旨を明示する。長大な詳細は Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または Issue・PR 等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。雛形と詳細は references/harness-delegation.md「返却サマリ雛形」を参照。
+case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。該当のない項目はその旨を記し、未確認の結果を成功に置換しない。上限を超過する場合も八項目と詳細参照先を欠落させず、超過している旨を明示する。長大な詳細は Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または Issue・PR 等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。
 
 ### 責務境界と worktree 隔離
 
@@ -126,7 +126,7 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ### adversarial-review 統合（case-run: adapter 委譲内）
 
-実装方針形成、review 呼出、結果反映、blocked 遷移の実行時参照。正規原本は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節、実行手続の原本は [adversarial-review-integration.md](references/adversarial-review-integration.md)（本節は重複定義しない）。要点（正は Design と reference）: 最初の実装変更前に実施し、既確定文書を実現する内部選択として実装方針を形成（case-run 本体は形成しない、発動条件判定〔ユーザー明示指定〕と review 呼出は分離）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点が残る場合は blocked へ遷移（勝手に仕様変更しない）。非該当時・呼出失敗時は silent skip せず従来フローを維持し、accepted finding の反映は実行担当の責務（再発動は意味内容変更時のみ、同一 finding 再起票禁止）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
+最初の実装変更前に実施する。正規原本は `agentdev-case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節、case-run 固有の実行手続は [adversarial-review-insertion.md](references/adversarial-review-insertion.md)、caller integration の共通実行手続は共通配布 Skill `agentdev-adversarial-review` を名レベルで参照する（本節は重複定義しない）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点が残る場合は blocked へ遷移する（勝手に仕様変更しない）。非該当時・呼出失敗時は silent skip せず従来フローを維持し、skip 判定理由と代替自己反証を PR 本文へ必須記録する。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
 
 ### See Also
 

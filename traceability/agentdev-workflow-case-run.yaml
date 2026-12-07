@@ -56,8 +56,6 @@ implementation:
     - REQ-101-014
     - REQ-031-035
     - REQ-108-013
-  src/common/skills/agentdev-workflow-case-run/references/adversarial-review-integration.md:
-    - REQ-014-016
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
     - REQ-007-014
@@ -76,6 +74,8 @@ implementation:
     - REQ-125-001
     - REQ-125-003
     - REQ-125-008
+    - REQ-125-023
+    - REQ-125-024
   src/common/skills/agentdev-workflow-case-run/references/executor-responsibilities.md:
     - REQ-125-013
   src/common/skills/agentdev-workflow-case-run/references/single.md:
@@ -116,9 +116,6 @@ verification:
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-003-030
     - REQ-110-033
-  src/common/skills/agentdev-workflow-case-run/scripts/tests/startup-cadence-pins.test.ts:
-    - REQ-125-003
-    - REQ-125-012
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
   src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:

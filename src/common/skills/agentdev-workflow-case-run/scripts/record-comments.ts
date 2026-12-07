@@ -2,8 +2,7 @@
 //
 // 記録契機（停止、判断変更、検証証拠）と記録コメントの対応、種別別必須項目の
 // 検証、Case Issue 本文の進行状況・結果セクションの構築と適用を提供する。
-// 着手・引き渡し・再開を契機とするコメント生成は廃止した（workflows/
-// issue-lifecycle-records Design「コメント種別と実装語彙」節）。表示用の
+// 着手・引き渡し・再開を契機とするコメント生成は廃止した。表示用の
 // 進行状態4値の写像も廃止し、進行状況は正規状態と開始・終了日時で表現する。
 // 判定主体（case-close 等）が完了条件と証拠を照合する意味判断は本モジュール
 // の対象外であり、本モジュールは呼び出し側が持つ事実・根拠の構造化と検査
@@ -146,8 +145,7 @@ export function validateRecordComment(kind: RecordKind, body: string): RecordCom
 }
 
 // Case Issue 本文の進行状況セクションの正規状態値（Root Case）。
-// 値域とトークンの正は lifecycle-state-machine Design（ローカル版 case status
-// rules/status.yaml と同一の7値トークン、終端 = closed）。blocked・failed は
+// 7値トークン、終端 = closed。blocked・failed は
 // 子 Issue の状態として Epic 実行構成が所有するが、Root 自身の継続条件不足は
 // Root 固有の blocked で表す（子状態の重複コピー禁止とは区別する）。
 export type CanonicalCaseState =
@@ -166,9 +164,8 @@ export interface ProgressSectionInput {
   endDate: string;
 }
 
-// 進行状況日時欄の値様式。正は workflows/issue-lifecycle-records Design
-// 「正規状態と日時」節（開始日時上書き禁止・終了日時設定条件・実作業時間
-// 非保存の規律は変更しない）。実測値のみを記載する原則を維持した上で、
+// 進行状況日時欄の値様式。開始日時上書き禁止・終了日時設定条件・実作業時間
+// 非保存の規律は変更しない。実測値のみを記載する原則を維持した上で、
 // 観測事実（ブランチ作成、初回 commit、PR 作成等の実測可能な時刻）に基づく
 // 既知の上限・下限時刻の併記による境界表現を書式例外として受理する。
 // 境界表現は観測事実のみで構成され、未観測時刻の推定値を実測値の位置へ
@@ -260,9 +257,8 @@ export function validateProgressSection(input: ProgressSectionInput): ProgressSe
 }
 
 // Case Issue 本文の進行状況セクションを構築する。
-// Root Case は正規状態と開始・終了日時のみ、Child は開始・終了日時のみを保持する
-// （workflows/issue-lifecycle-records Design「正規状態と日時」節）。case-run は
-// 完了条件チェックボックスを更新しない。日時欄の様式は validateProgressSection
+// Root Case は正規状態と開始・終了日時のみ、Child は開始・終了日時のみを保持する。
+// case-run は完了条件チェックボックスを更新しない。日時欄の様式は validateProgressSection
 // で検証する（様式どおりでない値の構築を事前検証で抑止する）。
 export function buildProgressSection(input: ProgressSectionInput): string {
   const lines: string[] = ["## 進行状況", ""];

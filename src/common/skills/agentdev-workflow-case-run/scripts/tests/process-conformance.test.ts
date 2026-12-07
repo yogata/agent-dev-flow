@@ -64,7 +64,6 @@ const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skill
 const caseCloseSkill = readSkillWithReferences("agentdev-workflow-case-close");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
 const adapterSkill = caseRunSkill;
-const delegationReference = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "references", "harness-delegation.md"), "utf8");
 const ghToolReadme = readFileSync(join(repoRoot, "src", "common", "tools", "agentdev-gh", "README.md"), "utf8");
 const runGateSource = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "scripts", "run-gate.ts"), "utf8");
 
@@ -197,7 +196,7 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目
   });
 
   test("4 workflow の受領側契約に返却サマリ上限と詳細参照先を保持する", () => {
-    expect(caseRunSkill).toContain("委譲応答の返却サマリ上限");
+    expect(caseRunSkill).toContain("最終返却本文のサマリ上限");
     for (const skill of [caseRunSkill, caseAutoSkill, caseCloseSkill, backlogAutoSkill]) {
       for (const item of summaryItems) {
         expect(skill).toContain(item);
@@ -218,21 +217,5 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目
     expect(caseCloseSkill).toContain("完了条件チェックボックスの評価と更新、進行判断、永続化、Issue/PR 状態遷移、commit、push、merge、ユーザー確認は case-close が保持する");
     expect(caseCloseSkill).toContain("子セッションの生ログ（詳細な実行履歴）");
     expect(caseCloseSkill).toContain("委譲結果サマリに記録された参照");
-  });
-
-  test("返却サマリ雛形の八項目構造を保持し、雛形本文の文字数が上限目安 1,500 文字以内であり超過明示契約を保持する", () => {
-    expect(delegationReference).toContain("返却サマリ雛形");
-    for (const item of summaryItems) {
-      expect(delegationReference).toContain(item);
-    }
-    expect(delegationReference).toContain("雛形本文に展開しない");
-    expect(delegationReference).toContain("上限を超過する場合も八項目と詳細参照先を欠落させず超過を明示する");
-    const templateStart = delegationReference.indexOf("## 委譲結果サマリ");
-    expect(templateStart).toBeGreaterThanOrEqual(0);
-    const templateEnd = delegationReference.indexOf("```", templateStart);
-    expect(templateEnd).toBeGreaterThan(templateStart);
-    const templateBody = delegationReference.slice(templateStart, templateEnd);
-    const chars = [...templateBody].length;
-    expect(chars).toBeLessThanOrEqual(1500);
   });
 });

@@ -25,7 +25,7 @@ scripts/
 
 ## 機械工程 script の入力検証専用入口仕様
 
-配布 skill の機械工程 script（`agentdev-workflow-case-open` scripts `prepare_definition_pr.ts`、`agentdev-workflow-case-ready` scripts `accept_definition_checks.ts`、`agentdev-workflow-case-close` scripts `close_mechanical_steps.ts`）は、入力検証専用入口（`--validate-input` フラグ）を正規入口として持つ。入口仕様の正規所有は各機械工程 script の script 契約（配布 skill 配下 README）であり、本節は導入時検証（`scripts/install.ps1 -Mode check`）から見た入口の統一契約を記述する（install-script-usability Design「機械工程 script の実行時前提の導入時検証」節の所有関係に従う）。
+配布 skill の機械工程 script（`agentdev-workflow-case-open` scripts `prepare_definition_pr.ts`、`agentdev-workflow-case-ready` scripts `accept_definition_checks.ts`、`agentdev-workflow-case-close` scripts `close_mechanical_steps.ts`）は、入力検証専用入口（`--validate-input` フラグ）を正規入口として持つ。入口仕様の正は各機械工程 script の script 契約（配布 skill 配下 README）であり、本節は導入時検証（`scripts/install.ps1 -Mode check`）から見た入口の統一契約を記述する（install-script-usability Design「機械工程 script の実行時前提の導入時検証」節の所有関係に従う）。
 
 - **検証範囲**: 入力 JSON の契約検証（validateInput）、既知 gate 引数契約の事前検査（preValidateGateSpec 相当）、必須ゲート実行体の存在確認（exists 確認・availability 含む）のみ
 - **副作用なし契約**: worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル変更を行わない（check モードの非破壊契約）。既存 `dryRun` 入口はゲート実行体が揃うと検証以外のステップ（worktree 作成等）へ到達し得るため、check 用入口としては使用しない（`--validate-input` 正規入口のみを使用）
