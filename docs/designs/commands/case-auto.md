@@ -53,7 +53,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 ## 副作用
 
 - 各工程（case-open / case-ready / case-revise / case-run / case-close）の副作用を集約
-- 委譲起動: case-open、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動手段、実行制御パラメータは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）
+- 委譲起動: case-open（再合意済み Definition の反映では case-revise）、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-revise / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない
 - git 操作: 各工程の委譲範囲内で実行。case-auto 自体は git 操作を行わない
 - 自走対象: repo にファイルとして残る変更のみ。DB migration実行、deploy/apply、課金、権限変更は対象外
 
@@ -80,11 +80,11 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
   - 結果状態の4次元集約（REQ-034-031）: 各工程の output_contract から (1) 工程結果 pass/warn/fail、(2) artifact_action 適用結果 applied/skipped/failed/no-op、(3) 定義適用工程完了状態、(4) OU ライフサイクル完了状態を収集し混同なく保持する。集約規則の詳細は後述「結果状態の4次元集約（REQ-034-031）」セクション
 - Wave 反復制御（Epic Issue 指定時）
   - case-auto が Epic Issue 番号を記録。Epic Issue 本文の実行構成から Wave 構成、各子Issue 状態を読み取る（読み取りのみ。Epic Issue 本文の書き込みは case-close 相当の統合処理の責務）
-  - case-auto が現在 Wave の未着手（pending）子Issue を認識し、Epic・Wave・Standard Issue を横断する共有 active Issue task 枠（REQ-034-027。上限は active Issue task 数 5 とし stage 3 全体で共有する。空き枠補充・起動間隔 10 秒は Workflow Skill の「stage 3 runtime 制御契約」節と runtime-execution-model「runtime 制御ループ」節参照）で各子Issue へインライン case-run を実行。各子Issue の実行担当サブエージェントへ case-auto から直接委譲
+  - case-auto が現在 Wave の未着手（pending）子Issue を認識し、Epic・Wave・Standard Issue を横断する共有 active Issue task 枠（REQ-034-027。上限は active Issue task 数 5 とし stage 3 全体で共有する。空き枠補充・起動間隔 10 秒の値は本 Design の「複数 execution_unit 並列 orchestration」節が所有し（runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script が強制する）で各子Issue へインライン case-run を実行。各子Issue の実行担当サブエージェントへ case-auto から直接委譲
   - case-run は単一 Issue 実行に専念し（REQ-031-015）、Wave 内子Issue の並列起動・fan-out/fan-in の制御は case-auto の orchestration が単一所有する（DEC-075）。case-run に独立実行枠は存在しない
   - completed-pr の子Issue がある場合、case-close(#epic) 相当の統合処理を Wave 反復を進行させる stage 3 内部処理として実施（統合処理は active Issue task の実行枠を消費しないが共有書き込みの直列化点として扱う。REQ-034-042）
   - 子 Issue の開始条件は必要な意味的依存条件の充足のみとする（依存充足ゲート・スロット型キュー。DEC-051）。Wave 収束（全子 Issue の実行結果確定）を後続の子 Issue 開始の前提としない。Wave 構成は意味的依存 DAG から導出される実行構成の記録単位として維持する（REQ-035-016）
-  - 実装本体・手順の詳細は Workflow Skill（`agentdev-workflow-case-auto`）が単一所有し本 Design は複製しない。Wave 実行制御の単一所有は case-auto orchestration stage 3（Workflow Skill の「stage 3 runtime 制御契約」節・DEC-075）が担う
+  - 実装本体・手順の詳細は Workflow Skill（`agentdev-workflow-case-auto`）が単一所有し本 Design は複製しない。Wave 実行制御の単一所有は case-auto orchestration stage 3 が担う（DEC-075）。配布スキルの本文は投入制御の Script の呼出しと停止条件のみを持つ
 - 工程間の状態引き継ぎ（Issue番号、PR番号、RU ファイルパス、capture 対象情報を最終工程まで保持）
 - 複数REQ対応（case-ready の確定結果から複数 REQ doc または scale:large 検出時、確定済みの Issue 構造に従う）
 - 停止条件の検出（停止時タイミング情報の追記。11項目の停止条件いずれかを検出時、実行停止。人間に留保された判断（REQ-096-005）の新規確定では Root Case へ req-define 再合意を要旨とする報告をコメントへ記録する）
@@ -144,6 +144,8 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 ## 複数 execution_unit 並列 orchestration（REQ-006、現行の責務体制は DEC-073（DEC-038/039 が補完））
 
 詳細は references/parallel-orchestration.md を参照（遅延読み込み）。
+
+共有 active Issue task 数の上限（現行 5）と stage 3 の委譲起動間隔（10 秒）の値は本 Design が所有し（DEC-075 決定2。runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script（slot_queue、preparation）が強制する。stage 3 の委譲では、配布スキルの本文は Script が返す 1 件を起動する指示と停止条件のみを持つ。stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の各委譲は background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。この起動方法は REQ-125-003 のモデル提供者への瞬間的な起動集中の抑制と待機だけの往復の排除を満たす（整合の説明は runtime-execution-model「runtime 制御ループ」節）。
 ## 子 task 中断回復パス（v2:ADR-0138, REQ-002）
 
 詳細は references/task-recovery.md を参照（遅延読み込み）。
@@ -157,7 +159,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 
 複数 Issue の工程境界または投入バッチ境界では、起動時対象の安定識別子、Root Case、関連 Issue/PR 番号、適用可能な `.agentdev/` 状態ファイルと git 側の参照、再開入口を引き渡す。新規セッションは当該正規状態から最早の未収束段階を再構成し、完了済み対象を再実行せず、稼働中のタスクを二重起動しない。case-ready 後の再開は削除された draft/RU に依存しない。実行中や未確認を収束と扱わず、ハンドオフを完了報告に置換しない。
 
-工程の子結果には [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を使う。待機は現行の起動間隔、最初の起動、共有枠およびスロット型補充を維持し、既存処理との同一ターンまたは実行側スケジューリングに組み合わせる。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない。
+工程の子結果には [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を使う。待機は、stage 3 では投入制御の Script が強制する現行の起動間隔・最初の起動・共有枠・スロット型補充を、stage 1・2・4 では各委譲を background で起動し、その起動が成立したことを受けて次の委譲を起動する方式を維持し（「複数 execution_unit 並列 orchestration」節）、既存処理との同一ターンまたは実行側スケジューリングに組み合わせる。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない。
 
 ## 停止状態
 

@@ -83,8 +83,8 @@ case-close は統合・クローズ工程の読取・検証の実作業（PR 差
 
 ## 副作用
 
-- GitHub API: squash merge（Custom Tool `agentdev_gh` の pr_merge、リトライ最大5回、フォールバック手順あり）、Issue クローズ（Custom Tool `agentdev_gh` の issue_close、reason: completed）、Issue 本文更新（Custom Tool `agentdev_gh` の issue_update、VERIFY 付き）、mergeable 状態取得（Custom Tool `agentdev_gh` の pr_mergeable、squash merge 前の mergeable UNKNOWN ポーリング、REQ-031-017、最大60秒・10秒間隔）
-- git 操作: `git pull --ff-only`、`git fetch origin main:main`（非 main ブランチ占有時の代替同期、REQ-031-008）、`git add` / `git commit` / `git push`（`.agentdev/` 配下、明示パスステージング。並行 Case git 規律は REQ-030-017）
+- GitHub API: squash merge（Custom Tool `agentdev_gh` の pr_merge。一時的失敗への上限付き再試行は Custom Tool のコードが担い、契約は Custom Tool 操作契約 Design が所有）、Issue クローズ（Custom Tool `agentdev_gh` の issue_close、reason: completed）、Issue 本文更新（Custom Tool `agentdev_gh` の issue_update、VERIFY 付き）、mergeable UNKNOWN のポーリング（squash merge 前。間隔 10 秒・最大 30 回。値は本 Design が所有し、機械工程の Script の入力と既定値が強制する。REQ-032-012）
+- git 操作: `git pull --ff-only`、`git fetch origin main:main`（非 main ブランチ占有時の代替同期、REQ-032-013）、`git add` / `git commit` / `git push`（`.agentdev/` 配下、明示パスステージング。並行 Case git 規律は REQ-030-017）
 - worktree / ローカルブランチ削除: `agentdev-git-worktree` 手順に従う。リモートブランチ削除は GitHub の deleteBranchOnMerge 自動削除に委譲し case-close は実行しない（REQ-032-029、REQ-009-052）
 - capture 回収: PR 本文から intake / learning を分離回収し `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/inbox/` へ保存
 - deviation capture（自工程）: case-close 実行中に実観測した deviation を agentdev-workflow-learning-promote skill または
@@ -187,16 +187,16 @@ case-run 側の事前検査とは独立に実施する。検証手段との対�
 
 - QG-4（Final Acceptance Gate）: 前提確認で Issue 本文の完了条件チェックボックスを最終評価、更新
 - チェックボックス事後確認: 更新後に Issue 本文を再読込し全 `- [ ]` が `[x]` に反映されたことを確認（最大2回）
-- Squash merge リトライ: 最大5回（5秒待機付き）
-- mergeable UNKNOWN ポーリング（REQ-031-017）: squash merge 前に Custom Tool `agentdev_gh` の pr_mergeable で mergeable・mergeStateStatus 状態を事前確認、UNKNOWN 時は最大60秒（10秒間隔）でポーリング、上限超過時はマージ中止・構造化エラー停止
-- git main 同期リスク事前検出（REQ-031-008）: `git pull --ff-only` 直前に worktree 状態・並列実行 ref lock 競合・非 main ブランチ占有の3リスクを事前検出、検出時に安全な代替同期手順（直列化待機、`git fetch origin main:main`）を選択
+- Squash merge の一時的失敗: Custom Tool `agentdev_gh` の pr_merge が、一時的失敗と判定できた場合に限り上限付きで再試行する（再試行する失敗の範囲と上限は Custom Tool 操作契約 Design が所有）。検証未了のまま成功を返さない
+- mergeable UNKNOWN ポーリング（REQ-032-012）: squash merge 前に機械工程の Script が mergeable・mergeStateStatus 状態を確認し、UNKNOWN の場合は間隔 10 秒・最大 30 回でポーリングする。上限超過時はマージ中止・要判断として停止し（Script は warn と終了コード 2 の報告を返す）、CONFLICTING 遷移時はコンフリクト解消 rebase パスへ分岐する
+- git main 同期リスク事前検出（REQ-032-013）: `git pull --ff-only` 直前に worktree 状態・並列実行 ref lock 競合・非 main ブランチ占有の3リスクを事前検出、検出時に安全な代替同期手順（直列化待機、`git fetch origin main:main`）を選択
 - 出力制約: 成果物本文（PR本文、commit message）は verbatim で返す（別途成果物パス、根拠、親判断事項は圧縮）
 - 結果状態分離報告: GitHub側、`.agentdev` 永続化、ローカルブランチ削除状態を独立して報告。報告次元の定義はローカルブランチ削除状態に確定し、remote ブランチの削除は GitHub 側の deleteBranchOnMerge 自動削除であり ADF の保証対象外
 
 ## 停止状態
 
 - QG-4 前提確認で完了条件チェックボックスの未完了（`- [ ]` 残存）を検出した場合（評価エラーで停止する。部分的なチェック済み化は行わない）。
-- mergeable UNKNOWN ポーリング上限超過時（マージ中止、構造化エラー停止）。
+- mergeable UNKNOWN ポーリング上限超過時（マージ中止、要判断として停止する。機械工程 Script は warn と終了コード 2 の報告を返し、マージへ進まない）。
 - squash merge のコンフリクトが rebase で解消不能な場合（実装変更を伴う解消は行わず、case-auto レベル判断へエスカレーションして停止）。
 - 最終 Wave で完了条件が残る場合（Epic クローズせずエラー停止、残 Wave 通知へ整理）。
 - worktree、ローカルブランチ削除のリトライ上限超過時（`prune` と復元を実施し、削除失敗を報告して停止。リトライ上限条項はローカルブランチ・worktree 削除に適用される）。

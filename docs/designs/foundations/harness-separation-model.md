@@ -6,6 +6,7 @@ updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-001-031, REQ-001-032 -->
 <!-- ADF-COVERS(implementation): REQ-011-018 -->
+<!-- ADF-COVERS(design): REQ-125-023 -->
 
 # harness 分離モデル
 
@@ -57,13 +58,14 @@ AgentDevFlow 配布物と harness 実行制御の責務分離モデルを定義�
 
 ### harness 側（実行制御）
 
-実行エージェント選定、起動方法、実行制御パラメータは harness の責務として配置する。
+実行エージェント選定、起動方法、実行制御パラメータは harness の責務として配置する。エージェント名、モデル名、agent 起動の timeout 値・再試行回数・起動 API 等の harness 固有の実行制御（REQ-029-007）は引き続き配布物が固定しない委譲領域である。配布スキルの本文（SKILL.md・`references/`）には、並列数上限・起動間隔・ポーリング秒数・リトライ回数・timeout 等の実行制御パラメータを数値として記載しない。外部システム（GitHub API 等）への決定的な待機・再試行は ADF 側のコードが担う。ADF が契約として所有する論理的な実行制御（stage 3 の共有 active Issue task 数の上限等、DEC-075）は値を当該 command Design が所有し、投入制御の Script が強制する。
 
 - プロジェクトルート `AGENTS.md`: harness 選定、エージェント型指定
-- 各 skill の `references/<topic>.md`: skill 固有の実行制御具体（エージェント型名、起動方法、timeout、並列度、再試行等）
+- 各 skill の `references/<topic>.md`: skill 固有の起動方法のノート（エージェント型名、起動方法）。実行制御パラメータの数値は置かない
+- 各 skill の `scripts/` と Custom Tool（`agentdev-gh`）のコード: 外部システムへの決定的な待機・再試行（GitHub API の一時的失敗への上限付き再試行、mergeable 状態のポーリング等）。間隔・回数の値は当該操作の Design が所有し、コードの入力または既定値が強制する。配布スキルの本文は呼出しのみを持つ
 
-上記 harness 側の実行制御は、「harness execution mechanism」（agent 起動、background task、並列実行、context 管理）として ADF 規範所有対象外である（REQ-011-018）。
-本 Design は harness execution mechanism の境界宣言のみを所有し、起動 API、並列数、timeout 等の具体は各 skill の `references/` へ集約する。
+上記のうち harness 固有の実行制御は、「harness execution mechanism」（agent 起動、background task、並列実行、context 管理）として ADF 規範所有対象外である（REQ-011-018）。
+本 Design は harness execution mechanism の境界宣言のみを所有し、起動 API、timeout 等の具体は各 skill の `references/` へ集約し、決定的な待機・再試行は各 skill の `scripts/` または Custom Tool のコードへ集約する。
 external execution boundary（外部バックエンド接続）は REQ-011 が正規所有する（REQ-011-017）。
 
 並列可否、処理単位間の依存関係、合流条件は ADF が判定し、並列起動は実行基盤が担う（DEC-073、DEC-039）。
@@ -97,7 +99,7 @@ bg task API、実行エージェント選定、実行担当サブエージェン
 `agentdev-workflow-case-run` skill が本モデルの参照実装である。
 
 - `SKILL.md`: 業務ワークフロー契約（result 4状態契約、test-fix ループ、worktree 隔離、Findings 配置等）
-- `references/harness-delegation.md`: harness 固有の実行制御具体
+- `references/`: 起動方法など harness 固有のノート（実行制御パラメータの数値は持たない。ファイル構成は SKILL.md の条件分岐表が正）
 
 `agentdev-workflow-req-define` も同じ分離モデルに従い、アーキテクチャ助言の相談の契約を `SKILL.md` に、起動方法の詳細を `references/architecture-review-delegation.md` に置く。
 
@@ -118,7 +120,7 @@ Custom Tool（`agentdev-gh`）とガードはこの境界の OpenCode 側実装�
 | 配布物側に残す | harness 側へ分離 |
 |---|---|
 | サブエージェントへの委譲ステップ（業務ワークフロー契約） | サブエージェントの具体名、起動方法 |
-| result 契約、ラベル構造、分類権限 | timeout、並列度、再試行等の実行制御パラメータ |
+| result 契約、ラベル構造、分類権限 | agent 起動の timeout、harness の並列度制限、agent 起動の再試行等の harness 固有の実行制御パラメータ（外部システムへの決定的な待機・再試行と、ADF が契約として所有する論理的な上限は含まない） |
 | 進行条件、停止条件、永続成果物、QG | harness 起動失敗の解析、救済手順 |
 
 ## 配布 docs の制約

@@ -63,13 +63,17 @@ tag・branch の lifecycle role 別サブ表:
 状態機械の遷移 predicate に含めない実行制御を runtime 制御ループとして本 Design 側に位置づける。
 
 - 再試行カウンタ: コンフリクト解消 Level 2/3 の試行回数、委譲の再試行回数。ローカル一時状態として保持し、durable enum に含めない
-- 外部状態ポーリング: mergeable UNKNOWN のポーリング等。外部システムの非同期値を待つループであり、遷移 predicate とは区別する
-- 起動間隔と active 枠: 並列委譲の起動間隔（10 秒）の実行安全境界と、1 回の case-auto orchestration の stage 3 全体で共有される active Issue task 数の上限（現行 5、数値は case-auto Design が所有）を区別して管理する。起動数と active 数は区別し、空き枠補充により起動は実行進行中に継続する（REQ-034-027、REQ-034-040、DEC-075）
+- 外部状態ポーリング: mergeable UNKNOWN のポーリング等。外部システムの非同期値を待つループであり、遷移 predicate とは区別する。間隔・回数の値は当該操作の Design が所有し、当該操作を所有する Script または Custom Tool のコードが強制する
+- 起動間隔と active 枠: stage 3（case-run の実行委譲）の並列委譲の起動間隔（10 秒）の実行安全境界と、1 回の case-auto orchestration の stage 3 全体で共有される active Issue task 数の上限（現行 5、数値は case-auto Design が所有）を区別して管理する。起動数と active 数は区別し、空き枠補充により起動は実行進行中に継続する（REQ-034-027、REQ-034-040、DEC-075）
 - 空き枠補充: 各 Epic の現在 Wave と Standard Issue を横断した候補認識と、実行上の安全条件を満たす候補への補充（横断補充は best-effort でなく必須）。最初に起動した全 task の完了を待つ固定 batch 方式を取らない（REQ-034-040）
 - 状態管理: Issue 実行の状態を pending、ready、active、実行結果確定で区別して管理する（REQ-034-041）
 - 再開: 既存 active task を計上し、同一 Issue の二重起動と上限超過を防ぐ。状態不明の task は終了確認まで実行枠を解放せず、完了済み Issue を未完了に戻さない（REQ-034-041）
 - 統合処理: 統合処理（マージ・クローズ相当）は active Issue task の実行枠を消費しないが、共有書き込みの直列化点として扱う（REQ-034-042）
 - 論理上限と harness 制限の切り離し: active Issue task 数の論理上限は ADF 契約として所有する。harness の同時起動制限（bg task API 上限等）は adapter・実装制約（キューイング・バンドリング等）であり、論理上限の値の根拠としない。構成不変性の検証に多数の同時実行を要しない（DEC-075）
+
+active Issue task 数の上限の値、stage 3 の起動間隔の値、および stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の起動方法は、いずれも case-auto Design が所有する（DEC-075 決定2。所有の宣言は同 Design「複数 execution_unit 並列 orchestration」節）。stage 1・2・4 の起動方法は、各委譲を background で起動し、前の委譲の起動成立を受けて次の委譲を起動する方式であり（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）、起動が成立したことは委譲の起動の呼出しが受理応答（起動済みの委譲を識別する応答）を返したことで判定する。stage 1・2・4 の起動間隔を数値で保証しない。上限と起動間隔の数値は投入制御の Script が強制し、配布スキルの本文には記載しない（stage 3 の委譲では、本文は Script の呼出しと停止条件のみを持つ）。
+
+stage 1・2・4 の起動方法と REQ-125-003 との整合: REQ-125-003 は並列委譲について、モデル提供者への瞬間的な起動集中の抑制と、待機だけの往復の排除を求める。起動集中の抑制は、stage 3 では投入制御の Script が強制する起動間隔が担い、stage 1・2・4 では前の委譲の起動成立を受けて次の委譲を background で起動する方式（完了は待たない）が担う（1 回のツール呼び出しでの複数委譲の一括起動は禁止事項として case-auto が保持する）。待機だけの往復の排除は、stage 1・2・4 に数値による待機を置かず、起動の成立確認だけで次の起動へ進めることで満たす。必要な委譲、独立した検証、並列実行の安全境界（active Issue task 数の上限、stage 間の fan-in、並列起動不能時の停止）は維持する。
 
 ## fail-closed 適用範囲
 
