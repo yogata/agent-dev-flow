@@ -14,6 +14,7 @@ import {
 } from "./contracts.ts";
 import type { GhRunner, GhRunnerRequest } from "./runner.ts";
 import type { OperationSpec, ValidateOutcome } from "./engine.ts";
+import { defaultMergeRetryClock, type MergeRetryClock } from "./merge-retry.ts";
 import { validateOperationInput } from "./operation-catalog.ts";
 
 /**
@@ -71,6 +72,26 @@ async function readPr(
 
 function parsePrState(v: unknown): "open" | "closed" | "merged" | null {
   if (v === "open" || v === "closed" || v === "merged") return v;
+  return null;
+}
+
+// マージ直後の merged 状態には読み取り伝播遅延があり得るため、verify は
+// 短い待機付きの上限付き再照合で吸収する（release_create の VERIFY 再照合と同型）。
+const MERGE_VERIFY_DELAYS_MS = [400, 1200, 2500];
+
+async function readBackMergedPr(
+  runner: GhRunner,
+  number: number,
+  clock: MergeRetryClock,
+): Promise<Record<string, unknown> | null> {
+  for (let attempt = 0; attempt <= MERGE_VERIFY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) {
+      await clock.sleep(MERGE_VERIFY_DELAYS_MS[attempt - 1] ?? 0);
+    }
+    const pr = await readPr(runner, number);
+    if (pr === null) continue;
+    if (parsePrState(pr.state) === "merged") return pr;
+  }
   return null;
 }
 
@@ -240,12 +261,12 @@ const prMergeSpec: OperationSpec = {
     if (payload.merged !== true) return null;
     return { operation: "pr_merge", number: prNumber(number), merged: true };
   },
-  async verify(runner, request, success, payload) {
+  async verify(runner, request, success, payload, clock = defaultMergeRetryClock()) {
     const req = request as Extract<GhToolRequest, { operation: "pr_merge" }>;
     const merged = success as Extract<GhToolSuccess, { operation: "pr_merge" }>;
     if (merged.number !== req.number) return false;
-    const pr = await readPr(runner, req.number);
-    if (pr === null || parsePrState(pr.state) !== "merged") return false;
+    const pr = await readBackMergedPr(runner, req.number, clock);
+    if (pr === null) return false;
     const readCommit = str(pr.mergeCommit);
     const replyCommit = isRecord(payload) ? str(payload.mergeCommit) : null;
     if (req.commitHash !== undefined && readCommit !== null && readCommit !== req.commitHash) {

@@ -49,6 +49,11 @@ implementation:
     - REQ-114-010
     - REQ-114-016
     - REQ-011-035
+    - REQ-125-023
+    - REQ-125-024
+  src/common/tools/agentdev-gh/merge-retry.ts:
+    - REQ-125-023
+    - REQ-125-024
   src/common/tools/agentdev-gh/specs-issue.ts:
     - REQ-052-018
     - REQ-011-022
@@ -60,6 +65,7 @@ implementation:
     - REQ-083-005
     - REQ-011-034
     - REQ-011-035
+    - REQ-125-023
   src/common/tools/agentdev-gh/specs-release.ts:
     - REQ-114-010
     - REQ-114-016
@@ -120,3 +126,5 @@ verification:
     - REQ-114-016
     - REQ-011-034
     - REQ-011-035
+  src/common/tools/agentdev-gh/tests/merge-retry.test.ts:
+    - REQ-125-023

@@ -27,6 +27,7 @@ import {
   type OperationCatalogEntry,
 } from "./contracts.ts";
 import { defaultCloseAcceptanceIo, type CloseAcceptanceIo } from "./close-acceptance.ts";
+import { defaultMergeRetryClock, type MergeRetryClock } from "./merge-retry.ts";
 import { isValidRepoSlug } from "./repo-resolution.ts";
 import type { GhRunner, GhRunnerFailureClass, GhRunnerRequest } from "./runner.ts";
 
@@ -200,6 +201,11 @@ export interface OperationDeps {
   readonly closeAcceptanceIo: CloseAcceptanceIo;
   /** 前提検証の実行コンテキスト（省略時は process.cwd()。worktree コンテキスト解決の検査に注入する）。 */
   readonly cwd?: string;
+  /**
+   * pr_merge の VERIFY 再照合（merged 読戻しの伝播遅延吸収）の待機 clock。
+   * 省略時は既定実装。テストは待機回数を記録する偽実装を差し込める。
+   */
+  readonly mergeVerifyClock?: MergeRetryClock;
 }
 
 /** 前提検証の不成立（構造化失敗。contingency は engine が操作カタログから付与する）。 */
@@ -237,6 +243,7 @@ export interface OperationSpec {
     request: GhToolRequest,
     success: GhToolSuccess,
     payload: unknown,
+    clock?: MergeRetryClock,
   ) => Promise<boolean>;
 }
 
@@ -327,7 +334,8 @@ export async function executeOperation(
   }
   let verified: boolean;
   try {
-    verified = await spec.verify(env.runner, validated.request, success, run.payload);
+    const verifyClock = deps?.mergeVerifyClock ?? defaultMergeRetryClock();
+    verified = await spec.verify(env.runner, validated.request, success, run.payload, verifyClock);
   } catch (e) {
     return fail(
       spec.operation,
