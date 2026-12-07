@@ -128,4 +128,3 @@ verification:
     - REQ-011-035
   src/common/tools/agentdev-gh/tests/merge-retry.test.ts:
     - REQ-125-023
-    - REQ-125-024
