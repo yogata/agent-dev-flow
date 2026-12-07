@@ -107,6 +107,7 @@ verification:
     - REQ-099-031
     - REQ-099-034
     - REQ-099-035
+    - REQ-002-009
   src/opencode/plugins/agentdev-gh-tool/tests/four-combination.test.ts:
     - REQ-099-007
   src/senpi/tools/agentdev-gh-tool/tests/four-combination.test.ts:

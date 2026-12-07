@@ -34,7 +34,7 @@
 // git clone and rejected (also asserted below).
 
 // ADF-COVERS(verification): REQ-050-004, REQ-050-005, REQ-050-006
-// ADF-COVERS(verification): REQ-052-007
+// ADF-COVERS(verification): REQ-052-007, REQ-009-018
 // ADF-COVERS(verification): REQ-009-040
 // ADF-COVERS(verification): REQ-099-036, REQ-099-037, REQ-099-038, REQ-099-039
 // ADF-COVERS(verification): REQ-099-040

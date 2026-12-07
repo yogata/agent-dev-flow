@@ -61,6 +61,7 @@ verification:
     - REQ-099-010
     - REQ-099-011
     - REQ-099-012
+    - REQ-009-019
   scripts/self/release/install-check-mechanical-prerequisites.Tests.ps1:
     - REQ-009-053
     - REQ-009-054
@@ -74,6 +75,7 @@ verification:
     - REQ-099-040
   scripts/self/release/stale-cleanup-behavior.Tests.ps1:
     - REQ-099-038
+    - REQ-009-020
   scripts/self/release/scripts-layout.test.ts:
     - REQ-009-009
     - REQ-050-001
