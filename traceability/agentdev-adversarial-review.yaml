@@ -1,5 +1,13 @@
 component: agentdev-adversarial-review
 implementation:
+  src/common/skills/agentdev-adversarial-review/references/adversarial-review-conventional-flow.md:
+    - REQ-014-016
+    - REQ-125-016
+  src/common/skills/agentdev-adversarial-review/references/caller-integration-procedure.md:
+    - REQ-014-013
+    - REQ-014-014
+    - REQ-014-015
+    - REQ-125-016
   src/common/skills/agentdev-adversarial-review/references/review-strategy-detail.md:
     - REQ-125-013
 design:

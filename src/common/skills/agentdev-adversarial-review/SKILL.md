@@ -57,6 +57,7 @@ stream 運用と審議状態の実装詳細は [review-strategy-detail.md](refer
 | 対称的相互反証、finding と正規結果の形式 | [references/adversarial-review-protocol.md](references/adversarial-review-protocol.md) |
 | 合意候補管理と convergence audit、完了条件、出力契約 | [references/consensus-and-output.md](references/consensus-and-output.md) |
 | 自律審議とユーザー質問、サブエージェント利用と重複統合、semantic stagnation 制御 | [references/deliberation-operations.md](references/deliberation-operations.md) |
+| caller integration 共通実行手続（発動条件判定と review 呼出、結果反映、unresolved 争点の残存、従来フロー、副作用境界と委譲契約、参照契約） | [references/caller-integration-procedure.md](references/caller-integration-procedure.md) |
 
 ## 副作用境界と責務分界
 

@@ -15,6 +15,19 @@ type Unit = {
 
 const UNITS: Unit[] = [
   {
+    skillDir: "src/common/skills/agentdev-adversarial-review",
+    entryDocs: ["src/common/skills/agentdev-adversarial-review/SKILL.md"],
+    splitDocs: [
+      "src/common/skills/agentdev-adversarial-review/references/adversarial-review-conventional-flow.md",
+      "src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md",
+      "src/common/skills/agentdev-adversarial-review/references/caller-integration-procedure.md",
+      "src/common/skills/agentdev-adversarial-review/references/consensus-and-output.md",
+      "src/common/skills/agentdev-adversarial-review/references/deliberation-operations.md",
+      "src/common/skills/agentdev-adversarial-review/references/review-strategy.md",
+      "src/common/skills/agentdev-adversarial-review/references/review-strategy-detail.md",
+    ],
+  },
+  {
     skillDir: "src/common/skills/agentdev-workflow-case-run",
     entryDocs: [
       "src/common/skills/agentdev-workflow-case-run/SKILL.md",
@@ -34,7 +47,7 @@ const UNITS: Unit[] = [
       "src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md",
       "src/common/skills/agentdev-workflow-case-run/references/traceability-usage.md",
       "src/common/skills/agentdev-workflow-case-run/references/verify-only-closure.md",
-      "src/common/skills/agentdev-workflow-case-run/references/adversarial-review-conventional-flow.md",
+      "src/common/skills/agentdev-workflow-case-run/references/adversarial-review-insertion.md",
       "src/common/skills/agentdev-workflow-case-run/references/category-design.md",
       "src/common/skills/agentdev-workflow-case-run/references/delegation-instruction-discipline.md",
       "src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md",
