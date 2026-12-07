@@ -237,9 +237,15 @@ export function collectTargets(repoRoot: string, projection: Projection): Artifa
     // and src/antigravity under these fixed area names.
     scanParents.push([
       path.join(".agents", "agentdev"),
-      (name: string) =>
-        name === "common" || name === "senpi" || name === "codex" || name === "antigravity",
+      (name: string) => name === "senpi" || name === "codex" || name === "antigravity",
     ]);
+    // The `common` copy mirrors the canonical tree, so it is enumerated by
+    // the source distribution collection rather than as a whole area.
+    scanParents.push(
+      [path.join(".agents", "agentdev", "common", "commands"), (name: string) => name === "agentdev"],
+      [path.join(".agents", "agentdev", "common", "skills"), shippableSkills],
+      [path.join(".agents", "agentdev", "common", "tools"), shippableDistribution],
+    );
   }
   for (const [rel, accept] of scanParents) {
     const parent = path.join(repoRoot, rel);

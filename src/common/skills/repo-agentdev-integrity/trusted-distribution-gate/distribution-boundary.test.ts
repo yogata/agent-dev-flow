@@ -1692,6 +1692,48 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  test("installed common copy is enumerated by the source distribution collection, not as a whole area", () => {
+    const root = makeTempRepo();
+    try {
+      const commonCopy = path.join(root, ".agents", "agentdev", "common");
+      const write = (rel: string, text: string) => {
+        const file = path.join(commonCopy, ...rel.split("/"));
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text, "utf-8");
+      };
+      write("README.md", "# common\nREQ-001 producer metadata\n");
+      write("VERSION", "1.0.0\n");
+      write("guards/gh-write/guard.ts", "export {};\n");
+      write("skills/repo-local-skill/SKILL.md", "# repo-local\nREQ-001 producer metadata\n");
+      write("skills/agentdev-demo/references/guide.md", "# guide\n");
+      write("commands/agentdev/req-define.md", "# req-define\n");
+      write("commands/agentdev-other/other.md", "# other\nREQ-001 producer metadata\n");
+      write("tools/agentdev-demo-tool/engine.ts", "export {};\n");
+      write("tools/repo-local-tool/engine.ts", "export {};\nREQ-001 producer metadata\n");
+
+      const listing = collectTargets(root, "link").textFiles.map((f) => f.replace(/\\/g, "/"));
+      const inCommonCopy = listing.filter((f) => f.includes("/.agents/agentdev/common/"));
+      expect(inCommonCopy.some((f) => f.endsWith("/common/skills/agentdev-demo/references/guide.md"))).toBe(true);
+      expect(inCommonCopy.some((f) => f.endsWith("/common/commands/agentdev/req-define.md"))).toBe(true);
+      expect(inCommonCopy.some((f) => f.endsWith("/common/tools/agentdev-demo-tool/engine.ts"))).toBe(true);
+      expect(inCommonCopy.length).toBe(3);
+
+      const texts = collectTargets(root, "link").textFiles.map((f) => fs.readFileSync(f, "utf-8"));
+      const gate = decideProjection(
+        collectTargets(root, "link").textFiles.map((filePath, i) => ({
+          filePath,
+          text: texts[i] ?? "",
+          projection: "link" as const,
+        })),
+        "link",
+        DEFAULT_DETECTOR_CONFIG,
+      );
+      expect(gate.gate.pass).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
 
 // =============================================================================
