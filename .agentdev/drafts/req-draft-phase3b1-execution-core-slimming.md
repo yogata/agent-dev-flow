@@ -14,44 +14,22 @@ work_type: feature
 scale: large
 
 summary: |
-  Phase 3b-1 として、実行コア 4 スキル（agentdev-workflow-case-auto、agentdev-workflow-case-run、agentdev-workflow-case-close、agentdev-git-worktree）から、ハーネス・CLI へ委譲すべき実行制御、配布先に存在しない空参照、稀事象パッチ、横断重複、連番機械分割、一般 Git 知識の焼き直しを一掃し、「入力・安全境界（不可逆リスク）・成果物契約（What）」のみの簡潔な構成へ刷新する。実行制御パラメータ（並列数上限・起動間隔・ポーリング間隔・リトライ回数）をプロンプト本文から除去し、実行に必須な決定論的待機（mergeable UNKNOWN ポーリング、一時エラーリトライ）は agentdev-gh または case-close スクリプトのコード内部にテスト付きで閉じ込める。4 スキルの Markdown 合計を現状 606.6 KB（92 ファイル）から 150 KB 以下・25 ファイル以下へ縮小し、Design「…」等の空参照と連番機械分割ファイルを 0 件にする。関連テスト・投影・Design・traceability を同期する。新たな Decision は設けず、REQ-125 へ 2 行を追記し、既存 Design 11 文書 19 箇所を更新する。6 件の未解決判断（UQ-01〜UQ-06）が残るため case-auto は起動しない。
+  Phase 3b-1 として、実行コア 4 スキル（agentdev-workflow-case-auto、agentdev-workflow-case-run、agentdev-workflow-case-close、agentdev-git-worktree）から、ADF の Design と投入制御の Script へ移譲すべき実行制御、配布先に存在しない空参照、稀事象パッチ、横断重複、連番機械分割、一般 Git 知識の焼き直しを一掃し、「入力・安全境界（不可逆リスク）・成果物契約（What）」のみの簡潔な構成へ刷新する。実行制御パラメータ（並列数上限・起動間隔・ポーリング間隔・リトライ回数）をプロンプト本文から除去し、実行に必須な決定論的待機（mergeable UNKNOWN ポーリング、一時エラーリトライ）は agentdev-gh または case-close スクリプトのコード内部にテスト付きで閉じ込める。pr_merge の一時的失敗の再試行は、5xx と送信前接続失敗（5 秒間隔・最大 5 回）と、レート制限による 403・429（retry-after の待ち時間、なければ 60 秒を 1 回）の 2 系とする。4 スキルの Markdown 合計を現状 606.6 KB（92 ファイル）から 150 KB 以下・25 ファイル以下へ縮小し、Design「…」等の空参照と連番機械分割ファイルを 0 件にする。adversarial-review の caller 共通実行手続の共通部は agentdev-adversarial-review 配下へ移設する。関連テスト・投影・Design・traceability を同期する。新たな Decision は設けず、REQ-125 へ 2 行を追記し、既存 Design 11 文書 20 箇所を更新する。未解決判断 6 件は利用者が 2026-12-08 にすべて確定し、auto_ready は true である。
 
 auto_gate:
-  auto_ready: false
-  unresolved_questions:
-    - |
-      UQ-01 並列数上限（active Issue task 枠 5）と起動間隔（10 秒）の値の正規所有者。RU は AG-002(1) のとおり「ハーネスへ委譲」と定めるが、DEC-075 決定2・3 は「論理上限は ADF 契約として所有し、数値は case-auto Design が所有」と定め、値は既にコード（slot_queue.ts、preparation.ts）が強制している。どの案でも配布スキルの本文から数値は削除する。A1（推奨）: RU の「ハーネスへ委譲」を「ADF の Design と投入制御の Script へ移譲」と読み替える。DEC-075 を温存し、REQ・Decision の変更はない。A0（RU 原文どおり）: 論理上限を廃止して harness の同時起動制限に委ねる。DEC-075 決定2・3 を置換する新 Decision、REQ-034-027・040・041・050 の UPDATE、上限制御コード（slot_queue）の削除が伴い、active Issue task 数の実行安全境界は失われる。A2: DEC-075 を置換して「値はコードが所有」とする新 Decision と、REQ-034-027・050 の UPDATE が伴う。
-    - |
-      UQ-02 「一括起動ブロック禁止」「逐次フォールバック禁止」を RU の削除対象どおり完全に削除するか、停止条件・禁止事項の 1 行として残すか。完全削除すると REQ-034-028（並列起動不能時は同期逐次実行へ切替えず停止）、REQ-034-044（同一ツール呼び出し一括ブロックでの複数起動禁止）、DEC-042 決定1 をプロンプトから実装できなくなる。B1（推奨）: 数値と手順を削除し、停止条件・禁止事項の 1 行のみ残す（REQ・Decision 変更なし）。B2: 完全削除する。REQ-034-028・044・045 の UPDATE、DEC-042 の置換、parallel-orchestration.md の停止理由分類「並列起動不能」の処理が伴う。
-    - |
-      UQ-03 stage 1・2・4（case-open・case-ready・case-close の委譲）の起動間隔。投入制御のコード経路（preparation.ts の plan）は stage 3（case-run の実行委譲）にのみ存在し、stage 1・2・4 の 10 秒間隔はプロンプトのみが担う。プロンプトから数値を除した後の扱いを選ぶ。C1（推奨）: 間隔は stage 3 のコード契約とし、stage 1・2・4 は各委譲を background で起動し、起動が成立したことを受けてから次の委譲を起動する（完了は待たない）。これは stage 1・2・4 から数値による起動間隔を除く挙動変更であり、Design 変更のみで済む。C2: plan を全 stage の委譲に拡張し、10 秒間隔をコードで強制する（実装範囲の拡大、REQ 変更なし）。
-    - |
-      UQ-04 RU が「過剰なマイクロマネジメント」として削除対象に挙げた「単一ファイル確認の親子線引き」「サマリ 8 項目・1,500 文字目安」「生ログ読戻し抑止」は、REQ-125-009、REQ-125-001、REQ-125-010 の実装本文である。D1（推奨）: 各規則を正規所有 1 箇所に 1 行で残し、他スキルの再述と 8 項目の列挙を削除する（REQ 変更なし）。D2: プロンプトから完全削除する。REQ-125-001・009・010 と REQ-034-024 の UPDATE、delegation-contracts Design「親セッション向け委譲結果サマリ」の UPDATE が伴い、子からの返却サイズと親の読戻しを抑える統制が失われる。
-    - |
-      UQ-05 adversarial-review の caller 共通実行手続（case-run の references/adversarial-review-integration.md、118 行）の移設先。RU は「所有スキル 1 箇所」を求めるが、対象外の req-define と case-open が当該ファイルをパスで参照している。E1（推奨）: 共通部のみ agentdev-adversarial-review 配下へ移設し、case-run 固有部（実装方針形成、blocked 遷移）は case-run に残す。呼出元の修正は対象外スキルの 5 行（req-define の 3 箇所、case-open の 2 箇所）と traceability sidecar に限る。E2: 当該ファイルは現状維持とし、移設を Phase 3b-2・Phase 4 に委ねる（RU 対象2 の横断重複の削除を一部先送りする。case-run の references は 6 ファイルのまま残る）。
-    - |
-      UQ-06 到達目標の 150 KB と必須規範の保持が両立しない場合の優先順位。他文書やテストが名前で参照する references ファイル（case-auto 2、case-run 6〔UQ-05 で E1 なら 5〕、case-close 3、git-worktree 2）と SKILL.md 4 件を現寸のまま残すだけでも、レビュー時の試算では 154,022 B（E1 なら 142,835 B）となり、目標の 153,600 B に対する余裕はほぼない（試算は全文未読のため未確定）。G1（推奨）: 150 KB を堅持し、各 Wave の完了時点でスキルごとに測定して最終 Wave の前に残量を報告し、収束に追加の Wave を要する場合はその時点で再相談する。G2: 予備の上限を事前に承認し、残りを Phase 3b-2 に委ねる（完了は確実、削減率は低下。予備の上限の値は利用者が決める）。
+  auto_ready: true
+  unresolved_questions: []
   unresolved_conflicts: []
   out_of_repo_operations: []
-  stop_reasons:
-    - |
-      UQ-01〜UQ-06 が未解決のため case-auto を起動しない。利用者が各 UQ の案を選択した後に req-define を再実行して本 draft を確定する。
-    - |
-      AG-002(1) の「ハーネスへ委譲」の解釈は UQ-01 で確定する。ACT-DESIGN-001、003、004、015、016 の content は UQ-01（A1）と UQ-03（C1）の推奨案で記述している。A0、A2 または C2 を選択した場合は AG-002 と該当する content を組み直す。
-    - |
-      UQ-02 で B2、UQ-04 で D2 を選択した場合は REQ-034、REQ-125、DEC-042、delegation-contracts Design の UPDATE が新たに必要となるため、artifact_actions を組み直す。
-    - |
-      UQ-05 で E1 を選択した場合は agentdev-adversarial-review、agentdev-workflow-req-define、agentdev-workflow-case-open 配下への変更が realization_actions に加わる。
-    - |
-      UQ-06 で G2 を選択した場合は ACT-REQ-001 の REQ-125-024 の上限値を組み直す。
+  stop_reasons: []
 
 agreed_items:
   - id: AG-001
     content: |
-      実行コア 4 スキル（agentdev-workflow-case-auto、agentdev-workflow-case-run、agentdev-workflow-case-close、agentdev-git-worktree。現在 92 ファイル・606.6 KB）から、ハーネス・CLI へ委譲すべき実行制御、配布先に存在しない空参照、稀事象パッチ、横断重複、連番機械分割、一般 Git 知識の焼き直しを一掃し、「入力・安全境界（不可逆リスク）・成果物契約（What）」のみの簡潔な構成へ刷新する。3b-1 で実行ループ自身を大幅に軽量化し、後続の Phase 3b-2（case-open / case-ready / quality-gates）および Phase 4 を実行するセッションのコンテキスト消費と途中停止を大幅に削減する。簡素化の対象は実現手段であり、安全境界と検証義務は簡素化の対象にしない。
+      実行コア 4 スキル（agentdev-workflow-case-auto、agentdev-workflow-case-run、agentdev-workflow-case-close、agentdev-git-worktree。現在 92 ファイル・606.6 KB）から、ハーネス・CLI へ委譲すべき実行制御、配布先に存在しない空参照、稀事象パッチ、横断重複、連番機械分割、一般 Git 知識の焼き直しを一掃し、「入力・安全境界（不可逆リスク）・成果物契約（What）」のみの簡潔な構成へ刷新する。3b-1 で実行ループ自身を大幅に軽量化し、後続の Phase 3b-2（case-open / case-ready / quality-gates）および Phase 4 を実行するセッションのコンテキスト消費と途中停止を大幅に削減する。簡素化の対象は実現手段であり、安全境界と検証義務は簡素化の対象にしない。ハーネス・CLI への委譲の読み替えは AG-002 による。受入条件 1 の到達目標（150 KB 以下・25 ファイル以下）を堅持し、各スリム化 Wave の完了時点でスキルごとに Markdown 合計を測定して最終 Wave の前に残量を報告し、収束に追加の Wave を要する場合はその時点で利用者へ再相談する（利用者判断 2026-12-08）。
   - id: AG-002
     content: |
-      プロンプトから削除する制御記述は次のとおり。(1) 並列数上限（例: active Issue 枠上限 5）・起動間隔（10 秒）・スロット管理・一括起動ブロック禁止・逐次フォールバック禁止（ハーネスへ委譲）。(2) 待機秒数・ポーリング間隔・リトライ回数（例: mergeable UNKNOWN の 10 秒ポーリング、5 秒待機 × 5 回リトライ）。(3) モデルへの過剰なマイクロマネジメント（単一ファイル確認の親子線引き、サマリ 8 項目・1,500 文字目安、生ログ読戻し抑止等）。決定論的待機のコード側吸収として、PR マージ時の mergeable UNKNOWN ポーリング・一時エラーリトライ等、実行に必須な決定論的待機は src/common/tools/agentdev-gh/ または src/common/skills/agentdev-workflow-case-close/scripts/ のコード内部に閉じ込め、プロンプトにはツール呼び出しのみを残す。
+      プロンプトから削除する制御記述は次のとおり。(1) 並列数上限（例: active Issue 枠上限 5）・起動間隔（10 秒）・スロット管理の数値と手順。RU の「ハーネスへ委譲」は「ADF の Design と投入制御の Script へ移譲」と読み替える（利用者判断 2026-12-08）。DEC-075 を温存し、REQ・Decision の変更はない。起動間隔は stage 3（case-run の実行委譲）のコード契約とし、stage 1・2・4（case-open・case-revise・case-ready・case-close の委譲）は各委譲を background で起動し、起動が成立したことを受けて次の委譲を起動する（完了は待たない）。stage 間の fan-in は変えない。REQ-125-003（モデル提供者への瞬間的な起動集中の抑制）との整合は Design の content に説明する。一括起動ブロック禁止・逐次フォールバック禁止は、数値と手順を削除し、停止条件・禁止事項の 1 行のみ残す（利用者判断 2026-12-08）。(2) 待機秒数・ポーリング間隔・リトライ回数（例: mergeable UNKNOWN の 10 秒ポーリング、5 秒待機 × 5 回リトライ）。(3) モデルへの過剰なマイクロマネジメント（単一ファイル確認の親子線引き、サマリ 8 項目・1,500 文字目安、生ログ読戻し抑止等）のうち、各規則は正規所有 1 箇所に 1 行で残し、他スキルの再述と 8 項目の列挙を削除する（利用者判断 2026-12-08。REQ 変更なし）。決定論的待機のコード側吸収として、PR マージ時の mergeable UNKNOWN ポーリング・一時エラーリトライ等、実行に必須な決定論的待機は src/common/tools/agentdev-gh/ または src/common/skills/agentdev-workflow-case-close/scripts/ のコード内部に閉じ込め、プロンプトにはツール呼び出しのみを残す。mergeable UNKNOWN ポーリングは case-close の機械工程 Script が現状どおり行う。pr_merge の一時的失敗の再試行は 2 系とする。5xx と要求送信前の接続失敗は 5 秒間隔で最大 5 回再試行する。レート制限による 403・429 は、応答の retry-after で指定された待ち時間（応答に retry-after がない場合は 60 秒）を 1 回だけ待ってから試し直し、5 秒 × 5 回の再試行には含めない（利用者判断 2026-12-08。根拠は GitHub の公式文書）。
   - id: AG-003
     content: |
       空参照・メタ参照の全削除: 配布物に存在しない Design「…」節・条項・「正規所有は〜」等の参照文言を 4 スキル全域から削除する（AGENTS.md 制約 10 徹底）。
@@ -60,7 +38,7 @@ agreed_items:
       稀事象パッチの仕分け: 機械検査・スクリプトで防げるものはプロンプトから削除する。確率的・単発エッジケース（baseRefOid 遅延注意、merge 後重複行実検査、tsconfig*.json 書戻し警告等）はプロンプトから削除し、モデル判断とテスト/CI に委譲する。不可逆な安全境界（worktree 外編集禁止、未承認の外部変更/push 禁止、HITL 境界、QG ゲート契約）は短い箇条書き（1 行）として SKILL.md に残す。
   - id: AG-005
     content: |
-      横断重複と一般知識焼き直しの削除: adversarial-review 等の横断契約は所有スキル 1 箇所に委ね、呼出元には 1 行の委譲指示のみ残す。agentdev-git-worktree から一般的な git worktree 操作解説を削り、ADF 固有のパス・ブランチ規約と安全境界のみにする。
+      横断重複と一般知識焼き直しの削除: adversarial-review 等の横断契約は所有スキル 1 箇所に委ね、呼出元には 1 行の委譲指示のみ残す。adversarial-review の caller 共通実行手続は共通部のみ agentdev-adversarial-review 配下へ移設し、case-run 固有部（実装方針形成、blocked 遷移）は case-run に残す。adversarial-review 共通手続の移設に伴う、対象 4 スキルと移設先の agentdev-adversarial-review 以外のスキルへの変更は、呼出元の参照修正（agentdev-workflow-req-define の 3 箇所、agentdev-workflow-case-open の 2 箇所）と traceability sidecar の同期に限る（利用者判断 2026-12-08）。関連テスト・投影の同期は AG-007 のとおり。agentdev-git-worktree から一般的な git worktree 操作解説を削り、ADF 固有のパス・ブランチ規約と安全境界のみにする。
   - id: AG-006
     content: |
       連番機械分割の廃止と references/ 削減: step3-orchestration-1..4.md 等の連番分割を廃止する。通常経路は SKILL.md 単体で完結させ、references/ は特定条件でのみ読む例外手順・テンプレート・スキーマに限定する（1 スキルあたり最大 2〜4 ファイル目安）。
@@ -72,7 +50,7 @@ agreed_items:
       対象外: agentdev-workflow-case-open、agentdev-workflow-case-ready、agentdev-quality-gates のスリム化は Phase 3b-2 で実施する。req-define、backlog-auto、inspect-docs、learning-promote 等その他スキルのスリム化と docs/designs/ 全面簡素化は Phase 4 で実施する。既存の安全境界契約（HITL 承認境界、worktree 分離、QG-1〜QG-4 の合否契約、配布物ゼロ汚染）の撤廃は対象外とする。新たな数値上限ハードゲート（IR-xxx）の新設は行わない（DEC-080 準拠）。
   - id: AG-009
     content: |
-      要件化の方向: 後方互換性・移行シム・不要な設定レイヤーは残さない（AGENTS.md 最上位制約 1・2）。配布物（src/）内に REQ-ID・docs/ 参照等のトレーサビリティ情報を混入させない（AGENTS.md 最上位制約 10）。新たな数値上限ハードゲートは設けない（DEC-080 準拠）。正規所有者は 4 スキルのディレクトリ、src/common/tools/agentdev-gh/（PR マージ待機・リトライの吸収先）、docs/designs/、traceability/*.yaml、skill-projection-manifest.yaml とする。前提は Phase 1（Epic #4351）、Phase 2a（Epic #4368）、Phase 2b（Issue #4377）、Phase 3a（Issue #4383）、v5.3.4 の完了、後続は Phase 3b-2 とする。
+      要件化の方向: 後方互換性・移行シム・不要な設定レイヤーは残さない（AGENTS.md 最上位制約 1・2）。配布物（src/）内に REQ-ID・docs/ 参照等のトレーサビリティ情報を混入させない（AGENTS.md 最上位制約 10）。新たな数値上限ハードゲートは設けない（DEC-080 準拠）。正規所有者は 4 スキルのディレクトリ、src/common/skills/agentdev-adversarial-review/（adversarial-review 共通手続の移設先）、src/common/tools/agentdev-gh/（PR マージ待機・リトライの吸収先）、docs/designs/、traceability/*.yaml、skill-projection-manifest.yaml とする。前提は Phase 1（Epic #4351）、Phase 2a（Epic #4368）、Phase 2b（Issue #4377）、Phase 3a（Issue #4383）、v5.3.4 の完了、後続は Phase 3b-2 とする。
   - id: AG-010
     content: |
       決定的受け入れ条件は次の 5 件とする。(1) 対象 4 スキル（case-auto、case-run、case-close、git-worktree）の Markdown 合計サイズが、現状 606.6 KB（92 ファイル）から 150 KB 以下（約 75% 以上削減）・25 ファイル以下になっていること。(2) 対象 4 スキルから Design「 / Design『 の空参照および step3-orchestration-1..4.md 等の連番機械分割ファイルが 0 件になっていること。(3) 対象 4 スキルのプロンプト本文から、並列数上限・起動間隔・ポーリング秒数・リトライ回数等の実行制御パラメータ記述が除去され、必要な GitHub API マージ待機・リトライが agentdev-gh または case-close スクリプト側でテスト付きで実装されていること。(4) scripts/self-sync.ps1 -Mode check で差分なし（No divergence detected）であること。(5) scripts/git-hooks/pre-push と同等の 3 検査（① check_autogen_freshness.ts、② repo-agentdev-integrity 全量整合性検査、③ bun test ./src/common/skills/repo-agentdev-integrity/scripts/）がすべてエラー 0 で通過すること。
@@ -82,7 +60,7 @@ conflict_resolutions:
     conflict: |
       Design（case-close Design の「副作用」節、「検証観点」節、references/close-procedures.md）は squash merge を「pr_merge リトライ最大5回（5秒待機付き）」、mergeable UNKNOWN ポーリングを「agentdev_gh pr_mergeable で最大60秒・10秒間隔、REQ-031-017」と記す。実装は pr_merge が単発（再試行ループなし）で、mergeable ポーリングは case-close の機械工程 Script が行い（約 10 秒間隔で最大 30 回、上限超過時は警告と要判断）、引用先の REQ-031-017 は mergeable 待機の要件ではない（正しくは REQ-032-012）。
     resolution: |
-      実装を正として Design を現行化し、RU 対象1「決定論的待機のコード側吸収」と受入条件 3 に沿って agentdev-gh の pr_merge に上限付きの一時失敗再試行を加える。mergeable ポーリングは case-close の機械工程 Script が実行を維持し、間隔・回数の値（10 秒・最大 30 回）は REQ-032-012 の「待機の詳細は Design」に従って case-close Design が所有する。pr_merge の再試行の上限（最大 5 回・間隔 5 秒）は現行 Design と RU に記された値を踏襲し、再試行する失敗クラスは副作用が発生していないことが確定できるもの（5xx・429・レート制限 403・送信前接続失敗）に限る。プロンプトにはツール呼出しのみを残す。根拠は RU 対象1、受入条件 3、AGENTS.md 最上位制約 9。
+      実装を正として Design を現行化し、RU 対象1「決定論的待機のコード側吸収」と受入条件 3 に沿って agentdev-gh の pr_merge に上限付きの一時失敗再試行を加える。mergeable ポーリングは case-close の機械工程 Script が実行を維持し、間隔・回数の値（10 秒・最大 30 回）は REQ-032-012 の「待機の詳細は Design」に従って case-close Design が所有する。pr_merge の再試行は 2 系とする。5xx と送信前接続失敗は最大 5 回・間隔 5 秒で再試行し（現行 Design と RU に記された値を踏襲）、レート制限による 403・429 は応答の retry-after で指定された待ち時間（応答に retry-after がない場合は 60 秒）を 1 回だけ待ってから試し直して 5 秒 × 5 回の再試行には含めない（利用者判断 2026-12-08。根拠は GitHub の公式文書）。再試行する失敗クラスは副作用が発生していないことが確定できるものに限る。プロンプトにはツール呼出しのみを残す。根拠は RU 対象1、受入条件 3、AGENTS.md 最上位制約 9。
   - id: CR-002
     conflict: |
       RU の確認基準は main の 57e461e09（v5.3.4）であるが、現在の main は 01cd074ed である。
@@ -103,6 +81,36 @@ conflict_resolutions:
       受入条件 1 の「Markdown 合計サイズ」の測定範囲に scripts/README.md 等のコード付帯文書を含めるか否かが定まっていない。
     resolution: |
       RU の基準値（92 ファイル・606.6 KB）と同じ集合である「SKILL.md と references/ 配下の Markdown」をサイズとファイル数の測定対象とし、コード付帯文書は含めない。空参照 0 件（受入条件 2）の対象はコード付帯文書を含む全ファイルとする。
+  - id: CR-006
+    conflict: |
+      並列数上限（active Issue task 枠 5）と起動間隔（10 秒）の値の正規所有者。RU は「ハーネスへ委譲」と定めるが、DEC-075 決定2・3 は「論理上限は ADF 契約として所有し、数値は case-auto Design が所有」と定め、値は投入制御の Script（slot_queue、preparation）が強制している。
+    resolution: |
+      利用者判断（2026-12-08）により、RU の「ハーネスへ委譲」を「ADF の Design と投入制御の Script へ移譲」と読み替える。DEC-075 を温存し、REQ・Decision の変更はない。配布スキルの本文から数値は削除する（AG-002、ACT-DESIGN-001、ACT-DESIGN-003、ACT-DESIGN-004、ACT-DESIGN-015、ACT-DESIGN-016）。
+  - id: CR-007
+    conflict: |
+      「一括起動ブロック禁止」「逐次フォールバック禁止」を RU の削除対象どおり完全に削除するか、停止条件・禁止事項の 1 行として残すか。完全削除すると REQ-034-028（並列起動不能時は同期逐次実行へ切替えず停止）、REQ-034-044（同一ツール呼び出し一括ブロックでの複数起動禁止）、DEC-042 決定1 をプロンプトから実装できなくなる。
+    resolution: |
+      利用者判断（2026-12-08）により、数値と手順を削除し、停止条件・禁止事項の 1 行のみ残す。REQ・Decision の変更はない（AG-002、RA-003）。
+  - id: CR-008
+    conflict: |
+      stage 1・2・4（case-open・case-revise・case-ready・case-close の委譲）の起動間隔。投入制御のコード経路（preparation の plan）は stage 3（case-run の実行委譲）にのみ存在し、stage 1・2・4 の 10 秒間隔はプロンプトのみが担う。プロンプトから数値を除した後の扱いが定まっていない。
+    resolution: |
+      利用者判断（2026-12-08）により、間隔は stage 3 のコード契約とし、stage 1・2・4 は各委譲を background で起動し、起動が成立したことを受けて次の委譲を起動する（完了は待たない）。stage 間の fan-in は変えない。REQ-125-003 との整合の説明を Design の content に記す（ACT-DESIGN-003、ACT-DESIGN-004）。stage 1・2・4 の起動間隔を現行のまま維持する旨の Design 記述は ACT-DESIGN-020 で更新する。Design 変更のみで済み、plan を全 stage の委譲に拡張しない。
+  - id: CR-009
+    conflict: |
+      RU が「過剰なマイクロマネジメント」として削除対象に挙げた「単一ファイル確認の親子線引き」「サマリ 8 項目・1,500 文字目安」「生ログ読戻し抑止」は、REQ-125-009、REQ-125-001、REQ-125-010 の実装本文である。
+    resolution: |
+      利用者判断（2026-12-08）により、各規則を正規所有 1 箇所に 1 行で残し、他スキルの再述と 8 項目の列挙を削除する。REQ 変更なし（AG-002、RA-003〜RA-005、TS-011）。
+  - id: CR-010
+    conflict: |
+      adversarial-review の caller 共通実行手続（case-run の references/adversarial-review-integration.md）の移設先。RU は「所有スキル 1 箇所」を求めるが、対象外の agentdev-workflow-req-define と agentdev-workflow-case-open が当該手続の提供元を参照している。
+    resolution: |
+      利用者判断（2026-12-08）により、共通部のみ agentdev-adversarial-review 配下へ移設し、case-run 固有部（実装方針形成、blocked 遷移）は case-run に残す。呼出元の修正は agentdev-workflow-req-define の 3 箇所、agentdev-workflow-case-open の 2 箇所と traceability sidecar に限る（AG-005、RA-009、TS-005、TS-008）。
+  - id: CR-011
+    conflict: |
+      到達目標の 150 KB と必須規範の保持が両立しない場合の優先順位。他文書やテストが名前で参照する references ファイルと SKILL.md 4 件を現寸のまま残すだけでも、レビュー時の試算は目標の 153,600 B にほぼ達し、余裕はほぼない。
+    resolution: |
+      利用者判断（2026-12-08）により、150 KB を堅持し、各 Wave の完了時点でスキルごとに測定して最終 Wave の前に残量を報告し、収束に追加の Wave を要する場合はその時点で利用者に再相談する。予備の上限を事前に承認する扱いは取らない（AG-001、TS-001、RA-008）。
 
 artifact_actions:
   - id: ACT-REQ-001
@@ -183,7 +191,9 @@ artifact_actions:
       - 統合処理: 統合処理（マージ・クローズ相当）は active Issue task の実行枠を消費しないが、共有書き込みの直列化点として扱う（REQ-034-042）
       - 論理上限と harness 制限の切り離し: active Issue task 数の論理上限は ADF 契約として所有する。harness の同時起動制限（bg task API 上限等）は adapter・実装制約（キューイング・バンドリング等）であり、論理上限の値の根拠としない。構成不変性の検証に多数の同時実行を要しない（DEC-075）
 
-      起動間隔と active 枠の上限の値は本 Design と case-auto Design が所有し、投入制御の Script が強制する。配布スキルの本文にはこれらの数値を記載せず、Script の呼出しと停止条件のみを持つ。stage 1・2・4（case-open・case-ready・case-close の委譲）は各委譲を background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。
+      active Issue task 数の上限の値、stage 3 の起動間隔の値、および stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の起動方法は、いずれも case-auto Design が所有する（DEC-075 決定2。所有の宣言は同 Design「複数 execution_unit 並列 orchestration」節）。stage 1・2・4 の起動方法は、各委譲を background で起動し、前の委譲の起動成立を受けて次の委譲を起動する方式であり（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）、起動が成立したことは委譲の起動の呼出しが受理応答（起動済みの委譲を識別する応答）を返したことで判定する。stage 1・2・4 の起動間隔を数値で保証しない。上限と起動間隔の数値は投入制御の Script が強制し、配布スキルの本文には記載しない（stage 3 の委譲では、本文は Script の呼出しと停止条件のみを持つ）。
+
+      stage 1・2・4 の起動方法と REQ-125-003 との整合: REQ-125-003 は並列委譲について、モデル提供者への瞬間的な起動集中の抑制と、待機だけの往復の排除を求める。起動集中の抑制は、stage 3 では投入制御の Script が強制する起動間隔が担い、stage 1・2・4 では前の委譲の起動成立を受けて次の委譲を background で起動する方式（完了は待たない）が担う（1 回のツール呼び出しでの複数委譲の一括起動は禁止事項として case-auto が保持する）。待機だけの往復の排除は、stage 1・2・4 に数値による待機を置かず、起動の成立確認だけで次の起動へ進めることで満たす。必要な委譲、独立した検証、並列実行の安全境界（active Issue task 数の上限、stage 間の fan-in、並列起動不能時の停止）は維持する。
   - id: ACT-DESIGN-004
     artifact: design
     operation: append
@@ -195,7 +205,7 @@ artifact_actions:
     target_area: 複数 execution_unit 並列 orchestration（REQ-006、現行の責務体制は DEC-073（DEC-038/039 が補完））
     source_items: ["AG-002"]
     content: |
-      共有 active Issue task 数の上限（現行 5）と stage 3 の委譲起動間隔（10 秒）の値は本 Design と runtime-execution-model の「runtime 制御ループ」節が所有し、投入制御の Script（slot_queue、preparation）が強制する。配布スキルの本文は Script が返す 1 件を起動する指示と停止条件のみを持つ。stage 3 以外の委譲工程（case-open・case-ready・case-close）の各委譲は background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。
+      共有 active Issue task 数の上限（現行 5）と stage 3 の委譲起動間隔（10 秒）の値は本 Design が所有し（DEC-075 決定2。runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script（slot_queue、preparation）が強制する。stage 3 の委譲では、配布スキルの本文は Script が返す 1 件を起動する指示と停止条件のみを持つ。stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の各委譲は background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。この起動方法は REQ-125-003 のモデル提供者への瞬間的な起動集中の抑制と待機だけの往復の排除を満たす（整合の説明は runtime-execution-model「runtime 制御ループ」節）。
   - id: ACT-DESIGN-005
     artifact: design
     operation: update
@@ -283,7 +293,9 @@ artifact_actions:
     target_area: 対象操作の境界（初期セット）
     source_items: ["AG-002", "AG-010"]
     content: |
-      - pr_merge の一時的失敗の扱い: pr_merge は、gh のエラー出力が HTTP 5xx・429・レート制限による 403・要求送信前の接続失敗のいずれかを示す場合に限り再試行する（副作用が発生していないことが確定した失敗のみ）。409・405・認証失敗・権限不足・対象不在は再試行しない。応答 timeout は副作用の有無が確定しないため再送せず、PR の状態を読んで判定する。再試行は最大 5 回・間隔 5 秒とし、この値は本 Design が所有する。再試行の前には PR の状態を読み、既に merged の場合はマージ要求を再送せず VERIFY へ進む。状態読取に失敗した場合はマージ要求を再送せず構造化エラーを返す。VERIFY の merged 読戻しは伝播遅延を吸収する上限付きの再照合を行う（release_create と同型）。上限超過時は再試行不能の失敗として構造化エラーを返し、検証未了のまま成功を返さない（verification-incomplete）。再マージの禁止は case-close の停止条件として維持する
+      ### pr_merge の一時的失敗の扱い
+
+      pr_merge は、gh のエラー出力が HTTP 5xx・レート制限による 403・429・要求送信前の接続失敗のいずれかを示す場合に限り再試行する（副作用が発生していないことが確定した失敗のみ。接続失敗では再試行の前の PR 状態読取で確定する）。レート制限による 403・429 の判別は応答の HTTP 状態と応答ヘッダを根拠とする（HTTP 429、x-ratelimit-remaining が 0 の 403、retry-after の指定を伴う 403 のいずれか。ヘッダ名は大文字小文字を区別せずに読む）。要求送信前の接続失敗は HTTP 応答を伴わない失敗として検出する（gh は要求送信前の接続失敗と応答待ち中の転送断を同じエラー出力に畳み込むため、送信前であることを出力から確定できない。再送の安全は再試行の前の PR 状態読取で担保する）。権限不足・認証失敗の 403、409・405、対象不在は再試行しない。応答 timeout は副作用の有無が確定しないため再送せず、PR の状態を読んで判定する。再試行は失敗の種類ごとに次の 2 系とし、回数・間隔の値は本 Design が所有する。(1) HTTP 5xx と要求送信前の接続失敗は間隔 5 秒で最大 5 回再試行する。(2) レート制限による 403・429 は、応答の retry-after で指定された待ち時間（応答に retry-after がない場合は 60 秒）を 1 回だけ待ってから試し直す。(2) の試し直しは pr_merge の操作ごとに合計 1 回までとし、(1) の回数と間隔に含めない。再試行の前には PR の状態を読み、既に merged の場合はマージ要求を再送せず VERIFY へ進む。状態読取に失敗した場合はマージ要求を再送せず構造化エラーを返す。VERIFY の merged 読戻しは伝播遅延を吸収する上限付きの再照合を行う（release_create と同型）。上限超過時は再試行不能の失敗として構造化エラーを返し、検証未了のまま成功を返さない（verification-incomplete）。再マージの禁止は case-close の停止条件として維持する。待ち時間の根拠は GitHub の公式文書（REST API の rate limits。レート制限の応答では retry-after で指定された秒数を待ち、指定がなければ x-ratelimit-reset まで、いずれもなければ少なくとも 1 分待つ）であり、retry-after がない場合の待ち時間は 60 秒とする。
   - id: ACT-DESIGN-009
     artifact: design
     operation: update
@@ -386,7 +398,7 @@ artifact_actions:
       ## 副作用
 
       - 各工程（case-open / case-ready / case-revise / case-run / case-close）の副作用を集約
-      - 委譲起動: case-open、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない
+      - 委譲起動: case-open（再合意済み Definition の反映では case-revise）、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-revise / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない
       - git 操作: 各工程の委譲範囲内で実行。case-auto 自体は git 操作を行わない
       - 自走対象: repo にファイルとして残る変更のみ。DB migration実行、deploy/apply、課金、権限変更は対象外
   - id: ACT-DESIGN-015
@@ -423,7 +435,7 @@ artifact_actions:
         - 結果状態の4次元集約（REQ-034-031）: 各工程の output_contract から (1) 工程結果 pass/warn/fail、(2) artifact_action 適用結果 applied/skipped/failed/no-op、(3) 定義適用工程完了状態、(4) OU ライフサイクル完了状態を収集し混同なく保持する。集約規則の詳細は後述「結果状態の4次元集約（REQ-034-031）」セクション
       - Wave 反復制御（Epic Issue 指定時）
         - case-auto が Epic Issue 番号を記録。Epic Issue 本文の実行構成から Wave 構成、各子Issue 状態を読み取る（読み取りのみ。Epic Issue 本文の書き込みは case-close 相当の統合処理の責務）
-        - case-auto が現在 Wave の未着手（pending）子Issue を認識し、Epic・Wave・Standard Issue を横断する共有 active Issue task 枠（REQ-034-027。上限は active Issue task 数 5 とし stage 3 全体で共有する。空き枠補充・起動間隔 10 秒の値は本 Design の「複数 execution_unit 並列 orchestration」節と runtime-execution-model の「runtime 制御ループ」節が所有し、投入制御の Script が強制する）で各子Issue へインライン case-run を実行。各子Issue の実行担当サブエージェントへ case-auto から直接委譲
+        - case-auto が現在 Wave の未着手（pending）子Issue を認識し、Epic・Wave・Standard Issue を横断する共有 active Issue task 枠（REQ-034-027。上限は active Issue task 数 5 とし stage 3 全体で共有する。空き枠補充・起動間隔 10 秒の値は本 Design の「複数 execution_unit 並列 orchestration」節が所有し（runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script が強制する）で各子Issue へインライン case-run を実行。各子Issue の実行担当サブエージェントへ case-auto から直接委譲
         - case-run は単一 Issue 実行に専念し（REQ-031-015）、Wave 内子Issue の並列起動・fan-out/fan-in の制御は case-auto の orchestration が単一所有する（DEC-075）。case-run に独立実行枠は存在しない
         - completed-pr の子Issue がある場合、case-close(#epic) 相当の統合処理を Wave 反復を進行させる stage 3 内部処理として実施（統合処理は active Issue task の実行枠を消費しないが共有書き込みの直列化点として扱う。REQ-034-042）
         - 子 Issue の開始条件は必要な意味的依存条件の充足のみとする（依存充足ゲート・スロット型キュー。DEC-051）。Wave 収束（全子 Issue の実行結果確定）を後続の子 Issue 開始の前提としない。Wave 構成は意味的依存 DAG から導出される実行構成の記録単位として維持する（REQ-035-016）
@@ -519,6 +531,22 @@ artifact_actions:
       - ドメイン状態永続化プロシージャの push 失敗時の構造化エラーには、認証起因（認証失敗、対話要求、タイムアウト）の分類を含める。認証起因と判定した場合は必要な処置と再開条件を報告し、認証条件を変更しない同一条件での長時間待機を無条件に再試行しない
       - 認証方式は環境側で非対話実行可能な正規の経路から選定する。当環境での採用実績は知識文書に記録し、唯一の方式として固定しない
       - 資格情報の値を解析証拠やログへ出力しない（REQ-091-005 と同じ規律）
+  - id: ACT-DESIGN-020
+    artifact: design
+    operation: update
+    target: docs/designs/commands/case-auto.md
+    target_design:
+      operation: update
+      domain: commands
+      slug: case-auto
+    target_area: 工程・投入境界のハンドオフ
+    source_items: ["AG-002"]
+    content: |
+      ## 工程・投入境界のハンドオフ
+
+      複数 Issue の工程境界または投入バッチ境界では、起動時対象の安定識別子、Root Case、関連 Issue/PR 番号、適用可能な `.agentdev/` 状態ファイルと git 側の参照、再開入口を引き渡す。新規セッションは当該正規状態から最早の未収束段階を再構成し、完了済み対象を再実行せず、稼働中のタスクを二重起動しない。case-ready 後の再開は削除された draft/RU に依存しない。実行中や未確認を収束と扱わず、ハンドオフを完了報告に置換しない。
+
+      工程の子結果には [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を使う。待機は、stage 3 では投入制御の Script が強制する現行の起動間隔・最初の起動・共有枠・スロット型補充を、stage 1・2・4 では各委譲を background で起動し、その起動が成立したことを受けて次の委譲を起動する方式を維持し（「複数 execution_unit 並列 orchestration」節）、既存処理との同一ターンまたは実行側スケジューリングに組み合わせる。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない。
 operation_units:
   - ou_id: OU-001
     source_ru: RU-0343
@@ -622,17 +650,17 @@ test_strategy:
   - id: TS-001
     target_item: AG-001
     verification: |
-      実装完了後、マージ直前の branch HEAD で、4 スキルの SKILL.md と references/ 配下の Markdown について node の fs でファイル数と合計バイト数を集計する（基準測定と同じ集合。scripts/README.md 等のコード付帯文書は含めない）。加えて各スリム化 Wave（(b) case-run、(c) case-close、(d) git-worktree、(e) case-auto）の完了時に同じ集合を測定し、Wave ごとの測定値を Findings へ残す（UQ-06 の G1）。集計に使ったスクリプトの全文と出力を Findings へ保存する。
+      実装完了後、マージ直前の branch HEAD で、4 スキルの SKILL.md と references/ 配下の Markdown について node の fs でファイル数と合計バイト数を集計する（基準測定と同じ集合。scripts/README.md 等のコード付帯文書は含めない）。加えて各スリム化 Wave（(b) case-run、(c) case-close、(d) git-worktree、(e) case-auto）の完了時に同じ集合をスキルごとに測定し、Wave ごとの測定値を Findings へ残す。最終 Wave（(f) 受入測定）の前に、スキルごとの測定値と 153,600 B・25 ファイルに対する残量を報告する。集計に使ったスクリプトの全文と出力を Findings へ保存する。
     pass_criteria: |
       ファイル数が 25 以下、合計が 153,600 B（150 KB、基準測定と同じ換算）以下であること。必須規範・禁止事項・停止条件・ゲートが欠落していないこと（TS-004、TS-008 で確認）。
     on_failure: |
-      fix-and-reverify。到達目標はこの変更の受理条件であり、未達のまま完了扱いにしない。安全境界を削って到達した場合は削除を戻して他の記述を削る。
+      fix-and-reverify。到達目標はこの変更の受理条件であり、未達のまま完了扱いにしない。安全境界を削って到達した場合は削除を戻して他の記述を削る。残量の報告で到達目標に収束しない見込みが判明した場合は、親（case-auto）が追加の Wave を開始せず、残量と追加 Wave の内容を既存の停止理由分類のユーザー判断待ちとして利用者へ再相談する。
   - id: TS-002
     target_item: AG-002
     verification: |
-      (1) 4 スキル配下の Markdown 全ファイル（SKILL.md、references/、scripts/ 配下を含む）について、実行制御パラメータの数値記述を grep する（正規表現 `秒|回|分|間隔|待機|再試行|リトライ|ポーリング|sleep|retry|timeout|attempt|interval` に一致し、かつアラビア数字を含む行）。hit を全件採取し、不当（配布物の本文が待機・再試行の数値を指定している）と正当（Design が所有する論理的な上限の値、停止条件・成果物契約の 1 行、コードの呼出し説明）に分類した一覧を Findings へ保存する。(2) case-close の mergeable ポーリングと投入制御の Script（slot_queue、preparation）について、待機を注入した関数（clock・wait）で待機の呼出し回数と上限を数える単体テストを実行する。固定 sleep や実時間待機をテストに置かない。(3) agentdev-gh の pr_merge について単体テストを実行する: 5xx・429・レート制限 403・送信前接続失敗の後に再試行して成功すること、409・405・認証失敗・権限不足・対象不在を再試行しないこと、再試行の前に PR 状態を読み merged 済みなら PUT を送らないこと、状態読取失敗で再送しないこと、上限超過で構造化エラーを返すこと、検証未了で成功を返さないこと（verification-incomplete）、mergeable が UNKNOWN から遷移した時点で待機を終えること、上限超過で warn と終了コード 2 を返すこと。待機は注入した clock・wait で制御する。
+      (1) 4 スキル配下の Markdown 全ファイル（SKILL.md、references/、scripts/ 配下を含む）について、実行制御パラメータの数値記述を grep する（正規表現 `秒|回|分|間隔|待機|再試行|リトライ|ポーリング|上限|並列|枠|同時|sleep|retry|timeout|attempt|interval` に一致し、かつアラビア数字を含む行）。hit を全件採取し、不当（配布物の本文が並列数上限・起動間隔・ポーリング間隔・再試行回数の数値を指定している）と正当（停止条件・成果物契約の 1 行、コードの呼出し説明、REQ-ID・ファイル名・行番号など実行制御パラメータでない数値を含む語）に分類した一覧を Findings へ保存する。(2) case-close の mergeable ポーリング（UNKNOWN から遷移した時点で待機を終えること、上限超過で warn と終了コード 2 を返すこと）と投入制御の Script（slot_queue、preparation。clock を注入した plan であり、間隔経過まで wait を返し、経過後に 1 件を返す）について、待機を注入した関数（clock・wait）で待機の回数と上限を数える単体テストを実行する。固定 sleep や実時間待機をテストに置かない。(3) agentdev-gh の pr_merge について単体テストを実行する: HTTP 5xx と要求送信前の接続失敗の後に 5 秒間隔で再試行して成功すること（最大 5 回）、レート制限による 403・429 の後に応答の retry-after で指定された待ち時間を 1 回だけ待ってから再試行して成功すること、応答に retry-after がない場合は 60 秒待つこと、レート制限の再試行が 5 秒 × 5 回の回数と間隔に含まれないこと（5xx とレート制限が交互に出た場合も同じ）、レート制限による 403・429 と権限不足の 403 を応答ヘッダで判別すること（gh の出力形式〔終了コード・stderr・応答ヘッダ〕を記録した fixture を使う）、409・405・認証失敗・権限不足・対象不在を再試行しないこと、再試行の前に PR 状態を読み merged 済みなら PUT を送らないこと、状態読取失敗で再送しないこと、上限超過で構造化エラーを返すこと、検証未了で成功を返さないこと（verification-incomplete）、接続エラー（HTTP 応答を伴わない失敗）の後に再試行の前の PR 状態読取を経て再試行すること、応答 timeout では再送せず PR 状態読取で判定すること（接続エラーと timeout のそれぞれの出力を記録した fixture を使う）。待機は注入した clock・wait で制御する。(4) case-auto の SKILL.md に、並列起動不能時に同期逐次実行へ切替えず停止する停止条件、1 回のツール呼び出しでの複数委譲の一括起動をしない禁止事項、stage 1・2・4 の委譲の起動指示が各 1 行で残っていることを grep で確認する。
     pass_criteria: |
-      (1) 不当クラスの hit が 0 件であり、正当クラスが全件 Findings に記録されていること。(2) 待機の呼出し回数が契約どおりであること。(3) 上記の全テストが 1 回の実行で通過すること。
+      (1) 不当クラスの hit が 0 件であり、正当クラスが全件 Findings に記録されていること。(2) 待機の回数と上限が契約どおりであること。(3) 上記の全テストが 1 回の実行で通過すること。(4) 停止条件・禁止事項・起動指示が各 1 行で残っていること（数値と手順を含まない）。
     on_failure: |
       fix-and-reverify。実行制御の数値が本文に残存した場合や、再試行が検証を省略して成功を返す場合は実装を修正して再検証する。受入条件 3 の直接の対象であるため record-in-findings は使わない。
   - id: TS-003
@@ -654,11 +682,11 @@ test_strategy:
   - id: TS-005
     target_item: AG-005
     verification: |
-      adversarial-review の caller 共通手続について、手続本文が所有スキル 1 箇所にのみ存在することを grep で確認し、呼出元の case-run が名レベル参照の 1 行のみであることを確認する。対象外スキル（req-define、case-open）は UQ-05 で E1 を選択した場合に共通部の参照行の修正のみを許し、行数は制限しない。agentdev-git-worktree の SKILL.md と references/ を読み、一般的な git worktree の操作解説が残っていないこと、ADF 固有のパス・ブランチ規約と安全境界が残っていることを確認する（読み下しによる人判定）。
+      adversarial-review の caller 共通手続について、手続本文（従来フローの詳細実装を含む）が agentdev-adversarial-review 配下にのみ存在することを grep で確認し、呼出元の case-run が case-run 固有部と名レベル参照のみであることを確認する。agentdev-workflow-req-define の references/adversarial-review-integration.md（3 箇所）と agentdev-workflow-case-open の references/adversarial-review-integration.md（2 箇所）の参照行が移設先を指していることを grep で確認し、両スキルの差分がこれらの参照行のみであることを差分の一覧で確認する。case-run の scripts/tests/split-routing-pins.test.ts が通過すること（移設した conventional-flow.md の分割先の対応が削除されていること）を確認する。agentdev-git-worktree の SKILL.md と references/ を読み、一般的な git worktree の操作解説が残っていないこと、ADF 固有のパス・ブランチ規約と安全境界が残っていることを確認する（読み下しによる人判定）。
     pass_criteria: |
-      共通手続の重複が 0 件、case-run の委譲指示が 1 行、git-worktree に ADF 固有の規約と安全境界が残存すること。
+      共通手続の重複が 0 件、case-run の委譲指示が 1 行、req-define と case-open の差分が参照行（3 箇所、2 箇所）のみであること、split-routing-pins.test.ts が通過すること、git-worktree に ADF 固有の規約と安全境界が残存すること。
     on_failure: |
-      fix-and-reverify。重複の残存と ADF 固有規約の欠落は修正する。UQ-05 で E2（現状維持）を選択した場合の共通手続の移設見送りは record-in-findings で扱い、その判断を Findings に記録する。
+      fix-and-reverify。重複の残存と ADF 固有規約の欠落は修正する。参照行以外の差分が対象外スキルに生じた場合はその差分を戻す。
   - id: TS-006
     target_item: AG-006
     verification: |
@@ -670,17 +698,17 @@ test_strategy:
   - id: TS-007
     target_item: AG-007
     verification: |
-      scripts/self-sync.ps1 -Mode check、check_autogen_freshness.ts、repo-agentdev-integrity の全量整合性検査、bun test ./src/common/skills/repo-agentdev-integrity/scripts/ を実行する。4 スキルの scripts と agentdev-gh の bun test を実行する。削除した prose-pin テストと追加・更新したテストの一覧を Findings へ保存する。
+      scripts/self-sync.ps1 -Mode check、check_autogen_freshness.ts、repo-agentdev-integrity の全量整合性検査、bun test ./src/common/skills/repo-agentdev-integrity/scripts/ を実行する。4 スキルの scripts と agentdev-gh の bun test を実行する。削除した prose-pin テストと追加・更新したテストの一覧を Findings へ保存する。agentdev-traceability の check を `--req REQ-125-003,REQ-125-012,REQ-125-023,REQ-125-024` で実行し、missing-design・missing-implementation・missing-verification の finding が 0 件（終了コード 0）であることを確認する。
     pass_criteria: |
-      全てのコマンドが終了コード 0 で通過し、self-sync が差分なし（No divergence detected）であること。削除したテストが文言の固定（prose pin）や廃止した内部構造の前提のみを検査していたテストであること。
+      全てのコマンドが終了コード 0 で通過し、self-sync が差分なし（No divergence detected）であること。当該 4 行の traceability 完全性検査が pass すること。削除したテストが文言の固定（prose pin）や廃止した内部構造の前提のみを検査していたテストであること。
     on_failure: |
       fix-and-reverify。失敗の原因が本変更による場合は修正する。本変更に無関係の既存失敗は Findings に分離して記録する。
   - id: TS-008
     target_item: AG-008
     verification: |
-      4 スキルの機能テスト（case-auto: wave-gate、resume-safety、real-state、real-git-state、git-state、preparation、slot_queue、hitl_queue、records-report。case-run: record-comments、run-gate。case-close: close_mechanical_steps、close_validate_input、reclamation-readback、final-acceptance、verification-evidence-record。git-worktree は配下にテストを持たないため対象外）が存在し通過することを確認する。HITL 承認境界、worktree 分離、QG-1〜QG-4 の合否契約、配布物ゼロ汚染の各契約について SKILL.md に 1 行以上の残存があることを grep で確認する（語は「HITL」「承認」「worktree」「QG-1」〜「QG-4」とし、hit 件数を Findings へ残す）。残存が契約として意味をなすかどうかの読み下しは人判定とし、判定者を Findings に記す。agentdev-git-worktree の REQ-018-009（Windows のパス長制約により worktree 削除が失敗した場合の掃除手順。`references/worktree-remove-fallbacks.md`）が手順本文ごと残っていること、SKILL.md から参照される references ファイルのファイル名が変わっていないことを確認する。変更差分に数値上限の checker・ゲートの追加がないことを確認する。Phase 3b-2・Phase 4 の対象スキル（case-open、case-ready、quality-gates、req-define 等）に差分がないことを確認する（UQ-05 で E1 を選択した場合の共通部の参照行の修正を除く）。
+      4 スキルの機能テスト（case-auto: wave-gate、resume-safety、real-state、real-git-state、git-state、preparation、slot_queue、hitl_queue、records-report。case-run: record-comments、run-gate。case-close: close_mechanical_steps、close-validate-input、reclamation-readback、final-acceptance、verification-evidence-record。git-worktree は配下にテストを持たないため対象外）が存在し通過することを確認する。HITL 承認境界、worktree 分離、QG-1〜QG-4 の合否契約、配布物ゼロ汚染の各契約について SKILL.md に 1 行以上の残存があることを grep で確認する（語は「HITL」「承認」「worktree」「QG-1」〜「QG-4」とし、hit 件数を Findings へ残す）。残存が契約として意味をなすかどうかの読み下しは人判定とし、判定者を Findings に記す。agentdev-git-worktree の REQ-018-009（Windows のパス長制約により worktree 削除が失敗した場合の掃除手順。`references/worktree-remove-fallbacks.md`）が手順本文ごと残っていること、SKILL.md から参照される references ファイルのファイル名が変わっていないことを確認する。変更差分に数値上限の checker・ゲートの追加がないことを確認する。Phase 3b-2・Phase 4 の対象スキル（case-open、case-ready、quality-gates、req-define、backlog-auto 等）の差分が、req-define 3 箇所・case-open 2 箇所の共通手続の参照行の修正のみであることを確認する。移設先の agentdev-adversarial-review 配下の差分が共通部の移設のみであることを確認する。
     pass_criteria: |
-      機能テストが全て通過し、4 契約が SKILL.md に残存し、REQ-018-009 の手順と参照ファイル名が保持され、数値上限 checker の追加がなく、対象外スキルへの差分が UQ-05 の判断と整合していること。
+      機能テストが全て通過し、4 契約が SKILL.md に残存し、REQ-018-009 の手順と参照ファイル名が保持され、数値上限 checker の追加がなく、対象外スキルへの差分が共通手続の参照行の修正（req-define 3 箇所、case-open 2 箇所）のみであること。agentdev-adversarial-review 配下の差分が共通部の移設のみであること。
     on_failure: |
       fix-and-reverify。安全境界・検証義務の欠落は修正する。
   - id: TS-009
@@ -699,6 +727,14 @@ test_strategy:
       5 条件すべてが成立すること。
     on_failure: |
       fix-and-reverify。受入条件のため record-in-findings は使わない。
+  - id: TS-011
+    target_item: AG-002
+    verification: |
+      (1) 単一ファイル確認の親子線引き、サマリ 8 項目・1,500 文字目安、生ログ読戻し抑止の 3 規則について、4 スキルの SKILL.md と references/ 配下の Markdown を「八項目」「8 項目」「1,500」「単一ファイル」「生ログ」「読戻し」の語で grep し、hit を全件採取した一覧を Findings へ保存する。一覧から、各規則が次の正規所有 1 箇所に 1 行で残っていること、正規所有の 1 行以外の全箇所（同一スキルの references を含む）で再述と 8 項目の列挙（返却雛形の 8 フィールドを含む）が 0 件であることを確認する。正規所有の 1 行は八項目の名を挙げてよく、grep の hit から除いて数える。正規所有は次のとおり: サマリ規則は agentdev-workflow-case-run の SKILL.md 公開知識節「最終返却本文のサマリ上限」、単一ファイル確認の親子線引きと生ログ読戻し抑止は agentdev-workflow-case-auto の SKILL.md（親オーケストレータの規則）。他のスキルには名レベルの参照 1 行のみを許す。(2) 現行の再述箇所（case-run の SKILL.md と references/harness-delegation.md、references/delegation-prompt-construction.md、references/result-contract-details.md、case-auto の SKILL.md と references/reporting-and-handoff.md、case-close の SKILL.md と references/qg4-and-closing-steps.md）に列挙と再述が残っていないことを grep で確認する（case-close の SKILL.md の QG-4 の証拠規則の文は残る）。case-run の SKILL.md に references/harness-delegation.md「返却サマリ雛形」への参照が残っていないことを grep で確認する。
+    pass_criteria: |
+      3 規則とも正規所有 1 箇所に 1 行ずつ存在し、正規所有の 1 行以外の再述と 8 項目の列挙が 0 件であること（grep の hit 件数と、正規所有の 1 行として扱った行を示す）。一覧が Findings に残っていること。
+    on_failure: |
+      fix-and-reverify。正規所有 1 行の欠落は許容しない。再述と列挙の残存は削除する。
 
 realization_actions:
   - id: RA-001
@@ -707,10 +743,11 @@ realization_actions:
       src/common/tools/agentdev-gh/（engine、runner-cli、specs-pr）が所有する。Design 側の契約は ACT-DESIGN-008 が反映する。
     ownership_hints:
       - src/common/tools/agentdev-gh/engine.ts（OperationDeps は現在 closeAcceptanceIo と cwd のみ。wait の注入点は新設し、verify が deps を受け取れるようにする。precondition hook、execute と verify の単発実行の枠は既存のものを使う）
-      - src/common/tools/agentdev-gh/runner-cli.ts（pr_merge の PUT 1 回。gh の非ゼロ終了は現在 operation-failed に畳み込まれるため、再試行可否の分類に必要な HTTP 状態・レート制限の情報を失わないようにする）
+      - src/common/tools/agentdev-gh/runner-cli.ts（pr_merge は gh api による PUT 1 回。gh の非ゼロ終了は現在 operation-failed に畳み込まれるため、再試行可否の分類に必要な HTTP 状態を失わないようにする。レート制限による 403 を権限不足による 403 から区分し、retry-after と x-ratelimit-remaining の値を応答ヘッダから取得する。現在の呼出し（gh api で応答ヘッダを返さない）を、ヘッダを読める呼出し方へ変える。gh の HTTP エラーは stderr が「gh: … (HTTP nnn)」、接続失敗は「error connecting to <host>」で、いずれも終了コード 1。応答ヘッダは `gh api --include` で stdout の status 行とヘッダとして得られ、ヘッダ名は X-Ratelimit-Remaining、Retry-After に正規化される。接続エラーと timeout の出力を記録した fixture を作る）
       - src/common/tools/agentdev-gh/specs-release.ts（release_create の verify 再読み取りの既存実装。再照合の形式の参照先。待機は実時間の setTimeout ではなく注入で制御する）
+      - src/opencode/plugins/agentdev-gh-tool/plugin.ts（tool 定義に timeout 指定はない。retry-after の待機は tool 呼出し内で発生するため、実装時に host の tool 呼出しの既定 timeout と待機の関係を確認する。retry-after に上限を設けないことは利用者判断による）
     intent: |
-      pr_merge の VERIFY における merged 読戻しを上限付きの再照合にする。gh のエラー出力が 5xx・429・レート制限 403・送信前接続失敗を示す場合に限り、再試行の前に PR 状態を読み、merged 済みなら PUT を再送せず VERIFY へ進む。応答 timeout は再送せず PR 状態を読んで判定し、状態読取に失敗したら再送しない。409・405・認証失敗、対話要求、権限不足、対象不在は再試行しない。検証未了で成功を返さない（verification-incomplete）。再試行の上限（最大 5 回・間隔 5 秒）は ACT-DESIGN-008 の Design 契約が所有し、再照合の回数と間隔はコードの既定値が所有する。待機は OperationDeps へ注入する。
+      pr_merge の VERIFY における merged 読戻しを上限付きの再照合にする。gh のエラー出力が 5xx・レート制限による 403・429・送信前接続失敗を示す場合に限り、再試行の前に PR 状態を読み、merged 済みなら PUT を再送せず VERIFY へ進む。応答 timeout は再送せず PR 状態を読んで判定し、状態読取に失敗したら再送しない。409・405・認証失敗、対話要求、権限不足、対象不在は再試行しない。検証未了で成功を返さない（verification-incomplete）。再試行は 2 系とし、回数・間隔の値は ACT-DESIGN-008 の Design 契約が所有する。5xx と送信前接続失敗は操作ごとに最大 5 回・間隔 5 秒で再試行する（接続失敗は HTTP 応答を伴わない失敗として検出し、再送の安全は再試行の前の PR 状態読取で担保する）。レート制限による 403・429 は操作ごとに 1 回だけ、応答の retry-after で指定された待ち時間（応答に retry-after がない場合は 60 秒）を待ってから試し直し、5 秒 × 5 回の再試行には含めない（根拠は GitHub の公式文書）。レート制限の判別は応答ヘッダ（x-ratelimit-remaining、retry-after）を根拠にする。VERIFY の再照合の回数と間隔は release_create と同じコードの既定値を使い、上限付きであることは ACT-DESIGN-008 の Design 契約が所有する。待機は OperationDeps へ注入する。
     verification_refs: ["TS-002"]
     source_items: ["AG-002", "AG-010"]
   - id: RA-002
@@ -720,7 +757,7 @@ realization_actions:
     ownership_hints:
       - src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:1740（mergeable UNKNOWN ポーリングの既存実装。間隔 10 秒・最大 30 回。上限超過時は warn と終了コード 2 を返し、Script 自体はマージを中断しない）とそのテスト
     intent: |
-      既存のポーリング実装を維持する。値（間隔 10 秒・最大 30 回）は case-close Design が所有し（REQ-032-012、ACT-DESIGN-007・018）、Script の既定値が従う。上限超過時はマージ中止・要判断として停止する（この停止判断は配布スキルの本文に停止条件として残す）。CONFLICTING 遷移時はコンフリクト解消 rebase パスへ分岐する既存の挙動を変えない。テストは注入した clock で制御する。
+      既存のポーリング実装を維持する。値（間隔 10 秒・最大 30 回）は case-close Design が所有し（REQ-032-012、ACT-DESIGN-005〜007）、Script の既定値が従う。上限超過時はマージ中止・要判断として停止する（この停止判断は配布スキルの本文に停止条件として残す）。CONFLICTING 遷移時はコンフリクト解消 rebase パスへ分岐する既存の挙動を変えない。テストは注入した clock で制御する。
     verification_refs: ["TS-002"]
     source_items: ["AG-002"]
   - id: RA-003
@@ -730,13 +767,16 @@ realization_actions:
     ownership_hints:
       - references/ 配下の step3-orchestration-1〜4（連番機械分割の廃止）
       - 並列数上限・起動間隔・スロット管理の数値と手順の記述（scripts/src/slot_queue.ts、preparation.ts が値を強制している）
-      - scripts/tests/wave-gate.test.ts:1 の ADF-COVERS 宣言コメント（4 スキルの配布物内で唯一の宣言。維持する。4 つの SKILL.md に ADF-COVERS コメントはなく、新設しない）
+      - SKILL.md のサマリ 8 項目の再述（削除し、case-run の SKILL.md 公開知識節への名レベル参照にする）、単一ファイル確認の親子線引き（「直接実行の基準」の行。1 行で残す）、生ログ読戻し抑止（1 行で残す）、references/reporting-and-handoff.md の生ログ読戻しの再述（削除）
+      - scripts/tests/wave-gate.test.ts:1 の ADF-COVERS(verification) 宣言コメント（case-close の scripts/tests/final-acceptance.test.ts:1 と並ぶ、4 スキル配下の 2 つの宣言の 1 つ。維持する。4 つの SKILL.md に ADF-COVERS コメントはなく、新設しない）
+      - scripts/tests/wave-gate.test.ts 93〜103 行目（step3-orchestration-3.md・-4.md を読んで wave-gate.ts の関数名等の文言を固定する部分。分割廃止で読み先がなくなるため、当該部分のみを削除するか、残る参照先（SKILL.md または orchestration-stage-model.md）を読む構造確認へ更新する。wave-gate.ts の機能テスト部分は維持する）
+      - scripts/src/hitl_queue.ts 11 行目、scripts/src/real-state.ts 5 行目の Design「…」参照（TS-003 の grep 対象。配布物ゼロ汚染に従い除去する）
       - agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts（分割先 reference への参照到達を検証する構造テスト。case-auto の references 構成変更に合わせて更新する。削除しない）
       - agentdev-workflow-case-run/scripts/tests/process-conformance.test.ts（orchestration-stage-model.md と step3-orchestration-1.md を読む文言固定テスト。RA-004 の対象）
       - traceability/agentdev-workflow-case-auto.yaml、traceability/context-budget.yaml の step3 ファイルの対応
       - references/orchestration-stage-model.md から case-run の起動方法ノートへの依存
     intent: |
-      通常経路を SKILL.md 単体で完結させ、references/ を例外手順・テンプレート・スキーマに限定する。本文には投入制御の Script が返す 1 件を起動する指示と停止条件のみを残す。並列起動不能時に同期逐次実行へ切替えず停止することと、1 回のツール呼び出しでの複数委譲の一括起動をしないことは、UQ-02 の判断に従う（推奨案 B1 では停止条件・禁止事項の 1 行として残す）。UQ-03 で C2 を選択した場合は plan を全 stage の委譲に拡張する。機能テスト（wave-gate、resume-safety、real-state、real-git-state、git-state、preparation、slot_queue、hitl_queue、records-report）は維持する。
+      通常経路を SKILL.md 単体で完結させ、references/ を例外手順・テンプレート・スキーマに限定する。本文には投入制御の Script が返す 1 件を起動する指示と停止条件のみを残す。並列起動不能時に同期逐次実行へ切替えず停止することは停止条件の 1 行として、1 回のツール呼び出しでの複数委譲の一括起動をしないことは禁止事項の 1 行として残し、数値と手順は削除する。stage 1・2・4 の委譲は各委譲を background で起動し、起動が成立したことを受けて次の委譲を起動する指示を SKILL.md に置く。投入制御の Script（plan）は stage 3 のみに適用し、全 stage の委譲へ拡張しない。サマリ 8 項目・1,500 文字目安の再述は削除する。単一ファイル確認の親子線引きと生ログ読戻し抑止は親オーケストレータの規則として SKILL.md に 1 行ずつ残す（正規所有 1 箇所）。機能テスト（wave-gate、resume-safety、real-state、real-git-state、git-state、preparation、slot_queue、hitl_queue、records-report）は維持する。
     verification_refs: ["TS-002", "TS-003", "TS-006", "TS-007", "TS-008"]
     source_items: ["AG-002", "AG-003", "AG-004", "AG-006", "AG-007"]
   - id: RA-004
@@ -744,16 +784,18 @@ realization_actions:
     responsibility: |
       src/common/skills/agentdev-workflow-case-run/ が所有する。
     ownership_hints:
-      - references/harness-delegation.md（実行制御パラメータの数値と子向け返却雛形）
-      - references/adversarial-review-integration.md（caller 共通実行手続の原本。UQ-05 の判断対象）
-      - scripts/src/record-comments.ts の Design 参照
-      - scripts/tests/startup-cadence-pins.test.ts（文言固定。削除候補）
+      - references/harness-delegation.md（実行制御パラメータの数値と子向け返却雛形。サマリ 8 項目の列挙と 8 フィールドの雛形を削除し、SKILL.md 公開知識節への名レベル参照のみ残す）
+      - SKILL.md のサマリ 8 項目の再述（「委譲応答の返却サマリ上限」の行は削除。公開知識節「最終返却本文のサマリ上限」は配布物側の正として、八項目・1,500 文字目安を記した現行の 1 行のまま残す）、references/delegation-prompt-construction.md と references/result-contract-details.md のサマリ 8 項目の再述（名レベル参照にする）
+      - SKILL.md 115 行目末尾の「雛形と詳細は references/harness-delegation.md「返却サマリ雛形」を参照」（references/harness-delegation.md の 8 フィールドの雛形を削除した時点で取り除く。節名の dangling 参照を残さない）
+      - references/adversarial-review-integration.md（caller 共通実行手続の原本。共通部を agentdev-adversarial-review 配下へ移設し、case-run 固有部のみ残す。RA-009）
+      - scripts/record-comments.ts の Design 参照
+      - scripts/tests/startup-cadence-pins.test.ts（文言固定。起動間隔 10 秒の語、Design「…」の節名参照、1ブロック1委譲起動の語を references に固定しており、削除対象の記述に依存するため削除する。traceability/agentdev-workflow-case-run.yaml 119〜121 行目で REQ-125-003・REQ-125-012 の唯一の verification 対応であるため、削除に伴う対応の振り替えを RA-007 で行う）
       - scripts/tests/split-routing-pins.test.ts（親 SKILL.md から分割先 reference への参照到達を検証する構造テスト。削除せず、references 構成の変更に合わせて更新する）
       - scripts/tests/process-conformance.test.ts（case-run・case-auto・backlog-auto の文言を混在させて固定し、step3-orchestration-1.md を読む。廃止する構造の前提部分のみを削り、backlog-auto など対象外スキルの検証部分は残す）
       - SKILL.md が参照する references/single.md、references/delegation-and-result.md、references/delegation-prompt-construction.md と、SKILL.md の 2 つの公開知識節（「実行担当委譲契約（外部実行アダプター）」「case-run オーケストレーション知識」）は維持する
       - traceability/agentdev-workflow-case-run.yaml
     intent: |
-      待機秒数・再試行回数・起動方法の数値を本文から除去し、決定的な待機はコードへ集約する。空参照を全件除去する。UQ-04 の判断に従い、サマリ雛形と返却規律は 1 箇所に集約する（推奨案 D1）。UQ-05 で E1 を選択した場合は adversarial-review の共通手続を agentdev-adversarial-review 配下へ移設し、呼出元を名レベル参照にする。機能テスト（record-comments、run-gate）は維持する。
+      待機秒数・再試行回数・起動方法の数値を本文から除去し、決定的な待機はコードへ集約する。空参照を全件除去する。サマリ 8 項目・1,500 文字目安の規則は SKILL.md 公開知識節「最終返却本文のサマリ上限」の 1 行（八項目の名を挙げた現行の行）を配布物側の正として残し、それ以外の SKILL.md と references の再述、8 項目の列挙（返却雛形の 8 フィールドを含む）を削除して名レベル参照にする。adversarial-review の caller 共通実行手続は共通部のみ agentdev-adversarial-review 配下へ移設し（RA-009）、case-run は case-run 固有部と名レベルの参照のみを持つ。機能テスト（record-comments、run-gate）は維持する。
     verification_refs: ["TS-002", "TS-003", "TS-005", "TS-006", "TS-007", "TS-008"]
     source_items: ["AG-002", "AG-003", "AG-004", "AG-005", "AG-006", "AG-007"]
   - id: RA-005
@@ -765,10 +807,11 @@ realization_actions:
       - scripts/src/close_mechanical_steps.ts、verification-evidence-record.ts、scripts/lib/gate-execution.ts の Design 参照
       - scripts/README.md の Design 参照
       - references/pr-merge-and-conflict.md:115 と references/epic-wave-close.md:99 の再マージ禁止（維持する）
+      - SKILL.md 52 行目のサマリ 8 項目の列挙（同じ文の QG-4 の証拠規則「完了判定（QG-4）はサマリ本文を根拠とせず、詳細参照先（PR 本文の検証差分・Issue コメント SSoT・検証記録）の原文・証拠を参照して行う」は維持し、列挙の部分のみ case-run の SKILL.md 公開知識節への名レベル参照に置き換える）、references/qg4-and-closing-steps.md の単一ファイル確認の親子線引きと生ログ読戻し抑止の再述（削除。SKILL.md の名レベル参照 1 行のみ残す）
       - SKILL.md の制御平面（control-plane）表の STEP-3-1・STEP-E4-1 と配布依存境界の detector の行（他スキルのテストが固定しているため維持する）
       - traceability/agentdev-workflow-case-close.yaml
     intent: |
-      待機秒数・リトライ回数の記述を本文から除去し、マージ手順には agentdev_gh の pr_merge と機械工程 Script の呼出しのみを残す。空参照をコード・テストを含めて全件除去する。機能テスト（close_mechanical_steps、close_validate_input、reclamation-readback、final-acceptance、verification-evidence-record）は維持する。
+      待機秒数・リトライ回数の記述を本文から除去し、マージ手順には agentdev_gh の pr_merge と機械工程 Script の呼出しのみを残す。空参照をコード・テストを含めて全件除去する。サマリ 8 項目、単一ファイル確認の親子線引き、生ログ読戻し抑止の再述を削除し、名レベルの参照 1 行のみ残す。機能テスト（close_mechanical_steps、close-validate-input、reclamation-readback、final-acceptance、verification-evidence-record）は維持する。
     verification_refs: ["TS-002", "TS-003", "TS-007", "TS-008"]
     source_items: ["AG-002", "AG-003", "AG-004", "AG-007"]
   - id: RA-006
@@ -779,7 +822,7 @@ realization_actions:
       - references/ 配下の一般的な git worktree 操作解説
       - references/worktree-operations.md（ファイル名と SKILL.md の条件分岐表での役割のみを維持する。他文書からの節名参照がある）
       - references/git-common-procedures.md（ファイル名を維持する。case-ready、case-run の single.md、agentdev-issue-management が参照している）
-      - references/worktree-remove-fallbacks.md:25-43（Windows のパス長制約により worktree 削除が失敗した場合の掃除手順。REQ-018-009 の実現。手順本文ごと維持する）
+      - references/worktree-remove-fallbacks.md の「MAX_PATH 起因の部分削除残存時のフォールバック」節と「Filename too long 起因の部分削除残存時の robocopy /MIR フォールバック」節（23 行目から末尾まで。Windows のパス長制約により worktree 削除が失敗した場合の掃除手順。REQ-018-009 の実現。手順本文ごと維持する）
       - references/windows-git-procedures.md から case-run の references/single.md への依存
       - traceability/agentdev-git-worktree.yaml
     intent: |
@@ -796,6 +839,11 @@ realization_actions:
       - scripts/self/release/epic-reflect-coordination.test.ts:53-57、435-442（case-close の SKILL.md と epic-wave-close.md、case-auto の SKILL.md を読む）
       - docs/knowledge/ 配下と docs/ 配下で 4 スキルのファイル名・節名を引用している参照（同じ変更で更新する）
       - traceability/*.yaml の各スキル sidecar と distribution-concrete-id-provenance
+      - traceability/agentdev-adversarial-review.yaml と traceability/context-budget.yaml（共通手続の移設元 2 ファイルの対応を移設先へ振り替える。RA-009）。ACT-DESIGN-003・004 が引用する REQ-125-003 の design 対応（runtime-execution-model、case-auto Design の sidecar にない場合は追加）
+      - traceability/policy.yaml（verification optional へ REQ-125-024 を登録する。一回限りの到達目標行で恒続的な検証手段を持たないため、REQ-125-004 と同じ区分・同じ書式の理由コメントで記述する）
+      - REQ-125-023・024 の design 対応（docs/designs/workflows/workflow-skill-model.md の ADF-COVERS(design) 行へ REQ-125-004 と同じ形で追加する。REQ-125-023 は ACT-DESIGN-001・002 が更新する docs/designs/foundations/harness-separation-model.md にも design 宣言を追加する）
+      - REQ-125-023 の implementation・verification 対応（implementation は 4 スキルの SKILL.md と src/common/tools/agentdev-gh/ の pr_merge 実装、verification は RA-001 が新設する pr_merge 再試行テストと agentdev-workflow-case-auto の scripts/tests/preparation.test.ts・slot_queue.test.ts。各 component の sidecar（agentdev-gh.yaml、agentdev-workflow-case-auto.yaml 等）へ登録する）
+      - traceability/agentdev-workflow-case-run.yaml 119〜121 行目（startup-cadence-pins.test.ts の REQ-125-003・REQ-125-012 の対応。テストの削除に伴い取り除き、REQ-125-003 は agentdev-workflow-case-auto の scripts/tests/preparation.test.ts（stage 3 の起動間隔ゲート）、REQ-125-012 は同 scripts/tests/resume-safety.test.ts（再開時の二重起動防止）を verification 対応として traceability/agentdev-workflow-case-auto.yaml へ登録する。RA-004）
       - skill-projection-manifest.yaml（スキル単位の投影。.agents/skills は junction）
     intent: |
       削除に伴い不要になる文言固定テストと廃止した内部構造の前提テストを削除し、構造・CLI・機能テストは維持・更新する。参照しなくなった references ファイルの traceability 対応を取り除き、公開節名を維持した箇所の対応は残す。ADF-COVERS 宣言コメントは維持する。投影はスキル単位のためマニフェストの変更を要しない場合は変更しない。
@@ -804,14 +852,31 @@ realization_actions:
   - id: RA-008
     concern: 受入測定と証跡
     responsibility: |
-      実行 Issue の完了判定を行う実行単位が、全スリム化の収束後に測定する。
+      各スリム化 Wave の実行単位が Wave 完了時にスキルごとに測定し、実行 Issue の完了判定を行う実行単位が全スリム化の収束後に測定する。
     ownership_hints:
       - 4 スキルの SKILL.md と references/ 配下の Markdown（サイズ・ファイル数の測定対象）
       - 4 スキル配下の全ファイル（空参照 0 件の測定対象）
     intent: |
-      受入条件 1〜5 を順に実行し、測定値、grep 件数、各コマンドの終了コードとテスト件数を Findings へ保存する。恒久の数値ゲートは新設しない。
+      受入条件 1〜5 を順に実行し、測定値、grep 件数、各コマンドの終了コードとテスト件数を Findings へ保存する。恒久の数値ゲートは新設しない。各スリム化 Wave の完了時点ではスキルごとに測定し、最終 Wave の前に残量を報告する。残量の報告で 150 KB 以下・25 ファイル以下に収束しない見込みが判明した場合は、親（case-auto）は追加の Wave を開始せず、残量と追加 Wave の内容を既存の停止理由分類のユーザー判断待ちとして利用者へ再相談する。
     verification_refs: ["TS-001", "TS-003", "TS-007", "TS-010"]
-    source_items: ["AG-010"]
+    source_items: ["AG-001", "AG-010"]
+  - id: RA-009
+    concern: adversarial-review の caller 共通実行手続の agentdev-adversarial-review 配下への移設
+    responsibility: |
+      共通部の移設は agentdev-workflow-case-run のスリム化と同じ変更の中で行う。移設先の agentdev-adversarial-review は対象 4 スキル以外のスキルであり、その配下の差分は共通部の移設のみとする。その他の対象外スキルへの変更は、呼出元の参照修正（agentdev-workflow-req-define の 3 箇所、agentdev-workflow-case-open の 2 箇所）と traceability sidecar の同期に限る。
+    ownership_hints:
+      - 移設元は src/common/skills/agentdev-workflow-case-run/references/adversarial-review-integration.md と、その「従来フロー（review 非発動時）」節の詳細実装である references/adversarial-review-conventional-flow.md（全 caller に適用する共通手続）。共通部は「発動条件判定と review 呼出」「結果反映」「blocked 遷移」内の「unresolved 争点の残存（全 caller 共通）」「従来フロー（review 非発動時）」「副作用境界と委譲契約」の各節と、conventional-flow.md の全体。節内の case-run 固有の文（adapter 委譲内の skip 条件、審議対象へ渡す実装方針の内容）は case-run 側へ残す
+      - 移設先は src/common/skills/agentdev-adversarial-review 配下。SKILL.md「caller integration 共通契約」節が契約本文を、references/adversarial-review-protocol.md「呼出元との契約」節が実装詳細を所有する。配下のどのファイルに置くかは case-run の実装方針で定める
+      - 移設先では、移設する各節の節名（「発動条件判定と review 呼出」「結果反映」「unresolved 争点の残存」「従来フロー（review 非発動時）」「副作用境界と委譲契約」）をそのまま残し、節名での参照が到達できるようにする。agentdev-workflow-case-open の references/adversarial-review-integration.md 68 行目は「原本「blocked 遷移」内の「unresolved 争点の残存」」と節名で参照しており、移設後の到達先は移設先の「unresolved 争点の残存」節である
+      - case-run に残す部は「実装方針形成（case-run adapter 委譲内）」「blocked 遷移（case-run adapter 委譲内）」の case-run 固有の各節と「参照契約」。case-run 内部の参照（SKILL.md、references/delegation-procedure-details.md）は case-run のスリム化の中で更新する
+      - src/common/skills/agentdev-workflow-req-define/references/adversarial-review-integration.md の 3 箇所（共通実行手続の提供元を agentdev-workflow-case-run と記している行。6 行目、13 行目、31 行目）は移設先を指すよう修正する
+      - src/common/skills/agentdev-workflow-case-open/references/adversarial-review-integration.md の 2 箇所（共通実行手続の原本として case-run 配下のパスを引用している行。5 行目、10 行目）は移設先を指すよう修正する。同ファイル 68 行目の「原本「blocked 遷移」内の「unresolved 争点の残存」を参照する」は節名で移設先に到達できるため修正対象に含めない（呼出元の修正範囲は上記 2 箇所に限る）
+      - traceability/agentdev-workflow-case-run.yaml（移設した 2 ファイルの対応のうち、case-run に残す部の対応のみを残す）、traceability/context-budget.yaml（adversarial-review-conventional-flow.md の対応）と traceability/agentdev-adversarial-review.yaml（移設した 2 ファイルの対応を追加）
+      - src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts の splitDocs は references/adversarial-review-conventional-flow.md を case-run 配下の分割先として挙げているため、移設に伴ってこの対応を削除する（移設後は case-run 配下に存在しないため。テストの変更は case-run 配下の変更に含まれる）
+    intent: |
+      共通実行手続を agentdev-adversarial-review 配下の 1 箇所に置き、case-run は case-run 固有部と名レベルの参照のみを持つ。req-define と case-open は参照行の修正のみを行い、これらのスキルのスリム化は行わない。上記以外の対象外スキルへ変更しない。
+    verification_refs: ["TS-005", "TS-007", "TS-008"]
+    source_items: ["AG-005", "AG-007"]
 
 review_dispositions:
   - id: RD-001
@@ -841,10 +906,10 @@ review_dispositions:
   - id: RD-003
     source_ru: RU-0343
     source_item: 対象 1. ハーネス・CLI への実行制御の全面移譲
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: agreed
     reason: |
-      削除対象とコード側吸収を AG-002 として保持した。上限値の帰属、逐次フォールバック禁止の扱い、stage 1・2・4 の起動間隔、REQ-125 実装本文の扱いの 4 点は UQ-01〜UQ-04 として未解決。
+      削除対象とコード側吸収を AG-002 として保持した。上限値の帰属（ADF の Design と投入制御の Script へ移譲、DEC-075 温存）、一括起動ブロック禁止・逐次フォールバック禁止の 1 行残存、stage 1・2・4 の起動方法、REQ-125 実装本文の 1 行残存、pr_merge 再試行の 2 系化は利用者が 2026-12-08 に確定し、AG-002、CR-001、CR-006〜CR-009、ACT-DESIGN-001〜004、ACT-DESIGN-008、ACT-DESIGN-016、ACT-DESIGN-020、RA-001〜RA-004 に反映した。
     evidence:
       path: .agentdev/backlog/req-units/RU-0343.md
       section: 対象
@@ -853,10 +918,10 @@ review_dispositions:
   - id: RD-004
     source_ru: RU-0343
     source_item: 対象 2. 4 スキル本文・references/ の抜本スリム化と構造再編
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: agreed
     reason: |
-      空参照削除、稀事象パッチの仕分け、横断重複の削除、連番機械分割の廃止を AG-003〜AG-006 として保持した。adversarial-review 共通手続の移設先は UQ-05 として未解決。
+      空参照削除、稀事象パッチの仕分け、横断重複の削除、連番機械分割の廃止を AG-003〜AG-006 として保持した。adversarial-review 共通手続の移設先は agentdev-adversarial-review 配下（共通部のみ。case-run 固有部は case-run に残す）とし、呼出元の修正を req-define 3 箇所、case-open 2 箇所と traceability sidecar に限ることを利用者が 2026-12-08 に確定し、AG-005、CR-010、RA-009、TS-005、TS-008 に反映した。
     evidence:
       path: .agentdev/backlog/req-units/RU-0343.md
       section: 対象
@@ -892,7 +957,7 @@ review_dispositions:
     disposition: covered
     reason_code: agreed
     reason: |
-      正規所有者を AG-009 と RA-001〜RA-008 の ownership_hints に保持した。確認基準のコミットは現在の main で再測済み（CR-002）。
+      正規所有者を AG-009 と RA-001〜RA-009 の ownership_hints に保持した。確認基準のコミットは現在の main で再測済み（CR-002）。
     evidence:
       path: .agentdev/backlog/req-units/RU-0343.md
       section: 正規所有者とアンカー
@@ -925,10 +990,10 @@ review_dispositions:
   - id: RD-010
     source_ru: RU-0343
     source_item: 決定的受け入れ条件
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: agreed
     reason: |
-      5 条件を AG-010 として保持し、TS-001〜TS-010 で検証方法を定めた。条件 1 の合計 150 KB 以下・25 ファイル以下は基線 606.6 KB に対して余裕がほとんどなく（UQ-06）、上限の値を RU 原文どおりに堅持するか予備を持たせるかは利用者の判断が残る。
+      5 条件を AG-010 として保持し、TS-001〜TS-011 で検証方法を定めた。条件 1 の合計 150 KB 以下・25 ファイル以下は堅持し、各 Wave の完了時点でのスキルごとの測定、最終 Wave の前の残量報告、追加 Wave 要時の再相談を AG-001、TS-001、RA-008 に反映した（利用者判断 2026-12-08。CR-011）。
     evidence:
       path: .agentdev/backlog/req-units/RU-0343.md
       section: 決定的受け入れ条件
@@ -1033,7 +1098,7 @@ assembly_evidence:
     execution_conditions: 
       operation: replace
       old_text_sha256: 15ab89be6ee7cb8e677df868cac2690415ce53b0b08f0a4029ee1b3cc1a9b882
-      new_text_sha256: d19c019d684ce88b4c28c9caaecb3eedb964f48c356098801283a1541eb121cc
+      new_text_sha256: 9280dd57a9159b4c4ca4d28c8130e1cd9156bd0ef8bfc09325ad2721b12866ff
       expected_old_count: 1
     checker: 
       name: assemble-draft-section
@@ -1052,10 +1117,10 @@ assembly_evidence:
         count: 3
         all_ok: true
     diff_compact: 
-      changed_lines_count: 9
-      added: 9
+      changed_lines_count: 11
+      added: 11
       removed: 7
-    executed_at: 2026-12-07T15:52:24.816Z
+    executed_at: 2026-12-07T17:48:29.802Z
   - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/commands/case-auto.md
     target_content_sha256: d9687a414657f2c7d92ee986f93c6579b56fa6be91f3cc60f9a673c436d91bb2
     check_scope: 
@@ -1065,7 +1130,7 @@ assembly_evidence:
     execution_conditions: 
       operation: append
       old_text_sha256: null
-      new_text_sha256: 0ac52d93270614695ae9930a486cab8311ead33f56ea4fdecd8a53c9949cfbb8
+      new_text_sha256: 8c25c99456188c9b1da51c028d9bf835f7bf6aa5fb3b6b7765756787d2b4c6ac
       expected_old_count: null
     checker: 
       name: assemble-draft-section
@@ -1087,7 +1152,7 @@ assembly_evidence:
       changed_lines_count: 3
       added: 3
       removed: 0
-    executed_at: 2026-12-07T15:52:24.816Z
+    executed_at: 2026-12-07T16:55:27.140Z
   - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/commands/case-close.md
     target_content_sha256: 86d56120081741f6da2b372d78798637fd757c2654f80f3bd13c5852f2d2084d
     check_scope: 
@@ -1193,7 +1258,7 @@ assembly_evidence:
     execution_conditions: 
       operation: append
       old_text_sha256: null
-      new_text_sha256: 6e37a2b16caa254a90a92f657ae1c4eb9df63e535eddb4b69cf2393a32cc1275
+      new_text_sha256: 50ee6b8c50a4bc649623db23652ec0cbcbc7801759377092a770cb689277a456
       expected_old_count: null
     checker: 
       name: assemble-draft-section
@@ -1212,10 +1277,10 @@ assembly_evidence:
         count: 2
         all_ok: true
     diff_compact: 
-      changed_lines_count: 1
-      added: 1
+      changed_lines_count: 3
+      added: 3
       removed: 0
-    executed_at: 2026-12-07T15:52:24.822Z
+    executed_at: 2026-12-07T17:48:29.810Z
   - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/foundations/references/concrete-abstraction.md
     target_content_sha256: b639dfd05623b26adc9826009dcd11b484f7f0225389bd654f54fa18abac2c95
     check_scope: 
@@ -1385,7 +1450,7 @@ assembly_evidence:
     execution_conditions: 
       operation: replace
       old_text_sha256: 97e1e8b034badcabda649f4681af71b4d99ec1c14c5d6d08c92ea3cfde02093c
-      new_text_sha256: 5976264af5f700885dc0a0d57d767a7e61055143e60cf25a65e002537c18d2f0
+      new_text_sha256: 0ac9664922483e18cafd906f121a4ea5c6b5a92a73b8a5eb929170aa69dc4dd4
       expected_old_count: 1
     checker: 
       name: assemble-draft-section
@@ -1407,7 +1472,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: 2026-12-07T15:52:24.828Z
+    executed_at: 2026-12-07T17:48:29.816Z
   - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/commands/case-auto.md
     target_content_sha256: d9687a414657f2c7d92ee986f93c6579b56fa6be91f3cc60f9a673c436d91bb2
     check_scope: 
@@ -1417,7 +1482,7 @@ assembly_evidence:
     execution_conditions: 
       operation: replace
       old_text_sha256: 8e9dabe7534684347b77214145cb5f7dd97f77df3829b739c8ca12d22595e5cf
-      new_text_sha256: de873f3beb5b0bd19716a50ec758ce38b0faa8d16ba146f6e331ab45c9d6e9ab
+      new_text_sha256: 60f3f6a35ee3563c0e3aef5fe0d70f7ff5fca48ec9666962e40886213bb0cf03
       expected_old_count: 1
     checker: 
       name: assemble-draft-section
@@ -1439,7 +1504,39 @@ assembly_evidence:
       changed_lines_count: 5
       added: 5
       removed: 5
-    executed_at: 2026-12-07T15:52:24.831Z
+    executed_at: 2026-12-07T17:48:29.818Z
+  - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/commands/case-auto.md
+    target_content_sha256: d9687a414657f2c7d92ee986f93c6579b56fa6be91f3cc60f9a673c436d91bb2
+    check_scope: 
+      heading: "## 工程・投入境界のハンドオフ"
+      start_line: 156
+      end_line: 161
+    execution_conditions: 
+      operation: replace
+      old_text_sha256: 593eeff57175a91e0a92a51e021216fb6ff6f1b739de37989bb7f360666e7481
+      new_text_sha256: 5ef69c98342dc66bff41da35b5e1052d18f47e5aa9d623f792227b08bf335bbe
+      expected_old_count: 1
+    checker: 
+      name: assemble-draft-section
+      version: 0.3.0
+      settings: 
+        heading_match: exact-after-normalization
+        old_text_count_check: true
+    result_affecting_references: 
+      heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan"
+      scan_scope: target section only
+    checks_summary: 
+      pre: 
+        count: 3
+        all_ok: true
+      post: 
+        count: 3
+        all_ok: true
+    diff_compact: 
+      changed_lines_count: 1
+      added: 1
+      removed: 1
+    executed_at: 2026-12-07T17:48:29.825Z
   - target_file: C:/Users/ogatay/work/agent-dev-flow/docs/designs/commands/case-auto/references/parallel-orchestration.md
     target_content_sha256: 52ce5b9de898a9133e53459b2888847379d0db212e550c6cbebdf620184ed31f
     check_scope: 
@@ -1572,13 +1669,13 @@ assembly_evidence:
 case_open_hints:
   epic_needed: true
   decomposition: |
-    提案（Issue 階層は case-open が決定する）。Definition（OU-001〜OU-012）は 1 つの設計 PR にまとめる。実装は (a) agentdev-gh の pr_merge 一時失敗再試行、(b) case-run のスリム化、(c) case-close のスリム化、(d) git-worktree のスリム化、(e) case-auto のスリム化、(f) 受入測定と証跡まとめ に分割する。各スリム化には、削除に伴うテスト・traceability sidecar の同期を同じ変更に含める。
+    提案（Issue 階層は case-open が決定する）。Definition（OU-001〜OU-012）は 1 つの設計 PR にまとめる。実装は (a) agentdev-gh の pr_merge 一時失敗再試行、(b) case-run のスリム化（adversarial-review の caller 共通実行手続の共通部（従来フローの詳細実装を含む）の agentdev-adversarial-review 配下への移設、req-define 3 箇所・case-open 2 箇所の参照修正、traceability sidecar の同期を含む）、(c) case-close のスリム化、(d) git-worktree のスリム化、(e) case-auto のスリム化、(f) 受入測定と証跡まとめ に分割する。各スリム化には、削除に伴うテスト・traceability sidecar の同期を同じ変更に含める。各スリム化 Wave の完了時点でスキルごとに Markdown 合計を測定し、最終 Wave の前に残量を報告する。
   wave_hints:
     - wave: 1
       units: [OU-001 〜 OU-012（Definition）]
       rationale: Design 更新は実装前に確定する。
     - wave: 2
-      units: [(a) agentdev-gh pr_merge 再試行, (b) case-run]
+      units: [(a) agentdev-gh pr_merge 再試行, (b) case-run（adversarial-review 共通手続の移設と呼出元の参照修正を含む）]
       rationale: 2 件は互いに独立して開始できる。(b) は後続の (c)・(e) が共有する detector の固定テストを更新するため、先に確定させる。
     - wave: 3
       units: [(d) git-worktree, (e) case-auto]
@@ -1588,9 +1685,9 @@ case_open_hints:
       rationale: (a) の pr_merge 再試行契約と、(b) が更新した detector の固定テストに依存するため、両者の完了後。
     - wave: 5
       units: [(f) 受入測定]
-      rationale: 全 Wave 収束後に合計サイズとファイル数を測定する。
+      rationale: 全 Wave 収束後に合計サイズとファイル数を測定する。開始前に各 Wave 完了時のスキルごとの測定値と残量を報告し、追加 Wave を要する場合は利用者へ再相談する。
 ```
 
 # summary
 
-実行コア 4 スキルの抜本スリム化と実行制御のコード・harness への移譲の定義案。REQ-125 へ構造規則（REQ-125-023）と一回限りの到達目標（REQ-125-024）の 2 行を追記し、既存 Design 11 文書 19 箇所を現行化する。REQ-125 の検証列は本 draft の test_strategy の識別子を指す。6 件の未解決判断（UQ-01〜UQ-06）が解けるまで case-auto は起動しない。
+実行コア 4 スキルの抜本スリム化と実行制御の ADF の Design・投入制御の Script・Custom Tool への移譲の確定済み定義案。REQ-125 へ構造規則（REQ-125-023）と一回限りの到達目標（REQ-125-024）の 2 行を追記し、既存 Design 11 文書 20 箇所を現行化する。REQ-125 の検証列は本 draft の test_strategy の識別子を指す。未解決判断 6 件は利用者が 2026-12-08 にすべて確定し（CR-006〜CR-011）、auto_ready は true である。
