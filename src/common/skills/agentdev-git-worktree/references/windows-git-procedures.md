@@ -5,7 +5,7 @@
 
 ## 8. Windows + worktree 環境の git 操作フォールバック
 
-Windows + worktree 環境で発生する git 操作の実行形式差異に対するフォールバック手順（L-003, L-008, L-009, L-013、PR #1036/#1099/#1128 由来）。
+Windows + worktree 環境で発生する git 操作の実行形式差異に対するフォールバック手順。
 
 ### git mv workdir フォールバック
 
@@ -27,7 +27,7 @@ Windows + worktree 環境で `git -C <worktree> mv` が `fatal: renaming ... fai
 ## 10. Windows git 出力のエンコーディング処理
 
 Windows PowerShell 環境で git の外部コマンド出力を処理する場合の注意事項。
-PowerShell はネイティブコマンド（git、gh）の UTF-8 出力をコンソールコードページ（cp932）でデコードするため、パイプ・変数キャプチャ・リダイレクト経由の文字列処理で mojibake と静かな情報欠落が発生する（Issue #2634 の4障害事例由来）。
+PowerShell はネイティブコマンド（git、gh）の UTF-8 出力をコンソールコードページ（cp932）でデコードするため、パイプ・変数キャプチャ・リダイレクト経由の文字列処理で mojibake と静かな情報欠落が発生する。
 
 ### 手順
 
@@ -41,7 +41,7 @@ PowerShell はネイティブコマンド（git、gh）の UTF-8 出力をコン
 検証・比較系タスクでは、取得文字数と件数の突合を検証手順に含める。
 期待値との突合ができない出力は、単体で検証結果の根拠としない。
 
-### gh 出力の取り扱い（重複回避）
+### gh 出力の取り扱い
 
-gh 出力のエンコーディング防御手順（`gh api --input` 経路、`--json` 全体取得 + `ConvertFrom-Json` パース、UTF-8 明示ファイル退避・書き戻し）は `agentdev-workflow-case-run` の「Windows PowerShell 外部 CLI 出力のエンコーディング防御」（`references/single.md` の関連ガイドライン）を参照し、本プロシージャでは繰り返さない。
-Issue/PR 操作は Custom Tool `agentdev_gh` を標準とし、`gh` CLI を直接実行する場合に限り上記防御手順を適用する。
+gh CLI 出力にも本プロシージャの手順（OutputEncoding の UTF-8 設定、件数クロスチェック、欠落時の取扱い）を適用する。
+Issue/PR 操作は Custom Tool `agentdev_gh` を標準とし、`gh` CLI を直接実行する場合に限り本プロシージャを適用する。

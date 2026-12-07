@@ -182,7 +182,7 @@ rebase 基準は PR の squash merge 先（main）と同一である。
 ### 分岐
 
 - **rebase 自動解決時**: rebase が自動解決した場合は `git push --force-with-lease` で更新し、**squash merge（`agentdev_gh` の pr_merge 操作）へ戻り再マージ**する
-- **rebase コンフリクト発生時**: rebase 自体がコンフリクトを発生した場合は実装変更を行わず、`git rebase --abort` で rebase を破棄し、**case-auto へエスカレーションして停止**する（コンフリクト解消モデル Level 2/3 は case-auto の責務、case-auto command Design のコンフリクト解消モデル Level 2/3 参照、extension 経由）。停止理由に「Level 1 rebase で解消不能、Level 2/3 へエスカレーション」を明記する
+- **rebase コンフリクト発生時**: rebase 自体がコンフリクトを発生した場合は実装変更を行わず、`git rebase --abort` で rebase を破棄し、**case-auto へエスカレーションして停止**する（コンフリクト解消モデル Level 2/3 は case-auto の責務）。停止理由に「Level 1 rebase で解消不能、Level 2/3 へエスカレーション」を明記する
 
 ### 対象外
 

@@ -1,6 +1,6 @@
 # main root 実体 + --root 指定による読取系 checker 実行手順
 
-> **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、junction 未伝播の checker・gate を main root 実体から `--root <worktree root>` 指定で実行する手順を定義する（agentdev-git-worktree-test-fallback Design 由来）。
+> **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、junction 未伝播の checker・gate を main root 実体から `--root <worktree root>` 指定で実行する手順を定義する。
 > junction 依存 checker の skip 挙動は [worktree-verification-environment.md](worktree-verification-environment.md)、分岐の入口は [worktree-operations.md](worktree-operations.md) の分岐表である。
 
 **前置確認（.opencode 状態の実測）**: checker 起動前に worktree 内の `.opencode/` の実在構成を実測して確認する。worktree 内では `.opencode/skills/` に git 管理対象の repo 検査基盤実体（`repo-` プレフィックス検査基盤の skill）のみが存在し、`agentdev-*` junction は伝播しない。この前置確認は、main root 実体側起動へ切替すべき対象（junction 系 skill scripts）を事前に特定するために行う。
