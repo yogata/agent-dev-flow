@@ -531,11 +531,11 @@ describe("readme-decision-summary-table (AG-005, Case #3166)", () => {
         relatedReqs: ["REQ-053", "REQ-010", "REQ-036"],
         supersededBy: "DEC-047",
         supersedeNote:
-          "「配布前に依存を解決した成果物を供給し、導入先での追加パッケージ取得を必要としない」条項は DEC-047 が textlint guard 依存実体の配布供給の範囲で部分置換。DEC-016 維持宣言と他の決定は維持（status: accepted 維持）",
+          "「配布前に依存を解決した成果物を供給し、導入先での追加パッケージ取得を必要としない」条項は DEC-047 が依存実体の配布供給の範囲で部分置換。DEC-016 維持宣言と他の決定は維持（status: accepted 維持）",
       }),
     ]);
     expect(accepted.join("\n")).toContain(
-      "文章表層品質の共通実行基盤（superseded by DEC-047〔「配布前に依存を解決した成果物を供給し、導入先での追加パッケージ取得を必要としない」条項は DEC-047 が textlint guard 依存実体の配布供給の範囲で部分置換。DEC-016 維持宣言と他の決定は維持（status: accepted 維持）〕）",
+      "文章表層品質の共通実行基盤（superseded by DEC-047〔「配布前に依存を解決した成果物を供給し、導入先での追加パッケージ取得を必要としない」条項は DEC-047 が依存実体の配布供給の範囲で部分置換。DEC-016 維持宣言と他の決定は維持（status: accepted 維持）〕）",
     );
     const noSupersede = generateDocsReadmeDecisionTable([
       dec({ status: "accepted", supersededBy: null }),
@@ -627,8 +627,9 @@ describe("skill-projection-manifest regeneration (REQ-047-013, B3-3)", () => {
       "  - agentdev-old-a",
       "  - agentdev-old-b",
       "",
-      "third_party_skills:",
-      "  - explainer",
+      "copy_projections:",
+      "  - canonical: src/common/skills/repo-agentdev-integrity",
+      "    projection: .opencode/skills/repo-agentdev-integrity",
       "",
     ].join("\n");
     const updated = replaceSkillProjectionManifestSkills(content, [
@@ -639,9 +640,7 @@ describe("skill-projection-manifest regeneration (REQ-047-013, B3-3)", () => {
     expect(updated).toContain("  - agentdev-new-a\n  - agentdev-new-b\n  - agentdev-new-c");
     expect(updated).not.toContain("agentdev-old");
     expect(updated).toContain("# header comment");
-    expect(updated).toContain("third_party_skills:");
-    expect(updated).toContain("  - explainer");
-    expect(updated).toContain("\n\nthird_party_skills:");
+    expect(updated).toContain("copy_projections:");
   });
 
   it("updates generated_at line only and matches the canonical data file path", () => {

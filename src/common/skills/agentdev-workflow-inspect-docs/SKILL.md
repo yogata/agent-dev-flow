@@ -150,7 +150,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 ### docs 横断診断の判断基準
 
 docs 全体（REQ/Decision/Design/guides/README）と配布物の意味整合性を横断的にスキャンして診断対象を特定し、専門診断単位へルーティングする判断基盤である。横断診断カテゴリ、共通証拠構造、共通 finding 出力契約、文書種別別診断へのルーティングを一次所有する。
-REQ 固有の SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断は再定義せず REQ 構造診断（下記）へルーティングする。文章表層検査は共通 textlint 基盤が担い、本節はこれを保持しない。診断は docs 横断の意味診断に限定し、検査対象を直接修正しない。修正案は route として提示し、実装、保存、自動整形は行わない。
+REQ 固有の SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断は再定義せず REQ 構造診断（下記）へルーティングする。文章表層検査は各リポジトリの textlint 運用が担い、本節はこれを保持しない。診断は docs 横断の意味診断に限定し、検査対象を直接修正しない。修正案は route として提示し、実装、保存、自動整形は行わない。
 
 - **横断診断カテゴリとルーティング**: カテゴリ一覧、横断スキャン観点、ルーティング先、安定契約例外候補の抽出方針は [references/diagnostic-categories.md](references/diagnostic-categories.md)、ルーティング表と委譲規則は [references/diagnostic-routing.md](references/diagnostic-routing.md)、REQ 関連カテゴリの横断スキャン詳細は [references/req-related-categories.md](references/req-related-categories.md)、状態乖離 DRIFT の判定基準は [references/drift-categories.md](references/drift-categories.md)、配布物統合性の検査パターンとルーティング詳細は [references/distribution-integrity-category.md](references/distribution-integrity-category.md)
 - **共通証拠構造と finding 出力契約**: finding schema フィールド、severity 分類、信頼度、出力ファイル契約（`.agentdev/backlog/inspect/inbox/`）、NG 分類、source-of-truth priority、許可される副作用は [references/finding-output-contract.md](references/finding-output-contract.md)

@@ -46,13 +46,11 @@ const Design_PATH_PATTERNS = [
 // 宣言的データ・config のパス分類（REQ-019-003）。この配下を期待値に持つテストの
 // 同期漏れを検出契機に含める。区分対応:
 // - extension yaml: Project Extensions 宣言（.agentdev/extensions/**）
-// - plugin 追加対象設定: textlint guard plugin の追加対象設定 yaml（.agentdev/config/plugins/**）
-// - 判断境界文言・配布物文言: prh 辞書（agentdev-textlint-guard rules/**）
+// - plugin 追加対象設定 yaml（.agentdev/config/plugins/**）
 // docs 系（Design_PATH_PATTERNS）と重複する場合は Design を優先する。
 const DECLARATIVE_PATH_PATTERNS = [
   /^\.agentdev\/extensions\/.*\.ya?ml$/,
   /^\.agentdev\/config\/plugins\/.*\.ya?ml$/,
-  /^src\/opencode\/plugins\/agentdev-textlint-guard\/rules\/.*\.ya?ml$/,
 ];
 
 // 走査除外ディレクトリ。SCAN_EXCLUDE_DIRS は相対パス先頭一致、

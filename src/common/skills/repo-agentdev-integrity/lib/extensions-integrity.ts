@@ -314,30 +314,7 @@ function walkExtension(
 
 function projectLocalSkillExists(ctx: IntegrityContext, skillName: string): boolean {
   if (ctx.pathExists(`${SKILLS_DIR}/${skillName}`)) return true;
-  if (ctx.pathExists(`${REPO_LOCAL_SKILLS_DIR}/${skillName}`)) return true;
-  // src/third-party/skills.yaml に宣言済みの third-party skill（.opencode/skills
-  // 投影物）も既知配置として許容する。worktree（junction・
-  // third-party 投影未伝播、REQ-018）では宣言で判定しないと環境差の誤検出になる。
-  return isDeclaredThirdPartySkill(ctx, skillName);
-}
-
-function isDeclaredThirdPartySkill(ctx: IntegrityContext, skillName: string): boolean {
-  const decl = ctx.readFile("src/third-party/skills.yaml");
-  if (decl === null || decl.frontmatter !== null) return false;
-  try {
-    const parsed = Bun.YAML.parse(decl.rawContent);
-    const skills = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as { skills?: unknown }).skills
-      : null;
-    if (!Array.isArray(skills)) return false;
-    return skills.some(
-      (entry) =>
-        typeof entry === "object" && entry !== null && !Array.isArray(entry) &&
-        (entry as { name?: unknown }).name === skillName,
-    );
-  } catch {
-    return false;
-  }
+  return ctx.pathExists(`${REPO_LOCAL_SKILLS_DIR}/${skillName}`);
 }
 
 /** ctx.files に含まれない拡張子を含む残存検出用の再帰列挙（ctx.listDir 経由のみ）。 */

@@ -25,7 +25,7 @@ import {
 import type { DetectorConfig } from "./distribution-boundary-detector.ts";
 import type { ManifestEntryInput } from "./manifest.ts";
 import { mapRuntimeToLinkPath } from "./manifest.ts";
-import { isBoundaryScanTarget, isConsumerProjectionScanTarget } from "./boundary-scan-scope.ts";
+import { isBoundaryScanTarget } from "./boundary-scan-scope.ts";
 
 const SCANNED_PROJECTIONS: readonly Projection[] = ["source", "link"];
 
@@ -67,10 +67,8 @@ function buildProjectionFiles(
     if (b.subset !== "runtime") continue;
     // Exclusion is decided on the candidate source path (before the
     // .opencode/** link mapping) so it holds identically in the link
-    // projection. Repo-local plugin originals are consumer-undistributable
-    // and therefore absent from this projection.
+    // projection.
     if (!isBoundaryScanTarget(b.entry.path)) continue;
-    if (!isConsumerProjectionScanTarget(b.entry.path)) continue;
     if (b.text !== null) {
       const mapped = mapRuntimeToLinkPath(b.entry.path);
       out.push({ filePath: mapped, projection, text: b.text });

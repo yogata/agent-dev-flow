@@ -23,7 +23,6 @@ AgentDevFlow を編集するエージェント向けのリポジトリガイド�
 ## 基本規則
 
 - 基本言語は日本語であり、思考・出力とも日本語で行う。中国語での出力を禁止する。
-- 文章表層品質の参照語彙は `agentdev-textlint-guard` Plugin（配布資産）の標準規則と用語 prh 辞書とする。
 - 文書種別の配置基準と用語政策（英字許容リスト、訳語表）は `docs/designs/responsibilities/document-type-responsibilities.md` を参照する。
 - req-define に構造化された要件が渡された場合は別エージェントでの使用を想定し、AskUserQuestion を使用せずに質問する。
 - 本リポジトリは AgentDevFlow プラグインを管理する。
@@ -33,7 +32,7 @@ AgentDevFlow を編集するエージェント向けのリポジトリガイド�
 
 - 既存 UTF-8（BOM なし）ファイルの編集は edit ツール（per-line string replace）を優先し、Write ツール（全面上書き）は新規ファイル作成時に限定する。
 - PowerShell 標準 cmdlet（Get-Content / Set-Content）・リダイレクト演算子（`>` / `>>` / `*>`）・パイプ経由の既存 UTF-8/LF ファイル読み書きは cp932 再符号化によりファイルを破壊し得るため行わない。標準手段は edit ツール、node の readFileSync/writeFileSync、[System.IO.File] の明示エンコーディング指定である（詳細: `docs/knowledge/windows-powershell-bulk-io-corruption.md`）。
-- 同一ファイルへの複数 edit は相互非依存の oldString 選択または順次実行に限定する。書込み guard によるブロック後は grep 等で現在状態を確認してから oldString を組み立てて再適用する（guard の解除・迂回は行わない。`src/common/skills/agentdev-git-worktree/references/worktree-operations.md` 参照）。
+- 同一ファイルへの複数 edit は相互非依存の oldString 選択または順次実行に限定する。
 
 ## ハーネス選定と Git
 

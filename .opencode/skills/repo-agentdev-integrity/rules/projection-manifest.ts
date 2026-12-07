@@ -15,7 +15,6 @@ export interface CopyProjectionEntry {
 export interface ProjectionManifest {
   /** manifest 読込失敗時は null（fail-closed）。 */
   skills: string[] | null;
-  thirdPartySkills: string[];
   copyProjections: CopyProjectionEntry[];
   warnings: string[];
 }
@@ -34,7 +33,6 @@ function unquoteYamlScalar(value: string): string {
 export function loadProjectionManifest(ctx: IntegrityContext): ProjectionManifest {
   const result: ProjectionManifest = {
     skills: null,
-    thirdPartySkills: [],
     copyProjections: [],
     warnings: [],
   };
@@ -42,9 +40,7 @@ export function loadProjectionManifest(ctx: IntegrityContext): ProjectionManifes
   if (file === null) return result;
 
   const skills: string[] = [];
-  const thirdPartySkills: string[] = [];
   let inSkills = false;
-  let inThirdParty = false;
   let inCopy = false;
   let currentCopy: Partial<CopyProjectionEntry> | null = null;
 
@@ -53,30 +49,21 @@ export function loadProjectionManifest(ctx: IntegrityContext): ProjectionManifes
     if (!line.trim() || line.trim().startsWith("#")) continue;
     if (/^skills:\s*$/.test(line)) {
       inSkills = true;
-      inThirdParty = false;
-      inCopy = false;
-      continue;
-    }
-    if (/^third_party_skills:\s*$/.test(line)) {
-      inSkills = false;
-      inThirdParty = true;
       inCopy = false;
       continue;
     }
     if (/^copy_projections:\s*$/.test(line)) {
       inSkills = false;
-      inThirdParty = false;
       inCopy = true;
       continue;
     }
     if (/^[A-Za-z_][\w]*:/.test(line)) {
       inSkills = false;
-      inThirdParty = false;
       inCopy = false;
       currentCopy = null;
       continue;
     }
-    if (inSkills || inThirdParty) {
+    if (inSkills) {
       const m = line.match(/^\s*-\s+(.+)$/);
       if (!m) continue;
       const name = unquoteYamlScalar(m[1]!);
@@ -84,13 +71,11 @@ export function loadProjectionManifest(ctx: IntegrityContext): ProjectionManifes
         result.warnings.push(`invalid skill name '${name}' in ${MANIFEST_REL}`);
         continue;
       }
-      const entries = inSkills ? skills : thirdPartySkills;
-      const kind = inSkills ? "skill name" : "third-party skill name";
-      if (entries.includes(name)) {
-        result.warnings.push(`duplicate ${kind} '${name}' in ${MANIFEST_REL}`);
+      if (skills.includes(name)) {
+        result.warnings.push(`duplicate skill name '${name}' in ${MANIFEST_REL}`);
         continue;
       }
-      entries.push(name);
+      skills.push(name);
       continue;
     }
     if (inCopy) {
@@ -129,6 +114,5 @@ export function loadProjectionManifest(ctx: IntegrityContext): ProjectionManifes
   }
 
   result.skills = skills;
-  result.thirdPartySkills = thirdPartySkills;
   return result;
 }

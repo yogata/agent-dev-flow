@@ -34,7 +34,7 @@
 // git clone and rejected (also asserted below).
 
 // ADF-COVERS(verification): REQ-050-004, REQ-050-005, REQ-050-006
-// ADF-COVERS(verification): REQ-052-007
+// ADF-COVERS(verification): REQ-052-007, REQ-009-018
 // ADF-COVERS(verification): REQ-009-040
 // ADF-COVERS(verification): REQ-099-036, REQ-099-037, REQ-099-038, REQ-099-039
 // ADF-COVERS(verification): REQ-099-040
@@ -384,123 +384,6 @@ describe("scripts behavior / check capabilities (REQ-050-004)", () => {
       rmrf(gitRoot);
     }
   }, 180000);
-});
-
-// --- third-party skill drift detection fixtures ---
-
-function writeThirdPartyDeclaration(root: string, name: string): void {
-  const declDir = path.join(root, "src", "third-party");
-  fs.mkdirSync(declDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(declDir, "skills.yaml"),
-    [
-      'schema_version: "1.0"',
-      "skills:",
-      `  - name: ${name}`,
-      `    source: https://github.com/owner/repo/tree/0000000000000000000000000000000000000000/skills/${name}`,
-      "",
-    ].join("\n"),
-    "utf-8",
-  );
-}
-
-function placeThirdPartySkill(root: string, name: string): void {
-  // drift 検知は選択対象ホストごとに skillsRoot を検査するため、
-  // 既定選択（opencode + senpi）の両 skillsRoot に配置する。
-  for (const skillsRootRel of [path.join(".opencode", "skills"), path.join(".senpi", "skills")]) {
-    const skillDir = path.join(root, skillsRootRel, name);
-    fs.mkdirSync(skillDir, { recursive: true });
-    fs.writeFileSync(path.join(skillDir, "SKILL.md"), "# third-party skill\n", "utf-8");
-    fs.writeFileSync(
-      path.join(skillDir, ".agentdev-third-party.json"),
-      `${JSON.stringify({
-        tool: "agentdev_third_party",
-        name,
-        source: "https://github.com/owner/repo/tree/0000000000000000000000000000000000000000/skills/x",
-        profile: "directory",
-        acquiredAt: "2026-10-01T00:00:00.000Z",
-      })}\n`,
-      "utf-8",
-    );
-  }
-}
-
-describe("scripts behavior / third-party skill drift detection", () => {
-  test("declaration absent: install.ps1 skips the drift check and completes", () => {
-    const root = makeConsumerRepo(false);
-    try {
-      const apply = runInstall(root, "apply");
-      expect(apply.exitCode).toBe(0);
-      expect(apply.stdout).toContain("third-party drift check skipped");
-      const check = runInstall(root, "check");
-      expect(check.exitCode).toBe(0);
-    } finally {
-      rmrf(root);
-    }
-  }, 180000);
-
-  test("declared and placed: install.ps1 reports no drift and passes", () => {
-    const root = makeConsumerRepo(false);
-    try {
-      writeThirdPartyDeclaration(root, "drift-ok-skill");
-      placeThirdPartySkill(root, "drift-ok-skill");
-      const apply = runInstall(root, "apply");
-      expect(apply.exitCode).toBe(0);
-      const check = runInstall(root, "check");
-      expect(check.exitCode).toBe(0);
-      expect(check.stdout).toContain("third-party Skill placed: drift-ok-skill");
-    } finally {
-      rmrf(root);
-    }
-  }, 180000);
-
-  test("declared but missing placement: install.ps1 check stops with exit 7 and guides the CLI", () => {
-    const root = makeConsumerRepo(false);
-    try {
-      writeThirdPartyDeclaration(root, "drift-missing-skill");
-      const check = runInstall(root, "check");
-      expect(check.exitCode).toBe(7);
-      expect(check.stdout).toContain("declared but not placed: drift-missing-skill");
-      expect(check.stdout).toContain("bun .opencode/tools/agentdev-third-party/cli.ts");
-    } finally {
-      rmrf(root);
-    }
-  }, 120000);
-
-  test("empty declaration (skills: []): install.ps1 reports no drift and passes", () => {
-    const root = makeConsumerRepo(false);
-    try {
-      const declDir = path.join(root, "src", "third-party");
-      fs.mkdirSync(declDir, { recursive: true });
-      fs.writeFileSync(path.join(declDir, "skills.yaml"), "schema_version: \"1.0\"\nskills: []\n", "utf-8");
-      const apply = runInstall(root, "apply");
-      expect(apply.exitCode).toBe(0);
-      const check = runInstall(root, "check");
-      expect(check.exitCode).toBe(0);
-    } finally {
-      rmrf(root);
-    }
-  }, 180000);
-
-  test("declared but missing placement: self-sync.ps1 check stops with exit 7 and guides the CLI", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "adf-self-"));
-    try {
-      fs.mkdirSync(path.join(root, "scripts", "consumer"), { recursive: true });
-      fs.copyFileSync(SELF_SYNC_PS1, path.join(root, "scripts", "self-sync.ps1"));
-      fs.copyFileSync(path.join(REPO_ROOT, "scripts", "consumer", "install-sync-common.ps1"), path.join(root, "scripts", "consumer", "install-sync-common.ps1"));
-      fs.copyFileSync(path.join(REPO_ROOT, "scripts", "consumer", "distribution-exclusion.ps1"), path.join(root, "scripts", "consumer", "distribution-exclusion.ps1"));
-      fs.mkdirSync(path.join(root, "src", "common", "skills", "agentdev-x"), { recursive: true });
-      fs.mkdirSync(path.join(root, "src", "opencode", "plugins"), { recursive: true });
-      fs.writeFileSync(path.join(root, "src", "common", "skills", "agentdev-x", "SKILL.md"), "# x\n", "utf-8");
-      writeThirdPartyDeclaration(root, "drift-missing-skill");
-      const r = runPwsh(["-File", path.join(root, "scripts", "self-sync.ps1"), "-Mode", "check"], root);
-      expect(r.exitCode).toBe(7);
-      expect(r.stdout).toContain("declared but not placed: drift-missing-skill");
-      expect(r.stdout).toContain("bun src/common/tools/agentdev-third-party/cli.ts");
-    } finally {
-      rmrf(root);
-    }
-  }, 120000);
 });
 
 // --- LocalMode runner selection: missing-environment cases (RA-018, Case #3369) ---

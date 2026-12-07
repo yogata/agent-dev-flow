@@ -9,7 +9,7 @@
     選択集合の確定（明示指定 > selectedAgents 記録 >
     配置からの検出、fail-closed 停止、空選択の配置前拒否）と .agents 共有投影
     （skills 入口と agentdev 接続投影）の管理判定、原本解決、plugin loader shim の
-    固定内容、実行環境診断、third-party Skill 宣言の解決と drift 検知という共有判定を、
+    固定内容、実行環境診断という共有判定を、
     両公開入口の同名重複関数の解消とともに1箇所で所有する（実行時パッケージ境界
     Design「導入方式ポリシー」節の共有定義化契約）。同じ規則に対して両入口が
     同じ結果を返すことを1箇所で管理する。
@@ -920,101 +920,6 @@ function Show-RuntimeDiagnostics {
     }
     Write-Host '[INFO] Runtime diagnostics never select or change placement targets (host placement is user-selected or inherited from the current placement).'
     Write-Host '[INFO] This script does not report verified host/CLI compatibility claims; verified combinations are maintained in the guides (REQ-099-018).'
-}
-
-# --- Third-party Skill drift detection ---
-
-# 宣言ファイル（src/third-party/skills.yaml、不在時は .agentdev/third-party/skills.yaml
-# の2候補解決）と各ホストの third-party Skill 配置先（OpenCode: .opencode/skills、
-# Senpi: .senpi/skills）の <name>/（SKILL.md と provenance マーカー）との突合。宣言
-# ファイルが解決できない環境は検査対象外として正常扱いし、宣言済みで配置が欠落する
-# 場合は ERROR 停止（終了コード 7）して取得手段をホスト別に案内する。取得と
-# network access は呼び出し元スクリプトが行わない。name 列挙の抽出に限定し、宣言の
-# 構文検証は取得機構のパーサーを原本とする。重複する name は列挙の確定を妨げる
-# ため fail-closed で停止する。archive installer（Windows PowerShell 5.1
-# で自己完結して動作する投影版）の同名検知は本モジュールへ統合できないため、
-# 当該入口とは検知内容の同期を維持すること。
-$ThirdPartyDeclRelCandidates = @('src\third-party\skills.yaml', '.agentdev\third-party\skills.yaml')
-$ThirdPartyProvenanceMarker = '.agentdev-third-party.json'
-$ThirdPartyDriftExitCode = 7
-
-function Get-ThirdPartyDeclaredNames {
-    <#
-    .SYNOPSIS
-        宣言ファイルから name 列挙を抽出する（最小 yaml 解析。name 列挙の抽出に限定）。
-    #>
-    param([string]$DeclarationPath)
-    $names = @()
-    $inSkills = $false
-    foreach ($line in [System.IO.File]::ReadAllLines($DeclarationPath)) {
-        $t = $line.Trim()
-        if ($t.Length -eq 0 -or $t.StartsWith('#')) { continue }
-        if (-not $inSkills) {
-            if ($t -match '^skills:\s*(.*)$') {
-                $rest = $Matches[1].Trim()
-                if ($rest -eq '') {
-                    # block 形式（後続の - name: 行で列挙）。列挙が 1 件もない場合
-                    # YAML では null に解釈されるため、EOF 判定で fail-closed とする。
-                    $inSkills = $true
-                }
-                elseif ($rest -eq '[]') { return @() }
-                else { throw "unsupported skills value in declaration: skills must be an array (got: $rest)" }
-            } elseif (-not $t.StartsWith('schema_version:')) {
-                throw "unsupported declaration line: $t"
-            }
-            continue
-        }
-        if ($t.StartsWith('- name:')) {
-            $name = $t.Substring('- name:'.Length).Trim().Trim('"', "'")
-            if ($name) { $names += $name }
-        } elseif (-not ($t.StartsWith('source:') -or $t.StartsWith('-'))) {
-            throw "unsupported declaration line: $t"
-        }
-    }
-    if ($inSkills -and $names.Count -eq 0) {
-        throw "unsupported skills value in declaration: skills must be an array (no entries under skills:)"
-    }
-    $duplicates = @($names | Group-Object | Where-Object { $_.Count -gt 1 })
-    if ($duplicates.Count -gt 0) {
-        $duplicateNames = ($duplicates | ForEach-Object { $_.Name }) -join ', '
-        throw "duplicate skill name in declaration: $duplicateNames"
-    }
-    return $names
-}
-
-function Invoke-ThirdPartyDriftCheck {
-    <#
-    .SYNOPSIS
-        third-party Skill の drift 検知（宣言済みで配置欠落の ERROR 停止と案内）。
-    #>
-    param([string]$RootDir, [string]$SkillsRootDir, [string]$CliCommandHint)
-    $declarationPath = $null
-    foreach ($rel in $ThirdPartyDeclRelCandidates) {
-        $candidate = Join-Path $RootDir $rel
-        if (Test-Path -LiteralPath $candidate) { $declarationPath = $candidate; break }
-    }
-    if (-not $declarationPath) {
-        Write-Host '[INFO] third-party Skill declaration not found (src/third-party/skills.yaml or .agentdev/third-party/skills.yaml); third-party drift check skipped'
-        return
-    }
-    Write-Host "=== third-party Skill drift check ($declarationPath) ==="
-    $declaredNames = @(Get-ThirdPartyDeclaredNames -DeclarationPath $declarationPath)
-    $missing = @()
-    foreach ($name in $declaredNames) {
-        $skillDir = Join-Path $SkillsRootDir $name
-        $hasSkillMd = Test-Path -LiteralPath (Join-Path $skillDir 'SKILL.md')
-        $hasProvenance = Test-Path -LiteralPath (Join-Path $skillDir $ThirdPartyProvenanceMarker)
-        if ($hasSkillMd -and $hasProvenance) {
-            Write-Host "[OK] third-party Skill placed: $name"
-        } else {
-            Write-Host "[ERROR] third-party Skill declared but not placed: $name ($skillDir)"
-            $missing += $name
-        }
-    }
-    if ($missing.Count -gt 0) {
-        Write-Host "導入手順: 取得機構で third-party Skill を取得してください: $CliCommandHint"
-        exit $ThirdPartyDriftExitCode
-    }
 }
 
 function Get-AgentEntryTargets {

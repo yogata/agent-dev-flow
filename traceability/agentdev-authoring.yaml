@@ -4,6 +4,8 @@ implementation:
     - REQ-125-013
     - REQ-125-015
     - REQ-125-016
+    - REQ-002-049
+    - REQ-002-050
   src/common/skills/agentdev-authoring/references/command-authoring-standards.md:
     - REQ-125-016
   src/common/skills/agentdev-authoring/references/delegation-standards.md:

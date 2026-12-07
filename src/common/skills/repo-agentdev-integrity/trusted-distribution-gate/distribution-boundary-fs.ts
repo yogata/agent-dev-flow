@@ -158,9 +158,8 @@ function listArtifactsRec(dirPath: string): ArtifactListing {
       const full = path.join(current, ent.name);
       if (direntPointsToDirectory(ent, full)) {
         if (ent.name === "node_modules") continue;
-        // Generated dependency artifacts (REQ-029-012): git-untracked
-        // install-time vendor output (textlint engine bundle, kuromoji dict)
-        // is not a distribution text artifact and is regenerated per host.
+        // vendor dependency output is git-untracked and regenerated per
+        // host; it is not a distribution text artifact.
         if (ent.name === "vendor") continue;
         const real = safeRealpath(full);
         if (visited.has(real)) continue;
@@ -238,9 +237,15 @@ export function collectTargets(repoRoot: string, projection: Projection): Artifa
     // and src/antigravity under these fixed area names.
     scanParents.push([
       path.join(".agents", "agentdev"),
-      (name: string) =>
-        name === "common" || name === "senpi" || name === "codex" || name === "antigravity",
+      (name: string) => name === "senpi" || name === "codex" || name === "antigravity",
     ]);
+    // The `common` copy mirrors the canonical tree, so it is enumerated by
+    // the source distribution collection rather than as a whole area.
+    scanParents.push(
+      [path.join(".agents", "agentdev", "common", "commands"), (name: string) => name === "agentdev"],
+      [path.join(".agents", "agentdev", "common", "skills"), shippableSkills],
+      [path.join(".agents", "agentdev", "common", "tools"), shippableDistribution],
+    );
   }
   for (const [rel, accept] of scanParents) {
     const parent = path.join(repoRoot, rel);

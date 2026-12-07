@@ -17,7 +17,6 @@ function consumerFixture(): CloseMechanicalInput {
   generateIndexesGate: mk("generate_indexes", [gateScript]),
   traceabilityGate: mk("traceability-check", [gateScript, "--root", cwd, "--req", "REQ-001-001"]),
   integrityGates: [mk("full-integrity-suite", [gateScript])],
-  textlintGate: mk("textlint-final-check", [gateScript]),
   contractStateCheck: { contractStatePaths: [".agentdev/backlog/learning/inbox/"], approvalEntries: [] },
 };
 }

@@ -8,7 +8,7 @@
 |---|---|
 | Stage A trust-root gate 本体（canonical detector・launcher・検査群） | 本ディレクトリ（`trusted-distribution-gate/`） |
 | trust-root gate の PowerShell ランチャー | `scripts/self/release/trusted-distribution-gate.ps1` |
-| 配布依存境界 checker（事前書き込み gate・最終 gate の実行 CLI） | `check_distribution_boundary.ts`（同一 scripts ディレクトリ） |
+| 配布依存境界 checker（最終 gate の実行 CLI） | `check_distribution_boundary.ts`（同一 scripts ディレクトリ） |
 | 配布依存境界の契約（意味境界・検出パイプライン・projection・gate 契約・安定実装契約） | 配布依存境界 Design（[distribution-boundary.md](../../../../../docs/designs/integrity/distribution-boundary.md)） |
 
 ## 起動
@@ -22,7 +22,7 @@ bun run check_distribution_boundary.ts [--profile P] [--json] [repoRoot]
 ```
 
 - `--profile` の値域は `source` | `link`（配布集合の収集ラベルへの写像は checker CLI 冒頭の契約コメントと配布依存境界 Design「projection の分離」節を出典とする）。release projection は本 gate が候補 Git OID から直接検査し、producer は配布アーカイブを生成・管理しないため archive 系 profile は存在しない
-- 事前書き込み gate・最終 gate の実行は `check_distribution_boundary --profile source 等` の形で行い、事前 gate を通過しても最終 gate を省略しない（出典: 配布依存境界 Design「事前書き込み gate と最終 gate の契約」節）
+- 最終 gate の実行は `check_distribution_boundary --profile source 等` の形で行う（出典: 配布依存境界 Design「最終 gate の契約」節）
 
 ### Stage A trust-root gate
 
@@ -61,6 +61,6 @@ pipeline 実行の前提（main root・Windows）: 検証は本体リポジト�
 
 ## See Also
 
-- 配布依存境界 Design（[distribution-boundary.md](../../../../../docs/designs/integrity/distribution-boundary.md)）: 意味境界・検出パイプライン・事前/最終 gate 契約・安定実装契約の正
+- 配布依存境界 Design（[distribution-boundary.md](../../../../../docs/designs/integrity/distribution-boundary.md)）: 意味境界・検出パイプライン・最終 gate 契約・安定実装契約の正
 - [check_distribution_boundary_cli.ts](../check_distribution_boundary_cli.ts): checker CLI 契約（引数・終了コード）の出典
 - [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1): ランチャーのパラメータ・終了コード文書の出典

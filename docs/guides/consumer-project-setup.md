@@ -236,7 +236,7 @@ git clone https://github.com/yogata/agent-dev-flow.git .agentdev-plugin
 >
 > スクリプトを `./scripts/` として導入先リポジトリに置く場合は、`.agentdev-plugin/` と同一のチェックアウトから scripts/ ディレクトリ全体をコピーする（公開入口 `install.ps1` は内部処理 `scripts/consumer/` に依存する）。
 
-Codex と Antigravity は `-Hosts`（OpenCode / Senpi / 両方）の選択肢には含まれず、`-AgentHosts` による別の選択軸である。両ホストの対応は限定配布であり（[DEC-069](../decisions/DEC-069.md)）、Tool 登録・hook・guard・取得機構の4機構は投影しない。consumer 導入先では `-AgentHosts` 選択時に接続投影 `.agents/agentdev/codex` / `.agents/agentdev/antigravity` が配置され、本体リポジトリでも `self-sync.ps1` の `-AgentHosts` 明示選択時に投影できる。境界と GitHub 操作の案内は [マルチホスト運用](multi-host-operations.md) の「Codex と Antigravity の限定配布」節を参照する。
+Codex と Antigravity は `-Hosts`（OpenCode / Senpi / 両方）の選択肢には含まれず、`-AgentHosts` による別の選択軸である。両ホストの対応は限定配布であり（[DEC-069](../decisions/DEC-069.md)）、Tool 登録と gh 書込み guard（hook）は投影しない。consumer 導入先では `-AgentHosts` 選択時に接続投影 `.agents/agentdev/codex` / `.agents/agentdev/antigravity` が配置され、本体リポジトリでも `self-sync.ps1` の `-AgentHosts` 明示選択時に投影できる。境界と GitHub 操作の案内は [マルチホスト運用](multi-host-operations.md) の「Codex と Antigravity の限定配布」節を参照する。
 
 ### GitHub repo 設定 deleteBranchOnMerge（必須導入条件）
 
@@ -381,7 +381,7 @@ scripts/ 直下の公開入口は consumer 向け `scripts/install.ps1` と self
 
 `.agentdev/` は AgentDevFlow のドメイン状態（Intake, Learning, Backlog 等）を保持し、git 管理対象であるため gitignore に**含めない**こと。
 各コマンドは `.agentdev/` 配下の変更を scoped commit で git に永続化する。
-third-party Skill は宣言（`skills.yaml`）に基づく取得機構経由で利用者環境へ配置され、ADF リポジトリ上では Git 管理対象外である（REQ-002）。
+third-party Skill を導入する場合は、ホスト標準のプラグイン管理や既存ツール（`npx skills add` 等）を利用者の環境で利用する（ADF は宣言・取得・配布の機構を持たない。REQ-002）。
 Custom Tool（`.opencode/tools/agentdev-*/`）と Plugin / Hook（`.opencode/plugins/agentdev-*/`）も配布種別として gitignore に含める（REQ-052）。
 インストーラが生成する Plugin のローダーシム（`.opencode/plugins/agentdev-*.ts`）も投影成果物のため含める。
 

@@ -18,17 +18,6 @@ AgentDevFlow は AI エージェントによる開発ワークフローを支え
 
 工程駆動実行は、テーマ初回形成（`/agentdev/phase-tasks-create`）、テーマ更新（`/agentdev/phase-tasks-update`）、正規成果物への反映（`/agentdev/phase-artifacts-update`）、独立レビュー（`/agentdev/phase-review`）の4操作と利用者判断による工程遷移（`/agentdev/phase-transition`）からなる経路であり、上記の変更駆動経路と別経路として併存する。後継経路の実現・採用まで現行の変更駆動経路が正であり、変更駆動の実行に工程駆動の操作や遷移を前置しない。
 
-## 開発者セットアップ（textlint 依存の生成）
-
-本リポジトリの `agentdev-textlint-guard` plugin は、third-party 依存の実体を git 管理と配布物に含めず、版固定情報（`package.json` + `bun.lock`）のみを管理する。plugin のテスト実行や最終検査の前に、plugin package 配下で依存成果物を生成する（依存とライセンス種別は [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を参照）。
-
-```bash
-# 本体リポジトリの場合: src/opencode/plugins/agentdev-textlint-guard/ で実行
-bun install && bun run build:engine
-```
-
-依存実体（`vendor/` 配下）が未生成のまま導入系スクリプトや検査を実行すると、fail-closed で停止し上記手順が案内される。導入形態ごとの実行場所は plugin README「導入時の依存生成手順」を参照する。
-
 ## 主要導線
 
 | 対象 | リンク |

@@ -290,7 +290,7 @@ export async function run(options: CliOptions, root: string): Promise<void> {
   }
 
   // skill-projection-manifest.yaml の skills セクション再生成（B3-3）。
-  // 正規情報源（src/common/skills 列挙）から導出し、third_party_skills と
+  // 正規情報源（src/common/skills 列挙）から導出し、
   // ヘッダーは既存内容を保持する。manifest 不在時はスキップ（導入先に manifest は
   // 存在しない。IR-068 検査の skip 挙動と同一の適用範囲）。
   const manifestOriginal = readText(skillProjectionManifestPath);

@@ -5,3 +5,7 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-project-extensions/references/procedure-steps.md:
     - REQ-125-013
+verification:
+  src/common/skills/agentdev-project-extensions/scripts/tests/extension_state.test.ts:
+    - REQ-002-030
+    - REQ-002-031

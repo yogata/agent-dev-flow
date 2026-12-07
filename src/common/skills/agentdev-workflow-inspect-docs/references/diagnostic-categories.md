@@ -12,7 +12,7 @@ docs 横断診断（`agentdev-workflow-inspect-docs` の公開知識節）は「
 | REQ/Design 境界違反 | HOW 詳細が現行 REQ 要件行に残留しているか（document-model Design Separation Criteria 準拠） | REQ 構造診断（公開知識節。MOVE 観点） |
 | REQ 粒度過小 | 1 REQ に複数関心、成果物種別、command family、lifecycle 段階が混在しているか | REQ 構造診断（公開知識節。SPLIT 観点） |
 | 横断契約矛盾 | REQ/Decision/Design/guides 間で source-of-truth priority に基づく矛盾があるか | REQ 構造診断（公開知識節。DRIFT 等）。表現揺れに起因する意味矛盾は docs 横断診断の直接判定対象 |
-| 文意品質候補 | LLM っぽい表現、空虚語、英語混じり表現、実行主体分類の誤認が残存しているか | 文章表層は共通 textlint 基盤。実行主体分類の誤認は docs 配下が docs 横断診断の意味診断、配布物は skill 構造診断（診断単位） |
+| 文意品質候補 | LLM っぽい表現、空虚語、英語混じり表現、実行主体分類の誤認が残存しているか | 文章表層は各リポジトリの textlint 運用。実行主体分類の誤認は docs 配下が docs 横断診断の意味診断、配布物は skill 構造診断（診断単位） |
 | Design 状態乖離 DRIFT | draft Design のうち、その `ADF-COVERS` の implementation 宣言がカバーする REQ の実装・検証 Case が完了済みであるにもかかわらず状態評価されないままのものがないか | docs 横断診断直接判定（判定基準の原本は `agentdev-doc-diagnostics` Design「Design 状態乖離 DRIFT 診断観点」節。時間ベースの draft 放置検出と判定基準を分離） |
 | Decision 状態乖離 DRIFT | frontmatter status が proposed の Decision のうち、`related_reqs` 宣言が示す関連 REQ の実装 Case が進行しているにもかかわらず受理評価されないままのものがないか | docs 横断診断直接判定（判定基準の原本は `agentdev-doc-diagnostics` Design「Decision 状態乖離 DRIFT 診断観点」節。Design 状態乖離 DRIFT とは観点として分離） |
 
@@ -45,7 +45,7 @@ source-of-truth priority: 現行 REQ > 承認済み Decision > Design > guides�
 
 - 矛盾判定は source-of-truth priority に従う。上位文書を正とし、下位文書の矛盾を検出事項とする
 - 旧名称、旧概念の残存は DRIFT 観点として REQ 構造診断（公開知識節）へルーティングする
-- 文意品質に起因する矛盾（表現揺れ、曖昧語）は docs 横断診断の意味診断で直接判定する（文章表層の検出は共通 textlint 基盤が担う）
+- 文意品質に起因する矛盾（表現揺れ、曖昧語）は docs 横断診断の意味診断で直接判定する（文章表層の検出は各リポジトリの textlint 運用が担う）
 - 履歴説明目的の言及は対象外とする（文脈で判定）
 
 ## 文意品質候補
@@ -59,7 +59,7 @@ LLM っぽい表現、空虚な形容/動詞、英語混じり表現、実行主
 
 ### ルーティング先
 
-文章表層品質（LLM 表現、空虚語、英語混じり表現）の検出と判定規則は共通 textlint 基盤（標準規則とプロジェクト用語 prh 辞書）が所有し、docs 横断診断は判定辞書を保持しない。
+文章表層品質（LLM 表現、空虚語、英語混じり表現）の検出と判定規則は各リポジトリの textlint 運用（標準規則とプロジェクト用語 prh 辞書）が所有し、docs 横断診断は判定辞書を保持しない。
 実行主体分類の誤認は、docs 配下の記述を docs 横断診断の意味診断（基準の原本は document-type-responsibilities Design「実行主体分類の査読基準」）で、配布物（Command/Skill 記述）を skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位）の診断観点で扱う。
 docs 横断診断は横断スキャンで候補を抽出し、振り分ける。
 

@@ -371,7 +371,6 @@ function Invoke-Ts003Consumer {
     .SYNOPSIS
         TS-003: consumer 入口での投影物種別横断の契約統一。
         ケース1: 原本から Plugin loader shim 元パッケージを削除（REQ-058-007）。
-        ケース2: 配布・投影対象から明示的に除外された管理対象 junction（REQ-058-002）。
     #>
     Write-Host '=== TS-003 case1 (consumer: stale plugin loader shim) ==='
     $root = New-ConsumerRepo
@@ -407,44 +406,6 @@ function Invoke-Ts003Consumer {
         Assert-True 'TS-003 post-apply check converges (case1)' ($check2.ExitCode -eq 0) $check2.Output
     } finally {
         Remove-TempRepo $root
-    }
-
-    Write-Host '=== TS-003 case2 (consumer: explicitly excluded managed junction) ==='
-    $root2 = New-ConsumerRepo
-    Add-MechanicalStepSkillScripts -Root $root2
-    try {
-        # 原本に配布除外名（install.ps1 の $RepoLocalPluginNames と同一）の plugin を置く。
-        # consumer 配布対象から明示的に除外されている（REQ-052-006、REQ-002-045）。
-        $excludedSrc = Join-Path $root2 '.agentdev-plugin\src\opencode\plugins\agentdev-distribution-boundary-guard'
-        New-Item -ItemType Directory -Path $excludedSrc -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $excludedSrc 'plugin.ts') -Value '// excluded plugin'
-
-        $apply = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root2
-        Assert-True 'TS-003 apply succeeds with excluded plugin in source' ($apply.ExitCode -eq 0) $apply.Output
-        Assert-True 'TS-003 apply does not junction the excluded plugin' `
-            (-not (Test-PathExists (Join-Path $root2 '.opencode\plugins\agentdev-distribution-boundary-guard'))) ''
-
-        # 過去に配布対象だった時代の管理対象 junction を配置先へ再現する
-        New-TestJunction `
-            -LinkPath (Join-Path $root2 '.opencode\plugins\agentdev-distribution-boundary-guard') `
-            -TargetPath $excludedSrc
-
-        $check1 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root2
-        Assert-True 'TS-003 check detects excluded managed junction (REQ-058-002)' `
-            (($check1.ExitCode -eq 1) -and ($check1.Output -match 'agentdev-distribution-boundary-guard')) $check1.Output
-
-        $dry = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'dry-run' -Cwd $root2
-        Assert-True 'TS-003 dry-run predicts removal of excluded managed junction' `
-            (($dry.ExitCode -eq 0) -and ($dry.Output -match 'agentdev-distribution-boundary-guard')) $dry.Output
-
-        $apply2 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'apply' -Cwd $root2
-        Assert-True 'TS-003 apply removes excluded managed junction' `
-            (($apply2.ExitCode -eq 0) -and (-not (Test-PathExists (Join-Path $root2 '.opencode\plugins\agentdev-distribution-boundary-guard')))) $apply2.Output
-
-        $check2 = Invoke-EntryScript -ScriptPath $InstallScript -Mode 'check' -Cwd $root2
-        Assert-True 'TS-003 post-apply check converges (case2)' ($check2.ExitCode -eq 0) $check2.Output
-    } finally {
-        Remove-TempRepo $root2
     }
 }
 
