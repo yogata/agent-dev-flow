@@ -123,7 +123,7 @@ infra-transient（ツール基盤故障）は Case 失敗（blocked / failed）�
 
 ## ハンドオフと通知
 
-1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。実行を所有する監督から子 task の通知欠落・中断の照合を求められた場合も、同じ Root でこの再開入口を使い、工程別の照合は `agentdev-workflow-case-run` の references/delegation-and-result.md「case-auto 子 task 中断回復プロトコル」に従う。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
+1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。実行を所有する監督から子 task の通知欠落・中断の照合を求められた場合も、同じ Root でこの再開入口を使い、工程別の照合は `src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md` の「case-auto 子 task 中断回復プロトコル」に従う。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
 
 ## v5 有限実行モード（開発中経路・移行期）
 
