@@ -57,6 +57,23 @@ implementation:
     - REQ-002-041
     - REQ-125-012
     - REQ-125-013
+    - REQ-030-017
+    - REQ-032-038
+    - REQ-034-021
+    - REQ-034-041
+    - REQ-034-043
+    - REQ-034-044
+    - REQ-034-046
+    - REQ-041-017
+    - REQ-061-039
+    - REQ-096-001
+    - REQ-096-002
+    - REQ-096-004
+    - REQ-096-005
+    - REQ-096-012
+    - REQ-096-015
+    - REQ-101-009
+    - REQ-125-016
   src/common/commands/agentdev/case-auto.md:
     - REQ-125-012
     - REQ-094-001
@@ -74,9 +91,7 @@ implementation:
     - REQ-002-041
   src/common/skills/agentdev-workflow-case-auto/references/finite-execution.md:
     - REQ-125-004
-  src/common/skills/agentdev-workflow-case-auto/references/preparation.md:
-    - REQ-034-049
-    - REQ-034-050
+
   src/common/skills/agentdev-workflow-case-auto/scripts/src/preparation.ts:
     - REQ-034-049
     - REQ-034-050
@@ -105,41 +120,9 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/scripts/src/git-state.ts:
     - REQ-034-029
     - REQ-034-043
-  src/common/skills/agentdev-workflow-case-auto/references/conflict-resolution-and-reporting.md:
-    - REQ-034-021
-    - REQ-032-038
-    - REQ-094-001
-    - REQ-094-002
-    - REQ-094-004
-    - REQ-094-006
-    - REQ-094-010
-    - REQ-094-011
-    - REQ-101-008
-    - REQ-101-011
-  src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-orchestration.md:
-    - REQ-030-017
-    - REQ-103-014
-    - REQ-103-015
-    - REQ-032-038
-    - REQ-034-041
-    - REQ-034-043
-    - REQ-034-044
-    - REQ-034-046
-    - REQ-034-047
-    - REQ-034-048
-    - REQ-061-039
-    - REQ-041-017
-    - REQ-125-012
-  src/common/skills/agentdev-workflow-case-auto/references/stop-and-decision-resolution.md:
-    - REQ-125-012
-    - REQ-032-038
-    - REQ-096-001
-    - REQ-096-002
-    - REQ-096-004
-    - REQ-096-005
-    - REQ-096-012
-    - REQ-096-015
-    - REQ-101-009
+
+
+
 verification:
   scripts/self/release/case-auto-preparation-isolated.ts:
     - REQ-034-049

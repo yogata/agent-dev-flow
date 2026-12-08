@@ -24,6 +24,8 @@ links:
       - docs/requirements/REQ-060.md
       - .agentdev/project/themes.md
     src/common/skills/agentdev-workflow-case-auto/SKILL.md:
+      - docs/decisions/DEC-008.md
+      - docs/requirements/REQ-096.md
       - docs/requirements/REQ-108.md
     src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
       - docs/requirements/REQ-021.md
@@ -228,8 +230,6 @@ links:
     src/common/skills/agentdev-workflow-lifecycle/SKILL.md:
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-005.md
-    src/common/skills/agentdev-workflow-case-auto/references/stop-and-decision-resolution.md:
-      - docs/decisions/DEC-008.md
-      - docs/requirements/REQ-096.md
+
     src/common/skills/agentdev-workflow-templates/SKILL.md:
       - docs/designs/integrity/integrity-rule-catalog.md

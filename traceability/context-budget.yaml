@@ -32,27 +32,19 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/stage2-queue-and-state.md:
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/adversarial-stop-propagation.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/completion-report-details.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/completion-report-procedure.md:
+
+
+
+  src/common/skills/agentdev-workflow-case-auto/references/completion-report.md:
     - REQ-125-012
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md:
     - REQ-125-012
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-branch.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/orchestration-stage-model.md:
-    - REQ-125-012
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/parent-decision-resolution.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md:
-    - REQ-125-012
-    - REQ-125-016
-    - REQ-125-013
+
+
+
+
   src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md:
     - REQ-125-016
   # Wave-2 unit #4307: コンテキスト予算対応の責務境界分割（SKILL.md・references・テンプレートの分割と参照導線整備）
