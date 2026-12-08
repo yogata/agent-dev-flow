@@ -59,6 +59,10 @@ implementation:
     - REQ-101-014
     - REQ-031-035
     - REQ-108-013
+    - REQ-061-034
+    - REQ-125-012
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
     - REQ-007-014
@@ -79,6 +83,7 @@ implementation:
     - REQ-125-008
     - REQ-125-023
     - REQ-125-024
+    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/scripts/record-comments.ts:
     - REQ-006-112
     - REQ-101-006
@@ -88,7 +93,7 @@ implementation:
     - REQ-101-016
     - REQ-101-020
     - REQ-117-013
-  verification:
+verification:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
     - REQ-101-006
     - REQ-101-007

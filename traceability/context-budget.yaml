@@ -16,16 +16,8 @@ implementation:
     - REQ-125-017
   src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/SKILL.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
-    - REQ-125-012
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md:
     - REQ-125-012
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md:
     - REQ-125-016
