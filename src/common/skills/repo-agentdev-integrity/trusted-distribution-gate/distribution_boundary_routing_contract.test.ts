@@ -64,7 +64,7 @@ function readFileIfExists(p: string): string | null {
 }
 
 const CASE_RUN_FINAL_GATE_REF = resolveWorkflowPath(
-  "skills/agentdev-workflow-case-run/references/distribution-boundary-final-gate.md",
+  "skills/agentdev-workflow-case-run/references/delegation-and-result.md",
 );
 const DOCS_AND_SPEC_PROMOTION = resolveWorkflowPath(
   "skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md",
@@ -111,7 +111,7 @@ function extractSection(
   };
 }
 // case-run 最終 gate の routing トークンは thin Command モデル移行後、
-// Workflow Skill 側 reference（distribution-boundary-final-gate.md STEP-S5-1）が所有する。
+// Workflow Skill 側 reference（delegation-and-result.md STEP-S5-1）が所有する。
 // 段落の終端は次の見出しまたは次のリスト項目。
 function extractCaseRunGateParagraph(content: string): SectionExtractionResult {
   const marker = "STEP-S5-1:";
@@ -226,7 +226,7 @@ describe("distribution-boundary final gate routing contract", () => {
     const step71 = extractCaseRunGateParagraph(content);
 
     it("gate section exists", () => {
-      assertSectionExists(step71, "distribution-boundary-final-gate.md");
+      assertSectionExists(step71, "delegation-and-result.md");
     });
 
     it(`section contains detector entry point: ${DETECTOR_ENTRYPOINT}`, () => {
