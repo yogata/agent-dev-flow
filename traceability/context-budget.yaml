@@ -35,10 +35,6 @@ implementation:
 
 
 
-  src/common/skills/agentdev-workflow-case-auto/SKILL.md:
-    - REQ-125-012
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/completion-report.md:
     - REQ-125-012
     - REQ-125-016
