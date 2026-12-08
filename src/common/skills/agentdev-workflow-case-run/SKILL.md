@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-run
-description: "case-run workflow 本体。
+description: "case-run workflow 本体。単独起動は行わず、対応する /agentdev/* コマンド経由で利用する。
 ---
 
 # case-run workflow スキル

@@ -56,7 +56,7 @@ plan_change: なし（発生時は result に理由を付して報告）
 
 | key | 意味 |
 |---|---|
-| `adf_delegation_id` | 委譲単位識別子。 |
+| `adf_delegation_id` | 委譲単位識別子。`DEL-{N}-{seq}` 形式（N = Issue 番号、seq = 同一 Issue への委譲連番）。 |
 
 - 親子実行関係は委譲単位識別子と構造化文脈から導出し、重複記録しない。
 - 実行担当サブエージェントは PR 作成時、PR 本文の実行識別情報セクションの `adf_delegation` へ委譲単位識別子を転記する
