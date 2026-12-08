@@ -41,6 +41,9 @@ implementation:
     - REQ-125-006
     - REQ-125-013
     - REQ-125-016
+    - REQ-017-021
+    - REQ-017-022
+    - REQ-032-047
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-014-016
     - REQ-017-022
@@ -76,20 +79,6 @@ implementation:
     - REQ-125-008
     - REQ-125-023
     - REQ-125-024
-  src/common/skills/agentdev-workflow-case-run/references/executor-responsibilities.md:
-    - REQ-125-013
-  src/common/skills/agentdev-workflow-case-run/references/single.md:
-    - REQ-007-014
-    - REQ-007-015
-    - REQ-017-021
-    - REQ-017-022
-    - REQ-031-028
-    - REQ-032-047
-    - REQ-035-021
-    - REQ-108-013
-    - REQ-110-033
-    - REQ-111-017
-    - REQ-111-018
   src/common/skills/agentdev-workflow-case-run/scripts/record-comments.ts:
     - REQ-006-112
     - REQ-101-006
@@ -99,11 +88,7 @@ implementation:
     - REQ-101-016
     - REQ-101-020
     - REQ-117-013
-  src/common/skills/agentdev-workflow-case-run/references/report-display.md:
-    - REQ-125-013
-  src/common/skills/agentdev-workflow-case-run/references/result-contract-details.md:
-    - REQ-125-013
-verification:
+  verification:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
     - REQ-101-006
     - REQ-101-007
@@ -116,14 +101,6 @@ verification:
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-003-030
     - REQ-110-033
-  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
-    - REQ-003-030
-  src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:
-    - REQ-110-033
-  src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
-    - REQ-060-007
-    - REQ-061-034
-  src/common/skills/agentdev-workflow-case-run/references/single.md:
     - REQ-014-016
     - REQ-031-015
     - REQ-031-016
@@ -132,6 +109,11 @@ verification:
     - REQ-021-030
     - REQ-111-017
     - REQ-111-018
+  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
+    - REQ-003-030
+  src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
+    - REQ-060-007
+    - REQ-061-034
   docs/reports/req-118-migration-residue-verification.md:
     - REQ-118-001
     - REQ-118-002

@@ -604,14 +604,14 @@ describe("ワークフロー統合の切替検証", () => {
 
   describe("case-run cleanup 判定の producer 側パス認定（REQ-021-015、RA-009）", () => {
     it("単一 Issue 実行の cleanup 判定が producer 側パス認定と表現形式非区別を記述する", () => {
-      const content = read("src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md");
+      const content = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
       expect(content.includes("implementation 役割かつ producer 側パス")).toBe(true);
       expect(content.includes("対応関係の表現形式を区別せず")).toBe(true);
       expect(content.includes("docs/ パスフィルタ")).toBe(false);
     });
 
     it("case-run の traceability-usage reference が対応宣言の作成先を配布境界で決定することを記述する", () => {
-      const skill = read("src/common/skills/agentdev-workflow-case-run/references/traceability-usage.md");
+      const skill = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
       expect(skill.includes("consumer distribution closure")).toBe(true);
       expect(skill.includes("component / package 単位 sidecar")).toBe(true);
       expect(skill.includes("inline `ADF-COVERS` 宣言または sidecar")).toBe(true);

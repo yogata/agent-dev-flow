@@ -1,112 +1,69 @@
 # harness 委譲実装ノート
 
 AgentDevFlow 側（case-run）から実行担当サブエージェントを委譲起動するための実装ノート。
-読者は AgentDevFlow の case-run 実装者。
-抽象IF（ハーネス非依存）は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」参照。
-本ファイルは harness 固有の委譲起動仕様を扱う。
-具体的な harness の選定は AGENTS.md 参照。
-
-case-run は AGENTS.md で選定された外部実行基盤のエージェント型（実行担当サブエージェント）へ、case-run Workflow Skill（`agentdev-workflow-case-run`）の公開知識節「実行担当委譲契約（外部実行アダプター）」に従い委譲を起動する（委譲 prompt 内で実行 command を指定）。
-起動手段、実行制御パラメータの詳細は本ファイルおよび AGENTS.md 参照。
-
-## 目次
-
-- [result 受領](#result-受領)
-- [evidence 確認](#evidence-確認)
-- [検証結果の表示（実行担当側）](#検証結果の表示実行担当側)
-- 分離先 reference
-  - [launch-environment.md](launch-environment.md): 起動方式（委譲）、worktree 取り扱い、並行 Case 委譲の作業隔離、PR 作成と URL 受領、timeout・中断、実行形式
-  - [structured-context-serialization.md](structured-context-serialization.md): 構造化文脈の直列化（委譲時）
-  - [delegation-prompt-construction.md](delegation-prompt-construction.md): 委譲プロンプト構築例、委譲識別情報ブロック、委譲プロンプト雛形、Findings / Capture候補、委譲契約必須要約
-  - [delegation-instruction-discipline.md](delegation-instruction-discipline.md): 委譲指示規律
-  - [category-design.md](category-design.md): 委譲プロトコルと category 設計
-  - [launch-failure-recovery.md](launch-failure-recovery.md): 委譲起動不能時の事前判定経路、委譲起動失敗・異常終了時事後処理
 
 ## 起動方式（委譲）
 
-詳細は [launch-environment.md](launch-environment.md) を参照（起動方式、worktree 取り扱い、並行 Case 委譲の作業隔離、PR 作成と URL 受領）。
+case-run は実行担当サブエージェントを委譲起動する。
 
-## result 受領
+- 委譲プロンプトは実行 command を prompt 内で指定し Issue の実装を指示する（command の具体名は AGENTS.md 参照）。
+- 並列委譲では起動集中を抑えるため、委譲起動ごとに runtime-execution-model Design「runtime 制御ループ」節の起動間隔を置く。
+- case-auto からの先行作業起動も単一の背景委譲とし、先行担当は個別試験とローカルコミットまで、採用と GitHub 書込みと統合品質ゲートは正式担当のみ
+- 各ツール呼び出しは timeout で保護され、timeout 値は harness 責務が所有する。
 
-実行担当サブエージェントの委譲 result は以下の4状態いずれかである（`agentdev-workflow-case-run` 公開知識節「実行担当委譲契約（外部実行アダプター）」の result 契約）:
+## 並行 Case 委譲の作業隔離
 
-- **`completed-pr`**: PR番号/ PR URL を含む。case-run は PR URL を受け取りクリーンアップフェーズへ
-- **`blocked`**: 回答可能な blocker の内容。実行担当サブエージェントが Issue コメントに SSoT として詳細本文を記録済み。case-run はエラー処理に従い停止、ユーザー報告
-- **`failed`**: repository context で回答不能な blocker の内容。実行担当サブエージェントが Issue コメントに構造化記録済み。case-run はエラー処理に従い停止、ユーザー報告
-- **`delegation-unavailable`**: 実行インフラが委譲を起動できなかった状態。実行未試行のため `pending` に戻す
+並行して複数 Case を委譲実行する場合の作業隔離 protocol。
 
-返却本文のサマリ上限の契約は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」内の「最終返却本文のサマリ上限」節を正とする。
+- **専用 worktree**: worktree root 配下でのみ作業し、メインリポジトリ・他 Case の worktree・共有 working tree は使用しない。
+- **明示パスステージ**: ステージは明示パス指定で行い、スイープ操作（`git add -A` 等）は行わない
+- **1-writer 侵害検知時の早期断念**: in-scope 外の書込み混入を検知した場合は直ちに停止し `failed` を返却する（詳細は Issue コメントへ SSoT 記録）
 
-### 終了コード、異常終了の活用
+## PR 作成と URL 受領
 
-- 委譲 result が空、エラー含み、異常終了時は、即 `failed` とせず「実装完了、検証未完了」として扱う。詳細は本ファイル後述「委譲起動失敗、異常終了時事後処理」参照
-- result が構造化4状態のいずれかの場合は、result を優先する
-
-## evidence 確認
-
-実行 command は Issue を success criteria に分解し、各 criterion に observable evidence を要求する。
-ランタイム作業領域（実行監査トレイル等）は worktree 配下に配置される。
-
-- case-run はランタイム作業領域の**内部構造に依存した処理、検証を行わない**。最終結果は PR URL で受領する
-- ランタイム作業領域は worktree 削除時に破棄される（永続状態として扱わない）
-- 実行担当サブエージェント内部で evidence 不足が検知された場合は実行 command の品質ゲートが機能し、`blocked` または `failed` として result に反映される
-
-### 観測証跡の永続チャネル受領経路の同時準備
-
-検証契約で観測証跡（実行記録、test strategy 項目の検証結果、品質ゲートの実行結果等）を要求する委譲では、委譲契約の確定時に、証跡の永続チャネル受領経路を検証契約と同時に用意する。
-
-- 一時 session 通信（background_output 等の子 task 応答）を受領経路としない。証跡の引き継ぎが一時 session 通信のみに依存すると、子 task 完了後の応答喪失で後工程での引用・監査が不能になる
-- 永続チャネルの候補は次のいずれかとし、委譲 prompt で受領経路を実行担当サブエージェントへ明示する:
-  - PR 本文の指定セクション（検証差分セクション、`## Findings/ Capture候補` セクション等。record-in-findings 形式の明示的な記録）
-  - Issue コメント（blocked / failed 時の SSoT コメント）
-  - durable state ファイル（`.agentdev/` 配下、git 永続化対象）
-- 委譲側（case-run）は受領経路を委譲時に把握し、子 task 完了後の証跡読み戻しは一時 session 応答からではなく永続チャネルから行う
-- 本手順は委譲時の運用手順の明示であり、record-in-findings 契約自体、一時 session 通信機構、委譲契約の最小水準（手段非依存）は変更しない。`delegation-contracts.md` Design への追記は行わない（証跡の永続チャネル受領経路の具体は adapter の運用手順として本 reference に属する）
-
-## timeout、中断
-
-詳細は [launch-environment.md](launch-environment.md) を参照。
-
-## 委譲プロンプト構築例
-
-詳細は [delegation-prompt-construction.md](delegation-prompt-construction.md) を参照（委譲プロンプト構築例、委譲識別情報ブロック）。
-
-## 構造化文脈の直列化（委譲時）
-
-詳細は [structured-context-serialization.md](structured-context-serialization.md) を参照。
-
-## 委譲プロンプト雛形（委譲契約必須テンプレート）
-
-詳細は [delegation-prompt-construction.md](delegation-prompt-construction.md) を参照（委譲プロンプト雛形、Findings / Capture候補）。
-
-## 委譲契約必須要約（雛形埋め込み）
-
-詳細は [delegation-prompt-construction.md](delegation-prompt-construction.md) を参照。
-
-## 委譲指示規律（canonical 参照は節名のみ・traceability sidecar への記録）
-
-詳細は [delegation-instruction-discipline.md](delegation-instruction-discipline.md) を参照。
+実行担当サブエージェントは実装完了後、Custom Tool `agentdev_gh` の pr_create 操作で PR を作成する（対象 Case Issue の番号を number で指定。
 
 ## 実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）
 
-詳細は [launch-environment.md](launch-environment.md) を参照。
+委譲内および worktree 上での bun スクリプト・テスト実行の実行形式。
 
-## 委譲プロトコルと category 設計
+- **bun `./` prefix 形式のみ動作**: bun による checker・テスト実行は `./` prefix 付き相対パスで起動する。
+- **junction projection 挙動**: worktree のジャンクションは未伝播である。
+- **check_templates 単独 skip と test 補完**: templates 系 checker の worktree 単独実行はジャンクション未伝播により skip され見かけ上の合格となる。
+- **probe test 事前確認**: bun test 実行の前に、テストが読むツリーを probe test（最小のテスト 1 件の事前実行）で確認する。
+- **テスト環境前提**: worktree の node_modules 未伝播のため、テスト実行前に当該 scripts ディレクトリで `bun install` を前置する
 
-詳細は [category-design.md](category-design.md) を参照。
+## result 受領
 
-## 委譲起動不能時の事前判定経路
+委譲 result は公開知識節「実行担当委譲契約（外部実行アダプター）」の result 契約に従う4状態である（`completed-pr` は PR URL を含み case-run はクリーンアップフェーズへ、`blocked` / `failed` は SSoT 記録済みのためエラー処理に従い停止報告、`delegation-unavailable` は `pending` に戻す）。返却本文のサマリ上限は公開知識節「最終返却本文のサマリ上限」節を正とする。
 
-詳細は [launch-failure-recovery.md](launch-failure-recovery.md) を参照。
+## evidence 確認と観測証跡の永続チャネル受領経路
+
+実行 command は Issue を success criteria に分解し、各 criterion に observable evidence を要求する。
+
+- case-run はランタイム作業領域の**内部構造に依存した処理、検証を行わない**。
+- 検証契約で観測証跡を要求する委譲では、確定時に永続チャネル受領経路を同時に用意する。一時 session 通信（background_output 等の子 task 応答）を受領経路としない。
 
 ## 検証結果の表示（実行担当側）
 
-実装後検証など検証コマンドの実行は case-run scripts の `run-gate.ts` 経由で行う。子プロセスの標準出力・標準エラーは scratch のファイルへ退避し、コンソールへは一行サマリのみを出力する。生ログをそのまま返却本文へ展開しない。
+検証コマンドの実行は case-run scripts の `run-gate.ts` 経由で行う（`run --label <ラベル> [--case <Case番号>] [--revision <HEAD SHA>] [--timeout-sec <秒>] -- <検証コマンド...>`）。取り損ねた run は `reclaim --meta <path>` で復元できる。
 
-```
-bun run <case-run scripts>/run-gate.ts run --label <ラベル> [--case <Case番号>] [--revision <HEAD SHA>] [--timeout-sec <秒>] -- <検証コマンド...>
-```
+## external execution boundary と harness execution mechanism の用語境界
 
-- 一行サマリ `[run-gate] label=… exit=<n> result=pass|fail stdout=<n>B stderr=<n>B meta=<path>` の値を、返却サマリのテスト結果欄と詳細成果物パスに用いる
-- 子プロセスの終了コードはそのまま透過する（シグナル終了は 1、起動失敗・用法エラーは 2）。fail 時は meta JSON の `stderrPath` を入口に必要範囲のみ確認する
-- 中断・切断でサマリを取り損ねた run は `reclaim --meta <path>` で結果行を復元できる
+本 adapter skill は external execution boundary への委譲契約を使用し、harness execution mechanism を ADF 規範所有対象外として扱う。
+
+| 区分 | 内容 | 正規所有者 |
+|---|---|---|
+| external execution boundary | 外部バックエンド接続（起動、result 受領、PR URL 受領）。 | I/O 境界 Design。case-run は I/O 境界 Design へ委譲し、自身は所有しない |
+| harness execution mechanism | agent 起動 API、background task、並列実行、context 管理、timeout、retry、queue、heartbeat | harness 責務（ADF 規範所有対象外）。 |
+
+外部成果物の取扱い: 外部実行基盤の結果は **PR URL** で受領する（透明）。
+
+## 委譲プロトコルと category 設計
+
+adapter skill 経由の委譲は、subagent 委譲する全場面で共通する category 設計と MUST NOT DO 記載の要件に従う。
+
+- **category 選定**: 委譲先 command の責務と category 名の意味的距離を評価し、誤誘導しない category を選定する。事務的手続き（Issue 作成、VERIFY、状態遷移、コメント追加等）には発火スキルと結合しない `unspecified-high` を推奨し、`writing` は執筆作業のみに限定する（逸脱リスク防止）
+- **MUST NOT DO 必須**: 委譲 prompt に MUST NOT DO セクションを必須で記載する。新規配布物の作成を含む委譲では、producer 側トレーサビリティ metadata の直書き禁止（対応関係は repository top-level の `traceability/` 配下 sidecar へ登録）を予防観点の引き渡しとして含める
+- **プロンプトテンプレート**: category 選定基準と MUST NOT DO 記載要件を統合した形式
+- 記載要件の詳細は [capture-boundaries](capture-boundaries.md)「Subagent 委譲プロトコルの MUST NOT DO 記載要件」節を参照する

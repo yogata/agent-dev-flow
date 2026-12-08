@@ -16,18 +16,16 @@ implementation:
     - REQ-125-017
   src/common/skills/agentdev-workflow-case-run/scripts/tests/split-routing-pins.test.ts:
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/category-design.md:
+  src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/delegation-instruction-discipline.md:
+  src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-125-012
+    - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md:
+    - REQ-125-012
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/launch-environment.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/launch-failure-recovery.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/structured-context-serialization.md:
+  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md:
     - REQ-125-016
@@ -63,31 +61,7 @@ implementation:
     - REQ-125-012
     - REQ-125-016
     - REQ-125-013
-  src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/delegation-launch.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/delegation-procedure-details.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/distribution-boundary-final-gate.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/result-processing.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/sibling-cross-check.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/step-s1-resume.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/step-s2-issue-judgment.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/step-s3-gates.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/step-s3-preparation.md:
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/traceability-usage.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/verify-only-closure.md:
     - REQ-125-016
   # Wave-2 unit #4307: コンテキスト予算対応の責務境界分割（SKILL.md・references・テンプレートの分割と参照導線整備）
   src/common/commands/agentdev/templates/req-define/req-draft.md:
@@ -145,13 +119,6 @@ implementation:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-lifecycle/references/write-guard-norms.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/case-auto-recovery.md:
-    - REQ-125-012
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-run/references/stage-return-and-parallel-recovery.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-req-define/references/capability-links.md:
