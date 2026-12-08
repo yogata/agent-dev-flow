@@ -34,11 +34,11 @@
 - **実行コマンド**: `bun run <integrity-skill-root>/scripts/check_knowledge_docs.ts --root <検査対象 root> --json`（host 起点で起動し、`--root` で検査対象を指定する。check_knowledge_docs.ts は `--root` による worktree 指定に対応する）
 - **判定**: 列挙不整合や構造違反（README 未記載の知識文書ファイル、実在しないエントリ、frontmatter・必須見出し欠落等）の検出時は修正して再実行し、実行結果を Evidence へ記録する
 
-パス引数の絶対パス構成前置規律: checker・機械工程 script のパス引数（--root、gate spec の --input 等の入力パス）の解決基点は checker・script 起動時の作業ディレクトリ（cwd）であり repo root ではない。gate spec のパス引数は絶対パスで構成する標準とし、絶対パスで構成しない場合は gate spec の cwd からの相対解決を意図したパスであることを呼出側が明示的に管理する（repo root 基準の相対パスを渡さない）。gate spec の --input は非空検査のみ・解決基準は呼出側責任の現行 flag 契約を変更しない（規律の明示のみ）。checker 実行記録（検証差分・証跡）には root 等のパス引数の解決先（実測絶対パス）を明記する。恒久契約の正は checker-execution-contracts.md「link profile 実効実行要件」節の一般化規定
+パス引数の絶対パス構成前置規律: checker・機械工程 script のパス引数（--root、gate spec の --input 等の入力パス）の解決基点は checker・script 起動時の作業ディレクトリ（cwd）であり repo root ではない。gate spec のパス引数は絶対パスで構成する標準とし、絶対パスで構成しない場合は gate spec の cwd からの相対解決を意図したパスであることを呼出側が明示的に管理する（repo root 基準の相対パスを渡さない）。gate spec の --input は非空検査のみ・解決基準は呼出側責任の現行 flag 契約を変更しない（規律の明示のみ）。checker 実行記録（検証差分・証跡）には root 等のパス引数の解決先（実測絶対パス）を明記する。本前置規律は恒久契約であり、全 checker・機械工程 script のパス引数へ適用する
 
 ## AUTOGEN 鮮度 gate（境界 close 時の再検査）
 
-squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を前提として AUTOGEN 鮮度検出 gate を実行する。計測日 drift の発生機構は date rollover、Phase 0 起因、GitHub squash merge による committer date 置換の 3 種である。AUTOGEN 計測日は generate_indexes の最終 commit から git log の committer date（`%cI`）基準で導出され、author date とは区別される。原本は `<integrity/index-auto-generation>` Design「AUTOGEN計測日の導出基準」節と `<integrity/autogen-freshness-gate>` Design「計測日driftの発生機構」節である。
+squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を前提として AUTOGEN 鮮度検出 gate を実行する。計測日 drift の発生機構は date rollover、Phase 0 起因、GitHub squash merge による committer date 置換の 3 種である。AUTOGEN 計測日は generate_indexes の最終 commit から git log の committer date（`%cI`）基準で導出され、author date とは区別される。
 
 - **実行コマンド**: `bun run <integrity-skill-root>/scripts/check_autogen_freshness.ts`
 - **drift 検出時の処置**: `generate_indexes.ts`（`bun run <integrity-skill-root>/scripts/generate_indexes.ts`）で再生成してから green 判定する。drift 検出を放置したまま green 扱いにしない
@@ -48,7 +48,7 @@ squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を
 ## 配布依存境界の最終変更経路 gate
 
 PR 変更ファイルが `--profile source` の配布 command/skill ソース面に含まれる場合、PR マージ前に配布依存境界の最終 gate を実行する。
-本 gate は共用 detector（`<integrity-skill-root>/trusted-distribution-gate/distribution-boundary.ts`）を経由する adapter（`check_distribution_boundary.ts`）経路であり、配布依存境界 Design の最終 gate 基底を再利用する。
+本 gate は共用 detector（`<integrity-skill-root>/trusted-distribution-gate/distribution-boundary.ts`）を経由する adapter（`check_distribution_boundary.ts`）経路である。
 adapter が bypass されても最終 gate で停止する。
 trigger 条件は detector の `--profile source` が分類する配布ソース面を基準とする（case-run command STEP-S5 と同一。junction 領域は git 非追跡のため PR 差分に現れず、junction を trigger にすると gate が不発になる）
 
@@ -64,7 +64,7 @@ link profile（`.opencode/**` 配下の link projection 走査）は、worktree 
 
 - **無効分類の記録**: worktree で link profile を実行した場合、その結果は無効分類として記録する。scan 対象 0 件の実行を clean 扱いや暗黙の検査省略として採用しない。実行環境ラベル（実行環境、junction 伝播状態）を実行記録へ付す
 - **main root での再実行採用**: case-close STEP-3 を main root で実行する時点で link profile を再実行し、その結果を採用する
-- **実行条件の正**: link profile の実行条件（main root 実行、worktree での無効実行可能性、環境ラベル判定）は `<integrity/checker-execution-contracts>` Design「link profile 実効実行要件」節が正であり、本 reference は case-close STEP-3 と checker 実行との手順接続のみを記述する（実行条件の二重定義をしない）
+- **実行条件の正**: link profile の実行条件（main root 実行、worktree での無効実行可能性、環境ラベル判定）は checker 実行体が所有し、本 reference は case-close STEP-3 と checker 実行との手順接続のみを記述する（実行条件の二重定義をしない）
 
 ## worktree 実行時の junction 伝播状態確認（checker 実行の前置）
 

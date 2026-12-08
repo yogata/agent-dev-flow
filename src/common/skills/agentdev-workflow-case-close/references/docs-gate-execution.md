@@ -21,4 +21,4 @@ squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を
 
 ## link profile と worktree 実行時の junction 伝播状態確認
 
-link profile は worktree 実行では構造的に検証不能である（`.agents/skills/agentdev-*` junction 未伝播で scan 対象 0 件）。worktree 実行結果は無効分類として記録し、main root 実行時点で再実行した結果を採用する。worktree 環境では各 checker 実行前に junction 伝播状態を確認する。実行条件の正は `<integrity/checker-execution-contracts>` Design「link profile 実効実行要件」節、詳細手順は [docs-gate-checks.md](docs-gate-checks.md) を参照する。
+link profile は worktree 実行では構造的に検証不能である（`.agents/skills/agentdev-*` junction 未伝播で scan 対象 0 件）。worktree 実行結果は無効分類として記録し、main root 実行時点で再実行した結果を採用する。worktree 環境では各 checker 実行前に junction 伝播状態を確認する。実行条件は checker 実行体が所有し、詳細手順は [docs-gate-checks.md](docs-gate-checks.md) を参照する。

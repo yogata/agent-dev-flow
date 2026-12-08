@@ -11,7 +11,7 @@ PR を main へ squash マージし、base 移動判定、mergeable UNKNOWN ポ�
 
 1. SSoT 再構成: PR の mergeable 状態と mergeStateStatus、ローカル/remote の commit 状態、base 移動判定結果（ローカル git 由来）
 2. identifier 保持: PR番号、Issue番号
-3. 最小 scalar: ポーリング試行回数（上限は gh-cli 手続き側が所有）
+3. 最小 scalar: ポーリング試行回数（上限は Script 入力 JSON が所有）
 4. runtime artifact: なし
 
 ## Preconditions
@@ -49,15 +49,15 @@ base 移動の検出は squash merge を妨げない。squash merge 可否は ST
 
 ### STEP-4-2: squash merge 前の mergeable UNKNOWN ポーリング（機械工程の script 呼び出し）
 
-mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する（mergeable 取得ポーリング〔既定 10 秒間隔・CONFLICTING 遷移時は要判断〕、worktree 検査・チェックボックス抽出・AUTOGEN 差分検出・traceability check・full integrity suite・実行構成表解析を 1 回の呼び出しで実行し報告 JSON を返す）。報告 JSON の意味レビューと pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
+mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する（mergeable 取得ポーリング〔間隔・上限は Script 入力 JSON が所有・CONFLICTING 遷移時は要判断〕、worktree 検査・チェックボックス抽出・AUTOGEN 差分検出・traceability check・full integrity suite・実行構成表解析を 1 回の呼び出しで実行し報告 JSON を返す）。報告 JSON の意味レビューと pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
 
-squash merge 可否の判定は pr_mergeable の mergeStateStatus（CLEAN）を基準とする。ポーリング上限超過（GitHub 側の再計算遅延）と infra-transient（ツール基盤故障・4条件同時成立。判定の正規所有は case-auto Design「停止理由分類」節）は区別する。step 構成・停止報告の記載要件・ポーリング契約の維持条件は [merge-mechanics-details.md](merge-mechanics-details.md) を参照する。
+squash merge 可否の判定は pr_mergeable の mergeStateStatus（CLEAN）を基準とする。ポーリング上限超過（GitHub 側の再計算遅延）と infra-transient（ツール基盤故障・4条件同時成立。判定は `agentdev-workflow-case-auto` が所有）は区別する。step 構成・停止報告の記載要件・ポーリング契約の維持条件は [merge-mechanics-details.md](merge-mechanics-details.md) を参照する。
 
 ### STEP-4-3: PR merge 実行
 
 **PR タイトルの事前変更**: pr_merge 操作は squash コミットタイトルを制御できない。マージ実行前に `agentdev_gh` の issue_update で PR タイトルを Conventional Commits 形式 + (Refs #N) 形式へ変更する（squash コミットタイトル経由の auto-close キーワード解釈による意図しない Issue クローズ回避）。
 
-**Issue タイトル不変との区別**: 本変更は PR タイトルへの操作であり対象 Case Issue のタイトル変更ではない。case-run / case-close では状態の進行・停止・完了のみでは Issue タイトルを変更しない（`<workflows/issue-title-policy>` Design「付与と更新の場面」節参照。更新理由の限定は Design を参照）。
+**Issue タイトル不変との区別**: 本変更は PR タイトルへの操作であり対象 Case Issue のタイトル変更ではない。case-run / case-close では状態の進行・停止・完了のみでは Issue タイトルを変更しない。
 
 **merge 前 branch HEAD commit message 確認（前置・常時確認）**: branch HEAD の commit message に auto-close キーワード（fixes、closes、resolves 等）と Issue 番号の近接が残存する場合も、マージ経由で意図しない Issue クローズが発生し得る。マージ実行前に確認する（疑わしい場合に限定せず常時実施を既定とし、PR タイトル変更で省略しない）。検出時の処置:
 
@@ -66,7 +66,7 @@ squash merge 可否の判定は pr_mergeable の mergeStateStatus（CLEAN）を�
 
 STEP-4-1 で確認した main へ `agentdev_gh` の pr_merge（squash 方式）を実行 → HEAD commit hash 記録（`agentdev-git-worktree` skill に従い）。
 
-**Squash merge 失敗時のリトライ**: 本書が所有する「squash merge リトライ手順」に従う（待機間隔5秒、最大試行回数は初期試行 + 5回リトライ、各試行のログ記録、全試行失敗時のフォールバックは template `.opencode/commands/agentdev/templates/case-close/standard.md` 参照）。
+**Squash merge 失敗時のリトライ**: 一時的失敗と判定できた場合に限る上限付き再試行は、Custom Tool `agentdev_gh` の pr_merge のコードが担う（再試行する失敗の範囲と上限は Custom Tool 操作契約が所有）。再試行後も失敗する場合は検証未了のまま成功を返さず、停止して報告する。
 
 **対応記録コメント**: テンプレート `.agents/skills/agentdev-workflow-templates/templates/issue_comment_*.md` を Read し、`agentdev_gh` の comment_create で Issue に追加する（成功応答は読み戻し検証済み）。
 
@@ -100,7 +100,7 @@ squash merge がコンフリクトで失敗した場合（STEP-4-3 リトライ�
 
 ## ローカル版 PR マージ（取り込み）の手順
 
-ローカル版（consumer-generated 環境）では GitHub PR が存在しないため、ローカル版 case-close がローカル Git 上で取り込み（merge / squash 方式）を実行する（`agentdev_gh` は取り込みを実行せず記録 VERIFY を担う）。取り込み実行、コミットハッシュ実測、取り込み実在確認（意味突合）、commitHash 渡しと記録、blocked 更新の 5 手順と必須記録項目の正（ローカルIssue共通スキーマ Design「マージ結果の記録方針」節）は [merge-mechanics-details.md](merge-mechanics-details.md) を参照する。
+ローカル版（consumer-generated 環境）では GitHub PR が存在しないため、ローカル版 case-close がローカル Git 上で取り込み（merge / squash 方式）を実行する（`agentdev_gh` は取り込みを実行せず記録 VERIFY を担う）。取り込み実行、コミットハッシュ実測、取り込み実在確認（意味突合）、commitHash 渡しと記録、blocked 更新の 5 手順と必須記録項目は [merge-mechanics-details.md](merge-mechanics-details.md) を参照する。
 
 ## Evidence
 
@@ -112,7 +112,7 @@ squash merge がコンフリクトで失敗した場合（STEP-4-3 リトライ�
 
 ## Resume-Idempotency
 
-- マージ済み PR（durable state）で再実行を判定し、再マージしない。ポーリングとリトライは gh-cli 手続きの契約に従い冪等再実行可能
+- マージ済み PR（durable state）で再実行を判定し、再マージしない。ポーリングと再試行は Script・Custom Tool の契約に従い冪等再実行可能
 
 ## resume point
 
@@ -130,7 +130,7 @@ squash merge がコンフリクトで失敗した場合（STEP-4-3 リトライ�
 
 ## 関連 Capability Skill
 
-- Custom Tool `agentdev_gh`（pr_merge、pr_mergeable）+ workflow 側手順（mergeable UNKNOWN ポーリング、squash merge リトライ、対応記録コメントテンプレート）
+- Custom Tool `agentdev_gh`（pr_merge、pr_mergeable。mergeable UNKNOWN ポーリング、squash merge の一時的失敗再試行）+ workflow 側手順（対応記録コメントテンプレート）
 - `agentdev-git-worktree`: HEAD commit hash 記録、squash merge 後分岐ハンドリング、コンフリクト解消 rebase パス、git 同期リスク事前検出
 - `agentdev-workflow-templates`: 対応記録コメントテンプレート
 

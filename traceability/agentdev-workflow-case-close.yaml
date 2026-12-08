@@ -54,6 +54,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/references/pr-merge-and-conflict.md:
     - REQ-100-006
     - REQ-100-007
+    - REQ-125-023
   src/common/skills/agentdev-workflow-case-close/scripts/README.md:
     - REQ-009-053
   src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:
@@ -93,6 +94,10 @@ implementation:
     - REQ-125-018
     - REQ-125-016
     - REQ-125-013
+    - REQ-125-023
+    - REQ-125-024
+  src/common/skills/agentdev-workflow-case-close/references/merge-mechanics-details.md:
+    - REQ-125-023
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
   src/common/skills/agentdev-workflow-case-close/references/docs-gate-execution.md:
@@ -101,6 +106,7 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-close/references/qg4-and-closing-steps.md:
     - REQ-125-013
+    - REQ-125-023
 verification:
   src/common/skills/agentdev-workflow-case-close/scripts/tests/reclamation-readback.test.ts:
     - REQ-118-005
