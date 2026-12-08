@@ -32,7 +32,7 @@ worktree/ローカルブランチ削除、親Epic 自動クローズ判定、実
 - **squash merge 済みの場合**: 当該 worktree が隔離されている（専用 worktree + branch で index が独立）場合のみ `git checkout .` で破棄可
 - **共有作業ツリー（main worktree）では `git checkout .` は禁止**（他セッション変更の無差別破壊）
 - 本 Step は worktree 削除フェーズ内の隔離 worktree でのみ実行する
-- **runtime workspace のクリーンアップは harness 側の責務**（charter 原則、harness 分離モデル Design 参照）、case-close は関与しない
+- **runtime workspace のクリーンアップは harness 側の責務**（charter 原則）、case-close は関与しない
 - worktree remove → Permission denied 時は停止（リトライは skill 定義に従う）
 - ローカルブランチ削除（squash merge 後の条件付き `-D` は skill 定義に従う）
 - リモートブランチ削除は実行しない（GitHub の deleteBranchOnMerge 自動削除に委譲）

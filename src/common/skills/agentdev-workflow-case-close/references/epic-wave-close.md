@@ -44,7 +44,7 @@ Epic Issue 本文を読み込み、実行構成表（`agentdev-epic-tracker` の
 
 ### E4: 各子Issue のマージ・クローズ・チェックボックス評価・Capture 回収・コンフリクト解消の準並列化
 
-各子Issue について次を**準並列**で実行する。ただし PR マージ前に当該 PR HEAD で配布依存境界の最終 gate（STEP-3-1 と同一手続き）を必ず実行し、single-Issue ルート（STEP-3）と Epic Wave ルート（本 STEP）のどちらかだけ gate を省略しない（配布依存境界 Design）。
+各子Issue について次を**準並列**で実行する。ただし PR マージ前に当該 PR HEAD で配布依存境界の最終 gate（STEP-3-1 と同一手続き）を必ず実行し、single-Issue ルート（STEP-3）と Epic Wave ルート（本 STEP）のどちらかだけ gate を省略しない。
 
 #### E4-1: 各子Issue の配布依存境界 最終 gate（マージ前、single-Issue STEP-3-1 と同一手続き）
 

@@ -34,7 +34,7 @@
 - **実行コマンド**: `bun run <integrity-skill-root>/scripts/check_knowledge_docs.ts --root <検査対象 root> --json`（host 起点で起動し、`--root` で検査対象を指定する。check_knowledge_docs.ts は `--root` による worktree 指定に対応する）
 - **判定**: 列挙不整合や構造違反（README 未記載の知識文書ファイル、実在しないエントリ、frontmatter・必須見出し欠落等）の検出時は修正して再実行し、実行結果を Evidence へ記録する
 
-パス引数の絶対パス構成前置規律: checker・機械工程 script のパス引数（--root、gate spec の --input 等の入力パス）の解決基点は checker・script 起動時の作業ディレクトリ（cwd）であり repo root ではない。gate spec のパス引数は絶対パスで構成する標準とし、絶対パスで構成しない場合は gate spec の cwd からの相対解決を意図したパスであることを呼出側が明示的に管理する（repo root 基準の相対パスを渡さない）。gate spec の --input は非空検査のみ・解決基準は呼出側責任の現行 flag 契約を変更しない（規律の明示のみ）。checker 実行記録（検証差分・証跡）には root 等のパス引数の解決先（実測絶対パス）を明記する。恒久契約の正は checker-execution-contracts.md「link profile 実効実行要件」節の一般化規定
+パス引数の絶対パス構成前置規律: checker・機械工程 script のパス引数（--root、gate spec の --input 等の入力パス）の解決基点は checker・script 起動時の作業ディレクトリ（cwd）であり repo root ではない。gate spec のパス引数は絶対パスで構成する標準とし、絶対パスで構成しない場合は gate spec の cwd からの相対解決を意図したパスであることを呼出側が明示的に管理する（repo root 基準の相対パスを渡さない）。gate spec の --input は非空検査のみ・解決基準は呼出側責任の現行 flag 契約を変更しない（規律の明示のみ）。checker 実行記録（検証差分・証跡）には root 等のパス引数の解決先（実測絶対パス）を明記する。本前置規律は恒久契約であり、全 checker・機械工程 script のパス引数へ適用する
 
 ## AUTOGEN 鮮度 gate（境界 close 時の再検査）
 
@@ -48,7 +48,7 @@ squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を
 ## 配布依存境界の最終変更経路 gate
 
 PR 変更ファイルが `--profile source` の配布 command/skill ソース面に含まれる場合、PR マージ前に配布依存境界の最終 gate を実行する。
-本 gate は共用 detector（`<integrity-skill-root>/trusted-distribution-gate/distribution-boundary.ts`）を経由する adapter（`check_distribution_boundary.ts`）経路であり、配布依存境界 Design の最終 gate 基底を再利用する。
+本 gate は共用 detector（`<integrity-skill-root>/trusted-distribution-gate/distribution-boundary.ts`）を経由する adapter（`check_distribution_boundary.ts`）経路である。
 adapter が bypass されても最終 gate で停止する。
 trigger 条件は detector の `--profile source` が分類する配布ソース面を基準とする（case-run command STEP-S5 と同一。junction 領域は git 非追跡のため PR 差分に現れず、junction を trigger にすると gate が不発になる）
 

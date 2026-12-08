@@ -17,7 +17,7 @@ QG-4 の checker 実測（full integrity suite、個別 checker、IR 検査）�
 
 ## QG-4 checker 実測の baseline 規約（provenance 付き登録・再生成時保全・役割分離・合否判定）
 
-baseline の登録・更新・判定は次の規約に従う。契約の正は checker 実行契約 Design（checker 実行契約と検出基盤規則）「baseline 退避物と BaselineFile の役割分離と合否判定基準」節と NG baseline 運用手順（integrity 契約 Design）であり、本手順は工程側の接続のみを扱う:
+baseline の登録・更新・判定は次の規約に従い、本手順は工程側の接続のみを扱う:
 
 1. **役割分離**: baseline 退避物（checker 実行 stdout の退避。ok/failures/stats 形式）は比較証跡であり、delta 検査用 BaselineFile（entries 形式）は delta 検査の入力である。両者は別役割であり、形式非互換は欠陥ではない。退避物を BaselineFile として入力に使わない
 2. **provenance 付き登録のみ許容**: baseline エントリおよび恒久免除レジストリへの追加は、provenance（起因の由来、正当化の参照先 rationale_ref、適用日）付きでのみ許容する。無条件 baseline 追加を禁止する
