@@ -123,7 +123,7 @@ infra-transient（ツール基盤故障）は Case 失敗（blocked / failed）�
 
 ## ハンドオフと通知
 
-1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
+1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。実行を所有する監督から子 task の通知欠落・中断の照合を求められた場合も、同じ Root でこの再開入口を使い、工程別の照合は `agentdev-workflow-case-run` の references/delegation-and-result.md「case-auto 子 task 中断回復プロトコル」に従う。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
 
 ## v5 有限実行モード（開発中経路・移行期）
 
@@ -137,7 +137,7 @@ infra-transient（ツール基盤故障）は Case 失敗（blocked / failed）�
 - パス参照は記述された通りに解釈し、source path を実行時パスに読み替えない。親の直接実行は単一ファイルの限定的確認か軽量状態確認に限定し、横断読込・広域検索・複数ファイル修正・マージ後検証は委譲する（必須委譲を省略しない）。
 - 生ログ読戻し抑止: 子セッションの生ログや探索サブエージェントの生の本文を読み戻さず、自ら収集もしない。検証結果は `[run-gate]` 一行サマリと退避先参照（meta・stdout・stderr パス）で判定し、生ログを読み戻さない。
 - 環境制約時の直接書込みフォールバックは発動条件を環境制約に限定して許容し、委譲記録に発動理由と親実施の事実を記録する。Custom Tool 境界と git 操作ガードレールを置き換えない。
-- case-auto は独自の操作単位ステータス追跡を持たず、Epic Issue 本文実行構成表は読み取りのみ（書込みは case-close 単一書き手）。取りまとめ反映のみ `agentdev-epic-tracker` を使う。必須依存で結合した execution_unit 群は順次、必須依存のない群は並列で処理する。subagent 委譲 prompt には MUST NOT DO セクションを必須とする。
+- case-auto は独自の操作単位ステータス追跡を持たず、Epic Issue 本文実行構成表は読み取りのみ（書込みは case-close 単一書き手）。取りまとめ反映のみ `agentdev-epic-tracker` を使う。取りまとめ反映は closing 書込みと同一の per-Epic 排他制御・局所直列化の下で行う。必須依存で結合した execution_unit 群は順次、必須依存のない群は並列で処理する。subagent 委譲 prompt には MUST NOT DO セクションを必須とする。
 
 ## reference 条件分岐表
 
