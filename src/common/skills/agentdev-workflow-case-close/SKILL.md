@@ -13,7 +13,7 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 |---|---|---|
 | STEP-1 | Issue・PR を解決し、単一 Issue と Epic Wave を分岐 | [Issue 解決と QG-4](references/issue-resolution-and-qg4.md) |
 | STEP-2 | 正規完了条件を再読込し、独立検証サブエージェントの証拠照合結果を受領してチェックボックスを評価・更新。未達・証拠不足は停止 | [Issue 解決と QG-4](references/issue-resolution-and-qg4.md) |
-| STEP-3 | QG-4 合格後に docs 検証・最終 gate・最終試験を実施し、整合する draft Design のみ昇格 | [docs 検証と Design 確定](references/docs-and-design-promotion.md) |
+| STEP-3 | QG-4 合格後に docs 検証・最終 gate・最終試験を実施し、整合する draft Design のみ昇格 | [references/docs-and-design-promotion.md](references/docs-and-design-promotion.md) |
 | STEP-4 | gate 合格後、HEAD を記録して main へ squash merge。Level 1 rebase 失敗は case-auto の Level 2/3 へ | 本文 STEP-4 節 |
 | STEP-5 | CI を確認し、完了記録と本文結果を反映して Issue を閉じる | 本文 STEP-5 節 |
 | STEP-6 | worktree・ブランチ削除、同期・Capture・永続化・一時ファイル回収後に報告 | 本文 STEP-6 節 |

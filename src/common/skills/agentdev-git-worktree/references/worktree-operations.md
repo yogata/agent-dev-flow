@@ -79,7 +79,7 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 | (c) 恒久証跡 | 恒久保持が要求される検証レポート | `.agentdev/integrity/reports/`（後始末対象外） |
 
 - (b) の退避対象は証跡に限定し、ドメイン状態（tmp/ 以外）を含めない。main root 実体から `--root` 指定で実行する checker の退避は main root 配下の `.agentdev/tmp/` を用いる
-- (a) 検査専用本文ファイルはリポジトリ外の一時領域に作成し検査後に即時削除。(b) は検証完了後 worktree remove 前に削除する（削除手順は case-close references `cleanup-and-capture.md` STEP-6-1 の「remove 前退避ファイル掃除」を参照する）
+- (a) 検査専用本文ファイルはリポジトリ外の一時領域に作成し検査後に即時削除。(b) は検証完了後 worktree remove 前に削除する（削除手順は case-close SKILL.md STEP-6 の「remove 前退避ファイル掃除」を参照する）
 
 ## 削除手順（クリーンアップ・ブランチ削除）
 
