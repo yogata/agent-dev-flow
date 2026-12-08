@@ -1,34 +1,39 @@
-# bun test 実行の環境前提
-
-> **文脈**: 本ファイルは `agentdev-git-worktree` の worktree 構造的制約のうち、bun test 実行の環境前提と依存整備の手順を定義する。
-> 分岐の入口は [worktree-operations.md](worktree-operations.md) の分岐表である。依存整備後の運用規則は [worktree-bun-test-dependency-rules.md](worktree-bun-test-dependency-rules.md) を参照する。
+# bun test 実行の環境前提と依存整備
 
 ## bun test 実行の環境前提
 
-bun test によるフル suite 実行は、次の環境前提を踏まえて実行する。
-フル suite の実行形態（3 cwd 分割実行・./ prefix・環境ラベル）の正規形は `agentdev-quality-gates`（QG-4 bun test フル suite 正規形）が品質統制側として所有する。
+worktree は独立した working tree のため gitignore 対象の `node_modules` は未伝播である。bun test・tsc 型検証の実行前に依存整備を前置する（未実施時、integrity suite の一部テスト・tsc 型検証が依存解決失敗で fail）。
+フル suite の実行形態（3 cwd 分割・`./` prefix・環境ラベル）の正規形は `agentdev-quality-gates`（QG-4 正規形）が所有する。
 
-- worktree は独立した working tree のため、gitignore 対象の `node_modules` は worktree へ未伝播である。bun test（フル suite 正規形、bun test 単独実行の別を問わない）および tsc 型検証の実行前に依存整備を前置する。未実施の場合、integrity suite の一部テスト・tsc 型検証が依存解決失敗で fail する。依存整備の対象ディレクトリ集合と前置の実行形態は正規形（`agentdev-quality-gates` QG-4 の依存パッケージ前置）を参照する。worktree における依存整備前提は次のとおり:
-  - **対象ディレクトリ集合**: Project Extensions の scripts ディレクトリ（source 側ツリー配下。zod 等の依存解決。integrity suite からの相対 import 参照の前提を含む）と、本体リポジトリ専用の整合性検査 skill の scripts ディレクトリ（配置先配下の worktree 実体。`typescript`・`@types/bun`・`@types/node` の依存解決）の両方。片方のみ整備した場合、未整備側を参照するテスト・型検証が依存解決失敗で fail する
-  - **tsc 型検証の型解決前提**: tsc 型検証（`tsc --noEmit`）を含む場合は、対象パッケージでの `bun install` により `@types/bun` 等の型定義と `typescript` を復元済みであること。node_modules 未整備の状態では tsc の型解決が失敗する
-  - **依存整備の正規手段（フル suite 正規形を含む全 bun test 実行形態で共通）**: 依存解決が必要な場合は、次のいずれかの手段で整備する（QG-4 の依存パッケージ前置と同じ許容手段・適用範囲）
-    1. main 側の当該 scripts ディレクトリ配下の `node_modules` への junction を worktree 側に作成する。検証後に junction を削除する（junction エントリのみの削除とし、参照先の main 側 `node_modules` は破壊しない）
-    2. worktree の当該 skill ディレクトリで `bun install` を実行し、worktree 内に `node_modules` を生成する
+- **対象ディレクトリ集合**: Project Extensions の scripts ディレクトリ（source 側ツリー配下。zod 等の依存解決、integrity suite からの相対 import 前提を含む）と整合性検査 skill の scripts ディレクトリ（配置先配下の worktree 実体。`typescript`・`@types/bun`・`@types/node` の依存解決）の両方。片方のみの整備では未整備側を参照するテスト・型検証が依存解決失敗で fail する
+- tsc 型検証を含む場合は対象パッケージで `bun install` により型定義と `typescript` を復元済みであること
 
-       junction 作成・削除の手順例（node 経由で bash から転記可能。main root で実行し、`{N}-{type}` は対象 worktree 名に置換、`<main root 絶対パス>` はメインリポジトリルートの絶対パスに置換する。パスは forward slash 形式で与える）:
+## 依存整備の手段
 
-       ```bash
-       # 作成（node fs.symlinkSync、junction 型。リンク先（target）・作成先（dest）とも絶対パス指定）
-       node -e "const fs=require('fs'); fs.symlinkSync('<main root 絶対パス>/src/common/skills/agentdev-project-extensions/scripts/node_modules', '<main root 絶対パス>/.worktrees/{N}-{type}/src/common/skills/agentdev-project-extensions/scripts/node_modules', 'junction')"
-       # 検証後の削除（junction エントリのみ。node fs.rmdirSync が正規手段。参照先の main 側 node_modules は破壊しない）
-       node -e "const fs=require('fs'); fs.rmdirSync('<main root 絶対パス>/.worktrees/{N}-{type}/src/common/skills/agentdev-project-extensions/scripts/node_modules')"
-       ```
+正規手段は次の 2 つ（QG-4 の依存パッケージ前置と同じ許容手段・適用範囲）:
 
-       処理系差の注意:
+1. main 側の当該 scripts ディレクトリ配下の `node_modules` への junction を worktree 側に作成する（検証後に junction エントリのみ削除し参照先 `node_modules` は破壊しない）
+2. worktree の当該 skill ディレクトリで `bun install` を実行する
 
-       - 作成は絶対パス指定を前提とする。node fs.symlinkSync の相対 target は cwd ではなく dest（作成先）ディレクトリ基準で解決される。cmd `mklink /J` は target を cwd 基準で解決するため、その cwd 相対指定をそのまま fs.symlinkSync へ転記すると意図しない場所へ junction が張られる
-       - 削除の正規手段は node fs.rmdirSync。junction エントリのみを削除し、参照先実体を破壊しない
-       - Git Bash の `rmdir` は junction を空でないディレクトリとして扱い削除を拒否する。補記であり正規手段ではない
-       - PowerShell の `Remove-Item` は環境・対象の内容により確認プロンプトが出ることがあり、手順転記では応答待ちの停止要因になる。補記であり正規手段ではない
-       - junction 存在判定は Dirent ベース判定（`fs.readdirSync` のエントリ種別・`dirent.isSymbolicLink()` 等）では使用不可（Windows の junction は Dirent 種別で symlink として報告されない実装差がある）。判定には `fs.lstatSync` の `isSymbolicLink()` または PowerShell `Get-Item` の `LinkType -eq 'Junction'` を使用する
-       - junction 列挙・復元系スクリプト手順では、列挙結果の期待件数突合を実施し、期待件数が 1 件以上である手順で 0 件が観測された場合は異常として fail-fast で停止する（判定方法の欠陥や参照先不在を 0 件の正常とみなさない）。期待件数の根拠（対象の実在・手順の前提）を環境ラベルへ記録する
+junction 作成は node fs.symlinkSync（junction 型、target・dest とも絶対パス指定、main root で実行）、削除は node fs.rmdirSync（junction エントリのみ）で行う。
+
+処理系差の注意:
+
+- 作成は絶対パス指定を前提とする（node fs.symlinkSync の相対 target は dest 基準で解決。cmd `mklink /J` の cwd 相対指定の転記は誤配置を生む）
+- 削除の正規手段は node fs.rmdirSync（Git Bash `rmdir`・PowerShell `Remove-Item` は補記で正規手段ではない）
+- junction 存在判定は Dirent ベース判定不可（`fs.lstatSync` の `isSymbolicLink()` または PowerShell `Get-Item` の `LinkType -eq 'Junction'` を使用）
+- junction 列挙・復元系スクリプトでは期待件数突合を実施し、期待件数 1 件以上の手順で 0 件が観測された場合は異常として fail-fast で停止する（期待件数の根拠を環境ラベルへ記録）
+
+## 依存整備の運用規則
+
+- **`bun install` の `--frozen-lockfile` 前置**: lock ファイルを変更しない検証では `--frozen-lockfile` を前置する。lock 変更を伴う実装 Case では前置せず、bun.lock 差分を変更対象として明示する（規律の正規配置先は本節、QG-4 は依存解決状態の状態契約を所有）
+- **`bun run --cwd` の `.bin` 解決要件**: スクリプト実行は `<dir>` の package 直下 `node_modules/.bin` を解決し、親ディレクトリの `.bin` は対象外
+- **tsc PATH 解決失敗時のフォールバック**: `./node_modules/.bin/tsc --noEmit` 直接起動へフォールバックする（整備済み package 配下で有効。フォールバックの旨を環境ラベルへ記録）
+- **整備後の再実行**: 依存整備後、依存解決失敗で fail したテスト・型検証を同一 worktree で再実行し、fail 解消を確認する。整備実施済みの旨を環境ラベルへ記録し、整備前の fail と混在させない
+- **整備手段の選択基準**（判断根拠は環境ラベルへ記録）: main 側 `node_modules` 不在時は `bun install` が唯一の確定的な整備手段。`bun install` を選択: package.json・bun.lock を変更する Case、再現性が依存状態に依存する検証。junction を選択: main 側の整備済み依存で足りる一時検証、検証後に `node_modules` 実体を残留させたくない場合。切替時は切替後の結果を正とし切替前の結果を再利用しない
+
+## 検証運用の注意
+
+- worktree の `.opencode/` 配下では commands と skills の junction のみが伝播し、plugins およびリポジトリローカル実体は存在しない（無言欠落）。junction 前提の構造系テストは source パス（SoT パス）へ切り替えるか main root 実体から `--root <worktree root>` の読取専用実行で補完する（分割③ の環境差と記録要件は `agentdev-quality-gates` references `qg-4-final-acceptance.md`「worktree での分割③ 対象欠落の環境差」を参照）
+- worktree の構造上の理由でテストスイートが実行できない場合はメインリポジトリからの読取専用実行でエビデンスを採取し、実行環境を環境ラベルとして検証記録に明記、fail 全件の由来分類（既知欠陥・環境依存・当該変更起因）を行う
+- **旧 baseline と並行 main merge 追随差の注意**: baseline 以降に origin/main へ他 Case の merge が入った場合、baseline 系 durable state は現行 main より古い状態で検証される。検証開始前に SKILL.md「main 基準と鮮度確認」で追随差の有無を確認し、疑似 fail は QG-4「fail 由来分類」節の baseline 追随差3点対照手順で由来分類する（当該変更起因と誤分類しない）
