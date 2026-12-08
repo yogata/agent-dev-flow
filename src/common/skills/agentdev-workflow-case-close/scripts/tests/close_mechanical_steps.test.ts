@@ -2144,8 +2144,7 @@ describe("受入評価の実経路接続（final-acceptance-evaluation step と�
         "common",
         "skills",
         "agentdev-workflow-case-close",
-        "references",
-        "cleanup-and-capture.md",
+        "SKILL.md",
       ),
       "utf-8",
     );

@@ -3,15 +3,6 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/scripts/src/verification-evidence-record.ts:
     - REQ-118-007
     - REQ-032-047
-  src/common/skills/agentdev-workflow-case-close/references/cleanup-and-capture.md:
-    - REQ-018-008
-    - REQ-032-007
-    - REQ-032-027
-    - REQ-032-029
-    - REQ-032-042
-    - REQ-101-006
-    - REQ-101-007
-    - REQ-101-014
   src/common/skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md:
     - REQ-007-014
     - REQ-021-030
@@ -22,6 +13,7 @@ implementation:
     - REQ-060-007
     - REQ-096-012
     - REQ-096-013
+    - REQ-125-016
   src/common/skills/agentdev-workflow-case-close/references/issue-resolution-and-qg4.md:
     - REQ-021-027
     - REQ-032-027
@@ -37,6 +29,7 @@ implementation:
     - REQ-096-001
     - REQ-096-002
     - REQ-096-017
+    - REQ-125-016
   src/common/skills/agentdev-workflow-case-close/references/epic-wave-close.md:
     - REQ-035-001
     - REQ-032-038
@@ -51,10 +44,6 @@ implementation:
     - REQ-032-038
     - REQ-032-047
     - REQ-032-048
-  src/common/skills/agentdev-workflow-case-close/references/pr-merge-and-conflict.md:
-    - REQ-100-006
-    - REQ-100-007
-    - REQ-125-023
   src/common/skills/agentdev-workflow-case-close/scripts/README.md:
     - REQ-009-053
   src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:
@@ -96,14 +85,17 @@ implementation:
     - REQ-125-013
     - REQ-125-023
     - REQ-125-024
-  src/common/skills/agentdev-workflow-case-close/references/merge-mechanics-details.md:
-    - REQ-125-023
+    - REQ-018-008
+    - REQ-032-007
+    - REQ-032-027
+    - REQ-032-029
+    - REQ-101-006
+    - REQ-101-007
+    - REQ-101-014
+    - REQ-100-006
+    - REQ-100-007
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
-  src/common/skills/agentdev-workflow-case-close/references/docs-gate-execution.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-close/references/issue-resolution-routing.md:
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-close/references/qg4-and-closing-steps.md:
     - REQ-125-013
     - REQ-125-023
@@ -151,12 +143,6 @@ verification:
     - REQ-032-048
   src/common/skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md:
     - REQ-060-007
-  src/common/skills/agentdev-workflow-case-close/references/pr-merge-and-conflict.md:
-    - REQ-032-029
-    - REQ-100-006
-    - REQ-100-007
-    - REQ-100-006
-    - REQ-100-007
   src/common/skills/agentdev-workflow-case-close/SKILL.md:
     - REQ-006-112
     - REQ-006-114
@@ -166,3 +152,5 @@ verification:
     - REQ-101-006
     - REQ-101-007
     - REQ-101-014
+    - REQ-100-006
+    - REQ-100-007

@@ -16,7 +16,7 @@ case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の 
 2. **背景起動 + 証跡分離退避 + exit ポーリング**: 120s を超え得る機械工程は、背景起動 + 証跡の stdout/stderr 分離退避 + exit ファイルポーリングの実行形態を標準候補とする。具体形式は `(bun script --input in.json > report.json 2> report.err; echo $? > report.exit) &`。tool 呼び出し切断後も bun プロセスが生存して完了し、report.exit の出現で完了を検知して報告 JSON と全 gate 証跡を回収できる。
 3. **背景起動中の worktree 操作禁止**: 背景起動中の worktree 操作（remove 等）は実行しない。完了検知（report.exit 出現）後に証跡を回収する。
 
-制約: 本実行形態は Windows 環境の挙動（打ち切りが子プロセスの即時 kill を伴わない）に依存する知見であり、harness 差異がある環境では再検証を要する。証跡退避の置き場所規約は既存（`.agentdev/tmp/` 配下、cleanup-and-capture.md の退避ファイル掃除規定と整合）。script 側の非同期実行対応は対象外の運用候補である。
+制約: 本実行形態は Windows 環境の挙動（打ち切りが子プロセスの即時 kill を伴わない）に依存する知見であり、harness 差異がある環境では再検証を要する。証跡退避の置き場所規約は既存（`.agentdev/tmp/` 配下、case-close SKILL.md STEP-6 の退避ファイル掃除規定と整合）。script 側の非同期実行対応は対象外の運用候補である。
 
 ## 適用条件
 
@@ -33,7 +33,7 @@ case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の 
 ## 根拠
 
 - Issue 3548 の case-close で実証: 機械工程実測約 7.5 分、foreground で timeout 120s 切断。背景起動 + 分離退避 + report.exit ポーリングで全 gate 証跡を回収した。
-- `src/common/skills/agentdev-workflow-case-close/references/cleanup-and-capture.md` L89: worktree 内退避ファイル（checker stdout / stderr 分離退避等）の掃除規定が既存で、分離退避運用の実績を裏付ける。実行形態規律（背景起動・timeout 明示・exit ポーリング）の規定は本知識化時点で不在。
+- `src/common/skills/agentdev-workflow-case-close/SKILL.md` STEP-6「remove 前退避ファイル掃除」: worktree 内退避ファイル（checker stdout / stderr 分離退避等）の掃除規定が既存で、分離退避運用の実績を裏付ける。実行形態規律（背景起動・timeout 明示・exit ポーリング）の規定は本知識化時点で不在。
 - learning promoted procedure-case-close-mechanical-steps-background-execution（backlog-review 2026-10-11 で知識化）。
 
 ## 関連知識
