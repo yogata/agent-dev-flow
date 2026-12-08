@@ -23,7 +23,7 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 - **配布依存境界**: STEP-3-1 と STEP-E4-1 の双方で `check_distribution_boundary.ts` の同一 detector をマージ前に実行する。違反はマージ停止、Wave では当該子 Issue を `blocked` とする。
 - **試験義務**: リポジトリ全体が義務なら full integrity suite を機械受理される形で実行する。選択範囲では対象・結果・除外根拠と変更との対応を記録し、範囲内を省略しない。未実行、機械受理失敗、根拠なしの除外、0件の成功扱いは完了を阻止する。
 - **終了判定**: 契約状態記録の未コミット・未追跡残存、検証用一時資材の回収・引継ぎ、終了判定記録の扱いは [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) を適用する。通常は当該実行の `.agentdev/tmp/`、Wave はさらに当該 Wave の一時成果物の残存がないことを終了条件にする。
-- **QG-4 独立再検査と実作業委譲**: トレーサビリティ check の完了阻止条件、検査不能時の扱い、読取り・検証の実作業委譲、判断主体の保持、生ログ読戻し抑止の詳細は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を参照。
+- **QG-4 独立再検査と実作業委譲**: トレーサビリティ check の完了阻止条件、検査不能時の扱い、読取り・検証の実作業委譲、判断主体の保持の詳細は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を参照。
 
 ### 再開と書込み境界
 
@@ -31,6 +31,12 @@ Issue 本文と正規記録、PR・HEAD、Design status、worktree、Capture フ
 通知や clean のみで終了とせず、PR の取り込みコミット、Issue 状態、受入の対象版、記録反映、資源回収を個別に読み戻す。正常終了・skip・追跡解決・closed・reopen の全経路でこの照合を維持する。closed や resolved のみを受入証拠にせず、reopen は現行の正規条件へ照合する。成果確定後の retained・reclamation-failed を reclaimed と報告せず、未反映の後処理だけから再開する。
 
 機械工程は `scripts/src/close_mechanical_steps.ts` の pre-merge / post-merge を利用する。観点評価、警告・失敗・Design 確定の意味判断はモデルが行う。Issue 更新と PR マージ・Issue 終了は `agentdev_gh` を用いる。Local の `pr_merge` は取り込み結果の記録であり取り込みは case-close が行う。`--delete-branch` は使用せず、ローカル削除は別 STEP、リモート削除は GitHub に委譲する。
+
+## 不可逆な安全境界
+
+- HITL 承認境界: QG-4 合格後のみ squash merge、Issue close、Capture 回収を自動実行する。QG-4 不合格・検査不能時はマージせず停止し、ユーザー判断を求める
+- mergeable UNKNOWN ポーリングの停止条件: 上限超過時はマージへ進まず、機械工程 Script は warn と終了コード 2 で報告する
+- ファイル編集は対象 worktree に限定する（メインリポジトリ・他 worktree への変更禁止）
 
 ## 統合・クローズ工程の実作業委譲と判断主体保持
 
@@ -49,7 +55,7 @@ QG-4 と完了記録には、case-run の Issue 記録と PR 本文に照らし�
 ## 記録とクローズ
 
 - 完了条件チェックボックスは case-close のみが更新する。QG-4 後の完了記録は判定根拠を含め、結果セクションに成果物・最終判定・残件の扱いを記録する。`agentdev-workflow-case-run/scripts/record-comments.ts` で検査後、`comment_create` / `issue_update` を行う。
-- **委譲結果サマリとゲート確認の詳細参照先**: 委譲実行（case-run）の結果は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目からなる構造化サマリ（本文の上限目安 1,500 文字以内）として受け取りうる。完了判定（QG-4）はサマリ本文を根拠とせず、詳細参照先（PR 本文の検証差分・Issue コメント SSoT・検証記録）の原文・証拠を参照して行う。
+- **委譲結果サマリとゲート確認の詳細参照先**: 委譲実行（case-run）の結果は、`agentdev-workflow-case-run` スキルの「実行担当委譲契約（外部実行アダプター）」節が所有する構造化サマリの様式で受け取りうる。完了判定（QG-4）はサマリ本文を根拠とせず、詳細参照先（PR 本文の検証差分・Issue コメント SSoT・検証記録）の原文・証拠を参照して行う。
 - 各検証を対応記録コメントへ記録する。形式は検証差分セクション規約に従い、case-run の PR 本文を比較元として、新規、修正済み、既出、撤回、無効を区別する。
 - Epic 本文は case-close の単一書込みとし、closing 書込みと取りまとめを同一の per-Epic 排他制御・局所直列化の下で最新取得・マージ・更新する。Wave の Design 判定は直列集約し、既存の取りまとめ記録を消さない。
 - Capture は PR 本文のみを入力に intake / learning を分離し、各経路の規則で永続化する。コミットは Issue の意図しない自動終了を起こさない参照形式を使う。

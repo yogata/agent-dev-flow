@@ -38,7 +38,7 @@
 
 ## AUTOGEN 鮮度 gate（境界 close 時の再検査）
 
-squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を前提として AUTOGEN 鮮度検出 gate を実行する。計測日 drift の発生機構は date rollover、Phase 0 起因、GitHub squash merge による committer date 置換の 3 種である。AUTOGEN 計測日は generate_indexes の最終 commit から git log の committer date（`%cI`）基準で導出され、author date とは区別される。原本は `<integrity/index-auto-generation>` Design「AUTOGEN計測日の導出基準」節と `<integrity/autogen-freshness-gate>` Design「計測日driftの発生機構」節である。
+squash merge を伴う境界 close では、AUTOGEN 計測日の drift 発生を前提として AUTOGEN 鮮度検出 gate を実行する。計測日 drift の発生機構は date rollover、Phase 0 起因、GitHub squash merge による committer date 置換の 3 種である。AUTOGEN 計測日は generate_indexes の最終 commit から git log の committer date（`%cI`）基準で導出され、author date とは区別される。
 
 - **実行コマンド**: `bun run <integrity-skill-root>/scripts/check_autogen_freshness.ts`
 - **drift 検出時の処置**: `generate_indexes.ts`（`bun run <integrity-skill-root>/scripts/generate_indexes.ts`）で再生成してから green 判定する。drift 検出を放置したまま green 扱いにしない
@@ -64,7 +64,7 @@ link profile（`.opencode/**` 配下の link projection 走査）は、worktree 
 
 - **無効分類の記録**: worktree で link profile を実行した場合、その結果は無効分類として記録する。scan 対象 0 件の実行を clean 扱いや暗黙の検査省略として採用しない。実行環境ラベル（実行環境、junction 伝播状態）を実行記録へ付す
 - **main root での再実行採用**: case-close STEP-3 を main root で実行する時点で link profile を再実行し、その結果を採用する
-- **実行条件の正**: link profile の実行条件（main root 実行、worktree での無効実行可能性、環境ラベル判定）は `<integrity/checker-execution-contracts>` Design「link profile 実効実行要件」節が正であり、本 reference は case-close STEP-3 と checker 実行との手順接続のみを記述する（実行条件の二重定義をしない）
+- **実行条件の正**: link profile の実行条件（main root 実行、worktree での無効実行可能性、環境ラベル判定）は checker 実行体が所有し、本 reference は case-close STEP-3 と checker 実行との手順接続のみを記述する（実行条件の二重定義をしない）
 
 ## worktree 実行時の junction 伝播状態確認（checker 実行の前置）
 

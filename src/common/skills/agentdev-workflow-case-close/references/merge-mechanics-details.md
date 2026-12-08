@@ -5,17 +5,17 @@
 
 ## STEP-4-2 詳細: mergeable UNKNOWN ポーリング（機械工程の script 呼び出し）
 
-mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する。script は読み取り系 gh CLI サブコマンドによる mergeable 状態の取得ポーリング（既定 10 秒間隔・入力で間隔と上限を指定。CONFLICTING 遷移時は即時に要判断を返しコンフリクト解消パス〔STEP-4-5〕へ接続、上限超過時は警告付き要判断）と、worktree の未コミット変更検査・branch 確認、完了条件チェックボックスの機械的抽出、AUTOGEN 再生成差分検出、traceability check、full integrity suite、Epic 実行構成表の解析を 1 回の呼び出しで実行し、報告 JSON（実行結果・差分・警告・提案本文）を stdout へ返す。ポーリング間隔・上限値は入力 JSON が所有する。報告 JSON の意味レビュー（コンフリクト解消への分岐判断、警告の重要度評価）と pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
+mergeable UNKNOWN ポーリングと squash merge 前のローカル状態検査は、工程別 script `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）の呼び出しで実行する。script は読み取り系 gh CLI サブコマンドによる mergeable 状態の取得ポーリング（間隔と上限は Script 入力 JSON が所有。CONFLICTING 遷移時は即時に要判断を返しコンフリクト解消パス〔STEP-4-5〕へ接続、上限超過時は警告付き要判断）と、worktree の未コミット変更検査・branch 確認、完了条件チェックボックスの機械的抽出、AUTOGEN 再生成差分検出、traceability check、full integrity suite、Epic 実行構成表の解析を 1 回の呼び出しで実行し、報告 JSON（実行結果・差分・警告・提案本文）を stdout へ返す。報告 JSON の意味レビュー（コンフリクト解消への分岐判断、警告の重要度評価）と pr_merge 本体はモデルが `agentdev_gh` 経由で担当する。
 
 - 対象 PR の `mergeable` 状態事前確認（script の mergeable-polling step）
 - `UNKNOWN` ポーリング待機（script 内で実行）
 - 上限超過時の警告付き要判断（報告 JSON の warnings。モデルが停止判断を行う）
 - 待機中の `CONFLICTING` 遷移検出を自動分岐させ、コンフリクト解消パス（STEP-4-5）へ即時接続する
 
-**infra-transient 分類との区別**: mergeable ポーリング上限超過は GitHub 側の mergeability 再計算遅延であり、infra-transient（ツール基盤故障）ではない。一方、`agentdev_gh` 等のツール基盤自体の恒常失敗（単一ツール恒常失敗・プロセス生存・再試行無効・他経路正常の4条件同時成立。判定条件の正規所有は case-auto Design「停止理由分類」節）を検出した場合は、Case 失敗と区別して infra-transient（ツール基盤故障）分類として停止報告へ付随させ、停止報告に回復経路（supervisor 等による harness 再起動による回復の見込みと durable state からの冪等再開）を含める。infra-transient 分類は既存の停止経路（停止報告と再開入口〔Root Case 指定〕の記録）に付随する分類であり、状態遷移と result 形式を変更しない。harness 側の修正（fresh process 分離・自動再初期化）は本リポジトリの対象外とする。
+**infra-transient 分類との区別**: mergeable ポーリング上限超過は GitHub 側の mergeability 再計算遅延であり、infra-transient（ツール基盤故障）ではない。一方、`agentdev_gh` 等のツール基盤自体の恒常失敗（単一ツール恒常失敗・プロセス生存・再試行無効・他経路正常の4条件同時成立。判定条件は `agentdev-workflow-case-auto` が所有）を検出した場合は、Case 失敗と区別して infra-transient（ツール基盤故障）分類として停止報告へ付随させ、停止報告に回復経路（supervisor 等による harness 再起動による回復の見込みと durable state からの冪等再開）を含める。infra-transient 分類は既存の停止経路（停止報告と再開入口〔Root Case 指定〕の記録）に付随する分類であり、状態遷移と result 形式を変更しない。harness 側の修正（fresh process 分離・自動再初期化）は本リポジトリの対象外とする。
 
 squash merge 可否の判定は、`agentdev_gh` の pr_mergeable 操作が返す mergeStateStatus（CLEAN）を基準とする。
-base 移動判定（STEP-4-1）の導入は、本手順の mergeable UNKNOWN ポーリング契約（10秒間隔、上限60秒）を変更しない。
+base 移動判定（STEP-4-1）の導入は、本手順の mergeable UNKNOWN ポーリング契約（間隔・上限は Script 入力 JSON が所有）を変更しない。
 
 ## STEP-4-6: merge 後重複行実検査（取り込み受理の最終確認）
 
@@ -23,7 +23,7 @@ base 移動判定（STEP-4-1）の導入は、本手順の mergeable UNKNOWN ポ
 
 1. **merge 後重複行実検査**: 同一ファイル接触 PR のマージ後、main HEAD 上で該当行カウントを grep 等で確認する。対象行は、直列に連続マージした PR 間で接触した同一ファイル内の、両 PR が追記・変更した特定可能な行（見出し、条項行、宣言行等）とする。カウントが意図した件数（1 件）を超える場合は重複混入として取り込みを受理せず、重複解消（revert と再適用、または該当行の整理 commit）を実施してから再検査する
 2. **STEP-4-4「内容重複確認」との目的差**: STEP-4-4 はローカル先行 commit と remote squash commit の内容重複確認（`git pull --ff-only` 失敗予防目的）である。本検査（STEP-4-6）は merge 後 main 本文の重複行検出（GitHub squash merge の無音畳み込み検出目的）であり、両者は目的・対象・時点が異なるため互相代替しない
-3. **CLEAN 判定単独受理禁止**: STEP-4-2 の mergeable UNKNOWN ポーリングで CLEAN を確認しても、本検査の実施を省略しない。直列化運用は既存どおり維持し、mergeable ポーリング契約（10 秒間隔・上限 60 秒）と STEP-4-4 / STEP-4-5 の既存手順は変更しない
+3. **CLEAN 判定単独受理禁止**: STEP-4-2 の mergeable UNKNOWN ポーリングで CLEAN を確認しても、本検査の実施を省略しない。直列化運用は既存どおり維持し、mergeable ポーリング契約と STEP-4-4 / STEP-4-5 の既存手順は変更しない
 
 ## ローカル版 PR マージ（取り込み）の手順
 
@@ -35,7 +35,7 @@ base 移動判定（STEP-4-1）の導入は、本手順の mergeable UNKNOWN ポ
 4. **マージ結果の記録**: `agentdev_gh` の pr_merge 操作へ commitHash を渡して `## マージ結果` へ記録する。Tool は渡されたコミットハッシュのローカル Git 実在を確認（VERIFY）してから記録する
 5. **失敗・未完了時**: pr_merge を呼び出さず、ローカルIssueの `status` を `blocked` に更新し、理由を `## 残課題` に記録する
 
-必須記録項目（実行した操作、関連するコミットハッシュ、実行日時、結果）の正は、ローカルIssue共通スキーマ Design「マージ結果の記録方針」節である。
+必須記録項目は、実行した操作、関連するコミットハッシュ、実行日時、結果である。
 
 ## 関連 Capability Skill
 

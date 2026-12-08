@@ -197,7 +197,13 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目
 
   test("4 workflow の受領側契約に返却サマリ上限と詳細参照先を保持する", () => {
     expect(caseRunSkill).toContain("最終返却本文のサマリ上限");
-    for (const skill of [caseRunSkill, caseCloseSkill, backlogAutoSkill]) {
+    // 様式の所有側（case-run）は八項目と 1,500 文字目安を列挙して所有する
+    for (const item of summaryItems) {
+      expect(caseRunSkill).toContain(item);
+    }
+    expect(caseRunSkill).toContain("1,500 文字");
+    // 受領側は詳細参照先を持つ。case-close は様式を名レベル参照のみで受領する（再述・列挙を持たない）
+    for (const skill of [backlogAutoSkill]) {
       for (const item of summaryItems) {
         expect(skill).toContain(item);
       }
@@ -206,18 +212,20 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目
     }
     expect(caseAutoSkill).toContain("`agentdev-workflow-case-run` スキルの公開知識節「実行担当委譲契約（外部実行アダプター）」の構造化サマリ契約に従う");
     expect(caseAutoSkill).toContain("詳細参照先");
+    expect(caseCloseSkill).toContain("実行担当委譲契約（外部実行アダプター）");
+    expect(caseCloseSkill).toContain("詳細参照先");
     expect(caseAutoSkill).toContain("必要なゲート判定は詳細参照先の原文・証拠を参照して行う");
     expect(caseCloseSkill).toContain("完了判定（QG-4）はサマリ本文を根拠とせず");
     expect(backlogAutoSkill).toContain("完遂判定は既存の突合手続（義務スナップショット・対応表）で行う");
   });
 
-  test("case-close に実作業委譲・独立検証・保持範囲と生ログ読戻し抑止が明記されている", () => {
+  test("case-close に実作業委譲・独立検証・保持範囲が明記されている（生ログ読戻し抑止の所有は case-auto 側へ一元化）", () => {
     expect(caseCloseSkill).toContain("## 統合・クローズ工程の実作業委譲と判断主体保持");
     expect(caseCloseSkill).toContain("PR 差分確認、コンフリクト調査、テスト再実行、`check` 実行、証拠と正規成果物との照合は、読取りと検証を担当する書き込み禁止型サブエージェント");
     expect(caseCloseSkill).toContain("実行担当と独立な検証サブエージェントが行う");
     expect(caseCloseSkill).toContain("既存の書込み許可のある工程委譲（case-auto からの工程委譲）の範囲内で case-close が行う");
     expect(caseCloseSkill).toContain("完了条件チェックボックスの評価と更新、進行判断、永続化、Issue/PR 状態遷移、commit、push、merge、ユーザー確認は case-close が保持する");
-    expect(caseCloseSkill).toContain("子セッションの生ログ（詳細な実行履歴）");
-    expect(caseCloseSkill).toContain("委譲結果サマリに記録された参照");
+    expect(caseAutoSkill).toContain("生ログ読戻し抑止");
+    expect(caseCloseSkill).not.toContain("生ログ読戻し抑止");
   });
 });

@@ -1,6 +1,6 @@
 //
 // case-close 機械工程の script 入口（機械工程の script 呼び出し契約節に基づく
-// 工程別 script。契約の正は case-close Design「機械工程の script 呼び出し契約」節）。
+// 工程別 script。契約は本 skill の scripts/README.md）。
 //
 // mergeable ポーリング、squash merge 前後のローカル状態検査、Epic 実行構成表の
 // 解析と状態更新、完了条件チェックボックス評価の機械的抽出（受入評価の母集団
@@ -699,9 +699,11 @@ export function extractCompletionCheckboxes(
       const trimmed = rawLine.trimStart();
       const fenceMatch = trimmed.match(/^(```+|~~~+)/);
       if (fenceMatch) {
-        const marker = fenceMatch[1][0];
-        if (fenceMarker === null) fenceMarker = marker;
-        else if (fenceMarker === marker) fenceMarker = null;
+        const marker = fenceMatch[1]?.[0];
+        if (marker !== undefined) {
+          if (fenceMarker === null) fenceMarker = marker;
+          else if (fenceMarker === marker) fenceMarker = null;
+        }
         continue;
       }
       if (fenceMarker !== null) continue;
@@ -719,16 +721,18 @@ export function extractCompletionCheckboxes(
     const trimmed = line.trimStart();
     const fenceMatch = trimmed.match(/^(```+|~~~+)/);
     if (fenceMatch) {
-      const marker = fenceMatch[1][0];
-      if (fenceMarker === null) fenceMarker = marker;
-      else if (fenceMarker === marker) fenceMarker = null;
+      const marker = fenceMatch[1]?.[0];
+      if (marker !== undefined) {
+        if (fenceMarker === null) fenceMarker = marker;
+        else if (fenceMarker === marker) fenceMarker = null;
+      }
       continue;
     }
     if (fenceMarker !== null) continue;
 
     if (hasCompletionSection) {
       const headingMatch = trimmed.match(/^(#{1,6})\s+(.*)$/);
-      if (headingMatch) {
+      if (headingMatch && headingMatch[1]) {
         const level = headingMatch[1].length;
         if (COMPLETION_SECTION_HEADING_RE.test(trimmed)) {
           completionSectionLevel = level;
@@ -766,8 +770,7 @@ export function deriveCompletionConditionId(text: string, line: number): string 
 
 /**
  * 完了条件チェックボックス抽出の結果から受入評価の母集団を導出する
- * （抽出フェーズが母集団導出を兼ねる。case-close Design「機械工程の script
- * 呼び出し契約」節）。抽出失敗は extractionSucceeded: false とし、空の抽出を
+ * （抽出フェーズが母集団導出を兼ねる）。抽出失敗は extractionSucceeded: false とし、空の抽出を
  * 「条件なし」へ変換しない（0 件抽出は emptyBasis を根拠に主張される）。
  * 完了条件チェックボックスはすべて必須完了条件であるため、総数を必須数として
  * 扱う。母集団は正規の各完了条件を識別子（条件本文・位置から導出）で個別に
@@ -2080,8 +2083,6 @@ export function runCloseMechanicalSteps(
     // main working tree 構成（worktreeRoot == repoRoot・Epic 最終close等）は worktree
     // とその checkout ブランチが削除対象外。removeWorktree: false も
     // worktree 削除を機械工程の外で管理する明示指定。両者は削除試行しない。
-    // （main working tree 構成の削除対象外根拠は case-close Design「機械工程の
-    // script 呼び出し契約」節・repository top-level traceability/ 配下 sidecar 参照）
     const mainWorktreeClose = worktreeCwd === path.resolve(input.repoRoot);
     const worktreeRemovalSkipped = mainWorktreeClose || input.cleanup?.removeWorktree === false;
     const removed: CommandResult | null = worktreeRemovalSkipped
