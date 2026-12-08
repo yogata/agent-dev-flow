@@ -1,7 +1,7 @@
 # STEP-4/5/6: 停止条件検出・adversarial-review 由来の停止伝播・bounded parent decision resolution（stop-and-decision-resolution）
 
 > 本 reference は `agentdev-workflow-case-auto` SKILL.md の制御平面（STEP 一覧）STEP-4, STEP-5, STEP-6 詳細である。
-> 停止条件検出（11項目）・停止理由分類（10分類。値域・定義・対応の正は case-auto command Design「停止理由分類」節）、adversarial-review 由来の停止伝播、bounded parent decision resolution（限定的親判断解決）を提供する。
+> 停止条件検出（11項目）・停止理由分類（10分類）、adversarial-review 由来の停止伝播、bounded parent decision resolution（限定的親判断解決）を提供する。
 
 ## 目次
 
@@ -68,13 +68,13 @@
 | 未コミット変更の帰属不明 | (10) |
 | 上位合意矛盾 | —（STEP-6 経由。bounded parent decision resolution で自律解決できない場合に限る） |
 | 新規ユーザー判断事項 | —（STEP-6 経由。再開入口は Root Case 指定の req-define） |
-| 並列起動不能（実行環境由来） | —（独立停止事由。当該 stage の背景起動が1件も成立しない場合。停止報告には起動試行履歴を含める。delegation-unavailable との弁別基準は case-auto Design「委譲起動不能時の扱い」節を参照） |
+| 並列起動不能（実行環境由来） | —（独立停止事由。当該 stage の背景起動が1件も成立しない場合。停止報告には起動試行履歴を含める。起動手段そのものの不能である delegation-unavailable とは区別する） |
 
 execution_unit 分割可能性があるにも関わらず case-open が停止した場合、「req-define 合意要件からの逸脱」ではなく「command 契約・実装不整合」として報告する（case-open の契約・実装不整合であり要件doc 側の問題ではない）。
-分類の値域・定義・対応（実行結果状態、利用者判断の要否、再開入口）の正は case-auto command Design「停止理由分類」節であり、本節は分類値の列挙と対応停止条件の対応づけ（検出・分類適用手順）を所有する。
+分類の値域・定義・対応（実行結果状態、利用者判断の要否、再開入口）と、分類値の列挙と対応停止条件の対応づけ（検出・分類適用手順）を本節が所有する。
 
-infra-transient（ツール基盤故障）は停止種別であり本表の分類一覧の値ではない。Case 失敗（blocked / failed）と区別して報告し、判定条件と回復経路の正は case-auto command Design「infra-transient（ツール基盤故障）停止分類」節である。
-user-decision-required（adversarial-review 由来）は停止伝播に付随する報告分類であり本表の分類一覧の値ではない（STEP-5 で扱う。位置づけの正は case-auto command Design「user-decision-required の位置づけ」節）。
+infra-transient（ツール基盤故障）は停止種別であり本表の分類一覧の値ではない。Case 失敗（blocked / failed）と区別して報告し、判定条件と回復経路を併記する。
+user-decision-required（adversarial-review 由来）は停止伝播に付随する報告分類であり本表の分類一覧の値ではない（STEP-5 で扱う）。
 
 #### 義務投影不完全・検証不能申告の停止伝播
 

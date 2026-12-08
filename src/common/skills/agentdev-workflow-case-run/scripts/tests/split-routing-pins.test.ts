@@ -68,10 +68,6 @@ const UNITS: Unit[] = [
       "src/common/skills/agentdev-workflow-case-auto/references/orchestration-stage-model.md",
       "src/common/skills/agentdev-workflow-case-auto/references/parent-decision-resolution.md",
       "src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-1.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-2.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-3.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-4.md",
     ],
   },
   {
