@@ -18,7 +18,7 @@
  * open until the parent cross obligations hold while satisfied children
  * complete through the very same gate functions.
  *
- * The route connection itself is pinned by reading the three case-auto
+ * The route connection itself is pinned by reading the case-auto SKILL.md and
  * reference bodies and asserting the module/function references, so the tests
  * fail if the live route stops consuming this determination.
  */
@@ -90,11 +90,18 @@ describe("実経路接続の参照関係", () => {
     );
   }
 
+  function readSkillMd(): string {
+    return fs.readFileSync(
+      path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"),
+      "utf-8",
+    );
+  }
+
   test("stage 3 runtime 制御契約が wave gate の決定的判定を実行手順として参照する", () => {
     const orchestration =
-      readReference("step3-orchestration-3.md") +
+      readSkillMd() +
       "\n" +
-      readReference("step3-orchestration-4.md");
+      readReference("orchestration-stage-model.md");
     expect(orchestration).toContain("scripts/src/wave-gate.ts");
     expect(orchestration).toContain("isWaveConverged");
     expect(orchestration).toContain("isDependencySatisfied");

@@ -60,7 +60,7 @@ function readSkillWithReferences(skillDir: string): string {
 const caseRunSkill = readSkillWithReferences("agentdev-workflow-case-run");
 const caseAutoSkill = readSkillWithReferences("agentdev-workflow-case-auto");
 const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "orchestration-stage-model.md"), "utf8");
-const caseAutoStep3Runtime = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "step3-orchestration-1.md"), "utf8");
+const caseAutoSkillMd = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"), "utf8");
 const caseCloseSkill = readSkillWithReferences("agentdev-workflow-case-close");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
 const adapterSkill = caseRunSkill;
@@ -142,12 +142,12 @@ describe("TS-009 case-auto 工程契約（stage 内並列・stage 間 fan-in・�
   test("orchestration stage モデルと stage 間 fan-in 契約を保持する", () => {
     expect(caseAutoSkill).toContain("stage 3");
     expect(caseAutoStageModel).toContain("fan-in");
-    expect(caseAutoStep3Runtime).toContain("収束済みとしない");
+    expect(caseAutoSkillMd).toContain("収束済みとしない");
   });
 
   test("同期逐次実行への切替を禁止し、並列起動不能時は直列化で完了を装わず停止する", () => {
-    expect(caseAutoStep3Runtime).toContain("同期逐次実行");
-    expect(caseAutoStep3Runtime).toContain("直列化で完了を装わず停止");
+    expect(caseAutoSkillMd).toContain("同期逐次実行");
+    expect(caseAutoSkillMd).toContain("直列化で完了を装わず停止");
   });
 });
 
@@ -197,13 +197,15 @@ describe("TS-001 委譲結果返却サマリ契約（八項目・1,500 文字目
 
   test("4 workflow の受領側契約に返却サマリ上限と詳細参照先を保持する", () => {
     expect(caseRunSkill).toContain("最終返却本文のサマリ上限");
-    for (const skill of [caseRunSkill, caseAutoSkill, caseCloseSkill, backlogAutoSkill]) {
+    for (const skill of [caseRunSkill, caseCloseSkill, backlogAutoSkill]) {
       for (const item of summaryItems) {
         expect(skill).toContain(item);
       }
       expect(skill).toContain("1,500 文字");
       expect(skill).toContain("詳細参照先");
     }
+    expect(caseAutoSkill).toContain("`agentdev-workflow-case-run` スキルの公開知識節「実行担当委譲契約（外部実行アダプター）」の構造化サマリ契約に従う");
+    expect(caseAutoSkill).toContain("詳細参照先");
     expect(caseAutoSkill).toContain("必要なゲート判定は詳細参照先の原文・証拠を参照して行う");
     expect(caseCloseSkill).toContain("完了判定（QG-4）はサマリ本文を根拠とせず");
     expect(backlogAutoSkill).toContain("完遂判定は既存の突合手続（義務スナップショット・対応表）で行う");

@@ -1,16 +1,12 @@
-# STEP-1/2/3: 入力解決・工程分岐・orchestration 実行（input-resolution-and-orchestration）
+# STEP-1/2: 入力解決・工程分岐（input-resolution-and-orchestration）
 
-> 本 reference は `agentdev-workflow-case-auto` SKILL.md の制御平面（STEP 一覧）STEP-1, STEP-2, STEP-3 詳細である。
-> 入力解決、工程分岐、orchestration 実行（stage モデル、クリーンアップ検証ゲート、Wave 反復、bg task 管理）を提供する。
+> 本 reference は `agentdev-workflow-case-auto` SKILL.md の制御平面（STEP 一覧）STEP-1, STEP-2 詳細である。
+> 入力解決と工程分岐の入口、resume point、orchestration 関連の不変条件一覧を提供する。
 
 ## 目次
 
 - 分離先 reference
   - [input-resolution-and-branch.md](input-resolution-and-branch.md): STEP-1: 入力解決・開始時刻記録、STEP-2: 工程分岐（継続工程確定）
-  - [step3-orchestration-1.md](step3-orchestration-1.md): STEP-3: orchestration 実行（その1）
-  - [step3-orchestration-2.md](step3-orchestration-2.md): STEP-3: orchestration 実行（その2）
-  - [step3-orchestration-3.md](step3-orchestration-3.md): STEP-3: orchestration 実行（その3）
-  - [step3-orchestration-4.md](step3-orchestration-4.md): STEP-3: orchestration 実行（その4）
 
 ## STEP-1: 入力解決・開始時刻記録
 
@@ -18,7 +14,7 @@
 
 ## STEP-3: orchestration 実行
 
-詳細は [step3-orchestration-1.md](step3-orchestration-1.md)・[step3-orchestration-2.md](step3-orchestration-2.md)・[step3-orchestration-3.md](step3-orchestration-3.md)・[step3-orchestration-4.md](step3-orchestration-4.md) を参照。
+実行指示と停止条件は SKILL.md「orchestration stage モデル」節が正であり、本 reference は STEP-1・2 と resume point を所有する。
 
 ## resume point
 
@@ -49,7 +45,7 @@
 - 不変条件（工程固有の詳細手順と case-auto 定義が矛盾する場合、工程固有処理は既存コマンド定義を優先）
 - 不変条件（case-auto は Issue 階層決定ロジックを持たない、複数 REQ doc または scale:large の場合は case-open のルールに委譲）
 - 不変条件（case-open / case-ready から後工程への状態引き継ぎ時、複数 REQ doc の保存結果をフィルタリングまたは再評価しない）
-- 不変条件（Epic Wave 実行時、Wave 反復制御、依存充足済みの子Issue 選択、stage 3 共有 active Issue task 枠（上限 5）による空き枠補充・状態管理・再開時二重起動防止・依存充足ゲート単独条件のスロット型キュー投入（Wave 収束前提の撤廃）・委譲前重複実行時検出 を直接担当、case-run(#epic) への委譲は行わない（legacy 経路は廃止済み）、各子Issue ごとにインライン case-run、Wave 境界のクローズは case-close(#epic) に委譲）
+- 不変条件（Epic Wave 実行時、Wave 反復制御、依存充足済みの子Issue 選択、stage 3 共有 active Issue task 枠（投入制御の Script が強制する上限）による空き枠補充・状態管理・再開時二重起動防止・依存充足ゲート単独条件のスロット型キュー投入（Wave 収束前提の撤廃）・委譲前重複実行時検出 を直接担当、case-run(#epic) への委譲は行わない（legacy 経路は廃止済み）、各子Issue ごとにインライン case-run、Wave 境界のクローズは case-close(#epic) に委譲）
 - ガードレール（case-auto は独自の操作単位ステータス追跡を持たない、Epic Issue の実行構成表を使用、Epic Issue 本文の書き込みは case-close 単一書き手、case-auto は読み取るのみ）
 - 不変条件（case-auto は操作単位キューの管理・制御のみを担い、OU 本文の抽出・変換・REQ 操作解釈を行わない）
 - 不変条件（case-auto は orchestration pre-reader として case-open 前のみ req_draft を読み込み、case-ready 成功後は invalid post-case reader として req_draft を読まない、case-ready 成功後の停止・再開・完了処理は Issue と Epic だけで成立、クリーンアップ検証ゲートは stage 2（case-ready）の対象群収束後・stage 3 開始前に実行し評価対象を stage 2 を正常完了した対象に限定、独自の OU 状態管理を持たない）

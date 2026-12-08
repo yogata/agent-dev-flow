@@ -63,16 +63,6 @@ implementation:
     - REQ-125-012
     - REQ-125-016
     - REQ-125-013
-  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-1.md:
-    - REQ-125-012
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-2.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-3.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-auto/references/step3-orchestration-4.md:
-    - REQ-125-012
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/covers-declaration-cleanup.md:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-launch.md:
