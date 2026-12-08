@@ -7,10 +7,9 @@
  *
  * The test drives the deterministic determination consumed by the live route:
  * `src/common/skills/agentdev-workflow-case-auto/scripts/src/wave-gate.ts` is
- * referenced by the case-auto stage-3 runtime control contract
- * (input-resolution-and-orchestration.md), the stop-propagation route
- * (stop-and-decision-resolution.md), and the completion-report route
- * (conflict-resolution-and-reporting.md). The false-positive scenario
+ * referenced by the case-auto SKILL.md (stage-3 runtime control contract,
+ * stop-propagation route) and the completion-report route
+ * (completion-report.md). The false-positive scenario
  * (FP-10) asserts that a new dispatch under the old contract is rejected
  * while an agreed change is unreflected; the false-negative scenario (FN-1)
  * asserts that a satisfied child is never blocked solely by an unmet parent
@@ -98,10 +97,7 @@ describe("実経路接続の参照関係", () => {
   }
 
   test("stage 3 runtime 制御契約が wave gate の決定的判定を実行手順として参照する", () => {
-    const orchestration =
-      readSkillMd() +
-      "\n" +
-      readReference("orchestration-stage-model.md");
+    const orchestration = readSkillMd();
     expect(orchestration).toContain("scripts/src/wave-gate.ts");
     expect(orchestration).toContain("isWaveConverged");
     expect(orchestration).toContain("isDependencySatisfied");
@@ -113,7 +109,7 @@ describe("実経路接続の参照関係", () => {
   });
 
   test("停止伝播経路が義務投影不完全・検証不能申告の停止伝播で判定処理を消費する", () => {
-    const stop = readReference("stop-and-decision-resolution.md");
+    const stop = readSkillMd();
     expect(stop).toContain("義務投影不完全・検証不能申告の停止伝播");
     expect(stop).toContain("canCompleteChild");
     expect(stop).toContain("isDependencySatisfied");
@@ -121,10 +117,7 @@ describe("実経路接続の参照関係", () => {
   });
 
   test("完了報告経路が誤完了拒否判定を同じ経路で消費する", () => {
-    const reporting =
-      readReference("completion-report-procedure.md") +
-      "\n" +
-      readReference("completion-report-details.md");
+    const reporting = readReference("completion-report.md");
     expect(reporting).toContain("完了報告経路での必須未達・親横断義務の取り扱い");
     expect(reporting).toContain("canCompleteChild");
     expect(reporting).toContain("canCloseEpic");

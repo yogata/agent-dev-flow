@@ -433,13 +433,9 @@ describe("REQ-0030-009: E2E workflow tests for all commands", () => {
       expect(fs.existsSync(caseAutoSkill)).toBe(true);
       const reqDefine = fs.readFileSync(reqDefineSkill, "utf-8");
       const caseAuto = fs.readFileSync(caseAutoSkill, "utf-8");
-      const caseAutoBranch = fs.readFileSync(
-        path.join(SKILLS_DIR, "agentdev-workflow-case-auto", "references", "input-resolution-and-branch.md"),
-        "utf-8",
-      );
       expect(reqDefine).toContain(".agentdev/drafts");
       expect(caseAuto).toContain("req-define");
-      expect(caseAutoBranch).toContain(".agentdev/drafts/req-draft-*.md");
+      expect(caseAuto).toContain(".agentdev/drafts/req-draft-*.md");
     });
   });
 

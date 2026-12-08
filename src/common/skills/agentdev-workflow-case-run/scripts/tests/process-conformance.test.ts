@@ -59,7 +59,6 @@ function readSkillWithReferences(skillDir: string): string {
 
 const caseRunSkill = readSkillWithReferences("agentdev-workflow-case-run");
 const caseAutoSkill = readSkillWithReferences("agentdev-workflow-case-auto");
-const caseAutoStageModel = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "references", "orchestration-stage-model.md"), "utf8");
 const caseAutoSkillMd = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"), "utf8");
 const caseCloseSkill = readSkillWithReferences("agentdev-workflow-case-close");
 const backlogAutoSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-backlog-auto", "SKILL.md"), "utf8");
@@ -141,7 +140,7 @@ describe("TS-009 case-run 工程契約（委譲1件・result 4状態・成果物
 describe("TS-009 case-auto 工程契約（stage 内並列・stage 間 fan-in・同期逐次 fallback 禁止）", () => {
   test("orchestration stage モデルと stage 間 fan-in 契約を保持する", () => {
     expect(caseAutoSkill).toContain("stage 3");
-    expect(caseAutoStageModel).toContain("fan-in");
+    expect(caseAutoSkillMd).toContain("fan-in");
     expect(caseAutoSkillMd).toContain("収束済みとしない");
   });
 

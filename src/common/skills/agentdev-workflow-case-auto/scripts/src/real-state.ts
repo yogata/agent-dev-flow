@@ -2,8 +2,7 @@
  * case-auto orchestration の実状態観測の決定的部分（再開点決定）。
  *
  * 本モジュールは I/O を行わない（純関数）。git・GitHub・Issue の観測は orchestration
- * 手順（SKILL.md「orchestration 実行」節、references/orchestration-stage-model.md）
- * が実施し、本モジュールは観測結果の入力のみを消費する。
+ * 手順（SKILL.md「orchestration stage モデル」節）が実施し、本モジュールは観測結果の入力のみを消費する。
  *
  * - 再開点の決定は委譲応答（通知）や clean 状態のみで行わず、実 Git / Issue / PR /
  *   Local 状態の観測から決定する。

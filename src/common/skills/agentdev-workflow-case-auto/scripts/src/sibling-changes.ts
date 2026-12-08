@@ -3,7 +3,7 @@
  *
  * 本モジュールは I/O を行わない（純関数）。git の観測（committed / staged /
  * unstaged / untracked / deleted / renamed の実変更集合の取得）は orchestration
- * 手順（references/input-resolution-and-orchestration.md「重複の実行時検出」）が
+ * 手順（SKILL.md「orchestration stage モデル」節「single-flight 保護」）が
  * 実施し、本モジュールは観測結果の入力のみを消費する。
  *
  * - stage 3 の委譲前に同一 Wave 内の子 Issue 間の実変更集合の交差を決定的に検出し、

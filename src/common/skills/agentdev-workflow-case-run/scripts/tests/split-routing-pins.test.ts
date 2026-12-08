@@ -44,14 +44,9 @@ const UNITS: Unit[] = [
     skillDir: "src/common/skills/agentdev-workflow-case-auto",
     entryDocs: ["src/common/skills/agentdev-workflow-case-auto/SKILL.md"],
     splitDocs: [
-      "src/common/skills/agentdev-workflow-case-auto/references/adversarial-stop-propagation.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/completion-report-details.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/completion-report-procedure.md",
+      "src/common/skills/agentdev-workflow-case-auto/references/completion-report.md",
+      "src/common/skills/agentdev-workflow-case-auto/references/finite-execution.md",
       "src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/input-resolution-and-branch.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/orchestration-stage-model.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/parent-decision-resolution.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/reporting-and-handoff.md",
     ],
   },
   {
