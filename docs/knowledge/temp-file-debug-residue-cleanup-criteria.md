@@ -36,7 +36,7 @@ updated: 2026-10-07
 ## 根拠
 
 - temp 領域のデバッグ残渣が削除基準・provenance・保持期間なしに残存した事象の観測（intake item 2026-10-05-temp-debug-residue-cleanup-criteria、backlog-review 2026-10-07 で知識化）
-- worktree-operations.md:289-294「退避ファイルの統一配置（.agentdev/tmp/）」の配置規律と、証跡の生存期間問題（同節の指摘）
+- worktree-operations.md:74-82「退避ファイルの統一配置（.agentdev/tmp/）」の配置規律と、証跡の生存期間問題（同節の指摘）
 
 ## 関連知識
 
