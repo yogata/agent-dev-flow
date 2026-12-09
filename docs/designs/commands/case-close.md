@@ -141,7 +141,6 @@ case-close は、選択された検証範囲の記録（PR 本文検証差分セ
 - Workflow Skill の単独起動防止（soft guard）は、case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 - QG-4 の合否判断の基準は Capability Skill `agentdev-quality-gates` が所有する。case-close は評価の実行、チェックボックスの更新、結果の記録と停止条件を担い、合否判断の基準を複製しない（REQ-032-048、REQ-096-013）。
-- QG-4 の合否判断の基準は Capability Skill `agentdev-quality-gates` が所有する。case-close は評価の実行、チェックボックスの更新、結果の記録と停止条件を担い、合否判断の基準を複製しない（REQ-032-048、REQ-096-013）。
 
 ## トレーサビリティ能力の利用（QG-4 独立再検査）
 
