@@ -99,7 +99,7 @@ case-ready の機械工程（設計PRの忠実性・整合性・品質検査の�
 
 ## QG-2 判定の実行と記録（REQ-061-054）
 
-case-ready は受入検査において QG-2（Acceptance Criteria Coverage）の判定を実行する。判定基準と検査観点の正は agentdev-quality-gates の QG-2 reference（references/qg-2-acceptance-criteria-coverage.md）であり、本 Design は配置・実行・記録の接続を所有する（観点1〜5・7〜9 の機械化は対象外）。
+case-ready は受入検査において QG-2（Acceptance Criteria Coverage）の判定を実行する。判定基準の正は agentdev-quality-gates が所有する Gate レベルの合否基準（SKILL.md）と QG-2 の観点別の判定基準（QG-2 reference）であり、本 Design は配置・実行・記録の接続を所有する（観点1〜5・7〜9 の機械化は対象外）。
 
 - 配置: QG-2 の配置は case-ready に確定する（quality-gate-model Design の対象遷移「ready 遷移時の execution structure 確定」と一致する。case-open Design の配置の記述も同一の確定に従う）
 - 実行: 検証ゲート（STEP-6）で QG-2 の判定を実行する。観点6（数値閾値到達可能性検証）には、その案件が作る・変更する成果物との整合性の確認（完了条件の検証手順に書かれた grep 系のコマンドを、確定済みの成果物に対して事前に実行する検査を含む）を含める
