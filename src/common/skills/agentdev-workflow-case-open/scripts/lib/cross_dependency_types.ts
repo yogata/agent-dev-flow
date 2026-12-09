@@ -1,7 +1,7 @@
 //
 // Case 投入時の横断依存検査（case-open STEP-5 / case-ready トレーサビリティ完全性ゲート）の
-// 入力・報告契約の型定義。共通契約の正規所有はワークフロー契約 Design
-// 「Case 投入時の横断依存検査契約」節である。本モジュールは型と正規化のみを担い、
+// 入力・報告契約の型定義。比較手続きの本文は references/definition-pr-and-idempotency.md
+// の「横断依存検査（STEP-5 実行時）」節に置く。本モジュールは型と正規化のみを担い、
 // 比較ロジックは cross_dependency_engine.ts、共有領域登録状態の読取は
 // shared_area_registration.ts が所有する。
 //

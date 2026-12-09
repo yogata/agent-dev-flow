@@ -78,22 +78,10 @@ implementation:
   src/common/skills/agentdev-workflow-backlog-auto/references/review-and-hitl.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/definition-application-checks.md:
+  src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/definition-pr-adjacent-procedures.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/prepare-definition-pr-script.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/quality-gates-and-traceability-gate.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/root-case-establishment.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-case-open/references/step5-idempotency-and-search-discipline.md:
+  src/common/skills/agentdev-workflow-case-open/references/root-case-and-definition-package.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-revise/references/common-constraints.md:
