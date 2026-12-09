@@ -38,9 +38,7 @@ case-open 入口（STEP-1）で、当該 Case が消費する untracked domain s
 
 ### 工程間構造化文脈の初期文脈利用
 
-前工程（req-define、case-auto 等）から構造化文脈が引き継がれている場合、前工程で確定した事項（保存済み REQ/Decision/Design の有無、確定済み成果物の状態等）を初期文脈として利用し、同じ情報をゼロから探索、再構築することを原則としない。
-独立検証、鮮度確認、矛盾検出、正規成果物との整合確認を目的とする再確認（draft-data の `status`、`artifact_actions` と実ファイルの突合等）は維持する。
-構造化文脈が引き継がれていない場合は、durable state（要件doc）から入力解決を行う（形式と制約は `agentdev-workflow-lifecycle` スキルの工程間構造化文脈引き継ぎ参照）。
+前工程（req-define、case-auto 等）から構造化文脈が引き継がれている場合、前工程で確定した事項を初期文脈として利用し、同じ情報をゼロから探索、再構築しない。独立検証、鮮度確認、矛盾検出、正規成果物との整合確認を目的とする再確認は維持する。構造化文脈が引き継がれていない場合は、durable state（要件doc）から入力解決を行う（形式と制約は `agentdev-workflow-lifecycle` を参照）。
 
 ### 引き継ぎ時の完了度照合（instruction 単位・Issue 節単位）
 
@@ -50,8 +48,8 @@ case-open 入口（STEP-1）で、当該 Case が消費する untracked domain s
 - **Issue 節単位**: Issue 本文の節（【必須】セクション等）ごとに、必要節の生成・更新が完了しているかを照合する
 - **未完了分のみの検出**: 未完了の instruction・節のみを処理対象として検出し、完了済み部分の再生成を行わない（ファイル単位の近似照合で部分完了を見逃さない）
 
-Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前に対象セクションを現行原文と照合する。対象の一意性、旧文の期待件数、適用可能な変更であることを決定的に確認し、合意済み入力との差異があれば適用を中止して差し戻す。既存の Definition 保存内部責務（case-ready / case-revise）を通じて実施し、新しい適用経路は設けない。
-- **Definition 適用の再開**: 既存成果物の適用状態も instruction 単位で照合する。適用が中断・再開された場合、case-ready / case-revise の Definition 保存内部責務が書込み直前に対象セクション・anchor・旧文と適用先の現状を再照合し、一致しない状態へ古い本文を適用しない。適用直前照合の正規契約は case-ready Design「Definition 適用直前の対象セクション照合」節に従う
+Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前に対象セクションを現行原文と照合する（照合手順の正本は root-case-and-definition-package.md「手順 1.6: 対象セクションの適用直前照合」）。対象の一意性、旧文の期待件数、適用可能な変更であることを決定的に確認し、合意済み入力との差異があれば適用を中止して差し戻す。既存の Definition 保存内部責務（case-ready / case-revise）を通じて実施し、新しい適用経路は設けない。
+- **Definition 適用の再開**: 既存成果物の適用状態も instruction 単位で照合する。適用が中断・再開された場合、case-ready / case-revise の Definition 保存内部責務が書込み直前に対象セクション・anchor・旧文と適用先の現状を再照合し、一致しない状態へ古い本文を適用しない
 
 ## Result
 

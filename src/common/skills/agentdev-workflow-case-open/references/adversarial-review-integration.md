@@ -1,13 +1,11 @@
 # adversarial-review 統合（case-open、adversarial-review-integration）
 
 > 本 reference は `agentdev-workflow-case-open` SKILL.md の adversarial-review 挿入境界の実行詳細である。
-> case-open の caller integration 挿入境界の正典は case-open Design「adversarial-review 挿入境界（case-open）」節であり、本 reference はその実行時手順を提供する。
-> 発動条件判定、review 呼出、結果反映、unresolved 処理の一般形、呼出失敗時取扱い等の共通実行手続の原本は、`agentdev-adversarial-review` が提供する adversarial-review caller integration の共通実行手続である。本 reference は case-open 固有の適用内容のみを保持し、共通契約の意味所有は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節が維持する。
+> 発動条件判定、review 呼出、結果反映、unresolved 処理の一般形、呼出失敗時取扱い等の caller integration 共通契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり、本 reference は case-open 固有の適用内容のみを保持する。
 
 ## Purpose
 
-Root Case 本文候補と Definition Package 構成案を対象に adversarial-review を default-on 原則で実行し、Root Case 作成（最初の GitHub Issue 作成）前の本質的争点を解消する。
-default-on 原則、発動条件判定と review 呼出の分離、skip 条件の一般形、呼出契約、accepted finding 反映の呼出元責務、再 review 条件、呼出失敗時取扱い、非発動時の記録義務は `agentdev-adversarial-review` が提供する adversarial-review caller integration の共通実行手続を参照する。
+Root Case 本文候補と Definition Package 構成案を対象に adversarial-review を default-on 原則で実行し、Root Case 作成（最初の GitHub Issue 作成）前の本質的争点を解消する。default-on 原則、skip 判断のみの新規 HITL 承認点追加禁止、QG / HITL 非代替、副作用禁止、呼出失敗時取扱いは `agentdev-adversarial-review` の caller integration 共通契約に従う。
 
 ## Input Resolution
 
@@ -29,8 +27,7 @@ Root Case 本文候補と Definition Package 構成案を確定した後、**最
 
 ### 発動条件判定（case-open 固有条件）
 
-case-open 固有の skip 条件は、Root Case 本文候補が合意済み入力（draft-data）の機械的投影のみで、新しい意味的決定を含まない場合であり、この場合省略して STEP-2 の Root Case 作成へ進む。
-skip する場合は原本「非発動時の判定理由記録と代替自己反証」の記録義務に従う。
+case-open 固有の skip 条件は、Root Case 本文候補が合意済み入力（draft-data）の機械的投影のみで、新しい意味的決定を含まない場合であり、この場合省略して STEP-2 の Root Case 作成へ進む。skip する場合は `agentdev-adversarial-review` の非発動時の判定理由記録と代替自己反証の記録義務に従う。
 
 ### review 呼出（case-open 固有対象）
 
@@ -39,14 +36,14 @@ skip する場合は原本「非発動時の判定理由記録と代替自己反
 1. Root Case 本文候補
 2. Definition Package 構成案
 
-呼出契約、副作用境界（`semantic_review` 書き込み禁止型、対象ファイル・Issue・PR・git 操作の禁止、新規正規 artifact 非生成）は原本「発動条件判定と review 呼出」「副作用境界と委譲契約」を参照する。
+呼出契約と副作用境界（`semantic_review` 書き込み禁止型、対象ファイル・Issue・PR・git 操作の禁止、新規正規 artifact 非生成）は `agentdev-adversarial-review` の caller integration 共通契約に従う。
 
 ### 結果反映（case-open 固有の戻り先）
 
 - Root Case 本文候補に関わる finding は本文候補生成へ戻し再評価する
 - Definition Package 構成案に関わる finding は構成案評価へ戻す
 
-accepted finding の対象候補への反映は呼出元の責務である（原本「結果反映」を参照）。
+accepted finding の対象候補への反映は呼出元の責務である。
 
 ### 変更影響別の再実行ルール
 
@@ -59,17 +56,17 @@ review の結果反映で review 対象の意味内容が変更された場合�
 | 両方が変更 | 本文候補の再生成と構成案の再評価 |
 | 意味内容変更なし | 再実行不要、STEP-2 の Root Case 作成へ進む |
 
-再 review の発動条件と同一 finding 再起票禁止は原本「結果反映」を参照する。
+再 review の発動条件と同一 finding 再起票禁止は `agentdev-adversarial-review` の caller integration 共通契約に従う。
 
 ### unresolved 判断事項
 
 未解決のユーザー判断事項が残る場合、Root Case 作成へ進まない。
 工程委譲起源であるため、既存 status（pass/warn/fail/partial）に unresolved 判断事項を付加する。
-unresolved 処理の一般形（恒久的統制ゲート化しない、既存 HITL・blocker・停止理由分類への振り向け）は原本「blocked 遷移」内の「unresolved 争点の残存」を参照する。
+unresolved 処理の一般形（恒久的統制ゲート化しない、既存 HITL・blocker・停止理由分類への振り向け）は `agentdev-adversarial-review` の caller integration 共通契約に従う。
 
 ### 呼出失敗時の扱い
 
-呼出失敗時の取扱い（silent skip 禁止、従来フロー維持、自動承認・自動棄却・QG 飛ばし禁止、記録経路）は原本「従来フロー（review 非発動時）」を参照する。
+呼出失敗時の取扱い（silent skip 禁止、従来フロー維持、自動承認・自動棄却・QG 飛ばし禁止、記録経路）は `agentdev-adversarial-review` の caller integration 共通契約に従う。
 
 ## Result
 
@@ -81,7 +78,7 @@ unresolved 処理の一般形（恒久的統制ゲート化しない、既存 HI
 
 ## Completion Verification
 
-- 発動時: unresolved なユーザー判断事項が残っていないこと（残る場合は Root Case 作成へ進まない）。skip 時: skip 条件該当の根拠が原本の記録義務に従い記録されていること
+- 発動時: unresolved なユーザー判断事項が残っていないこと（残る場合は Root Case 作成へ進まない）。skip 時: skip 条件該当の根拠が記録義務に従い記録されていること
 
 ## Resume-Idempotency
 
