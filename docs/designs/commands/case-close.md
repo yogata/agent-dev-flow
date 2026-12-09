@@ -132,7 +132,7 @@ worktree を削除する前に、未追跡ファイルだけを対象とする c
 ### 最終検証の実行（検証義務に基づく試験範囲選択）と tmp 残存確認
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
-case-close は、選択された検証範囲の記録（PR 本文検証差分セクションまたは verify-only closure の SSoT コメント）を照合し、関連試験の欠落を QG-4 検査観点 10（agentdev-quality-gates の qg-4-viewpoints-10-11.md）により実行担当から独立して評価する。評価では、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-authoring Design「テスト対象」）、./scripts 配下の試験を含む）が評価対象に含まれているかを確認し、関連試験の欠落、根拠のない除外、0 件実行の成功扱いを不合格とする。既存規定の適用是正であり、新しい一律検査・検査機構・品質ゲートは追加しない（REQ-032-047、REQ-032-048）。
+case-close は、選択された検証範囲の記録（PR 本文検証差分セクションまたは verify-only closure の SSoT コメント）を照合し、関連試験の欠落を QG-4 検査観点 10（合否判断の基準は agentdev-quality-gates が所有）により実行担当から独立して評価する。評価では、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-authoring Design「テスト対象」）、./scripts 配下の試験を含む）が評価対象に含まれているかを確認し、関連試験の欠落、根拠のない除外、0 件実行の成功扱いを不合格とする。既存規定の適用是正であり、新しい一律検査・検査機構・品質ゲートは追加しない（REQ-032-047、REQ-032-048）。
 
 ## 所有関係と委譲
 
@@ -140,6 +140,8 @@ case-close は、選択された検証範囲の記録（PR 本文検証差分セ
 - workflow 実装本体（単一 Issue クローズと Epic Wave クローズの STEP 構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-case-close`）が所有し、本 Design はこれらを複製しない。
 - Workflow Skill の単独起動防止（soft guard）は、case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
+- QG-4 の合否判断の基準は Capability Skill `agentdev-quality-gates` が所有する。case-close は評価の実行、チェックボックスの更新、結果の記録と停止条件を担い、合否判断の基準を複製しない（REQ-032-048、REQ-096-013）。
+- QG-4 の合否判断の基準は Capability Skill `agentdev-quality-gates` が所有する。case-close は評価の実行、チェックボックスの更新、結果の記録と停止条件を担い、合否判断の基準を複製しない（REQ-032-048、REQ-096-013）。
 
 ## トレーサビリティ能力の利用（QG-4 独立再検査）
 

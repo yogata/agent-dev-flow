@@ -5,7 +5,7 @@ created: 2026-06-21
 updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-007-001, REQ-007-003, REQ-007-004, REQ-007-005, REQ-060-005 -->
-<!-- ADF-COVERS(design): REQ-007-014, REQ-007-015 -->
+<!-- ADF-COVERS(design): REQ-007-014, REQ-007-015, REQ-060-005 -->
 
 # `agentdev-quality-gates` Design
 
@@ -16,7 +16,7 @@ AgentDevFlow 主ワークフローの品質ゲート QG-1〜QG-4 の判定基準
 ## 適用対象
 
 - QG-1（Definition Integrity Gate）: req-define / Definition 保存（case-ready / case-revise）での要件定義の構造的完全性検証
-- QG-2（Acceptance Criteria Coverage Gate）: case-open での完了条件の必達要件網羅性検証
+- QG-2（Acceptance Criteria Coverage Gate）: case-ready での完了条件の必達要件網羅性検証
 - QG-3（Implementation Deviation Gate）: case-run での実装乖離検出、分類
 - QG-4（Final Acceptance Gate）: case-close での最終受け入れ確認
 
@@ -30,14 +30,14 @@ Design 保存は独自 QG を持たず QG-1、QG-4 で担保される。
 - evidence-first 原則
 - Gate 結果フォーマット
 - 各 Gate の検査観点
+- QG-4 の合否判断（完了条件単位の評価区分、評価スコープの判定、verify-only closure の達成判定の基準）。本スキルが所有し、case-close は評価の実行、チェックボックスの更新、結果の記録を担う（REQ-032-048、REQ-096-013）
+- QG-4 の合否判断（完了条件単位の評価区分、評価スコープの判定、verify-only closure の達成判定の基準）。本スキルが所有し、case-close は評価の実行、チェックボックスの更新、結果の記録を担う（REQ-032-048、REQ-096-013）
 
 ## 参照する references
 
-- `references/common-gate-contract.md`（全 Gate 共通契約）
-- `references/qg-1-definition-integrity.md`
-- `references/qg-2-acceptance-criteria-coverage.md`
-- `references/qg-3-implementation-deviation.md`
-- `references/qg-4-final-acceptance.md`
+SKILL.md が全 Gate 共通契約と各 Gate の Gate レベルの合否基準（pass / warn / fail / partial の判定基準）を持ち、通常経路の Gate 判定は SKILL.md 単体で完結する。`references/` は特定条件でのみ読む観点別の判定基準、検査手順、正規形、機械受理基準に限定し、Gate 別の reference を SKILL.md の Gate 一覧表から参照する。ファイルの一覧は SKILL.md の同表が正とし、本 Design は重複して列挙しない。Gate レベルの合否基準を `references/` に複製しない。
+
+bun test 単独実行・ファイル単体指定の実行形態規約は配布 `references/` が本文として持ち、`references/` に Design への参照文言は置かない（REQ-060-005）。
 
 ## 現在の動作
 
@@ -60,7 +60,7 @@ QG-2 は REQ-017 execution contract 確定を支援するため、次の検証�
 
 ### 適用範囲
 
-- 新規 Issue 作成時（case-open Step 1、Step 5、Step 15 で実行）
+- case-ready による初回の受入検査時（検証ゲートで実行。REQ-061-054）
 - case-revise → case-ready による新契約更新時
 - legacy Issue（必須セクション不存在）には適用しない
 
