@@ -96,7 +96,6 @@ Epic Issue の場合、テスト戦略が Epic の「対象外」記述と矛盾
 ### 8. artifact-specific quality control 投影検証（execution contract 拡張）
 
 execution contract 確定を支援するため、artifact-specific quality control の test strategy への投影を検証する。
-対応表は artifact-quality-control-routing Design を正とする。
 
 検証項目:
 

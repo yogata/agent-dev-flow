@@ -40,7 +40,7 @@ Decision 候補が REQ/Design 相当でないか（Decision禁止ゲート）。
 
 ### 4. ドキュメント分類妥当性
 
-各要件の対象ドキュメント種別が document-model Design の Document Classification Policy に適合しているか。
+各要件の対象ドキュメント種別が文書種別の分類規則に適合しているか。
 
 - **fail**: Design にすべき内容が guides に、REQ にすべき内容が Design に、等の分類不適合。
 - **warn**: 分類は妥当だが根拠が薄弱。
@@ -127,7 +127,7 @@ QG-1 の検査をサブエージェントに委譲する場合:
 ## 責務境界
 
 - QG-1 は**判定のみ**行う。ドラフト編集、Definition 保存は req-define/ case-ready / case-revise コマンドの責務。
-- QG-1 fail 時は正規所有工程（req-define 等の上流工程）への差し戻しを推奨アクションとして報告する（ADF 判断契約の失敗原因分類と品質ゲート所有境界条項）。Gate は差し戻しの実行を所有せず、ドラフト修正自体は req-define の正規工程（人間判断を含む壁打ち対話）で行う（自動修正禁止）。
+- QG-1 fail 時は正規所有工程（req-define 等の上流工程）への差し戻しを推奨アクションとして報告する（ADF 判断契約の失敗原因分類と品質ゲート所有境界の規定）。Gate は差し戻しの実行を所有せず、ドラフト修正自体は req-define の正規工程（人間判断を含む壁打ち対話）で行う（自動修正禁止）。
 ## See Also
 
 - SKILL.md（全 Gate 共通契約）
