@@ -338,16 +338,11 @@ bun test ./.opencode/plugins/ ./scripts/ >stdout-3.log 2>stderr-3.log
 
   依存が未解決の場合の正規整備手段は次の2つであり、フル suite 正規形・bun test 単独実行の別を問わず同一の許容手段を適用する（`agentdev-git-worktree` の worktree 構造的制約と同じ許容手段・適用範囲）:
 
-  1. 依存を所有する package ディレクトリを対象とする `bun install`（package 単位の整備。リポジトリルートでの `bun install` を一般原則としない）
-
-     ```bash
-     bun install --cwd src/common/skills/agentdev-project-extensions/scripts
-     bun install --cwd .opencode/skills/repo-agentdev-integrity/scripts
-     ```
+  1. 依存を所有する package ディレクトリを対象とする `bun install`（package 単位の整備。リポジトリルートでの `bun install` を一般原則としない）。整備対象は後述の対象ディレクトリ集合の各 scripts ディレクトリを cwd に指定する
 
   2. main 側 `node_modules` への junction 作成（検証後に junction エントリのみを削除し、参照先の main 側 `node_modules` は破壊しない。手順詳細は `agentdev-git-worktree` の worktree 構造的制約を参照）
 
-  - **対象ディレクトリ集合**: `agentdev-project-extensions` スキルの `scripts` ディレクトリ（zod 等の依存解決。分割② のテストと integrity suite からの相対 import 参照の前提）と `.opencode/skills/` 配下の `repo-` プレフィックス検査基盤の `scripts` ディレクトリ（worktree 実体。`typescript`・`@types/bun`・`@types/node` の依存解決）の両方
+  - **対象ディレクトリ集合**: `agentdev-project-extensions` スキルの `scripts` ディレクトリ（zod 等の依存解決。分割② のテストと integrity suite からの相対 import 参照の前提）と検査基盤の `scripts` ディレクトリ（worktree 実体。`typescript`・`@types/bun`・`@types/node` の依存解決）の両方
   - **tsc 型検証の型解決前提**: tsc 型検証（`tsc --noEmit`）を含む場合は、対象パッケージでの `bun install` による `@types/bun` 等の復元を前提とする。node_modules 未整備の状態では tsc の型解決が失敗する
   - **整備後の再実行手順**: 依存整備実施後は、依存解決失敗で fail したテスト・型検証を同一環境で再実行して当該 fail の解消を確認し、依存整備実施済みの旨（整備手段を含む）を環境ラベル（依存パッケージ状態）へ記録する
 
