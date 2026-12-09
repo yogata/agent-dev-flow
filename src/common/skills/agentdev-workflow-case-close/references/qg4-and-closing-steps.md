@@ -1,6 +1,6 @@
 # トレーサビリティ能力の利用（QG-4 独立再検査）
 
-Design 対応、implementation 対応、verification 対応（policy が required と判定する要件行）の完全性は、実行担当と独立な検証サブエージェントへ `agentdev-traceability` の `check --req` 実行と証拠照合を委譲して case-run と独立に再検査し、観点の評価と完了条件チェックボックスの確定は case-close が行う。inline declaration と top-level `traceability/` 配下の sidecar を同一に扱う。`missing-design` / `missing-implementation` / `missing-verification` と対象の未解決不合格は完了阻止とし、case-run へ差し戻す。Decision 対応の欠落は不合格条件に含めない。policy が optional と明示した要件行の verification 対応欠落は完全性違反に含めない。全現行要件行の corpus 計数は診断用とし、今回の試験結果と恒常的な検証対応を区別する。
+Design 対応、implementation 対応、verification 対応（policy が required と判定する要件行）の完全性は、実行担当と独立な検証サブエージェントへ `agentdev-traceability` の `check --req` 実行と証拠照合を委譲して case-run と独立に再検査し、観点の評価と完了条件チェックボックスの確定は case-close が行う。inline declaration と top-level `traceability/` 配下の sidecar を同一に扱う。合否判断は `agentdev-quality-gates` に従う。missing 系検出時は case-run へ差し戻す。全現行要件行の corpus 計数は診断用とし、今回の試験結果と恒常的な検証対応を区別する。
 
 必須検査が検査不能の場合は合格として扱わず、検査不能の旨を報告して完了判定とマージへ進まない。機能不在・実行失敗・空結果・候補過多は既存 gate・独立探索へ切り替え、同等以上の観測能力で未証明範囲を増やさない代替手順を証跡化して履行する（代替の履行なしに成功扱いしない）。正規成果物側の実不整合は fail とする。
 

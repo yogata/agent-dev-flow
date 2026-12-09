@@ -10,24 +10,29 @@ implementation:
     - REQ-096-002
     - REQ-096-013
     - REQ-032-048
-  src/common/skills/agentdev-quality-gates/references/common-gate-contract.md:
     - REQ-096-011
     - REQ-096-012
-    - REQ-096-013
     - REQ-096-033
     - REQ-096-034
     - REQ-103-024
   src/common/skills/agentdev-quality-gates/references/qg-1-definition-integrity.md:
     - REQ-096-013
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md:
     - REQ-096-032
     - REQ-061-054
+    - REQ-125-013
+    - REQ-125-016
   src/common/skills/agentdev-quality-gates/references/qg-3-implementation-deviation.md:
     - REQ-096-012
     - REQ-096-013
   src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md:
     - REQ-007-011
     - REQ-007-012
+    - REQ-007-013
+    - REQ-125-013
+    - REQ-125-016
     - REQ-007-014
     - REQ-007-015
     - REQ-007-016

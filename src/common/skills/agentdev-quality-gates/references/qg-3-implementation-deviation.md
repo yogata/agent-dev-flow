@@ -2,24 +2,7 @@
 
 case-run で PR 作成前に、実装が Issue/ REQ/ Decision/ Design/ work plan から乖離していないかを検証する Gate。
 本ファイルは QG-3 の判定基準、検査観点、乖離分類を定義する。
-共通契約は [common-gate-contract.md](common-gate-contract.md) を参照。
-
-## v4 Quality モデルへの接続
-
-本 Gate は ADF v4 Quality モデル（quality-gate-model Design）の lifecycle 級 semantic Gate 群として再導出された QG-3（Implementation Deviation）である。
-本ファイルの 3 層は同 Design「再導出結果（lifecycle 級 semantic Gate 群）」表の QG-3 行と次のように対応する。
-
-| 層 | 対応内容 |
-|---|---|
-| Verification Obligation | 実装差分が Issue scope を逸脱していない（no-deviation / impl-bug / spec-bug / scope-creep の分類） |
-| Verifier | semantic（機械的検査を部分的に内包） |
-| Evidence | PR 本文・乖離分類記録・検査ログ（機械的証拠・推論証拠） |
-
-- 対象遷移（v4 lifecycle deterministic gate predicate 接続点）: running への PR 化前
-- 判定値と Gate predicate の写像: `fail` は PR 化不可（遷移不可）。`pass`/ `warn` は継続可。写像の正規定義は quality-gate-model Design「判定値と遷移接続」節と [common-gate-contract.md](common-gate-contract.md)「5 概念への写像」を参照する
-- 証拠分類の直交: 上表 Evidence の証拠分類（機械的/ 推論）は Evidence の属性であり、Verifier 分類（deterministic/ semantic）とは直交する。正規定義は quality-gate-model Design「証拠種別と Verifier 分類の直交」節を参照する
-- v3 からの処遇: 保持（配置点を PR 化前へ再錨定。同 Design「QG-1〜QG-4 個別処遇対応表」の QG-3 行。根拠は「実装差分検証 Obligation は PR route で不変」）
-- 責務分界: Gate の意味契約の正は quality-gate-model Design が所有し、本ファイルは判定観点・乖離分類・検査手順の実行詳細を所有する（二重管理を行わない）
+共通契約は SKILL.md の「全 Gate 共通契約」を参照。
 
 ## 配置
 
@@ -111,12 +94,6 @@ Issue/ REQ/ Decision/ Design/ work plan のいずれかの記載内容を満た�
 - 要件にない機能が追加実装されている
 - 計画外のファイル変更やリファクタリングが含まれている
 
-## pass/ warn/ fail 基準
-
-- **pass**: `no-deviation`。実装は Issue/ REQ/ Decision/ Design/ work plan に整合。
-- **warn**: 軽微乖離のみ（`scope-creep` 等）。そのまま進行可能（乖離内容を実装記録に併記）。
-- **fail**: 重大乖離あり（`impl-bug`/ `spec-bug`）。失敗原因を分類して報告する（品質ゲート所有境界条項）。修正の実行は Gate が所有せず、impl-bug は case-run 修正ループ、spec-bug は case-revise 経路という正規所有工程へ任せる（失敗原因分類と原因別処理条項）。人間判断へ移行するのは引き上げ条件に該当する場合のみ。
-
 ## 報告フォーマット
 
 ```markdown
@@ -181,7 +158,6 @@ QG-3 の検査をサブエージェントに委譲する場合:
 
 ## See Also
 
-- [common-gate-contract.md](common-gate-contract.md)
 - [qg-4-final-acceptance.md](qg-4-final-acceptance.md)（次工程の最終受け入れ。QG-4 は QG-3 の結果を前提とする）
 - **agentdev-workflow-lifecycle**: レビュー NG 対応手順（QG-3 結果の消費先）
 - **agentdev-workflow-templates**: `issue_comment_review_ng.md` テンプレート

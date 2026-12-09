@@ -346,13 +346,13 @@ describe("段階ゲートの工程契約文言（3 Workflow Skill）", () => {
       phrases: ["対象要件行の設計根拠対応が未成立でも Root Case の確立を妨げない"],
     },
     {
-      file: "src/common/skills/agentdev-workflow-case-close/SKILL.md",
+      file: "src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md",
       phrases: [
         "policy が optional と明示した要件行の verification 対応欠落は完全性違反に含めない",
       ],
     },
     {
-      file: "src/common/skills/agentdev-workflow-case-close/references/issue-resolution-and-qg4.md",
+      file: "src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md",
       phrases: [
         "検証対応の3完全性ゲート（完了阻止）",
         "完了として扱わない",
