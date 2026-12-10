@@ -19,6 +19,7 @@ import {
   validateInput,
   validateVerificationScopeSelection,
   type CloseMechanicalInput,
+  type CloseMechanicalReport,
   type CommandResult,
   type GateCommandSpec,
   type IntegrityFailureOrigin,
@@ -27,6 +28,7 @@ import {
   type VerificationScopeSelection,
 } from "../src/close_mechanical_steps";
 import type { ConditionPopulation, ConditionVerdict } from "../src/final-acceptance";
+import { SKILL_PROJECTION_MANIFEST_REL } from "../../../repo-agentdev-integrity/scripts/generate_indexes/skill_manifest.ts";
 
 function findRepoRoot(start: string): string {
   let dir = path.resolve(start);
@@ -81,14 +83,25 @@ function fakeRunner(overrides: {
   ghMergeable?: string;
   ghPrState?: string;
   worktreeStatus?: string;
+  worktreeStatusExit?: number;
+  postGateWorktreeStatus?: string;
+  postGateStatusExit?: number;
   contractStateStatus?: string;
   contractStateStatusExit?: number;
+  restoreConfirmStatus?: string;
+  restoreConfirmExit?: number;
   untrackedOutput?: string;
   untrackedExit?: number;
   currentBranch?: string;
   issueBody?: string;
   epicBody?: string;
   integrityExitCodes?: Record<string, number>;
+  generateIndexesExit?: number;
+  diffStatStdout?: string;
+  numstatStdout?: string;
+  numstatExit?: number;
+  diffU0Stdout?: string;
+  diffU0Exit?: number;
   previousAcceptanceRecord?: string;
   acceptanceRecordIssueNumber?: number;
   missingPaths?: readonly string[];
@@ -103,6 +116,11 @@ function fakeRunner(overrides: {
   const writes: { absolutePath: string; content: string }[] = [];
   const deletions: string[] = [];
   const files = new Map<string, string>();
+  // git status の呼出順で文脈を識別する（pathspec なしの 1 回目が
+  // pre-merge-local-state-check、2 回目以降が再生成 gate 直後の差分判定。
+  // pathspec 付きの 1 回目が契約状態記録検査、2 回目以降が復元確認）。
+  let noPathspecStatusCalls = 0;
+  let pathspecStatusCalls = 0;
   const acceptanceRecordPath = path.join(
     "<repo>",
     ".agentdev",
@@ -133,10 +151,25 @@ function fakeRunner(overrides: {
         result.stdout = JSON.stringify(ghPayload);
       }
       if (spec.command === "git" && spec.args[0] === "status") {
-        result.stdout = spec.args.includes("--")
-          ? (overrides.contractStateStatus ?? "")
-          : (overrides.worktreeStatus ?? "");
-        if (spec.args.includes("--")) result.exitCode = overrides.contractStateStatusExit ?? 0;
+        if (spec.args.includes("--")) {
+          pathspecStatusCalls += 1;
+          const isRestoreConfirm = pathspecStatusCalls > 1;
+          result.stdout = isRestoreConfirm
+            ? (overrides.restoreConfirmStatus ?? overrides.contractStateStatus ?? "")
+            : (overrides.contractStateStatus ?? "");
+          result.exitCode = isRestoreConfirm
+            ? (overrides.restoreConfirmExit ?? overrides.contractStateStatusExit ?? 0)
+            : (overrides.contractStateStatusExit ?? 0);
+        } else {
+          noPathspecStatusCalls += 1;
+          const isPostGate = noPathspecStatusCalls > 1;
+          result.stdout = isPostGate
+            ? (overrides.postGateWorktreeStatus ?? overrides.worktreeStatus ?? "")
+            : (overrides.worktreeStatus ?? "");
+          result.exitCode = isPostGate
+            ? (overrides.postGateStatusExit ?? overrides.worktreeStatusExit ?? 0)
+            : (overrides.worktreeStatusExit ?? 0);
+        }
       }
       if (spec.command === "git" && spec.args[0] === "ls-files" && !spec.args.includes("-i")) {
         result.stdout = overrides.untrackedOutput ?? "";
@@ -149,7 +182,20 @@ function fakeRunner(overrides: {
         result.stdout = "";
       }
       if (spec.command === "git" && spec.args[0] === "diff") {
-        result.stdout = "";
+        if (spec.args.includes("--numstat")) {
+          result.stdout = overrides.numstatStdout ?? "";
+          result.exitCode = overrides.numstatExit ?? 0;
+        } else if (spec.args.includes("-U0")) {
+          result.stdout = overrides.diffU0Stdout ?? "";
+          result.exitCode = overrides.diffU0Exit ?? 0;
+        } else if (spec.args[1] === "--stat") {
+          result.stdout = overrides.diffStatStdout ?? "";
+        } else {
+          result.stdout = "";
+        }
+      }
+      if (spec.args.includes("generate_indexes")) {
+        result.exitCode = overrides.generateIndexesExit ?? 0;
       }
       if (spec.args.includes("check_autogen_freshness")) {
         result.stdout = JSON.stringify({ compared: 4, changed: 0 });
@@ -2753,6 +2799,375 @@ describe("不正JSON・部分実施・exitCode無視・セクション外チェ�
     ]);
     expect(result.accepted).toBe(false);
     expect(result.violations.map((v) => v.code)).toContain("execution-form-reexecution-not-adopted");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// AUTOGEN 再生成差分 step（計測日行だけの反転の限定例外と再生成の実行条件）
+// ---------------------------------------------------------------------------
+
+/** 合成パスで構成した宣言パス群の fixture（投影 manifest を含まない 6 パス）。 */
+const CASE_SIX_DECLARED_PATHS = [
+  "derived/INDEX.md",
+  "derived/decisions/INDEX.md",
+  "derived/requirements/INDEX.md",
+  "derived/integrity/integrity-rule-catalog.md",
+  "derived/integrity/rule-ownership.md",
+  "derived/responsibilities/req-impact-map.md",
+];
+
+const MANIFEST_REL = SKILL_PROJECTION_MANIFEST_REL;
+const FLIP_DATE_BEFORE = "2026-12-08";
+const FLIP_DATE_AFTER = "2026-12-09";
+const MEASUREMENT_DATE_KEY = "generated_at";
+
+function measurementDateLine(key: string, date: string): string {
+  return `${key}: ${date}`;
+}
+
+function flipNumstat(target: string): string {
+  return `1\t1\t${target}\n`;
+}
+
+function flipDiffU0(target: string, key = MEASUREMENT_DATE_KEY): string {
+  return [
+    `diff --git a/${target} b/${target}`,
+    "index 0000000..1111111 100644",
+    `--- a/${target}`,
+    `+++ b/${target}`,
+    "@@ -20 +20 @@",
+    `-${measurementDateLine(key, FLIP_DATE_BEFORE)}`,
+    `+${measurementDateLine(key, FLIP_DATE_AFTER)}`,
+  ].join("\n");
+}
+
+/**
+ * 計測日行だけの反転が投影 manifest に発生した構成の runner。
+ * diffStatStdout は修正前 script（宣言パスへの --stat 差分）が停止状態に
+ * なるために必要で、修正後 script は参照しない。
+ */
+function boundaryFlipRunner(
+  overrides: Parameters<typeof fakeRunner>[0] = {},
+): MechanicalRunner & {
+  calls: { command: string; args: readonly string[]; cwd: string }[];
+  writes: { absolutePath: string; content: string }[];
+  deletions: string[];
+} {
+  return fakeRunner({
+    ghMergeable: "UNKNOWN",
+    ghPrState: "MERGED",
+    issueBody: "- [x] 条件1\n",
+    diffStatStdout: `${MANIFEST_REL} | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)`,
+    postGateWorktreeStatus: ` M ${MANIFEST_REL}\n`,
+    numstatStdout: flipNumstat(MANIFEST_REL),
+    diffU0Stdout: flipDiffU0(MANIFEST_REL),
+    restoreConfirmStatus: "",
+    ...overrides,
+  });
+}
+
+function boundaryFlipInput(overrides: Partial<CloseMechanicalInput> = {}): CloseMechanicalInput {
+  return preMergeInput({
+    autogenDerivedPaths: [...CASE_SIX_DECLARED_PATHS, MANIFEST_REL],
+    acceptanceVerdicts: [soundPass(CID1)],
+    ...overrides,
+  });
+}
+
+interface AutogenRegenerationRecord {
+  exitCode: number | null;
+  gateExecuted: boolean;
+  changedFiles: readonly string[];
+  changedDeclaredPaths: readonly string[];
+  changedUndeclaredPaths: readonly string[];
+  diffStat: string;
+  measurementDateFlip: {
+    targetFile: string;
+    key: string;
+    measurementDateBefore: string;
+    measurementDateAfter: string;
+    restore: { pathspecs: readonly string[]; confirmed: boolean; residualEntries: readonly string[] };
+  } | null;
+  continuation: { applied: boolean; reason: string | null } | null;
+  reason: string | null;
+}
+
+function readAutogenRecord(report: CloseMechanicalReport): AutogenRegenerationRecord {
+  return report.diff.autogenRegeneration as unknown as AutogenRegenerationRecord;
+}
+
+function expectHandoverContinuation(
+  report: CloseMechanicalReport,
+  runner: { calls: { command: string; args: readonly string[]; cwd: string }[] },
+): void {
+  const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+  expect(step?.status).toBe("pass");
+  expect(report.result.exitCategory).toBe("success");
+  expect(decideExitCode(report)).toBe(0);
+  expect(isCloseOperationPermitted(report)).toEqual({ permitted: true });
+  const record = readAutogenRecord(report);
+  expect(record.continuation).toEqual({ applied: true, reason: null });
+  expect(record.measurementDateFlip).toMatchObject({
+    targetFile: MANIFEST_REL,
+    key: MEASUREMENT_DATE_KEY,
+    measurementDateBefore: FLIP_DATE_BEFORE,
+    measurementDateAfter: FLIP_DATE_AFTER,
+  });
+  expect(record.measurementDateFlip?.restore).toMatchObject({
+    pathspecs: [MANIFEST_REL],
+    confirmed: true,
+    residualEntries: [],
+  });
+  expect(report.warnings.length).toBeGreaterThan(0);
+  const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
+  expect(checkoutCalls).toHaveLength(1);
+  expect([...checkoutCalls[0]!.args]).toEqual(["checkout", "--", MANIFEST_REL]);
+}
+
+function expectJudgmentStopWithoutHandover(report: CloseMechanicalReport): AutogenRegenerationRecord {
+  const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+  expect(step?.status).toBe("warn");
+  expect(report.result.exitCategory).toBe("needs-judgment");
+  expect(decideExitCode(report)).toBe(2);
+  expect(isCloseOperationPermitted(report).permitted).toBe(false);
+  const record = readAutogenRecord(report);
+  expect(record.continuation?.applied ?? false).toBe(false);
+  return record;
+}
+
+describe("AUTOGEN 再生成差分 step（計測日行だけの反転の限定例外と再生成の実行条件）", () => {
+  test("正例: 対象 PR がマージ済みの境界 close では計測日行だけの反転を復元と引継ぎで継続する", () => {
+    const runner = boundaryFlipRunner();
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    expectHandoverContinuation(report, runner);
+    const detail = readAutogenRecord(report);
+    expect(detail.continuation).toEqual({ applied: true, reason: null });
+    expect(detail.measurementDateFlip).toMatchObject({
+      targetFile: MANIFEST_REL,
+      key: MEASUREMENT_DATE_KEY,
+      measurementDateBefore: FLIP_DATE_BEFORE,
+      measurementDateAfter: FLIP_DATE_AFTER,
+    });
+    expect(detail.measurementDateFlip?.restore.confirmed).toBe(true);
+  });
+
+  test("正例: 投影 manifest の正規パス定義そのものの計測日行だけの差分が計測日行だけの反転と分類される", () => {
+    expect(MANIFEST_REL).toBe(
+      ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml",
+    );
+    const runner = boundaryFlipRunner();
+    const report = runCloseMechanicalSteps(boundaryFlipInput({ prNumber: 0 }), runner);
+    expectHandoverContinuation(report, runner);
+    const record = readAutogenRecord(report);
+    expect(record.measurementDateFlip?.targetFile).toBe(SKILL_PROJECTION_MANIFEST_REL);
+  });
+
+  test("正例: PR を伴わない完了構成（prNumber 0）では gh を発行せず計測日行だけの反転を継続する", () => {
+    const runner = boundaryFlipRunner();
+    const report = runCloseMechanicalSteps(boundaryFlipInput({ prNumber: 0 }), runner);
+    expect(runner.calls.filter((c) => c.command === "gh")).toHaveLength(0);
+    expectHandoverContinuation(report, runner);
+  });
+
+  test("反例: 日付以外の内容を含む差分は引継ぎなしで要判断停止する", () => {
+    const runner = boundaryFlipRunner({
+      diffU0Stdout: [
+        `diff --git a/${MANIFEST_REL} b/${MANIFEST_REL}`,
+        "index 0000000..1111111 100644",
+        `--- a/${MANIFEST_REL}`,
+        `+++ b/${MANIFEST_REL}`,
+        "@@ -20 +20 @@",
+        `-${measurementDateLine(MEASUREMENT_DATE_KEY, FLIP_DATE_BEFORE)}`,
+        "+integrity_view: regenerated rows",
+      ].join("\n"),
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).toBeNull();
+  });
+
+  test("反例: 対象ファイルで計測日と内容が同時に変わる差分は引継ぎなしで要判断停止する", () => {
+    const runner = boundaryFlipRunner({
+      numstatStdout: `2\t2\t${MANIFEST_REL}\n`,
+      diffU0Stdout: "",
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).toBeNull();
+  });
+
+  test("反例: 複数ファイルの差分は引継ぎなしで要判断停止する", () => {
+    const runner = boundaryFlipRunner({
+      postGateWorktreeStatus: ` M derived/requirements/INDEX.md\n M ${MANIFEST_REL}\n`,
+      numstatStdout: `1\t1\tderived/requirements/INDEX.md\n1\t1\t${MANIFEST_REL}\n`,
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).toBeNull();
+    expect(record.changedFiles).toEqual(["derived/requirements/INDEX.md", MANIFEST_REL]);
+    const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
+    expect(checkoutCalls).toHaveLength(1);
+    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["derived/requirements/INDEX.md", MANIFEST_REL]);
+  });
+
+  test("反例: 対象 PR が開いている場合は計測日行だけの反転でも引継ぎを適用しない", () => {
+    const runner = boundaryFlipRunner({ ghMergeable: "MERGEABLE", ghPrState: "OPEN" });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).not.toBeNull();
+    expect(record.continuation).toEqual({ applied: false, reason: "committable-pr-required" });
+  });
+
+  test("反例: 計測日行だけの反転でも後段の整合性検査 gate が失敗する場合は引継ぎを適用しない", () => {
+    const runner = boundaryFlipRunner({
+      integrityExitCodes: { check_integrity: 1 },
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("warn");
+    const record = readAutogenRecord(report);
+    expect(record.measurementDateFlip).not.toBeNull();
+    expect(record.continuation).toEqual({ applied: false, reason: "later-integrity-gate-failed" });
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+    const integrityStep = report.result.steps.find((s) => s.name === "full-integrity-suite");
+    expect(integrityStep?.status).toBe("fail");
+  });
+
+  test("反例: 差分取得コマンドが 0 以外で終了する場合は fail で停止する", () => {
+    const runner = boundaryFlipRunner({ numstatExit: 128 });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("regeneration-diff-acquisition-failed");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+    expect(readAutogenRecord(report).continuation?.applied ?? false).toBe(false);
+  });
+
+  test("反例: 差分取得コマンドが 0 で終了しても出力を解析できない場合は fail で停止する", () => {
+    const runner = boundaryFlipRunner({ numstatStdout: "not-a-numstat-output\n" });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("regeneration-diff-unparseable");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+  });
+
+  test("反例: 復元後に復元したファイルの差分が残る場合は fail で停止する", () => {
+    const runner = boundaryFlipRunner({
+      restoreConfirmStatus: ` M ${MANIFEST_REL}\n`,
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("restore-failed");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+  });
+
+  test("反例: 復元確認の再取得が失敗する場合は fail で停止する", () => {
+    const runner = boundaryFlipRunner({
+      restoreConfirmExit: 128,
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("restore-confirmation-failed");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+  });
+
+  test("反例: 再生成 gate が失敗する場合は fail で停止する", () => {
+    const runner = boundaryFlipRunner({ generateIndexesExit: 1 });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("gate-execution-failed");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(decideExitCode(report)).toBe(1);
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+    const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
+    expect(checkoutCalls).toHaveLength(0);
+  });
+
+  test("反例: 対象ファイルとは別のパスの計測日行だけの変更は引継ぎなしで要判断停止する", () => {
+    const runner = boundaryFlipRunner({
+      postGateWorktreeStatus: " M derived/requirements/INDEX.md\n",
+      numstatStdout: flipNumstat("derived/requirements/INDEX.md"),
+      diffU0Stdout: flipDiffU0("derived/requirements/INDEX.md"),
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).toBeNull();
+    const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
+    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["derived/requirements/INDEX.md"]);
+  });
+
+  test("反例: 対象ファイルの計測日キー以外の同一キー行の日付だけの変更は引継ぎなしで要判断停止する", () => {
+    const runner = boundaryFlipRunner({
+      diffU0Stdout: flipDiffU0(MANIFEST_REL, "last_regenerated"),
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const record = expectJudgmentStopWithoutHandover(report);
+    expect(record.measurementDateFlip).toBeNull();
+  });
+
+  test("実行条件: gate が宣言パスに含まれない追跡ファイルを書き換えた場合はそのファイルだけをパス指定で復元する", () => {
+    const runner = boundaryFlipRunner();
+    const report = runCloseMechanicalSteps(
+      boundaryFlipInput({ autogenDerivedPaths: [...CASE_SIX_DECLARED_PATHS] }),
+      runner,
+    );
+    expectHandoverContinuation(report, runner);
+    const record = readAutogenRecord(report);
+    expect(record.changedFiles).toEqual([MANIFEST_REL]);
+    expect(record.changedUndeclaredPaths).toEqual([MANIFEST_REL]);
+    expect(record.changedDeclaredPaths).toEqual([]);
+    for (const declared of CASE_SIX_DECLARED_PATHS) {
+      const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
+      for (const call of checkoutCalls) {
+        expect(call.args).not.toContain(declared);
+      }
+    }
+  });
+
+  test("実行条件: gate 実行前に宣言パスの 1 つに未コミット変更がある場合は再生成を実行せず停止する", () => {
+    const runner = boundaryFlipRunner({
+      worktreeStatus: " M derived/requirements/INDEX.md\n",
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("tracked-files-have-uncommitted-changes");
+    expect((step?.detail as { gateExecuted?: boolean }).gateExecuted).toBe(false);
+    expect(runner.calls.some((c) => c.args.includes("generate_indexes"))).toBe(false);
+    expect(runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout")).toHaveLength(0);
+    const localState = report.result.steps.find((s) => s.name === "pre-merge-local-state-check");
+    expect(localState?.status).toBe("fail");
+    expect(report.result.exitCategory).toBe("failure");
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
+  });
+
+  test("実行条件: gate 実行前に追跡ファイルの状態取得が失敗する場合は再生成を実行せず停止する", () => {
+    const runner = boundaryFlipRunner({
+      worktreeStatusExit: 128,
+    });
+    const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
+    const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
+    expect(step?.status).toBe("fail");
+    expect((step?.detail as { reason?: string }).reason).toBe("tracked-file-state-acquisition-failed");
+    expect((step?.detail as { gateExecuted?: boolean }).gateExecuted).toBe(false);
+    expect(runner.calls.some((c) => c.args.includes("generate_indexes"))).toBe(false);
+    expect(runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout")).toHaveLength(0);
+    expect(report.result.exitCategory).toBe("failure");
+    expect(isCloseOperationPermitted(report).permitted).toBe(false);
   });
 });
 

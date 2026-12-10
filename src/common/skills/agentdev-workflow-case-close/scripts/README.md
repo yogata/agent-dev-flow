@@ -8,6 +8,12 @@ case-close の機械工程 script（`scripts/src/close_mechanical_steps.ts`）�
 - 出力: stdout に報告 JSON
 - 終了コード: 通常実行は成功 0、要判断 2、失敗 1。`--validate-input` は合格 0 / 不合格 1
 
+### autogen-regeneration-diff step（AUTOGEN 再生成差分検出）
+
+- `autogenDerivedPaths` は、AUTOGEN 索引再生成が書き換える想定対象（宣言パス）の宣言である。差分の判定と復元の対象はこの宣言に限定されず、再生成 gate 実行直前直後で新たに変わった追跡ファイル（未追跡ファイルを除く）全体である。宣言パスは、変更ファイルが想定対象内かどうかの記録（`changedDeclaredPaths` / `changedUndeclaredPaths`）に使う。
+- 再生成の実行条件: gate 実行直前の追跡ファイル状態取得が非 0 終了の場合、または追跡ファイルに未コミット変更がある場合は、再生成 gate を実行せず当該 step を fail とする（理由は `reason` に機械可読トークンで記録する）。
+- 計測日行だけの反転の取扱い: 再生成 gate が書き換えた差分が、再生成処理が計測日を書き込む単一の追跡ファイルの計測日行（`generated_at` キー）1 行の同一キー置換だけと完全特定でき、対象 PR がマージ済みまたは PR を伴わない完了構成（prNumber 0）で、後段の整合性検査の機械受理が成立している場合は、当該ファイルだけを明示パス指定で復元したうえで当該 step を pass とし、次回再生成への引継ぎ警告を出す。分類・対象ファイル・キー・反転前後の計測日・復元確認結果は、当該 step の詳細と `diff.autogenRegeneration` へ機械可読で記録する（`measurementDateFlip` / `continuation`）。それ以外の差分は復元と警告のうえ要判断（warn）で停止する。差分取得の失敗・解析不能・復元の不成立・再生成 gate の失敗は fail とし、後段の品質ゲートを短路しない。対象ファイルの具体パスは報告にのみ現れ、本契約には記載しない。
+
 ## reclamation（終了判定記録回収）の標準手順
 
 post-merge の `reclamation.closeAcceptanceRecord` 指定時は、CLI runner が deleteFile を提供しないため fail-closed 報告（`mechanical runner does not provide deleteFile; reclamation cannot execute (fail-closed)`）が正である。現行正常系は次の手動回収経路で実施する（Case #4084）:
