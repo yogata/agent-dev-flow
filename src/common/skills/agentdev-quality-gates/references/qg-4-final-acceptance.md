@@ -276,8 +276,6 @@ case-run が提示した検査対象、期待結果、除外条件、合格申�
 
 bun test の実行形態契約（単独実行・ファイル単体指定を含む）: bun test はリポジトリルートを cwd として実行し、テスト対象は `./` 付きパス指定で指定する。フル suite 正規形では 3 cwd 分割実行を行い、各分割の起動コマンドは `./` prefix 付きで、cwd はリポジトリルート（worktree 実行時は worktree root）とする。実行形態規律（集約）の全文は本節「3 cwd 分割実行」の記載に従う。
 
-QG-4 Final Acceptance Gate の bun test フル suite 正規形のうち、正規ランナー構成確認（前置ステップ）と分割実行の枠組みを記載する。3 cwd 分割実行は qg-4-full-suite-cwd-split.md、保存済み検証証跡からの解析以降は qg-4-fail-analysis.md を参照する。親文書は qg-4-final-acceptance.md である。
-
 full integrity suite 合格判定に用いる bun test フル suite の実行形態を、次のとおり正規形として確定する。本正規形の適用対象は、検証義務がリポジトリ全体の試験を要求する対象（試験範囲を安全に限定できない案件、利用者または正規契約による明示要求、正式リリースのリリース対象コミット）における QG-4 の full integrity suite 実行である。試験範囲を選択した case の検証にフル suite 正規形を一律適用せず、当該 case が要求する検証範囲の実行を正規の方法で行う。
 本契約は QG-4 の実行形態要件であり、実行環境の前提（worktree 構造的制約、依存パッケージ未伝播）は `agentdev-git-worktree` の worktree 構造的制約を参照する。
 フル suite の実行は「正規ランナー構成確認 → 分割実行」の順で行い、構成確認を最初の前置ステップとする。
