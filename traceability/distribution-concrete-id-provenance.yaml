@@ -204,8 +204,6 @@ links:
       - docs/requirements/REQ-027.md
     src/common/skills/agentdev-quality-gates/SKILL.md:
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-quality-gates/references/common-gate-contract.md:
-      - docs/requirements/REQ-096.md
     src/common/skills/agentdev-quality-gates/references/qg-1-definition-integrity.md:
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-quality-gates/references/qg-3-implementation-deviation.md:

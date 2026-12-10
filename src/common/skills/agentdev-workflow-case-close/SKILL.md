@@ -19,9 +19,9 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 | STEP-6 | worktree・ブランチ削除、同期・Capture・永続化・一時ファイル回収後に報告 | 本文 STEP-6 節 |
 | STEP-E1〜E6 | Epic 実行構成表から現在 Wave を処理（最終 gate を含む）。最終 Wave なら終了、それ以外は残 Wave を通知 | [references/epic-wave-close.md](references/epic-wave-close.md) |
 
-- **PR なし**: verify-only closure は case-run の SSoT コメントで QG-4 を評価し、コメント・検証結果が欠ける場合は完了しない。docs_chore は既存 commit で評価する。
+- **PR なし**: verify-only closure の QG-4 合否は agentdev-quality-gates に従い、case-run の SSoT コメントを判定根拠として評価する。コメント・検証結果が欠ける場合は完了しない。docs_chore は既存 commit で評価する。
 - **配布依存境界**: STEP-3-1 と STEP-E4-1 の双方で `check_distribution_boundary.ts` の同一 detector をマージ前に実行する。違反はマージ停止、Wave では当該子 Issue を `blocked` とする。
-- **試験義務**: リポジトリ全体が義務なら full integrity suite を機械受理される形で実行する。選択範囲では対象・結果・除外根拠を記録し、未実行・根拠なしの除外・0件成功扱いは完了を阻止する。
+- **試験義務**: 試験義務の完了阻止条件は QG-4 の合否判断（agentdev-quality-gates に従う）で判定する。full integrity suite は機械受理される形で実行し、選択範囲では対象・結果・除外根拠を記録する。
 - **終了判定**: 契約状態記録の残存、一時資材の回収、終了判定記録の扱いは [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) を適用する。当該実行の `.agentdev/tmp/` と（Wave では）Wave の一時成果物の残存がないことを終了条件にする。
 - **QG-4 独立再検査と実作業委譲**: 完了阻止条件、検査不能時の扱い、判断主体の保持は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を参照。
 
@@ -60,7 +60,7 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 - mergeable UNKNOWN ポーリングの停止条件: 上限超過時はマージへ進まず、機械工程 Script は warn と終了コード 2 で報告する
 - ファイル編集は対象 worktree に限定する（メインリポジトリ・他 worktree への変更禁止）
 - 配布物ゼロ汚染: 配布物の本文に REQ-ID・Decision ID・docs/ 参照・トレーサビリティ metadata を直書きしない（対応関係は traceability sidecar）
-- QG-1〜QG-4 の合否契約を弱めない。QG-4 の合否契約と独立再検査は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を正とする
+- QG-1〜QG-4 の合否契約を弱めない。QG-4 の合否は agentdev-quality-gates に従う
 
 ## 統合・クローズ工程の実作業委譲と判断主体保持
 
