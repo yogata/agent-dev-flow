@@ -34,7 +34,7 @@ rules:
 
 checks:
   - id: autogen-index-regeneration-diff
-    when: "Step 3-3（単一 Issue クローズ）および Step E5b 前段（Epic Wave クローズ）。generate_indexes.ts --dry-run で AUTOGEN block 再生成差分を検出する。差分あり（WOULD UPDATE 行を含む）場合は case-close を停止し case-run へ差戻す（再生成の実 commit は case-run が行う）。差分なしの場合のみ case-close を完了する。case-close 自身は索引ファイルを直接編集・commit しない。契約の詳細は case-close Design Step 3-3 参照"
+    when: "Step 3-3（単一 Issue クローズ）および Step E5b 前段（Epic Wave クローズ）。generate_indexes.ts --dry-run で AUTOGEN block 再生成差分を検出する。差分あり（WOULD UPDATE 行を含む）場合は case-close を停止し case-run へ差戻す（再生成の実 commit は case-run が行う）。ただし、機械工程（close_mechanical_steps.ts の autogen-regeneration-diff step）が差分を計測日行だけの反転と特定した場合は、対象ファイルの復元と次回再生成への引継ぎ警告を記録したうえで続行する（反転の特定は機械工程の分類結果によるものであり、手順側で dry-run 出力を目視判定しない。後段の整合性検査の失敗は従来どおり停止する）。case-close を完了できるのは、差分なし、または機械工程が計測日行だけの反転と特定して復元と引継ぎを記録した場合のみである。case-close 自身は索引ファイルを直接編集・commit しない。契約の詳細は case-close Design Step 3-3 参照"
     skill: repo-agentdev-integrity
 
 acceptance_gates:

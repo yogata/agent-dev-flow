@@ -1543,6 +1543,299 @@ function runSpec(runner: MechanicalRunner, spec: GateCommandSpec): CommandResult
   return runner.run({ command: spec.command, args: spec.args, cwd: spec.cwd, timeoutMs: spec.timeoutMs });
 }
 
+/**
+ * 再生成処理が計測日を書き込む追跡ファイル（AUTOGEN 索引再生成の投影 manifest）の
+ * 正規相対パスと計測日キー。計測日行だけの反転の例外は、このパス × このキーの
+ * 1 行置換と完全特定できた場合に限り適用し、別パス・別キーの日付変更は対象外とする。
+ */
+const AUTOGEN_MEASUREMENT_DATE_FILE_REL =
+  ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml";
+const AUTOGEN_MEASUREMENT_DATE_KEY = "generated_at";
+
+/**
+ * 計測日行だけの反転として機械判定する行の形式（`key: 日付` の同一キー行置換。
+ * 引用符の有無を許容し、日付以外の値・同一キーでない行は判定対象外）。
+ */
+const MEASUREMENT_DATE_KEY_LINE_PATTERN =
+  /^([A-Za-z][A-Za-z0-9_.-]*):\s*(["']?)(\d{4}-\d{2}-\d{2})\2\s*$/;
+
+/** 計測日行だけの反転の機械可読な識別記録（step 詳細と diff.autogenRegeneration の双方へ投影）。 */
+export interface AutogenMeasurementDateFlip {
+  /** 反転が発生した追跡ファイルの worktree 相対パス。 */
+  targetFile: string;
+  /** 置換された行のキー。 */
+  key: string;
+  /** 置換前の計測日（YYYY-MM-DD）。 */
+  measurementDateBefore: string;
+  /** 置換後の計測日（YYYY-MM-DD）。 */
+  measurementDateAfter: string;
+  /** 復元の記録（明示パス指定と確認結果）。 */
+  restore: {
+    pathspecs: readonly string[];
+    confirmed: boolean;
+    residualEntries: readonly string[];
+  };
+}
+
+interface AutogenRegenerationRecord extends Record<string, unknown> {
+  exitCode: number | null;
+  gateExecuted: boolean;
+  changedFiles: readonly string[];
+  changedDeclaredPaths: readonly string[];
+  changedUndeclaredPaths: readonly string[];
+  diffStat: string;
+  measurementDateFlip: AutogenMeasurementDateFlip | null;
+  continuation: { applied: boolean; reason: string | null } | null;
+  reason: string | null;
+}
+
+interface AutogenRegenerationStepContext {
+  input: CloseMechanicalInput;
+  runner: MechanicalRunner;
+  worktreeCwd: string;
+  steps: StepRecord[];
+  diff: Record<string, unknown>;
+  warnings: string[];
+  /** pre-merge-local-state-check と同一の状態取得（worktree の porcelain 出力）。 */
+  localStateStatus: CommandResult;
+  /** 再生成を commit できる PR が残っていない境界 close（PR なしまたは対象 PR マージ済み）。 */
+  committablePrAbsent: boolean;
+}
+
+interface AutogenRegenerationOutcome {
+  record: AutogenRegenerationRecord;
+  step: StepRecord;
+  flipDetected: boolean;
+  /** 後段の整合性検査の結果を待って引継ぎの最終化を行う候補。 */
+  continuationCandidate: boolean;
+}
+
+function splitPorcelainLines(stdout: string): string[] {
+  return stdout.split("\n").map((line) => line.replace(/\r$/, "")).filter((line) => line.length > 0);
+}
+
+function isUntrackedPorcelainEntry(entry: string): boolean {
+  return entry.startsWith("?? ");
+}
+
+function normalizeDiffPath(value: string): string {
+  return value.replace(/\\/g, "/");
+}
+
+interface NumstatEntry {
+  added: number;
+  deleted: number;
+  path: string;
+}
+
+/** numstat 出力の解析。1 行でも契約外の形式（非数・バイナリ表記・改行の欠落）は null（解析不能）。 */
+function parseNumstat(stdout: string): NumstatEntry[] | null {
+  const entries: NumstatEntry[] = [];
+  for (const line of splitPorcelainLines(stdout)) {
+    const match = line.match(/^(\d+)\t(\d+)\t(.+)$/);
+    if (!match) return null;
+    entries.push({ added: Number(match[1]), deleted: Number(match[2]), path: normalizeDiffPath(match[3] ?? "") });
+  }
+  return entries;
+}
+
+function extractChangedLinePairs(diffU0Stdout: string): { removed: string[]; added: string[] } {
+  const removed: string[] = [];
+  const added: string[] = [];
+  for (const rawLine of diffU0Stdout.split("\n")) {
+    const line = rawLine.replace(/\r$/, "");
+    if (line.startsWith("---") || line.startsWith("+++")) continue;
+    if (line.startsWith("-")) removed.push(line.slice(1));
+    else if (line.startsWith("+")) added.push(line.slice(1));
+  }
+  return { removed, added };
+}
+
+function parseMeasurementDateKeyLine(line: string): { key: string; date: string } | null {
+  const match = line.match(MEASUREMENT_DATE_KEY_LINE_PATTERN);
+  if (!match) return null;
+  return { key: match[1] ?? "", date: match[3] ?? "" };
+}
+
+/**
+ * AUTOGEN 再生成差分 step の本体。再生成の実行条件（追跡ファイルの未コミット変更が
+ * ある場合・状態取得不能時は再生成を実行せず停止）を検査してから gate を実行し、
+ * gate 実行直前直後で新たに変わった追跡ファイル（宣言パスの内外を問わない）を
+ * 差分判定と復元の対象にする。計測日行だけの反転と完全特定でき、再生成を commit
+ * できる PR が残っていない境界 close では、当該ファイルだけを明示パス指定で復元し、
+ * 引継ぎを機械可読に記録して継続候補とする（継続の最終化は後段の整合性検査の
+ * 結果を待って行う。後段の品質ゲートは短路しない）。それ以外の差分は従来どおり
+ * 復元と警告のうえ要判断で停止し、差分取得の失敗・解析不能・復元の不成立は fail とする。
+ */
+function runAutogenRegenerationDiffStep(context: AutogenRegenerationStepContext): AutogenRegenerationOutcome {
+  const { input, runner, worktreeCwd, steps, diff, warnings } = context;
+  const declaredPaths = (input.autogenDerivedPaths ?? []).map(normalizeDiffPath);
+  const record: AutogenRegenerationRecord = {
+    exitCode: null,
+    gateExecuted: false,
+    changedFiles: [],
+    changedDeclaredPaths: [],
+    changedUndeclaredPaths: [],
+    diffStat: "",
+    measurementDateFlip: null,
+    continuation: null,
+    reason: null,
+  };
+  const step: StepRecord = { name: "autogen-regeneration-diff", status: "fail", detail: record };
+  steps.push(step);
+  diff.autogenRegeneration = record;
+
+  const failStep = (reason: string): AutogenRegenerationOutcome => {
+    record.reason = reason;
+    step.status = "fail";
+    return { record, step, flipDetected: false, continuationCandidate: false };
+  };
+
+  // 再生成の実行条件。pre-merge-local-state-check と同一の状態取得を消費し、
+  // 取得不能（非 0 終了）・追跡ファイルの未コミット変更のいずれかがあれば
+  // 再生成を実行せず停止する（未追跡ファイルは対象外。扱いは従来どおり）。
+  if (context.localStateStatus.exitCode !== 0) {
+    return failStep("tracked-file-state-acquisition-failed");
+  }
+  const trackedChangeEntries = splitPorcelainLines(context.localStateStatus.stdout)
+    .filter((entry) => !isUntrackedPorcelainEntry(entry));
+  if (trackedChangeEntries.length > 0) {
+    return failStep("tracked-files-have-uncommitted-changes");
+  }
+
+  const gen = runSpec(runner, context.input.generateIndexesGate!);
+  record.exitCode = gen.exitCode;
+  record.gateExecuted = true;
+  if (gen.exitCode !== 0) {
+    return failStep("gate-execution-failed");
+  }
+
+  // 差分判定の対象は、gate 実行直前直後で新たに変わった追跡ファイル。
+  const postState = runner.run({ command: "git", args: ["status", "--porcelain"], cwd: worktreeCwd });
+  if (postState.exitCode !== 0) {
+    return failStep("post-gate-state-acquisition-failed");
+  }
+  const beforeEntryPaths = new Set(
+    splitPorcelainLines(context.localStateStatus.stdout)
+      .map((entry) => normalizeDiffPath(porcelainEntryPath(entry))),
+  );
+  const changedFiles: string[] = [];
+  for (const entry of splitPorcelainLines(postState.stdout)) {
+    if (isUntrackedPorcelainEntry(entry)) continue;
+    const filePath = normalizeDiffPath(porcelainEntryPath(entry));
+    if (filePath.length === 0 || beforeEntryPaths.has(filePath)) continue;
+    if (!changedFiles.includes(filePath)) changedFiles.push(filePath);
+  }
+  record.changedFiles = changedFiles;
+  record.changedDeclaredPaths = changedFiles.filter((filePath) => declaredPaths.includes(filePath));
+  record.changedUndeclaredPaths = changedFiles.filter((filePath) => !declaredPaths.includes(filePath));
+  if (changedFiles.length === 0) {
+    step.status = "pass";
+    return { record, step, flipDetected: false, continuationCandidate: false };
+  }
+
+  // 差分の増減内訳（両方向）の取得。取得失敗・解析不能は fail-closed。
+  const numstat = runner.run({
+    command: "git",
+    args: ["diff", "--numstat", "--", ...changedFiles],
+    cwd: worktreeCwd,
+  });
+  if (numstat.exitCode !== 0) {
+    return failStep("regeneration-diff-acquisition-failed");
+  }
+  const numstatEntries = parseNumstat(numstat.stdout);
+  if (
+    numstatEntries === null ||
+    numstatEntries.length !== changedFiles.length ||
+    numstatEntries.some((entry) => !changedFiles.includes(entry.path))
+  ) {
+    return failStep("regeneration-diff-unparseable");
+  }
+  record.diffStat = numstat.stdout.trim();
+
+  let flip: AutogenMeasurementDateFlip | null = null;
+  if (changedFiles.length === 1 && numstatEntries.length === 1) {
+    const sole = numstatEntries[0]!;
+    if (sole.path === changedFiles[0] && sole.added === 1 && sole.deleted === 1) {
+      const diffU0 = runner.run({
+        command: "git",
+        args: ["diff", "-U0", "--", changedFiles[0]!],
+        cwd: worktreeCwd,
+      });
+      if (diffU0.exitCode !== 0) {
+        return failStep("regeneration-diff-acquisition-failed");
+      }
+      const pairs = extractChangedLinePairs(diffU0.stdout);
+      if (pairs.removed.length !== 1 || pairs.added.length !== 1) {
+        return failStep("regeneration-diff-unparseable");
+      }
+      const beforeLine = parseMeasurementDateKeyLine(pairs.removed[0] ?? "");
+      const afterLine = parseMeasurementDateKeyLine(pairs.added[0] ?? "");
+      if (
+        beforeLine !== null &&
+        afterLine !== null &&
+        beforeLine.key === afterLine.key &&
+        beforeLine.date !== afterLine.date &&
+        changedFiles[0] === AUTOGEN_MEASUREMENT_DATE_FILE_REL &&
+        beforeLine.key === AUTOGEN_MEASUREMENT_DATE_KEY
+      ) {
+        flip = {
+          targetFile: changedFiles[0]!,
+          key: beforeLine.key,
+          measurementDateBefore: beforeLine.date,
+          measurementDateAfter: afterLine.date,
+          restore: { pathspecs: [changedFiles[0]!], confirmed: false, residualEntries: [] },
+        };
+      }
+    }
+  }
+  record.measurementDateFlip = flip;
+
+  // 復元は新たに変わったファイルだけを明示パス指定で行い、復元の不成立は fail。
+  const checkout = runner.run({
+    command: "git",
+    args: ["checkout", "--", ...changedFiles],
+    cwd: worktreeCwd,
+  });
+  if (checkout.exitCode !== 0) {
+    return failStep("restore-failed");
+  }
+  const restoreConfirm = runner.run({
+    command: "git",
+    args: ["status", "--porcelain", "--", ...changedFiles],
+    cwd: worktreeCwd,
+  });
+  if (restoreConfirm.exitCode !== 0) {
+    return failStep("restore-confirmation-failed");
+  }
+  const residualEntries = splitPorcelainLines(restoreConfirm.stdout);
+  if (flip !== null) {
+    flip.restore.confirmed = residualEntries.length === 0;
+    flip.restore.residualEntries = residualEntries;
+  }
+  if (residualEntries.length > 0) {
+    return failStep("restore-failed");
+  }
+
+  if (flip === null) {
+    step.status = "warn";
+    warnings.push("AUTOGEN derived files differ after regeneration (restore applied). Regenerate and include in the PR before merge");
+    return { record, step, flipDetected: false, continuationCandidate: false };
+  }
+
+  // 例外は再生成を commit できる PR が残っていない境界 close に限定する。
+  if (!context.committablePrAbsent) {
+    step.status = "warn";
+    record.continuation = { applied: false, reason: "committable-pr-required" };
+    warnings.push("AUTOGEN derived files differ after regeneration (restore applied). Regenerate and include in the PR before merge");
+    return { record, step, flipDetected: true, continuationCandidate: false };
+  }
+  // 継続候補。後段の整合性検査の結果を受けて最終化する（短路しない）。
+  step.status = "pass";
+  record.continuation = { applied: false, reason: null };
+  return { record, step, flipDetected: true, continuationCandidate: true };
+}
+
 function requireRunnerLedgerIo(runner: MechanicalRunner): CloseAcceptanceRecordIo {
   const writeTextFile = runner.writeTextFile;
   const mkdirRecursive = runner.mkdirRecursive;
@@ -1726,6 +2019,7 @@ export function runCloseMechanicalSteps(
         fail("the zero-target regular path requires a whole-scope traceability gate execution (--req must be absent)");
       }
     }
+    let resolvedPrState: string | null = null;
     if (input.prNumber < 1) {
       // PR を伴わない完了構成（verify-only closure・docs_chore 特例等の PR なし
       // 完了。prNumber 0 は PR 不在の合意表現）。merge 前提確認は PR を伴う完了
@@ -1773,6 +2067,7 @@ export function runCloseMechanicalSteps(
         runner.sleep(polling.intervalSeconds * 1000);
       }
       const mergePrerequisiteSatisfied = mergeable === "MERGEABLE" || prState === "MERGED";
+      resolvedPrState = prState;
       steps.push({
         name: "mergeable-polling",
         status: mergePrerequisiteSatisfied ? "pass" : "warn",
@@ -1907,28 +2202,18 @@ export function runCloseMechanicalSteps(
     }
 
 
+    let autogenOutcome: AutogenRegenerationOutcome | null = null;
     if (input.generateIndexesGate) {
-      const gen = runSpec(runner, input.generateIndexesGate);
-      const derivedPaths = input.autogenDerivedPaths ?? [];
-      let diffOutput = "";
-      if (gen.exitCode === 0) {
-        const gitDiff = runner.run({
-          command: "git",
-          args: ["diff", "--stat", "--", ...derivedPaths],
-          cwd: worktreeCwd,
-        });
-        diffOutput = gitDiff.stdout.trim();
-        if (diffOutput.length > 0) {
-          runner.run({ command: "git", args: ["checkout", "--", ...derivedPaths], cwd: worktreeCwd });
-          warnings.push("AUTOGEN derived files differ after regeneration (restore applied). Regenerate and include in the PR before merge");
-        }
-      }
-      steps.push({
-        name: "autogen-regeneration-diff",
-        status: gen.exitCode === 0 ? (diffOutput.length > 0 ? "warn" : "pass") : "fail",
-        detail: { exitCode: gen.exitCode, diffStat: diffOutput },
+      autogenOutcome = runAutogenRegenerationDiffStep({
+        input,
+        runner,
+        worktreeCwd,
+        steps,
+        diff,
+        warnings,
+        localStateStatus: status,
+        committablePrAbsent: input.prNumber < 1 || resolvedPrState === "MERGED",
       });
-      diff.autogenRegeneration = { exitCode: gen.exitCode, diffStat: diffOutput };
     }
 
     if (input.traceabilityGate) {
@@ -2046,6 +2331,22 @@ export function runCloseMechanicalSteps(
       observedFailCounts: input.integrityMachineAcceptance?.observedFailCounts ?? [],
       failureOrigins: input.integrityMachineAcceptance?.failureOrigins ?? [],
     };
+
+    // 計測日行だけの反転の引継ぎの最終化。後段の整合性検査が失敗している場合は
+    // 引継ぎ（継続と警告）を適用せず warn に退ける（後段の品質ゲートは短路しない）。
+    if (autogenOutcome?.continuationCandidate === true) {
+      if (machineAcceptance.accepted) {
+        const flip = autogenOutcome.record.measurementDateFlip;
+        autogenOutcome.record.continuation = { applied: true, reason: null };
+        autogenOutcome.step.status = "pass";
+        warnings.push(
+          `AUTOGEN regeneration changed only the measurement date line of the projection manifest (${flip?.measurementDateBefore ?? "?"} -> ${flip?.measurementDateAfter ?? "?"}); restored and handed over to the next regeneration (measurement-date-only flip)`,
+        );
+      } else {
+        autogenOutcome.record.continuation = { applied: false, reason: "later-integrity-gate-failed" };
+        autogenOutcome.step.status = "warn";
+      }
+    }
 
     if (input.epicBodyPath && input.epicChildStatusUpdates) {
       const epicBody = runner.readTextFile(input.epicBodyPath);
