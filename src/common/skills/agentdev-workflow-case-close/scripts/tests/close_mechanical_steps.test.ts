@@ -2806,14 +2806,14 @@ describe("不正JSON・部分実施・exitCode無視・セクション外チェ�
 // AUTOGEN 再生成差分 step（計測日行だけの反転の限定例外と再生成の実行条件）
 // ---------------------------------------------------------------------------
 
-/** 境界 close の実データ構成と同じ宣言パス群（投影 manifest を含まない 6 パス）。 */
+/** 合成パスで構成した宣言パス群の fixture（投影 manifest を含まない 6 パス）。 */
 const CASE_SIX_DECLARED_PATHS = [
-  "docs/INDEX.md",
-  "docs/decisions/INDEX.md",
-  "docs/requirements/INDEX.md",
-  "docs/designs/integrity/integrity-rule-catalog.md",
-  "docs/designs/integrity/rule-ownership.md",
-  "docs/designs/responsibilities/req-impact-map.md",
+  "derived/INDEX.md",
+  "derived/decisions/INDEX.md",
+  "derived/requirements/INDEX.md",
+  "derived/integrity/integrity-rule-catalog.md",
+  "derived/integrity/rule-ownership.md",
+  "derived/responsibilities/req-impact-map.md",
 ];
 
 const MANIFEST_REL = SKILL_PROJECTION_MANIFEST_REL;
@@ -2998,16 +2998,16 @@ describe("AUTOGEN 再生成差分 step（計測日行だけの反転の限定例
 
   test("反例: 複数ファイルの差分は引継ぎなしで要判断停止する", () => {
     const runner = boundaryFlipRunner({
-      postGateWorktreeStatus: ` M docs/requirements/INDEX.md\n M ${MANIFEST_REL}\n`,
-      numstatStdout: `1\t1\tdocs/requirements/INDEX.md\n1\t1\t${MANIFEST_REL}\n`,
+      postGateWorktreeStatus: ` M derived/requirements/INDEX.md\n M ${MANIFEST_REL}\n`,
+      numstatStdout: `1\t1\tderived/requirements/INDEX.md\n1\t1\t${MANIFEST_REL}\n`,
     });
     const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
     const record = expectJudgmentStopWithoutHandover(report);
     expect(record.measurementDateFlip).toBeNull();
-    expect(record.changedFiles).toEqual(["docs/requirements/INDEX.md", MANIFEST_REL]);
+    expect(record.changedFiles).toEqual(["derived/requirements/INDEX.md", MANIFEST_REL]);
     const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
     expect(checkoutCalls).toHaveLength(1);
-    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["docs/requirements/INDEX.md", MANIFEST_REL]);
+    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["derived/requirements/INDEX.md", MANIFEST_REL]);
   });
 
   test("反例: 対象 PR が開いている場合は計測日行だけの反転でも引継ぎを適用しない", () => {
@@ -3099,15 +3099,15 @@ describe("AUTOGEN 再生成差分 step（計測日行だけの反転の限定例
 
   test("反例: 対象ファイルとは別のパスの計測日行だけの変更は引継ぎなしで要判断停止する", () => {
     const runner = boundaryFlipRunner({
-      postGateWorktreeStatus: " M docs/requirements/INDEX.md\n",
-      numstatStdout: flipNumstat("docs/requirements/INDEX.md"),
-      diffU0Stdout: flipDiffU0("docs/requirements/INDEX.md"),
+      postGateWorktreeStatus: " M derived/requirements/INDEX.md\n",
+      numstatStdout: flipNumstat("derived/requirements/INDEX.md"),
+      diffU0Stdout: flipDiffU0("derived/requirements/INDEX.md"),
     });
     const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
     const record = expectJudgmentStopWithoutHandover(report);
     expect(record.measurementDateFlip).toBeNull();
     const checkoutCalls = runner.calls.filter((c) => c.command === "git" && c.args[0] === "checkout");
-    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["docs/requirements/INDEX.md"]);
+    expect(checkoutCalls[0]!.args.slice(2)).toEqual(["derived/requirements/INDEX.md"]);
   });
 
   test("反例: 対象ファイルの計測日キー以外の同一キー行の日付だけの変更は引継ぎなしで要判断停止する", () => {
@@ -3140,7 +3140,7 @@ describe("AUTOGEN 再生成差分 step（計測日行だけの反転の限定例
 
   test("実行条件: gate 実行前に宣言パスの 1 つに未コミット変更がある場合は再生成を実行せず停止する", () => {
     const runner = boundaryFlipRunner({
-      worktreeStatus: " M docs/requirements/INDEX.md\n",
+      worktreeStatus: " M derived/requirements/INDEX.md\n",
     });
     const report = runCloseMechanicalSteps(boundaryFlipInput(), runner);
     const step = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
