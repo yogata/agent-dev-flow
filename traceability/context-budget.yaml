@@ -63,9 +63,6 @@ implementation:
   src/common/skills/agentdev-issue-management/references/verification-and-history.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-learning-promote/references/pipeline-example.md:
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-workflow-backlog-auto/references/common-constraints.md:
     - REQ-125-013
     - REQ-125-016
@@ -182,12 +179,6 @@ implementation:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-intake-promote/references/resume-and-hitl-protocol.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-learning-promote/references/control-plane-and-resume.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-learning-promote/references/step4-review.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-phase-review/references/finding-categories.md:

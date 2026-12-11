@@ -8,7 +8,7 @@ implementation:
     - REQ-094-010
     - REQ-094-011
     - REQ-125-013
-  src/common/skills/agentdev-workflow-learning-promote/references/example.md:
+  src/common/skills/agentdev-workflow-learning-promote/references/capture-guide.md:
     - REQ-094-001
     - REQ-094-002
     - REQ-094-004
