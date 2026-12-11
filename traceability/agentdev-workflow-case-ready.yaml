@@ -90,6 +90,8 @@ implementation:
     - REQ-125-018
     - REQ-125-016
     - REQ-125-013
+    - REQ-125-025
+    - REQ-125-026
   src/common/skills/agentdev-workflow-case-ready/references/definition-acceptance.md:
     - REQ-061-003
     - REQ-061-032
