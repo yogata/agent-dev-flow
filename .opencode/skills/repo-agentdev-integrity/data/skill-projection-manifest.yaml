@@ -17,7 +17,7 @@
 # のみ実施し、worktree（junction 未伝播、REQ-018）では info で skip する。
 
 schema_version: 1
-generated_at: 2026-12-10
+generated_at: 2026-12-11
 
 skills:
   - agentdev-adopted-conventions

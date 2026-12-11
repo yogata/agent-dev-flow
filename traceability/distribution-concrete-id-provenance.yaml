@@ -52,24 +52,6 @@ links:
       - docs/decisions/DEC-076.md
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-030.md
-    src/common/skills/agentdev-workflow-case-ready/references/decision-acceptance.md:
-      - docs/designs/foundations/responsibility-boundaries.md
-      - docs/requirements/REQ-061.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-case-ready/references/definition-acceptance.md:
-      - docs/designs/foundations/responsibility-boundaries.md
-      - docs/requirements/REQ-061.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-case-ready/references/execution-structure.md:
-      - docs/designs/foundations/responsibility-boundaries.md
-      - docs/requirements/REQ-061.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-case-ready/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/designs/foundations/responsibility-boundaries.md
-      - docs/requirements/REQ-061.md
-      - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-case-revise/references/definition-revision.md:
       - docs/requirements/REQ-062.md
     src/common/skills/agentdev-workflow-case-revise/SKILL.md:
