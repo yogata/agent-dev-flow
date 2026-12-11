@@ -6,13 +6,13 @@ description: "inspect-docs workflow 本体。docs と配布物の意味整合性
 # inspect-docs workflow スキル
 
 inspect-docs workflow の実装本体である（backlog-auto stage 1 が Workflow Skill 連携で駆動する内部 workflow）。
-docs 全体（REQ/Decision/Design/guides/README）と配布物の意味整合性診断から、検出事項の `.agentdev/backlog/inspect/inbox/` 出力、`.agentdev/backlog/inspect/` 配下の git 永続化、完了報告までを診断工程として所有し、検出事項の分類と処分（inspect-promote。backlog-auto stage 2 inspect 系統の再開委譲先）を処分工程として所有する。
+適用プロジェクトの文書ルートの現行文書群（要件・Decision・Design・ガイド・README）と配布物の意味整合性診断から、検出事項の `.agentdev/backlog/inspect/inbox/` 出力、`.agentdev/backlog/inspect/` 配下の git 永続化、完了報告までを診断工程として所有し、検出事項の分類と処分（inspect-promote。backlog-auto stage 2 inspect 系統の再開委譲先）を処分工程として所有する。
 
-inspect-docs の呼出元は backlog-auto workflow（stage 1。診断工程。stage 2 は処分工程を再開委譲）であり、入出力契約・ガードレールは本スキルと inspect-docs Design が所有する（責務3層分化と1:N分割原則、検出と診断の要件〔命名統一・diagnostics 命名限定・inbox 出力と reject 即時削除〕）。処分工程の契約の正規情報源は内部 workflow の Design である inspect-promote Design である。
+inspect-docs の呼出元は backlog-auto workflow（stage 1。診断工程。stage 2 は処分工程を再開委譲）であり、入出力契約・ガードレールは本スキルが所有する（責務3層分化と1:N分割原則、検出と診断の要件〔命名統一・diagnostics 命名限定・inbox 出力と reject 即時削除〕）。処分工程の契約は本スキルの処分工程節とその詳細 reference が所有する。
 
 ## Workflow Skill の型と節の区分（担当 workflow 名: inspect-docs）
 
-本スキルは標準型の Workflow Skill であり、診断工程と処分工程（inspect-promote）を内部工程として併せ持ち、docs 横断診断と REQ 構造診断を公開知識節として併せ持つ（workflow-skill-model Design「Workflow Skill の公開知識節」節の例外）。
+本スキルは標準型の Workflow Skill であり、診断工程と処分工程（inspect-promote）を内部工程として併せ持ち、docs 横断診断と REQ 構造診断を公開知識節として併せ持つ（Workflow Skill モデルの公開知識節・内部工程の区分における例外構成）。
 
 - **公開知識節（workflow STEP を持たない）**: 「docs 横断診断の判断基準」「REQ 構造診断の判断基準」。他の Workflow Skill と Capability Skill から名レベルで参照される宣言的定義と判断基準のみを持ち、制御構造（STEP 順序、分岐、停止条件）を持たない
 - **内部工程（STEP を持つ）**: 診断工程と処分工程。開始条件、入出力、停止条件を工程単位で宣言する。診断工程は read-only-diagnostic 型と同じ節構成を持ち、STEP model の対象外である。処分工程は STEP model の resume point を持つ
@@ -23,7 +23,7 @@ inspect-docs の呼出元は backlog-auto workflow（stage 1。診断工程。st
 ## 診断工程（内部工程。STEP model 対象外）
 
 診断工程は検査対象を直接修正しない読み取りと診断結果の出力に限定する工程であり、read-only-diagnostic 型と同じ節構成を持つ。STEP model の対象外である。
-**開始条件**: 診断工程の実行開始（backlog-auto stage 1 からの駆動、または inspect-docs command の実行開始）。
+**開始条件**: 診断工程の実行開始（backlog-auto stage 1 からの駆動）。
 **停止条件**: 「診断工程の終了条件」節のとおり。
 
 - STEP ラベルは順序ラベルであり、resume point ではない。**STEP resume point / export / import を持たない**。
@@ -43,14 +43,14 @@ inspect-docs の呼出元は backlog-auto workflow（stage 1。診断工程。st
 
 - `.agentdev/backlog/inspect/inbox/inspect-docs-finding-*.md` の生成
 - `.agentdev/backlog/inspect/` 配下の変更に限る git commit/push（commit message: `chore(agentdev): capture inspect-docs finding`）
-- 検査対象（docs/、`.opencode/`）のファイル変更は行わない
+- 検査対象（適用プロジェクトの文書ルートの現行文書群、`.opencode/`）のファイル変更は行わない
 
 ## 3層責務（deterministic check / semantic diagnosis / finding disposition）
 
 | 層 | 担当 | 本スキルの位置づけ |
 |---|---|---|
 | deterministic check（機械的検査） | docs-check 等の機械検査レイヤ、決定的検証スクリプト | 対象外。機械的パターンマッチングで判定可能な検査を重複して保持しない |
-| semantic diagnosis（意味診断） | inspect-docs workflow（本スキルの診断工程）、skill 構造診断（本スキルの診断単位） | **本スキルの担当**。docs 体系の意味整合性を診断し検出事項として出力する |
+| semantic diagnosis（意味診断） | inspect-docs workflow（本スキルの診断工程）、skill 構造診断（本スキルの診断単位） | **本スキルの担当**。適用プロジェクトの文書体系の意味整合性を診断し検出事項として出力する |
 | finding disposition（検出事項の分類・採用） | inspect-promote workflow（本スキルの処分工程） | **本スキルの担当**。検出事項の分類・採用・保留・却下とユーザー承認を処分工程として処理する |
 
 ## 診断工程の制御平面（工程一覧）
@@ -60,10 +60,10 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 | STEP | 名称 | 開始条件 | 結果 | 詳細 reference |
 |---|---|---|---|---|
-| STEP-1 | スキャン対象の収集 | command 実行開始 | 収集済み対象一覧 | [references/scan-and-doc-diagnostics.md](references/scan-and-doc-diagnostics.md) |
-| STEP-2 | REQ 体系・文書種別別意味診断 | 対象一覧確定 | REQ/Decision/Design/guides/README の診断結果（診断担当への並列委譲と fan-in 統合後） | [references/scan-and-doc-diagnostics.md](references/scan-and-doc-diagnostics.md) |
-| STEP-3 | 配布物整合性検査・route 判定 | STEP-2 完了 | 配布物診断結果、docs-check route 候補、未処理 artifact 確認結果 | [references/distribution-check-and-output.md](references/distribution-check-and-output.md) |
-| STEP-4 | 検出事項出力・永続化・完了報告 | STEP-1〜3 の診断結果確定 | 検出事項ファイル、`.agentdev/backlog/inspect/` commit/push、完了報告 | [references/distribution-check-and-output.md](references/distribution-check-and-output.md) |
+| STEP-1 | スキャン対象の収集 | 診断工程の実行開始 | 収集済み対象一覧 | [references/diagnostic-workflow.md](references/diagnostic-workflow.md) |
+| STEP-2 | REQ 体系・文書種別別意味診断 | 対象一覧確定 | REQ・Decision・Design・guides・README の診断結果（診断担当への並列委譲と fan-in 統合後） | [references/diagnostic-workflow.md](references/diagnostic-workflow.md) |
+| STEP-3 | 配布物整合性検査・route 判定 | STEP-2 完了 | 配布物診断結果、docs-check route 候補、未処理 artifact 確認結果 | [references/diagnostic-workflow.md](references/diagnostic-workflow.md) |
+| STEP-4 | 検出事項出力・永続化・完了報告 | STEP-1〜3 の診断結果確定 | 検出事項ファイル、`.agentdev/backlog/inspect/` commit/push、完了報告 | [references/diagnostic-workflow.md](references/diagnostic-workflow.md) |
 
 ### 工程間の依存と分岐
 
@@ -81,16 +81,16 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 - **失敗担当の識別と再実行**: 委譲ごとに担当識別子で結果を回収し、失敗した診断担当だけを同一対象範囲・同一根拠一覧で再委譲する。親による全系統の全面再診断は行わず、失敗回避のための全体逐次化も行わない
 - **配布物診断は対象外**: 配布物整合性検査（STEP-3）は並列化の対象外であり、STEP-2 の fan-in 完了後に従来どおり実行する
 - **現行工程順序の維持**: 並列化は STEP-2 内の意味診断に限定する。STEP-1 → STEP-2 → STEP-3 → STEP-4 の工程順序と診断工程の節構成・冪等性は変更しない
-- **起動手段**: 診断担当の起動手段、待機、並列実行制御の具体は harness 責務であり、AGENTS.md（ハーネス選定）に従う
+- **起動手段**: 診断担当の起動手段、待機、並列実行制御の具体は harness 責務であり、harness の選定設定に従う
 
-担当分割表、委譲 prompt 要素、fan-in 手順、失敗再実行手順の詳細は [references/scan-and-doc-diagnostics.md](references/scan-and-doc-diagnostics.md) を参照する。
+担当分割表、委譲方式の選択、fan-in 手順、失敗再実行手順の詳細は [references/diagnostic-workflow.md](references/diagnostic-workflow.md) を参照する。
 
 ## 処分工程（inspect-promote）
 
-処分工程（inspect-promote）は `.agentdev/backlog/inspect/inbox/` の検出事項を分類（promote/defer/reject）し、採用した検出事項を `.agentdev/backlog/inspect/promoted/` へ保存、却下した検出事項を即時削除、見送りを inbox に残置する内部工程である。`--auto` 明示 opt-in 時は自動 promote 対象カテゴリに合致する検出事項を `.agentdev/backlog/intake/promoted/` へ自動投入する。呼出元は backlog-auto workflow（stage 2 inspect 系統）であり、stage 2 は本工程を再開委譲する。処分工程の契約の正規情報源は内部 workflow の Design である inspect-promote Design である。
+処分工程（inspect-promote）は `.agentdev/backlog/inspect/inbox/` の検出事項を分類（promote/defer/reject）し、採用した検出事項を `.agentdev/backlog/inspect/promoted/` へ保存、却下した検出事項を即時削除、見送りを inbox に残置する内部工程である。`--auto` 明示 opt-in 時は自動 promote 対象カテゴリに合致する検出事項を `.agentdev/backlog/intake/promoted/` へ自動投入する。呼出元は backlog-auto workflow（stage 2 inspect 系統）であり、stage 2 は本工程を再開委譲する。処分工程の契約は本スキルの処分工程節とその詳細 reference が所有する。
 **開始条件**: 処分工程の実行開始（inbox に未分類の検出事項が存在する。backlog-auto stage 2 からの再開委譲を含む）。
 **停止条件**: 「処分工程の終了条件」節のとおり。
-**STEP model resume point を持つ**: STEP-1〜STEP-8 の制御平面（STEP 一覧）と STEP 間の依存・分岐は [references/step-control-plane.md](references/step-control-plane.md)、各 STEP の詳細手順は [references/inbox-scan-and-classification.md](references/inbox-scan-and-classification.md)、[references/auto-promote-and-review.md](references/auto-promote-and-review.md)、[references/hitl-and-disposition.md](references/hitl-and-disposition.md) を参照する。
+**STEP model resume point を持つ**: STEP-1〜STEP-8 の制御平面（STEP 一覧）と STEP 間の依存・分岐、各 STEP の詳細手順は [references/disposition-workflow.md](references/disposition-workflow.md) を参照する。
 
 ### 入力
 
@@ -113,7 +113,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 ### resume protocol（STEP resume point と会話記憶非依存）
 
-- 各 STEP の再開点は永続状態から再構成する（`<foundations/durable-state-and-recovery>` Design の優先順位に従う）
+- 各 STEP の再開点は永続状態から再構成する（durable state を正とする優先順位。ファイル配置を正とし、自然言語の会話記憶に依存しない）
 - **検出事項ごとの分類確定状態の再構成**: inbox に残存する検出事項は未確定（STEP-3 分類から再開）、`.agentdev/backlog/inspect/promoted/` に保存済みの検出事項は promote 確定（再保存しない）、auto-promote-log 記載済みかつ `.agentdev/backlog/intake/promoted/inspect-auto-*.md` 投入済みは自動 promote 確定（再投入しない）、inbox から削除済みは reject 確定（復元しない）、inbox 残置かつ処理実行済み報告があるものは defer 確定
 - **HITL 承認状態**: 承認は処理実行（STEP-7）の完了状態から逆算して再構成する。処理実行が済んでいない検出事項は未確定と扱い、確定（STEP-6 の自律確定判定と HITL 確定）から再開する。自律確定項目にユーザー承認は存在しないため、再開時は判定基準に従い再判定する
 - 自然言語の前 STEP result のみに依存した再開を行わない
@@ -123,13 +123,13 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 - **HITL 承認必須**: 自動 promote 対象（`--auto`）と自律確定対象（次節の判定基準に従う）を除き、ユーザーの明示的な承認なしに採用済み成果物を生成しない（`POL-promoted-artifact-requires-approval`）
 - **reject は即時削除**: `archive/rejected/` への移動は廃止。即時削除以外の取扱を禁止し、reject 時の commit message に却下理由を含める（command 不変条件）
 - **defer は inbox 残置**: defer となった検出事項を `.agentdev/backlog/inspect/inbox/` から移動しない（command 不変条件）
-- **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は responsibility-boundaries Design（extension 経由）が定義する自動 promote 対象カテゴリに合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
+- **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は「自動 promote 対象カテゴリ」（設計詳細の分離基準違反〔high-specificity〕、構造的即時是正。詳細は [references/disposition-workflow.md](references/disposition-workflow.md)「STEP-4」節）に合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
 - **実行ログ**: `--auto` 実行の都度、投入対象、根拠を `.agentdev/backlog/inspect/promoted/auto-promote-log.md` に記録する（command 不変条件）
 - **adversarial-review は任意助言手段**: 必須工程、QG、承認ゲート、統制ゲートとして導入しない。呼出失敗時は silent skip を禁止し、従来フロー（HITL 確定）を維持する
 
 ### 自律確定の判定位置とHITLフォールバック
 
-判断確定の境界は共通原則（ADF判断アーキテクチャの確定権限3分類）に従う。自律確定可否の判定基準（人間判断への引き上げ条件の完全な一覧と promote 系への適用）は横断契約Design（responsibility-boundaries Design「HITL 判断確定原則」節、extension 経由で解決）が集約所有し、本スキルは判定表を重複保持しない。
+判断確定の境界は共通原則（確定権限3分類）に従う。自律確定可否の判定基準（確定権限3分類の判定表、人間判断への引き上げ条件の完全な一覧、失敗・停止理由の原因別処理、promote 系への適用）は本スキルの処分工程詳細 reference（[references/disposition-workflow.md](references/disposition-workflow.md)「STEP-6」節）に自完結して保持し、本節は判定表を重複保持しない。
 
 - **判定位置**: 分類・検証（STEP-3）と必要な adversarial-review（STEP-5）を経た後、取得可能な根拠から promote / defer / reject を正規契約からの導出または委譲された裁量の範囲で確定できる検出事項は、ユーザー承認なしで確定する（inspect-promote の自律確定と HITL 限定条項）
 - **部分自律確定**: 同一実行内に自律確定可能項目とユーザー判断必要項目が混在する場合、未決項目に依存しない項目を先行確定し、ユーザー判断必要項目のみ HITL 対象とする（inspect-promote の自律確定と HITL 限定条項）
@@ -149,20 +149,20 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 ### docs 横断診断の判断基準
 
-docs 全体（REQ/Decision/Design/guides/README）と配布物の意味整合性を横断的にスキャンして診断対象を特定し、専門診断単位へルーティングする判断基盤である。横断診断カテゴリ、共通証拠構造、共通 finding 出力契約、文書種別別診断へのルーティングを一次所有する。
+適用プロジェクトの文書ルートの現行文書群（要件・Decision・Design・ガイド・README）と配布物の意味整合性を横断的にスキャンして診断対象を特定し、専門診断単位へルーティングする判断基盤である。横断診断カテゴリ、共通証拠構造、共通 finding 出力契約、文書種別別診断へのルーティングを一次所有する。
 REQ 固有の SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT 診断は再定義せず REQ 構造診断（下記）へルーティングする。文章表層検査は各リポジトリの textlint 運用が担い、本節はこれを保持しない。診断は docs 横断の意味診断に限定し、検査対象を直接修正しない。修正案は route として提示し、実装、保存、自動整形は行わない。
 
-- **横断診断カテゴリとルーティング**: カテゴリ一覧、横断スキャン観点、ルーティング先、安定契約例外候補の抽出方針は [references/diagnostic-categories.md](references/diagnostic-categories.md)、ルーティング表と委譲規則は [references/diagnostic-routing.md](references/diagnostic-routing.md)、REQ 関連カテゴリの横断スキャン詳細は [references/req-related-categories.md](references/req-related-categories.md)、状態乖離 DRIFT の判定基準は [references/drift-categories.md](references/drift-categories.md)、配布物統合性の検査パターンとルーティング詳細は [references/distribution-integrity-category.md](references/distribution-integrity-category.md)
-- **共通証拠構造と finding 出力契約**: finding schema フィールド、severity 分類、信頼度、出力ファイル契約（`.agentdev/backlog/inspect/inbox/`）、NG 分類、source-of-truth priority、許可される副作用は [references/finding-output-contract.md](references/finding-output-contract.md)
-- **cleanup モデルへの適用経路**: document-model Design（extension 経由）「恒久基準と非規範情報の整理」の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、横断診断で cleanup 対象カテゴリに該当する記述を検出した場合は 6処置の候補を検出事項の推奨経路に併記して提示する。処置に伴う文書変更は行わない（診断専用）。cleanup モデルと処置契約の SSoT は document-model Design であり、本節は再定義しない
-- **実行主体分類の誤認**: docs 配下の記述は docs 横断診断の意味診断（基準の原本は document-type-responsibilities Design「実行主体分類の査読基準」）で、配布物（Command/Skill 記述）は skill 構造診断（下記の診断単位）の診断観点で扱う
+- **横断診断カテゴリとルーティング**: カテゴリ一覧、横断スキャン観点、ルーティング先、安定契約例外候補の抽出方針、REQ 関連カテゴリの横断スキャン詳細、状態乖離 DRIFT の判定基準、配布物統合性の検査パターン、ルーティング表と委譲規則の詳細は [references/cross-diagnostic-criteria.md](references/cross-diagnostic-criteria.md)
+- **共通証拠構造と finding 出力契約**: finding schema フィールド、severity 分類、信頼度、出力ファイル契約（`.agentdev/backlog/inspect/inbox/`）、NG 分類、source-of-truth priority、許可される副作用は [references/cross-diagnostic-criteria.md](references/cross-diagnostic-criteria.md)「finding 出力契約」節
+- **cleanup モデルへの適用経路**: 恒久基準と非規範情報の整理の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、横断診断で cleanup 対象カテゴリに該当する記述を検出した場合は 6処置の候補を検出事項の推奨経路に併記して提示する。処置に伴う文書変更は行わない（診断専用）。cleanup モデルと処置契約の正規基準はプロデューサ側の文書モデル規約が所有し、本節は再定義しない（概念名による参照）
+- **実行主体分類の誤認**: 適用プロジェクト文書の記述は docs 横断診断の意味診断で、配布物（Command/Skill 記述）は skill 構造診断（下記の診断単位）の診断観点で扱う
 
 ### REQ 構造診断の判断基準
 
 REQ参照ID整合性、第一参照導線、現行/廃止/世代境界、6観点診断（SPLIT、MERGE、MOVE、DUPLICATE、RETIRE、DRIFT）、未処理成果物確認、問題候補出力スキーマの判定基準と検出シグナルを提供する判断基盤である。検査対象を直接修正しない診断専用であり、判定ロジックの提供のみを行い、ファイル変更や成果物処理は行わない。
 
-- **判定基準の分割先**: REQ参照ID整合性確認、第一参照導線確認、現行/廃止/世代境界確認、Design分離基準違反検出、6観点診断（観点、検出シグナル、シグナルの意味評価）、未処理成果物確認、問題候補出力スキーマ7フィールドは [references/req-structure-review.md](references/req-structure-review.md)、配布物 ID 汚染検出と配布物統合性検出（構文健全性、文意保持、責務整合、NG 分類、docs-spec-rebuild-integrity Design 準拠）は [references/distribution-integrity-review.md](references/distribution-integrity-review.md)、Design 三層構造の整合性検出と HOW 除去後の acceptance-criteria 順位検証は [references/structure-consistency-review.md](references/structure-consistency-review.md)
-- **cleanup モデル（6処置）と6観点診断の別軸性**: 6観点診断（REQ 体系の構造的問題を検出する軸）と cleanup 6処置（非規範情報の整理処置を表す軸）は別軸である。両者の対応関係は document-model Design が正規所有し、本節は再定義しない。REQ 内の内部実装方式（cleanup モデルの対象カテゴリ）の残留は Design 分離基準違反の検出シグナルとして扱い、検出事項には cleanup 6処置の候補を推奨経路に併記できる。処置に伴う文書変更は行わない（診断専用）
+- **判定基準の分割先**: REQ参照ID整合性確認、第一参照導線確認、現行/廃止/世代境界確認、設計詳細の残留検出（Design分離基準違反）、6観点診断（観点、検出シグナル、シグナルの意味評価）、未処理成果物確認、問題候補出力スキーマ7フィールド、配布物 ID 汚染検出と配布物統合性検出、Design 三層構造の整合性検出と HOW 除去後の acceptance-criteria 順位検証は [references/req-structure-criteria.md](references/req-structure-criteria.md)
+- **cleanup モデル（6処置）と6観点診断の別軸性**: 6観点診断（REQ 体系の構造的問題を検出する軸）と cleanup 6処置（非規範情報の整理処置を表す軸）は別軸である。両者の対応関係はプロデューサ側の文書モデル規約が正規所有し、本節は再定義しない（概念名による参照）。REQ 内の内部実装方式（cleanup モデルの対象カテゴリ）の残留は設計詳細の分離基準違反の検出シグナルとして扱い、検出事項には cleanup 6処置の候補を推奨経路に併記できる。処置に伴う文書変更は行わない（診断専用）
 
 ## 診断単位: skill 構造診断
 
@@ -170,7 +170,7 @@ skill 構造診断は診断工程の内側に置く診断単位であり、独�
 
 ### 制約
 
-- ファイル変更（canonical docs、REQ/Decision/Design、Command/Skill/Template/Script）、Issue 作成、PR 作成、RU 保存、branch/ worktree 操作を行わない。許可される副作用は `.agentdev/backlog/inspect/inbox/inspect-skills-finding-{topic}.md` の生成、および `.agentdev/backlog/inspect/` 配下の git 永続化（commit/ push）のみ
+- ファイル変更（canonical docs、REQ・Decision・Design、Command/Skill/Template/Script）、Issue 作成、PR 作成、RU 保存、branch/ worktree 操作を行わない。許可される副作用は `.agentdev/backlog/inspect/inbox/inspect-skills-finding-{topic}.md` の生成、および `.agentdev/backlog/inspect/` 配下の git 永続化（commit/ push）のみ
 - 診断結果はセッション内テキストで提示する
 - 修正案は経路として提示し、実装、保存、自動整形は行わない
 
@@ -182,12 +182,11 @@ skill 構造診断は診断工程の内側に置く診断単位であり、独�
 
 ### 診断観点と判定基準の分割先
 
-- 診断観点の一覧（USE FOR 照合、Skill 分割候補、実行主体分類の誤認、gh 直接記述の委譲漏れ、Custom Tool 操作契約整合、廃止 REQ/Design 由来の記述残置、意味的診断、文章品質、決定的破損等）は [references/diagnostic-perspectives-catalog.md](references/diagnostic-perspectives-catalog.md)
-- 診断分類の定義は [references/diagnostic-classes.md](references/diagnostic-classes.md)
-- 実行主体分類の誤認の判定基準は [references/execution-subject-misclassification.md](references/execution-subject-misclassification.md)
-- Design 操作契約テーブルと操作契約実体のフィールド一致性は [references/spec-operation-contract-consistency.md](references/spec-operation-contract-consistency.md)
-- SKILL.md frontmatter `name:` バッククォート検出の判定基準は [references/skill-frontmatter-name-backtick.md](references/skill-frontmatter-name-backtick.md)
-- 意味的重複・矛盾・逸脱・欠落の判定基準と報告例は [references/semantic-diagnostic-perspectives.md](references/semantic-diagnostic-perspectives.md)、診断手順は [references/semantic-diagnostic-procedures.md](references/semantic-diagnostic-procedures.md)
+- 診断観点の一覧（USE FOR 照合、Skill 分割候補、実行主体分類の誤認、gh 直接記述の委譲漏れ、Custom Tool 操作契約整合、廃止 REQ・Design 由来の記述残置、意味的診断、文章品質、決定的破損等）と診断分類の定義は [references/skill-structure-criteria.md](references/skill-structure-criteria.md)
+- 実行主体分類の誤認の判定基準は [references/skill-structure-criteria.md](references/skill-structure-criteria.md)「実行主体分類誤認の判定基準」節
+- Custom Tool 操作契約テーブルと操作契約実体のフィールド一致性は [references/skill-structure-criteria.md](references/skill-structure-criteria.md)「Custom Tool 操作契約整合の判定基準」節
+- SKILL.md frontmatter `name:` バッククォート検出の判定基準は [references/skill-structure-criteria.md](references/skill-structure-criteria.md)「SKILL.md frontmatter `name:` バッククォート検出の判定基準」節
+- 意味的重複・矛盾・逸脱・欠落の判定基準、診断手順と報告例は [references/skill-structure-criteria.md](references/skill-structure-criteria.md)「意味的診断の判定基準」「意味的診断の手順と誤認パターン」節
 
 ### 判定ルール
 
@@ -201,11 +200,11 @@ skill 構造診断は診断工程の内側に置く診断単位であり、独�
 
 ### cleanup モデルへの適用経路
 
-document-model Design（extension 経由）「恒久基準と非規範情報の整理」の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、配布物に cleanup 対象カテゴリ（規範または非規範の地位が未宣言の references、移行証跡、リリース証跡等）に該当する記述を検出した場合は 6処置の候補を検出事項の推奨 route に併記して提示する。処置に伴うファイル変更は行わない（制約に従う）。cleanup モデルと処置契約の SSoT は document-model Design であり、再定義しない。
+恒久基準と非規範情報の整理の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、配布物に cleanup 対象カテゴリ（規範または非規範の地位が未宣言の references、移行証跡、リリース証跡等）に該当する記述を検出した場合は 6処置の候補を検出事項の推奨 route に併記して提示する。処置に伴うファイル変更は行わない（制約に従う）。cleanup モデルと処置契約の正規基準はプロデューサ側の文書モデル規約が所有し、再定義しない（概念名による参照）。
 
 ### NG 分類
 
-配布物整合性検査（docs-spec-rebuild-integrity Design 準拠）で検出した事項には以下の NG 分類を付ける。各分類の定義、後続対象は同 Design の NG 分類表に従う。
+配布物統合性検出で検出した事項には以下の NG 分類を付ける。各分類の定義、後続対象は公開知識節「docs 横断診断の判断基準」の finding 出力契約（NG 分類）に従う。
 
 | 分類 | 意味 |
 |------|------|
@@ -253,13 +252,18 @@ docs 横断診断と REQ 構造診断の判定基準は本スキルの公開知�
 ## 候補探索（独立探索手段）
 
 agentdev-traceability の coverage、impact、check を一般文書探索、構造診断、依存関係探索の用途に利用しない。
-詳細は [candidate-exploration.md](references/candidate-exploration.md) を参照。
+構造診断候補の探索と整理は、docs-check（利用可能な環境での実行結果の取り込み。機械的検査を本スキル内で再実装しない）、README 索引、正規成果物の直接読取、文字列検索等の既存手段で行う。
+候補には未解決参照、superseded 成果物への現行参照、参照先が取得できない記述、正規所有者のいない成果物、構造的重複候補を含む（診断工程 STEP-2 意味診断の入力）。
+収集した候補は診断工程の並列委譲に先立ち、診断担当ごとの対象範囲と根拠箇所（file:line 形式）へ整理し、委譲時に明示する（[references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0」節）。
+
+- 決定的検査（参照実在、委譲先 skill 実在、YAML 構文、必須 field）は docs-check と整合性ルール群が所有する。本スキルは探索で得た候補を未検証 evidence として意味診断の入力に利用し、構造診断と意味診断を区別する
+- SPLIT、MERGE、MOVE、DUPLICATE、RETIRE、DRIFT 等の意味判断を候補の構造情報だけから確定しない
 
 ## 共通制約
 
 - **診断工程は診断専用**: 診断工程で許可される副作用は `.agentdev/backlog/inspect/inbox/inspect-docs-finding-*.md` の生成と `.agentdev/backlog/inspect/` 配下の git 永続化のみ（command ガードレールの範囲。処分工程の副作用は「処分工程」節のとおり）
-- **source-of-truth priority**: 現行 REQ > 承認済み Decision > Design > guides の順で矛盾を判定する（command 不変条件）
-- **Design 参照は extension 経由**: document-model Design、docs-spec-rebuild-integrity Design 等の分類ポリシー・検査パターンは extension 経由で解決し、Design 内部パスを固定知識として参照しない
+- **source-of-truth priority**: 現行 REQ ＞ 承認済み Decision ＞ Design ＞ guides の順で矛盾を判定する（command 不変条件）
+- **分類ポリシー・検査パターンは自完結**: 文書分類ポリシーと配布物検査パターンは本スキル配下の判断基準として自完結して保持し、プロデューサ側文書の内部パスを固定知識として参照しない
 
 ## 診断工程の終了条件（termination）
 
@@ -270,7 +274,7 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 ## See Also
 
 - **`agentdev-authoring`**: 配布成果物のオーサリング基準
-- **`<workflows/workflow-skill-model>` Design**: Workflow Skill 固有契約の正規所有者（公開知識節と内部工程の併持の宣言方法を含む）
-- **inspect-docs command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）
-- **inspect-promote Design**: 処分工程（inspect-promote）の契約の正規情報源
-- **backlog-auto workflow**: 呼出元（stage 1 が診断工程を実行し、stage 2 の inspect 系統が処分工程を再開委譲する）
+- **`agentdev-workflow-backlog-auto`**: 呼出元（stage 1 が診断工程を駆動し、stage 2 の inspect 系統が処分工程を再開委譲する）
+- **`agentdev-project-extensions`**: project extension 読込（5セクション、fail-open）
+- **`agentdev-workflow-lifecycle`**: commit message 規約（reject 時の却下理由記載含む）
+- **`agentdev-git-worktree`**: ドメイン状態永続化プロシージャ（並列実行安全ステージング含む）

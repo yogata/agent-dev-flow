@@ -28,8 +28,8 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 
 ## 参照する references
 
-- `references/execution-subject-misclassification.md`（実行主体分類誤認の判定基準（REQ-010-010））
-- `references/spec-operation-contract-consistency.md`（Design 操作契約テーブル ↔ references/contracts.md フィールド一致性の判定基準、対象 Design 範囲、フィールド対応規則（REQ-010-011 / REQ-010-004 準拠））
+- `references/skill-structure-criteria.md`「実行主体分類誤認の判定基準」節（実行主体分類誤認の判定基準）
+- `references/skill-structure-criteria.md`「Custom Tool 操作契約整合の判定基準」節（Design 操作契約テーブル ↔ 操作契約実体 フィールド一致性の判定基準、対象範囲、フィールド対応規則）
 
 ## 現在の動作
 

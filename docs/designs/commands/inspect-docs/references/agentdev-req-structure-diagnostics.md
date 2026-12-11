@@ -31,7 +31,7 @@ inspect-docs コマンドの REQ 構造診断ロジックの知識ベースと�
 
 ## 参照する references
 
-- `references/req-structure-review.md`
+- `references/req-structure-criteria.md`
 
 ## 現在の動作
 
