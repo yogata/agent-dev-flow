@@ -29,7 +29,7 @@
 
 ### 入口の untracked domain state 検出と先行明示パス commit
 
-case-open 入口（STEP-1）で、当該 Case が消費する untracked domain state を検出し、Root Case 作成・削除操作に先立って明示パス commit で永続化する。req-define 実行契約では git コマンドを実行しないが、保存した draft ファイルを対象とする明示パス指定の commit は制約の対象外（許可）であり、req-define が draft の保存時永続化を担う。draft 以外の未追跡 domain state（引渡し対象 RU 等）の commit は git 実行権限を持つ後続工程の入口が担い、永続化の対を完結させる。draft/RU 削除は case-ready が git rm と明示パス commit を同一ステップで完結する Form Zero 契約で実行する。入口の先行 commit によりこの削除契約との対を担保する。本節の手順は STEP-2 / STEP-3 の前提整備の commit（Root Case 作成前）から参照される原本である。
+case-open 入口（STEP-1）で、当該 Case が消費する untracked domain state を検出し、Root Case 作成・削除操作に先立って明示パス commit で永続化する。req-define 実行契約では git コマンドを実行しないが、保存した draft ファイルを対象とする明示パス指定の commit は制約の対象外（許可）であり、req-define が draft の保存時永続化を担う。draft 以外の未追跡 domain state（引渡し対象 RU 等）の commit は git 実行権限を持つ後続工程の入口が担い、永続化の対を完結させる。本節の手順は STEP-2 / STEP-3 の前提整備の commit（Root Case 作成前）から参照される原本である。
 
 1. **検出**: `git status --short` で `.agentdev/drafts/`（要件doc）、`.agentdev/backlog/req-units/`（RU）の untracked 分を検出する。検出は当該 Case が消費する分（要件doc・引渡し対象 RU）に限定し、無関係な untracked ファイルを commit 対象に含めない
 2. **gitignore 状態の事前確認**: 検出したパスが git 管理対象であることを事前確認する（`.agentdev/integrity/reports/` 等の git 管理対象外パスは commit 対象としない）
@@ -48,8 +48,8 @@ case-open 入口（STEP-1）で、当該 Case が消費する untracked domain s
 - **Issue 節単位**: Issue 本文の節（【必須】セクション等）ごとに、必要節の生成・更新が完了しているかを照合する
 - **未完了分のみの検出**: 未完了の instruction・節のみを処理対象として検出し、完了済み部分の再生成を行わない（ファイル単位の近似照合で部分完了を見逃さない）
 
-Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前に対象セクションを現行原文と照合する（照合手順の正本は root-case-and-definition-package.md「手順 1.6: 対象セクションの適用直前照合」）。対象の一意性、旧文の期待件数、適用可能な変更であることを決定的に確認し、合意済み入力との差異があれば適用を中止して差し戻す。既存の Definition 保存内部責務（case-ready / case-revise）を通じて実施し、新しい適用経路は設けない。
-- **Definition 適用の再開**: 既存成果物の適用状態も instruction 単位で照合する。適用が中断・再開された場合、case-ready / case-revise の Definition 保存内部責務が書込み直前に対象セクション・anchor・旧文と適用先の現状を再照合し、一致しない状態へ古い本文を適用しない
+Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前には root-case-and-definition-package.md「手順 1.6: 対象セクションの適用直前照合」（正本）の照合を経る。
+- **Definition 適用の再開**: 既存成果物の適用状態も instruction 単位で照合する（書込み直前の再照合と適用は手順 1.6 と既存の Definition 保存内部責務〔case-ready / case-revise〕による）。
 
 ## Result
 
@@ -77,7 +77,3 @@ Definition の適用開始後も既存対象をファイル単位で再生成せ
 ## 関連 STEP
 
 - 次: STEP-2（root-case-and-definition-package）
-
-## 関連ガードレール（command 側で宣言、本 reference は詳細実装）
-
-- 不変条件（合意済み入力の反映、新規作成しない）

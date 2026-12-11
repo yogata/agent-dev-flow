@@ -118,16 +118,12 @@ SPLIT 要否の判断は担当エージェントの自律的意味評価で行�
 - **pass**: 5観点境界の確認が記録されており、case-specific risk が不在の場合は5観点確認の記録のみで充足、存在する場合は各 case-specific risk に対応する test strategy 項目が存在する。
 ## 委譲接続点
 
-QG-1 の検査をサブエージェントに委譲する場合:
-
-- サブエージェントは分類候補、測可能性判定候補、根拠のみを返す。
-- 親エージェントが pass/warn/fail を確定し、ドラフト反映判断を行う。
-- 具体的な委譲接続点は req-define/ case-ready / case-revise の各 Step（分類ゲート、Definition 保存ゲート等）を参照。
+サブエージェントは分類候補、測可能性判定候補、根拠のみを返し、親エージェントが pass/warn/fail を確定してドラフト反映判断を行う（SKILL.md「委譲接続点の尊重」）。具体的な委譲接続点は req-define/ case-ready / case-revise の各 Step（分類ゲート、Definition 保存ゲート等）を参照。
 
 ## 責務境界
 
 - QG-1 は**判定のみ**行う。ドラフト編集、Definition 保存は req-define/ case-ready / case-revise コマンドの責務。
-- QG-1 fail 時は正規所有工程（req-define 等の上流工程）への差し戻しを推奨アクションとして報告する（ADF 判断契約の失敗原因分類と品質ゲート所有境界の規定）。Gate は差し戻しの実行を所有せず、ドラフト修正自体は req-define の正規工程（人間判断を含む壁打ち対話）で行う（自動修正禁止）。
+- QG-1 fail 時は正規所有工程（req-define 等の上流工程）への差し戻しを推奨アクションとして報告する（品質ゲート所有境界の規定）。ドラフト修正自体は req-define の正規工程（人間判断を含む壁打ち対話）で行う（自動修正禁止）。
 ## See Also
 
 - SKILL.md（全 Gate 共通契約）

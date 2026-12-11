@@ -9,7 +9,7 @@
 
 ## Input Resolution
 
-1. SSoT 再構成: 要件doc（構造化 `draft-data`。`agreed_items`、`artifact_actions`、`operation_units`、`realization_actions`、`review_dispositions`、`case_open_hints`）
+1. SSoT 再構成: 要件doc（構造化 `draft-data`。フィールド構成は SKILL.md「入力」のとおり）
 2. identifier 保持: 対象 REQ 番号
 3. 最小 scalar: work_type、topic-slug
 4. runtime artifact: なし
@@ -32,7 +32,7 @@ Root Case 本文候補の生成を含む最初の docs 編集・GitHub 書込み
 Root Case の作成に先立って、入力 RU・要件doc draft・および当該要件定義に伴い生成された git 管理契約の状態記録（正規契約で git 管理対象と宣言される記録）に未追跡分がないことを確認し、残存する場合は STEP-1 の入口 commit 手順（handoff.md「入口の untracked domain state 検出と先行明示パス commit」節が正本。対応関係は repository top-level `traceability/` 配下 sidecar を参照）で commit して git 管理状態へ置く。
 
 1. 未追跡分の確認: STEP-1 の入口 commit 済み分を含め、この時点で残存する未追跡分の有無を、当該要件定義に伴い生成された前提整備対象全体で確認する（実装担当が選択した一部のみの確認では代替しない）
-2. 残存未追跡分の commit: STEP-1 の正本手順（明示パス指定、スイープ操作の禁止、Root Case 作成・削除操作への先行）に従い commit する
+2. 残存未追跡分の commit: STEP-1 の正本手順に従い commit する
 3. 未追跡分がない場合は確認結果を記録するのみとし、空 commit を作成しない
 
 #### preflight 設定検証（Root Case 確立の preflight）
@@ -52,9 +52,9 @@ GitHub Issue/PR を使用するリポジトリ種別のみ実施する。GitHub 
 2. Root Case のタイトルは合意済みの対象・目的から主題を生成し、SKILL.md の「Root Case と Issue のタイトル書式」節の書式に従う（Root Case は Case 接頭辞書式）
 3. 実行識別情報セクションを本文へ記録しない（Issue 本文には実行識別情報セクションを設けない。PR テンプレートのみが持つ）
 4. `review_dispositions` は本文へ全件転記しない。採用内容（accepted disposition）は本文の該当章（対象範囲、実現方針、完了条件の検証方法）へ反映し、必要な採否理由だけをコメントへ残す
-5. 起票前重複確認（冪等検索の前置）: Root Case の起票（手順 6 の issue_create）に先立って、`agentdev_gh` の issue_list で既存オープン Issue に同一主題の Root Case が存在しないことを確認する。検索は STEP-5 の冪等キー検索と同一の基準（topic_slug + 主題語 + 対象 REQ 番号の複数トークン検索、ヒット 0 件時は主題語 + REQ 番号による二段検証）を起票前に前置して実施する。先行実行・中断再開で既存 Root Case を検出した場合は当該 Issue を正規 Root Case として再利用し、重複起票しない
+5. 起票前重複確認（冪等検索の前置）: Root Case の起票（手順 6 の issue_create）に先立って、`agentdev_gh` の issue_list で既存オープン Issue に同一主題の Root Case が存在しないことを確認する。検索は STEP-5 の冪等キー検索（SKILL.md「冪等分岐」）と同一の基準を起票前に前置して実施する。先行実行・中断再開で既存 Root Case を検出した場合は当該 Issue を正規 Root Case として再利用し、重複起票しない
 6. 曖昧性が残らず Root Case を確立できる場合にのみ、`agentdev_gh` の issue_create で Root Case を作成する（VERIFY）
-7. `agentdev_gh` の issue_create の labels は Tool 契約上の必須フィールドであり、起票時は空配列以上を渡す。付与するラベル値の選択は任意である（検索・整理用ラベルの任意付与は値の選択を指し、フィールド存在を免除しない）。起票時の既定付与は設けず、呼出側が都度判断する。構造・役割ラベルの物理写像は Tool 内部の責務であり本手順の対象外である
+7. `agentdev_gh` の issue_create の labels は Tool 契約上の必須フィールドであり、起票時は空配列以上を渡す。付与するラベル値の選択は任意であり、起票時の既定付与は設けない。構造・役割ラベルの物理写像は Tool 内部の責務である
 8. Root Case 確立後の状態は open とし、実装開始を許可しない
 
 #### 並行 case-open の作業隔離
@@ -70,9 +70,9 @@ GitHub Issue/PR を使用するリポジトリ種別のみ実施する。GitHub 
 1. 要件行（REQ 変更後本文）、Decision、Design、Issue 構成案（`operation_units`、`case_open_hints` 由来）、受入条件一式を Case 単位で集約し Definition Package を生成する
 2. 手順 1.5〜4.6（artifact_actions 適用前検証、対象セクションの適用直前照合、トレーサビリティポリシー追随、ADF-COVERS 宣言追随、意味変更行の design 対応事前確認、traceability 実行手順、対応宣言の集合一致前置確認）を次節のとおり実施する
 3. Issue 構成案に物理削除を伴う docs-chore OU が含まれる場合、当該 OU の対象範囲に extensions、templates 等の実行時設定からの参照を明示的に含める。削除対象の参照先を事前確認し、OU 分割時は他 OU・実行時設定からの参照責務に隙間がないか検査する。checkExtensions 等の fan-in 事後検査は維持する
-4. `realization_actions` は Definition Package の構成要素として保持する（実現面変更方針の構造化ハンドオフの Decision）。case-open が execution contract を確定しない
+4. `realization_actions` は Definition Package の構成要素として保持する（実現面変更方針の構造化ハンドオフの Decision）
 5. 受け入れ義務の忠実性照合を実施する: 合意済み入力の必須受け入れ義務との照合を下記「受け入れ義務の忠実性照合」節の手順で実施する。抑止条件（欠落・縮小・反転の検出）と投影不完全の処置を完了するまで手順 6 へ進まない
-6. 生成した Definition Package を Root Case に関連付ける（Definition Package を独立した Issue 本文物項目として生成しない。所在は設計PRと case-ready の canonical 再取得経路から相関する）
+6. 生成した Definition Package を Root Case に関連付ける（所在は設計PRと case-ready の canonical 再取得経路から相関する）
 7. Definition Package の構成、索引・補助メタデータの具体形式は case-open / case-ready スキル間の正規仕様に従う
 
 #### 手順 1.5: artifact_actions 適用前検証
@@ -82,7 +82,7 @@ draft/RU の実測時点と適用時点の間で並行 merge 等により合意�
 1. 採番衝突検査: REQ 行 ID・Decision 番号の採番（max+1 割当て等）後に、適用時点の現行コーパスとの既存 ID 突合により衝突 0 件を確認する
 2. target 系パス実在検証: `artifact_actions` の target 系パスの実在とドメイン配置（designs/ 配下の適切なドメインディレクトリ）を確認する
 3. 可変メタデータ再実測: frontmatter の `updated` 等の可変メタデータは draft/RU 実測時点の値を引き継がず、適用時点で再実測・確定する
-4. content 完全性検証: update 系操作（REQ・Decision・Design とも）の content が対象セクション・対象行の全文を含む完全な content であることを、適用対象セクションの現行全文との突合で確認する。部分差分の適用により対象セクション内の既存記述を黙示的に削除しない。既存記述の欠落を検出した場合は適用を中止して要件doc・RU へ差し戻す
+4. content 完全性検証: update 系操作（REQ・Decision・Design とも）の content が対象セクション・対象行の全文を含む完全な content であることを、適用対象セクションの現行全文との突合で確認する。部分差分の適用により対象セクション内の既存記述を黙示的に削除しない
 5. 対応宣言集合一致検証: inline ADF-COVERS 宣言と traceability sidecar のロール付き関係宣言（artifact パス × role × 要件行 ID）の集合を適用前に両方向で突合し、一致を確認する。inline のみ・sidecar のみに存在する関係を差分として検出した場合は適用を中断して報告する（突合手順は `agentdev-traceability` を参照）
 
 いずれかの検証で差異を検出した場合は適用を中止して要件doc・RU へ差し戻し、非公式の補完を行わない。
@@ -93,11 +93,11 @@ append / update を既存文書へ書き込む直前に、組立時に使用し�
 
 #### 手順 2: トレーサビリティポリシー追随の確認
 
-REQ 行追加を伴う Definition Package 生成時、REQ 行の新設・追記を含む場合は、当該行のトレーサビリティポリシー（検証対応を任意とする要件行の明示登録）への追随要否を確認し、必要な policy エントリ追加を Definition Package の構成要素として含める。policy 編集は当該要件行の変更と同一の Definition 変更として扱うため設計PR経由以外の適用経路を取らない（直接 main へ適用しない）。policy 登録が不要と判断した場合は、その判断理由を Definition Package 構成案に記録する。
+REQ 行追加を伴う Definition Package 生成時、REQ 行の新設・追記を含む場合は、当該行のトレーサビリティポリシー（検証対応を任意とする要件行の明示登録）への追随要否を確認し、必要な policy エントリ追加を Definition Package の構成要素として含める。policy 編集は当該要件行の変更と同一の Definition 変更として扱うため設計PR経由以外の適用経路を取らない。policy 登録が不要と判断した場合は、その判断理由を Definition Package 構成案に記録する。
 
 #### 手順 3: Design の ADF-COVERS 宣言追随
 
-REQ 行変更（新規行の追加・移管・廃止等）を伴う場合、対象 REQ 行をカバーする Design の ADF-COVERS 宣言（design、implementation 役割）の追随要否を確認する。宣言の追加・更新が必要な場合は Definition Package の構成要素として含める。設計PRの作成前にトレーサビリティ check（`agentdev-traceability`）で当該 REQ 行の missing-design が 0 件であることを確認する（missing-design 0 件ゲート）。
+REQ 行変更（新規行の追加・移管・廃止等）を伴う場合、対象 REQ 行をカバーする Design の ADF-COVERS 宣言（design、implementation 役割）の追随要否を確認する。宣言の追加・更新が必要な場合は Definition Package の構成要素として含める（missing-design 0 件ゲートの実施は STEP-4 の PR 作成手順が担う）。
 
 #### 手順 4: 意味変更行の design 対応事前確認
 
@@ -113,7 +113,7 @@ REQ 行変更・対応宣言の追加・更新・移行を伴う Definition 適�
 
 #### 受け入れ義務の忠実性照合（STEP-3 実行時）
 
-既存文書を更新する `artifact_actions` は、適用直前に現行原文の対象見出しと旧文を照合する。見出しは完全一致で一意に特定し、旧文の期待件数も一致した場合だけ既存の case-ready / case-revise Definition 保存内部責務で適用する。差異または曖昧性があれば書込みを中止して要件doc・RU へ差し戻し、新しい適用経路を設けない。
+既存文書を更新する `artifact_actions` は、適用直前に手順 1.6 の照合（対象セクション・anchor・旧文と適用先の現状の照合）を経る。
 
 1. **照合対象の確定**: 合意済み入力（最新の RU・要件doc）から必須受け入れ義務（目的、対象範囲、禁止、対象外、受け入れ条件、必須検証義務）を列挙する。照合の起点は投影後の成果物ではなく最新の合意済み入力とする
 2. **忠実性照合（最新の合意済み入力起点）**: 列挙した各義務について、Definition Package（Root Case 本文候補を含む投影後成果物）の対応する記載を確認する。投影後の成果物だけの自己整合確認を忠実性確認の代替としない。欠落（義務に対応する記載がない）、縮小（義務の評価範囲・対象範囲が合意済み入力より狭い）、反転（義務と逆の意味の記載）を検出した場合は Root Case の確定・実行へ進まず、Definition Package の構成へ戻して該当箇所を修正する

@@ -26,45 +26,45 @@ canonical Definition との実変更を判定し、実変更がある場合の�
 
 #### extension rules の前置読込（最初の書込みより前）
 
-設計PR作成に伴う最初の docs 編集・PR 本文作成・GitHub 書込みに先立って、project extension（`.agentdev/extensions/skills/agentdev-workflow-case-open.yaml`）の rules を解決する（不在・破損時は `agentdev-project-extensions` の契約に従い標準動作を継続する）。rules が要求する前処理（推敲・lint 等）は各 rule の when 条件に従い、本 STEP 以降の最初の該当書込みの前に適用済みとする。rules の解決を最初の書込みの後段に配置せず、投稿後の遡及適用になる配置順序違反を発生させない。投稿後の検査（配布依存境界 checker、integrity 検査等）を前置規律の代替にしない。STEP-2 で rules を解決済みの再実行でも、書込み対象が変わった場合は再解決する。
+STEP-4 の最初の docs 編集・PR 本文作成・GitHub 書込みに先立って、STEP-2「extension rules の前置読込」と同一の手順で project extension の rules を解決する。投稿後の検査（配布依存境界 checker、integrity 検査等）を前置規律の代替にしない。STEP-2 で rules を解決済みの再実行でも、書込み対象が変わった場合は再解決する。
 
 #### 機械工程の script 呼び出し（prepare_definition_pr）
 
-STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、`generate_indexes`、明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（--changed）`、traceability check）は commit 済み HEAD に対して実行する（frontmatter updated と git log author date の突合型検査は、未 commit 変更が含まれる working tree では構造的に不一致となるため）。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約は本スキル配下 scripts/README.md が所有する。
+STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、`generate_indexes`、明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（--changed）`、traceability check）は commit 済み HEAD に対して実行する。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約は本スキル配下 scripts/README.md が所有する。
 
-1. 入力 JSON を組みて script を 1 回呼び出す: `bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json>`。入力 JSON には worktree root、Definition branch 名、base ref、Root Case 識別子、Definition 編集内容（対象パス・旧文・新文の完全一致一意指定）、品質ゲート実行仕様（省略は入力検証で拒否される）、判定対象 REQ 集合（traceabilityReqIds。traceability check の gate 実行範囲 `--req` 指定と同一集合であることを前提とし、欠落・空・形式不正・`--req` との不整合は入力検証で拒否される）、明示パス指定 stage 対象、commit message を含める。script の入力検証は各編集の newText の行構造（oldText から newText への行区切りの保全）を機械検証し、行区切りの連結など不合格の編集を含む入力は stderr と終了コード 1 で fail-closed に拒否する。この前置検証は後述の verbatim 包含突合を代替しない
-2. 報告 JSON を解釈する。報告は実行結果（工程別 step の成否）、差分（変更ファイル・HEAD）、警告、提案する Issue/PR 本文の4要素を持つ。終了コードは成功 0、要判断 2、失敗 1。script は処理を省略せず、失敗時は途中結果とともに非 0 で終了する。空の結果や既定値で成功扱いにしない
+1. 入力 JSON を組みて script を 1 回呼び出す: `bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json>`。入力 JSON には worktree root、Definition branch 名、base ref、Root Case 識別子、Definition 編集内容（対象パス・旧文・新文の完全一致一意指定）、品質ゲート実行仕様（省略は入力検証で拒否される）、判定対象 REQ 集合（traceabilityReqIds。traceability check の gate 実行範囲 `--req` 指定と同一集合とする）、明示パス指定 stage 対象、commit message を含める。不合格の編集を含む入力は script が fail-closed に拒否する（この前置検証は後述の verbatim 包含突合を代替しない）
+2. 報告 JSON（実行結果・差分・警告・提案する Issue/PR 本文）を解釈する。終了コードは成功 0、要判断 2、失敗 1。空の結果や既定値で成功扱いにしない
 3. 提案本文と報告内容の意味レビューはモデルが担当する。警告の重要度評価、実変更判定の確定、PR 作成の可否判断はモデルが行う
-4. 冪等再実行: script は既存 worktree を検出した場合は期待 branch 上のとき再利用し、別 branch のとき失敗を返す。再実行時は編集旧文の不在（適用済み）を失敗として報告するため、再実行前に報告 JSON と git 状態から適用済みの工程を確認し、不足分のみを入力 JSON に含める。worktree が clean（全編集の commit 済み）の再実行では stage-and-commit step が nothing-to-commit で終了コード 1 となり、後段の check_integrity・traceability check・提案本文生成は実行されない。この場合は適用済みを報告 JSON と git 状態で確認した上で、commit 済み HEAD への後段ゲートを main root 実体からの --root 指定で代替実行し、証拠を検証記録へ保存する
+4. 冪等再実行: 再実行時は編集旧文の不在（適用済み）を失敗として報告するため、再実行前に報告 JSON と git 状態から適用済みの工程を確認し、不足分のみを入力 JSON に含める。worktree が clean の再実行では後段の check_integrity・traceability check・提案本文生成は実行されないため、適用済みを報告 JSON と git 状態で確認した上で、commit 済み HEAD への後段ゲートを main root 実体からの --root 指定で代替実行し、証拠を検証記録へ保存する
 5. 新規 REQ/Decision ファイルを含む Definition 変更では、当該ファイルを script 呼び出しの前段で手動配置する。agentdev-git-worktree 標準手順（type=definition）による worktree 前置作成の後、node の writeFileSync による UTF-8 明示で worktree 内へ配置し、script の冪等再利用（branch 確認済み worktree 再利用）と整合して扱う。本手順は DefinitionEdit の入力契約を拡張せず、create 操作を追加しない
 
 #### 品質ゲート入力と検査証拠
 
-品質ゲート実行仕様の入力 JSON は、既知入力型と下位検査の契約から固定生成し、高価な検査と worktree 操作の開始前に既知 flag 契約（--req は REQ 行 ID の個別カンマ列挙のみで範囲構文は非対応、--profile は source と link、--root 等のパス引数は非空）に従って検証する。不正な値は検査を開始せず終了コード 1 で拒否し、未知 flag の汎用解釈器は作らない。checker・機械工程 script のパス引数の解決基点は起動時の作業ディレクトリ（cwd）であり repo root ではないため、gate spec のパス引数は絶対パスで構成する標準とし、checker 実行記録には root 等のパス引数の解決先（実測絶対パス）を明記する。報告 JSON の各 step detail には、標準出力・標準エラーの全文、終了コード、対象版（実行時点の HEAD）、実行条件を同じ検査実行から保存し、非ゼロ終了の整合性検査は証拠を保存した上で後続ゲートを実行しない（後続抑止の維持）。契約詳細は本スキル配下 scripts/README.md を参照する。
+品質ゲート実行仕様の入力 JSON は、既知入力型と下位検査の契約から固定生成し、高価な検査と worktree 操作の開始前に既知 flag 契約（--req は REQ 行 ID の個別カンマ列挙のみで範囲構文は非対応、--profile は source と link、--root 等のパス引数は非空）に従って検証する。不正な値は検査を開始せず終了コード 1 で拒否する。checker・機械工程 script のパス引数の解決基点は起動時の作業ディレクトリ（cwd）であり repo root ではないため、gate spec のパス引数は絶対パスで構成する標準とし、checker 実行記録には root 等のパス引数の解決先（実測絶対パス）を明記する。報告 JSON の各 step detail には、標準出力・標準エラーの全文、終了コード、対象版（実行時点の HEAD）、実行条件を同じ検査実行から保存し、非ゼロ終了の整合性検査は証拠を保存した上で後続ゲートを実行しない（後続抑止の維持）。契約詳細は本スキル配下 scripts/README.md を参照する。
 
 #### traceability check の gate 判定仕様と計測日収束
 
 - **gate 判定仕様**: traceability check の gate 判定は終了コードだけで決めず、報告 JSON の各 check status と完備性を確認する。対象 REQ 行を gate 入力に明示し、`completenessScope` が同じ集合であること、11 種 check の結果・summary・policy 状態が整合することを検証する。報告の欠落、不正、対象 scope の不一致、終了コードとの不整合、policy 未解決は fail-closed とする。
 
   - **Definition 段階の必須条件**: `missing-design` は対象 REQ 行について判定し、対象行の findings が 0 件なら pass、1 件以上なら fail とする。対象外 REQ 行の `missing-design` はこの Case の gate を変えない。対象行の missing-design が残る場合、既存 Definition と同じ行の対応が欠落している場合を含め、PR を作成せず Definition Package の設計対応を修正する。
-  - **後続段階へ引き継ぐ対応**: 対象 REQ 行の `missing-implementation` と `missing-verification` は checker の raw report 上で fail のまま保持する。Definition 段階では、両 check の findings が対象 REQ 行に限られ、報告の他の構造・policy 条件に異常がない場合に限り、それらを fail として記録したうえで case-run / case-close の未完了義務として列挙する。ケースごとの gate status は warn とし、この限定した結果だけを理由に設計PR を拒否しない。implementation 対応の作成・更新は case-run が担い、最終的な implementation / verification 完全性は case-close が検査する。`missing-implementation` / `missing-verification` の raw status を pass に書き換えず、対応宣言や verification policy の optional 登録を作成して不足を隠さない。
+   - **後続段階へ引き継ぐ対応**: 対象 REQ 行の `missing-implementation` と `missing-verification` は checker の raw report 上で fail のまま保持する。Definition 段階では、両 check の findings が対象 REQ 行に限られ、報告の他の構造・policy 条件に異常がない場合に限り、それらを fail として記録したうえで case-run / case-close の未完了義務として列挙する。ケースごとの gate status は warn とし、この限定した結果だけを理由に設計PR を拒否しない。`missing-implementation` / `missing-verification` の raw status を pass に書き換えず、対応宣言や verification policy の optional 登録を作成して不足を隠さない。
   - **その他の check**: `malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`policy-invalid`、`duplicate-inconsistencies`、`malformed-links`、`dangling-links` の fail は Definition 段階でもすべて blocking とする。missing-design 以外の fail を warn へ読み替えず、既存債務との対照救済を新規対象 REQ 行へ適用しない。
-  - **case-ready readiness との接続**: case-ready は、Design 対応と policy 有効性を ready 条件として検査する。missing-implementation / missing-verification は ready 拒否条件に含めず、case-run の対応作成・更新と case-close の最終完全性検査へ引き継ぐ。この gate consumption は checker の検査内容・status・policy を変更せず、工程別の結果消費のみを定める。
+  - **case-ready readiness との接続**: 後続段階での本結果の消費（ready 条件、missing-implementation / missing-verification の ready 拒否条件への不含有無）は case-ready 側の契約が所有する。この gate consumption は checker の検査内容・status・policy を変更せず、工程別の結果消費のみを定める。
 
-  対象行外の既存債務（corpus 全体の missing-implementation 等）が他の既存経路で gate fail を生じた場合の対照救済は、従来の契約に従う。対照救済は worktree HEAD と main HEAD の両方で check を実行し、findings が完全一致・差分 0 件であることを機械証明して本変更起因の検出悪化 0 件を根拠づけ、PR 作成可と判断する手順である。新規対象行の missing-implementation / missing-verification をこの救済へ読み替えず、raw failure を case-run / case-close の deferred obligations として記録する。証拠は PR 本文へ残す。
-- **計測日収束**: `generate_indexes` は commit 前配置で実行されるため、frontmatter `updated` の追随は commit author date からの導出の関係で 1 日遅れの値になり得る。計測日のずれを内容変更として扱わない。収束は script 内 step（`prepare_definition_pr.ts` の `measurement-convergence` step）として機械化済みであり、check_integrity 報告の req-updated-freshness NG を trigger 条件として、frontmatter updated の commit author date 追随と明示パス指定の補正 commit を script が同一 PR 内で完結する。trigger 条件が満たされない場合の既存一巡実行の挙動は変化しない。手動 contingency は本 step が fail した場合の救済経路として維持する
-- **generate_indexes 派生物の事後突合**: generate_indexes の派生物（索引類）は script 実行後に確定するため、stagePaths への事前包含は構造的に不能である。commit 後の changedFiles 事後突合と stagePaths 外派生物の明示パス指定による補正 commit を標準 contingency として扱う。本補正は既存の工程順序契約（check_integrity / traceability-check は commit 後実行、generate_indexes は commit 前配置維持）と矛盾しない
+  対象行外の既存債務（corpus 全体の missing-implementation 等）が他の既存経路で gate fail を生じた場合の対照救済は、従来の契約に従う。対照救済は worktree HEAD と main HEAD の両方で check を実行し、findings が完全一致・差分 0 件であることを機械証明して本変更起因の検出悪化 0 件を根拠づけ、PR 作成可と判断する手順である（新規対象行をこの救済へ読み替えない）。証拠は PR 本文へ残す。
+- **計測日収束**: 計測日のずれを内容変更として扱わない。収束（frontmatter updated の commit author date 追随と明示パス指定の補正 commit）は script 内 step（`prepare_definition_pr.ts` の `measurement-convergence` step）として機械化済みであり、手動 contingency は本 step が fail した場合の救済経路として維持する
+- **generate_indexes 派生物の事後突合**: generate_indexes の派生物（索引類）は script 実行後に確定するため、stagePaths への事前包含は構造的に不能である。commit 後の changedFiles 事後突合と stagePaths 外派生物の明示パス指定による補正 commit を標準 contingency として扱う
 
 #### artifact_actions 適用後の verbatim 包含突合と索引手動管理区間の件数照合（受入検査）
 
-- **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。再実行前に報告 JSON と git 状態から適用済み工程を確認し、不足分だけを処理する冪等再実行手順を維持する。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
+- **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
 - **索引手動管理区間の件数照合**: REQ 追加を伴う Definition Package 生成時は、要件索引の手動管理区間の件数記述の照合を初回の変更・検証範囲に含める。generate_indexes は AUTOGEN ブロックのみを更新し、ブロック外の本文に手動で記述された件数（例: AUTOGEN ブロック直後に続く「現行要件はN件である」等の記述）は更新しないため、REQ 追加で AUTOGEN 件数が変化した場合は手動管理区間の記述が旧件数のまま残り得る。script 実行後、AUTOGEN ブロック内の件数と手動管理区間の件数記述を機械検索で突合し、不一致を検出した場合は索引の明示パス指定補正 commit で手動管理区間を新件数へ追随させる。検出・補正・証跡を PR 本文の検証記録へ残す。件数不一致の残存を成功扱いにしない（fail-closed）
 
 #### worktree 実行時の junction 伝播状態確認（機械工程の前置）
 
 機械工程の script 呼び出しと品質ゲート実行の前に、worktree 内 `.opencode/` の実在構成を実測し、junction 伝播状態を確認する。
 
-1. worktree 内 `.opencode/skills/` の実在構成を実測する。git 管理対象の repo 検査基盤実体のみが存在し、`agentdev-*` junction は伝播しない（`.opencode/plugins/` の junction も未伝播）。確認結果は実行記録の環境ラベル（実行環境、junction 伝播状態、依存パッケージ状態）へ記録する
+1. worktree 内 `.opencode/skills/` の実在構成を実測する（`agentdev-*` junction は伝播しない）。確認結果は実行記録の環境ラベル（実行環境、junction 伝播状態、依存パッケージ状態）へ記録する
 2. junction 系 skill scripts を用いる検査は、`agentdev-git-worktree` references（worktree 構造的制約）「main root 実体 + --root 指定による読取系 checker 実行手順」節の汎用手順に従い、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行する
 3. 検査対象が 0 件に解決された実行を clean 扱いや検査省略として採用しない。checker 側の zero-targets 事前警告を含む出力を確認してから結果を採用する
 
@@ -72,7 +72,7 @@ STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ
 
 設計PRの merge 直前に実施する frontmatter `updated` 再実測（case-ready 側の品質検査手順）に先立ち、再実測対象範囲（変更を伴う docs ファイル群）を次の手順で特定する。
 
-1. 設計PRの変更ファイル一覧から docs 配下の変更対象ファイル群を抽出する（merge-base 起点 `git diff --name-only <baseRef>...HEAD` の抽出結果から docs 配下の変更対象ファイル群を取り出す。実変更のない Case では適用なし）
+1. 設計PRの変更ファイル一覧（merge-base 起点 diff）から docs 配下の変更対象ファイル群を抽出する（実変更のない Case では適用なし）
 2. PR 作成時点の対象範囲を盲信せず、merge 直前の branch HEAD（origin/main 取り込み済み）で対象範囲を再特定する。PR 作成後に追加・修正された docs 変更を対象範囲から漏らさない
 3. 特定した対象範囲と merge 直前 HEAD での再実測結果（frontmatter `updated` と設計PR 差分の一致）を受入側の品質検査へ引き継ぐ。再実測は commit 済み HEAD に対して実施し、未 commit 変更が残る working tree での代替実測を行わない
 
@@ -80,7 +80,7 @@ STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ
 
 1. head branch push（前段）: `git push -u origin definition/issue-{N}` を実行し、push 出力で remote branch 名と upstream 設定が意図した先であることを確認する。pr_create は remote に存在する branch を head とするため、push を pr_create より手前に位置させる
 2. 並行 case-open 実行時は、PR 作成前に STEP-2 の「並行 case-open の作業隔離」節の隔離検査（merge-base 起点 `git diff --stat "$MB" HEAD` による自 Case 差分検査、`git log --oneline "$MB"..HEAD` によるスタック構造判定、明示パス指定ステージ、1-writer 侵害検知時の早期断念）を実行する。origin/main 直指定の diff は merge-base 起点検査の代替にしない
-3. PR 作成は `agentdev_gh` の pr_create で行い、GitHub Draft PR ではない通常 Pull Request として作成する（draft 指定は公開契約に存在しない）。要求には対象識別（対象 Root Case Issue の番号を number で指定）を含める。対象識別を欠く要求は Tool が受理しない（GitHub 実装は対象を head branch で特定するため number は作成対象解決には使用しないが、要求への含めは公開契約の同一性のために必須）。PR 本文は script の提案本文を意味レビューした上で verbatim で記録する。実変更判定: Definition Package と canonical Definition の比較で差分が空の場合は実変更なし → PR を作成せず STEP-5 へ進む。実変更のない Case（bugfix / maintenance / docs_chore 等）では作成しない
+3. PR 作成は `agentdev_gh` の pr_create で行い、GitHub Draft PR ではない通常 Pull Request として作成する（draft 指定は公開契約に存在しない）。要求には対象識別（対象 Root Case Issue の番号を number で指定）を含める。対象識別を欠く要求は Tool が受理しない（要求への含めは公開契約の同一性のために必須）。PR 本文は script の提案本文を意味レビューした上で verbatim で記録する
 4. REQ 行変更（新規行の追加・移管・廃止等）を伴う設計PRでは、PR 作成前に Design の ADF-COVERS 宣言の追随反映を確認し、トレーサビリティ check で当該 REQ 行の missing-design が 0 件であることを確認する（missing-design 0 件ゲート。coverage `--req` による実測帰着確認を併用する。coverage は advisory・fail-open であり、check の判定を代替しない）。**宣言形式は design 役割タグ付きの ADF-COVERS 宣言を標準とする**。missing-design が残る場合は既存 sidecar の `design` セクションへの追加を標準の宣言先とする。宣言追随が Definition に含まれておらず missing-design が 0 件でない場合は PR を作成せず、Definition Package の構成へ戻して宣言追随を確定する。coverage `--req` のカンマ連結指定は複数 REQ 行の union の関係一覧を返し、行単位の design 対応帰着証明には使えない。行単位の確認は coverage 単行実行または check --req の missing-design findings による
 
 #### 投影不備判明時の正規訂正経路差し戻し（Definition 確定後）
@@ -96,17 +96,17 @@ Definition 確定後に投影不備（合意済み入力の必須受け入れ義
 冪等検出（既存 Root Case、既存設計PRの検出）は `agentdev_gh` の読み取り操作（issue_list、issue_read、pr_read 等）に依存する。`agentdev_gh` の読み取り操作が失敗（Tool 異常、API エラー）し、冪等検出が完了できない場合、検出自体を放棄せず次の手順で継続する。
 
 1. **切替判定**: 読み取り操作の失敗を検知した場合、同一操作を1回再試行する。再試行でも失敗する場合に gh CLI へ切替する（単発の timeout・一時的 API エラーで即切替しない）
-2. **切替範囲の限定**: gh CLI による切替は**読み取り専用の検出**（`gh issue list`、`gh issue view`、`gh pr list`、`gh pr view` 等）に限定する。書込み操作（作成、更新、クローズ、merge）を gh CLI で代替しない（GitHub I/O の正規経路は Custom Tool `agentdev_gh` に限定する契約を維持する）
+2. **切替範囲の限定**: gh CLI による切替は**読み取り専用の検出**（`gh issue list`、`gh issue view`、`gh pr list`、`gh pr view` 等）に限定する。書込み操作（作成、更新、クローズ、merge）を gh CLI で代替しない
 3. **検出基準の不変性**: gh CLI で検出した結果も、`agentdev_gh` で検出した場合と同一の冪等キー基準で解釈する。切替により再利用判定・重複生成判定の基準を変えない
 4. **切替の記録**: 切替理由（失敗した操作と失敗内容）、使用した gh CLI コマンド、検出結果を検証記録（実行記録）へ残す
 5. **切替後も検出不能な場合**: gh CLI でも検出が完了しない場合は検出不能として報告し停止する。検出不能のまま既存成果物の有無を確認せずに新規生成へ進むことは、重複生成を誘発するため行わない
 
 ### STEP-5: 冪等再実行確認
 
-1. 冪等キーで既存成果物を検出する: 既存 Root Case、既存設計PR。検索は複数トークン（topic_slug + 主題語 + 対象 REQ 番号）で実施し、ヒット 0 件時は主題語 + REQ 番号による二段検証で再検索する（`agentdev-issue-management` の search トークン選択性指針・二段検証を参照）
-2. 検出した成果物を再利用し、重複生成しない。Root Case の重複は STEP-2 で、設計PRの重複は STEP-4 で排除する
+1. 冪等キーで既存成果物を検出する: 既存 Root Case、既存設計PR。検索は SKILL.md「冪等分岐」の冪等キー基準で実施する（`agentdev-issue-management` の search トークン選択性指針・二段検証を参照）
+2. 検出した成果物を再利用し、重複生成しない
 3. 不足分だけを処理する: Root Case が存在し設計PRが存在しない場合は STEP-4 の手順で PR のみ作成する。Root Case が存在しない場合は STEP-2 から実行する。両者とも存在する場合は新規生成を行わない
-4. 再利用判定はファイル単位の存在確認で近似しない。同一ファイル内に複数の instruction・複数の Issue 節が混在する成果物（Root Case 本文、Definition Package 等）は、委譲 prompt の instruction 単位、Issue 本文の節単位（【必須】セクション等）で完了度を照合し、未完了の instruction・節のみを処理対象として検出する（ファイル単位の近似照合で部分完了を見逃さない）
+4. 再利用判定は handoff「引き継ぎ時の完了度照合」節の単位（instruction 単位・Issue 節単位）で完了度を照合し、未完了分のみを処理対象として検出する（ファイル単位の近似照合で部分完了を完了扱いにしない）
 5. 重複生成がないことを確認し、結果を記録する
 6. 横断依存検査（後述）を実行し、警告の提示記録または検出不能報告を完了報告へ含める
 
@@ -114,19 +114,18 @@ Definition 確定後に投影不備（合意済み入力の必須受け入れ義
 
 本節が横断依存検査の比較手続きの本文を所有する単一の所在であり、case-ready は本節への委譲指示により本検査を利用する（case-ready 固有の実行手順は case-ready 側が持つ）。検出源の限定、スキャン範囲、検出条件、警告時の挙動の契約は本節に従う。
 
-- **検出源の限定**: draft の `artifact_actions` が宣言する変更対象成果物パスと、未クローズ Case 群の宣言（Issue 本文の execution contract 系セクションが宣言する変更対象成果物）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わず、対象範囲を再決定しない
+- **検出源の限定**: draft の `artifact_actions` が宣言する変更対象成果物パスと、未クローズ Case 群の宣言（Issue 本文の execution contract 系セクションが宣言する変更対象成果物）に限定する。合意済み宣言以外の読み取りを行わない
 - **スキャン範囲**: 未クローズ Case 群の全体とする。時間窓による狭域化はしない
 - **機械的比較の実行**: 検出源を検査入力 JSON に組み、本スキル配下の共有エンジン（`scripts/src/inspect_cross_dependencies.ts`）を `bun` で実行する（投影先パスから実行する。worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従う。入力 JSON の構成は `scripts/README.md` 参照）
 - **検出条件**: 2 以上の Case 間で変更対象成果物の同一パスが重複する場合、警告として投入者に提示する
 - **警告時の挙動**: エラーではなく警告とし、投入者（HITL）へ (1) 先行整備 Case の切り出し提案、(2) 既存 Case への登録責務の割り当て、(3) このまま並行投入、の選択肢を提示する。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では警告検出時の判断を decision_context による親判断解決へ委譲する
-- **警告のみでの阻止禁止**: 警告のみで Root Case の確立を自動阻止しない。警告の提示記録を完了報告へ含める
 - **検出源取得不能時**: 未クローズ Case 群の取得に失敗した場合は比較を省略せず、検出不能として報告する（検査入力の `source_failures` に失敗を記録し、報告の `detection_unavailable` に出力する）
 - **Epic 経路の委譲境界**: draft の構成ヒント（`case_open_hints`）が Epic 構成を示す投入では、同一投入内（Epic 配下 Wave 内）の重複検出は Wave 重複前置検出（case-ready の前置検出契約）へ委譲し二重検査としない。Epic をまたぐ Case 間の重複は本検査が検出対象とする
-- **冪等再実行時の再提示**: 再実行時も本検査を再実行し、警告を再提示する（エンジンは同一入力から同一の報告を返す）
+- **冪等再実行時の再提示**: 再実行時も本検査を再実行し、警告を再提示する
 
 ### issue_list の絞り込み規律
 
-STEP-5 の冪等検出（既存 Root Case・既存設計PR検出、横断依存検査の未クローズ Case 群取得）で issue_list を使用する場合、search トークンは検索対象を実効的に絞り込める選択性を持つ語（冪等キー語、REQ 番号、topic_slug 等）を用い、同一バッチ兄弟 Case 本文に頻出する相互参照トークン（兄弟 Case の RU 番号等）を単独の絞り込み根拠にしない（`agentdev-issue-management` の search トークン選択性指針と上限到達時 contingency を参照）。
+STEP-5 の冪等検出（既存 Root Case・既存設計PR検出、横断依存検査の未クローズ Case 群取得）で issue_list を使用する場合、冪等キー語・REQ 番号・topic_slug 等の選択的トークンを用い、兄弟 Case 本文に頻出する相互参照トークン（兄弟 Case の RU 番号等）を単独の絞り込み根拠にしない（選択性指針と上限到達時 contingency の正は `agentdev-issue-management`）。
 
 ## Result
 
@@ -135,7 +134,7 @@ STEP-5 の冪等検出（既存 Root Case・既存設計PR検出、横断依存�
 - head branch push 結果（実変更時のみ。push 済み HEAD hash と remote branch 名、refspec 確認済み）
 - 並行 case-open 実行時の PR 作成前隔離検査結果（自 Case 差分のみの確認、スタック検出時は差分再構成救済の実施）
 - 冪等確認結果（既存成果物の再利用、重複生成なし、不足分のみ処理）
-- 横断依存検査結果（警告の提示記録、または検出不能報告。警告のみで Root Case の確立は阻止しない）
+- 横断依存検査結果（警告の提示記録、または検出不能報告）
 - 投影不備判明時の差し戻し結果（判明時のみ。非公式補完を行わないことの確認、不備内容の記録、正規の訂正経路への差し戻し）
 
 ## Evidence

@@ -78,7 +78,7 @@ unresolved 処理の一般形（恒久的統制ゲート化しない、既存 HI
 
 ## Completion Verification
 
-- 発動時: unresolved なユーザー判断事項が残っていないこと（残る場合は Root Case 作成へ進まない）。skip 時: skip 条件該当の根拠が記録義務に従い記録されていること
+- 発動時: unresolved なユーザー判断事項が残っていないこと。skip 時: skip 条件該当の根拠が記録義務に従い記録されていること
 
 ## Resume-Idempotency
 
