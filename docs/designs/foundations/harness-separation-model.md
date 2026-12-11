@@ -101,7 +101,7 @@ bg task API、実行エージェント選定、実行担当サブエージェン
 - `SKILL.md`: 業務ワークフロー契約（result 4状態契約、test-fix ループ、worktree 隔離、Findings 配置等）
 - `references/`: 起動方法など harness 固有のノート（実行制御パラメータの数値は持たない。ファイル構成は SKILL.md の条件分岐表が正）
 
-`agentdev-workflow-req-define` も同じ分離モデルに従い、アーキテクチャ助言の相談の契約を `SKILL.md` に、起動方法の詳細を `references/architecture-review-delegation.md` に置く。
+`agentdev-workflow-req-define` も同じ分離モデルに従い、アーキテクチャ助言の相談の契約を `SKILL.md` に、起動方法の詳細を `references/flow-and-constraints.md` に置く。
 
 ## v4 Harness/Backend adapter 境界への接続
 

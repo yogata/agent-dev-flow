@@ -47,7 +47,7 @@ export const ASSEMBLY_CHECKER = {
   },
 } as const;
 
-/** 結果に影響する参照対象の識別（Design「組立検査証拠の同一実行内引継ぎ」節）。 */
+/** 結果に影響する参照対象の識別（組立検査証拠の同一実行内引継ぎ契約）。 */
 export type ResultAffectingReferences = {
   heading_match_rule: string;
   scan_scope: string;

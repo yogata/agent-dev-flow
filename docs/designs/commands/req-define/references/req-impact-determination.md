@@ -91,8 +91,8 @@ backlog-review が付与する `tentative_classification`（現行の暫定分�
 
 #### agentdev-workflow-req-define SKILL 連携
 
-上記手順の詳細（質問運用ルール、分析フレーム選択基準）は `agentdev-workflow-req-define` SKILL（共通原本 `src/common/skills/agentdev-workflow-req-define/SKILL.md`。実行時投影先は `.opencode/skills/agentdev-workflow-req-define/`）の「質問運用ルール」「要件分析観点」セクションに反映する。
-本 Design は手順の要件を定義し、SKILL は実装詳細を定義する（原本 src → 配置先 .opencode の文書間投影規則に準拠）。
+上記手順の詳細（質問運用ルール、分析フレーム選択基準）は `agentdev-workflow-req-define`（共通原本 `src/common/skills/agentdev-workflow-req-define/`）の「質問運用ルール」（references/steps-dialogue-and-investigation.md）と「分析フレーム選択基準」（references/analysis-viewpoints.md）の節に反映する。
+本 Design は手順の要件を定義し、当該 Workflow Skill は実装詳細を定義する。
 
 ### 記述単位・寿命の判定項目追加
 
