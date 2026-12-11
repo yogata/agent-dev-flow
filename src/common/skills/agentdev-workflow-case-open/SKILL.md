@@ -24,8 +24,8 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 ## 副作用
 
 - Root Case 作成、設計PR作成（Custom Tool `agentdev_gh` 経由。VERIFY は Tool 内部）
-- 前提整備の commit（Root Case 作成前）: 未追跡分は明示パス指定で commit（スイープ禁止）。手順は STEP-1 の正本手順と [root-case-and-definition-package](references/root-case-and-definition-package.md)（sidecar 対応関係は repository top-level `traceability/` 配下）
-- deviation capture 保存: 実観測した deviation を `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote` へ委譲し、Split Rule に従い `.agentdev/backlog/intake/` または `.agentdev/backlog/learning/` へ保存（git 永続化は明示パス指定）
+- 前提整備の commit（Root Case 作成前）: 未追跡分は明示パス指定で commit（スイープ禁止）。手順は STEP-1 の正本手順と [root-case-and-definition-package](references/root-case-and-definition-package.md)
+- deviation capture 保存: 「STEP-6 の要点」に従い `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote` へ委譲保存
 - worktree root 配下以外を編集しない（case-open command の worktree 隔離に従う）
 
 ## 制御平面（STEP 一覧）
@@ -56,7 +56,7 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 
 ### 再開プロトコル（resume protocol）
 
-- 再開点は永続状態（draft-data、Root Case Issue、設計PR、capture 成果物）から再構成し、再実行時は冪等キーで既存を検出して再利用する
+- 再開点は永続状態から再構成し、再実行時は冪等分岐の冪等キーで既存を検出して再利用する
 
 ### 終了条件（termination）
 
@@ -91,7 +91,7 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 ## 横断依存検査の契約要点
 
 - 検査エンジン（`scripts/src/inspect_cross_dependencies.ts`）は STEP-5 比較の単一実装であり、case-ready 完全性ゲートも同一実装を共有する（重複実装禁止）。比較手続きの本文は本スキル配下の 1 箇所（[definition-pr-and-idempotency](references/definition-pr-and-idempotency.md) の「横断依存検査」節）に置く
-- 警告のみで Root Case の確立を自動阻止しない。取得不能時は省略せず検出不能として報告する（警告時の判断は投入者への選択肢提示、case-auto 配下では decision_context による親判断解決へ委譲）
+- 警告のみで Root Case の確立を自動阻止しない（警告時の判断と検出不能時の扱いは [definition-pr-and-idempotency](references/definition-pr-and-idempotency.md) の「横断依存検査」節に従う）
 
 ## トレーサビリティ能力の利用
 
@@ -106,7 +106,7 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 - `agentdev-issue-management`（Issue 操作安全手続き）、`agentdev-workflow-templates`（テンプレート選定）、`agentdev-workflow-lifecycle`（引き継ぎ停止判定・work_type・ラベル付与）
 - Custom Tool `agentdev_gh`: GitHub I/O 境界（issue_create、pr_create、comment_create）
 - `agentdev-adversarial-review`（review 呼出）、`agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote`（deviation capture 委譲）、`agentdev-git-worktree`（並列実行安全ステージング）、`agentdev-project-extensions`（extension 読込、fail-open）
-- 定型状態確認集約（本スキル配下 `scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認を 1 回の実行で構造化 JSON サマリへ集約する読取専用の単一実装（gh 引数は読取サブコマンドの許可リストに限定。script 契約は本スキル配下 scripts/README.md）。case-run・case-close・backlog-review・req-define も同一実装を共有する（重複実装禁止）
+- 定型状態確認集約（本スキル配下 `scripts/src/collect_status_summary.ts`）: 定型確認の読取専用の単一実装。script 契約（集約内容・gh 許可リスト）は本スキル配下 scripts/README.md。case-run・case-close・backlog-review・req-define も同一実装を共有する（重複実装禁止）
 
 ## 共通制約
 
