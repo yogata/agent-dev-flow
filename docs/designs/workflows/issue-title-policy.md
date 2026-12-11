@@ -94,7 +94,7 @@ ADF が起票する Issue タイトルの具体書式を所有する単一参照
 本 Design への参照接続を維持する配布面（各面の変更は実現面の責務。本 Design は参照先の一覧を所有する）:
 
 - case-open: references/root-case-and-definition-package.md（Root Case 起票）
-- case-ready: references/execution-structure.md（Epic 確定・子 Issue 作成）
+- case-ready: SKILL.md の「STEP-5: 実行構造確定」節（Epic 確定・子 Issue 作成。Root Case と Issue のタイトル書式は case-open SKILL.md の同名節への名レベル参照）
 - workflow-templates: SKILL.md のテンプレート選定ルール（本文テンプレートはタイトルを規定しない旨と参照）
 - 追跡Issue起票: agentdev-issue-management SKILL.md
 - 読取・書込の安全手順: agentdev-issue-management references/issue-operation-safety.md

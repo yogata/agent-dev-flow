@@ -1,87 +1,51 @@
 # 検証ゲート、ready 遷移、クリーンアップ、冪等再実行（STEP-6 / STEP-7）
 
-トレーサビリティ完全性ゲート、Root Case の ready 遷移、draft / RU 削除、main 同期確認、冪等再実行の実行時詳細である。
-
 ## STEP-6: 検証ゲートと ready 遷移
 
-### トレーサビリティ完全性ゲート
+### トレーサビリティ完全性ゲートの例外手順
 
-- 実行対象 REQ の全対象要件行について、Design 対応が 1 件以上存在し、トレーサビリティポリシーが有効であることを確認する
-- 確認は `agentdev-traceability` の check（Design 対応・トレーサビリティポリシー有効性のゲート判定）を用いる。実行失敗、空結果の場合は正規成果物（対応宣言コーパス）の直接読取で代替する（fail-open）。代替読取でも Design 対応 0 件の行が特定できない場合は検出不能として報告し、ready へ遷移しない
-- required 行の verification 対応欠落（missing-verification）は本ゲートの ready 拒否条件に含めない。verification 対応の作成・更新は case-run が担い、対応完全性の最終検査は case-close の QG-4 が担う
-- 対象要件行に Design 対応 0 件の行（missing-design）または policy 不正が残る場合は ready へ遷移させず、該当行一覧と停止理由を報告する
+- 確認は `agentdev-traceability` の check を用いる。実行失敗・空結果時は対応宣言コーパスの直接読取で代替する（fail-open）。代替読取でも Design 対応 0 件の行が特定できない場合は検出不能として報告し ready へ遷移しない
+- 対象要件行に Design 対応 0 件の行（missing-design）または policy 不正が残る場合は ready へ遷移させず、該当行一覧と停止理由を報告する。required 行の verification 対応欠落（missing-verification）は本ゲートの ready 拒否条件に含めない
 
-### 横断依存検査（ゲート横断次元）
+### 横断依存検査（case-ready 固有の実行手順）
 
-共通契約の正規所有はワークフロー契約 Design「Case 投入時の横断依存検査契約」節である。本節は case-ready 側（トレーサビリティ完全性ゲート）の実行手順を定める（case-ready 実行契約 REQ の横断依存検査行に対応する）。比較手続きは case-open スキル配下の共有エンジン（単一実装）を利用し、本スキル側で重複実装しない。
+本節は case-ready 固有の実行手順を定める（比較手続きの委譲は SKILL.md STEP-6 どおり）。
 
-- **検出源**: canonical Definition（確定済み execution contract）と未クローズ Case 群の宣言（Issue 本文の execution contract 系セクション）に限定する。スキャン範囲は未クローズ Case 群の全体とする
-- **機械的比較**: 検出源を検査入力 JSON に組み、共有エンジン `bun .agents/skills/agentdev-workflow-case-open/scripts/src/inspect_cross_dependencies.ts` を実行する
-- **検出条件**: (a) 変更対象成果物の同一パス重複、(b) 同一共有領域（トレーサビリティポリシー、AUTOGEN 対象索引、対応関係領域等）への未登録行の重複需要
+- **検出源と範囲**: canonical Definition（確定済み execution contract が宣言する変更対象成果物と対象要件行）と未クローズ Case 群の宣言（Issue 本文の execution contract 系セクション）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わない。スキャン範囲は未クローズ Case 群の全体とする
+- **検出条件**: (a) 変更対象成果物の同一パス重複、(b) 2 以上の Case の対象要件行が同一共有領域（トレーサビリティポリシー、AUTOGEN 対象索引、対応関係領域等）への未登録行を含む重複需要
+- **入力の構成規律**: Epic 化済み Root Case の検査では入力の epic_ref に当該 Epic の識別子を設定する（null は誤り）。対応関係領域の file_paths は traceability sidecar と design 対応 inline 宣言ファイルの和集合で構成する。入力 JSON の置き場所は `agentdev-workflow-case-open` scripts README「検査入力 JSON の置き場所指針」節に従う
 - **警告時の挙動**: エラーではなく警告とし、先行整備の選択肢を投入者（HITL）へ提示する。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では decision_context による親判断解決へ委譲する
-- **ready 遷移判定への非影響**: 横断検査の警告は ready 遷移判定を変更しない（ゲートの警告提示と ready 遷移条件の既存ゲート意味論は維持）。警告の提示記録を完了報告へ含める
-- **検出源取得不能時**: 比較を省略せず検出不能として報告する（検査入力の `source_failures` と報告の `detection_unavailable` による）
-- **冪等再実行時の再提示**: 再実行時も本検査を再実行し、警告を再提示する（エンジンは同一入力から同一の報告を返す）
-
-検出源の限定、共有領域の解決、Epic 経路の委譲境界、検査入力 JSON の構成規律（epic_ref 設定、対応関係領域の file_paths 和集合等）の詳細は [cross-dependency-and-cleanup-details.md](cross-dependency-and-cleanup-details.md) を参照する。
+- **ready 遷移判定への非影響**: 警告の提示記録を完了報告へ含める。検出源取得不能時は比較を省略せず検出不能として報告する。再実行時も本検査を再実行し警告を再提示する。Epic 経路の Wave 内重複は STEP-5 の重複前置検出へ委譲し二重検査としない
 
 ### docs 文言期待テスト影響確認（Definition 品質検査）
 
-Definition 変更が docs 文言を期待するテスト（リポジトリ固有の checker fixture を含む）に影響するかを確認する Definition 品質検査の確認項目である。確認対象、確認方法、対応境界（テスト本体を本検査で修正しない）、記録要件の詳細は [cross-dependency-and-cleanup-details.md](cross-dependency-and-cleanup-details.md) を参照する。影響の有無の判定と根拠を完了報告へ含める。
-
-### ready 遷移
-
-- 実行準備条件を満たした場合のみ Root Case を ready に遷移させる
-- 実行準備条件: canonical Definition 確定、Decision 受理評価完了（受理不能な proposed が残らない）、execution contract 確定、実行構造確定、検証ゲート合格
-- 遷移の反映は Root Case 本文の「Case 状態と次工程」セクション更新で行う。次工程は case-run とする
+Definition 変更が docs 文言を期待するテスト（リポジトリ固有の checker fixture を含む）に影響するかを確認する。変更で変化する docs 文書の見出し・文言・構造を抽出し、それらを期待するテスト・fixture の有無を検索する。テスト更新は実現面の変更であり realization_actions 経由で case-run へ割り当てる。影響の有無の判定と根拠を完了報告へ含める。
 
 ## STEP-7: draft / RU 削除と同期確認
 
 ### draft / RU 削除（機械工程の script 呼び出し）
 
-- 削除（canonical 再取得後の draft / RU の `git rm` と明示パス指定 commit）は、工程別 script `scripts/src/accept_definition_checks.ts`（phase: canonical-and-cleanup、removalPaths に削除対象を指定）の呼び出しで実行する。script は fetch と ff-only merge による canonical 再取得、`git rm`、明示パス指定 commit を実行し、報告 JSON（実行結果・差分・警告・提案本文）を stdout へ返す。契約の正は case-ready Design「機械工程の script 呼び出し契約」節である
-- 成功後に draft（`.agentdev/drafts/req-draft-*.md`）と RU（`.agentdev/backlog/req-units/RU-*.md`）を削除する
-- blocked、failed、中断した場合は draft / RU を保持する
-- **Form Zero**: 削除（`git rm`）と明示パス指定 commit は script 内の同一工程で完結し、削除と commit の間に別操作（staging の追加変更、他ファイルの stage 等）を挟まない。削除対象は明示パス指定であり、スイープ操作（`git add -A` 等）は行わない。手順の参照先は `agentdev-git-worktree` references `git-common-procedures.md` 手順 3（既存のまま）である
-- **削除操作の前置確認と分岐検出接続**: 削除操作の実行前の 3 点確認（削除対象パスの実在確認、git rm 失敗時のステージ確認、履歴操作前の状態確認）と、script の報告 JSON の canonical-reacquisition step detail に出力される分岐検出結果（`divergence`、`detectionUnavailable`）の接続手順の詳細は [cross-dependency-and-cleanup-details.md](cross-dependency-and-cleanup-details.md) を参照する。script は分岐を自動解消せず、解消は `agentdev-git-worktree` の「Squash merge 後分岐ハンドリング手順」（git-common-procedures.md）に接続して行う
+- 削除対象は draft（`.agentdev/drafts/req-draft-*.md`）と RU（`.agentdev/backlog/req-units/RU-*.md`）。canonical 再取得後の削除（`git rm` と明示パス指定 commit）は、script `scripts/src/accept_definition_checks.ts`（phase: canonical-and-cleanup、removalPaths に削除対象を指定）の呼び出しで実行する
+- **Form Zero**: 削除と commit は script 内の同一工程で完結し、その間に別操作を挟まない。スイープ操作（`git add -A` 等）は行わない
+- **削除操作の前置確認**: 実行前に（1）削除対象パスの実在確認（実在しないパスを含めない）、（2）git rm 失敗時は後続操作へ進まず `git status --short` でステージ汚染を確認してから再試行、（3）履歴操作の前に tracked / untracked の状態を確認し、削除ステージが別 commit に混入しないことを確認する
+- **canonical 再取得失敗時の分岐検出接続**: script の報告の分岐検出結果は検出事実の確認に留める。script は分岐を自動解消せず、解消は `agentdev-git-worktree` references `git-common-procedures.md`「Squash merge 後分岐ハンドリング手順」に接続して行う。独立変更に該当する場合は自動 rebase・自動 reset を行わずユーザー判断を要求する。分岐検出が理由付きで検出不能と報告された場合は比較不能として扱い、記録を含めて呼び出し元の判断へ報告する
 
 ### 設計側 worktree・ローカル設計系ブランチの削除
 
-- 設計PR を merge した Case では、merge 完結後に draft / RU 削除と同一の lifecycle 位置で設計側 worktree（`.worktrees/{N}-definition`）とローカル設計系ブランチ（`definition/issue-{N}`）を削除する。削除手順は `agentdev-git-worktree` の手順（worktree 削除手順と、squash merge 後の条件付き `-D` 判定を含むローカルブランチ削除手順）に従う。遠隔の設計系ブランチは削除せず、GitHub の deleteBranchOnMerge 自動削除に委譲する
-- 実変更なしで設計PR が存在しない Case では、この削除も作成も行わない（draft / RU 削除のみ実行する）
-- 削除に失敗した場合は警告表示して停止する（残存対象と削除再実行の再開条件を報告する）
+設計PR を merge した Case では、merge 完結後に draft / RU 削除と同一の lifecycle 位置で設計側 worktree（`.worktrees/{N}-definition`）とローカル設計系ブランチ（`definition/issue-{N}`）を削除する（削除手順は `agentdev-git-worktree` に従う）。遠隔の設計系ブランチは削除せず GitHub の deleteBranchOnMerge に委譲する。実変更なしの Case ではこの削除も作成も行わない。削除に失敗した場合は警告表示して停止する（残存対象と再開条件を報告）。
 
 ### main 同期確認
 
-- draft / RU 削除後に main ブランチの作業ディレクトリとリモートの同期を確認する
-- 永続化または同期操作の前に `git branch --show-current` で current branch が `main` であることを確認する。確認手順は `agentdev-git-worktree` references `worktree-operations.md`「git 操作の前置確認」の「commit 前の current branch 確認」を参照する
-- 不一致を検出した場合は停止する（同期状況と差分を報告）
-
-## 冪等再実行
-
-再実行時は不足分だけを処理する:
-
-- merge 済み Definition（設計PR）を再利用し、merge を巻き戻さない
-- 既存 Child Issue を再利用し、重複生成しない
-- 既存 Wave / 依存構造を再利用し、重複確定しない
-- Decision の受理記録（accepted 遷移済み）を再利用し、重複する状態遷移や承認記録を生成しない
-- execution contract 確定済みの Root Case 本文は現行値を検証し、差分がある場合のみ更新する
-- 冪等キーの具体形は case-open / case-ready Design の冪等性節を参照する
+draft / RU 削除後に main ブランチの作業ディレクトリとリモートの同期を確認する。永続化または同期操作の前に `git branch --show-current` で current branch が `main` であることを確認する。不一致を検出した場合は同期状況と差分を報告する。
 
 ### GitHub I/O 失敗時の gh CLI 切替継続手順（冪等再実行の再利用検出）
 
-冪等再実行の再利用判定は `agentdev_gh` の読み取り操作に依存する。読み取り操作が失敗した場合、切替判定（1回再試行後に切替）、切替範囲の限定（**読み取り専用の検出**に限定し、書込み操作を gh CLI で代替しない）、検出基準の不変性（同一の冪等キー基準で解釈）、切替の記録、切替後も検出不能な場合の停止（検出不能のまま新規生成へ進まない）の手順は [cross-dependency-and-cleanup-details.md](cross-dependency-and-cleanup-details.md) を参照する。
+再利用判定は `agentdev_gh` の読み取り操作に依存する。読み取り操作が失敗した場合: 同一操作を 1 回再試行し、失敗継続時に gh CLI へ切替する。切替は読み取り専用の検出に限定し、merge、Issue 更新、draft / RU 削除の git 永続化等の書込み操作を gh CLI で代替しない。切替後も同一の冪等キー基準で解釈する。切替理由、使用したコマンド、検出結果を検証記録へ残す。切替後も検出不能な場合は報告して停止し、検出不能のまま新規生成へ進まない。
 
 ## 完了報告
 
-- case-ready 完了報告テンプレートに従い、結果（ready 遷移、execution contract 確定、実行構造、設計PR merge の有無、横断依存検査結果（警告の提示記録または検出不能報告）、capture 結果）を報告する
-- Capture結果: 自工程で実観測した deviation を capture 委譲した場合、保存した成果物のパス・分類・保存結果を含める
-- 停止時は停止理由の分類（HITL 判断事項、CI 失敗、構成不備、受理不能 Decision、missing-design / policy 不正残存、同期不一致、infra-transient（ツール基盤故障））と再開条件を報告する。infra-transient と分類した場合は、Case 失敗と区別して報告し、停止報告に回復経路（supervisor 等による harness 再起動による回復の見込みと durable state からの冪等再開）を含める。判定条件の正規所有は case-auto Design「停止理由分類」節である
-
-## QG-2 判定の実行と記録
-
-検証ゲート（STEP-6）で QG-2（Acceptance Criteria Coverage）の判定を実行する。判定基準と検査観点は `agentdev-quality-gates` の QG-2 reference が所有する。観点6（数値閾値到達可能性検証）には、その案件が作る・変更する成果物との整合性の確認（完了条件の検証手順に書かれた grep 系のコマンドを、確定済みの成果物に対して事前に実行する検査を含む）を含める。判定の結果は工程の記録コメント（または報告 JSON）へ残し、判定が実行されなかった場合は case-ready を完了として扱わない（観点1〜5・7〜9 の機械化は対象外）。
+case-ready 完了報告テンプレートに従い、結果（ready 遷移、execution contract 確定、実行構造、設計PR merge の有無、横断依存検査結果（警告の提示記録または検出不能報告）、capture 結果〔保存した成果物のパス・分類・保存結果〕）を報告する。停止時は停止理由の分類（HITL 判断事項、CI 失敗、構成不備、受理不能 Decision、missing-design / policy 不正残存、同期不一致、infra-transient（ツール基盤故障））と再開条件を報告する。infra-transient と分類した場合は Case 失敗と区別して報告し、回復経路（harness 再起動による回復の見込みと durable state からの冪等再開）を含める。
 
 ## v5 有限実行モードにおける設計確定の独立終了
 
-本スキルが確定する設計（設計PR受入・Decision 受理・canonical Definition 確定）は、v5 責務分割における設計確定の責務である。v5 有限実行モード（case-auto 実行契約）では、この設計確定は後続の実装構築・Issue 協調を強制されずに独立終了できる。段階案件では本工程の確定完了をもって工程単独の確定・終了が成立し、設計確定と最終的な要求充足の判定は別に扱う。現行 v4 標準モードでは ready 遷移後に case-run へ進行する現行実行経路を維持する。
+本スキルが確定する設計（設計PR受入・Decision 受理・canonical Definition 確定）は、v5 責務分割における設計確定の責務である。v5 有限実行モードでは、この設計確定は後続の実装構築・Issue 協調を強制されずに独立終了できる。段階案件では本工程の確定完了をもって工程単独の確定・終了が成立し、設計確定と最終的な要求充足の判定は別に扱う。現行標準モードでは ready 遷移後に case-run へ進行する現行実行経路を維持する。

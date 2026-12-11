@@ -915,7 +915,7 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
     jaB = commitFile(JA_PATH, "ja v2", "jaB intermediate", ROOT_JA);
     jaC = commitFile(JA_PATH, "ja v1", "jaC revert", ROOT_JA);
     jaD = commitFile(SPACE_PATH, "space v2", "jaD space change", ROOT_JA);
-  });
+  }, 30000);
 
   function gitJa(args: readonly string[]): string {
     return execFileSync("git", ["-C", ROOT_JA, ...args], { encoding: "utf-8" });

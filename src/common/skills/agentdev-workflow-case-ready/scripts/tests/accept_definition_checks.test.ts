@@ -46,7 +46,7 @@ function acceptanceInput(overrides: Partial<AcceptDefinitionInput> = {}): Accept
     ]),
     overlapGate: gate("overlap-cross-dependencies"),
     generateIndexesGate: gate("generate_indexes"),
-    autogenDerivedPaths: ["docs/INDEX.md", "docs/decisions/INDEX.md"],
+    autogenDerivedPaths: ["autogen/INDEX.md", "autogen/decisions/INDEX.md"],
     ...overrides,
   };
 }
