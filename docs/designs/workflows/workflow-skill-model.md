@@ -8,6 +8,7 @@ updated: 2026-12-06
 <!-- ADF-COVERS(implementation): REQ-002-001, REQ-002-002, REQ-002-003, REQ-002-004, REQ-002-017, REQ-002-018, REQ-002-034 -->
 <!-- ADF-COVERS(implementation): REQ-027-001, REQ-027-002, REQ-027-003 -->
 <!-- ADF-COVERS(design): REQ-125-004, REQ-125-005, REQ-125-008, REQ-125-024, REQ-125-025, REQ-125-026 -->
+<!-- ADF-COVERS(design): REQ-125-027, REQ-125-028, REQ-125-029, REQ-125-030 -->
 <!-- ADF-COVERS(design): REQ-002-001, REQ-027-002 -->
 
 # Workflow Skill Model
@@ -237,6 +238,7 @@ Workflow Skill → 他の Workflow Skill の公開知識節・内部工程（名
 循環依存禁止。委譲で呼出元と実行を担う側になる Workflow Skill 間の往復参照（呼出元が実行を委譲し、実行を担う側が呼出元の再開契約を参照するもの）は循環依存の集計から除外する。Capability Skill が Workflow Skill を参照し、その Workflow Skill の公開知識節を同じ Capability Skill が参照する往復も循環依存の集計から除外する。他の Workflow Skill の references/ 内部への相対リンクは置かない。
 Capability Skill → Capability Skill（名レベル参照、循環依存禁止）。
 Capability Skill → Workflow Skill の公開知識節（名レベル参照。節の内部構造には依存しない）。
+backlog-auto が工程を委譲・接続する inspect-docs、req-define、learning-promote から backlog-auto の公開知識節へ、プロジェクト知識の保存先を特定するためだけに置く名レベル参照は、実行の循環ではない。この参照はスキルごとに 1 本、計 3 本とし、同じ目的の言及はまとめて数える。参照は読み取りのみで、再起動や再委譲を起こさない。この 3 本以外の Workflow Skill 間の往復参照には、循環依存の禁止とこの節の除外の規定が適用される。
 
 ## soft guard の二層様式
 
@@ -262,6 +264,16 @@ Command Design の delegated responsibility 記述は、当該 command の実効
 対象の本文は入口判定、必須ステップ順序、禁止事項、停止条件、ゲート条件、詳細参照の発火条件とリンクを保持する。通常経路は SKILL.md 単体で完結させる。例外処理、復旧、詳細例、テンプレート、スキーマ、判定基準を展開するチェック観点は、対応する `references/` に置き、該当時だけ読む。連番による機械的な本文の分割ファイルを新設しない。確率的・単発事象への個別対応はプロンプトに置かない（入口統制、DEC-080）。通常経路の一括読込や参照先への規範の置き忘れを生じさせない。
 
 配布対象文書の行数とサイズの上限による検出は行わない（REQ-125-015）。`lint_skills` は description の個別・集約予算、構造、投影同期と整合性を検査し、個別ファイルの本文サイズの上限は検査しない。全配布 `SKILL.md` に対し、公開節名（B2-1・B2-2）および必須規範を保持したまま `references/` へ詳細手順・長大表を分離する（REQ-125-013）。本文の膨張は推奨しない。
+
+inspect-docs、req-define、backlog-auto、learning-promote の 4 Workflow Skill の配下には、配布物に存在しない文書や節への参照文言（文書種別と書式を問わない）、`docs/` またはその配下のパス文字列、連番による機械的な本文の分割ファイルを置かない（REQ-125-027）。Design の規範が必要な場合は配布物の側で完結した本文として書き、Design の文書名・節名・パスには依存しない。4 Workflow Skill は適用プロジェクトの文書の各領域の場所をパス文字列で書かず、次の配置規則で特定する。(1) 要件・Decision・Design の各領域の保存先の正は各ファイル管理 Capability Skill（`agentdev-req-file-manager`、`agentdev-decision-file-manager`、`agentdev-design-file-manager`）が持ち、4 Workflow Skill はこれを名レベル参照で受ける。(2) 文書ルートは、`agentdev-req-file-manager` が公開契約で宣言している要件領域（REQ ファイルの保存先ディレクトリ）の親ディレクトリとする。これは、同スキルの保存手順が更新対象とする文書ハブ（同スキルの CREATE / APPEND / UPDATE の定義表ではドキュメントハブ）の親ディレクトリと同じである。ルートの判定に実ファイル探索を使わず、宣言された既定位置を使う。文書ルート配下を診断・探索の対象とするときも同じ定義を使う。文書ルートの定義を各スキルが書く場合は `agentdev-req-file-manager` の宣言への名レベル参照の形で書き、同一規則の重複には数えない。(3) プロジェクト知識領域は文書ルート直下の `knowledge` ディレクトリとする。その配置と保存の契約の正は backlog-auto の公開知識節「バックログレビュー統合知識（公開知識節）」が持ち、領域の位置と文書ルートの定義は backlog-auto の SKILL.md のこの節の本文に 1 文で書き、backlog-auto の references/ 配下とほかの節には書かない。ほかのスキルは、プロジェクト知識の保存先を特定するために契約を名前で参照する。(4) 文書ハブは `agentdev-req-file-manager` が SKILL.md とそこから辿れる資料で更新対象として挙げるものを指し、履歴記録領域（Report）は `agentdev-traceability` が SKILL.md とそこから辿れる資料で走査対象から除外する領域として定めるものを指す。4 Workflow Skill がこれらを参照するときは所有スキルの名前と領域名で参照し、資料のパスには依存しない。配置の特定はファイル管理スキルおよび公開知識節の配置契約を再利用して行い、パス文字列を分割したり `docs` の語で書き替えたりして 0 件に見せない。
+
+
+
+Design 参照の行き先は次で選ぶ。実行に必須の規範（必須規範、禁止事項、停止条件、HITL 承認境界、Gate レベルの合否基準、取り込み・昇格経路の昇格の入口フィルタ〔Anti-Bloat Gate〕）は、Design が供給されるかどうかによらず同じ挙動になるよう配布物の側で完結した本文として書く。出所の注記や補足説明は削除するか、その言及を除いても配布物だけで実行に必要な規範が失われない範囲で概念名による参照として残す。同一の Design 節を複数の Workflow Skill が参照している規範は、各スキルが各自に取り込まず、所有箇所を 1 つ決めて他は名レベル参照にする。所有箇所は対象 4 スキルの公開知識節に置き、対象 4 スキルの外に所有箇所が要る場合は利用者判断とする。
+
+
+
+4 Workflow Skill の references/ は論理的な単位に統合し、統合由来の同一規則の重複を単一化し、一般知識の再記述を置かない（REQ-125-028）。SKILL.md が現在持つ禁止事項・停止条件・HITL 承認境界・Gate レベルの合否基準と、取り込み・昇格経路の昇格の入口フィルタ（Anti-Bloat Gate）を欠落なく保持し、references/ にある項目は SKILL.md か references/ のいずれかに保持する（REQ-125-029）。公開知識節の節名は名レベル参照の識別子であるため、統合に伴う節の改名は公開契約の変更として扱う（「反復規則の共通参照化と参照形式（B2-1・B2-2）」節）。節名にも `docs/` のパス文字列を含めない（REQ-125-027）。Markdown ファイル数の目標は一回限りの到達目標であり、行数・バイト数の上限と恒久的なゲートは設けない（REQ-125-015、REQ-125-030）。
 
 ## artifact-contracts.md からの委譲
 
