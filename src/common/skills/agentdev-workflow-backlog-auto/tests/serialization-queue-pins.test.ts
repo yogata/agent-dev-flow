@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
-// 昇格3系統の実並列と競合排他の手順 pin と検証用模擬。backlog-auto Design
-// 「昇格3系統の実並列と競合排他の接続」節と stage-execution reference
+// 昇格3系統の実並列と競合排他の手順 pin と検証用模擬。一気通貫実行契約の
+// 「昇格3系統の実並列と競合排他の接続」契約と stage-execution reference
 // （STEP-3、直列化キュー節）、fan-in-and-reporting reference（STEP-6）の
 // 手順が本 skill 配下 reference に実装されていることを anchor 型 pin で
 // 確認し、直列化キューの規則を検証用模擬（fake 3系統の同時要求列を
@@ -67,7 +67,7 @@ describe("昇格3系統の実並列の手順 pin", () => {
   });
 
   test("直列化キュー節に既存報告項目の再定義禁止と実行記録の記録先・最小形式が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage2-queue-and-state.md");
+    const stage = readBacklogAutoReference("stage-execution.md");
     expect(stage).toContain("報告項目の再定義は行わない");
     expect(stage).toContain("操作要求と発行・抑止");
     expect(stage).toContain("解除・結果回収");

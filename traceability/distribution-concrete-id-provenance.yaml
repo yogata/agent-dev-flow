@@ -127,10 +127,10 @@ links:
       - docs/requirements/REQ-039.md
       - docs/requirements/REQ-041.md
       - docs/requirements/REQ-056.md
-    src/common/skills/agentdev-workflow-backlog-auto/references/analysis-composition-and-review.md:
+    src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-steps.md:
       - docs/requirements/REQ-056.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-backlog-auto/references/contradiction-ru-and-persistence.md:
+    src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-persistence.md:
       - docs/requirements/REQ-039.md
       - docs/requirements/REQ-056.md
     src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
