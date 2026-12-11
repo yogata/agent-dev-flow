@@ -356,7 +356,7 @@ soft contract（生成元側標準）であり、LLM 推論経由で消費され
 `auto_gate` フィールドは後続工程の自動接続可否を制御する。規範は次のとおりである。
 
 - auto_ready が false の場合、または未解決 item が残る場合、後続コマンドは停止する
-- 未確定内容抑止: agreed_items/artifact_actions の content に TBD/TODO/未定/後続工程で確定/case-run で確定 のいずれかを含む場合、auto_ready: false とし該当 AG-ID/ACT-ID と理由を stop_reasons へ記録する（引用・禁止事例の言及は誤検知対象外）
+- 未確定内容抑止: agreed_items/artifact_actions の content に `TBD`/`TODO`/未定/後続工程で確定/case-run で確定 のいずれかを含む場合、auto_ready: false とし該当 AG-ID/ACT-ID と理由を stop_reasons へ記録する（引用・禁止事例の言及は誤検知対象外）
 - QG-1 意味判定（必須フィールド欠落等）も併用する
 
 ### artifact_actions
