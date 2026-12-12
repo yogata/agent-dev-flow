@@ -5,6 +5,10 @@ created: 2026-06-21
 updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-004, REQ-037-006, REQ-037-007, REQ-037-009 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # `intake-pipeline` Design
 

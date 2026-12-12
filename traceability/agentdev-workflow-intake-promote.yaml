@@ -4,6 +4,7 @@ implementation:
     - REQ-096-004
     - REQ-096-018
     - REQ-125-013
+    - REQ-127-005
   src/common/skills/agentdev-workflow-intake-promote/references/classification-and-review.md:
     - REQ-096-004
     - REQ-096-007
@@ -19,3 +20,4 @@ implementation:
     - REQ-125-020
     - REQ-125-021
     - REQ-125-022
+    - REQ-127-005

@@ -5,6 +5,7 @@ created: 2026-06-21
 updated: "2026-11-18"
 ---
 <!-- ADF-COVERS(implementation): REQ-015-006 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-003, REQ-037-004, REQ-037-005 -->
 <!-- ADF-COVERS(implementation): REQ-096-004, REQ-096-005, REQ-096-006, REQ-096-018, REQ-096-022, REQ-037-003, REQ-037-004, REQ-037-005 -->
 

@@ -5,6 +5,10 @@ created: 2026-06-21
 updated: "2026-12-03"
 ---
 <!-- ADF-COVERS(implementation): REQ-003-024, REQ-038-001, REQ-038-002, REQ-038-005 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(design): REQ-038-007, REQ-125-020, REQ-125-021 -->
 <!-- ADF-COVERS(design): REQ-038-006（deferred 読込の委譲表現化の構造判断） -->
 <!-- ADF-COVERS(design): REQ-125-022 -->

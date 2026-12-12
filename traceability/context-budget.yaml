@@ -44,6 +44,7 @@ implementation:
   src/common/skills/agentdev-issue-management/references/call-form-and-search-discipline.md:
     - REQ-125-013
     - REQ-125-016
+    - REQ-127-005
   src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
     - REQ-125-013
     - REQ-125-016

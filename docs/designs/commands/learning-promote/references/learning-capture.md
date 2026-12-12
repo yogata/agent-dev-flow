@@ -5,6 +5,10 @@ created: 2026-06-21
 updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-038-001 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(design): REQ-038-008 -->
 
 # `learning-capture` Design

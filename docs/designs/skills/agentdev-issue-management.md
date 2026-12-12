@@ -5,6 +5,7 @@ created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(implementation): REQ-030-001, REQ-049-005 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # `agentdev-issue-management` Design
 

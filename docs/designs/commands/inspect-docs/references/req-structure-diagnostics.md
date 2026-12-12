@@ -6,6 +6,10 @@ updated: 2026-11-18
 ---
 <!-- ADF-COVERS(verification): REQ-001-050, REQ-001-051, REQ-001-052 -->
 <!-- ADF-COVERS(implementation): REQ-036-007 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # `req-structure-diagnostics` Design
 

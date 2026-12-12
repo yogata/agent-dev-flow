@@ -5,6 +5,7 @@ created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(implementation): REQ-001-050, REQ-001-051, REQ-004-004, REQ-004-005, REQ-004-006 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-059-004 -->
 
 # `agentdev-req-file-manager` Design

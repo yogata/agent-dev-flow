@@ -8,6 +8,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-103-014, REQ-103-015, REQ-103-030（REQ-103 のライフサイクル責務単一所有・Wave 語彙・領域別並列化の設計対応面） -->
 <!-- ADF-COVERS(design): REQ-108-001, REQ-108-002, REQ-108-003, REQ-108-004, REQ-108-005, REQ-108-006, REQ-108-007, REQ-108-008, REQ-108-009, REQ-108-010, REQ-108-011, REQ-108-012, REQ-108-013 -->
 <!-- ADF-COVERS(implementation): REQ-108-001, REQ-108-002, REQ-108-003, REQ-108-004, REQ-108-005, REQ-108-006, REQ-108-007, REQ-108-008, REQ-108-009, REQ-108-010, REQ-108-011, REQ-108-012（v5 有限実行・責務再編の構成実体は standard-lifecycle の後継更新として RA-007 が後続 OU で所有する。現行実行契約の正は REQ-108-012 が維持する）, REQ-111-013 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # ADF 標準ライフサイクル（語彙直交性・公開 UX・req-define 入口・継続コラボレーションループ）
 

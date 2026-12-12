@@ -116,6 +116,7 @@ commands/case-ready Design 参照）、artifact_actions
 ベース工程分岐は commands/req-define Design が所有する。
 
 <!-- ADF-COVERS(implementation): REQ-008-013, REQ-008-015, REQ-008-016, REQ-008-017 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 ## 用語表記
 

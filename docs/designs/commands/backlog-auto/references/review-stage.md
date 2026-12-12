@@ -9,6 +9,10 @@ updated: "2026-11-18"
 <!-- ADF-COVERS(implementation): REQ-015-008 -->
 <!-- ADF-COVERS(implementation): REQ-039-001, REQ-039-002, REQ-039-003, REQ-039-004, REQ-039-005, REQ-039-006, REQ-056-004 -->
 <!-- ADF-COVERS(implementation): REQ-008-055, REQ-008-056, REQ-008-057 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # review-stage Design
 

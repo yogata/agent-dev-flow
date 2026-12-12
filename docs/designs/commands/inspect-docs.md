@@ -6,6 +6,7 @@ updated: "2026-12-05"
 ---
 
 <!-- ADF-COVERS(implementation): REQ-021-021 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-002, REQ-036-006, REQ-036-007, REQ-036-008, REQ-036-010, REQ-036-011, REQ-036-024 -->
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-004, REQ-036-006, REQ-036-008, REQ-036-010 -->
 <!-- ADF-COVERS(design): REQ-036-002（正規参照表モデルへの現行化の構造判断。OU-001 実行時の現行所有者付け替えを含む） -->
