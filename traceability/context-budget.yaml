@@ -19,19 +19,9 @@ implementation:
   src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md:
     - REQ-125-012
     - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/execution-and-completion.md:
-    - REQ-125-012
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/release-stage.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/release-verification.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/set-state-initiation.md:
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/stage2-queue-and-state.md:
-    - REQ-125-016
+  # backlog-auto 配下の REQ-125-012/013/016 implementation 対応は、references 統合
+  # （Issue #4434）により自コンポーネント sidecar
+  # （traceability/agentdev-workflow-backlog-auto.yaml）へ単一化した。
 
 
 
@@ -61,18 +51,6 @@ implementation:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-issue-management/references/verification-and-history.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/common-constraints.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/git-persistence-and-report.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/resume-protocol.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-backlog-auto/references/review-and-hitl.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-revise/references/common-constraints.md:

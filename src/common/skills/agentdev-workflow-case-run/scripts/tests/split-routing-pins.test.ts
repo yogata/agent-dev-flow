@@ -53,12 +53,13 @@ const UNITS: Unit[] = [
     skillDir: "src/common/skills/agentdev-workflow-backlog-auto",
     entryDocs: ["src/common/skills/agentdev-workflow-backlog-auto/SKILL.md"],
     splitDocs: [
-      "src/common/skills/agentdev-workflow-backlog-auto/references/branches-resume-and-handoff.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/execution-and-completion.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-persistence.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-steps.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/end-to-end-execution.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/fan-in-and-reporting.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/integration-knowledge.md",
       "src/common/skills/agentdev-workflow-backlog-auto/references/release-stage.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/release-verification.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/set-state-initiation.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/stage2-queue-and-state.md",
+      "src/common/skills/agentdev-workflow-backlog-auto/references/stage-execution.md",
     ],
   },
 ];
