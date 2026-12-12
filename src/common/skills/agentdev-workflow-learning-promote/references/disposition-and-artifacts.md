@@ -29,7 +29,7 @@ Skill、Command、script、checker、hook、Custom Tool 等の具体的な実現
 | 4 | project knowledge | プロジェクト固有の落とし穴、環境依存の知見、汎用化が難しい内容。保存先の候補判定は「プロジェクト固有知識の反映先振り分け」参照 |
 | 5 | 既存対策の更新 | 同種の問題を防止する既存対策が存在するが、陳腐化、不備、適用漏れがある。既存事実の整備状況（ギャップ分類と詳細）として req-define へ引き渡す |
 | 6 | deferred | まだ昇華の余地がない、情報が断片的、出現回数が少ない。**living pool（deferred/）で維持し REQ 化しない** |
-| 7 | rejected | ユーザーが明示的に却下、すでに別の対策で十分対応済み、世の中の標準仕様・公式ガイド・モデルが既に保持する一般論の再記述や翻訳コピーをプロンプトやスキルへ追加する提案（昇格の入口フィルタ〔Anti-Bloat Gate〕の Delta-Only 適用。棄却理由に Delta-Only への該当を記録する） |
+| 7 | rejected | ユーザーが明示的に却下、すでに別の対策で十分対応済み、昇格の入口フィルタ〔Anti-Bloat Gate〕の Delta-Only 適用に該当する提案（判定基準の正は SKILL.md の公開知識節の不変条件。棄却理由に Delta-Only への該当を記録する） |
 | + | duplicate | 同等の内容が既存の恒久契約、知識、配布物で十分にカバーされている |
 
 **deferred エントリの反映先実在性確認**: deferred エントリは `想定反映先` フィールドに反映先候補（skill 名、保存先パス等）を持つ。living pool で維持されている間に反映先が消滅（skill 廃止、保存先の削除、改名等）することがあるため、learning-promote は再評価時に反映先候補の実在性を実測（grep・ファイル存在確認等）で確認する。反映先が消滅している場合は、(a) 現行の恒久所有先・現行配布物への現行化、または (b) 廃棄判定（prune）のいずれかへ処理する。実在性確認は記録根拠（実測コマンドと結果）を伴って行い、推定で消滅と判定しない。skill 廃止系 Case の capture 段階では、deferred の該当反映先有無確認を案内する。
@@ -80,7 +80,7 @@ learning-promote が出力する採用済み成果物の形式。
 learning-promote は実現先を確定せず、「反映先候補」は req-define 変更影響分析への情報候補である。
 
 採用済み成果物の生成には昇格の入口フィルタ（Anti-Bloat Gate。SKILL.md の公開知識節の不変条件が正）を適用する。該当するクラスタは処分区分の rejected として処理し、棄却理由に Delta-Only への該当を記録する。
-backlog-review workflow（backlog-auto stage 3 駆動） が読み込み、RU 化後に `/agentdev/req-define` に合流する。learning 由来でプロジェクト知識領域への知識文書保存に分類された成果物は、backlog-review の利用者承認後にプロジェクト知識領域へ直接保存され、RU 化を経ない。
+backlog-review workflow（backlog-auto stage 3 駆動） が読み込み、RU 化後に `/agentdev/req-define` に合流する。learning 由来でプロジェクト知識領域への知識文書保存に分類された成果物の経路（利用者承認後の直接保存、RU 化を経ない）は「反映ルート」節が正である。
 採用済み成果物は backlog-review 以前の段階（pre-backlog-review）であり、RU への変換は backlog-review が行う。
 
 ```markdown
@@ -205,9 +205,7 @@ deferred/ 内の古い単発レアケースを削除候補として特定する�
 
 ### promote 時 prune
 
-- **prune 対象**: staged（採用済み成果物生成済み）/ rejected/ duplicate のエントリのみ
-- **prune 非対象**: deferred/ 未処理/ 再評価対象のエントリは deferred/ に残す
-- **証拠保存**: staged エントリを除去する際、採用済み成果物の「元learning item/ 根拠」セクションに保存してから除去
+promote 時 prune の契約（対象・非対象・証拠保存・判定確定と同時の承認）の正は SKILL.md の「共通制約」節の「prune 対象」であり、本節では繰り返さない。
 
 ## 成果物ライフサイクル
 
