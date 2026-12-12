@@ -1,21 +1,61 @@
 component: req-127-docs-designs-structure-normalization
 implementation:
+  docs/designs/commands/case-auto/references/delegation-fallback.md:
+    - REQ-127-001
+  docs/designs/commands/case-auto/references/finite-execution.md:
+    - REQ-127-001
+  docs/designs/commands/case-auto/references/stage-session-handoff.md:
+    - REQ-127-001
+  docs/designs/commands/case-auto/references/stop-propagation.md:
+    - REQ-127-001
+  docs/designs/commands/case-open/references/adversarial-review-insertion.md:
+    - REQ-127-001
   docs/designs/commands/case-open/references/definition-package.md:
     - REQ-127-005
   docs/designs/commands/case-run/references/adversarial-review-insertion.md:
     - REQ-127-005
   docs/designs/commands/case-run/references/execution-contract-consumption.md:
     - REQ-127-005
+  docs/designs/commands/case-run/references/verify-only-pr.md:
+    - REQ-127-001
+  docs/designs/commands/req-define/references/adversarial-review-insertion.md:
+    - REQ-127-001
+  docs/designs/commands/req-define/references/artifact-actions.md:
+    - REQ-127-001
   docs/designs/commands/req-define/references/current-behavior-details.md:
     - REQ-127-005
+  docs/designs/commands/req-define/references/review-dispositions-schema.md:
+    - REQ-127-001
+  docs/designs/foundations/references/non-normative-disposition.md:
+    - REQ-127-001
   docs/designs/integrity/docs-spec-rebuild-integrity.md:
     - REQ-127-005
+  docs/designs/integrity/references/detector-specs.md:
+    - REQ-127-001
+  docs/designs/integrity/references/docs-check-scope.md:
+    - REQ-127-001
+  docs/designs/integrity/references/execution-profiles.md:
+    - REQ-127-001
+  docs/designs/integrity/references/ir-governance.md:
+    - REQ-127-001
+  docs/designs/responsibilities/references/classification-boundary.md:
+    - REQ-127-001
+  docs/designs/responsibilities/references/req-draft-output.md:
+    - REQ-127-001
+  docs/designs/responsibilities/references/script-ownership-and-delegation.md:
+    - REQ-127-001
+  docs/designs/responsibilities/references/terminology-policy.md:
+    - REQ-127-001
   docs/designs/skills/agentdev-design-file-manager.md:
     - REQ-127-005
   docs/designs/workflows/issue-lifecycle-records.md:
     - REQ-127-005
   docs/designs/workflows/issue-title-policy.md:
     - REQ-127-005
+  docs/designs/workflows/references/case-execution-terms.md:
+    - REQ-127-001
+  docs/designs/workflows/references/delegation-types-and-constraints.md:
+    - REQ-127-001
   src/common/skills/agentdev-workflow-intake-promote/references/intake-extraction.md:
     - REQ-127-005
   src/common/tools/agentdev-gh/README.md:

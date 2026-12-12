@@ -4,7 +4,7 @@ status: accepted
 created: 2026-08-20
 updated: 2026-12-06
 ---
-<!-- ADF-COVERS(implementation): REQ-001-033 -->
+<!-- ADF-COVERS(implementation): REQ-001-033, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-002-009, REQ-002-010, REQ-002-012 -->
 <!-- ADF-COVERS(implementation): REQ-034-007 -->
@@ -85,7 +85,7 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 各コマンドの分析カタログ（公開契約・主要処理段階・分岐・副作用・HITL・並列性・resume・durable state・Harness/Capability 依存・内部 workflow 構成の11分析軸）は、公開操作の入出力契約と確認境界を除き、契約面を各 command Design、実装面を各 Workflow Skill Design が正規所有する。
 
 - public contract（入出力契約、副作用、HITL 境界、停止状態）→ 公開操作の入出力契約、利用者から見える重大な副作用・確認境界は対応する公開 Workflow Skill が正規文書、その他の public contract は command Design が正規文書、command 定義はその実行時投影。不一致時は各正規文書を正とする
-- workflow implementation（STEP、resume、並列性、durable state contract）→ Workflow Skill（`src/common/skills/agentdev-workflow-*/SKILL.md`。Design 登録は [../README.md](../README.md) の skill Design 一覧を参照）
+- workflow implementation（STEP、resume、並列性、durable state contract）→ Workflow Skill（`src/common/skills/agentdev-workflow-*/SKILL.md`。Design 登録は [../INDEX.md](../INDEX.md) の skill Design 一覧を参照）
 - 決定的処理・意味判断・Harness adapter・Project Extensions の責務分類 → [responsibility-boundaries.md](responsibility-boundaries.md)
 
 | コマンド / 内部 lifecycle 段階 | command Design |
@@ -141,7 +141,7 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 
 ## See Also
 
-- [README.md](../README.md)（Design インデックス（3 層構造））
+- [INDEX.md](../INDEX.md)（Design インデックス（3 層構造））
 - [workflows/](../workflows/)（横断ワークフロー契約）
 - [commands/](../commands/)（command Design）
 - [skills/](../skills/)（skill Design）

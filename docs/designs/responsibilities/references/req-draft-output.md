@@ -168,7 +168,7 @@ Design operation の公式 enum は `create` / `append` / `update` の3値とす
 - frontmatter `updated` を更新していること
 - `status` は変更しないこと
 
-配置契約の実行詳細（`placement` 別挿入位置の算出、anchor マッチング規則）は本ファイル「append operation（Design）」節と [agentdev-design-file-manager.md](../skills/agentdev-design-file-manager.md)「APPEND 操作」節が正規所有する。
+配置契約の実行詳細（`placement` 別挿入位置の算出、anchor マッチング規則）は本ファイル「append operation（Design）」節と [agentdev-design-file-manager.md](../../skills/agentdev-design-file-manager.md)「APPEND 操作」節が正規所有する。
 
 ### 適用前検証（content 完全性と宣言集合一致）
 

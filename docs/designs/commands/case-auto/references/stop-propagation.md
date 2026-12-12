@@ -15,7 +15,7 @@ updated: "2026-11-19"
 共通契約（REQ-014）の正規定義は重複せず、各正規所有者を参照する（REQ-014-011）。
 
 - user-decision-required の位置づけ: 共通配布 Skill `agentdev-adversarial-review`（REQ-014-012。停止信号の状態遷移一般化は lifecycle-state-machine）
-- parent_decision_required / decision_context 適用: [delegation-contracts.md](../workflows/delegation-contracts.md)「review 経路での parent_decision_required / decision_context 適用」節
+- parent_decision_required / decision_context 適用: [delegation-contracts.md](../../../workflows/delegation-contracts.md)「review 経路での parent_decision_required / decision_context 適用」節
 - 再 review 条件、再 review 停止条件: 共通配布 Skill `agentdev-adversarial-review`（REQ-014-007）
 
 ### user-decision-required の位置づけ（REQ-014-012）

@@ -5,7 +5,7 @@ created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(verification): REQ-005-014 -->
-<!-- ADF-COVERS(implementation): REQ-036-013, REQ-036-014, REQ-036-015, REQ-036-023 -->
+<!-- ADF-COVERS(implementation): REQ-036-013, REQ-036-014, REQ-036-015, REQ-036-023, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-002 -->
 <!-- ADF-COVERS(implementation): REQ-127-003 -->
 <!-- ADF-COVERS(implementation): REQ-127-004 -->
@@ -56,7 +56,7 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 
 ## See Also
 
-- [commands/inspect-skills.md](../commands/inspect-skills.md)
+- commands/inspect-skills.md
 - [agentdev-authoring.md](../../../skills/agentdev-authoring.md)
 - [IR-053: gh 直接記述検出](../../../integrity/rules/IR-053-gh-direct-invocation-detection.md)（gh 直接記述の検出スコープ）
 - REQ-036（inspect-skills / Command/Skill 参照妥当性検出）
