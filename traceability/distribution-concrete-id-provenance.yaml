@@ -160,7 +160,7 @@ links:
       - docs/requirements/REQ-015.md
       - docs/requirements/REQ-038.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-req-define/references/requirement-development.md:
+    src/common/skills/agentdev-workflow-req-define/references/steps-requirement-development.md:
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-req-define/SKILL.md:
       - docs/decisions/DEC-076.md

@@ -112,7 +112,7 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 ## 参照する references
 
 - `@.opencode/skills/agentdev-req-file-manager/templates/doc_requirement.md`（REQ テンプレート）
-- `src/common/skills/agentdev-workflow-req-define/references/architecture-review-delegation.md`（アーキテクチャ助言サブエージェントの起動方法、委譲時最小契約、相談プロトコル具象）
+- `src/common/skills/agentdev-workflow-req-define/references/flow-and-constraints.md`（アーキテクチャ助言サブエージェントの起動方法、委譲時最小契約、相談プロトコル具象）
 
 ## 現在の動作
 

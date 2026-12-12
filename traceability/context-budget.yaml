@@ -84,30 +84,6 @@ implementation:
   src/common/skills/agentdev-workflow-lifecycle/references/write-guard-norms.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/capability-links.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/common-constraints.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/draft-assembly-and-evidence.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/draft-persistence.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/draft-template-notes.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/flow-and-resume.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/notification-discipline.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/requirement-expansion-gates.md:
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-workflow-templates/references/execution-identity-section.md:
     - REQ-125-013
     - REQ-125-016
@@ -136,10 +112,7 @@ implementation:
   src/common/skills/agentdev-workflow-req-define/references/analysis-viewpoints.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/boundary-risk-analysis.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-req-define/references/verification-and-checkbox-quality.md:
+  src/common/skills/agentdev-workflow-req-define/references/flow-and-constraints.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-req-file-manager/SKILL.md:
