@@ -22,7 +22,7 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 Comment は Issue と Pull Request の会話コメントを同一の論理リソースとして扱い、commentId（公開型は文字列）で対象識別する。
 旧 `issue_comment`（body あり＝追加、body なし＝読取の二重モード）は廃止済みであり、呼出元は Comment 操作（comment_create、comment_list）を利用する。
 
-追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は agentdev-issue-tracking Design が所有する。
+追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は issue-tracking Design が所有する。
 
 ## fail-closed（決定6）
 

@@ -65,7 +65,7 @@ Case Issue 本文から元追跡Issueへの参照形式は、Epic/child 専用�
 
 ## See Also
 
-- [agentdev-issue-tracking.md](./agentdev-issue-management/references/agentdev-issue-tracking.md)
+- [issue-tracking.md](./agentdev-issue-management/references/issue-tracking.md)
 - [custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)（GitHub I/O の Custom Tool 操作契約）
 - [agentdev-workflow-templates.md](agentdev-workflow-templates.md)
 - [agentdev-epic-tracker.md](agentdev-epic-tracker.md)

@@ -1,12 +1,12 @@
 ---
-title: `agentdev-req-analysis` Design
+title: `req-analysis` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-12-05
 ---
 <!-- ADF-COVERS(implementation): REQ-003-007, REQ-003-008, REQ-003-009, REQ-003-010, REQ-001-048, REQ-001-049, REQ-001-050, REQ-004-007, REQ-004-008, REQ-004-009, REQ-004-024, REQ-004-025, REQ-004-026, REQ-004-027, REQ-004-028, REQ-004-029, REQ-004-030, REQ-004-031, REQ-004-032, REQ-004-033, REQ-004-050, REQ-004-051, REQ-004-052, REQ-056-002 -->
 
-# `agentdev-req-analysis` Design
+# `req-analysis` Design
 
 ## 目的
 
@@ -178,7 +178,7 @@ pass_criteria が「存在」「変更」を検証する場合、対象に応じ
 ## See Also
 
 - [agentdev-req-file-manager.md](../../../skills/agentdev-req-file-manager.md)
-- [agentdev-req-structure-diagnostics.md](../../inspect-docs/references/agentdev-req-structure-diagnostics.md)
+- [req-structure-diagnostics.md](../../inspect-docs/references/req-structure-diagnostics.md)
 - [commands/req-define.md](../../req-define.md)
 - REQ-004（要件定義、保存）
 

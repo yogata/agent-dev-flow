@@ -63,7 +63,7 @@ Observe -> Intake/Learning -> Backlog -> req-define -> REQ/Decision/Design -> ca
 | Standard / Epic 構成 | case-ready | REQ-061 |
 | Child Issue 構成 | case-ready | REQ-061 |
 | Wave / 依存 DAG | 構成確定: case-ready、実行制御: case-auto orchestration stage 3 | REQ-061、REQ-034、workflows/references/execution-unit-construction.md |
-| 実装実行 | case-run（実行担当サブエージェントへ委譲 1 件。委譲内の実装・検証・PR 作成は委譲側の実行） | REQ-031、commands/case-run/references/agentdev-case-run-execution-adapter.md |
+| 実装実行 | case-run（実行担当サブエージェントへ委譲 1 件。委譲内の実装・検証・PR 作成は委譲側の実行） | REQ-031、commands/case-run/references/case-run-execution-adapter.md |
 | Verification / QG | 各配置点の Gate（QG-1〜QG-4 と工程内 gate 群） | quality/quality-gate-model.md |
 | merge / close | case-close | REQ-032、commands/case-close.md |
 | revise / resume | revise: case-revise、resume: case-auto（Root Case 指定入口） | REQ-062、REQ-034、lifecycle-state-machine |

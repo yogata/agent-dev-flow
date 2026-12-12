@@ -43,7 +43,7 @@ verification-incomplete（読み戻し検証失敗）時は、Tool は検証失�
 
 ### issue_list の絞り込み規律と上限到達時 contingency
 
-`issue_list` 操作を Issue 検索に使う場合、次の 2 規律を標準呼出形式に重ねて適用する。規律の正は `agentdev-issue-tracking` Design「確定事項」の物理写像表（issue_list の labels 引数の規律）であり、本節は安全手続き側の適用形を定める。
+`issue_list` 操作を Issue 検索に使う場合、次の 2 規律を標準呼出形式に重ねて適用する。規律の正は `issue-tracking` Design「確定事項」の物理写像表（issue_list の labels 引数の規律）であり、本節は安全手続き側の適用形を定める。
 
 - **search 併用必須**: `issue_list` を closed 等の広範 filter で実行する場合、`search` 引数（冪等キー語、REQ 番号、topic_slug 等の絞り込みキー）を必ず併用する。広範 filter を `search` なしで実行すると、closed Case 群等の累積 population の増加により、Tool 完全一覧契約の安全ページ上限へ構造的に到達して operation-failed となる
 - **labels 引数は tracking 論理値専用（規律と受理能力の区別）**: `labels` 引数は ADF 呼出側の使用規律として追跡Issue論理軸（role）の物理マッピング入力に用いる。Tool の受理能力としては、Case 物理ラベル名（enhancement、bug、docs 等の通常ラベル）を `labels` 引数へ指定した絞り込みも有効であり（クライアント再フィルタ）、0 件帰着や無効にはならない。Case Issue は role: case と機械判定されるため、通常ラベルでは Case Issue を論理軸で絞り込めない。受理能力の存在は ADF 呼出側の使用規律の解禁を意味せず、新たな拒否機構も設けられていない。Case Issue の絞り込みは `labels` 引数を使用せず、`search` 引数と state の組み合わせで行う

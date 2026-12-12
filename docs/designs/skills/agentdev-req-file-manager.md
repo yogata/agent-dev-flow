@@ -86,7 +86,7 @@ REQ ファイルの作成、追記、更新を管理する知識ベースとし�
 
 ## See Also
 
-- [agentdev-req-analysis.md](../commands/req-define/references/agentdev-req-analysis.md)
+- [req-analysis.md](../commands/req-define/references/req-analysis.md)
 - [agentdev-decision-file-manager.md](agentdev-decision-file-manager.md)
 - REQ-001（文書、REQ 管理基準）
 - REQ-004（要件定義、保存）

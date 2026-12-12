@@ -19,11 +19,11 @@ updated: "2026-12-05"
 docs 全体（REQ/Decision/Design/guides）の意味整合性を診断し、検出事項を `.agentdev/backlog/inspect/inbox/` へ出力する。
 検査対象を直接修正しない診断専用コマンド。
 REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて Design、Decision、guides、README の意味診断を含む。
-本 Design は診断工程を対象とする。検出事項の分類と処分（inspect-promote）は同じ Workflow Skill（`agentdev-workflow-inspect-docs`）の処分工程が担い、その契約は内部 workflow の Design である docs/designs/commands/inspect-promote.md が正規情報源である。
+本 Design は診断工程を対象とする。検出事項の分類と処分（inspect-promote）は同じ Workflow Skill（`agentdev-workflow-inspect-docs`）の処分工程が担い、その契約は内部 workflow の Design である docs/designs/commands/inspect-docs/references/disposition-stage.md が正規情報源である。
 
 ## 承認・HITL 境界
 
-- 診断工程は承認点を持たない（診断と検出事項出力のみ。採用、分類の判断は同じ Workflow Skill の処分工程（inspect-promote。backlog-auto stage 2 駆動）が担う）。処分工程の承認・HITL 境界は処分工程の Design（docs/designs/commands/inspect-promote.md）が正規情報源である。
+- 診断工程は承認点を持たない（診断と検出事項出力のみ。採用、分類の判断は同じ Workflow Skill の処分工程（inspect-promote。backlog-auto stage 2 駆動）が担う）。処分工程の承認・HITL 境界は処分工程の Design（docs/designs/commands/inspect-docs/references/disposition-stage.md）が正規情報源である。
 
 ## 入力
 
@@ -36,7 +36,7 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 
 ## 副作用
 
-本節は診断工程の副作用を定める。処分工程が行う採用済み成果物の保存、inbox からの削除、git 永続化の副作用は処分工程の Design（docs/designs/commands/inspect-promote.md）が正規情報源である。
+本節は診断工程の副作用を定める。処分工程が行う採用済み成果物の保存、inbox からの削除、git 永続化の副作用は処分工程の Design（docs/designs/commands/inspect-docs/references/disposition-stage.md）が正規情報源である。
 
 - ファイル作成: `.agentdev/backlog/inspect/inbox/inspect-docs-finding-*.md` のみ（診断専用の例外許可）
 - git commit/push: `.agentdev/backlog/inspect/` 配下のみ（commit message: `chore(agentdev): capture inspect-docs finding`）
@@ -124,9 +124,9 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 ## See Also
 
 - [inspect-skills.md](inspect-skills.md)（Command/Skill 参照妥当性検出）
-- [inspect-promote.md](inspect-promote.md)（検出事項分類、昇格）
+- [disposition-stage.md](inspect-docs/references/disposition-stage.md)（検出事項分類、昇格）
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（工程構成、冪等性、終了条件））
-- [inspect-docs/references/agentdev-req-structure-diagnostics.md](./inspect-docs/references/agentdev-req-structure-diagnostics.md)（REQ 構造検査ロジック）
+- [inspect-docs/references/req-structure-diagnostics.md](./inspect-docs/references/req-structure-diagnostics.md)（REQ 構造検査ロジック）
 - REQ-036（inspect-docs / REQ 再構成運用）
 - REQ-036（inspect-* 検出コマンド群）
 

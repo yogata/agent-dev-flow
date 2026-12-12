@@ -59,12 +59,12 @@ AgentDevFlow（`/agentdev/*` コマンド体系）は req/case、intake、learni
 | case-close（内部 lifecycle 段階） | case-auto 駆動 | Issue + PR | マージ済み + クローズ済み（QG-4 完了ゲート付き） | [commands/case-close.md](../commands/case-close.md) |
 | `/agentdev/case-auto` | req/case（標準実行コマンド） | 要件doc / Issue番号 | マージ済み + クローズ済み（blocked 部分停止あり） | [commands/case-auto.md](../commands/case-auto.md) |
 | intake-promote（内部 workflow） | backlog-auto stage 2 駆動 | inbox item | `promoted/` 成果物 | [commands/intake-promote.md](../commands/intake-promote.md) |
-| `agentdev-workflow-learning-promote`（スキル） | learning（キャプチャ層） | エージェント主体での学び検知 | `.agentdev/backlog/learning/inbox/` | [commands/learning-promote/references/agentdev-learning-capture.md](../commands/learning-promote/references/agentdev-learning-capture.md) |
+| `agentdev-workflow-learning-promote`（スキル） | learning（キャプチャ層） | エージェント主体での学び検知 | `.agentdev/backlog/learning/inbox/` | [commands/learning-promote/references/learning-capture.md](../commands/learning-promote/references/learning-capture.md) |
 | learning-promote（内部 workflow） | backlog-auto stage 2 駆動 | `inbox/` + `deferred/` | `promoted/` 成果物 | [commands/learning-promote.md](../commands/learning-promote.md) |
-| backlog-review（内部 workflow） | backlog-auto stage 3 駆動 | `promoted/` 成果物 | `RU-*.md` | [commands/backlog-review.md](../commands/backlog-review.md) |
+| backlog-review（内部 workflow） | backlog-auto stage 3 駆動 | `promoted/` 成果物 | `RU-*.md` | [commands/backlog-auto/references/review-stage.md](../commands/backlog-auto/references/review-stage.md) |
 | `/agentdev/backlog-auto` | backlog | なし（durable state から解決） | 検出事項、採用済み成果物、`RU-*.md` | [commands/backlog-auto.md](../commands/backlog-auto.md) |
 | inspect-docs（内部 workflow） | backlog-auto stage 1 駆動 | docs 全体スキャン | 検出事項 | [commands/inspect-docs.md](../commands/inspect-docs.md) |
-| inspect-promote（内部 workflow） | backlog-auto stage 2 駆動 | 検出事項 | 採用済み成果物 | [commands/inspect-promote.md](../commands/inspect-promote.md) |
+| inspect-promote（内部 workflow） | backlog-auto stage 2 駆動 | 検出事項 | 採用済み成果物 | [commands/inspect-docs/references/disposition-stage.md](../commands/inspect-docs/references/disposition-stage.md) |
 | `/agentdev/phase-tasks-create` | phase（工程駆動） | 自然言語による形成指示（工程目的、対象範囲、既知制約） | テーマ初回形成の結果（テーマ識別と一覧、参考候補と既知の必須事項の区別） | [workflows/phase-driven-collaboration-model.md](../workflows/phase-driven-collaboration-model.md) |
 | `/agentdev/phase-tasks-update` | phase（工程駆動） | 自然言語による更新指示（追加・具体化・分割・統合・廃止） | テーマ更新の結果（変更理由、旧新対応、未決事項の引継ぎ） | [workflows/phase-driven-collaboration-model.md](../workflows/phase-driven-collaboration-model.md) |
 | `/agentdev/phase-artifacts-update` | phase（工程駆動） | 自然言語による反映指示と採用内容（外部検討の戻り入力または利用者が直接採用した内容） | 反映の結果（反映・作成した項目と反映先、衝突・未確認・保存失敗の区別、記録の保存先〔外部戻り入力存在時は受領記録、直接採用時は採否記録〕） | [workflows/phase-driven-collaboration-model.md](../workflows/phase-driven-collaboration-model.md) |
@@ -98,10 +98,10 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 | case-auto | [commands/case-auto.md](../commands/case-auto.md) |
 | intake-promote | [commands/intake-promote.md](../commands/intake-promote.md) |
 | learning-promote | [commands/learning-promote.md](../commands/learning-promote.md) |
-| backlog-review | [commands/backlog-review.md](../commands/backlog-review.md) |
+| backlog-review | [commands/backlog-auto/references/review-stage.md](../commands/backlog-auto/references/review-stage.md) |
 | backlog-auto | [commands/backlog-auto.md](../commands/backlog-auto.md) |
 | inspect-docs | [commands/inspect-docs.md](../commands/inspect-docs.md) |
-| inspect-promote | [commands/inspect-promote.md](../commands/inspect-promote.md) |
+| inspect-promote | [commands/inspect-docs/references/disposition-stage.md](../commands/inspect-docs/references/disposition-stage.md) |
 
 ## 不変条件サマリー
 

@@ -1,5 +1,5 @@
 ---
-title: inspect-promote Design
+title: disposition-stage Design
 status: accepted
 created: 2026-06-21
 updated: "2026-11-18"
@@ -8,7 +8,7 @@ updated: "2026-11-18"
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-002, REQ-036-004, REQ-036-017, REQ-036-018, REQ-036-019, REQ-036-020, REQ-036-021, REQ-036-022 -->
 <!-- ADF-COVERS(implementation): REQ-096-004, REQ-096-005, REQ-096-006, REQ-096-018, REQ-096-022, REQ-036-004, REQ-036-017, REQ-036-018, REQ-036-019, REQ-036-020, REQ-036-021 -->
 
-# inspect-promote Design
+# disposition-stage Design
 
 ## 目的
 
@@ -68,8 +68,8 @@ updated: "2026-11-18"
 
 ## 参照する横断 Design
 
-- [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（コマンド分類）
-- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（検出事項プロトコル〔v4 帰属先〕）、[workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合と v3 backlog-artifact-lifecycle Design からの吸収記録: 自動 promote 対象カテゴリ・投入先・実行ログ・誤検知 revoke 手順・分類確定状態再構成規則の帰属）
+- [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（コマンド分類）
+- [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（検出事項プロトコル〔v4 帰属先〕）、[workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（ループ統合と v3 backlog-artifact-lifecycle Design からの吸収記録: 自動 promote 対象カテゴリ・投入先・実行ログ・誤検知 revoke 手順・分類確定状態再構成規則の帰属）
 
 ## 自律確定の判定位置とHITLフォールバック
 
@@ -120,8 +120,8 @@ updated: "2026-11-18"
 
 ## See Also
 
-- [inspect-docs.md](inspect-docs.md), [inspect-skills.md](inspect-skills.md)（前段コマンド（検出事項生成））
-- [backlog-review.md](backlog-review.md)（後続コマンド（RU 生成））
+- [inspect-docs.md](../../inspect-docs.md), [inspect-skills.md](../../inspect-skills.md)（前段コマンド（検出事項生成））
+- [review-stage.md](../../backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（STEP 構成、resume protocol））
 - REQ-036（inspect-promote / 検出事項分類、昇格）
 - REQ-001（inspect-promote 自動 promote（REQ-001-016））

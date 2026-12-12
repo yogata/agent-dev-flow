@@ -1,5 +1,5 @@
 ---
-title: `agentdev-learning-pipeline` Design
+title: `learning-pipeline` Design
 status: accepted
 created: 2026-06-21
 updated: "2026-12-03"
@@ -9,7 +9,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-038-006（deferred 読込の委譲表現化の構造判断） -->
 <!-- ADF-COVERS(design): REQ-125-022 -->
 
-# `agentdev-learning-pipeline` Design
+# `learning-pipeline` Design
 
 ## 目的
 
@@ -55,7 +55,7 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 
 ## 対象外
 
-- capture 層の詳細（`agentdev-learning-capture` Design 参照）
+- capture 層の詳細（`learning-capture` Design 参照）
 - req-define（参照のみ）
 - 一般的なコマンド作成
 
@@ -68,8 +68,8 @@ learning-promote → backlog-review → RU → req-define の承認・要件化�
 
 ## See Also
 
-- [agentdev-learning-capture.md](./agentdev-learning-capture.md)
-- [agentdev-backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/agentdev-backlog-integration.md)
+- [learning-capture.md](./learning-capture.md)
+- [backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/backlog-integration.md)
 - [commands/learning-promote.md](../../learning-promote.md)
 - REQ-038（学習パイプライン（learning））
 
@@ -134,7 +134,7 @@ adversarial-review 自体を恒久的な統制ゲートとしない。
 | 意味 | 正規所有者 |
 |---|---|
 | learning-promote の発動条件、挿入位置、戻り先、Step 6 戻しループ（command 視点） | learning-promote command Design（ACT-SPEC-009） |
-| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細） | 本 Design（agentdev-learning-pipeline Design、ACT-SPEC-013） |
+| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、Step 6 戻しループの実装詳細） | 本 Design（learning-pipeline Design、ACT-SPEC-013） |
 | 共通 caller integration 契約 | 共通配布 Skill `agentdev-adversarial-review` |
 
 ## v4 責務分類

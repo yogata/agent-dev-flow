@@ -12,7 +12,7 @@ ADF が起票する Issue タイトルの具体書式を所有する単一参照
 
 ## 所有境界
 
-- 件名を論理スキーマ項目として保持する構造は agentdev-issue-tracking Design（REQ-049-007）が所有する。本 Design は件名（title）文字列の書式を所有する
+- 件名を論理スキーマ項目として保持する構造は issue-tracking Design（REQ-049-007）が所有する。本 Design は件名（title）文字列の書式を所有する
 - Issue 本文の構造は agentdev-workflow-templates Design・各本文テンプレートが所有する。本 Design はタイトル行のみを対象とする
 - PR タイトル（Conventional Commits 形式、case-close の PR タイトル事前変更を含む）は本 Design の対象外である
 - 実行順序・Wave 構成の正は Epic 本文（REQ-035）。タイトルは表示用の投影であり、実行制御はタイトル解析を行わない

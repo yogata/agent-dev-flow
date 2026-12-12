@@ -90,7 +90,7 @@ intake-promote workflow は次の6 STEP で構成する。
 ### adversarial-review 候補判断と内部手続き（intake-promote）
 
 intake-promote の review 候補判断と内部手続きの実行詳細は references/intake-promotion.md に保持する。
-正典は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節（caller 統合要件の intake 挿入条項）であり、本節は重複定義しない（caller 統合共通契約の一つの意味の一つの原本への集約条項）。
+正典は `intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節（caller 統合要件の intake 挿入条項）であり、本節は重複定義しない（caller 統合共通契約の一つの意味の一つの原本への集約条項）。
 
 | 項目 | 要件 | 概要 |
 |---|---|---|

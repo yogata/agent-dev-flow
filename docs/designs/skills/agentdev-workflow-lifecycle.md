@@ -67,8 +67,8 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 
 ## See Also
 
-- [agentdev-workflow-routing.md](./agentdev-workflow-lifecycle/references/agentdev-workflow-routing.md)
-- [agentdev-workflow-orchestration.md](../commands/case-run/references/agentdev-workflow-orchestration.md)
+- [workflow-routing.md](./agentdev-workflow-lifecycle/references/workflow-routing.md)
+- [workflow-orchestration.md](../commands/case-run/references/workflow-orchestration.md)
 - [../workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)
 - REQ-001（Decision ライフサイクル、文書体系基盤）
 - REQ-005（workflow-lifecycle 宣言的純化）

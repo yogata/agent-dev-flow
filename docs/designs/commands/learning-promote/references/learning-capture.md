@@ -1,5 +1,5 @@
 ---
-title: `agentdev-learning-capture` Design
+title: `learning-capture` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-12-03
@@ -7,7 +7,7 @@ updated: 2026-12-03
 <!-- ADF-COVERS(implementation): REQ-038-001 -->
 <!-- ADF-COVERS(design): REQ-038-008 -->
 
-# `agentdev-learning-capture` Design
+# `learning-capture` Design
 
 ## 目的
 
@@ -92,8 +92,8 @@ command は他 command を直接呼び出さず、Skill へ一方向に委譲す
 
 ## See Also
 
-- [agentdev-learning-pipeline.md](./agentdev-learning-pipeline.md)
-- [agentdev-workflow-orchestration.md](../../case-run/references/agentdev-workflow-orchestration.md)
+- [learning-pipeline.md](./learning-pipeline.md)
+- [workflow-orchestration.md](../../case-run/references/workflow-orchestration.md)
 - [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
 - [commands/case-close.md](../../case-close.md)
 
