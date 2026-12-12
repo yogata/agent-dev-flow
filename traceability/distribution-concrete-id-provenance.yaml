@@ -162,9 +162,9 @@ links:
     src/common/skills/agentdev-workflow-inspect-docs/references/hitl-and-disposition.md:
       - docs/requirements/REQ-036.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-learning-promote/references/analysis-and-review.md:
+    src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-learning-promote/references/hitl-and-persistence.md:
+    src/common/skills/agentdev-workflow-learning-promote/references/promote-finalize.md:
       - docs/requirements/REQ-038.md
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-learning-promote/SKILL.md:

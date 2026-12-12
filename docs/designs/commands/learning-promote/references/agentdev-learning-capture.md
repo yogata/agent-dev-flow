@@ -34,8 +34,8 @@ updated: 2026-12-03
 
 ## 参照する references
 
-- `references/capture-entry-template.md`
-- `references/example.md`
+- `references/capture-guide.md`（「13フィールド schema の基準テンプレート」節）
+- `references/capture-guide.md`（「主な捕捉対象」「シナリオ実例」「学び抽出から通知までの手順」「ヒント」節）
 
 ## 現在の動作
 

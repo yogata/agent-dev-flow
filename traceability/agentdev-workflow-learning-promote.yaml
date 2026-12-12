@@ -16,35 +16,31 @@ implementation:
     - REQ-125-020
     - REQ-125-021
     - REQ-125-022
-  src/common/skills/agentdev-workflow-learning-promote/references/analysis-and-review.md:
+    - REQ-125-027
+    - REQ-125-028
+    - REQ-125-029
+    - REQ-125-030
+  src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
     - REQ-038-006
     - REQ-038-007
     - REQ-096-007
     - REQ-096-008
     - REQ-096-023
-  src/common/skills/agentdev-workflow-learning-promote/references/hitl-and-persistence.md:
-    - REQ-096-004
-    - REQ-096-018
-    - REQ-096-019
-  src/common/skills/agentdev-workflow-learning-promote/references/step-dependencies.md:
-    - REQ-125-013
-  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifact-schema.md:
-    - REQ-038-007
     - REQ-125-020
     - REQ-125-021
     - REQ-125-022
-  src/common/skills/agentdev-workflow-learning-promote/references/disposition-categories.md:
-    - REQ-125-022
-  src/common/skills/agentdev-workflow-learning-promote/references/artifact-lifecycle.md:
+  src/common/skills/agentdev-workflow-learning-promote/references/promote-finalize.md:
+    - REQ-096-004
+    - REQ-096-018
+    - REQ-096-019
+  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifacts.md:
+    - REQ-038-007
     - REQ-125-013
-  src/common/skills/agentdev-workflow-learning-promote/references/reflection-routes.md:
-    - REQ-125-013
-  src/common/skills/agentdev-workflow-learning-promote/references/inbox-and-evaluation-schema.md:
     - REQ-125-020
     - REQ-125-021
     - REQ-125-022
 verification:
-  src/common/skills/agentdev-workflow-learning-promote/references/analysis-and-review.md:
+  src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
     - REQ-038-007
-  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifact-schema.md:
+  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifacts.md:
     - REQ-038-007
