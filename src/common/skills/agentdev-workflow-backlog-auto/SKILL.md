@@ -88,7 +88,7 @@ backlog-review 工程は次の8 STEP で構成する。
 
 ### STEP 間の依存と分岐
 
-**review unresolved 残存時**: RU 生成（STEP-7）、採用済み成果物削除、Git 永続化（STEP-8）等の後続不可逆処理へ進まない
+**review unresolved 残存時**: 後続不可逆処理へ進まない（停止条件の本文は「開始条件・入出力・停止条件」節。実行詳細は STEP-4「unresolved 時の取扱い」）
 詳細は [backlog-review-steps.md](references/backlog-review-steps.md)「STEP 間の依存と分岐」節を参照。
 
 ### 再開プロトコル（永続状態による再開）
@@ -121,7 +121,7 @@ caller integration 共通契約の正規所有者は共通配布 Skill `agentdev
 |---|---|---|
 | 候補判断基準 | 挿入境界契約（本節と references/integration-knowledge.md 所有） | review 対象は構成完了時点の RU 構成案。候補判断は補助情報であり自動発動根拠ではない |
 | 候補確定位置 | 挿入境界契約（本節所有） | STEP-3（統合・分割判定 + depends_on 解決）完了時点で RU 構成案を確定する |
-| 呼出タイミング | 挿入境界契約（本節所有） | 構成（STEP-3）完了後、承認（STEP-5）前に挿入（順序の正は本節の契約） |
+| 呼出タイミング | 挿入境界契約（本節所有） | 構成（STEP-3）完了後、承認（STEP-5）前に挿入（順序契約の正は references/integration-knowledge.md「呼出タイミング」節） |
 | 矛盾検出への引き渡し | 挿入境界契約（本節所有） | review で指摘された矛盾は既存矛盾検出ロジックへ渡し、review 内で自動解決しない |
 | 発動条件 | 共通の発動契約と呼出元固有のスキップ条件 | 原則実行（初期値オン）。ユーザー明示指定を必須とせず、スキップは本スキルが定める条件に従う（references/backlog-review-steps.md の STEP-4 skip 条件） |
 | 従来フロー維持 | 挿入境界契約（本節所有） | 条件非該当時、呼出失敗時は従来フローを維持 |
