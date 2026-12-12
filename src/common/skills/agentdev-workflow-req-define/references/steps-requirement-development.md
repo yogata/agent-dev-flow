@@ -38,7 +38,7 @@
 
 ### Procedure
 
-- `agentdev-req-file-manager` の照合方法論に従って実行する。CREATE 前に APPEND/UPDATE 候補を必ず評価する。複数ファイルの横断読込・検索を伴う照合探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、判断主体は対象パスが確定している単一ファイルの限定的確認のみ直接実行して操作分類を確定する。操作分類は要求の持続的な目的・関心と既存REQの目的・所有範囲との対応を主軸とし、作業種別・実装部品の一致・入力体裁だけでの統合判断やREQ変更要否の決定をしない。既存の要件行の規定だけで要求が成立する場合は変更不要（REQ操作なし）とし、所有先を一意に決定できない場合は保留して候補と不足を報告する（判定基準と正規情報の取得・取り扱いの詳細は `agentdev-req-file-manager` の照合方法論参照）。要件の分割が必要な場合は保存操作ではなく requirements review 候補として扱う。操作分類結果とその根拠は `draft-data` の `artifact_actions` に記録する
+- `agentdev-req-file-manager` の照合方法論に従って実行する。CREATE 前に APPEND/UPDATE 候補を必ず評価する。複数ファイルの横断読込・検索を伴う照合探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、直接実行範囲は SKILL.md「探索委譲と構造化サマリ受領」節に従い、判断主体が操作分類を確定する。操作分類は要求の持続的な目的・関心と既存REQの目的・所有範囲との対応を主軸とし、作業種別・実装部品の一致・入力体裁だけでの統合判断やREQ変更要否の決定をしない。既存の要件行の規定だけで要求が成立する場合は変更不要（REQ操作なし）とし、所有先を一意に決定できない場合は保留して候補と不足を報告する（判定基準と正規情報の取得・取り扱いの詳細は `agentdev-req-file-manager` の照合方法論参照）。要件の分割が必要な場合は保存操作ではなく requirements review 候補として扱う。操作分類結果とその根拠は `draft-data` の `artifact_actions` に記録する
 - 定量的データ検証と SPLIT 予兆の意味評価の詳細は本ファイルの「STEP-3 補助手順」節を参照する。
 
 ### Result
@@ -60,7 +60,7 @@
 ## STEP-3 補助手順
 
 - **定量的データ検証**: 要件領域（`agentdev-req-file-manager` が宣言する REQ ファイルの保存先ディレクトリ）配下の REQ ファイル全件存在確認・実ファイル列挙の機械処理（副次的に Decision 領域の DEC ファイルも同様）を維持した上で、複数読込や照合前処理を伴う探索は読取専用の探索サブエージェントが実行し、AGENTS.md 等の文書記載レンジとの乖離を確認する。実行側で解消できる乖離（列挙手段の過不足等）は解消する。正規情報の取得異常（インデックス掲載 REQ の実ファイル不在など、実行側で解消できない乖離）は解消対象とせず、`agentdev-req-file-manager` 照合方法論「正規情報の取得と取り扱い」の保留規律（取得失敗が照合・操作分類の判断に必要な場合の操作分類確定禁止・補完禁止）に従って候補と不足している判断材料を報告する（詳細は SKILL.md の要件分析の公開知識節を参照）
-- **SPLIT 予兆の意味評価（既存REQ）**: APPEND/UPDATE 対象の既存 REQ の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、`agentdev-workflow-inspect-docs` 公開知識節（REQ 構造診断）の SPLIT 観点のシグナル検出に基づいて SPLIT 要否を自律的意味評価で判断する。機械的な点数・閾値・合計点による判定を行わない。SPLIT 候補と評価した場合は検出シグナルの意味的根拠を添えて APPEND 実施前にユーザーへ SPLIT 要否を提案する。計測手順は本ファイルの「SPLIT 予兆の意味評価」節に従う
+- **SPLIT 予兆の意味評価（既存REQ）**: APPEND/UPDATE 対象の既存 REQ の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、SPLIT 要否の判断規律（自律的意味評価、検出シグナルの意味的根拠を添えた APPEND 実施前のユーザーへの提案）は本ファイルの「SPLIT 予兆の意味評価」節に従う
 
 ## STEP-4: 要件展開
 
@@ -83,7 +83,7 @@ SKILL.md の要件分析の公開知識節の分析観点に従って網羅し�
 
 詳細ゲート、委譲接続点は本ファイルの「STEP-4 展開ゲート詳細」節と SKILL.md の要件分析の公開知識節を参照。
 
-- **変更影響候補抽出**: 変更影響候補を抽出しドラフトに保持する。キーワード抽出、ファイル列挙・検索の前処理、調査優先対象リスト（ヒント）構築、および複数の読込・検索を伴う実現面・変更影響候補の探索・既存テスト構造の調査は読取専用の探索サブエージェントへ委譲して実行する（手順は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」参照）。実ファイル完全列挙と全件存在確認は機械処理として維持し、完全列挙をキーワード検索で代替せず、調査優先対象をヒントとして扱う規律を前処理委譲後も維持する。探索サブエージェントからの返却は委譲契約の上限目安に従う構造化サマリ（判定要約、関連ファイルパス〔行・節を含む〕、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨）に限定し、生の本文全文や大量の検索結果を判断主体の会話コンテキストへ持ち込まず、取得不能や未確認を成功として扱わない。判断主体はサマリ記載の参照のうち対象パスが確定している単一ファイルの限定的確認だけを直接実行する
+- **変更影響候補抽出**: 変更影響候補を抽出しドラフトに保持する。キーワード抽出、ファイル列挙・検索の前処理、調査優先対象リスト（ヒント）構築、および複数の読込・検索を伴う実現面・変更影響候補の探索・既存テスト構造の調査は読取専用の探索サブエージェントへ委譲して実行する。前処理委譲後も維持する規律（実ファイル完全列挙と全件存在確認の機械処理、完全列挙のキーワード検索代替禁止、調査優先対象のヒント扱い、構造化サマリの 7 項目限定構成、取得不能や未確認の成功扱い禁止）と受領後の判断主体の直接実行範囲は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節、および SKILL.md「探索委譲と構造化サマリ受領」節に従う
 - 調査委譲の全文抽出、並列化、分類ゲート、design 対応事前確認、文書分類妥当性検証、Decision 要否確認ゲート、実行主体分類表、変更誘発境界リスク分析、test strategy 定義、検索系検証の網羅範囲・修正対象列挙一致確認、REQ 新設時の検証対応 3 段確認、REQ 行廃止・移管時の参照残存確認の詳細は本ファイルの「STEP-4 展開ゲート詳細」節を参照する。
 
 ### Result
@@ -104,15 +104,15 @@ SKILL.md の要件分析の公開知識節の分析観点に従って網羅し�
 
 ## STEP-4 展開ゲート詳細
 
-- **調査委譲の全文抽出・引き継ぎ規律**: 調査対象ファイルの全文は既存の機械的手段で取得し、モデルに逐語再生成させない。取得物への参照と、モデルによる判断・要約を分ける。取得物は後続担当が実際に読める形で委譲先へ引き継ぎ、取得不能、切断、文字化けを完全な抽出として扱わない。引き渡し形式の詳細は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節の「全文の機械抽出と取得物の引き継ぎ」参照
+- **調査委譲の全文抽出・引き継ぎ規律**: 調査対象ファイルの全文抽出、モデル逐語再生成の禁止、取得物の引き継ぎは [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節の「全文の機械抽出と取得物の引き継ぎ」に従う
 - **調査委譲の並列化と待機規律**: 独立した調査・評価だけ並列化する。調査結果を入力とする評価（分類ゲート群、Decision要否確認等）は、入力となる調査結果の確定を待って開始する。抽出・書込み等の前提が満たせない状態を、対象なし、成功、評価不要として扱わない
 - **分類ゲート（REQ 最終分類確定）**: 各要件行候補を「変更後仕様」/「反映作業」に分類する。REQ・Design 境界判定を行い Design 保存対象を `artifact_actions`（`artifact: design`）に分離する。RU 暫定分類（`tentative_classification`）があれば文書7分類モデルへ照らして最終分類を確定し上書きする。分類判定の単位はファイル全体ではなく記述単位とし、判定単位が記述単位か（ファイル全体・文書種別単位の判定結果を記述単位判定に還元して説明できるか）、対象記述の寿命区分は何か（恒久契約・期間限定契約・一時監査・移行作業・履歴記録の別）の2項目を、分類・適用範囲・ID表記の横断適用（関連文書と req-define 判断入口の一致）の一部として判定し、判定結果を分類根拠の引き継ぎに含める。既存の文書種別責務（Knowledge の環境知識・作業記録、guide の手順、Report 等の非規範情報）に整合する記述は、分類不能を理由に REQ へ誘導しない
 - **design 対応事前確認**: 変更対象のうち既存 REQ 行の意味変更を含む場合、`agentdev-traceability` の coverage --req により当該行の design 対応有無を事前確認する。design 対応が欠落する意味変更行を検出した場合は、当該行の design 対応を `artifact_actions`（`artifact: design`）へ組込む。本確認は STEP-6 の生成手順（[steps-draft.md](steps-draft.md) の design 対応事前確認）へ引き継がれる前段の確認であり、後段の case-ready lifecycle gate completeness（fail-closed）での停止を予防する位置づけである
 - **文書分類妥当性検証**: REQ 要件行に Design 分離基準違反残留がないか検出する。検出時は Design 保存対象へ移送する（安定契約例外は対象外）。具体名・パス・値の存在だけでは内部詳細と判定せず、公開入口、対応対象、安全境界、安定外部契約に該当する記述は具体名を含めた要約として REQ に残す。成果を保証する記述と既定の手段を記す記述が同一行に混在する場合、成果・制約のみを REQ に残し、具体コマンド、検索引数の使用手順、実行方法を Design 等の配置先へ分離する。分離先として Knowledge 文書を選択しない（Knowledge は規範の所有先ではなく、非規範的な環境知識・作業知識・観測の記録の配置先である）
 - **Decision要否確認ゲート**: Decision候補・既存REQ・Decision・Design との衝突候補・責務境界変更を含む場合、SKILL.md の要件分析の公開知識節の「アーキテクチャ助言サブエージェントの委譲契約」に従いアーキテクチャ助言サブエージェントへ委譲する。出力は4ラベル構造（確定事項/推定事項/ユーザー確認事項/ブロッカー）。soft-contract（Decision）。ブロッカーまたは未決事項残存時は壁打ち（STEP-2）へ差し戻す
 - **実行主体分類表**: 委譲契約を定義する場合、各委譲について実行主体分類表（adapter skill / command / subagent / harness）を必須とする（委譲時最小契約の4必須欄〔inputs、side_effect_boundary、output_contract、capture_handoff〕の様式に従う。委譲を含まない要件では省略可）
-- **変更誘発境界リスク分析**: SKILL.md の要件分析の公開知識節の「変更誘発境界リスク分析」観点に従い、変更差分から dependency boundary、client/server boundary、execution boundary、build/runtime boundary、environment propagation boundary の 5観点境界について case-specific risk を導出する。project 固有のリスク導出規則を参照する場合、プロジェクト知識領域（`agentdev-workflow-backlog-auto` の公開知識節「バックログレビュー統合知識（公開知識節）」が配置と保存の契約を定める領域）を正規知識領域とし、利用可能なハーネスの探索能力を通じて関連知識を検索する（Project Knowledge の利用契約に従う）。知識が不在の場合は ADF core の一般規則のみで 5観点境界分析を実行する（分析を省略しない）。導出した case-specific risk は検証契約へ投影する。変換経路は change → risk → verification obligation → test strategy とし、投影先は test strategy、投影完全性の検査は QG-1（リスク→test strategy 投影完全性検査）が担う。5観点境界の定義、導出手順、知識不在時の挙動、test strategy への投影の詳細は [analysis-viewpoints.md](analysis-viewpoints.md)「変更誘発境界リスク分析とタスク依存の相互作用確認」節を参照する
-- **test strategy 定義**: 各合意項目の検証方法を test strategy として定義する。3要素構造（`verification` / `pass_criteria` / `on_failure`）を必須とし、`on_failure` を持たない検証項目は含めない。項目識別子は `TS-NNN`、`on_failure` アクション種別は `fix-and-reverify` / `record-in-findings` の2値。シリアライズ形式の詳細は [steps-draft.md](steps-draft.md)「req-draft テンプレート注記」節の test_strategy キーの注記に従う。導出済み case-specific risk から検証義務（verification obligation）を導き、test strategy 項目へ投影する（change → risk → verification obligation → test strategy）。選択した検証手段の質は SKILL.md の要件分析の公開知識節の「検証手段の質基準」観点（production-equivalent verification）に従い判定する（質基準の詳細は [analysis-viewpoints.md](analysis-viewpoints.md)「検証手段の質基準」節）。完了時点の証跡契約を正規所有する要件群が正規所有するため、本工程では複製せず参照に留める
+- **変更誘発境界リスク分析**: SKILL.md の要件分析の公開知識節の「変更誘発境界リスク分析」観点に従い、変更差分から 5観点境界について case-specific risk を導出する。project 固有のリスク導出規則を参照する場合のプロジェクト知識領域の利用規律、知識不在時の挙動、5観点境界の定義と導出手順、case-specific risk の test strategy への投影（投影完全性の検査は QG-1）の詳細は [analysis-viewpoints.md](analysis-viewpoints.md)「変更誘発境界リスク分析とタスク依存の相互作用確認」節に従う
+- **test strategy 定義**: 各合意項目の検証方法を test strategy として定義する。3要素構造（`verification` / `pass_criteria` / `on_failure`）を必須とし、`on_failure` を持たない検証項目は含めない。項目識別子は `TS-NNN`、`on_failure` アクション種別は `fix-and-reverify` / `record-in-findings` の2値。シリアライズ形式の詳細は [steps-draft.md](steps-draft.md)「req-draft テンプレート注記」節の test_strategy キーの注記に従う。導出済み case-specific risk から検証義務（verification obligation）を導き、test strategy 項目へ投影する（変換経路の詳細は [analysis-viewpoints.md](analysis-viewpoints.md)「変更誘発境界リスク分析とタスク依存の相互作用確認」節）。選択した検証手段の質は SKILL.md の要件分析の公開知識節の「検証手段の質基準」観点に従い判定する（質基準の詳細は [analysis-viewpoints.md](analysis-viewpoints.md)「検証手段の質基準」節）。完了時点の証跡契約を正規所有する要件群が正規所有するため、本工程では複製せず参照に留める
 - **検索系検証の網羅範囲・修正対象列挙一致確認**: test strategy 項目に検索系検証（rg 等）を定義する際、検証コマンドの網羅範囲（対象パス・パターン）と修正対象列挙（変更対象ファイル集合）の一致を確認する。See Also 等の参照行は修正対象ではないため、網羅範囲から除外するか、検索に含める場合は参照行を検出対象外とする扱いを明示する。本確認は既存の test strategy 定義義務（3要素構造、case-specific risk 投影、検証手段の質基準適用）への追加であり、既存手順を置換するものではない
 - **REQ 新設時の検証対応 3 段確認**: REQ 新設（CREATE）を伴う要件展開では、新設する各要件行について 3 段で確認する。(1) 要件行の命題: 達成状態が判定可能な文として要件行が書けているか、(2) 実装実体の所在: 行の達成を担う実装・文書の実体が特定できるか、(3) 検証手段: 検証方法と合格条件を定義できるか。verification 対応を任意とする行の検証スコープ判断（トレーサビリティポリシーへの登録要否、恒常検証手段の割当）はこの 3 段確認の中で確定し、判断結果を draft へ反映する（REQ 新設時の検証スコープ登録判断を要件展開に含め判断結果を draft へ反映する既存契約の適用手順）。3 段の確認を後工程へ先送りせず、要件展開内で完了する
 - **REQ 行廃止・移管時の参照残存確認**: REQ 行の廃止・他 REQ への移管・retired 化を伴う場合、廃止・移管対象の旧行 ID を指す参照の残存を機械的検索（rg 等）で確認し、結果と残存参照の処置を `artifact_actions` に記録する。検索範囲は文書ルート（`agentdev-req-file-manager` が宣言する要件領域の親ディレクトリ）配下、repository top-level `traceability/` 配下の sidecar、`.agentdev/extensions/skills/*.yaml` の ADF-COVERS 宣言を含む網羅範囲とする。履歴記録領域（Report 文書の配置領域。`agentdev-traceability` が走査対象から除外する領域）は参照残存の検出対象から除外する（歴史記録は是正対象外）
@@ -137,7 +137,7 @@ SKILL.md の要件分析の公開知識節の分析観点に従って網羅し�
 ### Procedure
 
 `agentdev-decision-file-manager`（manual reference）に従ってDecision判断を記録する。
-既存 Decision の横断検索・重複候補の探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、判断主体は対象パスが確定している単一 Decision ファイルの限定的確認だけを直接実行して Decision 受理判断・重複確認・禁止ゲート判定を確定する。
+既存 Decision の横断検索・重複候補の探索は読取専用の探索サブエージェントへ委譲して構造化サマリを受領し、直接実行範囲は SKILL.md「探索委譲と構造化サマリ受領」節に従い、判断主体が Decision 受理判断・重複確認・禁止ゲート判定を確定する。
 各副ステップ（既存Decision重複確認、Decision禁止ゲート、判断根拠記録、作業手段Decision拒否ゲート、Decision番号指定形式 `new:{topic-slug}`）の詳細、委譲接続点は本ファイルの「Decision 禁止ゲート」「Decision 判断根拠の記録」節と SKILL.md の要件分析の公開知識節を参照。
 
 ### Result
@@ -161,9 +161,9 @@ SKILL.md の要件分析の公開知識節の分析観点に従って網羅し�
 STEP-4 の変更影響候補抽出の詳細手順である。
 
 1. 変更種別を判定する。
-2. キーワード抽出およびファイル列挙・検索の前処理から限定探索（複数の読込や検索を伴う探索）までを読取専用の探索サブエージェントへ委譲する。全件の存在確認を機械処理として維持し、完全列挙をキーワード検索で代替せず、調査優先対象をヒントとして扱う規律を維持する。
+2. キーワード抽出およびファイル列挙・検索の前処理から限定探索（複数の読込や検索を伴う探索）までを読取専用の探索サブエージェントへ委譲する。全件存在確認・完全列挙・調査優先対象のヒント扱いの規律は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節に従う。
    対象は既存の限定探索範囲（文書ルート（`agentdev-req-file-manager` が宣言する要件領域の親ディレクトリ）配下の Design・要件・Decision 領域の文書群〔各領域の保存先は `agentdev-design-file-manager`、`agentdev-req-file-manager`、`agentdev-decision-file-manager` が宣言する〕、文書ハブ INDEX〔`agentdev-req-file-manager` が更新対象として挙げる INDEX 文書〕、`.opencode/commands/**`、`.opencode/skills/**`）とし、探索範囲を広げない。
-3. 探索サブエージェントは委譲契約の上限目安に従う構造化サマリ（判定要約、関連ファイルパス〔行・節を含む〕、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨）を返却し、生の本文全文や大量の検索結果を含めず、取得不能や未確認を成功として扱わない。
+3. 探索サブエージェントは委譲契約の上限目安に従う構造化サマリ（7 項目の限定構成。返却契約の詳細は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「探索サブエージェントからの返却（構造化サマリ）」節）を返却し、生の本文全文や大量の検索結果を含めず、取得不能や未確認を成功として扱わない。
 4. 判断主体は受領した構造化サマリに基づき（必要に応じて対象パスが確定している単一ファイルの限定的確認のみ直接実行）、探索結果を直接矛盾/ 更新候補/ 影響なしに分類する。
 5. REQ だけでなく Decision・Design/ guides/ commands/ skills への影響候補を明示する。
 6. 結果をドラフトに保持する。

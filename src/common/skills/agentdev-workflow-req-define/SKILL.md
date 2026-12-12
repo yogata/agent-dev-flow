@@ -130,7 +130,7 @@ REQ の保存内部責務（`agentdev-req-file-manager` 委譲）は Design 対�
 | req-define 詳細ゲート（分類ゲート、Design候補抽出、文書分類妥当性検証、SPLIT 予兆の意味評価、Decision 禁止ゲート、複数RU処理、Epic規模記録）を実行する場合 | [references/steps-requirement-development.md](references/steps-requirement-development.md) |
 | STEP-6〜11 の要件doc生成、ドラフト組立・検査、adversarial-review 挿入境界、ドラフト保存、複数RU処理、要件doc確認、完了報告、req-draft テンプレート注記（auto_gate、artifact_actions、test_strategy、review_dispositions、assembly_evidence）、重要変更の通知が必要な場合 | [references/steps-draft.md](references/steps-draft.md) |
 | test strategy の数値閾値記述ガイドまたは pass_criteria 記述ガイドが必要な場合 | [references/test-strategy-guides.md](references/test-strategy-guides.md) |
-| STEP 間依存と resume protocol、共通制約、Capability Skill 連携、アーキテクチャ助言サブエージェントの起動方法・委譲時最小契約・相談プロトコル具象・利用不可時の取り扱いが必要な場合 | [references/flow-and-constraints.md](references/flow-and-constraints.md) |
+| STEP 間依存と resume protocol、共通制約、Capability Skill 連携、アーキテクチャ助言サブエージェントの起動方法（harness 固有）が必要な場合 | [references/flow-and-constraints.md](references/flow-and-constraints.md) |
 
 ### 所有 template の入口
 
@@ -217,7 +217,7 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 
 ### 起動方法
 
-アーキテクチャ助言サブエージェントの具体的な起動方法、委譲時最小契約、相談プロトコルの具象、利用不可時の取り扱いの詳細は [references/flow-and-constraints.md](references/flow-and-constraints.md)「アーキテクチャ助言サブエージェント委譲（harness 具象ノート）」節を参照。配布物は起動手段を固定せず、各 harness が AGENTS.md および references/<harness>.md で選定した起動方式に従う。
+アーキテクチャ助言サブエージェントの具体的な起動方法（harness 固有）の詳細は [references/flow-and-constraints.md](references/flow-and-constraints.md)「アーキテクチャ助言サブエージェント委譲（harness 具象ノート）」節を参照。委譲時最小契約、相談プロトコルの具象、利用不可時の取り扱いは本節と「親エージェントの分類権限と利用不可時の取り扱い」節を正とする。配布物は起動手段を固定せず、各 harness が AGENTS.md および references/<harness>.md で選定した起動方式に従う。
 
 ## See Also
 

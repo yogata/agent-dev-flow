@@ -42,7 +42,7 @@ req-define 実行全体に適用される共通制約である。
 - **draft-data 形式**: 出力は構造化 `draft-data`（`# draft-data` fenced YAML block）。`operation_units` を出力し、`execution_groups` は出力しない。`workflow_route` は派生値として保存しない（後続工程の分岐は `artifact_actions` の存在で決定）
 - **Issue 階層非決定**: req-define は Issue 階層を決定しない。`depends_on` は case-open の execution_unit 構成が使用する依存情報であり、最終 Issue 構成は case-open が決定する
 - **session由来RU 消費契約**: session由来RU の消費は session由来RU 消費契約へ委譲し、本スキルで再定義しない（契約の概要は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「session由来RU 受領時」）
-- **機械抽出・安全な書込みの規律**: 調査対象の全文は既存の機械的手段で抽出し、モデルに逐語再生成させない。取得物は後続担当が実際に読める形で引き継ぐ。ドラフト保存は実行基盤が提供する安全な書込み手段を優先し、書込み後に読み戻しで完結性を確認する。独立した調査・評価だけ並列化し、調査結果を入力とする評価は確定を待つ。手段の具体（ツール名、シェル、起動 API）は実行基盤側の操作規律に委譲し、固定しない
+- **機械抽出・安全な書込みの規律**: 調査対象の全文の機械抽出と取得物の引き継ぎは [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節の「全文の機械抽出と取得物の引き継ぎ」に従う。ドラフト保存の安全な書込みと読み戻しによる完結性確認は [steps-draft.md](steps-draft.md)「ドラフト保存時永続化」節に従う。調査委譲の並列化と依存待機は [steps-requirement-development.md](steps-requirement-development.md)「STEP-4 展開ゲート詳細」節に従う。手段の具体（ツール名、シェル、起動 API）は実行基盤側の操作規律に委譲し、固定しない
 
 ## Capability Skill 連携
 
@@ -81,23 +81,15 @@ SKILL.md「アーキテクチャ助言サブエージェントの委譲契約」
 
 ### 委譲時最小契約
 
-アーキテクチャ助言サブエージェントへの委譲は委譲時最小契約（inputs, side_effect_boundary, output_contract, capture_handoff）に従う。
-
-- **inputs**: SKILL.md「相談入力の標準テンプレート」の5要素
-- **side_effect_boundary**: アーキテクチャ助言サブエージェントはファイル編集を行わない（読み取り、助言のみ）
-- **output_contract**: 4 ラベル構造（確定事項/推定事項/ユーザー確認事項/ブロッカー）の soft-contract
-- **capture_handoff**: 助言結果は親エージェントが分類してドラフトへ反映する（アーキテクチャ助言サブエージェントは直接反映しない）
+アーキテクチャ助言サブエージェントへの委譲は委譲時最小契約（inputs, side_effect_boundary, output_contract, capture_handoff）に従う。4欄の内容（相談入力の標準テンプレート、ファイル編集を行わない副作用境界、4 ラベル構造の soft-contract 出力、親エージェントが分類してドラフトへ反映する capture と引継ぎ）は SKILL.md「アーキテクチャ助言サブエージェントの委譲契約（req-define 内部工程）」節を正とする。
 
 ### 相談プロトコル具象
 
-- 親エージェント（req-define）が標準入力テンプレートを組み立て、欠落要素を確認してから委譲する
-- アーキテクチャ助言サブエージェントは推奨方針、設計リスク、Decision 要否判断、衝突解消方針、根拠ファイル、確信度を助言内容として含め、各助言に 4 ラベルを付ける
-- ラベル分類の最終権限は親エージェントが保持する（soft-contract）
-- 既存文書またはユーザー合意で裏付けられていない内容を要件本文へ確定事項として混入させない
+相談プロトコルの具象（入力テンプレートの組立てと欠落要素確認、助言内容と 4 ラベル付け、ラベル分類の最終権限、裏付けのない内容の確定事項混入禁止）は SKILL.md「アーキテクチャ助言サブエージェントの委譲契約（req-define 内部工程）」節を正とする。
 
 ### 利用不可時の取り扱い
 
-アーキテクチャ助言サブエージェントが利用できない状態で助言確認が必要な条件（SKILL.md の要件分析の公開知識節「実行条件」参照）に該当する場合、req-define はブロッカーとして報告し、静かにスキップしない。
+アーキテクチャ助言サブエージェントが利用できない状態で助言確認が必要な条件（SKILL.md「アーキテクチャ助言サブエージェントの委譲契約（req-define 内部工程）」節の「実行条件」参照）に該当する場合、req-define はブロッカーとして報告し、静かにスキップしない（取り扱いの正は SKILL.md「親エージェントの分類権限と利用不可時の取り扱い」節）。
 
 ## See Also
 

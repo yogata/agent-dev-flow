@@ -36,8 +36,7 @@ AgentDevFlow では REQ content が以下の pipeline stage 間で表現を変�
 | Issue 本文（構造的実行） | Issue 完了条件、要約 REQ 行 |
 | PR 本文（レビュー完了） | 実装概要、変更ファイル一覧 |
 
-各 stage で助詞、見出し表記、句の順序が自然に変化する。
-pass_criteria が特定 stage の文字列表現に依存すると、他 stage での評価で食い違いが生じる。
+pass_criteria が特定 stage の文字列表現に依存すると、表現差により他 stage での評価で食い違いが生じる。
 
 ### 意味的等価許容
 
@@ -136,7 +135,6 @@ test strategy 策定時に完了条件の数値閾値（LF 数、行数、ファ
 - coverage: coverage tool 実行結果
 
 実測値は中央値、最小値、最大値を把握する。
-外れ値（極端に大きい/小さいファイル）は別途扱う。
 
 **Step 3: 対象成果物の自然な構造での到達可能性評価**
 

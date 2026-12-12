@@ -162,7 +162,7 @@ default-on 原則、発動条件判定と review 呼出の分離、skip 条件�
 
 review に進む前に、ドラフトの構造検査、決定的組立、組立後の差分検査をこの順で完了する（詳細と戻り値契約は本ファイルの「決定的な局所組立・検査」節を参照）。その後に意味レビューを行い、accepted finding の反映後は構造検査・組立・差分検査を再実行してから意味を再評価する。検査証拠は draft-data 内の `assembly_evidence` へ記録し、再開時は現在条件照合（`evidence-match.ts`）で有効な証拠のみ再利用する。欠損・不一致の証拠は検証済みと扱わず、影響する検査を再実行してから意味レビューへ進む。
 
-req-define 固有の手続を次に示す。共通実行手続（発動条件判定と review 呼出の分離、default-on 原則、skip 条件の一般形、呼出契約、accepted finding 反映の呼出元責務、再 review 条件、unresolved 処理の一般形、呼出失敗時取扱い）は `agentdev-adversarial-review` が提供する adversarial-review caller integration の共通実行手続を参照する。
+req-define 固有の手続を次に示す。共通実行手続の対象範囲は本 STEP の Purpose に列挙したとおりであり、`agentdev-adversarial-review` が提供する adversarial-review caller integration の共通実行手続を参照する。
 
 adversarial-review は構造・変更前提検査、組立、差分・完結性検査の後に行う意味レビューである。機械検査の成功で意味レビューを代替せず、指摘を反映した場合は影響する依存判断を再評価する。
 
@@ -356,8 +356,11 @@ soft contract（生成元側標準）であり、LLM 推論経由で消費され
 `auto_gate` フィールドは後続工程の自動接続可否を制御する。規範は次のとおりである。
 
 - auto_ready が false の場合、または未解決 item が残る場合、後続コマンドは停止する
-- 未確定内容抑止: agreed_items/artifact_actions の content に `TBD`/`TODO`/未定/後続工程で確定/case-run で確定 のいずれかを含む場合、auto_ready: false とし該当 AG-ID/ACT-ID と理由を stop_reasons へ記録する（引用・禁止事例の言及は誤検知対象外）
-- QG-1 意味判定（必須フィールド欠落等）も併用する
+- 未確定内容抑止（決定的マーカー検査）: 後続工程で決定する必要がある未確定事項、必須内容の欠落、暫定プレースホルダーが agreed_items または artifact_actions に残る場合は auto_ready を true にしない。agreed_items/artifact_actions の各 content に対し、`TBD`/`TODO`/未定/後続工程で確定/case-run で確定 の 5 種の代表マーカーの部分文字列一致を検査する（意味解釈を伴わない文字列一致、大文字小文字区別なし。`case-run で確定` は前後の空白有無を許容）。検査は QG-1 意味判定に先立って機械的に適用する。マーカーを検出した場合は auto_ready: false とし、検出元の AG-ID（agreed_items 由来）または ACT-ID（artifact_actions 由来）と検出マーカーを stop_reasons へ記録する
+- 引用・禁止事例の誤検知防止: 判定は文単位で行い、マーカーを含む文が禁止を述べる文（「`TBD` を残さないこと」等）、過去事例の引用（「前回の `TBD` 残存事例を参考に」等）、検査項目としての言及（「`TBD`/`TODO`/未定 を検出する」等）のいずれかの引用パターンに合致する場合、当該文のマーカーを検出扱いとしない（意味判定ではなく文脈パターンの文字列一致で除外する）。同一 AG-ID/ACT-ID 内に引用以外の未確定を示すマーカー出現が残る場合は抑止を維持する
+- QG-1 意味判定: QG-1 の意味判定観点（必須フィールド欠落、曖昧要件、測定不能条件）を agreed_items/artifact_actions の各エントリへ適用する。QG-1 が fail となるエントリがある場合、auto_ready: false とし、該当 AG-ID/ACT-ID と QG-1 該当観点を stop_reasons へ記録する
+- stop_reasons 記録形式: 抑止時に記録する各エントリは、対象 ID（`AG-NNN` または `ACT-{ARTIFACT}-NNN`）、抑止理由（検出マーカーまたは QG-1 該当観点）、該当箇所の要約（マーカー文字列または欠落フィールド名）を含む文字列とする。形式は soft-contract とし厳格スキーマ検証は導入しない
+- 後続ステップへの引き継ぎ: auto_ready: false となった場合、stop_reasons をユーザーへ提示し、壁打ち対話で解消方策を合意する。合意により未確定事項が解消され、決定的マーカー検査と QG-1 意味判定のいずれにも該当しなくなった場合に限り auto_ready: true へ更新する。ユーザーが `auto_ready: false` のまま標準フローで手動実行すると明示的に選択した場合は conflict_resolutions へ記録して継続する
 
 ### artifact_actions
 
