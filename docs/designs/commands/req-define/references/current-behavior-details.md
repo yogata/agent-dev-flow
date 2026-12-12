@@ -17,7 +17,7 @@ updated: "2026-11-19"
 2. フィールドが欠落している場合、暫定分類未付与として確定を停止し、backlog-review への差し戻しを提示すること
 3. 最終分類への上書き値も7値のいずれかであること
 
-7値の定義、検出時の具体的挙動は backlog-review.md「tentative_classification フィールド仕様」を参照すること。
+7値の定義、検出時の具体的挙動は review-stage.md「tentative_classification フィールド仕様」を参照すること。
 
 ## 組立検査証拠の同一実行内引継ぎ
 

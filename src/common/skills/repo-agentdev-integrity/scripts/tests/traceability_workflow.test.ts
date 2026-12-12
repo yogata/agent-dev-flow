@@ -314,8 +314,8 @@ describe("ワークフロー統合の切替検証", () => {
     "docs/designs/commands/case-run.md",
     "docs/designs/commands/case-close.md",
     "docs/designs/commands/inspect-docs.md",
-    "docs/designs/commands/backlog-review.md",
-    "docs/designs/commands/inspect-docs/references/agentdev-doc-diagnostics.md",
+    "docs/designs/commands/backlog-auto/references/review-stage.md",
+    "docs/designs/commands/inspect-docs/references/doc-diagnostics.md",
     "docs/designs/skills/agentdev-adversarial-review.md",
     "src/common/skills/agentdev-workflow-req-define/SKILL.md",
     "src/common/skills/agentdev-workflow-case-open/SKILL.md",
@@ -333,8 +333,8 @@ describe("ワークフロー統合の切替検証", () => {
   /** REQ-021-021 の対象（診断・レビュー系5工程: Design と Workflow Skill 本文） */
   const DIAGNOSTIC_REVIEW_FILES: readonly string[] = [
     "docs/designs/commands/inspect-docs.md",
-    "docs/designs/commands/backlog-review.md",
-    "docs/designs/commands/inspect-docs/references/agentdev-doc-diagnostics.md",
+    "docs/designs/commands/backlog-auto/references/review-stage.md",
+    "docs/designs/commands/inspect-docs/references/doc-diagnostics.md",
     // agentdev-adversarial-review Design は AG-015（Q15(a)）/ TS-011 の Definition 変更で
     // 位置づけの記述に縮小され、探索手段の記述を所有しないため対象から除外する。
     // 契約の正規所有者である共通配布 Skill（下記 SKILL.md）が記述を維持する。

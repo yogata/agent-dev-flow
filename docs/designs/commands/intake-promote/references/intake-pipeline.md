@@ -1,12 +1,16 @@
 ---
-title: `agentdev-intake-pipeline` Design
+title: `intake-pipeline` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-12-03
 ---
 <!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-004, REQ-037-006, REQ-037-007, REQ-037-009 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
-# `agentdev-intake-pipeline` Design
+# `intake-pipeline` Design
 
 ## 目的
 
@@ -103,7 +107,7 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 
 ## See Also
 
-- [agentdev-backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/agentdev-backlog-integration.md)
+- [backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/backlog-integration.md)
 - [commands/intake-from-github.md](../commands/intake-from-github.md)
 - [commands/intake-promote.md](../../intake-promote.md)
 - [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)

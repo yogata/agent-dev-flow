@@ -126,7 +126,7 @@ docs 横断診断、証拠構造、finding 出力契約は `agentdev-workflow-in
 - [agentdev-req-file-manager.md](agentdev-req-file-manager.md)（REQ 操作 skill）
 - [agentdev-decision-file-manager.md](agentdev-decision-file-manager.md)（Decision 操作 skill）
 - [agentdev-artifact-validation.md](agentdev-artifact-validation.md)（共通検証 skill）
-- [agentdev-doc-diagnostics.md](../commands/inspect-docs/references/agentdev-doc-diagnostics.md)（docs 横断診断 skill）
+- [doc-diagnostics.md](../commands/inspect-docs/references/doc-diagnostics.md)（docs 横断診断 skill）
 - v2:ADR-0123（Design lifecycle と保存内部責務の導入）
 - REQ-001（REQ/Design 責務分離）、REQ-002-016（script は該当 skill の scripts/ 配下へ配置し所有 skill の公開操作契約経由で呼び出す）、REQ-008-058（Design operation enum 公式契約。別名不受理）
 

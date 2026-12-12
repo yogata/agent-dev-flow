@@ -1,13 +1,17 @@
 ---
-title: `agentdev-req-structure-diagnostics` Design
+title: `req-structure-diagnostics` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(verification): REQ-001-050, REQ-001-051, REQ-001-052 -->
 <!-- ADF-COVERS(implementation): REQ-036-007 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
-# `agentdev-req-structure-diagnostics` Design
+# `req-structure-diagnostics` Design
 
 ## 目的
 
@@ -54,7 +58,7 @@ inspect-docs コマンドの REQ 構造診断ロジックの知識ベースと�
 
 ## See Also
 
-- [agentdev-doc-diagnostics.md](./agentdev-doc-diagnostics.md)
+- [doc-diagnostics.md](./doc-diagnostics.md)
 - [commands/inspect-docs.md](../../inspect-docs.md)
 - REQ-036（inspect-docs / REQ 再構成運用）
 - REQ-001（Design 分離基準違反検出強化）

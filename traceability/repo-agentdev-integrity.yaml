@@ -29,6 +29,7 @@ implementation:
     - REQ-123-002
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_workflow.test.ts:
     - REQ-123-002
+    - REQ-127-005
   src/common/skills/repo-agentdev-integrity/scripts/tests/tim_declarations_contract.test.ts:
     - REQ-123-002
   src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/markers.ts:

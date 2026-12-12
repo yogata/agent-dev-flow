@@ -44,7 +44,7 @@ fields:
     enum:
       - tracking
       - case
-    constraint: "tracking（追跡Issue）または case（Case Issue）。role の意味論は agentdev-issue-tracking Design が所有する"
+    constraint: "tracking（追跡Issue）または case（Case Issue）。role の意味論は issue-tracking Design が所有する"
     description: "Issue の論理 role。role ごとに status・labels の値域と許可操作が分岐する"
 
   status:

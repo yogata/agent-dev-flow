@@ -5,6 +5,7 @@ created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(implementation): REQ-015-007 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-038-001, REQ-038-002, REQ-038-004, REQ-038-005 -->
 <!-- ADF-COVERS(implementation): REQ-096-004, REQ-096-005, REQ-096-006, REQ-096-018, REQ-096-022, REQ-038-002, REQ-038-004, REQ-038-005 -->
 
@@ -152,10 +153,10 @@ deferred・未処理項目を自動削除しない既存の安全境界は維持
 
 ## See Also
 
-- [backlog-review.md](backlog-review.md)（後続コマンド（RU 生成））
+- [review-stage.md](backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
 - `agentdev-workflow-learning-promote` skill（workflow 実装本体）
-- learning pipeline 知識（本 skill 内部。`agentdev-learning-pipeline` Design 参照）
-- capture 層（本 skill 内部。`agentdev-learning-capture` Design 参照）
+- learning pipeline 知識（本 skill 内部。`learning-pipeline` Design 参照）
+- capture 層（本 skill 内部。`learning-capture` Design 参照）
 - REQ-038（学習パイプライン（learning））
 
 ## adversarial-review 挿入境界（learning-promote）
@@ -223,6 +224,6 @@ handoff.md、promoted/ 等の成果物は review より後の工程で生成さ�
 | 意味 | 正規所有者 |
 |---|---|
 | learning-promote の発動条件、挿入位置、戻り先、evaluation-report 更新戻しループ | 本 Design（learning-promote command Design） |
-| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、evaluation-report 更新戻しループの実装詳細） | `agentdev-learning-pipeline` Design（ACT-SPEC-013） |
+| 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、evaluation-report 更新戻しループの実装詳細） | `learning-pipeline` Design（ACT-SPEC-013） |
 | 共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件、停止条件、呼出失敗時取扱い） | 共通配布 Skill `agentdev-adversarial-review` |
 

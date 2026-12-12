@@ -53,7 +53,7 @@ updated: "2026-11-18"
 
 - execution contract の確定と消費（REQ-017）
 - Epic/Wave 実行モデルの実行制御（REQ-035-002/003/005/007/013/016。per-Epic 単一書き手の直列化単位定義は DEC-039 と Runtime 実行モデル Design）
-- 追跡Issueの論理スキーマ（REQ-049、agentdev-issue-tracking Design）
+- 追跡Issueの論理スキーマ（REQ-049、issue-tracking Design）
 
 ## See Also
 

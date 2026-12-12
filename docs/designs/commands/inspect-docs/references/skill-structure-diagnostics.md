@@ -1,13 +1,17 @@
 ---
-title: `agentdev-inspect-skills` Design
+title: `skill-structure-diagnostics` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(verification): REQ-005-014 -->
 <!-- ADF-COVERS(implementation): REQ-036-013, REQ-036-014, REQ-036-015, REQ-036-023 -->
+<!-- ADF-COVERS(implementation): REQ-127-002 -->
+<!-- ADF-COVERS(implementation): REQ-127-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-004 -->
+<!-- ADF-COVERS(implementation): REQ-127-005 -->
 
-# `agentdev-inspect-skills` Design
+# `skill-structure-diagnostics` Design
 
 ## 目的
 

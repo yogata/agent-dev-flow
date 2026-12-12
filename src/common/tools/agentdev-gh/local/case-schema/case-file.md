@@ -24,7 +24,7 @@ GitHub Issue / PR を使わない個人利用環境（ローカル版 OpenCode�
 |---|---|---|---|
 | `id` | 文字列 | 必須 | `issue-{NNNN}` 形式。ファイル名 `issue-{NNNN}.md` と一致 |
 | `title` | 文字列 | 必須 | 自由記述。Issue の概要を簡潔に表す日本語または英語。書式は Issue タイトル記述規則（`workflows/issue-title-policy` Design）に従い、GitHub 版と同一の役割別書式をローカル版起票でも適用する。本スキーマは書式を複製しない |
-| `role` | 文字列（enum） | 必須 | `tracking` / `case`。role の意味論は agentdev-issue-tracking Design が所有 |
+| `role` | 文字列（enum） | 必須 | `tracking` / `case`。role の意味論は issue-tracking Design が所有 |
 | `status` | 文字列（enum） | 必須 | role ごとの値域（`rules/status.yaml`）から選択 |
 | `created_at` | 文字列（日時） | 必須 | ISO 8601 形式 |
 | `updated_at` | 文字列（日時） | 必須 | ISO 8601 形式。最終更新日時 |
@@ -54,7 +54,7 @@ labels: [feature]
 
 ## role: tracking の条件付きスキーマ（追跡Issue）
 
-- `status` 値域: 追跡Issue 6 状態（起票 `created`、検討中 `in-discussion`、保留 `on-hold`、実行準備完了 `ready`、解決済み `resolved`、クローズ済み `closed`）。三段写像は agentdev-issue-tracking Design が所有
+- `status` 値域: 追跡Issue 6 状態（起票 `created`、検討中 `in-discussion`、保留 `on-hold`、実行準備完了 `ready`、解決済み `resolved`、クローズ済み `closed`）。三段写像は issue-tracking Design が所有
 - `labels` 値域: 原則空配列。通常ラベルの任意付与可（labels は Tool 契約上の必須フィールドであり、付与するラベル値の選択は任意、起票時の既定付与は設けない）。値域の列挙拘束とラベル値域の機械検証は適用しない（`role: case` の値域所属検証は現行どおり維持する）。kind は本文標準構造の kind 項目で表現し、ラベルでは表現しない
 - 本文: 追跡Issue本文の標準構造（件名、背景、影響、関連成果物、選択肢、判断材料、不足情報、保留理由と再評価条件、解決結論、反映先と反映状態、関連 Case Issue 参照）に従う。Case 固有セクションを必須項目としない
 - コメント相当履歴: `## 検討経過` セクションへ `### c{NN} {ISO 8601 日時}` 見出し + 本文のエントリとして時系列で保持する。採番なしの旧形式エントリ（`### {ISO 8601 日時}` のみの見出し）は解釈・移行せず Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）
@@ -99,4 +99,4 @@ Comment 操作4種（comment_create、comment_list、comment_update、comment_de
 - `rules/status.yaml`: role 条件付き status 値域と状態遷移の機械可読定義
 - `rules/labels.yaml`: role 条件付き labels 値域の機械可読定義
 - `rules/headings.yaml`: role 条件付き見出し一覧の機械可読定義
-- `docs/designs/skills/agentdev-issue-management/references/agentdev-issue-tracking.md`: role、kind、状態の意味論の正
+- `docs/designs/skills/agentdev-issue-management/references/issue-tracking.md`: role、kind、状態の意味論の正

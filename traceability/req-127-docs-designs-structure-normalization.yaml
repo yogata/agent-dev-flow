@@ -1,0 +1,28 @@
+component: req-127-docs-designs-structure-normalization
+implementation:
+  docs/designs/commands/case-open/references/definition-package.md:
+    - REQ-127-005
+  docs/designs/commands/case-run/references/adversarial-review-insertion.md:
+    - REQ-127-005
+  docs/designs/commands/case-run/references/execution-contract-consumption.md:
+    - REQ-127-005
+  docs/designs/commands/req-define/references/current-behavior-details.md:
+    - REQ-127-005
+  docs/designs/integrity/docs-spec-rebuild-integrity.md:
+    - REQ-127-005
+  docs/designs/skills/agentdev-design-file-manager.md:
+    - REQ-127-005
+  docs/designs/workflows/issue-lifecycle-records.md:
+    - REQ-127-005
+  docs/designs/workflows/issue-title-policy.md:
+    - REQ-127-005
+  src/common/skills/agentdev-workflow-intake-promote/references/intake-extraction.md:
+    - REQ-127-005
+  src/common/tools/agentdev-gh/README.md:
+    - REQ-127-005
+  src/common/tools/agentdev-gh/local/case-schema/rules/frontmatter.yaml:
+    - REQ-127-005
+  src/common/tools/agentdev-gh/local/case-schema/rules/headings.yaml:
+    - REQ-127-005
+  src/common/tools/agentdev-gh/local/case-schema/rules/labels.yaml:
+    - REQ-127-005
