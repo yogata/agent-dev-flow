@@ -109,7 +109,7 @@ standard-lifecycle の循環において req-define → REQ/Decision/Design → 
 （一時成果物は昇格または破棄によって終結する一般契約）を引き継ぐ。他の節の正規所有は
 次のとおり再接続する。バックログドラフトプロトコルは commands/intake-from-github Design、
 検出事項プロトコルは capture-boundaries Design、inspect-promote の分類確定状態再構成規則は
-commands/inspect-promote Design、REQ ファイル整合性検査・README 索引影響規則は
+disposition-stage Design、REQ ファイル整合性検査・README 索引影響規則は
 agentdev-req-file-manager・agentdev-artifact-validation の各 Design、RU・draft の状態と
 削除契約は lifecycle-state-machine と durable-state-and-recovery（削除トリガーの実行契約は
 commands/case-ready Design 参照）、artifact_actions

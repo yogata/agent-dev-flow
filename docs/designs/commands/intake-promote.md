@@ -152,10 +152,10 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 
 ## See Also
 
-- intake capture 前段処理は本 workflow skill が所有する（前段コマンドの Design は現行構造では存在せず、単独 command としては呼び出さない。`agentdev-intake-pipeline` Design 参照）
-- [backlog-review.md](backlog-review.md)（後続コマンド（RU 生成））
+- intake capture 前段処理は本 workflow skill が所有する（前段コマンドの Design は現行構造では存在せず、単独 command としては呼び出さない。`intake-pipeline` Design 参照）
+- [review-stage.md](backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
 - `agentdev-workflow-intake-promote` skill（workflow 実装本体）
-- inbox スキャン、レビュー評価、分類提示、整形保存（本 skill 内部。`agentdev-intake-pipeline` Design 参照）
+- inbox スキャン、レビュー評価、分類提示、整形保存（本 skill 内部。`intake-pipeline` Design 参照）
 - REQ-037（Intake command群）
 
 ## adversarial-review 挿入境界（intake-promote）
@@ -167,7 +167,7 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 
 review 挿入位置は「暫定分類の生成完了後・ユーザー確認の開始前」へ一意に特定可能である。
 生成された暫定分類を review 対象とし、ユーザーへ提示する前に review を経た分類を提示する。
-候補判断基準と内部手続きの詳細は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節を参照する。
+候補判断基準と内部手続きの詳細は `intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節を参照する。
 
 ### 発動条件判定 Step と review 呼出 Step の分離（REQ-015-001）
 

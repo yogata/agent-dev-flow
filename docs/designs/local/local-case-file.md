@@ -16,7 +16,7 @@ updated: "2026-11-18"
 > **Scope**: 本 Design は agent-dev-flow リポジトリのリポジトリ内部設計文書である（REQ-001）。
 > ローカル版 OpenCode 導入先リポジトリで運用されるローカルIssueの共通スキーマ、role 条件付きスキーマ、採番、見出しを定義する。
 > 実行時配布対象ではなく、実行時コマンドは本ファイルに依存しない（REQ-001）。
-> REQ-009 の詳細仕様を正とする。role、kind、状態の意味論は agentdev-issue-tracking Design を正とし、本 Design は物理表現の写像に徹する。
+> REQ-009 の詳細仕様を正とする。role、kind、状態の意味論は issue-tracking Design を正とし、本 Design は物理表現の写像に徹する。
 > ローカルIssue仕様の原本は本 Design であり、`src/common/tools/agentdev-gh/local/case-schema/` 配下の定義は操作用定義（原本ではない）とする。
 
 ## 目的
@@ -41,7 +41,7 @@ GitHub Issue / PR を使わない個人利用環境（ローカル版 OpenCode�
 |---|---|---|---|
 | `id` | 文字列 | 必須 | `issue-{NNNN}` 形式。ファイル名 `issue-{NNNN}.md` と一致すること |
 | `title` | 文字列 | 必須 | 自由記述。Issue の概要を簡潔に表す日本語または英語。書式は Issue タイトル記述規則（`workflows/issue-title-policy` Design）に従い、GitHub 版の起票経路と同一の役割別書式を適用する。本 Design は書式を複製しない |
-| `role` | 文字列（enum） | 必須 | `tracking` / `case`。role の意味論は agentdev-issue-tracking Design が所有する |
+| `role` | 文字列（enum） | 必須 | `tracking` / `case`。role の意味論は issue-tracking Design が所有する |
 | `status` | 文字列（enum） | 必須 | role ごとの値域（後述）から選択される |
 | `created_at` | 文字列（日時） | 必須 | ISO 8601 形式（例: `2026-06-20T21:39:00+09:00`） |
 | `updated_at` | 文字列（日時） | 必須 | ISO 8601 形式。最終更新日時 |
@@ -60,13 +60,13 @@ role: case のローカルIssueは工程別の再開入口フィールドを持�
 
 ## role: tracking の条件付きスキーマ
 
-追跡Issueの物理表現。保持する情報の意味論（role、kind、状態と状態遷移、再評価・解決・反映追跡の意味）は agentdev-issue-tracking Design を正とする。
+追跡Issueの物理表現。保持する情報の意味論（role、kind、状態と状態遷移、再評価・解決・反映追跡の意味）は issue-tracking Design を正とする。
 
-- `status` 値域: 追跡Issue 6状態の論理トークンと同一値（`created`、`in-discussion`、`on-hold`、`ready`、`resolved`、`closed`）。agentdev-issue-tracking Design の状態の三段写像に従う
-- `labels` 値域: 原則空配列。通常ラベルの任意付与可（labels は Tool 契約上の必須フィールドであり、付与するラベル値の選択は任意、起票時の既定付与は設けない）。値域の列挙拘束とラベル値域の機械検証は適用しない（`role: case` の値域所属検証は現行どおり維持する）。kind は本文標準構造の kind 項目で表現し、ラベルでは表現しない。物理写像表の正は agentdev-issue-tracking Design
+- `status` 値域: 追跡Issue 6状態の論理トークンと同一値（`created`、`in-discussion`、`on-hold`、`ready`、`resolved`、`closed`）。issue-tracking Design の状態の三段写像に従う
+- `labels` 値域: 原則空配列。通常ラベルの任意付与可（labels は Tool 契約上の必須フィールドであり、付与するラベル値の選択は任意、起票時の既定付与は設けない）。値域の列挙拘束とラベル値域の機械検証は適用しない（`role: case` の値域所属検証は現行どおり維持する）。kind は本文標準構造の kind 項目で表現し、ラベルでは表現しない。物理写像表の正は issue-tracking Design
 - 本文: 追跡Issue本文の標準構造（件名、背景、影響、関連成果物、選択肢、判断材料、不足情報、保留理由と再評価条件、解決結論、反映先と反映状態、関連 Case Issue 参照）に従う。Case 固有セクション（PR 相当セクション、マージ結果）を必須項目としない
 - コメント相当履歴: GitHub Issue コメント相当の検討経過を、本文内の追記型コメント相当セクション（日時エントリの時系列）として保持する。物理表現は `## 検討経過` セクションに `### {ISO 8601 日時}` 見出しと本文からなる日時エントリの時系列とする
-- クローズ: issue_close の reason（completed / not_planned）のいずれも `closed` へ遷移する。reason の詳細は `## 検討経過` の履歴で保持し、ローカル版 issue_read は closeReason を null として返す。再オープンは `closed` → `in-discussion` とする（agentdev-issue-tracking Design の再オープン遷移に従う）
+- クローズ: issue_close の reason（completed / not_planned）のいずれも `closed` へ遷移する。reason の詳細は `## 検討経過` の履歴で保持し、ローカル版 issue_read は closeReason を null として返す。再オープンは `closed` → `in-discussion` とする（issue-tracking Design の再オープン遷移に従う）
 
 ## role: case の条件付きスキーマ
 
@@ -213,5 +213,5 @@ Local backend adapter（同一操作契約の GitHub/Local 差し替え・REQ-01
 ## 関連項目
 
 - **関連 REQ**: REQ-009（ローカル版導入方式とローカルIssue運用）、REQ-049（追跡Issue管理機構）、REQ-011-006（Custom Tool の Local 実装差し替え）
-- **関連 Design**: skills/agentdev-issue-management/references/agentdev-issue-tracking.md（role、kind、状態の意味論の正）、custom-tool-contracts.md（Tool 操作契約）、runtime-package-boundary.md
+- **関連 Design**: skills/agentdev-issue-management/references/issue-tracking.md（role、kind、状態の意味論の正）、custom-tool-contracts.md（Tool 操作契約）、runtime-package-boundary.md
 

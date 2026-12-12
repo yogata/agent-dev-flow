@@ -1,12 +1,12 @@
 ---
-title: `agentdev-workflow-orchestration` Design
+title: `workflow-orchestration` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(implementation): REQ-005-026, REQ-031-029, REQ-034-029 -->
 
-# `agentdev-workflow-orchestration` Design
+# `workflow-orchestration` Design
 
 ## 目的
 
@@ -54,8 +54,8 @@ case-run の状態機械、サブエージェントプロトコル、自律修�
 ## See Also
 
 - [agentdev-workflow-lifecycle.md](../../../skills/agentdev-workflow-lifecycle.md)
-- [agentdev-workflow-routing.md](../../../skills/agentdev-workflow-lifecycle/references/agentdev-workflow-routing.md)
-- [agentdev-case-run-execution-adapter.md](./agentdev-case-run-execution-adapter.md)
+- [workflow-routing.md](../../../skills/agentdev-workflow-lifecycle/references/workflow-routing.md)
+- [case-run-execution-adapter.md](./case-run-execution-adapter.md)
 - [commands/case-run.md](../../case-run.md)
 - [commands/case-close.md](../../case-close.md)
 - [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)

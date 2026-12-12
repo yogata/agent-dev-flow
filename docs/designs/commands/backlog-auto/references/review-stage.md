@@ -1,5 +1,5 @@
 ---
-title: backlog-review Design
+title: review-stage Design
 status: accepted
 created: 2026-06-21
 updated: "2026-11-18"
@@ -10,7 +10,7 @@ updated: "2026-11-18"
 <!-- ADF-COVERS(implementation): REQ-039-001, REQ-039-002, REQ-039-003, REQ-039-004, REQ-039-005, REQ-039-006, REQ-056-004 -->
 <!-- ADF-COVERS(implementation): REQ-008-055, REQ-008-056, REQ-008-057 -->
 
-# backlog-review Design
+# review-stage Design
 
 ## 目的
 
@@ -88,8 +88,8 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 
 ## 参照する横断 Design
 
-- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（Capture 境界）
-- [workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、RU 生成・合流、採用済み成果物の .agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収記録）
+- [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（Capture 境界）
+- [workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、RU 生成・合流、採用済み成果物の .agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収記録）
 
 ## 対象外
 
@@ -178,10 +178,10 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 
 ## See Also
 
-- [intake-promote.md](intake-promote.md), [learning-promote.md](learning-promote.md), [inspect-promote.md](inspect-promote.md)（前段コマンド）
-- [req-define.md](req-define.md)（後続コマンド（RU を入力として要件定義））
+- [intake-promote.md](../../intake-promote.md), [learning-promote.md](../../learning-promote.md), [disposition-stage.md](../../inspect-docs/references/disposition-stage.md)（前段コマンド）
+- [req-define.md](../../req-define.md)（後続コマンド（RU を入力として要件定義））
 - `agentdev-workflow-backlog-auto` skill（workflow 実装本体）
-- `agentdev-backlog-integration` Design（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）
+- `backlog-integration` Design（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）
 - REQ-008（RU lifecycle）
 - REQ-039（バックログ統合）
 
@@ -190,7 +190,7 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 本節は backlog-review における adversarial-review caller integration（REQ-015-008）の挿入境界を正典として所有する（REQ-014-011）。
 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は backlog-review 固有の挿入位置、発動条件、順序、矛盾取扱いのみを所有する。
 adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は共通配布 Skill `agentdev-adversarial-review` を正とし、本節で再定義しない。
-候補判断基準、内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）の正規所有者は agentdev-backlog-integration Design とし、本節は参照する。
+候補判断基準、内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）の正規所有者は backlog-integration Design とし、本節は参照する。
 
 ### 挿入境界と Step 構造（REQ-015-001）
 
@@ -239,6 +239,6 @@ unresolved な本質的争点またはユーザー判断事項が残る場合、
 
 ### 正規所有者マトリックス参照
 
-本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、agentdev-backlog-integration Design「adversarial-review 候補判断と内部挿入」節との間で意味の重複、矛盾を生じない。
-backlog-review command 固有の挿入境界（発動条件、挿入構造、順序、矛盾取扱い）のみを本節が所有し、候補判断基準、内部手続きの詳細は agentdev-backlog-integration Design を正とする。
+本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、backlog-integration Design「adversarial-review 候補判断と内部挿入」節との間で意味の重複、矛盾を生じない。
+backlog-review command 固有の挿入境界（発動条件、挿入構造、順序、矛盾取扱い）のみを本節が所有し、候補判断基準、内部手続きの詳細は backlog-integration Design を正とする。
 

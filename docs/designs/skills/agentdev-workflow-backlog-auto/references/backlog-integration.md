@@ -1,5 +1,5 @@
 ---
-title: `agentdev-backlog-integration` Design
+title: `backlog-integration` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-11-18
@@ -7,7 +7,7 @@ updated: 2026-11-18
 <!-- ADF-COVERS(implementation): REQ-004-016, REQ-004-017, REQ-039-001, REQ-039-002, REQ-039-003 -->
 <!-- ADF-COVERS(design): REQ-039-007 -->
 
-# `agentdev-backlog-integration` Design
+# `backlog-integration` Design
 
 ## 目的
 
@@ -53,9 +53,9 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 
 ## See Also
 
-- [agentdev-intake-pipeline.md](../../../commands/intake-promote/references/agentdev-intake-pipeline.md)
-- [agentdev-learning-pipeline.md](../../../commands/learning-promote/references/agentdev-learning-pipeline.md)
-- [commands/backlog-review.md](../../../commands/backlog-review.md)
+- [intake-pipeline.md](../../../commands/intake-promote/references/intake-pipeline.md)
+- [learning-pipeline.md](../../../commands/learning-promote/references/learning-pipeline.md)
+- [commands/backlog-auto/references/review-stage.md](../../../commands/backlog-auto/references/review-stage.md)
 - [../workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: RU 生成・合流のループ統合、v3 backlog-artifact-lifecycle Design からの吸収記録）
 - REQ-008（RU lifecycle）
 - REQ-039（バックログ統合）
@@ -64,7 +64,7 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 
 本節は backlog-review における adversarial-review の候補判断基準と内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）を正典として所有する（REQ-014-011、REQ-015）。
 共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は domain skill 固有の判断基準、内部手続きのみを所有する。
-挿入境界（発動条件、Step 構造、順序）の正規所有者は backlog-review command Design であり、本節は再定義せず参照する。
+挿入境界（発動条件、Step 構造、順序）の正規所有者は review-stage Design であり、本節は再定義せず参照する。
 
 ### 候補判断基準
 
@@ -90,7 +90,7 @@ review 対象の RU 構成案は backlog-review command Step 4（統合・分割
 
 adversarial-review の呼出は、Step 4 完了後、Step 5（矛盾検出）開始前に挿入する（REQ-015-008 構成→review→承認の順）。
 ユーザー承認（STEP-5 承認 / STEP-6 矛盾検出時追加判断）の前に review を実行し、review 結果を踏まえて承認段階へ進む。
-呼出タイミングの正規所有者は backlog-review command Design であり、本節は参照レベルに留める。
+呼出タイミングの正規所有者は review-stage Design であり、本節は参照レベルに留める。
 
 #### 矛盾検出への引き渡し
 
@@ -107,8 +107,8 @@ adversarial-review は delegation-contracts Design の `semantic_review`（書�
 
 ### 正規所有者マトリックス参照
 
-本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、backlog-review command Design「adversarial-review 挿入境界（backlog-review）」節との間で意味の重複、矛盾を生じない。
-挿入境界、発動条件、順序は backlog-review command Design を正とし、本節は domain skill 固有の候補判断基準、内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）のみを所有する。
+本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、review-stage Design「adversarial-review 挿入境界（backlog-review）」節との間で意味の重複、矛盾を生じない。
+挿入境界、発動条件、順序は review-stage Design を正とし、本節は domain skill 固有の候補判断基準、内部手続き（候補確定位置、呼出タイミング、矛盾検出への引き渡し）のみを所有する。
 
 
 ## v4 責務分類

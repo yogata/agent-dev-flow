@@ -112,7 +112,7 @@ backlog-review は本 Workflow Skill が所有する内部工程であり、そ�
 
 ### 委譲
 
-- 子ワークフロー（req-define、case-auto、整理サイクルの learning-promote、intake-promote、inspect-docs の処分工程）への委譲は既存の委譲契約に従う。backlog-review 工程は同じ Workflow Skill 内の内部工程として名レベルで委譲し、orchestration stage はその内部ロジック（分類、評価、昇格、RU 生成）を取り込まない（REQ-041-003）。backlog-review 工程の契約の正規情報源は docs/designs/commands/backlog-review.md である
+- 子ワークフロー（req-define、case-auto、整理サイクルの learning-promote、intake-promote、inspect-docs の処分工程）への委譲は既存の委譲契約に従う。backlog-review 工程は同じ Workflow Skill 内の内部工程として名レベルで委譲し、orchestration stage はその内部ロジック（分類、評価、昇格、RU 生成）を取り込まない（REQ-041-003）。backlog-review 工程の契約の正規情報源は docs/designs/commands/backlog-auto/references/review-stage.md である
 - Release 公開の実行は Custom Tool カタログの公開操作（release_publish）経由で行う（承認根拠を入力契約に必須とする）。カタログに含まれない操作はワークフローが準備までを行い、実行は承認後の所定経路とし、その場合の公開実行形態は例外経路として set-state へ記録する
 
 ### 実装分類

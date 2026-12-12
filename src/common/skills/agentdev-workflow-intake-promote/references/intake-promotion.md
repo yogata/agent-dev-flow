@@ -90,7 +90,7 @@ reject item を含む場合は当該 item の却下理由を commit message に�
 ## adversarial-review 候補判断と内部手続き（intake-promote）
 
 本節は intake-promote における adversarial-review 候補判断と内部手続きの参照実装を提供する。
-正典は `agentdev-intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節であり、本ファイルは Design を補完する実行手続きのみを保持する。
+正典は `intake-pipeline` Design「adversarial-review 候補判断と内部挿入」節であり、本ファイルは Design を補完する実行手続きのみを保持する。
 
 ### 候補判断基準
 

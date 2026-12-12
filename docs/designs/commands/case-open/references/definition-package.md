@@ -58,7 +58,7 @@ case-open は draft の `review_dispositions` を読み取り、採用済みの�
 追跡Issueから生成 Case への参照を関係追跡の正とし、Case Issue（Root Case を含む）の本文に元追跡Issueへの逆参照を記録しない（REQ-049-005「追跡Issueと生成された Case Issue の関係は後から追跡できること」の一方向実現）。
 
 - **記載しない形式**: Case Issue 本文冒頭の `Tracking: #N` 行を記録しない。旧形式の当該行を新規 Issue で生成せず、旧形式を恒久的に読み続ける互換層を残さない
-- **追跡Issue側との対応**: 追跡Issue側の本文標準構造（関連 Case Issue への参照セクション）のみに関係を保持する。論理スキーマの正は agentdev-issue-tracking Design が一元管理し、本節は Case Issue 側の非記載のみを定める
+- **追跡Issue側との対応**: 追跡Issue側の本文標準構造（関連 Case Issue への参照セクション）のみに関係を保持する。論理スキーマの正は issue-tracking Design が一元管理し、本節は Case Issue 側の非記載のみを定める
 - **`親Epic: #N` との区別**: `親Epic: #N` は Epic Issue と子 Issue の階層関係を表す形式であり、元追跡Issue参照の用途には使用しない
 
 ## 受け入れ義務保存の投影（REQ-030-019〜021、RU-20261004-08）

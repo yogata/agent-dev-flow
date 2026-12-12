@@ -1,12 +1,12 @@
 ---
-title: `agentdev-workflow-routing` Design
+title: `workflow-routing` Design
 status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
 <!-- ADF-COVERS(implementation): REQ-034-021 -->
 
-# `agentdev-workflow-routing` Design
+# `workflow-routing` Design
 
 ## 目的
 

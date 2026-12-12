@@ -1,12 +1,12 @@
 ---
-title: `agentdev-case-run-execution-adapter` Design
+title: `case-run-execution-adapter` Design
 status: accepted
 created: 2026-06-21
 updated: "2026-11-18"
 ---
 <!-- ADF-COVERS(implementation): REQ-011-010, REQ-011-011, REQ-011-012, REQ-011-017, REQ-015-010, REQ-015-011, REQ-031-007, REQ-031-008 -->
 
-# `agentdev-case-run-execution-adapter` Design
+# `case-run-execution-adapter` Design
 
 ## 目的
 
@@ -58,7 +58,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## See Also
 
-- [agentdev-workflow-orchestration.md](./agentdev-workflow-orchestration.md)
+- [workflow-orchestration.md](./workflow-orchestration.md)
 - [agentdev-git-worktree.md](../../../skills/agentdev-git-worktree.md)
 - [commands/case-run.md](../../case-run.md)
 - REQ-006（case-run / 実装パイプライン）
