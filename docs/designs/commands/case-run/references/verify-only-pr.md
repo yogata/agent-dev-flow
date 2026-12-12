@@ -15,7 +15,7 @@ case-run は実行担当サブエージェント委譲の結果、実装差分0�
 本節は verification-only PR の判定条件、PR 本文の根拠欄記入規則、GitHub の空 PR 取り扱い、case-close への引継ぎ注意事項を定める。
 要件の SSoT は REQ-010-012（保存工程と完了工程での変更ファイル限定検査と工程停止）。
 
-PR テンプレート（pr_desc.md）と Issue 本文構造は workflow-templates（[agentdev-workflow-templates.md](../skills/agentdev-workflow-templates.md)）の責務である。
+PR テンプレート（pr_desc.md）と Issue 本文構造は workflow-templates（[agentdev-workflow-templates.md](../../../skills/agentdev-workflow-templates.md)）の責務である。
 pr_desc.md への verify-only 根拠欄追加は workflow-templates Design の変更として位置付ける。
 
 ### 定義
@@ -44,6 +44,6 @@ squash merge で生成された空 commit は履歴に残り、pr_merge（squash
 
 verification-only PR は case-close の targeted docs guard で files_checked が空になるため、次の注意事項を case-close へ引き継ぐ。
 
-- PR 本文の verify-only 根拠欄に「実装差分を含まない理由」「根拠成果物または commit」「検証対象」「検証結果」が記録されていること（[case-close.md](case-close.md)「targeted docs guard」節の files_checked 空確認〔REQ-032-023 実装宣言〕参照）
+- PR 本文の verify-only 根拠欄に「実装差分を含まない理由」「根拠成果物または commit」「検証対象」「検証結果」が記録されていること（[case-close.md](../../case-close.md)「targeted docs guard」節の files_checked 空確認〔REQ-032-023 実装宣言〕参照）
 - case-close は files_checked 空を検出した場合、REQ-010-012 に基づき verification-only 判定ステップを経て PASS 処理する（false-clean 3層防御との相互作用は case-close Design 参照）
 - case-run 側は PR 作成までを責務とし、verification-only 判定自体は case-close が行う（単一書き手: case-close、REQ-011 完了条件チェックボックス専任責務）

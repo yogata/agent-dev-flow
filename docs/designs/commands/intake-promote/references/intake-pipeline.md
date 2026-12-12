@@ -4,7 +4,7 @@ status: accepted
 created: 2026-06-21
 updated: 2026-12-03
 ---
-<!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-004, REQ-037-006, REQ-037-007, REQ-037-009 -->
+<!-- ADF-COVERS(implementation): REQ-037-001, REQ-037-004, REQ-037-006, REQ-037-007, REQ-037-009, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-002 -->
 <!-- ADF-COVERS(implementation): REQ-127-003 -->
 <!-- ADF-COVERS(implementation): REQ-127-004 -->
@@ -108,7 +108,7 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 ## See Also
 
 - [backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/backlog-integration.md)
-- [commands/intake-from-github.md](../commands/intake-from-github.md)
+- commands/intake-from-github.md
 - [commands/intake-promote.md](../../intake-promote.md)
 - [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
 - REQ-037（Intake command群）

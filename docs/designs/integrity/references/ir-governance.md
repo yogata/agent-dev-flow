@@ -116,7 +116,7 @@ gate 不合格の場合は新規 IR 登録を取り下げ、必要なら別途 b
 
 ## catalog ↔ 実装双方向同期運用（REQ-010-003/004）
 
-[integrity-rule-catalog.md](integrity-rule-catalog.md) と `検証エンジン cli.ts（旧 check_integrity.ts は rules レジストリへ分割統合、DEC-065 決定3）` 実装は双方向同期運用を行う。同期ルール:
+[integrity-rule-catalog.md](../integrity-rule-catalog.md) と `検証エンジン cli.ts（旧 check_integrity.ts は rules レジストリへ分割統合、DEC-065 決定3）` 実装は双方向同期運用を行う。同期ルール:
 
 | イベント | catalog 側の処理 | 実装側の処理 |
 |---|---|---|
@@ -125,5 +125,5 @@ gate 不合格の場合は新規 IR 登録を取り下げ、必要なら別途 b
 | 実装復活 | 復活時は新規 IR 登録 gate を再適用する | - |
 | 新規ルール追加 | 新規 IR エントリを追加。新規 IR 登録 gate（(a)/(b)）を必須とする | 実装追加 |
 
-docs-check 項目役割範囲（バックエンド対象 vs skill 定義対象）、対象ファイル設計（`.md` のみ、正当使用例外）、NG ルール間依存関係マップの詳細は [integrity-rule-catalog.md](integrity-rule-catalog.md) 参照。
+docs-check 項目役割範囲（バックエンド対象 vs skill 定義対象）、対象ファイル設計（`.md` のみ、正当使用例外）、NG ルール間依存関係マップの詳細は [integrity-rule-catalog.md](../integrity-rule-catalog.md) 参照。
 

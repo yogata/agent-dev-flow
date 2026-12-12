@@ -21,7 +21,7 @@ req-define は `artifact_actions` の producer である。
 ### operation の選択基準
 
 req-define は変更の性質に応じて Design operation を選択する。
-Design operation の公式 enum（`create` / `append` / `update` の3値）は [artifact-contracts.md](../responsibilities/artifact-contracts.md)「artifact_actions operation」が正規所有する。
+Design operation の公式 enum（`create` / `append` / `update` の3値）は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「artifact_actions operation」が正規所有する。
 
 | 変更の性質 | operation | 意図 |
 |---|---|---|
@@ -42,7 +42,7 @@ req-define は既存 Design ファイルへ新規セクションを追加する�
 | `placement` | 任意（省略時 `tail`） | `tail` / `after_anchor` / `before_anchor` のいずれか |
 | `anchor` | `placement` が `tail` 以外は必須 | 挿入位置の基準となる見出し行（`target_area` と同一形式） |
 
-`placement` 別の追加位置、`anchor` マッチング規則、anchor 未検出時の挙動、同名見出し時の挙動、合格基準は [artifact-contracts.md](../responsibilities/artifact-contracts.md)「append operation」および [agentdev-design-file-manager.md](../skills/agentdev-design-file-manager.md)「APPEND 操作」節が正規所有する。
+`placement` 別の追加位置、`anchor` マッチング規則、anchor 未検出時の挙動、同名見出し時の挙動、合格基準は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「append operation」および [agentdev-design-file-manager.md](../../../skills/agentdev-design-file-manager.md)「APPEND 操作」節が正規所有する。
 req-define 側は入力フィールドの選択と値の生成のみを規定し、配置実行の詳細は規定しない。
 
 ### 新規セクション追加と target_area 誤記の機械的区別
@@ -58,7 +58,7 @@ req-define 側は入力フィールドの選択と値の生成のみを規定し
 
 Design operation の旧別名（`spec-create` / `spec-update` / `spec-append`）は出力も受理もしない（REQ-008-058）。
 `target_area`、`placement`、`anchor` 等のフィールドを持たない旧形式 draft は consumer は入力として拒否しない。
-操作契約の正規定義は [artifact-contracts.md](../responsibilities/artifact-contracts.md)「Design operation enum」を参照。
+操作契約の正規定義は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「Design operation enum」を参照。
 
 ### finding 由来 draft の target_design 実パス実在確認
 
@@ -81,4 +81,4 @@ Design operation の公式 enum は `create` / `append` / `update` の3値であ
 | update | 必須（対象セクション見出し、Markdown 見出し行形式。例: `### IR-044`） | 変更後セクション全文（対象セクションの見出し行から次の同レベル見出しの直前までの全内容） |
 
 req-define 側は出力形式のみを規定する。
-`target_area` の形式（Markdown 見出し行）、見出し階層の解釈規則、複数マッチ、未検出時の挙動、`append` の placement 別挙動は [artifact-contracts.md](../responsibilities/artifact-contracts.md)「append operation」と [agentdev-design-file-manager.md](../skills/agentdev-design-file-manager.md)「APPEND 操作」節側に配置する。
+`target_area` の形式（Markdown 見出し行）、見出し階層の解釈規則、複数マッチ、未検出時の挙動、`append` の placement 別挙動は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「append operation」と [agentdev-design-file-manager.md](../../../skills/agentdev-design-file-manager.md)「APPEND 操作」節側に配置する。

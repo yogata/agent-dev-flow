@@ -4,7 +4,7 @@ status: accepted
 created: 2026-06-21
 updated: "2026-11-18"
 ---
-<!-- ADF-COVERS(implementation): REQ-015-005 -->
+<!-- ADF-COVERS(implementation): REQ-015-005, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-002, REQ-036-004, REQ-036-017, REQ-036-018, REQ-036-019, REQ-036-020, REQ-036-021, REQ-036-022 -->
 <!-- ADF-COVERS(implementation): REQ-096-004, REQ-096-005, REQ-096-006, REQ-096-018, REQ-096-022, REQ-036-004, REQ-036-017, REQ-036-018, REQ-036-019, REQ-036-020, REQ-036-021 -->
 <!-- ADF-COVERS(implementation): REQ-127-002 -->
@@ -124,7 +124,7 @@ updated: "2026-11-18"
 
 ## See Also
 
-- [inspect-docs.md](../../inspect-docs.md), [inspect-skills.md](../../inspect-skills.md)（前段コマンド（検出事項生成））
+- [inspect-docs.md](../../inspect-docs.md), [skill-structure-diagnostics.md](skill-structure-diagnostics.md)（前段コマンド（検出事項生成））
 - [review-stage.md](../../backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（STEP 構成、resume protocol））
 - REQ-036（inspect-promote / 検出事項分類、昇格）

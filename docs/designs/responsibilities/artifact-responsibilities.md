@@ -5,7 +5,7 @@ created: 2026-08-20
 updated: "2026-12-06"
 ---
 
-<!-- ADF-COVERS(implementation): REQ-053-040 -->
+<!-- ADF-COVERS(implementation): REQ-053-040, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 
 # 成果物責任表
@@ -24,7 +24,7 @@ updated: "2026-12-06"
 | Skill Template | `src/common/skills/*/templates/` | 原本優先 | `.opencode/skills/*/templates/` | ドキュメント生成テンプレート |
 | REQ | `docs/requirements/REQ-*.md` | - | - | 要件定義（基準） |
 | Decision | `docs/decisions/DEC-*.md` | - | - | 意思決定記録（基準） |
-| Design | `docs/designs/**/*.md` | - | - | 現在設計（リポジトリ内部）。command・skill・workflow の各層と基盤ドメインの配置は [Design インデックス](../README.md) を参照 |
+| Design | `docs/designs/**/*.md` | - | - | 現在設計（リポジトリ内部）。command・skill・workflow の各層と基盤ドメインの配置は [Design インデックス](../INDEX.md) を参照 |
 | Guide | `docs/guides/*.md` | - | - | 参照用読み物（ナビゲーション層） |
 | 追跡Issue | GitHub Issue（GitHub 版）/ `.agentdev/issues/issue-{NNNN}.md`（ローカル版） | - | - | 未解決事項の管理単位・永続状態（docs/ 配下の文書種別ではない、REQ-049-019）。検知、起票、検索、更新、保留、再評価、解決、反映確認、クローズ、再オープンは Tool 操作契約経由で行い、論理スキーマの正は `agentdev-issue-management` skill Design が一元管理する。反映先成果物の更新は当該成果物を所有する ADF 能力へ委譲し、追跡Issue側は反映要否の追跡に徹する |
 | ドメイン状態 | `.agentdev/` | - | - | Intake / Learning / Backlog / Integrity 永続状態 |

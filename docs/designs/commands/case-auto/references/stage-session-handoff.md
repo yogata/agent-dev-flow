@@ -61,6 +61,6 @@ updated: "2026-12-03"
 
 ## See Also
 
-- [case-auto Design](../case-auto.md)
-- [委譲種別と委譲制約](../../workflows/references/delegation-types-and-constraints.md)
-- [親セッション向け委譲結果サマリ](../../workflows/references/result-summary-and-fallback.md)
+- [case-auto Design](../../case-auto.md)
+- [委譲種別と委譲制約](../../../workflows/references/delegation-types-and-constraints.md)
+- [親セッション向け委譲結果サマリ](../../../workflows/references/result-summary-and-fallback.md)

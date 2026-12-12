@@ -5,7 +5,7 @@ created: 2026-06-21
 updated: "2026-12-05"
 ---
 
-<!-- ADF-COVERS(implementation): REQ-021-021 -->
+<!-- ADF-COVERS(implementation): REQ-021-021, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-002, REQ-036-006, REQ-036-007, REQ-036-008, REQ-036-010, REQ-036-011, REQ-036-024 -->
 <!-- ADF-COVERS(implementation): REQ-036-001, REQ-036-004, REQ-036-006, REQ-036-008, REQ-036-010 -->
@@ -124,7 +124,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 
 ## See Also
 
-- [inspect-skills.md](inspect-skills.md)（Command/Skill 参照妥当性検出）
+- [skill-structure-diagnostics.md](inspect-docs/references/skill-structure-diagnostics.md)（Command/Skill 参照妥当性検出）
 - [disposition-stage.md](inspect-docs/references/disposition-stage.md)（検出事項分類、昇格）
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（工程構成、冪等性、終了条件））
 - [inspect-docs/references/req-structure-diagnostics.md](./inspect-docs/references/req-structure-diagnostics.md)（REQ 構造検査ロジック）

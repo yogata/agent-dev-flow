@@ -43,7 +43,7 @@ default branch 最新化後の evidence 再確認は consumer（case-open）の�
 ## draft-data review_dispositions フィールドスキーマ
 
 要件定義で `review_dispositions` を出力する場合のシリアライズ形式を定義する。
-スキーマの正規所有先は [artifact-contracts.md](../responsibilities/artifact-contracts.md)「review_dispositions 構造」節である。
+スキーマの正規所有先は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「review_dispositions 構造」節である。
 本節は req-define 固有の出力形式を規定する。
 
 ### review_dispositions 項目構造

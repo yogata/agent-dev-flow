@@ -82,11 +82,11 @@ checkWorkflowStatusProhibition
 
 | バックエンド | 適用範囲 | 根拠 |
 |--------------|----------|------|
-| 検証エンジン cli.ts（docs-check + IR ルール） | REQ/Design/reference 整合性の**決定論的**検出。frontmatter 許可フィールド、ID 一意性、リンク到達性、Step 形式、ADR status 正規化、配布物内の導入先未解決参照検出等、本カタログ（現行 IR。IR-045、IR-009/014/021/046/054/057/065/066 は削除済み）が定義する検出 | 機械的検出層（[integrity-contracts.md](integrity-contracts.md)「3層検出構造の責務分担」、REQ-010-003、REQ-036-008、REQ-029-002/080/081） |
-| inspect-* skills（inspect-docs / inspect-skills） | 配布物整合性検査（REQ-002-006/007）。構文健全性の重複検出、文意保持の意味解析、責務説明照合など意味判断を含む診断 | 意味的診断層。詳細は [docs-spec-rebuild-integrity.md](docs-spec-rebuild-integrity.md)「検査バックエンド責務分担」参照 |
+| 検証エンジン cli.ts（docs-check + IR ルール） | REQ/Design/reference 整合性の**決定論的**検出。frontmatter 許可フィールド、ID 一意性、リンク到達性、Step 形式、ADR status 正規化、配布物内の導入先未解決参照検出等、本カタログ（現行 IR。IR-045、IR-009/014/021/046/054/057/065/066 は削除済み）が定義する検出 | 機械的検出層（[integrity-contracts.md](../integrity-contracts.md)「3層検出構造の責務分担」、REQ-010-003、REQ-036-008、REQ-029-002/080/081） |
+| inspect-* skills（inspect-docs / inspect-skills） | 配布物整合性検査（REQ-002-006/007）。構文健全性の重複検出、文意保持の意味解析、責務説明照合など意味判断を含む診断 | 意味的診断層。詳細は [docs-spec-rebuild-integrity.md](../docs-spec-rebuild-integrity.md)「検査バックエンド責務分担」参照 |
 
 **配布物整合性検査（REQ-002-006/007: 文意保持・構文健全性・責務整合などの意味的観点）は 検証エンジンに追加せず、inspect-* skills に集約する**。
-配布物に対する決定論的検出（IR ルール）は既存カテゴリおよび REQ-029-002/080/081 に基づく機械検出（IR-055 runtime-unresolved-reference）で構成し、機械的検出層（docs-check + IR）と意味的診断層（inspect-* skills）の責務境界は 3層検出構造（[integrity-contracts.md](integrity-contracts.md)）に従う。
+配布物に対する決定論的検出（IR ルール）は既存カテゴリおよび REQ-029-002/080/081 に基づく機械検出（IR-055 runtime-unresolved-reference）で構成し、機械的検出層（docs-check + IR）と意味的診断層（inspect-* skills）の責務境界は 3層検出構造（[integrity-contracts.md](../integrity-contracts.md)）に従う。
 これにより `categoryToCheckPattern` map への新カテゴリ追加（skill-category-gap、REQ-010-005）を不要とし、ターゲットング隠退化を防ぐ。
 
 ### targeted docs guard の workflow profile rules と Design 記載項目の対応関係（REQ-010-009）

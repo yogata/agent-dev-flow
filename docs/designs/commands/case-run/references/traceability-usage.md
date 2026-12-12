@@ -25,7 +25,7 @@ case-run の実行担当（委譲内サブエージェント）は、対象要�
 
 ## 配布物本体 ADF-COVERS 宣言の除去可否判定（cleanup 判定）
 
-<!-- ADF-COVERS(implementation): REQ-021-030 -->
+<!-- ADF-COVERS(implementation): REQ-021-030, REQ-127-001 -->
 <!-- ADF-COVERS(design): REQ-021-030 -->
 本節の coverage 突合の運用詳細（役割フィルタ、producer 側パス認定、sidecar と inline の同一扱い、除去後の後置検査）が REQ-021-030 を実装する。
 
@@ -40,15 +40,15 @@ case-run の実行担当（委譲内サブエージェント）が、実装作�
 
 ## 参照する横断 Design
 
-- [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（Pattern Taxonomy（manager-orchestrator）の後継）
-- [workflows/delegation-contracts.md](../workflows/delegation-contracts.md)（controlled_case_execution 委譲）
-- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（intake / learning capture（PR 本文記録のみ））
-- [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（子Issue 状態 enum〔durable state enum・階層合成〕。Epic Wave 実行モデルの運用契約は本 Design「v3 epic-wave-model Design からの吸収」節）
-- [quality-gate-model.md](../quality/quality-gate-model.md)（QG-3（実行担当サブエージェント責務））
+- [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（Pattern Taxonomy（manager-orchestrator）の後継）
+- [workflows/delegation-contracts.md](../../../workflows/delegation-contracts.md)（controlled_case_execution 委譲）
+- [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（intake / learning capture（PR 本文記録のみ））
+- [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（子Issue 状態 enum〔durable state enum・階層合成〕。Epic Wave 実行モデルの運用契約は本 Design「v3 epic-wave-model Design からの吸収」節）
+- [quality-gate-model.md](../../../quality/quality-gate-model.md)（QG-3（実行担当サブエージェント責務））
 
 ### case-run が使用する検査ツール
 
-case-run が使用する検査ツール（[integrity-contracts.md](../integrity/integrity-contracts.md)「Workflow × 使用ツールマトリックス」参照）:
+case-run が使用する検査ツール（[integrity-contracts.md](../../../integrity/integrity-contracts.md)「Workflow × 使用ツールマトリックス」参照）:
 
 - cli.ts --workflow case-run（targeted docs guard）: PR 対象ファイルに docs/** 変更を含む場合、委譲前に実行（[docs/** 変更時の targeted docs guard（REQ-031-011）](#docs-変更時の-targeted-docs-guardREQ-031-011) 参照）
 - 検証エンジン cli.ts（全量実行）: PR 対象ファイルに docs/** 変更を含む case では commit 前に full 実行し、検出違反の前段階差分（既出/新規）を分離して新規 0 件を確認する（baseline による既知違反の免除は REQ-010-074/079 で撤廃済み。差分分類は検証差分セクションの5分類に従う）「docs 変更を含む case での commit 前 full check_integrity 工程」参照）

@@ -75,7 +75,7 @@ docs-check は path exemption（`IR055_EXEMPT_PATH_PATTERNS`）で検出対象�
 
 ## IR-053 検出器仕様と既知許容（否定文文脈許容、Case #4081）
 
-IR-053（gh 直接記述検出）の正規検出条件と既知許容を本節に集約する（導入経緯: RU-0288・inspect D-1 false positive 確定〔confidence high〕の継承）。ルール単位の15フィールド詳細は [rules/IR-053-gh-direct-invocation-detection.md](rules/IR-053-gh-direct-invocation-detection.md)、スキャン対象と除外対象の境界は [responsibilities/custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)「迂回防止」節が所有する。
+IR-053（gh 直接記述検出）の正規検出条件と既知許容を本節に集約する（導入経緯: RU-0288・inspect D-1 false positive 確定〔confidence high〕の継承）。ルール単位の15フィールド詳細は [rules/IR-053-gh-direct-invocation-detection.md](../rules/IR-053-gh-direct-invocation-detection.md)、スキャン対象と除外対象の境界は [responsibilities/custom-tool-contracts.md](../../responsibilities/custom-tool-contracts.md)「迂回防止」節が所有する。
 
 ### 正規検出条件（検出器仕様）
 

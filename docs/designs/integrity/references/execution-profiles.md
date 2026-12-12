@@ -28,11 +28,11 @@ case-ready/case-revise（Definition 保存の内部責務）/case-run/case-close
 
 参照元 workflow Design 一覧（各 Design から本マトリックス表を参照）:
 
-- [commands/case-open.md](../commands/case-open.md)
-- [commands/case-ready.md](../commands/case-ready.md)
-- [commands/case-revise.md](../commands/case-revise.md)
-- [commands/case-run.md](../commands/case-run.md)
-- [commands/case-close.md](../commands/case-close.md)
+- [commands/case-open.md](../../commands/case-open.md)
+- [commands/case-ready.md](../../commands/case-ready.md)
+- [commands/case-revise.md](../../commands/case-revise.md)
+- [commands/case-run.md](../../commands/case-run.md)
+- [commands/case-close.md](../../commands/case-close.md)
 
 ## 実行プロファイル分離
 
