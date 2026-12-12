@@ -133,12 +133,6 @@ implementation:
   src/common/skills/agentdev-adversarial-review/references/review-strategy.md:
     - REQ-125-016
   # Wave-2 unit #4306: 配布文書の責務境界分割（SKILL.md ハブの入口判定・必須手順・禁止事項・ゲート条件の保持と references/ への分離、分割先の親からの参照導線）
-  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-perspectives-catalog.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/semantic-diagnostic-procedures.md:
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-workflow-req-define/references/analysis-viewpoints.md:
     - REQ-125-013
     - REQ-125-016
@@ -154,12 +148,6 @@ implementation:
   src/common/skills/agentdev-req-file-manager/references/req-scripts.md:
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/distribution-integrity-review.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/structure-consistency-review.md:
-    - REQ-125-013
-    - REQ-125-016
   src/common/skills/agentdev-traceability/references/capability-usage.md:
     - REQ-125-013
     - REQ-125-016
@@ -167,15 +155,6 @@ implementation:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-traceability/references/policy-and-update-procedures.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-delegation.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/scan-and-doc-diagnostics.md:
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/step-control-plane.md:
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-workflow-intake-promote/references/resume-and-hitl-protocol.md:

@@ -147,21 +147,6 @@ links:
     src/common/skills/agentdev-workflow-intake-promote/references/classification-and-review.md:
       - docs/requirements/REQ-037.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-inspect-docs/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/decisions/DEC-048.md
-      - docs/designs/integrity/rules/IR-007-skill-name-dir-match.md
-      - docs/designs/integrity/rules/IR-053-gh-direct-invocation-detection.md
-      - docs/requirements/REQ-002.md
-      - docs/requirements/REQ-027.md
-      - docs/requirements/REQ-036.md
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-inspect-docs/references/auto-promote-and-review.md:
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-inspect-docs/references/hitl-and-disposition.md:
-      - docs/requirements/REQ-036.md
-      - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-workflow-learning-promote/references/promote-finalize.md:
