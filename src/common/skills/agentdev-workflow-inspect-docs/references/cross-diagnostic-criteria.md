@@ -35,7 +35,7 @@
 ## 横断契約矛盾
 
 REQ・Decision・Design・guides 間で、source-of-truth priority に基づく矛盾の有無を検出する。
-source-of-truth priority: 現行 REQ ＞ 承認済み Decision ＞ Design ＞ guides。
+source-of-truth priority の優先順位は本ファイル「source-of-truth priority」節に従う。
 
 ### 横断スキャン観点
 
@@ -318,7 +318,7 @@ confidence 決定ルール:
 inspect lifecycle との協調:
 
 - 検出事項ファイルは `.agentdev/backlog/inspect/inbox/` に配置し、処分工程（inspect-promote）への入力となる
-- reject された検出事項は即時削除する
+- reject された検出事項の取扱いは SKILL.md「共通制約（処分工程の必須ゲート）」の即時削除規範に従う
 - promote された検出事項は `.agentdev/backlog/inspect/promoted/` へ保存し、backlog-review の入力となる
 - 検出事項の source_type は `inspect`
 
@@ -337,7 +337,7 @@ NG 分類は recommended_route とは別軸で付ける。
 
 ### source-of-truth priority
 
-矛盾判定時の優先順位は、現行 REQ（要件領域〔`agentdev-req-file-manager` が宣言する REQ ファイルの保存先ディレクトリ〕の現行ファイル。廃止退避先を除く）、承認済み Decision（`status: accepted` の Decision）、Design、guides（補助文書）の順である。
+矛盾判定時の優先順位は SKILL.md「共通制約」の source-of-truth priority に従う。finding の source_of_truth フィールド判定では、各領域を次のように特定する: 現行 REQ は要件領域〔`agentdev-req-file-manager` が宣言する REQ ファイルの保存先ディレクトリ〕の現行ファイル（廃止退避先を除く）、承認済み Decision は `status: accepted` の Decision、Design は Design 領域の現行 Design、guides は補助文書である。
 
 下位文書が上位文書と矛盾する場合、下位文書の記述を検出事項とする。
 

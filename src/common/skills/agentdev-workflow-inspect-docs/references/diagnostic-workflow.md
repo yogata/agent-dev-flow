@@ -112,7 +112,7 @@ STEP-2 の意味診断（STEP-2-2〜2-10）を、範囲が重複しない診断�
 
 1. 回収確認: 委譲した担当すべてについて、担当識別子ごとに完了、失敗、未完了を記録する
 2. 6観点の網羅確認: SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT の各観点が担当の結果のいずれかで扱われていることを確認し、欠けている観点があれば該当担当の再委譲で補う
-3. 横断矛盾判定: 担当間の結果が矛盾しないかを source-of-truth priority（現行 REQ ＞ 承認済み Decision ＞ Design ＞ guides）で判定する
+3. 横断矛盾判定: 担当間の結果が矛盾しないかを source-of-truth priority（SKILL.md「共通制約」）で判定する
 4. 重複排除: 複数担当から同一対象、同一根拠の候補が返った場合は 1 件へ統合する
 5. 既知 defer/false positive 照合: すでに保留、除外と判断済みの候補を照合し、差分へ反映する
 6. 統合結果を STEP-2 の結果とし、STEP-3 以降へ引き渡す
@@ -149,8 +149,7 @@ STEP ラベルは診断担当内部での実行順序の整理ラベルであり
 
 配布物（`.opencode/commands/agentdev/`、`.agents/skills/agentdev-*/`）について、docs 横断診断の判断基準「配布物統合性」の検査パターン（[cross-diagnostic-criteria.md](cross-diagnostic-criteria.md)、判定ロジックは [req-structure-criteria.md](req-structure-criteria.md)）に従い、構文健全性、文意保持、責務整合を診断する。
 
-存在しない command 参照の検出は、README listing と command 本文の相互参照について存在しない command を指す参照を検出事項とし、実在する command 参照は検出対象外とする。
-エンコーディング不整合の検出は、配布物 Markdown の UTF-8 BOM 付きファイルと単一ファイル内の CRLF/LF 混在を検出事項とし、BOM なし UTF-8 かつ単一改行コードで構成されたファイルは検出対象外とする。
+存在しない command 参照、エンコーディング不整合の検出は、docs 横断診断の判断基準「配布物統合性」の構文健全性検査パターン（[cross-diagnostic-criteria.md](cross-diagnostic-criteria.md)）に従い、検出対象外もパターン定義に従う。
 
 ### STEP-3-2: docs-check route 判定
 
@@ -166,7 +165,7 @@ REQ 構造診断の判断基準「未処理成果物の確認」（[req-structur
 
 検出事項を `.agentdev/backlog/inspect/inbox/inspect-docs-finding-{timestamp}.md` へ出力する。
 検出事項ファイルの生成と `.agentdev/backlog/inspect/` 配下の git 永続化は親の単一 writer が実施する（STEP-2 の診断担当は書き込まない。診断担当の戻り値は中間成果として親が統合した結果のみを出力する）。
-source-of-truth priority: 現行 REQ ＞ 承認済み Decision ＞ Design ＞ guides。
+source-of-truth priority は SKILL.md「共通制約」に従う。
 NG 分類（false positive / pre-existing / 今回修正対象）は docs 横断診断の判断基準「NG 分類」に従い、各検出事項に分類、理由、後続対象を付ける。
 
 ### STEP-4-2: 実行前同期（git pull --ff-only）
@@ -199,11 +198,8 @@ push 失敗時は同プロシージャの構造化エラー形式で停止する
 
 ## 関連ガードレール（SKILL.md で宣言、本 reference は詳細実装）
 
-- ガードレール（ファイルを変更、作成、削除しない。ただし `.agentdev/backlog/inspect/inbox/inspect-docs-finding-*.md` の生成は例外として許可）
-- ガードレール（GitHub Issue/PR を作成、更新しない）
-- ガードレール（worktree/ブランチを作成しない）
-- ガードレール（intake/learning/RU の処理を行わない）
-- 不変条件（source-of-truth priority（現行 REQ ＞ 承認済み Decision ＞ Design ＞ guides）に従って矛盾を判定）
+- 本工程のガードレール（ファイル変更の禁止と finding 生成の例外、Issue/PR・worktree/ブランチ作成の禁止、intake/learning/RU 処理の禁止）は SKILL.md「診断工程」の副作用と「共通制約」節、および docs 横断診断の判断基準「finding 出力契約」節「許可される副作用」の宣言に従い、本 reference は再掲しない
+- 横断矛盾判定の不変条件は source-of-truth priority（SKILL.md「共通制約」）に従う
 
 ## 関連する判定基準（公開知識節）と Capability Skill
 

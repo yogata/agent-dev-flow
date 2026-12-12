@@ -113,7 +113,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 ### resume protocol（STEP resume point と会話記憶非依存）
 
-- 各 STEP の再開点は永続状態から再構成する（durable state を正とする優先順位。ファイル配置を正とし、自然言語の会話記憶に依存しない）
+- 各 STEP の再開点は永続状態から再構成する（durable state を正とする優先順位。再開入力の再構成は SSoT 再構成 ＞ identifier 保持 ＞ 最小 scalar ＞ runtime artifact の順で解決し、本工程ではファイル配置を正とし、自然言語の会話記憶に依存しない）
 - **検出事項ごとの分類確定状態の再構成**: inbox に残存する検出事項は未確定（STEP-3 分類から再開）、`.agentdev/backlog/inspect/promoted/` に保存済みの検出事項は promote 確定（再保存しない）、auto-promote-log 記載済みかつ `.agentdev/backlog/intake/promoted/inspect-auto-*.md` 投入済みは自動 promote 確定（再投入しない）、inbox から削除済みは reject 確定（復元しない）、inbox 残置かつ処理実行済み報告があるものは defer 確定
 - **HITL 承認状態**: 承認は処理実行（STEP-7）の完了状態から逆算して再構成する。処理実行が済んでいない検出事項は未確定と扱い、確定（STEP-6 の自律確定判定と HITL 確定）から再開する。自律確定項目にユーザー承認は存在しないため、再開時は判定基準に従い再判定する
 - 自然言語の前 STEP result のみに依存した再開を行わない
@@ -129,7 +129,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 
 ### 自律確定の判定位置とHITLフォールバック
 
-判断確定の境界は共通原則（確定権限3分類）に従う。自律確定可否の判定基準（確定権限3分類の判定表、人間判断への引き上げ条件の完全な一覧、失敗・停止理由の原因別処理、promote 系への適用）は本スキルの処分工程詳細 reference（[references/disposition-workflow.md](references/disposition-workflow.md)「STEP-6」節）に自完結して保持し、本節は判定表を重複保持しない。
+判断確定の境界は共通原則（確定権限3分類）に従う。確定権限3分類の判定表、人間判断への引き上げ条件の完全な一覧、引き上げ条件ではない事項は promote 系の所有箇所（`agentdev-workflow-learning-promote` の SKILL.md 公開知識節「自律確定と HITL 境界（確定権限 3 分類と引き上げ条件）」）に保持し、本節と本スキルの処分工程詳細 reference（[references/disposition-workflow.md](references/disposition-workflow.md)「STEP-6」節）は判定表を重複保持しない。処分工程における各分類の適用、失敗・停止理由の原因別処理、promote 系への適用は同 reference「STEP-6」節が保持する。
 
 - **判定位置**: 分類・検証（STEP-3）と必要な adversarial-review（STEP-5）を経た後、取得可能な根拠から promote / defer / reject を正規契約からの導出または委譲された裁量の範囲で確定できる検出事項は、ユーザー承認なしで確定する（inspect-promote の自律確定と HITL 限定条項）
 - **部分自律確定**: 同一実行内に自律確定可能項目とユーザー判断必要項目が混在する場合、未決項目に依存しない項目を先行確定し、ユーザー判断必要項目のみ HITL 対象とする（inspect-promote の自律確定と HITL 限定条項）
@@ -200,7 +200,7 @@ skill 構造診断は診断工程の内側に置く診断単位であり、独�
 
 ### cleanup モデルへの適用経路
 
-恒久基準と非規範情報の整理の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、配布物に cleanup 対象カテゴリ（規範または非規範の地位が未宣言の references、移行証跡、リリース証跡等）に該当する記述を検出した場合は 6処置の候補を検出事項の推奨 route に併記して提示する。処置に伴うファイル変更は行わない（制約に従う）。cleanup モデルと処置契約の正規基準はプロデューサ側の文書モデル規約が所有し、再定義しない（概念名による参照）。
+恒久基準と非規範情報の整理の cleanup モデル（6処置: KEEP、MERGE、REFERENCE、MOVE、RETIRE、INFERENCE）に対し、配布物に cleanup 対象カテゴリ（規範または非規範の地位が未宣言の references、移行証跡、リリース証跡等）に該当する記述を検出した場合は 6処置の候補を検出事項の推奨 route に併記して提示する。処置に伴うファイル変更は行わない（制約に従う）。cleanup モデルと処置契約の正規基準の所有は、公開知識節「docs 横断診断の判断基準」の cleanup モデルへの適用経路に従う（概念名による参照）。
 
 ### NG 分類
 
@@ -256,8 +256,7 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 候補には未解決参照、superseded 成果物への現行参照、参照先が取得できない記述、正規所有者のいない成果物、構造的重複候補を含む（診断工程 STEP-2 意味診断の入力）。
 収集した候補は診断工程の並列委譲に先立ち、診断担当ごとの対象範囲と根拠箇所（file:line 形式）へ整理し、委譲時に明示する（[references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0」節）。
 
-- 決定的検査（参照実在、委譲先 skill 実在、YAML 構文、必須 field）は docs-check と整合性ルール群が所有する。本スキルは探索で得た候補を未検証 evidence として意味診断の入力に利用し、構造診断と意味診断を区別する
-- SPLIT、MERGE、MOVE、DUPLICATE、RETIRE、DRIFT 等の意味判断を候補の構造情報だけから確定しない
+- 探索で得た候補の取扱い（決定的検査の所有、未検証 evidence としての利用、構造診断と意味診断の区別、意味判断を構造情報だけから確定しない制約）は [references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0」節に従う
 
 ## 共通制約
 
