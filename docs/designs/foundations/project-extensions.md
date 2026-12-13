@@ -10,7 +10,6 @@ updated: 2026-11-18
 
 実行時のプロジェクト固有追加・拡張機構としての project extensions を定義する（関連: DEC-006 inspect 3-command 構成への正規化）。
 配布 command/skill 本文をプロジェクト非依存とし、プロジェクト固有の文脈、規約、検査、受け入れゲート、禁止事項を .agentdev/extensions/** 経由で追加・拡張する仕組みを規定する。
-従来の .agentdev/doc-inputs/**（参照リスト機構）に替わる設定層である。
 
 ## 背景、目的
 
@@ -84,15 +83,7 @@ Extension 種別は以下の3値のみを machine-readable `kind` literal とし
 - `internal-workflow-extension` の `id` は親ディレクトリの Workflow Skill 名と一致すること（必須）。単独の別 `id` 体系を作らないこと。
 - `capability-skill-extension` の `id` は対象 Capability Skill 名と一致すること（必須）。
 
-#### mapping 表
-
-| 旧kind | 新kind literal | 備考 |
-|---|---|---|
-| command-extension | workflow-extension | 公開Workflow Skill への追加・拡張 |
-| skill-extension（workflow skill対象） | workflow-extension / internal-workflow-extension | Workflow Skill への追加・拡張 |
-| skill-extension（capability skill対象） | capability-skill-extension | Capability Skill への追加・拡張 |
-
-#### 状態分類と停止条件（UC-001 案1）
+#### 状態分類と停止条件
 
 extension 読込時の状態分類と runtime resolver の動作を以下に定める。
 deterministic checker は malformed を NG として報告してよいが、runtime resolver の契約は以下の通りである（REQ-002-031 準拠、fail-open）。
@@ -129,8 +120,7 @@ Project Extensions は v4 において標準プロセスへの追加を行う se
 v4 が安定 API としない対象は Skill 名 id binding（{skill-name}.yaml の配置と id が対象 Skill 名と一致する要求）に限る。
 yaml スキーマ自体は外部契約維持の対象として従来どおり管理する。
 
-現行の Skill 名結合と 28 yaml は当面維持し、consumer への破壊的変更は行わない。
-当面の終点は cutover 後の Project Contract 層における評価とし、本 Design はその時点までの移行方針を定める。
+現行の Skill 名結合は維持し、consumer への破壊的変更は行わない。
 
 Skill 名を変更した場合は id と対象の一致検査により当該 extension yaml の追従が必要になります。この追従は consumer 側の責任として明記する。
 
@@ -236,7 +226,7 @@ AgentDevFlow 本体リポジトリの .agentdev/extensions/** には本体固有
 extension はトレーサビリティを補完する手段の一つであり得るが、意味境界の唯一の解決手段ではない（REQ-029-003、REQ-029-004）。
 extension 機構自体は追加・拡張・非上書き原則を維持して残置する。
 
-## 工程拡張の文章品質・書込み規則の共通参照化（B2-2）
+## 工程拡張の文章品質・書込み規則の共通参照化
 
 - 7つの workflow 拡張（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）の references に反復した文章品質規則（guard 説明）の本文は、正を1箇所へ集約する。各拡張は呼出条件と原本への参照のみを保持する
 - 障害対応知識（Windows 文字コード破壊、Bun 実行形態差、標準出力消失、Git Bash パス変換、長時間処理起動、Worktree 環境差等）は docs/knowledge/ を参照先とする条件付き参照へ整理する。例外回復の規則も必要なときだけ参照される構造にする
