@@ -6,6 +6,7 @@ updated: 2026-12-06
 ---
 <!-- ADF-COVERS(implementation): REQ-001-031, REQ-001-032 -->
 <!-- ADF-COVERS(implementation): REQ-011-018 -->
+<!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003, REQ-128-004, REQ-128-005 -->
 <!-- ADF-COVERS(design): REQ-125-023 -->
 
 # harness 分離モデル
@@ -45,6 +46,8 @@ AgentDevFlow 配布物と harness 実行制御の責務分離モデルを定義�
 「必要能力」と「標準方針」は harness、モデル、適用プロジェクトが具体化する。
 
 ## 分離原則
+
+配布物の業務契約と harness の実行制御を分離し、各側が所有する対象を定める。
 
 ### 配布物側（業務ワークフロー契約）
 
@@ -103,15 +106,14 @@ bg task API、実行エージェント選定、実行担当サブエージェン
 
 `agentdev-workflow-req-define` も同じ分離モデルに従い、アーキテクチャ助言の相談の契約を `SKILL.md` に、起動方法の詳細を `references/flow-and-constraints.md` に置く。
 
-## v4 Harness/Backend adapter 境界への接続
+## Harness/Backend adapter 境界への接続
 
-本 Design が定める配布物の harness 非依存性と実行結果契約は、v4 において Harness/Backend adapter 境界（ADF v4 実装責務境界 Design「Harness / Backend adapter 境界」節・DEC-073）の下で維持される。
+本 Design が定める配布物の harness 非依存性と実行結果契約は、Harness/Backend adapter 境界（ADF 実装責務境界 Design「Harness / Backend adapter 境界」節・DEC-073）の下で維持される。
+OpenCode を first-class reference harness と位置づける。他 harness へのアダプターは必要になった時点で追加し、未使用の Harness/Backend adapter を先回りして実装しない。配備形態（原本配置・投影モデル）の原本はマルチホスト原本モデル Design が所有し、責務境界（semantic contract と実行機構の分離）と adapter 追加契機は DEC-073 が所有する。
 
-OpenCode を first-class reference harness と位置づける。他 harness へのアダプターは必要になった時点で追加し、未使用の Harness/Backend adapter を先回りして実装しない。Senpi（OmO Native v5）接続はこの契機に従って追加された最初の追加ホスト接続であり、共通原本とホスト別接続領域の分離（src/common/、src/opencode/、src/senpi/）として具現化する。配備形態（原本配置・投影モデル）の原本は Decision「ADF 共通原本とホスト接続領域の分離」およびマルチホスト原本モデル Design が所有し、責務境界（semantic contract と実行機構の分離）と adapter 追加契機は DEC-073 が所有する。
+Custom Tool（`agentdev-gh`）とガードはこの境界の OpenCode 側実装例である。共通処理は共通原本に、OpenCode への登録・配線は `src/opencode/` に置き、追加ホストの接続も配布物の harness 非依存原則に従う。
 
-Custom Tool（`agentdev-gh`）とガードはこの境界の OpenCode 側実装例である。共通処理は共通原本に、OpenCode への登録・配線は `src/opencode/` に置く。Senpi 側の接続も配布物の harness 非依存原則に従う。
-
-定義の所有は responsibility-boundaries と DEC-073 にあり、本節は参照にとどまる。既存節は不変とする。
+定義の所有は responsibility-boundaries と DEC-073 にあり、本節は参照にとどまる。
 
 ## 適用基準
 
@@ -131,7 +133,7 @@ runtime workspace 管理は harness 側の責務とする。
 ## 具象参照抽象化
 
 配布物からプロジェクト固有要素を除去する方針を定める。
-本 Design は方針のみを所有し、除去対象パターン、検出ルール、baseline の具体的な一覧は [references/concrete-abstraction.md](references/concrete-abstraction.md) へ集約する。
+本 Design は方針を所有し、除去対象パターンと検出ルールの詳細は [references/concrete-abstraction.md](references/concrete-abstraction.md) を参照する。
 
 除去対象の核心は、配布物本文にプロジェクト固有識別子（REQ-ID、ADR-ID、IR-ID 形式）と消費プロジェクトの文書ディレクトリ内部パス（`docs/designs/**`、`docs/guides/**` 等）を残置しないことである。
 識別子、パスを除去した後のトレーサビリティは git 履歴と原本側 docs/ で担保し、配布物には残置しない。
@@ -148,7 +150,4 @@ AgentDevFlow 配布command / Workflow Skill / Design は ToDo を必須機構と
 - DEC-001（AgentDevFlow 憲章）: 決定2（ADF が所有しない領域）が本 Design の原本原則。
 - DEC-049: 共通原本と投影を分け、実行基盤への依存を投影境界に置く。
 - REQ-002（配布成果物の責務境界）: 配布成果物側の正規所有者。本 Design は交叉参照として所有内容を重複しない。
-- v2:ADR-0136（配布物の harness 実行制御分離）: 吸収元。決定本質は charter 決定2 に先駆的適用として含まれる。
-- v2:REQ-0162（配布物の harness 実行制御分離）: 吸収元。原則の SSoT と各要件行（4状態結果契約、配布 docs 制約、ADF 可観測タイムスタンプ境界、ID 除去、パス除去）を本 Design および REQ-002 へ統合した。
-- v2:ADR-0114（case-run 実行責務の外部実行バックエンド委譲）: 吸収元。harness 選定領域に降格された実行制御側の知見を取り込み、result 4状態契約の前身である委譲モデルを本 Design の前段として位置づける。
 - `docs/designs/workflows/delegation-contracts.md`: 委譲契約詳細（delegation envelope、委譲種別、adversarial-review 接続）の正規所有者。result 4 状態は lifecycle-state-machine、authority・副作用は runtime-execution-model、case 実行責務の 4 用語の所有権は同 Design references/case-execution-terms.md「case 実行責務の 4 用語と委譲」節が正である。

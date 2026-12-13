@@ -12,15 +12,18 @@ updated: "2026-11-29"
 <!-- ADF-COVERS(design): REQ-103-023（REQ-103 の docs 全体整合の設計対応面） -->
 <!-- ADF-COVERS(design): REQ-059-006 -->
 <!-- ADF-COVERS(implementation): REQ-059-006 -->
+<!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003, REQ-128-004, REQ-128-005 -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003（REQ-123-003 のスリム化編集の実装実体。ハブ化と重複排除・移管済み必須仕様の削除。REQ-123.md 冒頭 inline ADF-COVERS(design) 宣言と REQ-116 型 covers 宣言構成） -->
+<!-- ADF-COVERS(implementation): REQ-123-003 -->
 # 文書モデル
 
 ## 目的
 
 REQ/Decision/Design/Guide/Report の責務マトリックスを定義し、各文書種別が何を記述し、何を記述しないかを明確にする（REQ-001）。
 `docs/designs/` は現在有効な Design だけを保持する正規領域とし、監査・評価・観測記録は Report（`docs/reports/`）へ分離する。
-本 Design の責務マトリックスと配置規範は、docs 配下全体を横断して読んだとき、ADF の設計思想、判断責務、ライフサイクル、用語、所有関係について相互矛盾する現在像が得られないことの設計対応（REQ-103-023）である。### 他 Design との役割分担
+本 Design の責務マトリックスと配置規範は、docs 配下全体を横断して読んだとき、ADF の設計思想、判断責務、ライフサイクル、用語、所有関係について相互矛盾する現在像が得られないことの設計対応（REQ-103-023）である。
+
+### 他 Design との役割分担
 
 本 Design と `../responsibilities/document-type-responsibilities.md` は補完関係にあり、重複しやすい関心を分担する。
 
@@ -28,10 +31,10 @@ REQ/Decision/Design/Guide/Report の責務マトリックスを定義し、各�
 |---|---|
 | 文書種別の基準境界（役割定義、ライフサイクル、優先順位、参照規則、投影方向）、文書7分類、局所物理分離、ドメイン別体系化規範 | 本 Design |
 | 執筆時判定基準、実行主体分類、要件行書き方、SKILL構造、用語政策 | `../responsibilities/document-type-responsibilities.md` |
-| REQ 分類レイヤー、Design 分離基準、安定契約の例外、REQ 粒度・廃止候補・品質維持基準 | `../responsibilities/document-type-responsibilities.md`（本 Design から移管。REQ-123-003） |
+| REQ 分類レイヤー、Design 分離基準、安定契約の例外、REQ 粒度・廃止候補・品質維持基準 | `../responsibilities/document-type-responsibilities.md` |
 | 共通文書モデル規約（frontmatter、ID 体系、命名規則、URL 参照形式） | `patterns.md` |
 
-この分担は既存2ファイル間の重複削除で運用し、新たな独立 Design ファイルは設けない。単一トピック単位の詳細は references/ サブファイルへ分離する（REQ-125-011）（REQ-001-001）。
+新たな独立 Design ファイルは設けず、単一トピック単位の詳細は references/ サブファイルへ分離する（REQ-125-011、REQ-001-001）。
 
 ## 責務マトリックス
 
@@ -75,7 +78,7 @@ Designはfrontmatter `status`で成熟度を管理する（形式は`patterns.md
 | status | 意味 | 遷移契機 |
 |---|---|---|
 | `draft` | Design 保存（case-ready / case-revise の Capability Skill 委譲）で保存された未確定状態。確定Design向け検査の対象外 | 新規Design保存時 |
-| `accepted` | 実装との整合確認を通過した現在設計。通常の整合性検査対象 | case-closeで確定時（v4 モデル定義 Design はモデル合意確定時） |
+| `accepted` | 実装との整合確認を通過した現在設計。通常の整合性検査対象 | case-closeで確定時 |
 
 - `accepted` の付与は case-close の責務である。status欠落は後方互換のため`accepted`相当と扱う
 - 置換済みDesignは現行ツリーへ保持せず、履歴はGit、Issue、Decision等の既存履歴手段から確認する
@@ -100,6 +103,8 @@ consumer 境界は producer、direct consumer、orchestration pre-reader、inval
 req_draft は soft contract（DEC-003）であり、構造化データ（`# draft-data` fenced YAML block）が正で、case-open 成功後は削除されてよい一時成果物である。標準データモデル・詳細構造・realization_actions の分離（DEC-026）は artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」を参照。
 
 ## 信頼できる情報源の優先順位
+
+恒久基準と非規範情報を処置する 6 処置モデルの詳細は [references/non-normative-disposition.md](references/non-normative-disposition.md) を参照する。
 
 文書間に矛盾がある場合の優先順位（REQ-001-020）:
 
@@ -177,7 +182,7 @@ req_draft は soft contract（DEC-003）であり、構造化データ（`# draf
 
 ## 文書7分類モデル
 
-文書全体を以下の7分類で整理する（v2:REQ-0155-003。REQ-001-067 の文書種別境界に加える関心別分類）。
+文書全体を以下の7分類で整理する（REQ-001-067 の文書種別境界に加える関心別分類）。
 
 | 分類 | 記述対象 |
 |---|---|
@@ -208,7 +213,7 @@ design action の canonical_owner 出力（req-define command Design）と各 De
 ## 局所物理分離の許容
 
 *-rules.md 併設、integrity-rules/ サブディレクトリによる局所物理分離を許容する。既存3層構造（commands/skills/workflows/直下）を維持し、全面再配置を強制しない。
-integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サブディレクトリに分離し、カタログはスキーマと索引を所有する（REQ-001-008, v2:REQ-0155-007、DEC-013）。
+integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サブディレクトリに分離し、カタログはスキーマと索引を所有する（REQ-001-008、DEC-013）。
 
 ## docs/designs/ 直下のドメイン別体系化（agent-dev-flow リポジトリ）
 

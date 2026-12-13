@@ -10,7 +10,7 @@ updated: 2026-12-06
 <!-- ADF-COVERS(implementation): REQ-034-007 -->
 <!-- ADF-COVERS(design): REQ-032-029, REQ-009-052 -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003（REQ-123-003 のスリム化編集の実装実体。ハブ化と重複排除・移管済み必須仕様の削除。REQ-123.md 冒頭 inline ADF-COVERS(design) 宣言と REQ-116 型 covers 宣言構成） -->
+<!-- ADF-COVERS(implementation): REQ-123-003 -->
 # システム仕様
 
 本 Design は AgentDevFlow のシステム全体像を、コマンドカタログ、主要コンポーネント境界、不変条件サマリー、基礎設計書へのナビゲーションとして提供するハブである。
@@ -48,7 +48,7 @@ backlog 系は stage 構成（stage 1 inspect-docs / stage 2 昇格3系統 / sta
 
 AgentDevFlow（`/agentdev/*` コマンド体系）は req/case、intake、learning、backlog、inspect、課題管理、phase の各パイプラインで構成され、開発ワークフローを提供する。
 コマンドの構成、系統、主入力、主出力を次のカタログ表に統合する。各コマンドの目的と責務は専用 Design および Workflow Architecture Inventory に記述する。
-実行エージェントの選定、起動方法は harness の責務であり、本 Design の対象外（v2:ADR-0136）。
+実行エージェントの選定、起動方法は harness の責務であり、本 Design の対象外。
 
 | コマンド/スキル | 系統 | 主入力 | 主出力 | 詳細 |
 |---|---|---|---|---|
