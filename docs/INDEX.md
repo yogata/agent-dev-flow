@@ -23,10 +23,10 @@ AgentDevFlow の基本原則と管理方式は [DEC-001](decisions/DEC-001.md) �
 ## 要件
 
 <!-- AUTOGEN:BEGIN:id=readme-req-summary-count -->
-REQ: 78件
+REQ: 79件
 <!-- AUTOGEN:END -->
 
-現行要件は78件である。
+現行要件は79件である。
 各 REQ の詳細は各 REQ ファイル本文を参照。
 
 <!-- AUTOGEN:BEGIN:id=readme-req-summary-table -->
@@ -110,6 +110,7 @@ REQ: 78件
 | [REQ-125](requirements/REQ-125.md) | ADF ワークフローのトークン消費構造改善 |
 | [REQ-126](requirements/REQ-126.md) | .agentdev/ の正規構造と版をまたぐ移行基盤 |
 | [REQ-127](requirements/REQ-127.md) | docs/designs の構造正常化（相対リンクの解決と廃止名称 Design 文書の解消） |
+| [REQ-128](requirements/REQ-128.md) | docs/designs 本文のスリム化と重複の単一化（過去記述の除去、references の統合、要件対応の保全） |
 <!-- AUTOGEN:END -->
 
 - [要件インデックス](requirements/INDEX.md)
