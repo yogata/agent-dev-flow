@@ -60,7 +60,7 @@ PR 本文の capture 関連セクションは以下を分離する:
 |---|---|---|---|
 | req-define | 非関与 | 非関与 | - |
 | case-ready / case-revise | REQ 再構成 intake に加え自工程 deviation capture（Definition 保存 / Design 保存の内部責務実行時） | 自工程 deviation capture | Split Rule で分類、Skill 委譲で保存（REQ-006-106 / REQ-006-107） |
-| case-open | 自工程 deviation capture | 自工程 deviation capture | case-close への委譲を廃止（`REQ-006-105..111` への集約、旧 `REQ-006-021` は retired） |
+| case-open | 自工程 deviation capture | 自工程 deviation capture | `REQ-006-105..111` |
 | case-run | PR 本文記録のみ（直接 inbox 変更禁止） | PR 本文記録のみ（直接 inbox/ 変更禁止） | 実行担当サブエージェント経由 |
 | case-close | PR 本文から回収 + 自工程 deviation capture | PR 本文から回収 + 自工程 deviation capture | Epic 横断回収含む（REQ-006-105） |
 | case-auto | 各工程の保存結果参照と件数集計のみ | 各工程の保存結果参照と件数集計のみ | capture 本文の再分類・再保存は行わない（REQ-006-108） |
@@ -73,7 +73,7 @@ PR 本文の capture 関連セクションは以下を分離する:
 
 ### CaptureBoundary 検査の例外判定規則
 
-CaptureBoundary の判定は、上記 capture 責務表を起点とした一般規則で例外を判定する（旧 `command-capture-duty` 専用 checker は DEC-065 による検証エンジン再構築で削除済み。capture 境界の判定は本 Design の責務表を正とし、専用機械検査は保持しない）。
+CaptureBoundary の判定は上記 capture 責務表を起点とする一般規則で行う。本 Design の責務表を正とし、専用機械検査は設けない（DEC-065）。
 command ごとの固定例外リストは持たない。
 
 判定規則は次のとおり。
@@ -95,7 +95,7 @@ v2:ADR-0127（case-auto 構成工程の委譲）と v2:ADR-0137（case-run イ�
 | 工程 | capture 責務 | 保存先 | git 永続化担当 |
 |---|---|---|---|
 | case-ready / case-revise | REQ 再構成 intake + 自工程 deviation capture（REQ-006-106 / REQ-006-107） | `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/` | case-ready / case-revise command |
-| case-open | 自工程 deviation capture（case-close への委譲を廃止、`REQ-006-105..111` への集約（旧 `REQ-006-021` は retired）） | `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/` | case-open command |
+| case-open | 自工程 deviation capture（`REQ-006-105..111`） | `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/` | case-open command |
 | case-run | PR 本文記録のみ（`.agentdev/` 直接変更禁止） | PR 本文 `## Findings / Capture候補` | 実行担当サブエージェント（PR 作成時） |
 | case-close | PR 本文から回収 + 自工程 deviation capture（REQ-006-105、Epic 横断回収含む） | `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/` | case-close command |
 | case-auto | 各工程の保存結果参照と件数集計のみ（REQ-006-108）。capture 本文の再分類、再保存は行わない | （保存しない） | （git 永続化なし） |
@@ -141,7 +141,7 @@ capture 本文は完了報告に含めない。
 | 状態 | パス |
 |---|---|
 | inbox | `.agentdev/backlog/intake/inbox/req-restructure/` |
-| 却下 | 即時削除（`archive/rejected/` 廃止）。reject commit message に却下理由を含めることで監査証跡を確保 |
+| 却下 | 即時削除。reject commit message に却下理由を含める |
 
 req-define の明示入力としてルーティングする（backlog-review 経由ではない）。検知カテゴリ: SPLIT / MERGE / MOVE / DUPLICATE / RETIRE / DRIFT
 
@@ -156,13 +156,13 @@ req-define の明示入力としてルーティングする（backlog-review 経
 ## v4 継続コラボレーションループへの接続
 
 本 Design が定義する intake / learning 境界は、v4 継続コラボレーションループ（collaboration-loop Design）における Observe から Intake・Learning への流入境界として位置づく。capture 成果物の配置とライフサイクルの整合は collaboration-loop Design「.agentdev/ 状態領域の整合」節が、状態遷移は lifecycle-state-machine Design が所有する。
-v3 backlog-artifact-lifecycle Design の検出事項プロトコル（検出事項の保存・分類・昇格の入力契約）は本 Design が引き継ぐ（redefine 先）。節内容の帰属の記録は collaboration-loop Design「v3 backlog-artifact-lifecycle Design からの吸収」節が所有する。
+検出事項の保存・分類・昇格入力契約は本 Design が所有する。関連契約の所有先は [collaboration-loop Design](collaboration-loop.md)「関連契約の正規所有先」節を参照する。
 
 ## See Also
 
 - [lifecycle-state-machine.md](lifecycle-state-machine.md)（ワークフロー全体契約）
 - [../foundations/runtime-execution-model.md](../foundations/runtime-execution-model.md)（Epic Issue 本文の単一書き手〔直列化単位表〕）
-- [collaboration-loop.md](collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、採用済み成果物の .agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収記録）
+- [collaboration-loop.md](collaboration-loop.md)（継続コラボレーションループと関連契約の正規所有先）
 - [../responsibilities/artifact-contracts.md](../responsibilities/artifact-contracts.md)（Command→Skill 依存方向、`Capture結果` 小節の共通意味契約）
 - 各 command Design（`docs/designs/commands/`）
 - `agentdev-workflow-case-run` skill（capture 境界の詳細）
