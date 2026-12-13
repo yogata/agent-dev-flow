@@ -10,8 +10,8 @@ updated: "2026-11-21"
 <!-- ADF-COVERS(design): REQ-004-064, REQ-004-065（draft 保存後 git 永続化手順と oldText 転記規約の組立手順設計） -->
 <!-- ADF-COVERS(design): REQ-004-076, REQ-004-077（IR-044 シグナル語事前走査と検索型合格条件の解釈注記指針の req-define 契約面の組立手順設計。対応する Design 更新は OU-008・OU-010 実行時の references/steps-draft.md 更新） -->
 <!-- ADF-COVERS(design): REQ-004-078, REQ-004-079（探索委譲と構造化サマリ受領） -->
-<!-- ADF-COVERS(design): REQ-004-071, REQ-004-072, REQ-004-075（判断根拠の維持・採用範囲の維持・両経路共通原則節。AG-003、AG-004、AG-007 に対応） -->
-<!-- ADF-COVERS(design): REQ-108-014, REQ-108-015, REQ-108-016, REQ-108-017（重要変更の通知と結果説明節。AG-001〜003 に対応） -->
+<!-- ADF-COVERS(design): REQ-004-071, REQ-004-072, REQ-004-075 -->
+<!-- ADF-COVERS(design): REQ-108-014, REQ-108-015, REQ-108-016, REQ-108-017 -->
 <!-- ADF-COVERS(design): REQ-001-044 -->
 
 <!-- ADF-COVERS(implementation): REQ-021-011, REQ-021-022 -->
@@ -76,8 +76,7 @@ updated: "2026-11-21"
     - キーワード抽出と glob/grep 前処理による調査スコープの絞り込み。前処理と複数の読込や検索を伴う調査は読取専用の探索サブエージェントが実行する（「探索委譲と構造化サマリ受領」節）。絞り込みは調査優先対象リストのみに適用（ヒントでありハードフィルタではない）し、実ファイル列挙（REQ-004-002）の完全性は維持する
   - 非機能受け入れ条件の条件付き確認（work_type に関わらず常に実行。REQ-004-050〜053）
     - 適用対象判定: 対象が、信頼できない入力の構文解析、検証、解釈（パーサ、レクサ、デシリアライザ等）、権限、配布、trust 境界の enforcement、外部ネットワーク経路、アーカイブ展開等の外部攻撃面を持つ処理のいずれかに該当するか否かを判定する（判定基準は `req-analysis` Design の分析観点を正とする）
-    - 適用対象の場合、処理量の上限（時間計算量、処理ステップ数、または走査量の上限）、出力の上限（出力件数、証跡量の上限）、不正または曖昧な入力時の失敗挙動（fail-open か fail-closed か）の3確認事項への回答が確定するまで壁打ちを継続する
-    - 回答は検証可能な形式（上限は数値または計算量の形、失敗挙動は fail-open / fail-closed のいずれか）を要求し、形式不定の回答や形式的な記述を許容しない。数値上限は既存の test strategy 数値閾値ガイドおよび pass_criteria 記述ガイドの規範に従う
+    - 適用対象の場合、3確認事項（処理量の上限、出力の上限、不正または曖昧な入力時の失敗挙動）への回答が確定するまで壁打ちを継続する（導出観点と回答形式の要求は [req-analysis.md](req-define/references/req-analysis.md)「信頼境界を扱う対象の非機能受け入れ条件観点」節を正とする）
     - 適用対象とした場合はその前提を要件docに記録する（適用外の場合の記録は強制しない）
     - 確定した受け入れ条件は既存の投影契約により test strategy（TS-NNN）へ直列化し、draft-data スキーマ、要件docテンプレート、QG、正規成果物種別を本件のために変更しない
   - 分類ゲート（暫定分類契約は REQ-008。文書7分類モデルは document-model Design）の最終分類確定ステップ（変更後仕様 or 反映作業、REQ/Design 境界判定）。RU 入力の暫定分類（backlog-review が `tentative_classification` に付与）が存在する場合、`docs/designs/foundations/document-model.md` の文書7分類モデルに照らして最終分類を確定し暫定分類を上書きする。確定時のバリデーション（暫定分類の7値チェック、フィールド欠落時の停止、最終分類上書き値の7値チェック）は後述「tentative_classification 最終確定のバリデーション（現行は REQ-008）」に定める
@@ -171,7 +170,7 @@ test_strategy:
       不合格時の処置の記述
 ```
 
-`on_failure` は必須とし、アクション種別は `fix-and-reverify`（実装を修正して再検証）または `record-in-findings`（Findings に out-of-scope として記録）とする。
+`on_failure` は必須とし、アクション種別は `fix-and-reverify`（実装を修正して再検証する。修正可能な実装不良の場合）または `record-in-findings`（Findings に out-of-scope として記録する。スコープ外または修正困難な事象の場合）とする。
 
 ## artifact_actions 生成
 

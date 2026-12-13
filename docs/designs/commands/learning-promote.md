@@ -25,30 +25,9 @@ backlog-review 経由で RU 化する。
 ## 変更種別分類
 
 learning 成果物から RU へ引き継ぐ変更種別を定義する（REQ-001-033、REQ-001）。
-learning-promote は採用済み成果物を生成する際、各問題クラスに基づき次の8変更種別のいずれかを付与する。
-変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。
-
-### 変更種別と REQ 拡張可否
-
-| 変更種別 | 内容 | REQ 拡張候補 |
-|---|---|---|
-| new_user_requirement（新しい利用者要求） | 既存REQ が要求を保持していない新しいステークホルダー要求 | ○（REQ 作成または拡張） |
-| external_contract_change（外部契約変更） | 利用者から見える外部契約の変更 | ○（REQ 作成または拡張） |
-| variation_addition（バリエーション追加） | 既存要求を満たすバリエーション追加 | ×（Design 拡張） |
-| edge_case（エッジケース） | エッジケース対応 | ×（Design 拡張） |
-| parameter_adjustment（パラメータ調整） | 再試行回数、タイムアウト、閾値、重み等の調整 | ×（パラメータDesign 拡張） |
-| nonconformance_fix（不適合修正） | 既存REQ/Design への不適合修正 | ×（Design 修正） |
-| internal_restructuring（内部再構成） | 外部挙動を変えない内部再構成 | ×（Design 再構成） |
-| document_correction（文書訂正） | 文書記述の訂正 | ×（文書修正） |
-
-REQ 拡張を候補とするのは `new_user_requirement` または `external_contract_change` のみ。
-それ以外は既存 REQ が要求を既に保持している限り REQ を拡張しない（REQ-001-033）。
-判定の最終確定は req-define が行う（REQ-004-010）。
-
-### 分類根拠の引き継ぎ
-
-learning-promote は change_nature と併せて、observed_evidence（根拠となる観測事実）、target_stakeholder、user_visible_change 等の分類根拠（`../responsibilities/artifact-contracts.md`「分類根拠伝播契約」参照）を RU へ伝播させる。
-分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。
+learning-promote は採用済み成果物を生成する際、各問題クラスに基づき変更種別のいずれかを付与する。
+変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う（REQ-004-010）。
+変更種別の 8 種別定義、REQ 拡張可否判定、分類根拠（observed_evidence、target_stakeholder、user_visible_change 等）の伝播契約の正は、[classification-propagation.md](../responsibilities/references/classification-propagation.md)「REQ 拡張可否判定ルール」節および [artifact-contracts.md](../responsibilities/artifact-contracts.md)「分類根拠伝播契約」節であり、本 Design は重複定義しない。intake-promote.md も同一の契約を参照する。
 
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/006/007）
 
