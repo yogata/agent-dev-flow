@@ -11,7 +11,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-034-001, REQ-034-002, REQ-034-003, REQ-034-004, REQ-034-005, REQ-034-006, REQ-034-007, REQ-034-010, REQ-034-011, REQ-034-012, REQ-034-013, REQ-034-014, REQ-034-015, REQ-034-016, REQ-034-017, REQ-034-018, REQ-034-019, REQ-034-020, REQ-034-021, REQ-034-022, REQ-034-023, REQ-034-024, REQ-034-025, REQ-034-026, REQ-034-027, REQ-034-028, REQ-034-029, REQ-034-030, REQ-034-031, REQ-034-032, REQ-034-033, REQ-034-034, REQ-034-035, REQ-034-036, REQ-034-037, REQ-034-038, REQ-034-039, REQ-034-040, REQ-034-041, REQ-034-042, REQ-034-043, REQ-034-044, REQ-034-045, REQ-035-016, REQ-035-017 -->
 <!-- ADF-COVERS(design): REQ-034-002, REQ-034-003, REQ-034-004, REQ-034-005, REQ-034-006, REQ-034-007, REQ-034-010, REQ-034-011, REQ-034-013, REQ-034-014, REQ-034-015, REQ-034-016, REQ-034-017, REQ-034-018, REQ-034-020, REQ-034-021, REQ-034-023, REQ-034-024, REQ-034-026, REQ-034-029, REQ-034-030, REQ-034-031, REQ-034-032, REQ-034-033, REQ-034-034, REQ-034-035, REQ-034-036, REQ-034-037, REQ-034-038 -->
 <!-- ADF-COVERS(design): REQ-034-012, REQ-034-022, REQ-034-025, REQ-034-027, REQ-034-028, REQ-034-040, REQ-034-041, REQ-034-042, REQ-034-043, REQ-034-044, REQ-034-045, REQ-034-046, REQ-034-047, REQ-034-048, REQ-035-016, REQ-035-017 -->
-<!-- ADF-COVERS(design): REQ-108-018, REQ-108-019, REQ-108-020, REQ-108-021, REQ-108-023（重要変更の通知と結果説明節。AG-001・004〜006 に対応） -->
+<!-- ADF-COVERS(design): REQ-108-018, REQ-108-019, REQ-108-020, REQ-108-021, REQ-108-023 -->
 <!-- ADF-COVERS(design): REQ-031-029, REQ-031-030 -->
 <!-- ADF-COVERS(implementation): REQ-003-031 -->
 <!-- ADF-COVERS(verification): REQ-034-037, REQ-034-038 -->
@@ -154,7 +154,8 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 
 - (3) の導出: 全必須 action が applied または正当な no-op で工程結果 (1) が pass なら定義適用完了、同条件で (1) が warn なら警告付き工程完了とする。warn を pass へ変換しない。必須 action に skipped または failed が1件以上ある場合は定義適用未完了とし、定義適用完了または警告付き工程完了と報告しない。正当な no-op は case-ready / case-revise の contract が対象外と判定した action 不実施を指す。正当な理由なく必須 action を飛ばした場合は skipped とする。
 - (4) の OU ライフサイクル完了状態は (3) と独立して扱う。(3) が定義適用完了または警告付き工程完了でも、case-open（Issue 作成）が未実行なら OU ライフサイクルは未完了と報告する。
-- Phase 0 成功（(3) の定義適用完了または警告付き工程完了）と OU 完了（(4) の全ライフサイクル事象完了）を別々に報告し、一方を他方へすり替えない。
+- Phase 0 と OU 完了の分離: Phase 0 成功（(3) の定義適用完了/警告付き工程完了）と OU 完了（(4) の全ライフサイクル事象完了）を別々に報告する。一方を他方へすり替えて報告しない。
+- warn 変換禁止: (1) が warn の工程を pass として集約しない。完了報告には warn を warn のまま残す。
 - 完了報告（停止時フォーマットを含む）には4次元を工程別・action id 別・ライフサイクル事象別に列挙する。実行定義は Workflow Skill（`agentdev-workflow-case-auto`）の「結果状態の4次元集約（REQ-034-031）」および「結果状態の4次元報告（REQ-034-031）」を正とする。
 
 ## 複数 execution_unit 並列 orchestration（REQ-006、現行の責務体制は DEC-073（DEC-038/039 が補完））
@@ -162,7 +163,7 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 詳細は references/parallel-orchestration.md を参照（遅延読み込み）。
 
 共有 active Issue task 数の上限（現行 5）と stage 3 の委譲起動間隔（10 秒）の値は本 Design が所有し（DEC-075 決定2。runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script（slot_queue、preparation）が強制する。stage 3 の委譲では、配布スキルの本文は Script が返す 1 件を起動する指示と停止条件のみを持つ。stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の各委譲は background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。この起動方法は REQ-125-003 のモデル提供者への瞬間的な起動集中の抑制と待機だけの往復の排除を満たす（整合の説明は runtime-execution-model「runtime 制御ループ」節）。
-## 子 task 中断回復パス（v2:ADR-0138, REQ-002）
+## 子 task 中断回復パス（REQ-002）
 
 詳細は references/task-recovery.md を参照（遅延読み込み）。
 ## 工程別タイムスタンプ計測と対象別・stage 別観測証跡（L1: case-auto）（REQ-003-028、REQ-034-045）
@@ -239,9 +240,9 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 ## bounded parent decision resolution（REQ-034-032〜034、DEC-008）
 
 詳細は references/parent-decision.md を参照（遅延読み込み）。
-## v3 epic-wave-model Design からの吸収
+## orchestration stage モデル・ドラフト間並列実行モデル・停止理由分類
 
-v3 epic-wave-model Design が所有していた orchestration stage モデル、ドラフト間並列実行モデル（REQ-034-025〜029）、execution_unit 並列 orchestration、case-auto 停止条件と停止理由分類のうち case-auto 実行側の運用契約は本 Design の規定へ吸収された。旧 Design は削除済みであり、対応関係の記録は Git 履歴で担保する（REQ-103-020）。
+orchestration stage モデル、ドラフト間並列実行モデル（REQ-034-025〜029）、execution_unit 並列 orchestration、case-auto 停止条件と停止理由分類のうち case-auto 実行側の運用契約は本 Design の規定が所有する。
 
 - orchestration stage: case-auto 内部工程を stage として構成し、ドラフト間並列実行は stage 3 で共有 active Issue task 枠（REQ-034-027、起動間隔 10 秒。Epic・Wave・Standard を横断する単一所有枠、DEC-075）とする
 - ドラフト間並列実行モデル: 複数 draft（OU 群）を依存グラフから解析し、並列実行可能性に基づいて同時起動する。直列化の単位は runtime-execution-model「直列化単位表」に従う

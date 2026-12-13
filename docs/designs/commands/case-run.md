@@ -8,7 +8,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-021-015, REQ-021-016, REQ-021-017, REQ-021-019, REQ-021-020, REQ-021-022, REQ-035-002 -->
 <!-- ADF-COVERS(design): REQ-021-015, REQ-021-016, REQ-031-006, REQ-031-015, REQ-031-016, REQ-031-027, REQ-031-033, REQ-031-034, REQ-031-035, REQ-035-012, REQ-035-021 -->
 <!-- ADF-COVERS(design): REQ-031-036（委譲指示規律の docs 配下パス抽象化参照設計） -->
-<!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020（重要変更の通知と結果説明節。AG-001・003〜005 に対応） -->
+<!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020 -->
 <!-- ADF-COVERS(design): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-013, REQ-031-014, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024, REQ-031-025, REQ-031-026, REQ-031-028 -->
 <!-- ADF-COVERS(implementation): REQ-015-010, REQ-015-011 -->
 <!-- ADF-COVERS(implementation): REQ-017-007, REQ-017-008, REQ-017-010, REQ-017-011, REQ-017-013, REQ-017-016 -->
@@ -139,11 +139,11 @@ case-run は実行担当サブエージェントの委譲結果として、実�
 
 verification-only PR は、PR の変更ファイル一覧が空であり、既存実装または既存文書で受け入れ条件が満たされ、検証結果が PR 本文の verify-only 根拠欄に記録されている場合を指す。該当時も `completed-pr` と PR URL を返す。
 
-PR テンプレートと Issue 本文の構造は workflow-templates の責務である。PR 作成時は verify-only 根拠欄に実装差分を含まない理由、根拠成果物または commit、検証対象、検証結果を記録し、「実装内容」欄にも「実装差分なし」と理由を記載する。根拠には姉妹実装 PR、実装 PR、先行 commit、main 反映済み commit、既存成果物、検証のみで完結する理由を用いる。
+PR テンプレートと Issue 本文の構造は workflow-templates の責務である。case-run は verify-only PR 作成時に pr_desc.md の verify-only 根拠欄へ、実装差分を含まない理由、根拠成果物または commit、検証対象、検証結果を記入する。「実装内容」欄は空欄にせず、「実装差分なし」と理由を記録する。根拠には姉妹実装 PR、実装 PR、先行 commit、main 反映済み commit、既存成果物、検証のみで完結する理由を用いる。
 
 変更ファイルが空の PR は通常の squash merge 経路に従い、GitHub は空 commit を生成する。検証完了のためだけに別の carrier commit を作成しない。
 
-case-close の targeted docs guard で `files_checked` が空になる場合、verify-only 根拠欄に上記の4項目が記録されていることを case-close が確認する。case-close は空の検査対象を検出した後、REQ-010-012 に基づく verification-only 判定を行う。case-run は PR 作成までを担い、判定は case-close が単一で所有する。
+case-close の targeted docs guard で `files_checked` が空になる場合、verify-only 根拠欄に上記の4項目が記録されていることを case-close が確認する（[case-close.md](case-close.md)「targeted docs guard」節。REQ-032-023）。case-close は空の検査対象を検出した後、REQ-010-012 に基づく verification-only 判定を行う。case-run は PR 作成までを担い、判定は case-close が単一で所有する。
 ## トレーサビリティ能力の利用
 
 詳細は references/traceability-usage.md を参照（遅延読み込み）。
@@ -217,10 +217,10 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 実行担当サブエージェント委譲と証拠生成では、受け入れ義務の実行時投影を保持する。
 
-- 委譲 prompt は完了条件ごとの検証義務（証明対象、必要な成立範囲、不合格とする反例）を、具体的な検証手段（テスト、検索、実行等）と分けて渡す。検査が義務を十分に観測することを立証できない限り、テストや checker の成功だけを達成証拠としない。
-- 実行担当が検査対象、期待結果、除外条件を実装結果だけから生成することを禁止する。一意に導出できる対象集合は決定的処理で導出し、意味判断が必要な部分は既存の判断方法に従う。
+- 委譲 prompt は、完了条件ごとの検証義務（何を証明する必要があるか、どの範囲で成立する必要があるか、いかなる反例が存在すれば不合格か）を、具体的な検証手段（テスト、検索、実行等）と分離して実行担当へ渡す。テストまたは checker の成功だけでは、当該検査が検証義務を十分に観測していることを立証しない限り達成証拠としない。
+- 実行担当が検査対象、期待結果、除外条件を実装結果だけから生成することを委譲契約上禁止する。一意に導出可能な対象集合等は決定的処理で導出し、意味判断が必要な部分は既存 ADF 判断アーキテクチャ（決定的処理、閉じた意味評価、開いた推論）に従う。「実装と同時に作成したテストが実装と同じ範囲を検査対象から漏らし green となる」シナリオを回帰試験で拒否する。
 - 実装担当、委譲 prompt の生成側、Verifier は合意済み条件が要求する観測能力を自律的に弱めない。検証手段を変える場合は同等以上の観測能力と未証明範囲の不増を確認し、runtime・実ホスト・実経路での成立を要求する条件を、同等性未確認の静的検査や単体試験だけで達成扱いしない。
-- 現在の完了条件を否定する反例は申告する。反例を intake、learning、後続 Issue、Findings 等へ分類しても、元条件を達成したことにはならない。
+- 実行担当は、現在の完了条件を否定する反例を検出した場合に申告する。反例を intake、learning、後続 Issue、Findings 等へ分類しただけでは元条件の達成扱いとならないことを委譲契約へ明示する。
 
 ### 検証義務に基づく試験範囲選択
 
