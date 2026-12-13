@@ -25,30 +25,9 @@ backlog-review 経由で RU 化する。
 ## 変更種別分類
 
 learning 成果物から RU へ引き継ぐ変更種別を定義する（REQ-001-033、REQ-001）。
-learning-promote は採用済み成果物を生成する際、各問題クラスに基づき次の8変更種別のいずれかを付与する。
-変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。
-
-### 変更種別と REQ 拡張可否
-
-| 変更種別 | 内容 | REQ 拡張候補 |
-|---|---|---|
-| new_user_requirement（新しい利用者要求） | 既存REQ が要求を保持していない新しいステークホルダー要求 | ○（REQ 作成または拡張） |
-| external_contract_change（外部契約変更） | 利用者から見える外部契約の変更 | ○（REQ 作成または拡張） |
-| variation_addition（バリエーション追加） | 既存要求を満たすバリエーション追加 | ×（Design 拡張） |
-| edge_case（エッジケース） | エッジケース対応 | ×（Design 拡張） |
-| parameter_adjustment（パラメータ調整） | 再試行回数、タイムアウト、閾値、重み等の調整 | ×（パラメータDesign 拡張） |
-| nonconformance_fix（不適合修正） | 既存REQ/Design への不適合修正 | ×（Design 修正） |
-| internal_restructuring（内部再構成） | 外部挙動を変えない内部再構成 | ×（Design 再構成） |
-| document_correction（文書訂正） | 文書記述の訂正 | ×（文書修正） |
-
-REQ 拡張を候補とするのは `new_user_requirement` または `external_contract_change` のみ。
-それ以外は既存 REQ が要求を既に保持している限り REQ を拡張しない（REQ-001-033）。
-判定の最終確定は req-define が行う（REQ-004-010）。
-
-### 分類根拠の引き継ぎ
-
-learning-promote は change_nature と併せて、observed_evidence（根拠となる観測事実）、target_stakeholder、user_visible_change 等の分類根拠（`../responsibilities/artifact-contracts.md`「分類根拠伝播契約」参照）を RU へ伝播させる。
-分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。
+learning-promote は採用済み成果物を生成する際、各問題クラスに基づき変更種別のいずれかを付与する。
+変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う（REQ-004-010）。
+変更種別の 8 種別定義、REQ 拡張可否判定、分類根拠（observed_evidence、target_stakeholder、user_visible_change 等）の伝播契約の正は、[classification-propagation.md](../responsibilities/references/classification-propagation.md)「REQ 拡張可否判定ルール」節および [artifact-contracts.md](../responsibilities/artifact-contracts.md)「分類根拠伝播契約」節であり、本 Design は重複定義しない。intake-promote.md も同一の契約を参照する。
 
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/006/007）
 
@@ -102,7 +81,7 @@ learning-promote は change_nature と併せて、observed_evidence（根拠と�
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。
 - workflow 実装本体（フェーズ構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-learning-promote`）が所有し、本 Design はこれらを複製しない。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（command 定義本文に soft guard 宣言節を持たない構成である）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
@@ -226,4 +205,3 @@ handoff.md、promoted/ 等の成果物は review より後の工程で生成さ�
 | learning-promote の発動条件、挿入位置、戻り先、evaluation-report 更新戻しループ | 本 Design（learning-promote command Design） |
 | 候補判断基準、内部手続き（候補確定位置、呼出タイミング、evaluation-report 反映、evaluation-report 更新戻しループの実装詳細） | `learning-pipeline` Design（ACT-SPEC-013） |
 | 共通 caller integration 契約（任意性、副作用禁止、accepted finding 反映、再 review 条件、停止条件、呼出失敗時取扱い） | 共通配布 Skill `agentdev-adversarial-review` |
-

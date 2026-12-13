@@ -12,6 +12,8 @@ updated: "2026-12-05"
 <!-- ADF-COVERS(design): REQ-036-002（正規参照表モデルへの現行化の構造判断。OU-001 実行時の現行所有者付け替えを含む） -->
 <!-- ADF-COVERS(design): REQ-036-028, REQ-036-029, REQ-036-030, REQ-036-031, REQ-036-032, REQ-036-033, REQ-036-034 -->
 <!-- ADF-COVERS(implementation): REQ-036-028, REQ-036-029, REQ-036-030, REQ-036-031, REQ-036-032, REQ-036-033 -->
+<!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003, REQ-128-004, REQ-128-005 -->
+<!-- ADF-COVERS(implementation): REQ-094-001, REQ-094-004, REQ-094-005, REQ-094-010, REQ-094-011 -->
 
 # inspect-docs Design
 
@@ -65,6 +67,18 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 - 配布物整合性検査。配布物（`src/common/commands/agentdev/`、`src/common/skills/agentdev-*/`）について、`docs/designs/integrity/docs-spec-rebuild-integrity.md` が定義する検査パターンに従い、構文健全性（frontmatter 重複、見出し重複、Markdown 構文破損）、文意保持（壊れた括弧、壊れた参照表現、主語/目的語欠落文）、責務整合（command 本体と Design 間の責務説明照合、case-open/run/close/auto の責務境界一致）を診断する（`agentdev-workflow-inspect-docs` 参照）
 - docs-check route 判定（意味的疑いのうち機械的検査に落とせるものを docs-check ルール／検査データ候補として提示）
 
+## 診断観点レジストリ
+
+診断観点のレジストリ実体は本節が所有し、各観点の判定基準と項目スキーマは [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「観点レジストリ」節が所有する（REQ-036-024）。
+
+| 観点ID | 診断カテゴリ | 適用文書種別 | 正規所有者 skill | 詳細参照 |
+|---|---|---|---|---|
+| design-status-drift | DRIFT | Design | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Design 状態乖離 DRIFT 診断観点」、[cross-diagnostic-criteria.md](../../../src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md)「Design 状態乖離 DRIFT」 |
+| decision-status-drift | DRIFT | Decision | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Decision 状態乖離 DRIFT 診断観点」、[cross-diagnostic-criteria.md](../../../src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md)「Decision 状態乖離 DRIFT」 |
+
+観点IDは一意の kebab-case とし、レジストリの追加と変更は `doc-diagnostics` Design が所有するスキーマに従う。
+移管対応表（integrity-rule-catalog.md references/catalog-rule-notes.md の inspect-docs 移管記録）で名指しされた観点は本レジストリへ登録する。
+
 意味診断系の段階（REQ 参照 ID 整合性確認から文書分類一貫性検査までの、Workflow Skill の工程定義において STEP-2 に属する意味診断・構造診断群）は、範囲が重複しない診断担当への並列委譲で実行できる。各診断担当は読取専用で候補・file:line 形式の根拠・正規情報源・不確実性を親へ返し、親が fan-in して横断矛盾判定・候補の重複排除・6観点の網羅確認を行う。配布物整合性検査は並列化の対象外とし、STEP-2 完了後の後続工程（Workflow Skill の工程定義において STEP-3 に相当）で従来どおり実行して結果品質を維持する。委譲は同期方式（同期委譲で完了できる単位）または非同期方式（子の完了まで親の実行コンテキストを維持）を選択し、失敗した診断担当のみを識別して再実行または取得済みの結果から回収する。finding の生成と .agentdev/backlog/inspect/ 配下の git 永続化は親の単一 writer のまま維持する。担当分割、同期/非同期の選択基準、fan-in と再実行の詳細な実行手順は Workflow Skill（agentdev-workflow-inspect-docs）が正規情報源であり、本 Design は複製しない。
 
 - 未処理 artifact 確認（`agentdev-workflow-inspect-docs`）
@@ -75,9 +89,9 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 1 が駆動する内部 workflow となった。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076）。
 - workflow 実装本体（工程構成、各診断観点の実行手順、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。Workflow Skill（`agentdev-workflow-inspect-docs`）は標準型であり、診断工程と処分工程を内部工程として持つ。診断工程は読み取りと診断結果の出力に限定する工程であり、read-only-diagnostic 型と同じ節構成を持ち、STEP model の対象外である（REQ-027-003）。診断工程は resume point、export、import を持たず、工程一覧のラベルは順序ラベルであり、中断時は先頭から再実行する。処分工程は STEP model の resume point を持つ。
-- Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（Phase B で公開コマンド定義は廃止済み。soft guard 宣言節の二層構成は解消）。
+- Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 
 ## 候補探索（独立探索手段）
@@ -92,7 +106,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 ## 参照する横断 Design
 
 - [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（コマンド分類）
-- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（検出事項プロトコル〔v4 帰属先〕）、[workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合: 検出事項の入力経路）
+- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（検出事項プロトコル）、[workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合: 検出事項の入力経路）
 
 ## 対象外
 
@@ -130,4 +144,3 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 - [inspect-docs/references/req-structure-diagnostics.md](./inspect-docs/references/req-structure-diagnostics.md)（REQ 構造検査ロジック）
 - REQ-036（inspect-docs / REQ 再構成運用）
 - REQ-036（inspect-* 検出コマンド群）
-

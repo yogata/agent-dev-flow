@@ -74,7 +74,7 @@ command は他 command を直接呼び出さず、Skill へ一方向に委譲す
 
 ### 呼出元 command の責務（本スキルが委譲しないもの）
 
-- git 永続化（commit、push）は呼出元 command が担う。本スキルは候補生成と file 書き込みまでを担い、commit 実行を委譲しない
+- git 永続化（commit、push）の担当は [capture-boundaries.md](../../../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」節に従う。本スキルは候補生成と file 書き込みまでを担い、commit 実行を委譲しない
 - 完了報告の `Capture結果` 小節に保存先パス、分類（learning）、保存結果（成功/失敗、件数、コミットハッシュ等）を含める
 
 ## 対象外

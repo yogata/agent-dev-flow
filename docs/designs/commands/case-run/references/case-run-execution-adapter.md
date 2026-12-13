@@ -73,7 +73,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 ## adversarial-review 統合（実装方針→review→結果反映）
 
 本節は case-run の adapter 委譲内（REQ-015-010）における adversarial-review 統合の内部手続きを正典として所有する（REQ-014-011）。
-共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review` であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
+共通 caller integration 契約の正規所有者は共通配布 Skill [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
 挿入境界（委譲内実施、STEP-S4 投影、実装方針限定、blocked 遷移）の正規所有者は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節であり、本節は再定義せず参照する。
 adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は共通配布 Skill `agentdev-adversarial-review` を正とし、本節で再定義しない。
 
@@ -97,7 +97,7 @@ adversarial-review 自身の振る舞い契約、再 review 条件、停止条�
 発動条件と審議プロトコルの正（REQ-014-013〜015、共通配布 Skill `agentdev-adversarial-review`）は本 Design で変更しない。
 
 発動条件該当時、実行担当サブエージェントは `agentdev-adversarial-review` を起動し、実装方針を審議対象へ渡す。
-呼出契約、返却契約、副作用境界は `agentdev-adversarial-review` と delegation-contracts Design（`semantic_review`、書き込み禁止型）を正とする。
+呼出契約、返却契約、副作用境界は `agentdev-adversarial-review` と delegation-contracts Design（`semantic_review`、書き込み禁止型）を正とする。参照: [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節、[delegation-contracts Design](../../../workflows/delegation-contracts.md)。
 adversarial-review は実装ファイル、Issue、PR、git 操作を行わず（REQ-014-004）、審議結果は中間成果として呼出元（実行担当サブエージェント）へ返却され、新規正規 artifact を生成しない（REQ-014-005）。
 
 ### 結果反映（REQ-014-006/007）
@@ -147,9 +147,9 @@ review 呼出を行わず、実装方針形成から直接実装、検証、PR �
 ### 副作用境界と委譲契約
 
 adversarial-review は delegation-contracts Design の `semantic_review`（書き込み禁止型）として適用する。
-許可操作は `read_files`、`inspect_content`、`return_summary`、`return_evidence`、`return_artifact_body_when_requested` に限定し、`file_write`、`issue_pr_update`、`commit`、`push`、`user_confirmation` を forbidden とする（REQ-014-004）。
+許可操作と forbidden 操作の境界（REQ-014-004）は [adversarial-review-delegation.md](../../../workflows/references/adversarial-review-delegation.md)「委譲種別と副作用境界」節を正とする。
 審議結果は中間成果として実行担当サブエージェントへ返却し、新規正規 artifact を生成しない（REQ-014-005）。
-呼出失敗時（スキル不在、起動異常、timeout 等）は silent skip を禁止し（REQ-014-010）、従来フローと既存 QG/HITL を維持する。
+呼出失敗時の共通取扱い（silent skip の禁止、従来フローと既存 QG/HITL の維持）は adversarial-review-delegation Design「呼出失敗時の扱い」節に従う（REQ-014-010）。
 
 ### 正規所有者マトリックス参照
 

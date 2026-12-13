@@ -24,9 +24,7 @@ updated: "2026-11-27"
 ## 複数 execution_unit 並列 orchestration（REQ-006、現行の責務体制は DEC-073（DEC-038/039 が補完））
 
 case-auto は case-open が生成した execution_unit 群（standard | epic の混在）を orchestration 対象とする（REQ-034-018）。
-従来の「単一 Epic の Wave 反復制御」を「複数 execution_unit 群反復制御」へ一般化する。
-case-auto は case-open の判定結果に従い、Standard Issue と Epic 子 Issue を単一 Issue の case-run で実行する（Epic 子 Issue は stage 3 のインライン case-run。case-run(#epic) 独立経路は廃止済み。薄いオーケストレーター原則、Issue 階層決定・子 Issue 選択・Epic 化判定の委譲を維持）。
-Issue 階層決定、子 Issue 選択、Epic 化判定の判断ロジックは持たない。
+case-auto は case-open の判定結果に従い、Standard Issue と Epic 子 Issue を単一 Issue の case-run で実行する。Epic 子 Issue は stage 3 のインライン case-run とする。case-auto は薄いオーケストレーターとして、Issue 階層決定、子 Issue 選択、Epic 化判定を委譲する。
 
 ### 処理単位の一級概念化（現行の責務体制は DEC-073（DEC-038/039 が補完））
 
@@ -68,9 +66,7 @@ stage 3 の runtime 制御ループは case-auto が所有し、次の契約に�
 
 - 共有 active 枠: 1 active task は 1 Issue への実装実行委譲であり、Epic・Wave・Standard Issue を横断して active Issue task 数が上限（現行 5）を超えない
 - 空き枠補充: 各 Epic の依存充足済みの子 Issue（Wave の前後を前提としない）と Standard Issue から開始条件を満たす Issue を候補として認識し、active 数が上限未満で実行上の安全条件を満たす候補がある限り補充する（横断補充は best-effort でなく必須）。最初に起動した全 task の完了を待つ固定 batch 方式を取らず、起動間隔（10 秒）は投入制御の Script が強制し、局所的な競合回避の運用は維持する（REQ-034-040）
-- 状態管理: Issue 実行の状態を pending、ready、active、実行結果確定で区別して管理する（REQ-034-041）
-- 再開: 再開時は既存の active task を計上し、同一 Issue の二重起動と上限超過を防ぐ。状態不明の task は終了確認まで実行枠を解放せず、完了済み Issue を未完了に戻さない（REQ-034-041）
-- 統合処理: 統合処理（マージ・クローズ相当）は active Issue task の実行枠を消費しないが、共有書き込みの直列化点として扱う（REQ-034-042）
+- 状態管理・再開・統合処理の runtime 制御規則（REQ-034-041、REQ-034-042）は、[runtime-execution-model Design](../../../foundations/runtime-execution-model.md)「runtime 制御ループ」節が正規所有し、本節は重複定義しない
 - 依存充足ゲートとスロット型キュー: 子 Issue の開始は当該子 Issue に必要な全ての意味的依存条件の充足（必要な統合・マージの完了を含む）のみを条件とし、Wave 収束（全子 Issue の実行結果確定、未処理・実行中・状態不明なし）を後続の子 Issue 開始の前提としない（完了即次投入のスロット型キュー）。Wave 構成は意味的依存 DAG から決定的に導出される実行構成の記録単位として維持し（REQ-061-038）、依存充足の判定には wave-gate の依存充足ゲート純関数を再利用する。blocked、failed、delegation-unavailable は依存充足とはみなさない（REQ-034-012、REQ-035-016、REQ-035-017）。依存関係のある Definition merge は排他維持する
 - 重複の実行時検出: stage 3 の委譲前に同一 Wave 内の子 Issue 間で変更対象ファイル集合の重複を検出し、一時直列化・変更対象の調整・merge 順序・衝突解消担当の判断に用いる。変更対象集合が取得不能な子 Issue を含む場合は比較を省略せず検出不能として報告する（REQ-034-043、REQ-035-012）
 - Wave 表現: Wave 表現は子 Issue 数の上限を持たない（Epic サイズ上限のみ適用）。runtime 上の batch や一時直列化を Wave 分割として永続化しない（DEC-075）
@@ -126,7 +122,7 @@ lock、queue、scheduler 方式は本 Design の範囲外とする（REQ-034-036
 stage 3 の段階的派遣（case-ready 起動、子 Issue 起票を含む）は、同一 orchestration 対象（Epic / Wave 単位）ごとに single-flight とする。進行中の派遣が存在する場合、後行の派遣要求は新規派遣を行わず既存派遣の再利用（待機・合流）へ切り替える。
 
 - 進行中派遣の検出は、当該 orchestration 対象に紐付く Issue 状態・実行記録から判定する。lock / queue / scheduler 方式は範囲外（REQ-034-036）と同様に、本節は共有状態への書き込み順序と再利用の判断のみを規定し、新規の同期機構を導入しない
-- 子 Issue の新規作成は、作成前に既存オープン Issue の検索（重複検知）を前置し、既存 Issue の再利用を優先する（冪等性。Epic #3457 の二重派遣・子 Issue 重複事例の再発防止）
+- 子 Issue の新規作成は、作成前に既存オープン Issue の検索（重複検知）を前置し、既存 Issue の再利用を優先する（冪等性）
 - 二重派遣を検知した場合は、後行インスタンスが先行インスタンスの最終状態を確認してから是正（重複子 Issue の無力化・クローズ）し、先行結果の自動破棄を行わない
 
 ### 結果集約

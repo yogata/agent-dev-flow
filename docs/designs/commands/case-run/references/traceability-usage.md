@@ -43,7 +43,7 @@ case-run の実行担当（委譲内サブエージェント）が、実装作�
 - [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（Pattern Taxonomy（manager-orchestrator）の後継）
 - [workflows/delegation-contracts.md](../../../workflows/delegation-contracts.md)（controlled_case_execution 委譲）
 - [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（intake / learning capture（PR 本文記録のみ））
-- [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（子Issue 状態 enum〔durable state enum・階層合成〕。Epic Wave 実行モデルの運用契約は本 Design「v3 epic-wave-model Design からの吸収」節）
+- [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（子Issue 状態 enum、durable state enum・階層合成）
 - [quality-gate-model.md](../../../quality/quality-gate-model.md)（QG-3（実行担当サブエージェント責務））
 
 ### case-run が使用する検査ツール
@@ -51,10 +51,10 @@ case-run の実行担当（委譲内サブエージェント）が、実装作�
 case-run が使用する検査ツール（[integrity-contracts.md](../../../integrity/integrity-contracts.md)「Workflow × 使用ツールマトリックス」参照）:
 
 - cli.ts --workflow case-run（targeted docs guard）: PR 対象ファイルに docs/** 変更を含む場合、委譲前に実行（[docs/** 変更時の targeted docs guard（REQ-031-011）](#docs-変更時の-targeted-docs-guardREQ-031-011) 参照）
-- 検証エンジン cli.ts（全量実行）: PR 対象ファイルに docs/** 変更を含む case では commit 前に full 実行し、検出違反の前段階差分（既出/新規）を分離して新規 0 件を確認する（baseline による既知違反の免除は REQ-010-074/079 で撤廃済み。差分分類は検証差分セクションの5分類に従う）「docs 変更を含む case での commit 前 full check_integrity 工程」参照）
+- 検証エンジン cli.ts（全量実行）: docs/** を変更する case では commit 前に full 実行し、検出違反の前段階差分（既出/新規）を分離して新規 0 件を確認する。詳細は [gate-semantics.md](gate-semantics.md)「docs 変更を含む case での commit 前の検証エンジン全量実行工程」を参照する。
 - check_extensions.ts（IR-056）: `src/common/commands/agentdev/**/*.md`, `src/common/skills/agentdev-*/SKILL.md`, `src/common/skills/agentdev-*/references/**/*.md`, `.agentdev/extensions/**` のいずれかを変更した場合に実行
 - test_strategy: Issue 完了条件検証（REQ-031-008/030）
 
-case-run は 検証エンジン cli.ts（全量実行）を、docs 変更を含む case での commit 前検査として条件付きで使用する（base 既知違反と新規違反の分離、新規違反 0 件確認）。targeted docs guard（PR 単位の targeted 検査）は維持する。docs 変更を含まない case での全体監査は /repo/docs-check の責務である。
+docs 変更を含まない case での全体監査は `/repo/docs-check` の責務である。targeted docs guard は別途維持する。
 
 ※上記は全て肯定表現である（REQ-010-002, REQ-010-003 準拠）。

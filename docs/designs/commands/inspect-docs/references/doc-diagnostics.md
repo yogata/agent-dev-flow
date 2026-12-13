@@ -26,7 +26,7 @@ docs 横断の診断カテゴリ、共通証拠構造、共通 finding 出力契
 `inspect-docs` command の実行時に docs 横断診断の実行を担う診断判断（docs diagnostics）の責務、対象外、境界を定義する。
 REQ 固有診断（`req-structure-diagnostics` Design）、Command/Skill 診断（`skill-structure-diagnostics` Design）との責務重複を防ぎ、docs 横断診断の正規所有者を一つに定める。
 探索・導線（索引からの到達性）は README 索引（`docs/designs/INDEX.md` 等の入口表）と独立探索手段（正規成果物の直接読取、`rg` 等）が担い、本 Design の診断対象外とする。
-名称は REQ-036-013 の diagnostics 許容例外境界に基づく docs 横断診断（docs diagnostics）の呼称として、統合先 `agentdev-workflow-inspect-docs` 配下に維持する（CR-001）。
+名称は REQ-036-013 の diagnostics 許容例外境界に基づく docs 横断診断（docs diagnostics）の呼称として、統合先 `agentdev-workflow-inspect-docs` 配下に維持する。
 
 ## 適用対象
 
@@ -60,12 +60,8 @@ REQ 固有診断（`req-structure-diagnostics` Design）、Command/Skill 診断�
 
 ### 観点レジストリ
 
-inspect-docs の診断観点は正規の観点レジストリが所有する（本 Design と同一ディレクトリのレジストリ）。
-
-- **配置先**: `docs/designs/commands/inspect-docs/references/perspective-registry.md`（本 Design と同一ディレクトリ）
 - **スキーマ**: 各観点エントリは観点ID（一意）、診断カテゴリ（SPLIT、MERGE、MOVE、DUPLICATE、RETIRE、DRIFT、残余参照、境界違反等）、適用文書種別、正規所有者 skill、詳細参照の項目を持つ
-- 移管対応表（integrity-rule-catalog.md references/catalog-rule-notes.md の inspect-docs 移管記録）で名指しされた観点は当該レジストリへ登録する
-- レジストリの追加、変更は本スキーマに従い、本 Design がスキーマの正規所有者となる
+- レジストリの実体は親の [inspect-docs Design](../../inspect-docs.md)「診断観点レジストリ」節が所有し、追加と変更は本スキーマに従う
 
 ## 参照する references
 
@@ -76,14 +72,14 @@ inspect-docs の診断観点は正規の観点レジストリが所有する（�
 ## 現在の動作
 
 - inspect-docs command は診断の実行と finding 出力を担い、診断カテゴリ、証拠構造、出力契約、ルーティングは本 Design が一次所有する（REQ-039-004）
-- REQ 固有診断（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）は `req-structure-diagnostics` Design、Command/Skill 診断は `skill-structure-diagnostics` Design。探索・導線は README 索引と独立探索手段（正規成果物の直接読取、`rg` 等）が担う（廃止済み探索順スキルの後継構成）
+- REQ 固有診断（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）は `req-structure-diagnostics` Design、Command/Skill 診断は `skill-structure-diagnostics` Design。探索・導線は README 索引と独立探索手段（正規成果物の直接読取、`rg` 等）が担う。
 - 本 Design は横断編成と結果統合のみを所有し、専門診断の再定義を行わない
 - 診断対象は読み取り専用とし、許可される副作用は `.agentdev/backlog/inspect/inbox/*.md` の生成と `.agentdev/backlog/inspect/` 配下の git 永続化（commit / push）のみ（REQ-036-012-151、inspect lifecycle 準拠）
 
 ## 境界
 
 `req-structure-diagnostics` Design（REQ 固有診断）、`skill-structure-diagnostics` Design（Command/Skill 診断）、README 索引と独立探索手段（正規成果物の直接読取、`rg` 等、探索・導線）との責務重複がないこと。
-docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の diagnostics 許容例外境界、CR-001）。
+docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の diagnostics 許容例外境界）。
 
 ## 対象外
 
@@ -108,19 +104,16 @@ docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の 
 - 対象要件: draft Design の implementation 役割の対応宣言がカバーする REQ
   （Case 特定の粒度は REQ ファイル単位の近似を含む。行レベルの正規記録先が確定した場合は
   行レベル判定へ昇格する。REQ ファイル単位近似は、同一 REQ ファイルの別行実装完了による
-  誤報告性格を含むため、finding に近似判定である旨を明示する）（adversarial-review F7）
+  誤報告性格を含むため、finding に近似判定である旨を明示する）
 - 評価可能段階の到達: 当該 REQ を実装・検証した Case が完了済み（Issue クローズ済みまたは
   PR マージ済み）であること。Case 完了状態の取得源は、ローカル版では .agentdev/issues/ の
   永続ファイル、GitHub 版では Custom Tool 操作契約経由の読み取りとする（診断は読み取りと
-  報告のみ）（adversarial-review F7）
+  報告のみ）
 - 乖離条件: 評価可能段階に達しているにもかかわらず当該 Design の frontmatter status が
   draft ままであること。ただし対応記録コメント等に見送り記録（見送り理由・再評価契機）が
   存在する場合は乖離と判定せず、該当記録の文脈（再評価契機を含む）を finding へ添付する
-  （adversarial-review F7。この文脈提示が再評価契機の消費者契約となる）
-- 単なる draft の存在は指摘しない。経過時間（frontmatter updated からの日数）を判定根拠に使わない
-  （旧 draft 放置検出ルールの時間ベース検出と判定基準を分離する。同ルールは Epic #4126 Phase 4 で削除済み）
-- 適用起点は本診断の実装以降に完了した Case を対象とし、実装前の歴史的完了 Case に遡って
-  適用しない（adversarial-review F7(d) 推奨）
+- 単なる draft の存在は指摘しない。経過時間（frontmatter updated からの日数）を判定根拠に使わない。
+- 適用対象は本診断の適用開始以降に完了した Case とし、それ以前に完了した Case は対象外とする。
 
 ### 出力と副作用
 
@@ -141,9 +134,8 @@ docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の 
 - Case 進行の判定は、ローカル版では .agentdev/issues/ の永続ファイル、GitHub 版では
   Tool 操作契約経由の読み取りによる（診断は読み取りと報告のみ）
 - 単なる proposed の存在は指摘しない（新規作成直後で Case 未着手の Decision は指摘対象外）
-- 適用起点は本診断の実装以降に進行した Case を対象とし、実装前の Case（移行期間中に
-  開かれた Case を含む）へ遡って適用しない（baseline 注記）
-- Design 状態乖離 DRIFT（前 draft で追加）とは観点として分離し、判定基準を混用しない
+- 適用対象は本診断の適用開始以降に進行した Case とし、それ以前に進行した Case は対象外とする。
+- Design 状態乖離 DRIFT とは観点として分離し、判定基準を混用しない
 
 ### 出力と副作用
 
@@ -162,7 +154,7 @@ docs 横断診断は本 Design が正規の所有者となる（REQ-036-013 の 
 
 ## v4 責務分類
 
-ADF v4 の責務分類の正典は DEC-048、foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節である（正典一元化）。本 Design の 3 区分（意味判断担当〔閉じた意味評価・開いた推論を所有〕/ 決定的処理委譲先 / 知識提供）は当該正典に基づく確定値の記録であり、分類語彙の原本は正典側が所有する。当初の分類確定の観測経緯は Root Case #3011（第8段 v4 Skill 再編 Case）を根拠参照として確認できる（Case は一時成果物であり正典ではない）。
+ADF v4 の責務分類の正典は DEC-048、foundations/responsibility-boundaries Design「v4 責務分類語彙の後継」節である。本 Design の3区分（意味判断担当〔閉じた意味評価・開いた推論を所有〕/ 決定的処理委譲先 / 知識提供）は当該正典に基づき、本 Design は分類語彙を定義しない。
 
 - **意味判断担当**: semantic classification（診断カテゴリ・ルーティング）
 - **決定的処理委譲先**: 検査実行は artifact-validation scripts・repo-local checker へ委譲

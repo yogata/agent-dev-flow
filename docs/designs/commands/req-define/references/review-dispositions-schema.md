@@ -24,8 +24,7 @@ req-define は以下の入力項目について disposition を記録する:
 | 既存要件で充足済みの入力 | 既存 REQ、既存 Design、同意済み artifact_actions で既に満たされている項目（disposition: `covered`） |
 | 一部のみ採用した入力 | 項目の一部を採用し、残部を採用しなかったもの（disposition: `partially_covered`） |
 
-`review_dispositions` は optional な soft-contract であり（DEC-003）、欠落時に後続工程が draft を拒否しない。
-covered 項目だけで構成される Issue や PR を作成しない方針を維持する。
+本節の出力は optional な soft-contract（DEC-003）である。欠落時の扱いと運用は [req-draft-output.md](../../../responsibilities/references/req-draft-output.md)「optional soft-contract 運用（DEC-003 準拠）」節に従う。
 
 ### 未決事項の取扱い
 
@@ -43,25 +42,12 @@ default branch 最新化後の evidence 再確認は consumer（case-open）の�
 ## draft-data review_dispositions フィールドスキーマ
 
 要件定義で `review_dispositions` を出力する場合のシリアライズ形式を定義する。
-スキーマの正規所有先は [artifact-contracts.md](../../../responsibilities/artifact-contracts.md)「review_dispositions 構造」節である。
+スキーマの正規所有先は [req-draft-output.md](../../../responsibilities/references/req-draft-output.md)「review_dispositions 構造」節である。
 本節は req-define 固有の出力形式を規定する。
 
 ### review_dispositions 項目構造
 
-各 disposition エントリは以下の field を持つ:
-
-| field | 型 | 必須 | 説明 |
-|------|------|------|------|
-| id | string | 必須 | `RD-NNN` 形式（NNN は連番） |
-| source_ru | string | optional | 単一の元 RU-ID（RU 入力でない場合は省略可） |
-| source_item | string | 必須 | 単一の元項目識別子（RU 内の要件行 ID 等。複数指定不可） |
-| disposition | enum | 必須 | `covered` / `partially_covered` / `rejected` / `not_applicable`。必要に応じて `superseded` / `stale_target` を追加 |
-| reason_code | string | 必須 | 判断理由のコード |
-| reason | string | 必須 | 人間可読の判断理由本文 |
-| evidence | object | 必須 | 根拠。`path`、`section`、`checked_at_commit` を持つ。`checked_at_commit` は生成時 `null`（req-define は git 操作を実行しない） |
-| related_removed_items | list | optional | 本判断により除外された関連項目の識別子リスト |
-
-1 disposition エントリ = 単一 `source_ru` + 単一 `source_item` の組み合わせとする（重複禁止）。
+各 disposition エントリの field 構成（`id`、`source_ru`、`source_item`、`disposition`、`reason_code`、`reason`、`evidence`、`related_removed_items`）と「1 エントリ = 単一 `source_ru` + 単一 `source_item` の組み合わせ（重複禁止）」の制約は [req-draft-output.md](../../../responsibilities/references/req-draft-output.md)「review_dispositions 構成」節の field 表を正とする。
 
 ### YAML 表現形式
 

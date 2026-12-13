@@ -92,7 +92,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [commands/case-auto.md](commands/case-auto.md) | accepted | `/agentdev/case-auto` |
 | [commands/intake-promote.md](commands/intake-promote.md) | accepted | intake-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に intake pipeline の Design（intake-pipeline.md） |
 | [commands/learning-promote.md](commands/learning-promote.md) | accepted | learning-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に learning capture・learning pipeline の Design（learning-capture.md、learning-pipeline.md） |
-| [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動）。references/ 配下に docs 横断診断（doc-diagnostics.md、perspective-registry.md）、REQ 構造診断（req-structure-diagnostics.md）、Command/Skill 診断（skill-structure-diagnostics.md）の Design、および処分工程（inspect-promote）の Design（disposition-stage.md） |
+| [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動）。docs 横断診断（doc-diagnostics.md）、REQ 構造診断（req-structure-diagnostics.md）、Command/Skill 診断（skill-structure-diagnostics.md）、処分工程（disposition-stage.md）の Design と診断観点レジストリを含む |
 | [commands/backlog-auto.md](commands/backlog-auto.md) | accepted | `/agentdev/backlog-auto`。references/ 配下に backlog-review 工程（内部 workflow）の Design（review-stage.md） |
 | [commands/migrate.md](commands/migrate.md) | accepted | `/agentdev/migrate`（構成移行の公開入口。版別差分仕様と正規構造に基づく推論移行と決定論的検証） |
 

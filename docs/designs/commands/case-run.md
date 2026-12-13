@@ -8,7 +8,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-021-015, REQ-021-016, REQ-021-017, REQ-021-019, REQ-021-020, REQ-021-022, REQ-035-002 -->
 <!-- ADF-COVERS(design): REQ-021-015, REQ-021-016, REQ-031-006, REQ-031-015, REQ-031-016, REQ-031-027, REQ-031-033, REQ-031-034, REQ-031-035, REQ-035-012, REQ-035-021 -->
 <!-- ADF-COVERS(design): REQ-031-036（委譲指示規律の docs 配下パス抽象化参照設計） -->
-<!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020（重要変更の通知と結果説明節。AG-001・003〜005 に対応） -->
+<!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020 -->
 <!-- ADF-COVERS(design): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-013, REQ-031-014, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024, REQ-031-025, REQ-031-026, REQ-031-028 -->
 <!-- ADF-COVERS(implementation): REQ-015-010, REQ-015-011 -->
 <!-- ADF-COVERS(implementation): REQ-017-007, REQ-017-008, REQ-017-010, REQ-017-011, REQ-017-013, REQ-017-016 -->
@@ -17,6 +17,8 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-017-022 -->
 <!-- ADF-COVERS(implementation): REQ-104-009, REQ-104-010, REQ-104-011, REQ-104-012（採用規約の解決の実行経路接続節） -->
 <!-- ADF-COVERS(implementation): REQ-124-005（workflow・command 系 Design の現行構成への現行化。controlled_case_execution の単一 Issue 実行委譲への再定義を含む） -->
+<!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003 -->
+<!-- ADF-COVERS(implementation): REQ-127-001 -->
 <!-- ADF-COVERS(design): REQ-125-001 -->
 
 # case-run Design
@@ -112,7 +114,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 ### case-run gate 意味論（前置 gate と最終 gate）
 
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
-### Epic Wave 実行モードの廃止（Wave 実行制御の case-auto 移転）
+### 単一 Issue 実行と Wave orchestration の境界
 
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
 ### クリーンアップフェーズ
@@ -120,7 +122,11 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
 ## 所有関係と委譲
 
-詳細は references/supporting-sections.md を参照（遅延読み込み）。
+public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto orchestration による Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
+- workflow 実装本体は Workflow Skill（`agentdev-workflow-case-run`）が所有し、本 Design は内部手順、STEP 構成、reference 構成を複製しない。
+- case-run の Workflow Skill は単一 Issue 実行（single workflow）のみを所有する（REQ-031-015、DEC-075）。Wave 実行制御（Wave 構成の読み取り、fan-out・fan-in、子 Issue 並列起動）は [case-auto orchestration stage 3](case-auto/references/parallel-orchestration.md) が単一所有する。Wave 状態は永続化せず、[lifecycle-state-machine の階層合成](../workflows/lifecycle-state-machine.md) に従い子 Issue の状態から導出する（REQ-035-005）。Epic と scale の区別は [standard-lifecycle](../workflows/standard-lifecycle.md) を参照する。
+- Workflow Skill の単独起動防止（soft guard）は case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。case-auto が case-run をインライン実行する場合も同一の Workflow Skill を正規情報源として読み込む。
+- Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 ## QG-3 前置 staleness check 手順
 
 詳細は references/qg3-and-docs-guard.md を参照（遅延読み込み）。
@@ -129,7 +135,15 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 詳細は references/qg3-and-docs-guard.md を参照（遅延読み込み）。
 ## verification-only PR（実装差分なし、検証のみ）
 
-詳細は references/verify-only-pr.md を参照（遅延読み込み）。
+case-run は実行担当サブエージェントの委譲結果として、実装差分がなく検証のみで受け入れ条件を満たす PR（verification-only PR）を作成する場合がある。要件の SSoT は REQ-010-012 である。
+
+verification-only PR は、PR の変更ファイル一覧が空であり、既存実装または既存文書で受け入れ条件が満たされ、検証結果が PR 本文の verify-only 根拠欄に記録されている場合を指す。該当時も `completed-pr` と PR URL を返す。
+
+PR テンプレートと Issue 本文の構造は workflow-templates の責務である。case-run は verify-only PR 作成時に pr_desc.md の verify-only 根拠欄へ、実装差分を含まない理由、根拠成果物または commit、検証対象、検証結果を記入する。「実装内容」欄は空欄にせず、「実装差分なし」と理由を記録する。根拠には姉妹実装 PR、実装 PR、先行 commit、main 反映済み commit、既存成果物、検証のみで完結する理由を用いる。
+
+変更ファイルが空の PR は通常の squash merge 経路に従い、GitHub は空 commit を生成する。検証完了のためだけに別の carrier commit を作成しない。
+
+case-close の targeted docs guard で `files_checked` が空になる場合、verify-only 根拠欄に上記の4項目が記録されていることを case-close が確認する（[case-close.md](case-close.md)「targeted docs guard」節。REQ-032-023）。case-close は空の検査対象を検出した後、REQ-010-012 に基づく verification-only 判定を行う。case-run は PR 作成までを担い、判定は case-close が単一で所有する。
 ## トレーサビリティ能力の利用
 
 詳細は references/traceability-usage.md を参照（遅延読み込み）。
@@ -154,7 +168,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ## 作業用 worktree 作成元と PR base（REQ-031-024 の実行詳細）
 
-詳細は references/supporting-sections.md を参照（遅延読み込み）。
+作業用 worktree の作成元と PR の base は main を参照する（REQ-031-024）。
 ## 対象外
 
 - 壁打ち（構造的実行フェーズ、実装は 実行担当サブエージェント経由）
@@ -201,12 +215,18 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ## 検証義務と検証手段の分離と検証基準の実装由来生成禁止（REQ-017-022、RU-20261004-08）
 
-詳細は references/supporting-sections.md を参照（遅延読み込み）。
+実行担当サブエージェント委譲と証拠生成では、受け入れ義務の実行時投影を保持する。
+
+- 委譲 prompt は、完了条件ごとの検証義務（何を証明する必要があるか、どの範囲で成立する必要があるか、いかなる反例が存在すれば不合格か）を、具体的な検証手段（テスト、検索、実行等）と分離して実行担当へ渡す。テストまたは checker の成功だけでは、当該検査が検証義務を十分に観測していることを立証しない限り達成証拠としない。
+- 実行担当が検査対象、期待結果、除外条件を実装結果だけから生成することを委譲契約上禁止する。一意に導出可能な対象集合等は決定的処理で導出し、意味判断が必要な部分は既存 ADF 判断アーキテクチャ（決定的処理、閉じた意味評価、開いた推論）に従う。「実装と同時に作成したテストが実装と同じ範囲を検査対象から漏らし green となる」シナリオを回帰試験で拒否する。
+- 実装担当、委譲 prompt の生成側、Verifier は合意済み条件が要求する観測能力を自律的に弱めない。検証手段を変える場合は同等以上の観測能力と未証明範囲の不増を確認し、runtime・実ホスト・実経路での成立を要求する条件を、同等性未確認の静的検査や単体試験だけで達成扱いしない。
+- 実行担当は、現在の完了条件を否定する反例を検出した場合に申告する。反例を intake、learning、後続 Issue、Findings 等へ分類しただけでは元条件の達成扱いとならないことを委譲契約へ明示する。
 
 ### 検証義務に基づく試験範囲選択
 
-詳細は references/supporting-sections.md および Skill の references/test-scope-selection.md を参照（遅延読み込み）。
-case-run は case-ready で確定された検証範囲を実行する。実行試験範囲の選択では、変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験（期待値は構造不変条件で表す。agentdev-authoring Design「テスト対象」）、./scripts 配下の試験を含む）を評価対象に含める。具体例として、配布 skill の references や command 本文を変更する Case では、当該配布物を参照する試験を選択根拠として列挙し、除外する場合はその根拠を記録する。既存機構（テスト影響範囲検出 gate、変更誘発境界リスク分析）の適用拡大であり、新しい品質ゲート・恒久台帳は追加しない（REQ-017-022）。
+試験範囲は case-ready で確定された検証範囲に基づいて選択する。変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験。期待値は構造不変条件で表し、`./scripts` 配下の試験を含む）も評価対象に含める。配布 Skill の references や command 本文を変更する Case では、それらを参照する試験を選択根拠として列挙し、除外する場合は根拠を記録する。既存のテスト影響範囲検出 gate と変更誘発境界リスク分析を適用し、新しい品質ゲートや恒久台帳は追加しない。詳細な選択方法は [test-scope-selection](../../../src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md) に従う（REQ-017-022、agentdev-authoring Design「テスト対象」）。
+
+単一 Issue の重複解消方針（変更対象分割、重複許容時の担当とマージ順序）を参照し、検出不能は報告する（REQ-031-027）。構成時の変更対象重複の前置検出と競合リスク情報の引き継ぎは [case-ready](case-ready.md)、実行時の重複検出と並列可否判定は [case-auto の並列 orchestration](case-auto/references/parallel-orchestration.md) を参照する（REQ-035-012）。
 
 ## reference 選択表
 
@@ -214,10 +234,8 @@ case-run は case-ready で確定された検証範囲を実行する。実行�
 
 | 条件 | 読む reference |
 |---|---|
-| case-run gate 意味論（前置 gate と最終 gate）と Epic Wave 実行モードの廃止 の詳細が必要な場合 | references/gate-semantics.md |
-| 所有関係と委譲・作業用 worktree 作成元と PR base・検証義務と検証手段の分離・単一 Issue の競合情報利用の詳細が必要な場合 | references/supporting-sections.md |
+| case-run gate 意味論（前置 gate と最終 gate） の詳細が必要な場合 | references/gate-semantics.md |
 | QG-3 前置 staleness check と targeted docs guard の詳細が必要な場合 | references/qg3-and-docs-guard.md |
-| verification-only PR（実装差分なし、検証のみ） の詳細が必要な場合 | references/verify-only-pr.md |
 | トレーサビリティ能力の利用・cleanup 判定・参照する横断 Design と検査ツール の詳細が必要な場合 | references/traceability-usage.md |
 | execution contract 消費境界 の詳細が必要な場合 | references/execution-contract-consumption.md |
 | case-auto 並列委譲モデル・L2 タイムスタンプ計測・Phase 0 commit スコープ設計運用 の詳細が必要な場合 | references/parallel-and-observability.md |

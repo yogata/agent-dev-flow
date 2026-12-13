@@ -16,8 +16,6 @@ implementation:
     - REQ-127-005
   docs/designs/commands/case-run/references/execution-contract-consumption.md:
     - REQ-127-005
-  docs/designs/commands/case-run/references/verify-only-pr.md:
-    - REQ-127-001
   docs/designs/commands/req-define/references/adversarial-review-insertion.md:
     - REQ-127-001
   docs/designs/commands/req-define/references/artifact-actions.md:

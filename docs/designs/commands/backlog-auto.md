@@ -6,7 +6,7 @@ updated: "2026-12-05"
 ---
 <!-- ADF-COVERS(implementation): REQ-041-001, REQ-041-002, REQ-041-003, REQ-041-004, REQ-041-005, REQ-041-006, REQ-041-007, REQ-041-008, REQ-041-009, REQ-041-010, REQ-041-011, REQ-041-012, REQ-041-013, REQ-041-014, REQ-041-015, REQ-041-016 -->
 <!-- ADF-COVERS(design): REQ-108-011 -->
-<!-- ADF-COVERS(design): REQ-108-018, REQ-108-019, REQ-108-020, REQ-108-021, REQ-108-024（重要変更の通知と結果説明節。AG-004〜006 に対応。REQ-108-024 は一気通貫経路での検証構造） -->
+<!-- ADF-COVERS(design): REQ-108-018, REQ-108-019, REQ-108-020, REQ-108-021, REQ-108-024 -->
 <!-- ADF-COVERS(design): REQ-041-017 -->
 <!-- ADF-COVERS(design): REQ-041-016（子処理の内部 workflow 化の構造判断。OU-001 実行時の現行所有者付け替えを含む） -->
 <!-- ADF-COVERS(design): REQ-114-001, REQ-114-010, REQ-114-011, REQ-114-012, REQ-114-014 -->
@@ -71,8 +71,8 @@ REQ-041-017の成立は系統別の起動と活動区間の実観測で確認す
 
 本節は backlog 系と ADF v5 有限実行（REQ-108）の接続を所有する。
 
-- backlog-auto は backlog-driven の要求入口であり、Intake・Learning・Backlog を継続的な発見・改善と要件化への接続能力として維持する（REQ-108-011）。発見・学習情報は必要な評価と承認（昇格3系統の HITL、backlog-review の承認）を経て RU となり、req-define → case-auto へ渡される。実行から生じた改善情報も Capture 経路で同じ循環へ戻る。
-- 旧公開コマンド名や旧内部状態の維持を合否条件としない（REQ-108-011）。v5 の実行モデルの実現確定に伴う公開経路の再構成があっても、発見から要件化・実行・検証への接続能力の維持が本 Design の合格条件である。
+- backlog-auto は backlog-driven の要求入口であり、発見・学習情報は必要な評価と承認（昇格3系統の HITL、backlog-review の承認）を経て RU となり、req-define → case-auto へ渡される。実行から生じた改善情報も Capture 経路で同じ循環へ戻る。Intake・Learning・Backlog の循環維持の規則の正は [collaboration-loop.md](../workflows/collaboration-loop.md)「v5 有限実行における循環の維持」節であり、本節は重複定義しない（REQ-108-011）。
+- 旧公開コマンド名や旧内部状態の維持を合否条件としない。この規則の本文は本節に置き、実在する同規則の所在節は [phase-transition-and-coexistence-model.md](../workflows/phase-transition-and-coexistence-model.md)「双経路併存と移行」節である。v5 の実行モデルの実現確定に伴う公開経路の再構成があっても、発見から要件化・実行・検証への接続能力の維持が本 Design の合格条件である（REQ-108-011）。
 - v5 の実行モデルの実現確定までの間、本節の運用は現行の実行契約（REQ-108-012 移行期権威行）の下で行う。循環の実現手段の v5 向け処遇の棚卸し処遇は、工程遷移・独立レビューと双経路併存モデル（[../workflows/phase-transition-and-coexistence-model.md](../workflows/phase-transition-and-coexistence-model.md)）「双経路併存と移行」節の権威継続の記述へ従う。
 
 ## 一気通貫実行の拡張（REQ-114）
@@ -87,12 +87,11 @@ REQ-041-017の成立は系統別の起動と活動区間の実観測で確認す
 - 対象外: REQ-114 対象外節（docs/requirements/REQ-114.md 適用範囲）および本 Design「対象外」節に列挙した事項。
 - 検証観点: 一気通貫の実行結果報告が共通実行契約形式で報告されること、既存子コマンドの公開契約に差分がないこと。
 - 詳細受入条件: backlog-auto 一気通貫実行の受入条件は docs/requirements/REQ-114.md の要件行 REQ-114-001〜015 を参照
-- 対論型レビュー: REQ-114 の対論型レビュー審議は定義 Case #3725 の審議記録を参照
 
 ## 参照する横断 Design
 
 - [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（コマンド分類、共通実行契約）
-- [case-auto.md](case-auto.md)（orchestration stage モデル・ドラフト間並列実行モデル。v3 epic-wave-model Design 吸収先）
+- [case-auto.md](case-auto.md)（orchestration stage モデル・ドラフト間並列実行モデル）
 - [workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ内位置づけ、RU 生成・合流）
 
 ## 対象外

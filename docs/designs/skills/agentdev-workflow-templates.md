@@ -122,7 +122,7 @@ Epic Issue・子 Issue テンプレートの次の正規形を本 Design が正�
 - 実行構成は Issue 本文に一つだけ存在し、分解表と実行順序表の二重保持を行わない
 - 状態の初期値は `pending`（更新は取りまとめ（case-close と工程記録の取りまとめ）が per-Epic の単一書き手として行う）
 - 状態は pending / completed / blocked / failed の4値のみとし、ready、running、Wave 状態、状態別件数を Issue 本文へ保存しない。PR 番号・URL は状態列に付記せず、子 Issue の結果・PR 自体から取得する
-- テンプレート選定規則は本 Design が、Wave 構成（wave 番号の付番）は case-ready Design「v3 epic-wave-model Design からの吸収」節（Wave 構成ルール）がそれぞれ所有する責務分担を維持する
+- テンプレート選定規則は本 Design が、Wave 構成（wave 番号の付番）は case-ready Design「構成判断基準・Wave 構成ルール・重複前置検出契約」節（Wave 構成ルール）がそれぞれ所有する責務分担を維持する
 - Epic Root の本文に子 Issue の主な変更対象パスの固定欄を設けない（REQ-101-002）。主な変更対象は実行単位（Standard Case・各 Child Issue）が所有する宣言であり、Epic 横断の比較は必要時に Child 宣言を集約して行う
 
 ## 対象外
