@@ -66,7 +66,7 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 
 #### 呼出元 command の責務（本操作が委譲しないもの）
 
-- git 永続化（commit、push）は呼出元 command が担う。本操作は intake item 生成とファイル書き込みまでを担い、commit 実行を委譲しない
+- git 永続化（commit、push）の担当は [capture-boundaries.md](../../../workflows/capture-boundaries.md)「委譲契約（Command→Skill 依存方向）」節に従う。本操作は intake item 生成とファイル書き込みまでを担い、commit 実行を委譲しない
 - 完了報告の `Capture結果` 小節に保存先パス、分類（intake）、保存結果（成功/失敗、件数、コミットハッシュ等）を含める
 
 #### `intake-capture` command との区別
