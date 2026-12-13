@@ -61,7 +61,7 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 - [intake-pipeline.md](../../../commands/intake-promote/references/intake-pipeline.md)
 - [learning-pipeline.md](../../../commands/learning-promote/references/learning-pipeline.md)
 - [commands/backlog-auto/references/review-stage.md](../../../commands/backlog-auto/references/review-stage.md)
-- [../workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: RU 生成・合流のループ統合、v3 backlog-artifact-lifecycle Design からの吸収記録）
+- [../workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: RU 生成・合流のループ統合、関連契約の正規所有先の記録〔「関連契約の正規所有先」節〕）
 - REQ-008（RU lifecycle）
 - REQ-039（バックログ統合）
 

@@ -93,7 +93,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 ## 参照する横断 Design
 
 - [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（Capture 境界）
-- [workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、RU 生成・合流、採用済み成果物の .agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収記録）
+- [workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ各段責務、RU 生成・合流、採用済み成果物の .agentdev/ 状態領域の整合、関連契約の正規所有先の記録〔「関連契約の正規所有先」節〕）
 
 ## 対象外
 
