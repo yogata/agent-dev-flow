@@ -9,6 +9,7 @@ updated: 2026-11-18
 <!-- ADF-COVERS(implementation): REQ-127-003 -->
 <!-- ADF-COVERS(implementation): REQ-127-004 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
+<!-- ADF-COVERS(implementation): REQ-128-002 -->
 <!-- ADF-COVERS(design): REQ-039-007 -->
 
 # `backlog-integration` Design
@@ -103,9 +104,7 @@ adversarial-review 自身は矛盾を自動解決せず（REQ-015-008）、矛�
 
 ### 副作用境界と委譲契約
 
-adversarial-review は delegation-contracts Design の `semantic_review`（書き込み禁止型）として適用する。
-許可操作は `read_files`、`inspect_content`、`return_summary`、`return_evidence`、`return_artifact_body_when_requested` に限定し、`file_write`、`issue_pr_update`、`commit`、`push`、`user_confirmation` を forbidden とする（REQ-014-004）。
-審議結果は中間成果として呼出元へ返却し、新規正規 artifact を生成しない（REQ-014-005）。
+adversarial-review の副作用境界は [委譲契約との接続](../../../workflows/references/adversarial-review-delegation.md) を参照する。
 
 呼出失敗時（スキル不在、起動異常、timeout 等）は silent skip を禁止し（REQ-014-010）、利用不能を報告した上で従来フローと既存 QG/HITL を維持する。
 
