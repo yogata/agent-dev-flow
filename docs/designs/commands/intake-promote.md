@@ -20,31 +20,9 @@ GitHub Issue 作成は行わない。
 ## 変更種別分類
 
 intake 成果物から RU へ引き継ぐ変更種別を定義する（REQ-001-033、REQ-001）。
-intake-promote は採用 item を採用済み成果物（promoted artifact）へ整形する際、各項目に基づき次の8変更種別のいずれかを付与する。
-変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。
-learning-promote.md「変更種別分類」と整合する。
-
-### 変更種別と REQ 拡張可否
-
-| 変更種別 | 内容 | REQ 拡張候補 |
-|---|---|---|
-| new_user_requirement（新しい利用者要求） | 既存REQ が要求を保持していない新しいステークホルダー要求 | ○（REQ 作成または拡張） |
-| external_contract_change（外部契約変更） | 利用者から見える外部契約の変更 | ○（REQ 作成または拡張） |
-| variation_addition（バリエーション追加） | 既存要求を満たすバリエーション追加 | ×（Design 拡張） |
-| edge_case（エッジケース） | エッジケース対応 | ×（Design 拡張） |
-| parameter_adjustment（パラメータ調整） | 再試行回数、タイムアウト、閾値、重み等の調整 | ×（パラメータDesign 拡張） |
-| nonconformance_fix（不適合修正） | 既存REQ/Design への不適合修正 | ×（Design 修正） |
-| internal_restructuring（内部再構成） | 外部挙動を変えない内部再構成 | ×（Design 再構成） |
-| document_correction（文書訂正） | 文書記述の訂正 | ×（文書修正） |
-
-REQ 拡張を候補とするのは `new_user_requirement` または `external_contract_change` のみ。
-それ以外は既存 REQ が要求を既に保持している限り REQ を拡張しない（REQ-001-033）。
-判定の最終確定は req-define が行う（REQ-004-010）。
-
-### 分類根拠の引き継ぎ
-
-intake-promote は change_nature と併せて、observed_evidence（根拠となる観測事実）、target_stakeholder、user_visible_change 等の分類根拠（`../responsibilities/artifact-contracts.md`「分類根拠伝播契約」参照）を RU へ伝播させる。
-分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。
+intake-promote は採用 item を採用済み成果物（promoted artifact）へ整形する際、各項目に基づき変更種別のいずれかを付与する。
+変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う（REQ-004-010）。
+変更種別の 8 種別定義、REQ 拡張可否判定、分類根拠（observed_evidence、target_stakeholder、user_visible_change 等）の伝播契約の正は、[classification-propagation.md](../responsibilities/references/classification-propagation.md)「REQ 拡張可否判定ルール」節および [artifact-contracts.md](../responsibilities/artifact-contracts.md)「分類根拠伝播契約」節であり、本 Design は重複定義しない。learning-promote.md も同一の契約を参照する。
 
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/008）
 
@@ -183,7 +161,7 @@ intake-promote は共通 caller integration の発動条件判定と review 呼�
 
 ### default-on と skip 条件（REQ-015-002、REQ-015-003）
 
-意味的な決定が必要な暫定分類は adversarial-review の対象とする（REQ-015-002）。
+intake-promote は adversarial-review を原則実行する（default-on、REQ-015-002）。ユーザー明示指定は通常発動の必須条件ではなく、暫定分類の意味的決定が存在する場合に発動する。
 
 - **skip 条件**: 次のいずれかに該当する場合、adversarial-review を省略して従来フローを継続できる（REQ-015-003）。skip 判断のためだけの新規 HITL、承認点は追加しない。
   - inbox 項目が1件のみで暫定分類が自明（単一区分確定、意味的決定なし）の場合
@@ -191,7 +169,7 @@ intake-promote は共通 caller integration の発動条件判定と review 呼�
 
 ### 従来フローとの接続（REQ-015-003）
 
-skip 条件該当時と review 呼出失敗時の共通取扱いは [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
+skip 条件該当時と review 呼出失敗時（silent skip の禁止と利用不能の報告、REQ-014-010）の共通取扱いは [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
 既存の HITL（採用済み成果物生成の承認、分類結果の提示、分類未確定時の自動進行禁止）、自動実行ルール（REQ-003-008）、破壊的変更の明示承認（`POL-destructive-change-explicit-approval`）は変更しない。
 
 ### accepted finding の反映と戻り先

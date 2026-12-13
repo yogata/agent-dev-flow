@@ -31,7 +31,7 @@ review の finding は Decision判断、要件doc生成の成果物へ反映可�
 
 ### 発動条件判定 Step（REQ-015-001、REQ-015-002、REQ-015-003）
 
-発動条件判定と review 呼出の共通規律は agentdev-adversarial-review Design「caller integration 共通契約」節に従う。req-define 固有の発動条件と skip 条件を次に示す。
+発動条件判定と review 呼出の共通規律（default-on 原則〔REQ-015-002、REQ-014-013〕と skip 条件〔REQ-015-003〕の評価を含む）は agentdev-adversarial-review Design「caller integration 共通契約」節に従う。req-define 固有の発動条件と skip 条件を次に示す。
 
 - **default-on（原則実行）**: req-define は adversarial-review を原則実行する。要件候補に意味的決定（Scale 判断、Decision 判断、要件doc の意味内容確定）が存在する場合に発動する。
 - **skip 条件**: Scale が L0 で Decision 対象がなく、意味的決定を含まない場合、adversarial-review を省略してドラフト保存へ進める（REQ-015-003）。skip 判断のためだけの新規 HITL、承認点は追加しない。
@@ -40,6 +40,7 @@ review の finding は Decision判断、要件doc生成の成果物へ反映可�
 
 発動条件判定 Step で発動と判定された場合、review 呼出 Step で adversarial-review を呼び出す（REQ-015-001）。
 
+- 共通 caller integration と `semantic_review`（書き込み禁止型、REQ-014-004）の委譲境界は [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節および [delegation-contracts Design](../../../workflows/delegation-contracts.md)「adversarial-review との委譲契約接続」節に従う。
 - **review 対象**: 当該 req-define で生成した要件候補（draft-data、`agreed_items`、`artifact_actions`、Decision判断結果、Scale判断結果）。
 - **採用後戻り先**: accepted finding のうち Decision 関連の finding は Decision判断へ戻し再評価する。要件展開に関わる finding は該当段階（要件展開以降）へ戻す。accepted finding の対象候補への反映は req-define（呼出元）の責務である（REQ-014-006）。
 - **unresolved 時の取扱い**: 未解決のユーザー判断事項が残る場合、ドラフト保存へ進まない（REQ-014-009）。工程委譲起源であるため、既存 status（pass/warn/fail/partial）に unresolved 判断事項を付加し、case-auto 経由時は user-decision-required 停止理由分類として伝播する（REQ-014-012、[lifecycle-state-machine Design](../../../workflows/lifecycle-state-machine.md)「adversarial-review 由来の停止信号」節）。
