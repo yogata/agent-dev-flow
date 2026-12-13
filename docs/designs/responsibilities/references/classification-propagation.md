@@ -10,9 +10,9 @@ updated: "2026-12-03"
 > 本ファイルは ../artifact-contracts.md（アーティファクト契約）から分離した分類根拠伝播契約の詳細である。契約の位置づけと適用範囲は親 Design を正とする。
 
 
-learning/intake → RU → req-define → case-ready / case-revise（Design 保存内部責務）の各工程間で引き継ぐ分類根拠フィールドを定義する（REQ-001-033、REQ-001）。
+learning/intake → RU → req-define → case-ready / case-revise（Design 保存内部責務）の各工程間で引き継ぐ分類根拠フィールドを定義する（REQ-001-043）。
 本節は工程間伝播フィールドのスキーマと req-define から Design 保存内部責務へのシリアライズ位置を正規所有する。
-Design ファイルの基本frontmatterは `title`、`status`、`created`、`updated` の4キーであり、伝播フィールドを Design ファイルへ宣言として書き込まない（AG-005、AG-008）。
+Design ファイルの基本frontmatterは `title`、`status`、`created`、`updated` の4キーであり、伝播フィールドを Design ファイルへ宣言として書き込まない。
 req-define は Design action の `artifact_actions` と `operation_units` へ分類根拠を出力し、Design 保存内部責務（case-ready / case-revise）はこれを読み取って配置一貫性検証の入力とする。
 
 ### 伝播フィールド一覧
@@ -49,5 +49,18 @@ req-define は Design action の `artifact_actions` と `operation_units` へ分
 
 ### REQ 拡張可否判定ルール
 
-change_nature が `new_user_requirement` または `external_contract_change` の場合のみ、REQ の作成または拡張を候補とする（REQ-001-033）。
+learning/intake 成果物から後続工程（RU、req-define、case-ready / case-revise の保存内部責務）へ引き継ぐ変更種別を次の8種別で分類する（REQ-001-043）:
+
+| 変更種別 | 内容 | REQ 拡張候補 |
+|---|---|---|
+| 新しい利用者要求 | 既存REQ が要求を保持していない新しいステークホルダー要求 | ○（REQ 作成または拡張） |
+| 外部契約変更 | 利用者から見える外部契約の変更 | ○（REQ 作成または拡張） |
+| バリエーション追加 | 既存要求を満たすバリエーション追加 | ×（Design 拡張） |
+| エッジケース | エッジケース対応 | ×（Design 拡張） |
+| パラメータ調整 | 再試行回数、タイムアウト、閾値、重み等の調整 | ×（パラメータDesign 拡張） |
+| 不適合修正 | 既存REQ/Design への不適合修正 | ×（Design 修正） |
+| 内部再構成 | 外部挙動を変えない内部再構成 | ×（Design 再構成） |
+| 文書訂正 | 文書記述の訂正 | ×（文書修正） |
+
+change_nature が `new_user_requirement` または `external_contract_change` の場合のみ、REQ の作成または拡張を候補とする（REQ-001-043）。
 それ以外の change_nature は、既存 REQ が要求を既に保持している限り REQ を拡張せず、Design 等への配置を検討する。
