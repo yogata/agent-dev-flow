@@ -7,6 +7,7 @@ updated: "2026-12-06"
 
 <!-- ADF-COVERS(implementation): REQ-053-040, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
+<!-- ADF-COVERS(implementation): REQ-128-001（誤った要件行参照を含む見出しの現行化・実測値の除去の実装対応） -->
 
 # 成果物責任表
 
@@ -116,7 +117,7 @@ Command は Skill を参照して判断を利用し、Skill は必要な詳細�
 サブエージェントは副作用なしを返却に明示する。
 成果物本文がある場合はそのまま（verbatim）返し、判定結果、調査過程、中間ログ、読解メモは要約、根拠、親判断事項、capture 候補へ圧縮して返す。
 
-## SKILL ↔ command 同一ルール重複許容基準（REQ-003-001）
+## SKILL ↔ command 同一ルール重複許容基準
 
 SKILL と command の間で同一ルールを両方に記載することが正当な場合の許容条件:
 
@@ -139,14 +140,14 @@ SKILL と command の間で同一ルールを両方に記載することが正�
 - 正の情報源を一方に固定し、他方は「<canonical> に準拠（重複掲載の理由: <許容条件>）」と明記
 - 正の情報源の変更時は同期側の更新を必須項目として扱う（docs-check / inspect-skills で追跡）
 
-## 重複許容基準（REQ-003-001）適用例集
+## 重複許容基準適用例集
 
-本セクションは REQ-003-001（Design 重複許容基準）の具体的適用事例を蓄積し、
+本セクションは本 Design「SKILL ↔ command 同一ルール重複許容基準」の具体的適用事例を蓄積し、
 REQ-082-005（同一契約再定義抑止）との両立関係を運用面で明確にする。
 
 ### 適用パターン1: project extensions boilerplate
 
-16 の agentdev command で同一4行の extension 宣言（project extensions boilerplate）が
+複数の agentdev command で同一の extension 宣言（project extensions boilerplate）が
 重複定義される場合、下記の分離フローを適用する。
 
 #### 公開契約宣言 vs 詳細契約 の分離フロー
