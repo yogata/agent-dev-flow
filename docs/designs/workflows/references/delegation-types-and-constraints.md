@@ -7,7 +7,7 @@ updated: "2026-12-03"
 
 # 委譲種別（delegation_type 8 種）
 
-> 本ファイルは ../delegation-contracts.md（サブエージェント委譲契約）へ構造分割された単一トピックの契約節である。移動は verbatim であり、節タイトルと契約文言は変更していない。契約の位置づけと適用範囲は親 Design を正とする。
+> 委譲種別と委譲制約を定める。
 
 
 delegation_type は参考分類であり、Command 本文での使用は任意である。
@@ -47,4 +47,3 @@ case-auto の先行作業では、同じ対象 Issue の正式委譲と区別で
 | 委譲粒度（1 課題・1 小モジュール単位） | Subagent への委譲単位は 1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し、1 委譲で複数課題・複数モジュールを扱わせない。委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する。返却形式と子セッションの生ログ非読戻しは [親セッション向け委譲結果サマリ](result-summary-and-fallback.md) に従う |
 
 委譲粒度の制約は workflow 横断の委譲制約である。委譲単位の分割と残務の再委譲を case-auto の工程境界セッション Handoff と組み合わせる場合の手続の正は、case-auto Design「1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）」節とその参照ファイル（[stage-session-handoff.md](../../commands/case-auto/references/stage-session-handoff.md)）である。
-

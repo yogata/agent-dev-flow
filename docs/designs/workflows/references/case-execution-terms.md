@@ -7,9 +7,6 @@ updated: "2026-12-03"
 
 # case 実行責務の 4 用語と委譲（REQ-006、REQ-011-017、REQ-011-018）
 
-> 本ファイルは ../delegation-contracts.md（サブエージェント委譲契約）へ構造分割された単一トピックの契約節である。移動は verbatim であり、節タイトルと契約文言は変更していない。契約の位置づけと適用範囲は親 Design を正とする。
-
-
 case 実行に関わる責務は 4 用語へ分解され、各委譲種別は対応する用語の所有権に従う。
 本節が用語の正規定義と所有者の SSoT である。
 
@@ -32,8 +29,7 @@ agent 起動、background task、並列実行、context 管理は ADF 配布物�
 委譲起動手段（起動方法、実行制御パラメータ）、能力検出、インラインフォールバックの有無は AGENTS.md および `references/<harness>.md` に配置し、本 Design では規範を持たない。
 「委譲種別」の注記に既述のとおり step_execution の起動手段も harness 責務であり、本 Design から除外する。
 
-## result 4 状態と authority（参照縮約）
+## result 4 状態と authority
 
 - result 4 状態（completed-pr / blocked / failed / delegation-unavailable）と result enum の折り畳み契約の正は [lifecycle-state-machine.md](../lifecycle-state-machine.md)「完了経路と result 状態の一般化」節が所有する。本 Design は再掲しない。
 - 副作用 4 分類と authority 格子、直列化単位 5 種、冪等経路、直列化違反・競合検出時の意味論、fail-closed 適用範囲の正は [../foundations/runtime-execution-model.md](../../foundations/runtime-execution-model.md) が所有する。委譲に伴う副作用の権威と並行性は同 Design の authority 格子に従う。
-
