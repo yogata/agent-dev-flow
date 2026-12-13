@@ -83,7 +83,7 @@ Command ──→ Skill ──→ Reference (references/)
 - 同一 script または共有 lib を複製しない（REQ-002-006「Script は決定的: テスト可能、再現可能」の延長）
 - 新規 script 追加時は所有者候補を文書種別で判定し、既存所有者との重複を確認する
 
-委譲時最小契約、委譲種別、委譲制約、退避と返却の規律（長大な調査メモ・生ログは退避し返却サマリはパスのみ、親は子セッションの生ログを再読込しない、退避先は許可された範囲の一時領域または追跡 Issue コメント）の原本は [workflows/delegation-contracts.md](../../workflows/delegation-contracts.md)（[references/minimal-delegation-contract.md](../../workflows/references/minimal-delegation-contract.md)、[references/delegation-types-and-constraints.md](../../workflows/references/delegation-types-and-constraints.md)、[references/result-summary-and-fallback.md](../../workflows/references/result-summary-and-fallback.md)）が所有する。本 Design は配布成果物種別の入出力・依存方向に係る Script 所有の契約のみを所有し、委譲契約の詳細を再掲しない。
+委譲時最小契約、委譲種別、委譲制約、退避と返却の規律（長大な調査メモ・生ログは退避し返却サマリはパスのみ、親は子セッションの生ログを再読込しない、退避先は許可された範囲の一時領域または追跡 Issue コメント）の原本は [workflows/delegation-contracts.md](../workflows/delegation-contracts.md)（[references/minimal-delegation-contract.md](../workflows/references/minimal-delegation-contract.md)、[references/delegation-types-and-constraints.md](../workflows/references/delegation-types-and-constraints.md)、[references/result-summary-and-fallback.md](../workflows/references/result-summary-and-fallback.md)）が所有する。本 Design は配布成果物種別の入出力・依存方向に係る Script 所有の契約のみを所有し、委譲契約の詳細を再掲しない。
 
 ## コマンドフロントマター契約
 
