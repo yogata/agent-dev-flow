@@ -7,7 +7,7 @@ updated: "2026-12-03"
 
 # 恒久基準と非規範情報の整理
 
-> 本ファイルは ../document-model.md（文書モデル）から分離した単一トピックの詳細である。契約の位置づけと適用範囲は親 Design を正とする。
+契約の位置づけと適用範囲は親 Design を正とする。
 
 ## 恒久基準と非規範情報の整理
 
@@ -39,4 +39,3 @@ updated: "2026-12-03"
 - 現行 Decision、REQ、Design に移行結果・リリース証跡が規範内容として残らないこと。非規範の Report（Release Report 等）へ移す
 - draft Design ごとに accepted 化、統合、retire のいずれかを確定する。放置は designs/INDEX.md status 列追跡と case-close の Design 確定工程で管理する
 - accepted Decision の意味変更は後継 Decision を必須とし、履歴証拠を削除して追跡不能にしない
-
