@@ -67,14 +67,12 @@ capture-only 型も同様に型判定節と工程一覧を持ち、保存専用 
 
 ### 1:N 分割基準の適用実例（case-run）
 
-case-run は単一 Issue 実行へ収斂しており、Wave 実行制御（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動）は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-075）。
+case-run は単一 Issue の実装を担う。Wave 実行制御（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動）は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-075）。
 
 
-1:N 分割基準自体（制御構造の実質差異による分離）は維持され、本節は実例の記述を上記へ差し替えたものである。
+### workflow skill 本文における内蔵ツール使用規律
 
-### workflow skill 本文における内蔵ツール使用規律（RU-0162）
-
-各 workflow skill の本文と references は、ファイル検索・内容検索・ディレクトリ列挙を bash 内蔵コマンド（grep、ls 等）で実行する指示を標準手順として含めず、実行基盤の内蔵ツール（ファイル検索、内容検索、読み取り）の使用を明記する。bash 実行が本来必要な処理（script 呼び出し、git 操作等）は本規律の対象外とする。機械工程の script 呼び出し契約（各 command Design の RU-0162 節）への移行後も、残余の探索・読取手順に本規律を適用する。
+各 workflow skill の本文と references は、ファイル検索・内容検索・ディレクトリ列挙に実行基盤の内蔵ツール（ファイル検索、内容検索、読み取り）を使用する。bash 実行が必要な処理（script 呼び出し、git 操作等）は本規律の対象外とする。
 
 ## Capability Skill 責務
 
@@ -191,7 +189,7 @@ Command / Workflow Skill / Capability Skill の3層構造（DEC-076）を維持�
 
 ## Capability Skill 横断抽出（DEC-076 Inventory に基づく）
 
-DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候補を裏付ける（AG-001）。
+DEC-076 の Workflow Architecture Inventory が Capability Skill 横断抽出候補を裏付ける。
 本節は候補の分類と既存 Capability Skill との対応を正規所有する。
 
 ### 共通 Capability 領域と既存 Capability Skill
@@ -277,7 +275,7 @@ Design 参照の行き先は次で選ぶ。実行に必須の規範（必須規�
 
 ## artifact-contracts.md からの委譲
 
-artifact-contracts.md の肥大化シグナル（500行超）に対応し、Workflow Skill 固有契約は本Design へ委譲する。
+Workflow Skill 固有契約は本 Design が所有する。
 
 ## 反復規則の共通参照化と参照形式（B2-1・B2-2）
 
@@ -287,6 +285,6 @@ artifact-contracts.md の肥大化シグナル（500行超）に対応し、Work
 - 集約後の参照経路は静的に機械確認する（Command→SKILL.md→references の連鎖）。参照形態が異なる場合は形態ごとに代表的な実行経路を展開して適用を検証し、全経路の通し試験は要求しない
 - 配布後の環境で原本が参照先として実際に読み込めること（相対パス解決・配布対象への同梱）を検証する
 - 障害対応知識（文字コード破壊・実行形態差等）は docs/knowledge/ を参照先とする条件付き参照へ整理でき、例外回復の規則は必要なときだけ参照される構造にできる。通常工程の常時手順が縮小しても障害時の回復手順へ到達できることを維持する
-- B2-1 の集約先選定と節構成の確定（Epic #4026）: 共通報告・Decision・自律確定規則の原本を lifecycle skill（agentdev-workflow-lifecycle）SKILL.md の「共通報告・Decision・自律確定規約（反復規則の単一原本）」節へ集約し、小節4種（完了報告の必須要素 / decision 成果物の役割と基準の優先度への参照 / promote 系操作の自律確定と HITL 境界 / inspect-* コマンド選択 routing）の節構成を確定した。節名は名レベル参照の識別子として使用する公開契約面であり、配置変更は公開契約の変更として扱う
-- B2-2 の集約先選定と節構成の確定（Epic #4026）: 文章品質・書込み規則の原本を同一 SKILL.md の「文章品質・書込み規約（反復規則の単一原本）」節へ集約し、小節2種（書込み guard の拒否対象・許可対象と拒否後の回復 / 障害対応知識の条件付き参照）の節構成と集約先選定を確定した。7工程拡張 rules は節名を名レベル参照の識別子として使用する
+- 共通報告・Decision・自律確定規則の原本は agentdev-workflow-lifecycle SKILL.md「共通報告・Decision・自律確定規約（反復規則の単一原本）」節である。節名は名レベル参照の識別子であり、配置変更は公開契約の変更として扱う
+- 文章品質・書込み規則の原本は同 SKILL.md「文章品質・書込み規約（反復規則の単一原本）」節である。7工程拡張 rules は節名を名レベル参照の識別子として使用する
 - gh 書込み guard の拒否対象・許可対象は、原本節の表形式で検出器の実効範囲と一致する運用契約として規定する（B2-2）。guard の lib 実装は検出対象と代表例で文面と一致させ、実装詳細の Design 反映を要求しない
