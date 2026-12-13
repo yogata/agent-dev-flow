@@ -3,7 +3,7 @@
 ## 現行要件
 
 <!-- AUTOGEN:BEGIN:id=req-active-count -->
-現在の要件判断では、以下78件を第一参照先とする。
+現在の要件判断では、以下79件を第一参照先とする。
 <!-- AUTOGEN:END -->
 
 各 REQ の詳細関心は各 REQ ファイル本文を参照のこと。
@@ -90,6 +90,7 @@
 | [REQ-125](REQ-125.md) | ADF ワークフローのトークン消費構造改善 |
 | [REQ-126](REQ-126.md) | .agentdev/ の正規構造と版をまたぐ移行基盤 |
 | [REQ-127](REQ-127.md) | docs/designs の構造正常化（相対リンクの解決と廃止名称 Design 文書の解消） |
+| [REQ-128](REQ-128.md) | docs/designs 本文のスリム化と重複の単一化（過去記述の除去、references の統合、要件対応の保全） |
 <!-- AUTOGEN:END -->
 
 ## 基準構造
