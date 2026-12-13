@@ -79,7 +79,7 @@ Design status を draft から accepted へ昇格する場合、昇格は Design
 ## 参照する references
 
 - artifact-contracts.md references/req-draft-output.md「append operation（Design）」（Design 操作の append 契約）
-- artifact-contracts.md references/script-ownership-and-delegation.md「Script 所有権と委譲契約」
+- artifact-contracts.md「Script 所有権と委譲契約」
 - artifact-responsibilities.md「操作 skill 正規所有者台帳」
 
 ## 現在の動作

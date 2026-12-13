@@ -42,8 +42,6 @@ implementation:
     - REQ-127-001
   docs/designs/responsibilities/references/req-draft-output.md:
     - REQ-127-001
-  docs/designs/responsibilities/references/script-ownership-and-delegation.md:
-    - REQ-127-001
   docs/designs/responsibilities/references/terminology-policy.md:
     - REQ-127-001
   docs/designs/skills/agentdev-design-file-manager.md:
