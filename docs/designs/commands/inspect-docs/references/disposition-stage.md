@@ -65,9 +65,9 @@ updated: "2026-11-18"
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
-- workflow 実装本体（STEP 構成、resume protocol、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。検出事項ごとの分類確定状態の再構成規則（durable state からの復元）は本 Design が正規所有する（v3 backlog-artifact-lifecycle Design からの移管。帰属の記録は collaboration-loop Design「v3 backlog-artifact-lifecycle Design からの吸収」節）。
-- Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（Phase B で公開コマンド定義は廃止済み。soft guard 宣言節の二層構成は解消）。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。
+- workflow 実装本体（STEP 構成、resume protocol、reference 構成）は Workflow Skill（`agentdev-workflow-inspect-docs`）が所有し、本 Design はこれらを複製しない。検出事項ごとの分類確定状態の再構成規則（durable state からの復元）は本 Design が正規所有する。
+- Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 
 ## 参照する横断 Design
@@ -200,4 +200,3 @@ skip 条件該当時、呼出失敗時（REQ-014-010）のいずれの場合も�
 review 挿入境界（inspect-promote の発動条件、挿入位置、戻り先、--auto fast path）は本 Design が正規所有する（REQ-014-011、REQ-015-005）。
 共通 caller integration 契約は共通配布 Skill `agentdev-adversarial-review` を正とし、本節は再定義しない。
 user-decision-required の停止理由分類は lifecycle-state-machine Design、review 経路での parent_decision_required / decision_context 適用は delegation-contracts Design をそれぞれ正とする。
-

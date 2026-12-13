@@ -24,9 +24,7 @@ updated: "2026-11-27"
 ## 複数 execution_unit 並列 orchestration（REQ-006、現行の責務体制は DEC-073（DEC-038/039 が補完））
 
 case-auto は case-open が生成した execution_unit 群（standard | epic の混在）を orchestration 対象とする（REQ-034-018）。
-従来の「単一 Epic の Wave 反復制御」を「複数 execution_unit 群反復制御」へ一般化する。
-case-auto は case-open の判定結果に従い、Standard Issue と Epic 子 Issue を単一 Issue の case-run で実行する（Epic 子 Issue は stage 3 のインライン case-run。case-run(#epic) 独立経路は廃止済み。薄いオーケストレーター原則、Issue 階層決定・子 Issue 選択・Epic 化判定の委譲を維持）。
-Issue 階層決定、子 Issue 選択、Epic 化判定の判断ロジックは持たない。
+case-auto は case-open の判定結果に従い、Standard Issue と Epic 子 Issue を単一 Issue の case-run で実行する。Epic 子 Issue は stage 3 のインライン case-run とする。case-auto は薄いオーケストレーターとして、Issue 階層決定、子 Issue 選択、Epic 化判定を委譲する。
 
 ### 処理単位の一級概念化（現行の責務体制は DEC-073（DEC-038/039 が補完））
 

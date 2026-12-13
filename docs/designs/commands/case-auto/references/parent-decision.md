@@ -18,7 +18,7 @@ default-on + skip policy（REQ-014-013、REQ-015-002）により各 caller comma
 
 case-auto は下位 command から受領した decision_context について、当該判断事項が既存正規契約（REQ、Decision、Design、Issue その他合意済み情報）から導出できる場合、または case-auto の工程進行・実行調整に委譲された裁量（REQ-096-015）の範囲内にある場合は、ユーザー停止せず回答して下位 command を resume させる（REQ-034-032、DEC-008 決定1）。
 判断の難易度、確信度、評価器間の不一致、結果状態、唯一解でないことは人間判断の発動根拠としない（REQ-096-004）。人間に留保された判断（REQ-096-005）と既存安全境界が要求する操作承認は既存の停止経路（blocked、req-define での再合意を要旨とする報告）に従う。
-DEC-008 は歴史的判断記録として参照を維持し、本 Design の現行境界は REQ-096 / DEC-048 を正とする。
+本 Design の現行判断境界は REQ-096 と DEC-048 を正とする。
 
 | 解決可否 | 条件 | case-auto の挙動 |
 |---|---|---|

@@ -18,8 +18,7 @@ adversarial-review 自身の振る舞い契約、再 review 条件、停止条�
 
 ### 挿入境界と構造（REQ-015-001）
 
-case-run の adapter 委譲内統合は他の6呼出元（req-define、inspect-promote、intake-promote、learning-promote、backlog-review、case-open）と異なり、review 挿入境界を case-run 本体の処理段階へ直接挿入しない。
-代わりに、実行担当サブエージェント起動における adapter 委譲の内部に review 挿入境界を設ける。
+review 挿入境界は case-run 本体ではなく、実行担当サブエージェント起動における adapter 委譲内に設ける。
 発動条件判定と review 呼出の分離（REQ-015-001）は adapter 委譲内で達成され、case-run 本体は review 発動の有無を判定しない。
 本節は委譲境界を case-run 呼出の正典として一意に特定し、Workflow Skill（`agentdev-workflow-case-run`）の委譲起動手順が実行時実装先となる。
 
@@ -66,8 +65,7 @@ case-run 本体は発動条件の有無を判定、伝達しない。
 
 ### 従来フロー維持（REQ-015-003）
 
-skip 条件該当時、呼出失敗時（REQ-014-010）のいずれの場合も、case-run の従来フロー（全フェーズ）を維持する（REQ-015-003）。
-review 挿入境界は case-run 本体の既存処理段階を追加、削除、並べ替えせず、委譲内での発動条件判定と review 呼出の分離のみを追加する。
+skip 条件該当時は case-run の既存処理段階を変更せずに継続する。呼出失敗時の共通取扱いは [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。
 委譲 result が `completed-pr` の場合、従来どおり result 処理で PR 番号を受領しクリーンアップフェーズへ進む。
 
 ### 戻り先と反映責務
@@ -77,7 +75,4 @@ adversarial-review は finding を提示し、合意候補を形成するが、�
 反映後に実装方針の意味内容が変更された場合、adapter 委譲内で必要な既存検証（REQ/Decision/Design 整合性再確認、targeted docs guard、QG-3 等）を行い、意味内容変更から新たな本質的争点が生じ得る場合のみ adapter 委譲内で再 review を発動できる（REQ-014-007）。
 unresolved な本質的争点またはユーザー判断事項が残る場合、実装の最初の変更（不可逆処理）へ進まず blocked へ遷移する（REQ-014-009、前述「blocked 遷移」節）。
 
-### 正規所有者マトリックス参照
-
-本節と共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014-011）、delegation-contracts Design references/adversarial-review-delegation.md「adversarial-review との委譲契約接続」節、`case-run-execution-adapter` Design「adversarial-review 統合（実装方針→review→結果反映）」節との間で意味の重複、矛盾を生じない。
-case-run command 固有の挿入境界（委譲内実施、委譲起動位置、実装方針限定、blocked 遷移）のみを本節が所有し、実装方針形成、review 呼出、結果反映の内部手続きの詳細は `case-run-execution-adapter` Design を正とする。
+共通 caller integration 契約は [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節が、実装方針形成、review 呼出、結果反映の内部手続きは [case-run-execution-adapter.md](case-run-execution-adapter.md)「adversarial-review 統合（実装方針→review→結果反映）」節が所有する。本節は case-run 固有の挿入境界を記述する。

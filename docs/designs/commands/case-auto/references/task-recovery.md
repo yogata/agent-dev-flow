@@ -9,10 +9,9 @@ updated: "2026-11-27"
 
 # 子 task 中断回復パス
 
-## 子 task 中断回復パス（v2:ADR-0138, REQ-002）
+## 子 task 中断回復パス（REQ-002）
 
 case-auto が Phase 2（case-run インライン実行）で起動した子 task の bg task が破棄された場合、case-auto 親ループが当該子 task の状態を回復する。
-本節は v2:ADR-0138 で合意された bg task 状態管理、破棄検知時の状態別回復の Design 実装であり、v2:ADR-0137 の委譲起点折りたたみモデル、v2:ADR-0132 のコンフリクト解消モデルと協調する。
 
 ### 同一 Root の自動再開
 
@@ -51,13 +50,13 @@ case-auto が子 task の bg task 破棄を検知した場合、当該子 task �
 
 case-auto 親ループが当該 worktree で回復処理を代行する。
 
-1. `git rebase origin/main` で最新の main へ追従する（必要時）。rebase で解消できないコンフリクトは v2:ADR-0132 のコンフリクト解消モデル Level 2/3 へ委譲する
+1. `git rebase origin/main` で最新の main へ追従する（必要時）。rebase で解消できないコンフリクトは [parallel-orchestration.md](parallel-orchestration.md)「コンフリクト解消モデル」節へ委譲する
 2. `git push` でリモートへ反映する
 3. PR 作成を代行する。PR の base branch、タイトル、本文は子 task の Issue に紐づく情報（Issue 番号、Issue タイトル、受け入れ条件、work_type）から生成する。子 task の Issue タイトルは Issue タイトル記述規則（`workflows/issue-title-policy` Design）適用済みの表示用タイトルである。PR タイトル自体は Conventional Commits 形式であり Issue タイトル記述規則 Design の対象外であるため、生成時に書式を複製せず Issue タイトルを入力として参照する
 4. 作成した PR 番号を子 task の result に `completed-pr` として記録する
 5. 通常の case-close フローへ合流させる
 
-回復時の PR 作成代行は case-auto 親ループの責務である（v2:ADR-0137 の委譲起点折りたたみモデルを維持し、子 task 側で再度委譲を起こさない）。
+回復時の PR 作成代行は case-auto 親ループが担い、子 task は追加の委譲を起動しない。
 
 ### 状態 (b) の回復（未コミット変更あり）
 
@@ -70,12 +69,6 @@ case-auto 親ループが当該 worktree で回復処理を代行する。
 
 安全のため、未確認の変更を強制 commit しない。
 強制 commit は帰属不明の変更を本流へ持ち込む原因となる。
-
-### v2:ADR-0137/0138/0132 との整合関係
-
-- **v2:ADR-0138（case-auto オーケストレーション制御の AgentDevFlow 側集約）**: 本回復パスは v2:ADR-0138 で合意された bg task 状態管理、破棄検知時の状態別回復の Design 実装である。Phase 2 の実行制御、固定並列数、bg task 状態管理を AgentDevFlow 側で規定する方針に従う
-- **v2:ADR-0132（コンフリクト解消モデル）**: 状態 (a) の rebase で解消できないコンフリクトは v2:ADR-0132 の 3レベルエスカレーションモデル（Level 2/3）へ委譲する。bg task 破棄時の状態別回復とコンフリクト解消モデルは協調関係にある（v2:ADR-0138 relates-to v2:ADR-0132）
-- **v2:ADR-0137（case-run インライン実行、多重委譲回避）**: 回復時の PR 作成代行は case-auto 親ループの責務とし、委譲起点の折りたたみモデルを維持する。子 task 側で再び委譲を起こして多重委譲を誘発しない
 
 ### 回復後の再委譲形態（REQ-034-044）
 

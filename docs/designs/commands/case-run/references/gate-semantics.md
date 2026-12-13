@@ -1,5 +1,5 @@
 ---
-title: case-run gate 意味論（前置 gate と最終 gate）と Epic Wave 実行モードの廃止
+title: case-run gate 意味論（前置 gate と最終 gate）
 status: accepted
 created: "2026-11-19"
 updated: "2026-11-19"
@@ -7,7 +7,7 @@ updated: "2026-11-19"
 
 <!-- 親: docs/designs/commands/case-run.md から参照される詳細仕様（遅延読み込み）。 -->
 
-# case-run gate 意味論（前置 gate と最終 gate）と Epic Wave 実行モードの廃止
+# case-run gate 意味論（前置 gate と最終 gate）
 
 ### case-run gate 意味論（前置 gate と最終 gate）
 
@@ -31,24 +31,23 @@ updated: "2026-11-19"
 1. 配布依存境界検査（check_distribution_boundary.ts）
 2. IR-055 検査（runtime-unresolved-reference）
 3. traceability 検査（宣言整合）
-突合は検出違反を全件新規扱いで行う（baseline による既知違反の区別・免除は撤廃済み、REQ-010-074/079）。
+突合は検出違反を全件新規扱いで行う（REQ-010-074/079）。
 全件を修正し、再検証で違反 0 件を確認してから commit する（fix-and-reverify）。
 違反の無断削除・隠蔽を行わない。
 
 #### verify-only closure の検証実行と SSoT コメント記録工程
 
 verify-only closure（PR も carrier commit も存在しない Issue 完了。検証のみで完了する
-maintenance case を含む）では、変更が存在しないため commit 前3検査の発火条件
-（配布物変更を含む case）が成立しない。この場合でも検証完了の恒久証跡を残すため、
-次のとおり実行する。本工程は case 2769 で確立した運用の明文化であり、
-「検証完了のために carrier commit を作成する」代替案は case 2769 で却下済みの作業仮定に基づき採用しない。
+maintenance case を含む）では、変更がなく、配布物変更時に発火する commit 前3検査の条件は
+成立しない。この場合も検証完了の恒久証跡を残すため、次のとおり実行する。
+検証完了のためだけに carrier commit を作成しない。
 
 1. verify-only closure の判定: execution contract で検証のみと事前確定された case、
    または実行の結果変更不要が確定した case のいずれかを正規の判定点とする。
    判定根拠を Issue コメント（SSoT コメント）に残す
 2. 3検査の実行: 配布依存境界検査（check_distribution_boundary.ts）、IR-055 検査
-   （runtime-unresolved-reference）、traceability 検査（宣言整合）を通常 case と同一の手順・
-   同一の水準（base 既知違反と新規違反の分離突合、新規違反 0 件確認）で実行する。
+    （runtime-unresolved-reference）、traceability 検査（宣言整合）を通常 case と同一の手順・
+    同一の水準で実行し、新規違反 0 件を確認する。
    checker コマンドの実行経路と stdout 退避形式は checker 実行契約
    （安定実行経路: モジュール import 経由、spawnSync による status/stdout 分離取得、
    fs.writeFileSync の UTF-8 明示書き出し）に従う
@@ -69,21 +68,18 @@ maintenance case を含む）では、変更が存在しないため commit 前3
 #### docs 変更を含む case での commit 前の検証エンジン全量実行工程
 
 PR 対象ファイルに docs/** 変更を含む case では、commit 前に検証エンジン cli.ts を全量実行し、
-検出違反を全件新規扱いで違反 0 件を確認する（fix-and-reverify。baseline 既知違反の区別は撤廃済み）。
+検出違反を全件新規扱いで違反 0 件を確認する（fix-and-reverify）。
 これにより integrity 由来の違反（reference-path-existence 等）の検出を case-run に前段化し、
 case-close 最終 gate（QG-4）での初検出・blocked を防ぐ。
 違反の無断削除・隠蔽を行わない（「配布物変更時の commit 前3検査工程」と同一の扱い）。
 targeted docs guard（PR 単位の targeted 検査）は維持する。
 
-### Epic Wave 実行モードの廃止（Wave 実行制御の case-auto 移転）
+### 単一 Issue 実行と Wave orchestration の境界
 
-Epic Wave 実行モード（case-run #epic）は実行契約から廃止された（REQ-031-015、DEC-075）。
-Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動の制御は case-auto の orchestration stage 3 が単一所有する。case-run は与えられた単一 Issue の実装を単一委譲で実行し、case-run 経由で case-auto の管理外の実行枠（独立実行枠）を生成できない。
-同一 Wave 内の子 Issue 間の変更対象ファイル重複の実行時検出は case-auto の stage 3 実行制御が所有する（REQ-034-043）。case-run は委譲された単一 Issue の実行において、当該 Issue に関連する重複解消方針（変更対象分割・重複許容時の担当とマージ順序）を参照して実行し、変更対象集合が取得不能な場合は比較を省略せず検出不能として報告する責務を維持する（REQ-031-027）。
+case-run の単一 Issue 実行と Wave orchestration の責務境界は [workflow-orchestration.md](workflow-orchestration.md) および [case-auto の並列 orchestration](../../case-auto/references/parallel-orchestration.md) を参照する（REQ-031-015、REQ-031-027、REQ-034-043、DEC-075）。
 
 ### クリーンアップフェーズ
 
 - worktree クリーンアップ確認 + 完了報告
   - 未コミット変更あり: 報告してユーザーの指示に従う。自動的な破棄、コミットは行わない
   - 未コミット変更なし: 完了報告へ。runtime workspace のクリーンアップは harness の責務であり、case-run は関与しない（REQ-002-002）
-

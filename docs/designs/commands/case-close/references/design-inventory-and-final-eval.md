@@ -11,16 +11,11 @@ updated: "2026-11-19"
 
 ## Design 状態評価の棚卸し制（STEP-3 拡張）
 
-本節の追加に伴い、既存の申告制記述（docs-and-design-promotion.md STEP-3-2 の
-「セクション不存在・空の場合はスキップ」、case-close Design の Design 確定フロー欄の
-PR 本文読取記述、design-lifecycle-application.md の旧昇格条件文言「実装が Design 内容を
-検証済み」）は本契約へ書き換える（adversarial-review F3）。
-
 ### 棚卸し列挙手順
 
 1. 当該 Case の対象 REQ を特定する（Issue 本文の REQ 参照から導出。行レベルの導出は
    現行の正規記録先に存在しないため、REQ ファイル単位の近似列挙を許容する。
-   行レベルの正規記録先が確定した場合は行レベル判定へ昇格する）（adversarial-review F2）
+    行レベルの正規記録先が確定した場合は行レベル判定へ昇格する）
 2. docs/designs/** の正規成果物から、当該 REQ を implementation 役割の対応宣言で
    カバーし frontmatter status が draft の Design を逆算列挙する（projection 配下は対象外）
 3. PR 本文「Design 確定候補」セクションの申告候補を列挙結果へ統合する（重複は 1 件にまとめ、

@@ -21,6 +21,7 @@ updated: "2026-11-21"
 <!-- ADF-COVERS(implementation): REQ-015-004 -->
 <!-- ADF-COVERS(implementation): REQ-104-009, REQ-104-010, REQ-104-011（採用規約の解決の実行経路接続節） -->
 <!-- ADF-COVERS(implementation): REQ-004-001, REQ-004-002, REQ-004-004, REQ-004-010, REQ-004-014, REQ-004-015, REQ-004-016, REQ-004-017, REQ-004-018, REQ-004-019, REQ-004-020, REQ-004-022, REQ-004-023, REQ-004-034, REQ-004-035, REQ-004-036, REQ-004-037, REQ-004-038, REQ-004-039, REQ-004-042, REQ-004-043, REQ-004-046, REQ-004-047, REQ-004-048, REQ-004-049, REQ-004-050, REQ-004-051, REQ-004-052, REQ-004-053, REQ-008-022, REQ-008-032, REQ-008-033, REQ-008-041, REQ-008-047, REQ-008-048, REQ-008-049, REQ-008-052, REQ-008-053 -->
+<!-- ADF-COVERS(implementation): REQ-128-002, REQ-128-003 -->
 
 # req-define Design
 
@@ -84,12 +85,7 @@ updated: "2026-11-21"
     - Decision要否確認ゲート（`agentdev-workflow-req-define` のアーキテクチャ助言サブエージェント委譲契約に従いアーキテクチャ助言サブエージェントへ委譲）
     - アーキテクチャ助言サブエージェントへの入力標準テンプレート使用 + 出力 4 ラベル構造要求（REQ-004-042）。ラベル構造は soft-contract（DEC-003）とし、分類権限は親が保持する
   - 実行主体分類表（REQ-003-007）（委譲契約を定義する場合、実行主体分類表（adapter skill / command / subagent / harness）を必須とする（`docs/designs/workflows/delegation-contracts.md` 参照））。委譲を含まない要件では省略可
-  - Test strategy 定義（要件展開内）
-    - 各 test strategy 項目を verification（検証手順）、pass_criteria（合格基準）、on_failure（不合格時の処置）の3要素構造として定義
-    - on_failure（不合格時の処置）を持たない検証項目は test strategy に含めない
-    - 項目識別子: TS-NNN 形式（NNNは3桁ゼロ埋め連番）
-    - 各項目属性: id（TS-NNN）、target_item（AG-* への参照）、verification、pass_criteria、on_failure
-    - on_failure アクション種別: fix-and-reverify（実装を修正して再検証）/ record-in-findings（Findings に out-of-scope として記録）の2値
+  - Test strategy 定義（要件展開内。フィールドスキーマは「draft-data test_strategy フィールドスキーマ」節を参照）
 - Decision判断（`agentdev-decision-file-manager`）
   - 既存Decision重複確認
   - Decision禁止ゲート
@@ -100,7 +96,7 @@ updated: "2026-11-21"
   - 定義完全性ゲート（QG-1）
   - operation_units 生成
   - artifact_actions 生成
-  - draft-data test_strategy 生成（各項目の5属性をYAML形式で格納）
+  - draft-data test_strategy の生成
 - work_type 判定（bugfix/feature/maintenance/docs_chore）
 - Scale判断（featureのみ、`agentdev-workflow-lifecycle`）
   - 実装スコープシグナル確認
@@ -153,7 +149,30 @@ req-define の探索・影響調査（コードベース探索、要件・設計
 詳細は references/req-impact-determination.md を参照（遅延読み込み）。
 ## draft-data test_strategy フィールドスキーマ
 
-詳細は references/test-strategy-schema.md を参照（遅延読み込み）。
+要件定義で test_strategy を定義する場合、各項目を次の5属性で YAML に直列化する。
+
+| 属性 | 型 | 形式・意味 |
+|------|------|---------|
+| id | string | `TS-NNN` 形式（NNN は3桁ゼロ埋め連番） |
+| target_item | string | `AG-*` への参照 |
+| verification | string | 検証手順 |
+| pass_criteria | string | 合格基準 |
+| on_failure | string | 不合格時の処置 |
+
+```yaml
+test_strategy:
+  - id: TS-001
+    target_item: AG-NNN
+    verification: |
+      検証手順の記述
+    pass_criteria: |
+      合格基準の記述
+    on_failure: |
+      不合格時の処置の記述
+```
+
+`on_failure` は必須とし、アクション種別は `fix-and-reverify`（実装を修正して再検証）または `record-in-findings`（Findings に out-of-scope として記録）とする。
+
 ## artifact_actions 生成
 
 詳細は references/artifact-actions.md を参照（遅延読み込み）。
@@ -171,7 +190,10 @@ req-define の探索・影響調査（コードベース探索、要件・設計
 詳細は references/auto-ready-suppression.md を参照（遅延読み込み）。
 ## 所有関係と委譲
 
-詳細は references/ownership-and-crossrefs.md を参照（遅延読み込み）。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、入出力契約と確認境界の実行時契約は Workflow Skill（`agentdev-workflow-req-define`）が所有する。command 定義（共通原本 `src/common/commands/agentdev/req-define.md`。実行時投影先は `.opencode/commands/agentdev/`）は入口・引数・委譲宣言の実行時投影である（DEC-076、配備形態は DEC-049）。
+- workflow 実装本体（STEP 構成、resume protocol、reference 構成）は Workflow Skill（`agentdev-workflow-req-define`）が所有し、本 Design はこれらを複製しない。
+- Workflow Skill の単独起動防止（soft guard）は、command 定義本文の soft guard 宣言節と Workflow Skill description の DO NOT USE FOR トリガーの二層により実効する。
+- Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 ## トレーサビリティ能力の利用
 
 req-define は、既存の明示的な対応関係（`agentdev-traceability` の coverage）と impact を変更影響候補の確認に利用できる（REQ-021-011）。
@@ -185,7 +207,11 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 
 ## 参照する横断 Design
 
-詳細は references/ownership-and-crossrefs.md を参照（遅延読み込み）。
+- [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（フェーズ定義、SSoT 遷移）
+- [workflows/delegation-contracts.md](../workflows/delegation-contracts.md)（extraction / classification 委譲）
+- [workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合: RU または明示入力ファイル経由の入力経路）
+- [quality-gate-model.md](../quality/quality-gate-model.md)（QG-1）
+- [document-type-responsibilities.md](../responsibilities/document-type-responsibilities.md)（draft body 品質検査）
 ## 対象外
 
 - 実装コードの作成、編集（壁打ちフェーズのみ）
@@ -224,9 +250,7 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 | 条件 | 読む reference |
 |---|---|
 | 現在の動作の詳細（tentative_classification・判断根拠・組立検査証拠・調査委譲） の詳細が必要な場合 | references/current-behavior-details.md |
-| 所有関係と委譲、参照する横断 Design の詳細が必要な場合 | references/ownership-and-crossrefs.md |
 | REQ影響判定とDesign正規所有者確定 の詳細が必要な場合 | references/req-impact-determination.md |
-| draft-data test_strategy フィールドスキーマ の詳細が必要な場合 | references/test-strategy-schema.md |
 | artifact_actions 生成とフィールド形式 の詳細が必要な場合 | references/artifact-actions.md |
 | review_dispositions の producer 契約とフィールドスキーマ の詳細が必要な場合 | references/review-dispositions-schema.md |
 | 未確定内容の auto_ready 抑止 の詳細が必要な場合 | references/auto-ready-suppression.md |

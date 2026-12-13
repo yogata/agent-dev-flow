@@ -87,7 +87,7 @@ intake-promote は change_nature と併せて、observed_evidence（根拠とな
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。Phase B で公開コマンド定義は廃止され、本 workflow は backlog-auto stage 2 が駆動する内部 workflow となった。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design である（DEC-076、配備形態は DEC-049）。
 - workflow 実装本体（フェーズ構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-intake-promote`）が所有し、本 Design はこれらを複製しない。
 - Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する（command 定義本文に soft guard 宣言節を持たない構成である）。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
@@ -162,7 +162,7 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 ## adversarial-review 挿入境界（intake-promote）
 
 本節は intake-promote における review 挿入境界を正典として所有する（REQ-015-006）。
-共通契約（任意性、副作用禁止、accepted finding 反映責務、再 review 条件、停止条件、呼出失敗時取扱い）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014）が正規所有し、本節は intake-promote 固有の挿入位置、発動条件、戻り先のみを所有する。
+共通 caller integration 契約は [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節（REQ-014）が所有し、本節は intake-promote 固有の挿入位置、発動条件、戻り先を所有する。
 
 ### 挿入位置（REQ-015-006）
 
@@ -172,7 +172,7 @@ review 挿入位置は「暫定分類の生成完了後・ユーザー確認の�
 
 ### 発動条件判定 Step と review 呼出 Step の分離（REQ-015-001）
 
-intake-promote の review 挿入境界は次の2 Step を分離して構成する。
+intake-promote は共通 caller integration の発動条件判定と review 呼出を別の Step として実行する。
 
 | Step | 役割 |
 |---|---|
@@ -180,26 +180,21 @@ intake-promote の review 挿入境界は次の2 Step を分離して構成す�
 | review 呼出 Step | 発動条件を満たす場合に限り adversarial-review を呼び出す |
 
 発動条件判定を満たさない場合は review 呼出を実行しない。
-Workflow Skill は発動条件判定と review 呼出を独立した手順として保持する。
 
 ### default-on と skip 条件（REQ-015-002、REQ-015-003）
 
-intake-promote は adversarial-review を原則実行する（default-on、REQ-015-002）。
-ユーザー明示指定は通常発動の必須条件ではなく、暫定分類の意味的決定が存在する場合に発動する。
+意味的な決定が必要な暫定分類は adversarial-review の対象とする（REQ-015-002）。
 
 - **skip 条件**: 次のいずれかに該当する場合、adversarial-review を省略して従来フローを継続できる（REQ-015-003）。skip 判断のためだけの新規 HITL、承認点は追加しない。
   - inbox 項目が1件のみで暫定分類が自明（単一区分確定、意味的決定なし）の場合
   - inbox 空（inbox スキャンで終了）の場合
 
-### 条件非該当時の従来フロー維持（REQ-015-003）
+### 従来フローとの接続（REQ-015-003）
 
-skip 条件該当時、呼出失敗時（REQ-014-010）のいずれの場合も、review 呼出をスキップし、生成済みの暫定分類をそのままユーザー確認へ渡す従来フローを維持する（REQ-015-003）。
+skip 条件該当時と review 呼出失敗時の共通取扱いは [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
 既存の HITL（採用済み成果物生成の承認、分類結果の提示、分類未確定時の自動進行禁止）、自動実行ルール（REQ-003-008）、破壊的変更の明示承認（`POL-destructive-change-explicit-approval`）は変更しない。
 
 ### accepted finding の反映と戻り先
 
-review 呼出で accepted finding が得られた場合、呼出元（intake-promote 本体）が暫定分類へ finding を反映し、反映後の分類をユーザー確認へ渡す（REQ-014-006）。
-adversarial-review 自身は反映を行わない。
+accepted finding は intake-promote が暫定分類へ反映し、更新後の分類をユーザー確認へ渡す（REQ-014-006）。
 unresolved な本質的争点が残る場合、ユーザー確認の既存 HITL 経由で扱い、後続の保存、inbox 削除等の不可逆処理へは進まない（REQ-014-009）。
-呼出失敗時は silent skip を禁止し、利用不能を報告した上で従来フローを維持する（REQ-014-010）。
-

@@ -14,6 +14,8 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(implementation): REQ-035-001, REQ-035-003, REQ-035-009, REQ-035-010 -->
 <!-- ADF-COVERS(implementation): REQ-003-015, REQ-003-016, REQ-003-019, REQ-003-026, REQ-006-105, REQ-032-001, REQ-032-002, REQ-032-003, REQ-032-004, REQ-032-005, REQ-032-007, REQ-032-008, REQ-032-010, REQ-032-012, REQ-032-013, REQ-032-014, REQ-032-015, REQ-032-016, REQ-032-017, REQ-032-018, REQ-032-019, REQ-032-020, REQ-032-021 -->
 <!-- ADF-COVERS(implementation): REQ-032-024, REQ-032-025, REQ-032-026 -->
+<!-- ADF-COVERS(implementation): REQ-032-023 -->
+<!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003, REQ-128-004 -->
 <!-- ADF-COVERS(implementation): REQ-021-030 -->
 <!-- ADF-COVERS(design): REQ-021-030 -->
 <!-- ADF-COVERS(design): REQ-032-029 -->
@@ -161,11 +163,21 @@ case-run 側の事前検査とは独立に実施する。検証手段との対�
 - [foundations/runtime-execution-model.md](../foundations/runtime-execution-model.md)（Epic Issue 本文の直列化〔per-Epic 単一書き手〕。Epic Wave クローズ運用は本 Design「Epic Wave クローズ」節）
 - [workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（v3 ライフサイクル Design からの吸収記録: REQ ファイル整合性検査・README 索引影響規則の帰属〔agentdev-req-file-manager・agentdev-artifact-validation の各 Design 参照〕）
 - [quality-gate-model.md](../quality/quality-gate-model.md)（QG-4）
-- [integrity-rule-catalog.md](../integrity/integrity-rule-catalog.md)（旧旧パス検出ルール（削除済み） obsolete-spec-path-after-domain-split、targeted docs guard 連携）
+- [integrity-rule-catalog.md](../integrity/integrity-rule-catalog.md)（targeted docs guard 連携）
 
 ## targeted docs guard (v2:REQ-0158-003)
 
-詳細は references/targeted-docs-guard.md を参照（遅延読み込み）。
+case-close は PR で変更されたファイルと連動ファイル（`docs/INDEX.md`、`docs/designs/INDEX.md`）を対象に targeted docs guard を実行する。changed-path routing と配布依存境界の検出経路は共有境界 adapter に接続し、最終 gate の基底は REQ-010-012 とする。検査対象欠落、読込不能、未分類エントリ、adapter 起動失敗は gate-not-passed として扱い、clean として通過させない（DEC-014）。
+
+- 実行タイミング: docs 検証の一部として、Design status と索引の同期、Issue/PR で宣言した文書更新対象と実変更ファイルの対応、旧 Design 直下パスと local 版旧生成方式語彙の混入、full docs-check の要否を検査する。
+- 実行コマンド: `bun run .opencode/skills/repo-agentdev-integrity/scripts/cli.ts --workflow case-close --files <PR 変更ファイル一覧> --json`。PR 変更ファイル一覧は `agentdev_gh` の `pr_changed_files` で取得する。case-close は merge 後の main 環境で実行するため `--files` を使い、`--base-ref` は merge 前の worktree 用とする。
+- `full_docs_check_recommended` が true の場合は完了判定の追加確認として扱い、integrity rule の追加・削除・大幅変更、Design の大規模移動・改名、検査スコープ変更、文書分類・責務境界の基準変更時は `/repo/docs-check` の実行を推奨する。
+- 失敗時は検査対象文書を修正して再実行する。
+
+JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`unchecked_reasons`、`failures`、`warnings`、`doc_map_update_required`、`spec_readme_update_required`、`requirements_readme_update_required`、`full_docs_check_recommended` を含む。`failure` は `rule_id`、`severity`、`file`、`line`、`message`、`expected` を持つ。`unchecked_reasons` は除外された入力パスと理由を持ち、検査対象と PR 変更ファイルの一致確認に使う。
+
+本 Design の検査結果突合は、`files_checked` が空または変更対象と一致しない場合を検査見逃しとして扱い、確認なく合格としない（REQ-032-023）。
+
 ## 対象外
 
 - 未マージPRのクローズ
@@ -218,7 +230,6 @@ case-run 側の事前検査とは独立に実施する。検証手段との対�
 | 条件 | 読む reference |
 |---|---|
 | クローズ手順の詳細（Epic Wave クローズ・チェックボックス最終評価・単一 Issue クローズ・最終検証） の詳細が必要な場合 | references/close-procedures.md |
-| targeted docs guard (v2:REQ-0158-003) の詳細が必要な場合 | references/targeted-docs-guard.md |
 | Design 状態評価の棚卸し制と完了条件単位の最終評価 の詳細が必要な場合 | references/design-inventory-and-final-eval.md |
 | 機械工程の script 呼び出し契約 の詳細が必要な場合 | references/script-invocation.md |
 
