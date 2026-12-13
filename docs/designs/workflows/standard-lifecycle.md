@@ -7,8 +7,9 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-001-053, REQ-001-054, REQ-004-018, REQ-004-054, REQ-004-055, REQ-005-001, REQ-005-005, REQ-005-006, REQ-005-007, REQ-005-008, REQ-005-010, REQ-005-011, REQ-005-029, REQ-006-114, REQ-030-016, REQ-031-031, REQ-032-028, REQ-034-001, REQ-034-039, REQ-061-036, REQ-062-009 -->
 <!-- ADF-COVERS(design): REQ-103-014, REQ-103-015, REQ-103-030（REQ-103 のライフサイクル責務単一所有・Wave 語彙・領域別並列化の設計対応面） -->
 <!-- ADF-COVERS(design): REQ-108-001, REQ-108-002, REQ-108-003, REQ-108-004, REQ-108-005, REQ-108-006, REQ-108-007, REQ-108-008, REQ-108-009, REQ-108-010, REQ-108-011, REQ-108-012, REQ-108-013 -->
-<!-- ADF-COVERS(implementation): REQ-108-001, REQ-108-002, REQ-108-003, REQ-108-004, REQ-108-005, REQ-108-006, REQ-108-007, REQ-108-008, REQ-108-009, REQ-108-010, REQ-108-011, REQ-108-012（v5 有限実行・責務再編の構成実体は standard-lifecycle の後継更新として RA-007 が後続 OU で所有する。現行実行契約の正は REQ-108-012 が維持する）, REQ-111-013 -->
+<!-- ADF-COVERS(implementation): REQ-108-001, REQ-108-002, REQ-108-003, REQ-108-004, REQ-108-005, REQ-108-006, REQ-108-007, REQ-108-008, REQ-108-009, REQ-108-010, REQ-108-011, REQ-108-012, REQ-111-013 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
+<!-- ADF-COVERS(implementation): REQ-128-001 -->
 
 # ADF 標準ライフサイクル（語彙直交性・公開 UX・req-define 入口・継続コラボレーションループ）
 
@@ -47,7 +48,7 @@ Observe -> Intake/Learning -> Backlog -> req-define -> REQ/Decision/Design -> ca
 
 - Intake は未処理の開発需要の受容、Learning は実行経験から得た再利用可能な知識の評価を担う
 - Learning の評価結果は寿命と内容に応じて 7 系統（Knowledge、Decision、Project Policy、Design update、REQ update、Intake/Backlog、一時的記録の終了）へ振り分ける
-- Loop 詳細（循環の各段責務、Observe と Integrate の責務定義、Learning 評価結果 7 系統の詳細、昇格ガード、.agentdev/ 状態領域の整合、v3 backlog-artifact-lifecycle Design からの吸収）は collaboration-loop Design が所有する
+- Loop 詳細（循環の各段責務、Observe と Integrate の責務定義、Learning 評価結果 7 系統、昇格ガード、.agentdev/ 状態領域の整合）は collaboration-loop Design が所有する
 - Observe = 検出と回収（inspect 系コマンドの検出、クローズ済み GitHub 成果物からの回収（intake-from-github）、case-close における PR 本文 Capture 回収）。新規コマンドを増設しない
 - Integrate = 検証結果の統合と正規成果物の確定（case-close における PR マージ、docs 確定、Close 処理）
 

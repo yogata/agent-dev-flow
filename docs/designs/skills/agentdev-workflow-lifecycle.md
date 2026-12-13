@@ -6,6 +6,7 @@ updated: "2026-11-18"
 ---
 <!-- ADF-COVERS(implementation): REQ-001-052, REQ-001-053, REQ-001-054, REQ-005-005, REQ-005-006, REQ-005-007, REQ-005-008, REQ-005-010, REQ-005-011, REQ-005-012, REQ-005-013, REQ-005-014, REQ-005-015, REQ-005-016, REQ-005-017, REQ-005-018, REQ-005-019, REQ-005-020, REQ-005-021, REQ-005-022, REQ-005-023, REQ-011-016 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
+<!-- ADF-COVERS(implementation): REQ-128-002 -->
 
 # `agentdev-workflow-lifecycle` Design
 
@@ -16,8 +17,7 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 ## 適用対象
 
 - ライフサイクル判定、ワークフローフェーズ判定
-- work_type 分類（bugfix / feature / maintenance / docs_chore）
-- スケール判定（全 work_type を対象に standard / large を判定する。canonical は本 SKILL 本体宣言）
+- work_type と scale の語彙・意味（正は [標準ライフサイクル Design](../workflows/standard-lifecycle.md)。判定手順は本 Skill が所有）
 - 前工程からの引き継ぎ判定、停止条件
 - SSoT 遷移に関する共通判断
 

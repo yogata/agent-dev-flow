@@ -17,7 +17,7 @@ updated: 2026-11-18
 v4 ライフサイクル状態は、durable state enum（永続状態）と runtime 実行状態（case 実行内の一時状態、Runtime lifetime）の 2 層で構成する。
 
 - durable state enum: Case/子Issue 状態、Definition lifecycle、Design status、Decision status、RU/採用済み成果物/draft lifecycle 等の永続状態。遷移は成立条件 (predicate) と遷移後状態の権威記録先を持つ
-- runtime 実行状態: case 実行内の一時状態（ready/running 等）。永続状態に書き込まず、実行終了時に消滅する。v3 の非永続化契約（子Issue の ready/running は永続状態に書き込まない）を継承する
+- runtime 実行状態: case 実行内の一時状態（ready/running 等）。永続状態に書き込まず、実行終了時に消滅する。子Issue の ready/running は永続状態に書き込まない
 - 2 層の写像: runtime 実行状態は durable state enum の遷移中の位置として解釈され、独立した状態空間を持たない
 
 Case 実行は、処理単位ごとの状態機械と射影の組合せとして記述する（DEC-038、REQ-005-026）。
@@ -40,7 +40,7 @@ Case 実行は、処理単位ごとの状態機械と射影の組合せとして
 
 ## 完了経路と result 状態の一般化
 
-完了状態は完了経路 (route) attribute（pr: PR 作成による完了、verify: verify-only closure による完了）を持つ。これにより case-run result 4 状態（completed-pr/blocked/failed/delegation-unavailable）の v3 契約を一般化形で被覆する。v3 result 契約の置換・改名は後続段階が所有する。
+完了状態は完了経路 (route) attribute（pr: PR 作成による完了、verify: verify-only closure による完了）を持ち、case-run result 4 状態（completed-pr/blocked/failed/delegation-unavailable）を一般化形で被覆する。
 
 ## 異常・例外状態と回復経路
 
@@ -50,9 +50,9 @@ Case 実行は、処理単位ごとの状態機械と射影の組合せとして
 - user-decision-required: case-run result enum の状態ではなく、既存結果に付随する停止理由分類として維持する（REQ-014-012 準拠）
 - 再試行カウンタ（コンフリクト解消 Level 2/3 の試行回数）と外部状態ポーリング（mergeable UNKNOWN 等）は状態機械の遷移 predicate ではなく runtime 制御ループとして区別し、ADF v4 Runtime 実行モデル Design 側に位置づける
 
-## v3 command と内部状態遷移の対応表
+## 公開 command と内部状態遷移の対応
 
-| v3 command | v4 内部状態遷移（写像） |
+| command | 内部状態遷移 |
 |---|---|
 | case-open | Case established/defining（Root Case 確立、Definition Package 生成、設計PR作成） |
 | case-ready | defining -> ready（Definition 受入・merge、execution contract 確定、ready 遷移、draft 削除） |
@@ -62,9 +62,9 @@ Case 実行は、処理単位ごとの状態機械と射影の組合せとして
 
 公開 UX の中心経路は `req-define → case-auto` と `backlog-auto → req-define → case-auto` である（DEC-055）。
 
-## 部分ライフサイクルの位置づけ（v3 現行状態の記述に限定）
+## 部分ライフサイクルの位置づけ
 
-次の v3 現行状態を全体像の部分ビューとして位置づける。記述は v3 現行状態に限定し、後続 Sequence 段階での再定義を先取りしない。
+次の状態を全体像の部分ビューとして位置づける。
 
 - 設計PR lifecycle（通常 PR、isDraft 確認、merge、設計修正PR）
 - Design status（draft/accepted、frontmatter 欠落時の暗黙 accepted 扱い）
@@ -73,15 +73,15 @@ Case 実行は、処理単位ごとの状態機械と射影の組合せとして
 - 子Issue 実行状態（永続系 4 状態）と case-run result 4 状態、verify-only closure
 
 統合対象外の関連状態空間として、追跡Issue 6 状態（created/in-discussion/on-hold/ready/resolved/closed）を挙げる。追跡Issue lifecycle は Case 実行ライフサイクルの外の独立状態空間であり、本機械の部分ビューに含めない。
-v3 backlog-artifact-lifecycle Design の RU/draft 状態・削除契約は本 Design の RU/採用済み成果物/draft lifecycle 部分ビュー定義へ承継された（承継分配の正は第9段 Root Case #3022。配置・権威の詳細は durable-state-and-recovery Design 参照）。
+RU/draft の配置と権威の詳細は durable-state-and-recovery Design を参照する。
 
-## v3 状態関連 Design の処遇（planned supersede 記録）
+## 関連状態契約
 
-本 Design は一般化契約として他の状態関連 Design を被覆する関係のみを所有する。
+本 Design はライフサイクル状態機械の一般化契約を所有する。
 ## enum 整合の機械検査可能性
 
-状態 enum とその記録表現（Epic 本文ステータス表、Issue 本文状態記載、テンプレート）の間に不整合が生じないよう、enum 値の定義表を正とし、記録側表現は enum 値の写像であることを宣言する（v3 運用で観測された表現ドリフトの再発防止）。
+状態 enum とその記録表現（Epic 本文ステータス表、Issue 本文状態記載、テンプレート）の間に不整合が生じないよう、enum 値の定義表を正とし、記録側表現は enum 値の写像とする。
 
-## v3 workflow-contracts Design からの吸収
+## 状態契約の関連規則
 
-v3 workflow-contracts Design が所有していた result 契約の 1 権威と導出投影への再編、共通実行契約の一般化、状態機械選択適用原則の継承（REQ-005-026）、runtime 実行状態の非永続化と正規状態からの再構成、報告における実行状態・停止理由・再開可否・処理固有結果の意味区別（REQ-005-025/027/028）は本 Design の規定へ吸収された。旧 Design は削除済みであり、対応関係の記録は Git 履歴で担保する（REQ-103-020）。
+共通実行契約、runtime 実行状態の非永続化と正規状態からの再構成、報告における実行状態・停止理由・再開可否・処理固有結果の区別を定める（REQ-005-025/026/027/028）。対応関係の記録は Git 履歴で担保する（REQ-103-020）。
