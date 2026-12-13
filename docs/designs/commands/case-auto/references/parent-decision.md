@@ -43,7 +43,7 @@ adversarial-review の再実行要否は adversarial-review 側の再 review 契
 ### case-auto が行わないこと（REQ-015-012 維持、DEC-008 決定6）
 
 bounded parent decision resolution においても、case-auto は中央集約 review engine とはならず、raw finding を解釈、採否、候補反映しない（REQ-015-012 維持、DEC-008 決定6）。
-case-auto が解決対象とするのは下位 command が構造化した decision_context のみであり、下位 command が raw finding を case-auto へそのまま渡すことはない（REQ-034-032、AG-006）。
+case-auto が解決対象とするのは下位 command が構造化した decision_context のみであり、下位 command が raw finding を case-auto へそのまま渡すことはない（REQ-034-032）。
 各 caller command は自身が所有する候補について finding の意味解釈、採否、候補への反映を維持する（REQ-014-006、REQ-015 caller integration）。
 
 ### 停止理由分類との関係

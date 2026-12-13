@@ -144,7 +144,7 @@ Design 分離候補は要件候補、衝突候補に付随情報として併記�
 
 ## pass_criteria 記述基準
 
-test strategy の pass_criteria 記述時、REQ content と pass_criteria 表現の食い違いが QG-4 最終評価で問題化することを防ぐための記述基準（AG-007）。
+test strategy の pass_criteria 記述時、REQ content と pass_criteria 表現の食い違いが QG-4 最終評価で問題化することを防ぐための記述基準。
 req-define は test_strategy 策定時に本基準を適用する。
 
 ### 意味的等価許容

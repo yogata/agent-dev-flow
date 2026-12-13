@@ -73,7 +73,7 @@ updated: "2026-11-18"
 ## 参照する横断 Design
 
 - [workflows/lifecycle-state-machine.md](../../../workflows/lifecycle-state-machine.md)（コマンド分類）
-- [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（検出事項プロトコル〔v4 帰属先〕）、[workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（ループ統合と v3 backlog-artifact-lifecycle Design からの吸収記録: 自動 promote 対象カテゴリ・投入先・実行ログ・誤検知 revoke 手順・分類確定状態再構成規則の帰属）
+- [workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)（検出事項プロトコル）、[workflows/collaboration-loop.md](../../../workflows/collaboration-loop.md)（ループ統合: 自動 promote 対象カテゴリ・投入先・実行ログ・誤検知 revoke 手順・分類確定状態再構成規則の帰属）
 
 ## 自律確定の判定位置とHITLフォールバック
 

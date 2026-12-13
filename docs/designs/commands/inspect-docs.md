@@ -77,7 +77,7 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 | decision-status-drift | DRIFT | Decision | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Decision 状態乖離 DRIFT 診断観点」、[cross-diagnostic-criteria.md](../../../src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md)「Decision 状態乖離 DRIFT」 |
 
 観点IDは一意の kebab-case とし、レジストリの追加と変更は `doc-diagnostics` Design が所有するスキーマに従う。
-integrity-rule-catalog.md の `references/catalog-rule-notes.md` で inspect-docs への移管対象として指名された観点を本レジストリへ登録する。
+移管対応表（integrity-rule-catalog.md references/catalog-rule-notes.md の inspect-docs 移管記録）で名指しされた観点は本レジストリへ登録する。
 
 意味診断系の段階（REQ 参照 ID 整合性確認から文書分類一貫性検査までの、Workflow Skill の工程定義において STEP-2 に属する意味診断・構造診断群）は、範囲が重複しない診断担当への並列委譲で実行できる。各診断担当は読取専用で候補・file:line 形式の根拠・正規情報源・不確実性を親へ返し、親が fan-in して横断矛盾判定・候補の重複排除・6観点の網羅確認を行う。配布物整合性検査は並列化の対象外とし、STEP-2 完了後の後続工程（Workflow Skill の工程定義において STEP-3 に相当）で従来どおり実行して結果品質を維持する。委譲は同期方式（同期委譲で完了できる単位）または非同期方式（子の完了まで親の実行コンテキストを維持）を選択し、失敗した診断担当のみを識別して再実行または取得済みの結果から回収する。finding の生成と .agentdev/backlog/inspect/ 配下の git 永続化は親の単一 writer のまま維持する。担当分割、同期/非同期の選択基準、fan-in と再実行の詳細な実行手順は Workflow Skill（agentdev-workflow-inspect-docs）が正規情報源であり、本 Design は複製しない。
 
@@ -106,7 +106,7 @@ agentdev-traceability の coverage, impact, check を一般文書探索、構造
 ## 参照する横断 Design
 
 - [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（コマンド分類）
-- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（検出事項プロトコル〔v4 帰属先〕）、[workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合: 検出事項の入力経路）
+- [workflows/capture-boundaries.md](../workflows/capture-boundaries.md)（検出事項プロトコル）、[workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（ループ統合: 検出事項の入力経路）
 
 ## 対象外
 

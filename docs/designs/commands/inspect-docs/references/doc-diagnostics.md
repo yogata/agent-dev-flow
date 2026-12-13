@@ -26,7 +26,7 @@ docs 横断の診断カテゴリ、共通証拠構造、共通 finding 出力契
 `inspect-docs` command の実行時に docs 横断診断の実行を担う診断判断（docs diagnostics）の責務、対象外、境界を定義する。
 REQ 固有診断（`req-structure-diagnostics` Design）、Command/Skill 診断（`skill-structure-diagnostics` Design）との責務重複を防ぎ、docs 横断診断の正規所有者を一つに定める。
 探索・導線（索引からの到達性）は README 索引（`docs/designs/INDEX.md` 等の入口表）と独立探索手段（正規成果物の直接読取、`rg` 等）が担い、本 Design の診断対象外とする。
-名称は REQ-036-013 の diagnostics 許容例外境界に基づく docs 横断診断（docs diagnostics）の呼称として、統合先 `agentdev-workflow-inspect-docs` 配下に維持する（CR-001）。
+名称は REQ-036-013 の diagnostics 許容例外境界に基づく docs 横断診断（docs diagnostics）の呼称として、統合先 `agentdev-workflow-inspect-docs` 配下に維持する。
 
 ## 適用対象
 
