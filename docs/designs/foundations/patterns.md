@@ -34,7 +34,7 @@ updated: {YYYY-MM-DD}
 
 - 許可フィールドは`id`、`title`、`created`、`updated`だけとする。
 - `id`は`REQ-{NNN}`、要件行IDは`REQ-{NNN}-{MMM}`形式とする。表示のゼロ埋めは最小幅（切詰めしない）であり、受理検査に桁数上限を設けない。
-- REQ 本文を変更する際は frontmatter `updated` を変更日へ進行させる。frontmatter 管理規約として運用する（旧 updated 鮮度突合機械検査〔IR-072〕は DEC-065 により廃止済み）。
+- REQ 本文を変更する際は frontmatter `updated` を変更日へ進行させる。frontmatter 管理規約として運用する。
 
 ### REQ セクション構成
 
@@ -117,8 +117,6 @@ knowledge 見出し一致の機械判定形式: 必須セクションの存在�
 **新基準 REQ 群**を現行仕様の主参照とする。
 現行 REQ の件数、範囲は `docs/INDEX.md` の AUTOGEN 件数ブロックと `docs/requirements/INDEX.md` を正とし、本 Design 本文では件数、範囲を固定値として記述しない。
 
-件数の固定記述を禁止する根拠（v3.0.0 移行時の旧表記残存事象と、当時の検出器不在・full-audit 実行頻度の欠如による未検出経緯）は [../../reports/patterns-v3-migration-old-notation-incident.md](../../reports/patterns-v3-migration-old-notation-incident.md) を参照する。
-表記形式の対象漏れの有無は検出器不在のため未検証であり、検出器実装時に確認する。
 
 **要件行の記述規約**（REQ-010, 004）:
 - 要件行には振る舞い、制約、状態のみを記述する
@@ -160,7 +158,7 @@ Issue/PR/コメント本文にリポジトリ内ファイル、ディレクト�
 
 ### 変換ルール
 
-- `docs/requirements/v2:REQ-0107.md` → `https://github.com/yogata/agent-dev-flow/blob/main/docs/requirements/v2:REQ-0107.md`
+- `docs/requirements/REQ-001.md` → `https://github.com/yogata/agent-dev-flow/blob/main/docs/requirements/REQ-001.md`
 - `docs/decisions/DEC-001.md` → `https://github.com/yogata/agent-dev-flow/blob/main/docs/decisions/DEC-001.md`
 - `src/common/skills/agentdev-traceability/SKILL.md` → `https://github.com/yogata/agent-dev-flow/blob/main/src/common/skills/agentdev-traceability/SKILL.md`
 - `src/common/skills/` → `https://github.com/yogata/agent-dev-flow/tree/main/src/common/skills/`
@@ -173,6 +171,8 @@ Issue/PR/コメント本文にリポジトリ内ファイル、ディレクト�
 - リポジトリ内 Markdown ファイル間の相対リンク
 
 ## Decision frontmatter 関連REQ宣言（related_reqs）規約と承認記録形式
+
+Decision frontmatter の関連要件宣言と承認記録の形式を定める。
 
 ### related_reqs フィールド
 
@@ -194,8 +194,7 @@ Issue/PR/コメント本文にリポジトリ内ファイル、ディレクト�
   （status: proposed → accepted）。{承認根拠}（REQ-001-021 との矛盾解消）。」
 - 承認根拠には、評価時点で照合した根拠（合意内容と現行 REQ・Design・実装の一致、
   またはユーザー承認の旨）を記載する
-- 本形式は DEC-008 / DEC-019〜027 / DEC-028 の昇格実績で採用された慣行の
-  正規化である。遷移の実行主体（case-open、確認手続きによる一括昇格）を問わず同一形式を用いる
+- 遷移の実行主体（case-open、確認手続きによる一括昇格）を問わず同一形式を用いる
 - 形式の原本は本 Design（patterns.md）、テンプレート実体は doc_decision.md、
   存在確認・検証は agentdev-decision-file-manager、「明示承認記録が存在する」存在要件は
   document-model.md（現状維持）が所有する

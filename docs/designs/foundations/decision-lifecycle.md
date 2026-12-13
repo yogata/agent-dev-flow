@@ -14,8 +14,8 @@ updated: "2026-11-18"
 
 ## 目的
 
-Decision の関係モデル、粒度管理規則、健全性評価モデルを正規所有する（REQ-001-061〜064、AG-005、AG-006、AG-017）。
-Decision は REQ と管理特性を分離し（AG-004）、意味的健全性で粒度を評価し（AG-006）、REQ 重複・分割モデルと分離された健全性評価を持つ（AG-017）。
+Decision の関係モデル、粒度管理規則、健全性評価モデルを正規所有する（REQ-001-061〜064）。
+Decision は REQ と管理特性を分離し、意味的健全性で粒度を評価し、REQ 重複・分割モデルと分離された健全性評価を持つ。
 本 Design はこれらを Decision 固有の契約として定義し、document-model.md「文書ライフサイクル」から参照される詳細を所有する。
 
 ### 他 Design との役割分担
@@ -27,11 +27,11 @@ Decision は REQ と管理特性を分離し（AG-004）、意味的健全性で
 | REQ 構造診断の SPLIT / MERGE / MOVE / DUPLICATE / RETIRE / DRIFT 診断観点 | `../responsibilities/document-type-responsibilities.md`、Workflow Skill `agentdev-workflow-inspect-docs` |
 | Decision ID 形式、採番規則 | `patterns.md`、`numbering-policy.md` |
 
-本 Design は Decision 固有の意味境界、関係、粒度、健全性に特化し、REQ 健全性モデルと重複しない（AG-017）。
+本 Design は Decision 固有の意味境界、関係、粒度、健全性に特化し、REQ 健全性モデルと重複しない。
 
 ## Decision 関係モデル
 
-Decision 間の意味的関係を追跡可能とする（REQ-001-062、AG-005）。
+Decision 間の意味的関係を追跡可能とする（REQ-001-062）。
 関係は3種類とし、frontmatter `relations` フィールドで宣言する。
 
 ### 関係タイプ enum
@@ -88,14 +88,14 @@ relations:
 - 後継 Decision が `supersedes` を宣言した場合、前任 Decision の frontmatter `superseded_by` フィールドへ後継 Decision のパスを記録する（双方向からの参照整合）
 - `reaffirms` は原本 Decision の status を変更せず、再確認の事実だけを frontmatter へ記録する
 
-### 部分置換関係の表記と到達（B3-4）
+### 部分置換関係の表記と到達
 
 - 条項の一部を置き換える場合は、置換する条項と引き続き有効な条項を明示する。
 - 部分置換された旧条項から現行の有効条項へ、相互参照で到達できるようにする。旧 Decision を読んだ実行主体が、置換後の現行条項へ到達できることを参照追跡で確認する
 
 ## Decision 粒度管理
 
-Decision の SPLIT / MERGE は固定件数ではなく意味的健全性で評価する（REQ-001-063、AG-006）。
+Decision の SPLIT / MERGE は固定件数ではなく意味的健全性で評価する（REQ-001-063）。
 件数、行数、文字数等の機械的閾値だけで SPLIT / MERGE を判定しない。
 
 ### 粒度評価シグナル
@@ -126,7 +126,7 @@ Decision の粒度健全性を次の5シグナルで評価する。
 
 ## Decision 健全性評価モデル
 
-Decision 健全性評価は REQ 重複・分割モデルと分離し、Decision 固有の意味境界、関係、矛盾を評価対象とする（REQ-001-064、AG-017）。
+Decision 健全性評価は REQ 重複・分割モデルと分離し、Decision 固有の意味境界、関係、矛盾を評価対象とする（REQ-001-064）。
 類似性だけを根拠とする自動 MERGE を禁止する。
 
 ### 評価対象
@@ -134,9 +134,9 @@ Decision 健全性評価は REQ 重複・分割モデルと分離し、Decision 
 | 評価対象 | 内容 | REQ 健全性モデルとの関係 |
 |---|---|---|
 | 意味境界の健全性 | 各 Decision が単一の判断境界を保っているか（粒度管理の5シグナルで評価） | REQ 関心ズレ検出とは独立 |
-| 関係の健全性 | `relations` 宣言が実態と一致しているか。実質的な再確認・置換が未宣言ではないか | REQ には関係モデルなし（AG-005 が Decision 固有） |
+| 関係の健全性 | `relations` 宣言が実態と一致しているか。実質的な再確認・置換が未宣言ではないか | REQ には関係モデルなし |
 | 矛盾の健全性 | accepted Decision 間に意味矛盾がないか。矛盾がある場合は `relates-to` で明示されるか、後継 Decision で解消されるか | REQ 矛盾検出とは独立 |
-| 判断文脈の多様性許容 | 意味的に近い複数 Decision の存在だけを理由として、重複違反または自動統合対象としない | REQ 重複排除モデルとは分離（AG-004） |
+| 判断文脈の多様性許容 | 意味的に近い複数 Decision の存在だけを理由として、重複違反または自動統合対象としない | REQ 重複排除モデルとは分離 |
 
 ### 自動 MERGE 禁止
 
@@ -155,7 +155,7 @@ Decision 健全性評価は REQ 重複・分割モデルと分離し、Decision 
 
 REQ 構造診断（Workflow Skill `agentdev-workflow-inspect-docs`）の SPLIT / MERGE / DUPLICATE 診断観点は REQ 体系に適用する。
 Decision 体系へは本 Design の粒度管理規則、健全性評価モデルを適用する。
-両者は独立して運用し、閾値、判定プロセス、評価対象を共有しない（AG-017）。
+両者は独立して運用し、閾値、判定プロセス、評価対象を共有しない。
 
 ### 診断観点との対応
 
@@ -182,4 +182,3 @@ Decision 体系へ適用する場合は本 Design の粒度管理規則、健全
 
 - 関連 REQ: REQ-001（文書体系と持続可能な基準構造、要件行 061〜064）
 - 関連 Design: `document-model.md`（文書ライフサイクル、accepted Decision の意味的不変）、`numbering-policy.md`（Decision 採番規則）。REQ 構造診断（`agentdev-workflow-inspect-docs` Skill）は本 Design と分離
-- 根拠合意項目: AG-004（REQ と Decision の管理特性分離）、AG-005（Decision 関係モデル）、AG-006（粒度管理の意味的健全性評価）、AG-017（Decision 健全性評価の REQ との分離）

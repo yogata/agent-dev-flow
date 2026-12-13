@@ -6,11 +6,11 @@ updated: "2026-11-18"
 ---
 <!-- ADF-COVERS(design): REQ-088-001, REQ-088-002, REQ-088-003, REQ-088-004, REQ-088-005, REQ-088-006, REQ-088-007 -->
 <!-- ADF-COVERS(implementation): REQ-088-006（REQ、Decision、Design、Implementation、Evidence の意味境界の正規所有の構成実体は本 Design「中核文書モデル」節そのものである） -->
-<!-- ADF-COVERS(design): REQ-103-001, REQ-103-016, REQ-103-020, REQ-103-021, REQ-103-027（REQ-103 の現行正規モデル・情報寿命・中核維持・正規モデルとの関係判定の設計対応面。REQ-103-016 は削除 Design v3-v4-crosswalk からの移管〔RA-010、Issue #4132〕） -->
+<!-- ADF-COVERS(design): REQ-103-001, REQ-103-016, REQ-103-020, REQ-103-021, REQ-103-027（REQ-103 の現行正規モデル・情報寿命・中核維持・正規モデルとの関係判定の設計対応面） -->
 <!-- ADF-COVERS(implementation): REQ-103-001, REQ-103-027（REQ-103 の正規モデル要素と正規所有 Design の対応表と「v4 の中核と維持条件」節が、正規モデル一意説明・中核 5 要素維持契約の構成実体） -->
 <!-- ADF-COVERS(implementation): REQ-103-029, REQ-103-030, REQ-103-031（REQ-103 の有限完了・並列化と横断整合確認・AC 個別判定の完了記録面。判定記録本体は docs/reports/req-103-ac-judgment-wave3.md。並列実行基盤実体は agentdev-workflow-case-auto 側） -->
 <!-- ADF-COVERS(design): REQ-104-001, REQ-104-002, REQ-104-005, REQ-104-006, REQ-104-007, REQ-105-001, REQ-105-002, REQ-105-003, REQ-105-004, REQ-105-005, REQ-105-006, REQ-105-007, REQ-105-009, REQ-105-010, REQ-105-011, REQ-105-012, REQ-105-013, REQ-105-014（REQ-105-008 の採用済み工程・成果物の解決と移行期デフォルトの設計対応は foundations/adopted-conventions.md が所有する。REQ-105-009〜014 は「意味境界の正規所有と工程別正式確定の区別」節の増分対応） -->
-<!-- ADF-COVERS(implementation): REQ-104-001, REQ-104-002, REQ-104-003, REQ-104-004, REQ-104-005, REQ-104-006, REQ-104-007, REQ-105-001, REQ-105-002, REQ-105-003, REQ-105-004, REQ-105-005, REQ-105-006, REQ-105-007, REQ-105-008（v5 基盤要件の設計・構成実体は operating-model の後継更新として RA-003/RA-004 が後続 OU で所有する） -->
+<!-- ADF-COVERS(implementation): REQ-104-001, REQ-104-002, REQ-104-003, REQ-104-004, REQ-104-005, REQ-104-006, REQ-104-007, REQ-105-001, REQ-105-002, REQ-105-003, REQ-105-004, REQ-105-005, REQ-105-006, REQ-105-007, REQ-105-008 -->
 
 # ADF Operating Model（目的・三層責務・Project Contract・寿命・文書モデル）
 
@@ -93,7 +93,7 @@ Standard Operating Model の中核は次の 5 要素である。正規モデル�
 
 ## 正規モデル要素と正規所有 Design の対応（REQ-103-001）
 
-本 Design が位置づける正規モデル要素の詳細契約の正規所有者は次のとおりである。旧設計（v3 個別 Design 群）を前提とせず、この対応導線から正規モデルを一意に再構成できる。
+本 Design が位置づける正規モデル要素の詳細契約の正規所有者は次のとおりであり、この対応導線から正規モデルを一意に再構成できる。
 
 | 正規モデル要素 | 正規所有 Design |
 |---|---|

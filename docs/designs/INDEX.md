@@ -155,14 +155,13 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 |------|--------|---------|------|
 | foundations/numbering-policy.md | accepted | 採番管理 Design | REQ/Decision/IR の識別子採番規則、決定的採番スクリプトとの協調 |
 | foundations/system.md | accepted | システム仕様 | コマンドシステムの構成定義、運用モデル |
-| foundations/document-model.md | accepted | 文書モデル | REQ/Decision/Design/guides の責務マトリックス、ドメイン別体系化規範 |
+| foundations/document-model.md | accepted | 文書モデル | REQ/Decision/Design/guides の責務マトリックス、ドメイン別体系化規範。references/non-normative-disposition.md に非規範情報の6処置モデルを記載 |
 | foundations/decision-lifecycle.md | accepted | Decision Lifecycle | Decision 関係モデル（relates-to / supersedes / reaffirms）、粒度管理規則、健全性評価モデル。document-model.md「Decision ライフサイクル詳細」から参照される詳細を正規所有 |
 | foundations/patterns.md | accepted | 文書フォーマット規約 | frontmatter、ID 体系、命名規則、URL 参照形式、共通フォーマット規約 |
 | foundations/design-principles.md | accepted | 設計原則 | アーキテクチャ設計原則 |
 | foundations/project-extensions.md | accepted | Project Extensions | 実行時プロジェクト固有追加・拡張機構（`.agentdev/extensions/**`）、extension schema、実行時読み込み契約、project-local skill 委譲、配布物具体参照禁止（REQ-002） |
-| foundations/harness-separation-model.md | accepted | harness 分離モデル | 配布物と harness 実行制御の責務分離モデル。配布物の大多数を harness 非依存とし、依存具体を references/ へ集約 |
+| foundations/harness-separation-model.md | accepted | harness 分離モデル | 配布物と harness 実行制御の責務分離モデル。配布物の大多数を harness 非依存とし、具象参照抽象化の方針を所有。references/concrete-abstraction.md に除去対象パターンを記載 |
 | foundations/multi-host-canonical-model.md | accepted | マルチホスト原本モデル（共通原本とホスト別接続の分離） | 共通原本（src/common/）とホスト別接続領域（src/opencode/、src/senpi/）の配置契約、投影モデルと installer 対象選択、バックエンド×ホスト接続構成、guard 編集解釈の分離（REQ-099） |
-| foundations/references/concrete-abstraction.md | accepted | 配布物具体参照の抽象化参照 | 配布物から harness 固有・実装固有の具体を抽象化する手順の参照。harness-separation-model.md から参照される |
 | foundations/operating-model.md | accepted | ADF Operating Model | 現行の目的・適用範囲・標準語彙・プロセス/実装分離原則、三層責務モデル（ADF Runtime / Standard Operating Model / Project Model）、Project Contract の論理ビュー、8 情報寿命モデル、中核文書モデル（REQ/Decision/Design/Implementation/Evidence）の定義 |
 | foundations/responsibility-boundaries.md | accepted | ADF 実装責務境界（意味判断 Skill / 決定的処理 code / Harness adapter / Project Extensions） | 意味判断 Skill / 決定的処理 code / Harness adapter / Project Extensions の実装責務境界（判断方法3分類〔決定的処理・閉じた意味評価・開いた推論〕の分類基準、OpenCode first-class reference harness、semantic extension point）の定義 |
 | foundations/traceability-model.md | accepted | ADF Traceability モデル | Change / Evidence 中心の Traceability モデル（4 問いへの回答能力、永続情報と導出可能情報の分離、global completeness の位置づけ）の定義 |
