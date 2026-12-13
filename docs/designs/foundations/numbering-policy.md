@@ -13,7 +13,7 @@ updated: 2026-10-27
 # 採番管理 Design
 
 REQ、Decision、IR の識別子採番規則を統一する。
-AgentDevFlow 配布物が前提する採番の不変条件を宣言し、各所に散在する採番規則を単一の参照先へ集約する（F-003、F-004）。
+AgentDevFlow 配布物が前提する採番の不変条件を宣言し、各所に散在する採番規則を単一の参照先へ集約する。
 
 ## 適用範囲
 
@@ -36,6 +36,8 @@ AgentDevFlow 配布物が前提する採番の不変条件を宣言し、各所�
 詳細は `agentdev-req-file-manager` SKILL が定める。
 
 ## 採番規則
+
+識別子の新規採番、廃止、採番ミスの是正、改番に関する規則を定める。
 
 ### 新規採番
 
@@ -62,15 +64,7 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 
 ### 改番時の扱い
 
-既存識別子の改番（ユーザー裁定による例外採番、採番ミス是正に伴う付け替え）を行う場合は、次のスイープ対象を判定表に従って確認し、旧 ID 参照の残存を残さないこと。
-
-| スイープ対象 | 判定 | 検証方法 |
-|---|---|---|
-| 要件行 ID（REQ-{NNN}-{MMM}） | 改番対象の REQ が持つ全要件行 | 新 ID 付与後に旧 ID で docs/ 全体を検索 |
-| 本文散文中の行参照 | 他 REQ / Decision / Design / 運用文書の本文から旧 ID への言及 | 旧 ID の全文 grep（docs/reports/ は履歴記録として除外） |
-| クロス参照・索引 | README 索引、traceability sidecar、inline ADF-COVERS 宣言、.agentdev/extensions/skills/*.yaml | 各参照源の旧 ID 検索と新 ID 反映 |
-
-改番完了の判定は、旧 ID による全文検索（docs/ 全体 + traceability sidecar + .agentdev/extensions/skills/*.yaml、docs/reports/ は履歴記録として除外）が 0 件であることによる。
+既存識別子を改番する場合は、`docs/` 内の要件行 ID と本文参照、README 索引、traceability sidecar、inline ADF-COVERS 宣言、`.agentdev/extensions/skills/*.yaml` の現行参照を新 ID に更新し、`docs/reports/` にある歴史的な旧 ID 参照は変更しない。
 
 ## 正規所有者と参照関係
 
@@ -85,10 +79,9 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 - 関連 REQ: REQ-001（文書・REQ 管理基準）、REQ-004（要件定義・保存）
 - 関連 Design: `docs/designs/integrity/index-auto-generation.md`（索引類自動生成）、`docs/designs/foundations/patterns.md`（文書フォーマット規約）
 - 関連 SKILL: `agentdev-req-file-manager`、`agentdev-decision-file-manager`
-- 根拠監査台帳項目: F-003（v2:REQ-0157）、F-004（IR-045）
 
-## 現行 Decision の識別子と配置（AG-007、AG-008）
+## 現行 Decision の識別子と配置
 
 現行の Decision は `DEC-NNN` 識別子を使用し、`docs/decisions/` に配置する。旧 `ADR-NNN` から移行した Decision は、旧識別子と番号部が1対1で対応する（DEC-009）。
 Decision の採番には `alloc-decision-number.ts` を使用する。スクリプト名が変わる場合は本 Design の参照も更新する。
-過去の `v2:ADR-*` 番号帯は AG-010 により維持し、`v2:DEC-*` は生成しない。
+過去の `v2:ADR-*` 番号帯は参照解決のため維持し、`v2:DEC-*` は生成しない。
