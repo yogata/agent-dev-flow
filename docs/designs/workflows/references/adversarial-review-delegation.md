@@ -7,7 +7,7 @@ updated: "2026-12-03"
 
 # adversarial-review との委譲契約接続
 
-> 本ファイルは ../delegation-contracts.md（サブエージェント委譲契約）へ構造分割された単一トピックの契約節である。移動は verbatim であり、節タイトルと契約文言は変更していない。契約の位置づけと適用範囲は親 Design を正とする。
+> 委譲契約における adversarial-review の接続を定める。
 
 
 本節は adversarial-review caller integration（REQ-014）が委譲契約へ接続する際の適用を所有する。
@@ -64,4 +64,3 @@ adversarial-review の呼出失敗時（スキル不在、起動異常、timeout
 
 本節と REQ-014-011（正規所有者マトリックス）との間で意味の重複、矛盾を生じない。
 委譲契約の一般概念（委譲時最小契約、委譲種別、制約）は本 Design の既存節が正であり、adversarial-review 固有の適用のみを本節が所有する。
-

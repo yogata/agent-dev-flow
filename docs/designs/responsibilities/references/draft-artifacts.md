@@ -27,8 +27,8 @@ req-define の組立・検査作業の中間生成物（抽出本文、組立部
 | `req_draft` | `.agentdev/drafts/req-draft-{topic}.md` | `req-define` | `case-ready`, `case-revise`, `case-open` | 保存前の要件ドラフト | case-ready 成功後に削除（blocked / failed / 中断時は保持） |
 
 標準 draft type は `req_draft` の 1 種のみとする（REQ-008-006）。
-`requirements-review-finding` および旧 `skill_review_finding` は標準 draft type に含めない。
-Skill/Command 参照妥当性の検出結果は inspect lifecycle（`.agentdev/backlog/inspect/inbox/`、REQ-036-012-151）へ出力する。
+requirements-review-finding は標準 draft type に含めない。
+Skill/Command 参照妥当性の検出結果は inspect lifecycle（`.agentdev/backlog/inspect/inbox/`、REQ-036-004）へ出力する。
 
 ### ドラフトファイルフロントマター
 

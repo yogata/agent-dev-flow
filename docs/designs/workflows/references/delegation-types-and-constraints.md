@@ -7,7 +7,7 @@ updated: "2026-12-03"
 
 # 委譲種別（delegation_type 8 種）
 
-> 本ファイルは ../delegation-contracts.md（サブエージェント委譲契約）へ構造分割された単一トピックの契約節である。移動は verbatim であり、節タイトルと契約文言は変更していない。契約の位置づけと適用範囲は親 Design を正とする。
+> 委譲種別と委譲制約を定める。
 
 
 delegation_type は参考分類であり、Command 本文での使用は任意である。
@@ -22,9 +22,8 @@ delegation_type は参考分類であり、Command 本文での使用は任意�
 | `extraction` | 候補、論点、未回収事項の抽出 | 禁止 | - |
 | `draft_generation` | Issue本文、PR本文、レポート案などの草案生成 | 禁止 | - |
 | `controlled_case_execution` | case-run から実行担当サブエージェントへの単一 Issue の実装実行委譲。既存の result 4状態（`completed-pr` / `blocked` / `failed` / `delegation-unavailable`）を使用する | 条件付き | case-run のみ |
-| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する（REQ-002-003/004）。起動手段、実行制御パラメータは AGENTS.md および references/<harness>.md 参照 |
+| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する（REQ-002-003/004）。起動手段と実行制御パラメータの配置は [harness separation model](../../foundations/harness-separation-model.md) に従う（REQ-002-002） |
 
-※ step_execution の委譲起動手段（起動方法、実行制御パラメータ）は harness の責務として AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。
 委譲起動不能時は `delegation-unavailable` 状態として報告し、インラインフォールバックは harness 固有の実行制御として配布 Design から除外する（REQ-002-004）。
 
 GitHub I/O を伴う委譲の Custom Tool 経路: 委譲先サブエージェントは GitHub Issue / PR 操作を Custom Tool（`agentdev_gh`）の操作契約経由で実行する。driver 経由で委譲された場合も同じ経路であり、起動手段（driver、実行制御パラメータ）の差異を Tool 操作契約の利用方式に反映しない。生 gh コマンドの直接実行（WRITE）は正規経路としない（custom-tool-contracts Design「迂回防止」）。
@@ -47,4 +46,3 @@ case-auto の先行作業では、同じ対象 Issue の正式委譲と区別で
 | 委譲粒度（1 課題・1 小モジュール単位） | Subagent への委譲単位は 1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し、1 委譲で複数課題・複数モジュールを扱わせない。委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する。返却形式と子セッションの生ログ非読戻しは [親セッション向け委譲結果サマリ](result-summary-and-fallback.md) に従う |
 
 委譲粒度の制約は workflow 横断の委譲制約である。委譲単位の分割と残務の再委譲を case-auto の工程境界セッション Handoff と組み合わせる場合の手続の正は、case-auto Design「1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）」節とその参照ファイル（[stage-session-handoff.md](../../commands/case-auto/references/stage-session-handoff.md)）である。
-

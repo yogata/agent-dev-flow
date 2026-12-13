@@ -191,7 +191,6 @@ Design は 3 層構造（commands / skills / workflows）と基盤 6 ドメイ�
 - [キャプチャ境界](designs/workflows/capture-boundaries.md)
 - [Issue タイトル記述規則](designs/workflows/issue-title-policy.md)
 - [Case Issue 工程記録モデル](designs/workflows/issue-lifecycle-records.md)
-- [execution_unit 構成アルゴリズム参照](designs/workflows/references/execution-unit-construction.md)
 - [ADF v4 標準ライフサイクル](designs/workflows/standard-lifecycle.md)
 - [ADF v4 ライフサイクル状態機械（二層状態モデル・階層合成・内部 lifecycle 対応）](designs/workflows/lifecycle-state-machine.md)
 - [ADF v4 継続コラボレーションループ](designs/workflows/collaboration-loop.md)
@@ -295,4 +294,3 @@ Report は Design インデックスの管理対象外である（`designs/INDEX
 - [トラブルシューティング](guides/troubleshooting.md)
 - [Supervisor 環境向け opencode credential 供給ブリッジ導入](guides/supervisor-credential-bridge.md)
 - [用語集](guides/glossary.md)
-

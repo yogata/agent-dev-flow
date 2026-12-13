@@ -67,7 +67,7 @@ Learning 評価結果は次の 7 系統へ振り分けられる。7 系統はル
 7 系統・処分区分・8 寿命の三方対応表の正は agentdev-workflow-learning-promote の処分区分
 スキーマ参照ファイルが所有する。
 
-先送り記録: Project Policy と Intake/Backlog に処分区分の対応カテゴリが存在しない語彙的欠落は本 Design の注記で埋める。REQ 級で 7 系統を正式に所有する場合は、将来段階で REQ-038 の行変更が別途必要である（本段では REQ 行文言を不変とする）。
+Project Policy と Intake/Backlog に処分区分の対応カテゴリはなく、この Design が語彙の対応関係を定める。REQ 級の所有は REQ-038 が定める。
 
 ## 昇格ガード
 
@@ -99,21 +99,19 @@ standard-lifecycle の循環において req-define → REQ/Decision/Design → 
 本節は循環と ADF v5 有限実行（REQ-108）の接続を所有する。
 
 - Intake・Learning・Backlog は v5 においても継続的な発見・改善と要件化への接続能力として維持する（REQ-108-011）。発見・学習情報を必要な評価と承認を経て要件候補へ接続し、実行から生じた改善情報を同じ循環へ戻す構造は本 Design「循環の各段責務」節が正である。
-- 旧公開コマンド名や旧内部状態の維持を合否条件としない（REQ-108-011）。循環の実現手段の構成（コマンド名、実現手段対応表の行）は v5 の実行モデルの実現確定に伴って再構成され得る。
+- [公開 UX と内部 lifecycle の分離](standard-lifecycle.md)
 - v5 の実行モデルの実現確定までの間、本 Design の循環実現手段は現行の実行契約の下で運用する（REQ-108-012 移行期権威行）。実現手段の v5 向け処遇の棚卸し処遇は、工程遷移・独立レビューと双経路併存モデル（[phase-transition-and-coexistence-model.md](phase-transition-and-coexistence-model.md)）「双経路併存と移行」節の権威継続の記述（REQ-108-012、後継経路採用まで現行経路が正）へ従う。
 
-## v3 backlog-artifact-lifecycle Design からの吸収
+## 関連契約の正規所有先
 
-本 Design は v3 backlog-artifact-lifecycle Design のうちループ統合系（RU 生成・合流・
-検出事項の入力経路・追跡Issue からの要件化経路）と one-time 成果物ライフサイクル
-（一時成果物は昇格または破棄によって終結する一般契約）を引き継ぐ。他の節の正規所有は
-次のとおり再接続する。バックログドラフトプロトコルは commands/intake-from-github Design、
-検出事項プロトコルは capture-boundaries Design、inspect-promote の分類確定状態再構成規則は
-disposition-stage Design、REQ ファイル整合性検査・README 索引影響規則は
-agentdev-req-file-manager・agentdev-artifact-validation の各 Design、RU・draft の状態と
-削除契約は lifecycle-state-machine と durable-state-and-recovery（削除トリガーの実行契約は
-commands/case-ready Design 参照）、artifact_actions
-ベース工程分岐は commands/req-define Design が所有する。
+| 契約 | 正規所有先 |
+|---|---|
+| バックログドラフトプロトコル | commands/intake-from-github Design |
+| 検出事項プロトコル | capture-boundaries Design |
+| inspect-promote の分類確定状態再構成規則 | disposition-stage Design |
+| REQ ファイル整合性検査・README 索引影響規則 | agentdev-req-file-manager・agentdev-artifact-validation 各 Design |
+| RU・draft の状態と削除契約 | lifecycle-state-machine・durable-state-and-recovery Design。削除トリガーの実行契約は commands/case-ready Design |
+| artifact_actions ベース工程分岐 | commands/req-define Design |
 
 <!-- ADF-COVERS(implementation): REQ-008-013, REQ-008-015, REQ-008-016, REQ-008-017 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
@@ -121,4 +119,3 @@ commands/case-ready Design 参照）、artifact_actions
 ## 用語表記
 
 7 系統の「Intake/Backlog」表記に統一する（Intake-Backlog 表記は使用しない）。
-
