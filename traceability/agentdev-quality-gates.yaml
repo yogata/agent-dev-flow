@@ -24,6 +24,7 @@ implementation:
   src/common/skills/agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md:
     - REQ-096-032
     - REQ-061-054
+    - REQ-061-056
     - REQ-125-013
     - REQ-125-016
   src/common/skills/agentdev-quality-gates/references/qg-3-implementation-deviation.md:
@@ -77,3 +78,4 @@ verification:
     - REQ-060-007
   src/common/skills/agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md:
     - REQ-061-054
+    - REQ-061-056
