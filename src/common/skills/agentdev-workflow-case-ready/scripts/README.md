@@ -4,9 +4,19 @@ case-ready の機械工程 script（`scripts/src/accept_definition_checks.ts`）
 
 ## I/O 契約
 
-- 入力: `--input`（機械工程入力 JSON ファイル。phase〔acceptance-checks / canonical-and-cleanup〕、repoRoot、branch、prNumber、品質ゲート実行仕様、削除対象パス等）、`--validate-input`（検証専用経路。後述）
+- 入力: `--input`（機械工程入力 JSON ファイル。phase〔acceptance-checks / canonical-and-cleanup / draft-id-residue-report〕、repoRoot、branch、prNumber、品質ゲート実行仕様、削除対象パス等）、`--validate-input`（検証専用経路。後述）
 - 出力: stdout に報告 JSON
 - 終了コード: 通常実行は成功 0、要判断 2、失敗 1。`--validate-input` は合格 0 / 不合格 1
+
+## 報告専用呼び出し（phase 値 draft-id-residue-report）
+
+QG-2 の判定に先立つ報告専用の呼び出し。検出の合否確定は親エージェントが行う。
+
+- 必須入力: `issueBodyPaths`（Issue 本文ファイルのパス。Root Case〔Epic〕本文と子 Issue 本文。Standard Case では Root Case 本文のみ。agentdev_gh による読み戻し結果をファイル経由で渡す）。phase 以外の入力欄はこの呼び出しでは不要
+- 検出: 入力で渡された Issue 本文ファイルに残存する未展開の draft 内部 ID（`TS-`、`AG-`、`RA-`、`CR-` を接頭辞とする 3 桁の連番 ID）をトークン一致（前後が英数字・アンダースコア・ハイフンでない境界）で検出する。改行コード（CRLF）の違いによる検出漏れを出さない。許可リスト・免除台帳は設けない
+- 報告: 検出した ID と所在（ファイル・行）を当該 step（`draft-id-residue-report`）の detail へ反映する。検出 0 件なら pass（終了コード 0）、1 件以上なら warn（要判断、終了コード 2）
+- 拒否: Issue 本文ファイルの指定がない呼び出しと、読取不能・不在のパスを含む呼び出しは入力検証で拒否する（検出 0 件の成功扱いにしない）
+- 副作用: なし。GitHub I/O、merge、削除、commit を行わない
 
 ## 検証専用経路（--validate-input）
 

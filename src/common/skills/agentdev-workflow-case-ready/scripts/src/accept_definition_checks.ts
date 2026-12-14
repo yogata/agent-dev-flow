@@ -85,13 +85,16 @@ export interface MechanicalRunner {
   exists(absolutePath: string): boolean;
 }
 
-export type AcceptancePhase = "acceptance-checks" | "canonical-and-cleanup";
+export type AcceptancePhase = "acceptance-checks" | "canonical-and-cleanup" | "draft-id-residue-report";
 
 export interface AcceptDefinitionInput {
   phase: AcceptancePhase;
-  repoRoot: string;
-  branch: string;
-  prNumber: number;
+  /** draft-id-residue-report phase 以外では必須（validateInput が保証する）。 */
+  repoRoot?: string;
+  branch?: string;
+  prNumber?: number;
+  /** 報告専用呼び出しの必須入力（Issue 本文ファイルのパス。読み戻し結果をファイル経由で渡す）。 */
+  issueBodyPaths?: readonly string[];
   integrityGates?: readonly GateCommandSpec[];
   traceabilityGate?: GateCommandSpec;
   overlapGate?: GateCommandSpec;
@@ -198,8 +201,17 @@ export function buildKnownTraceabilityCheckSpec(input: KnownTraceabilityGateInpu
 export function validateInput(value: unknown): AcceptDefinitionInput {
   if (typeof value !== "object" || value === null) fail("input must be a JSON object");
   const v = value as Record<string, unknown>;
+  if (v.phase === "draft-id-residue-report") {
+    const paths = v.issueBodyPaths;
+    if (!Array.isArray(paths) || paths.length === 0 || paths.some((p) => typeof p !== "string" || p.length === 0)) {
+      fail("input.issueBodyPaths is required (non-empty array of non-empty issue body file paths)");
+    }
+    const notFound = (paths as string[]).filter((p) => !fs.existsSync(p));
+    if (notFound.length > 0) fail(`issue body file not found or unreadable: ${notFound.join(", ")}`);
+    return { phase: v.phase, issueBodyPaths: paths as readonly string[] };
+  }
   if (v.phase !== "acceptance-checks" && v.phase !== "canonical-and-cleanup") {
-    fail('phase must be "acceptance-checks" or "canonical-and-cleanup"');
+    fail('phase must be "acceptance-checks", "canonical-and-cleanup", or "draft-id-residue-report"');
   }
   for (const field of ["repoRoot", "branch"] as const) {
     if (typeof v[field] !== "string" || (v[field] as string).length === 0) {
@@ -398,17 +410,65 @@ function splitLogLines(stdout: string): readonly string[] {
     .filter((line) => line.length > 0);
 }
 
+/** 報告専用呼び出しが検出する未展開の draft 内部 ID（TS-、AG-、RA-、CR- を接頭辞とする 3 桁の連番 ID）。 */
+const DRAFT_ID_TOKEN_PATTERN = /(?<![A-Za-z0-9_-])(?:TS|AG|RA|CR)-\d{3}(?![A-Za-z0-9_-])/g;
+
+/**
+ * 報告専用呼び出し（phase 値 draft-id-residue-report）。入力で渡された Issue 本文ファイルに
+ * 残存する未展開の draft 内部 ID を検出し、検出した ID と所在（ファイル・行）を当該 step の
+ * detail へ反映する。トークン一致（前後が英数字・アンダースコア・ハイフンでない境界）とし、
+ * 改行コード（CRLF）の違いによる検出漏れを出さない。許可リスト・免除台帳は設けない。
+ * 検出 0 件なら pass、1 件以上なら warn（要判断）で、合否の確定は親エージェントが行う。
+ * GitHub I/O、merge、削除、commit 等の副作用は持たない。
+ */
+function runDraftIdResidueReport(input: AcceptDefinitionInput): AcceptDefinitionReport {
+  const issueBodyPaths = input.issueBodyPaths ?? [];
+  if (issueBodyPaths.length === 0) {
+    fail("input.issueBodyPaths is required (non-empty array of non-empty issue body file paths)");
+  }
+  const detections: { id: string; file: string; line: number }[] = [];
+  for (const bodyPath of issueBodyPaths) {
+    let content: string;
+    try {
+      content = fs.readFileSync(bodyPath, "utf-8");
+    } catch (error) {
+      fail(`cannot read issue body file: ${bodyPath} (${String(error)})`);
+    }
+    const lines = content.split("\n");
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index] ?? "";
+      for (const match of line.matchAll(DRAFT_ID_TOKEN_PATTERN)) {
+        detections.push({ id: match[0] ?? "", file: bodyPath, line: index + 1 });
+      }
+    }
+  }
+  return assembleReport(input.phase, [
+    {
+      name: "draft-id-residue-report",
+      status: detections.length > 0 ? "warn" : "pass",
+      detail: {
+        issueBodyPaths: [...issueBodyPaths],
+        detections,
+        detectionCount: detections.length,
+      },
+    },
+  ], {}, [], {});
+}
+
 /** 機械工程を実行し、報告 JSON を返す（省略なし。失敗時は途中結果とともに fail を返す）。 */
 export function runAcceptDefinitionChecks(
   input: AcceptDefinitionInput,
   runner: MechanicalRunner,
 ): AcceptDefinitionReport {
+  if (input.phase === "draft-id-residue-report") {
+    return runDraftIdResidueReport(input);
+  }
   const steps: StepRecord[] = [];
   const warnings: string[] = [];
   const diff: Record<string, unknown> = {};
   const proposal: Record<string, string> = {};
   let deferredTraceabilityObligations: readonly DeferredObligation[] = [];
-  const repoRoot = path.resolve(input.repoRoot);
+  const repoRoot = path.resolve(input.repoRoot ?? "");
 
   if (input.phase === "acceptance-checks") {
     for (const spec of [...(input.integrityGates ?? []), input.overlapGate, input.generateIndexesGate, input.traceabilityGate]) {
@@ -731,10 +791,9 @@ function main(): void {
       process.stdout.write(`${JSON.stringify(outcome.report, null, 2)}\n`);
       process.exit(outcome.ok ? 0 : 1);
     }
-    const normalized: AcceptDefinitionInput = {
-      ...validated,
-      repoRoot: path.resolve(validated.repoRoot),
-    };
+    const normalized: AcceptDefinitionInput = validated.phase === "draft-id-residue-report"
+      ? validated
+      : { ...validated, repoRoot: path.resolve(validated.repoRoot ?? "") };
     const runner: MechanicalRunner = {
       exists(absolutePath) {
         return fs.existsSync(absolutePath);
