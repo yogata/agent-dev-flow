@@ -145,9 +145,8 @@ verification:
     - REQ-061-051
     - REQ-061-052
     - REQ-061-053
+    - REQ-061-055
   src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md:
     - REQ-061-034
     - REQ-061-035
     - REQ-061-040
-  src/common/skills/agentdev-workflow-case-ready/scripts/tests/draft_id_residue_report.test.ts:
-    - REQ-061-055
