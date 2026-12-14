@@ -410,8 +410,8 @@ function splitLogLines(stdout: string): readonly string[] {
     .filter((line) => line.length > 0);
 }
 
-/** 報告専用呼び出しが検出する未展開の draft 内部 ID（TS-、AG-、RA-、CR- を接頭辞とする 3 桁の連番 ID）。 */
-const DRAFT_ID_TOKEN_PATTERN = /(?<![A-Za-z0-9_-])(?:TS|AG|RA|CR)-\d{3}(?![A-Za-z0-9_-])/g;
+/** 報告専用呼び出しが検出する未展開の draft 内部 ID（TS-、AG-、RA-、CR- を接頭辞とする連番 ID。数字の桁数は限定しない）。 */
+const DRAFT_ID_TOKEN_PATTERN = /(?<![A-Za-z0-9_-])(?:TS|AG|RA|CR)-\d+(?![A-Za-z0-9_-])/g;
 
 /**
  * 報告専用呼び出し（phase 値 draft-id-residue-report）。入力で渡された Issue 本文ファイルに
