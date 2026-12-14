@@ -95,9 +95,9 @@ SPLIT 要否の判断は担当エージェントの自律的意味評価で行�
 
 ### 10. test_strategy 3要素完全性
 
-要件doc draft の `test_strategy` セクションに含まれる各項目が、verification（検証手順）、pass_criteria（合格基準）、on_failure（不合格時の処置）の3要素を完全に保持しているか。
+要件doc draft の `test_strategy` セクションに含まれる各項目が、verification（検証手順（検証方法））、pass_criteria（合格基準（反例条件を含む））、対象する合意項目（target_item が参照する条件。成果状態）の3要素を完全に保持しているか。
 
-- **fail**: test strategy 項目のいずれかが3要素のいずれかを欠落している。on_failure（不合格時の処置）を持たない検証項目が test_strategy に含まれている。
+- **fail**: test strategy 項目のいずれかが3要素のいずれかを欠落している。on_failure（不合格時の処置）は、既定の処置（実装を修正して再検証）と異なる特別な処置が必要な場合に限り記載する任意属性であり、その欠落を fail としない。
 - **pass**: `test_strategy` セクションが不在（test strategy を定義しない要件）、または全項目が3要素を完全に保持している。
 
 ### 11. 受け入れ条件存在

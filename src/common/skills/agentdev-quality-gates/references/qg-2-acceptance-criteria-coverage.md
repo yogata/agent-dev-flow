@@ -81,7 +81,7 @@ Epic Issue の場合、テスト戦略が Epic の「対象外」記述と矛盾
 検証手順:
 
 1. Epic 本文（または親 Issue）の「対象外」セクションから対象外事項を抽出する
-2. Issue 本文のテスト戦略項目（verification / pass_criteria / on_failure）を抽出する
+2. Issue 本文のテスト戦略項目（verification / pass_criteria / on_failure〔任意記載〕）を抽出する
 3. テスト戦略項目が対象外事項に依存している、または矛盾する場合を検出する
 4. 矛盾を検出した場合、以下のいずれかの解消を要件定義者に促す:
    - テスト戦略項目の修正（対象外事項に依存しない verification へ変更）
@@ -100,7 +100,7 @@ execution contract 確定を支援するため、artifact-specific quality contr
 検証項目:
 
 - (a) 変更予定成果物から導出される全ての必須品質能力が test strategy へ反映されていること
-- (b) 各 test strategy 項目が3要素（verification、pass_criteria、on_failure）を持つこと
+- (b) 各 test strategy 項目が3要素（条件（成果状態）、検証方法、合格条件（反例条件を含む））を持つこと。不合格時の処置（on_failure）は、既定の処置（修正して再検証）と異なる特別な処置が必要な場合に限った任意記載とし、その欠落を不合格としないこと
 - (c) 完了条件が成果状態であり、必須品質能力の呼出自体が完了状態とされていないこと
 
 適用範囲:

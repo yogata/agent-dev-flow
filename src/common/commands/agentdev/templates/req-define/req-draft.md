@@ -85,15 +85,15 @@ operation_units:
     issue_policy: single        # single / epic
 result: {}                  # case-open / case-ready / case-revise が書き戻す。req-define は空を出力
 
-# test_strategy: 各合意項目（AG-*）の検証方法。各項目は3要素（verification / pass_criteria / on_failure）を必須とする
+# test_strategy: 各合意項目（AG-*）の検証方法。各項目は3要素（条件（成果状態）・検証方法・合格条件（反例条件を含む））を必須とし、on_failure は任意要素（既定の処置と異なる特別な処置が必要な場合のみ記載）とする
 test_strategy:
   - id: TS-{NNN}                 # TS-NNN（3桁ゼロ埋め連番）
-    target_item: AG-{NNN}        # agreed_items の id（AG-*）への参照
-    verification: |            # 検証手順
+    target_item: AG-{NNN}        # agreed_items の id（AG-*）への参照（条件。参照先の合意項目が示す成果状態）
+    verification: |            # 検証手順（検証方法）
       {検証手順の本文}
-    pass_criteria: |           # 合格基準
+    pass_criteria: |           # 合格基準（反例条件を含む）
       {合格基準の本文}
-    on_failure: |              # 不合格時の処置（fix-and-reverify / record-in-findings の選択理由を含む）
+    on_failure: |              # 不合格時の処置（任意。既定の処置と異なる特別な処置が必要な場合のみ記載。fix-and-reverify / record-in-findings の選択理由を含む）
       {不合格時の処置の本文}
 
 # realization_actions: 実現面の変更方針（正規所有責務、変更すべき実現面、変更意図、検証との対応）を記録する（実現面変更方針の構造化ハンドオフ契約）。optional soft-contract
