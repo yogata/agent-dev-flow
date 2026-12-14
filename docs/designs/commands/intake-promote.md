@@ -88,7 +88,7 @@ intake-promote は採用 item を採用済み成果物（promoted artifact）へ
 
 ### 部分自律確定の実行手順
 
-同一実行内に自律確定可能な項目とユーザー判断必要な項目が混在する場合、未決項目に依存しない項目を先行確定し、ユーザー判断必要な項目のみ HITL 対象とする（REQ-096-005/006）。
+部分自律確定の共通原則（未決項目に依存しない項目の先行確定とユーザー判断必要項目のみの HITL 対象化、REQ-096-005/006）は [responsibility-boundaries.md](../foundations/responsibility-boundaries.md)「人間判断への引き上げ条件（REQ-096-005 の8要素）」を参照する。
 
 ### 自律確定項目の結果・主要根拠・HITL不要理由の報告形式
 
