@@ -369,7 +369,8 @@ soft contract（生成元側標準）であり、LLM 推論経由で消費され
 
 ### test_strategy
 
-- on_failure（不合格時の処置）を持たない検証項目は test_strategy に含めないこと
+- 各検証項目は3要素（条件（成果状態）、検証方法、合格条件（反例条件を含む））を必須として構成する
+- on_failure（不合格時の処置）は、既定の処置（実装を修正して再検証）と異なる特別な処置が必要な場合に限り記載する任意要素とする。on_failure を欠く項目の不合格時の処置は既定の処置とする
 - 項目識別子: TS-NNN 形式（NNNは3桁ゼロ埋め連番）
 - on_failure アクション種別: fix-and-reverify（実装を修正して再検証）/ record-in-findings（Findings に out-of-scope として記録）
 

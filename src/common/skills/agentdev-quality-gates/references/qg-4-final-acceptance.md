@@ -99,14 +99,14 @@ PR の CI が全て通過しているか。
 
 ### 6. test strategy 処理完了
 
-Issue 本文のテスト戦略セクションに含まれる全 test strategy 項目（verification / pass_criteria / on_failure の3要素構造）が処理済みであることを確認する。
+Issue 本文のテスト戦略セクションに含まれる全 test strategy 項目（条件（成果状態）・検証方法・合格条件（反例条件を含む）の3要素構造）が処理済みであることを確認する。
 各項目は「合格」（pass_criteria を満たす）または PR 本文の `## Findings / Capture候補` セクションへの Findings 記録（record-in-findings）のいずれかに分類されていること。
 
 - **fail**: 未処理の test strategy 項目が残る。構造化エラーで停止（case-close の完了条件評価専任責務）。未処理項目が残る場合は完了扱いとしない。
 - **pass**: 全項目が合格または Findings 記録済み。
 - **N/A**: Issue 本文にテスト戦略セクションが存在しない場合（旧形式 Issue 等）。本観点は skip する。
 
-> **前提**: test strategy 項目の検証、不合格時処置（fix-and-reverify / record-in-findings）、全項目処理までの反復は case-run の実行担当サブエージェントが実施する。
+> **前提**: test strategy 項目の検証、不合格時処置（on_failure の記載がない項目は実装修正して再検証〔fix-and-reverify〕を既定とし、記載がある項目は記載に従う。fix-and-reverify / record-in-findings）、全項目処理までの反復は case-run の実行担当サブエージェントが実施する。
 > QG-4 はその処理結果（PR 本文の Findings 記録を含む）を最終確認する。
 
 ### 7. 機械横断是正向け完了判定

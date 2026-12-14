@@ -61,6 +61,8 @@ implementation:
     - REQ-061-047
     - REQ-061-048
     - REQ-061-054
+    - REQ-061-055
+    - REQ-061-056
     - REQ-083-001
     - REQ-083-003
     - REQ-096-002
@@ -118,11 +120,14 @@ implementation:
     - REQ-061-051
     - REQ-061-052
     - REQ-061-053
+    - REQ-061-055
   src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md:
     - REQ-061-035
     - REQ-061-040
     - REQ-061-043
     - REQ-061-052
+    - REQ-061-055
+    - REQ-061-056
 verification:
   src/common/skills/agentdev-workflow-case-ready/SKILL.md:
     - REQ-017-025
@@ -140,6 +145,7 @@ verification:
     - REQ-061-051
     - REQ-061-052
     - REQ-061-053
+    - REQ-061-055
   src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md:
     - REQ-061-034
     - REQ-061-035

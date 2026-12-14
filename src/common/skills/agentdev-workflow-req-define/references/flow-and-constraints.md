@@ -36,7 +36,7 @@ req-define 実行全体に適用される共通制約である。
 - **人間判断と委譲された裁量の分離**: 人間に留保された判断（新しい目的、価値、優先順位、対象範囲、外部契約、受け入れ条件の確定を要するもの）は壁打ち対話で確定し、合意済み要件の draft-data への構造化、関連文書の探索、テンプレート準拠の整形等は委譲された裁量として処理する
 - **実現面確定の先送り禁止**: 実現面（正規所有責務を持つ既存実体・成果物）と Design 面の両面を分析し、どの実現面を変更すべきかの確定を後続工程へ先送りしない。コードレベルの作業計画は後続工程の責務とする
 - **実現面の変更方針の出力**: 実現面の変更がある場合は、正規所有責務、変更すべき実現面、変更意図、検証との対応を `realization_actions` セクションへ構造化して出力する。`realization_actions` は `artifact_actions` と分離した独立構造とし、成果物種別を固定 enum としないドメイン中立契約とする
-- **Design 操作の分離**: Design 分離基準に該当する要件行は `artifact_actions`（`artifact: design`）へ分離する（安定契約例外は除く）。test strategy 項目は verification（検証手順）・pass_criteria（合格基準）・on_failure（不合格時の処置）の3要素を欠落なく持ち、欠落項目は保存前に品質ゲート fail として扱う
+- **Design 操作の分離**: Design 分離基準に該当する要件行は `artifact_actions`（`artifact: design`）へ分離する（安定契約例外は除く）。test strategy 項目は条件（成果状態）・検証方法・合格条件（反例条件を含む）の3要素を欠落なく持ち、欠落項目は保存前に品質ゲート fail として扱う。on_failure（不合格時の処置）は、既定の処置（実装を修正して再検証）と異なる特別な処置が必要な場合に限り記載する任意要素であり、その欠落を fail としない
 - **探索対象の限定**: 探索対象は、明示入力ファイル・要件文書の参照・変更影響候補抽出と Decision 判断に必要な限定探索の3経路に限定する。限定探索範囲の定義は [steps-requirement-development.md](steps-requirement-development.md)「変更影響候補抽出」節を参照し、探索範囲を広げない
 - **関連ドキュメントの特定**: 関連ドキュメントの特定（探索サブエージェントへの委譲を含む）は本スキルが担い、ユーザーへの個別ファイル列挙の依頼は省く
 - **draft-data 形式**: 出力は構造化 `draft-data`（`# draft-data` fenced YAML block）。`operation_units` を出力し、`execution_groups` は出力しない。`workflow_route` は派生値として保存しない（後続工程の分岐は `artifact_actions` の存在で決定）

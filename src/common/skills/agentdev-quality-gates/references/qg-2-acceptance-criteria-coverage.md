@@ -81,7 +81,7 @@ Epic Issue の場合、テスト戦略が Epic の「対象外」記述と矛盾
 検証手順:
 
 1. Epic 本文（または親 Issue）の「対象外」セクションから対象外事項を抽出する
-2. Issue 本文のテスト戦略項目（verification / pass_criteria / on_failure）を抽出する
+2. Issue 本文のテスト戦略項目（verification / pass_criteria / on_failure〔任意記載〕）を抽出する
 3. テスト戦略項目が対象外事項に依存している、または矛盾する場合を検出する
 4. 矛盾を検出した場合、以下のいずれかの解消を要件定義者に促す:
    - テスト戦略項目の修正（対象外事項に依存しない verification へ変更）
@@ -100,7 +100,7 @@ execution contract 確定を支援するため、artifact-specific quality contr
 検証項目:
 
 - (a) 変更予定成果物から導出される全ての必須品質能力が test strategy へ反映されていること
-- (b) 各 test strategy 項目が3要素（verification、pass_criteria、on_failure）を持つこと
+- (b) 各 test strategy 項目が3要素（条件（成果状態）、検証方法、合格条件（反例条件を含む））を持つこと。不合格時の処置（on_failure）は、既定の処置（修正して再検証）と異なる特別な処置が必要な場合に限った任意記載とし、その欠落を不合格としないこと
 - (c) 完了条件が成果状態であり、必須品質能力の呼出自体が完了状態とされていないこと
 
 適用範囲:
@@ -143,6 +143,8 @@ Epic flow（マルチREQ/ 単一REQ Epic）の場合:
 ## 委譲接続点
 
 サブエージェントは完了条件候補、必達要件 mapping 候補、網羅性の疑義のみを返し、親エージェントが pass/warn/fail を確定して Issue 本文の確定と作成を行う（SKILL.md「委譲接続点の尊重」）。具体的な委譲接続点は case-ready の検証ゲート（STEP-6）を参照。
+
+**Epic の子 Issue 分割時のみの独立検証委譲**: Epic（子 Issue を 1 件以上持つ構成）では、case-ready の検証ゲート（STEP-6）で QG-2 判定に先立ち、その検証を Issue 本文の作成者とは別の読取専用サブエージェント（実行主体分類: subagent）へ委譲する。委譲の入力は最新の合意済み draft（削除前）と作成済み Epic・子 Issue 本文の読み戻し結果の 2 点に限定し、合意内容の原本は削除前の draft に限定する。委譲先の検証の観点は必須受け入れ義務の欠落・縮小・反転、対象範囲の勝手な狭め込み、完了条件の到達可能性・前提矛盾の 3 点に限定する。サブエージェントは候補と根拠のみを返し、QG-2 全観点の判定と最終の pass / fail の確定（結果状態 pass / warn / fail の確定を含む）は親エージェントが行う（前段の「委譲接続点の尊重」を維持し、QG-2 自体を委譲・縮小しない。観点1〜9 の判定基準は本委譲で変更しない）。子 Issue を持たない Standard Case では委譲を行わず親エージェントが直接判定する。合意済み draft を取得できない場合、委譲を起動できない場合、返却 status が partial の場合は、独立検証が実行されないか完結していないものとして QG-2 の判定を実施せず、判定が実行されなかった場合の既存契約（case-ready を完了として扱わない）に従う。委譲時最小契約（inputs、side_effect_boundary、output_contract、capture_handoff）と入力の受け渡しの固有手順は case-ready の readiness-and-cleanup STEP-6 節を参照する。
 ## 責務境界
 
 - QG-2 は**判定のみ**行う。判定の実行と ready 遷移は case-ready コマンドの責務。判定の結果は工程の記録コメント（または報告 JSON）へ残す。

@@ -188,7 +188,7 @@ project 固有の判断知識は、利用者承認を経て backlog-review が�
 
 - change（変更差分）から case-specific risk を導出する（本節）
 - 各 case-specific risk から検証義務（verification obligation）を導く
-- 検証義務を test strategy 項目（verification / pass_criteria / on_failure の3要素）へ投影する
+- 検証義務を test strategy 項目（条件（成果状態）・検証方法・合格条件（反例条件を含む）の3要素。on_failure は任意）へ投影する
 - 投影先は test strategy であり、投影完全性の検査は QG-1（リスク→test strategy 投影完全性検査）が担う
 
 ### 構成変更とタスク依存の相互作用確認
@@ -253,7 +253,7 @@ production-equivalent verification の完了時点（case-run/case-close）の�
 
 ### test strategy 定義への適用
 
-test strategy 定義工程は、本基準による質判定の結果を test strategy 項目（verification / pass_criteria / on_failure の3要素）へ反映する。
+test strategy 定義工程は、本基準による質判定の結果を test strategy 項目（条件（成果状態）・検証方法・合格条件（反例条件を含む）の3要素。on_failure は任意）へ反映する。
 適用点は req-define STEP-4「test strategy 定義」であり、定義自体の原本は本節である。
 
 ## チェックボックス品質基準

@@ -1,6 +1,6 @@
 {
   "recordedPurpose": "B1-1 (Issue #4014 / DEL-4014-1) pre-change characterization of the 3 gate entry scripts (TS-001)",
-  "recordedAt": "2026-12-06T14:11:45.340Z",
+  "recordedAt": "2026-12-14T18:00:06.936Z",
   "gateEntryOutcomes": {
     "prepare_definition_pr": {
       "p-1-validate-input-valid": {
@@ -63,7 +63,7 @@
       "a-3-validate-input-bad-phase": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: phase must be \"acceptance-checks\" or \"canonical-and-cleanup\"\n"
+        "stderr": "error: phase must be \"acceptance-checks\", \"canonical-and-cleanup\", or \"draft-id-residue-report\"\n"
       },
       "a-4-invalid-json": {
         "exitCode": 1,
