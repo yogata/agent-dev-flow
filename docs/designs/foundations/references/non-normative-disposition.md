@@ -11,7 +11,7 @@ updated: "2026-12-03"
 
 ## 恒久基準と非規範情報の整理
 
-恒久基準（Decision、REQ、Design）と非規範情報（移行情報、内部実装方式、fixture、regex、未宣言 reference、draft Design、移行証跡、リリース証跡）を整理するための 6 処置モデルを定義する。処置の実行は inspect-docs / inspect-skills / 専用の cleanup 作業で行い、本節はモデルと契約を所有する。採用済み成果物の恒久契約適格性判定にも本モデルの 6 処置を適用し、昇格前判定の変更種別分類は [document-type-responsibilities.md](../../responsibilities/document-type-responsibilities.md)「learning/intake 由来変更の変更種別分類」が所有する。
+恒久基準（Decision、REQ、Design）と非規範情報（移行情報、内部実装方式、fixture、regex、未宣言 reference、draft Design、移行証跡、リリース証跡）を整理するための 6 処置モデルを定義する。処置の実行は inspect-docs / inspect-skills / 専用の cleanup 作業で行い、本節はモデルと契約を所有する。採用済み成果物の恒久契約適格性判定にも本モデルの 6 処置を適用し、昇格前判定の変更種別分類は [classification-propagation.md](../../responsibilities/references/classification-propagation.md)「分類根拠伝播契約」（配置判断は [req-writing-criteria.md](../../responsibilities/references/req-writing-criteria.md)「learning/intake 由来変更の分類と REQ 拡張の判定」）が所有する。
 
 ### 対象カテゴリと識別子
 
