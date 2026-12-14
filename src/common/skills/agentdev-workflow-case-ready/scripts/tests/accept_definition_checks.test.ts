@@ -742,7 +742,7 @@ describe("報告専用呼び出し（draft-id-residue-report）", () => {
   });
 
   test("正規 REQ 行本文の引用形と範囲形も抑制せず報告する", () => {
-    const bodyPath = writeBody("quote.md", "REQ-061-055 に対応: 「TS-123 を報告すること」という引用文\n範囲: TS-001..TS-003\n");
+    const bodyPath = writeBody("quote.md", "対象要件に対応: 「TS-123 を報告すること」という引用文\n範囲: TS-001..TS-003\n");
     const report = runAcceptDefinitionChecks(residueInput([bodyPath]), noIoRunner());
     const step = residueStep(report);
     expect(step.status).toBe("warn");
