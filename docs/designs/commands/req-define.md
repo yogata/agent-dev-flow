@@ -2,7 +2,7 @@
 title: req-define Design
 status: accepted
 created: 2026-06-21
-updated: "2026-11-21"
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(implementation): REQ-008-018, REQ-008-019, REQ-008-020, REQ-008-021, REQ-008-023, REQ-008-024, REQ-008-025, REQ-008-026, REQ-008-027, REQ-008-028, REQ-008-029, REQ-008-030, REQ-008-031, REQ-008-034, REQ-008-035, REQ-008-038, REQ-008-039, REQ-008-040, REQ-008-042, REQ-008-043, REQ-008-044, REQ-008-045, REQ-008-046, REQ-008-050, REQ-008-051, REQ-008-054, REQ-008-058, REQ-008-059 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
@@ -148,15 +148,15 @@ req-define の探索・影響調査（コードベース探索、要件・設計
 詳細は references/req-impact-determination.md を参照（遅延読み込み）。
 ## draft-data test_strategy フィールドスキーマ
 
-要件定義で test_strategy を定義する場合、各項目を次の5属性で YAML に直列化する。
+要件定義で test_strategy を定義する場合、各項目を次の5属性で YAML に直列化する（必須属性は id、条件（成果状態）、検証方法、合格条件（反例条件を含む）の 4 つ〔`id`、`target_item`、`verification`、`pass_criteria`〕であり、`on_failure` は任意属性とする）。
 
 | 属性 | 型 | 形式・意味 |
 |------|------|---------|
 | id | string | `TS-NNN` 形式（NNN は3桁ゼロ埋め連番） |
-| target_item | string | `AG-*` への参照 |
-| verification | string | 検証手順 |
-| pass_criteria | string | 合格基準 |
-| on_failure | string | 不合格時の処置 |
+| target_item | string | `AG-*` への参照（条件。参照先の合意項目が示す成果状態） |
+| verification | string | 検証手順（検証方法） |
+| pass_criteria | string | 合格基準（反例条件を含む） |
+| on_failure | string | 不合格時の処置（任意。既定の処置と異なる特別な処置が必要な場合のみ記載） |
 
 ```yaml
 test_strategy:
@@ -166,11 +166,11 @@ test_strategy:
       検証手順の記述
     pass_criteria: |
       合格基準の記述
-    on_failure: |
+    on_failure: |          # 任意属性（既定の処置と異なる特別な処置が必要な場合のみ記載）
       不合格時の処置の記述
 ```
 
-`on_failure` は必須とし、アクション種別は `fix-and-reverify`（実装を修正して再検証する。修正可能な実装不良の場合）または `record-in-findings`（Findings に out-of-scope として記録する。スコープ外または修正困難な事象の場合）とする。
+`on_failure` は、既定の処置（実装を修正して再検証する）と異なる特別な処置が必要な場合に限り記載する任意属性とする。`on_failure` を欠く項目の不合格時の処置は既定の処置とし、記載する場合のアクション種別は既存の2値（`fix-and-reverify`（実装を修正して再検証する。修正可能な実装不良の場合）、`record-in-findings`（Findings に out-of-scope として記録する。スコープ外または修正困難な事象の場合））とする。
 
 ## artifact_actions 生成
 
@@ -230,7 +230,7 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 ## 検証観点
 
 - QG-1（Definition Integrity Gate）: 定義完全性ゲートで要件doc構造的完全性を検証（REQ/Design 分類、Decision ゲート、チェックボックス測可能性、必須フィールド完全性、artifact_actions 構成妥当性）
- - test_strategy 3要素完全性検査: 各 test strategy 項目が verification（検証手順）、pass_criteria（合格基準）、on_failure（不合格時の処置）の3要素を完全に保持すること。いずれかが欠落する項目を検出した場合、fail とする
+ - test_strategy 3要素完全性検査: 各 test strategy 項目が verification（検証手順（検証方法））、pass_criteria（合格基準（反例条件を含む））、対象する合意項目（target_item が参照する条件。成果状態）の3要素を完全に保持すること。いずれかが欠落する項目を検出した場合、fail とする。on_failure（不合格時の処置）は任意属性であり、その欠落を fail としない
 - チェックボックス品質基準: `agentdev-workflow-req-define` に従い測定可能で一意
 - artifact_actions 構成: REQ/Decision/Design 別 action が適切に統合されているか
 - OU 構造検証: 要件doc確認工程で ou_id、operation、target_req/target_design、depends_on、result 整合性

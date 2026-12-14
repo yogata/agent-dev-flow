@@ -2,7 +2,7 @@
 title: `agentdev-quality-gates` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-12-06
+updated: 2026-12-15
 ---
 <!-- ADF-COVERS(implementation): REQ-007-001, REQ-007-003, REQ-007-004, REQ-007-005, REQ-060-005 -->
 <!-- ADF-COVERS(design): REQ-007-014, REQ-007-015, REQ-060-005 -->
@@ -52,8 +52,8 @@ QG-2 は REQ-017 execution contract 確定を支援するため、次の検証�
 
 (a) 変更予定成果物から導出される全ての必須品質能力が test strategy へ反映されていること。
     対応表は artifact-quality-control-routing Design を正とする。
-(b) 各 test strategy 項目が3要素（verification、pass_criteria、on_failure）を持つこと
-    （REQ-008-048 の維持）。
+(b) 各 test strategy 項目（Issue 本文では完了条件の検証項目）が、条件（成果状態）、検証方法、合格条件（反例条件を含む）の3要素を持つこと。不合格時の処置（on_failure）は、既定の処置（修正して再検証）と異なる特別な処置が必要な場合に限った任意記載とし、その欠落を不合格としないこと
+    （REQ-008-048、REQ-008-049 に準拠）。
 (c) 完了条件が成果状態であり、必須能力の呼出自体が完了状態とされていないこと
     （AG-002、REQ-017-003）。
 

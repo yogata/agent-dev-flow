@@ -2,7 +2,7 @@
 title: case-ready Design
 status: accepted
 created: 2026-09-14
-updated: "2026-12-03"
+updated: "2026-12-15"
 ---
 
 <!-- ADF-COVERS(design): REQ-021-024 -->
@@ -13,6 +13,8 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-061-010, REQ-061-019, REQ-061-021, REQ-061-038, REQ-061-023, REQ-061-029, REQ-061-030, REQ-061-033, REQ-061-034, REQ-061-035, REQ-061-039, REQ-061-040, REQ-061-047, REQ-061-048, REQ-061-049, REQ-061-050, REQ-061-051, REQ-061-052, REQ-035-012, REQ-035-018 -->
 <!-- ADF-COVERS(design): REQ-061-053（cleanup skippedPaths 報告の永続化漏れ明示設計） -->
 <!-- ADF-COVERS(design): REQ-061-054（QG-2 判定の実行と記録の case-ready 接続設計） -->
+<!-- ADF-COVERS(design): REQ-061-055（QG-2 判定に先立つ未展開 draft 内部 ID 残存の報告専用呼び出し設計） -->
+<!-- ADF-COVERS(design): REQ-061-056（Epic 限定の QG-2 独立検証委譲設計） -->
 <!-- ADF-COVERS(design): REQ-061-041, REQ-061-042, REQ-017-021, REQ-017-022, REQ-017-023, REQ-017-024, REQ-017-025, REQ-061-043, REQ-061-044, REQ-061-045, REQ-061-046, REQ-030-023 -->
 <!-- ADF-COVERS(implementation): REQ-103-014 -->
 
@@ -96,15 +98,18 @@ case-ready の機械工程（設計PRの忠実性・整合性・品質検査の�
 - canonical 再取得の fetch・ff-only merge が失敗した場合は、ローカル main と origin/main の分岐の有無（ahead/behind の件数とコミット一覧）を検出し、報告 JSON の該当 step detail へ反映する。script は分岐を自動解消せず、解消は agentdev-git-worktree の「Squash merge 後分岐ハンドリング手順」（git-common-procedures.md）に従う（REQ-061-052）。同手順の処理分岐（完全重複・部分重複・独立変更）と case-close STEP-4-3 からの既存参照を変更しない
 - 報告 JSON には検査結果、再生成差分、警告、提案する Issue/PR 本文を含め、モデルは報告 JSON の意味レビューと agentdev_gh による I/O 実行のみを担う
 - workflow skill 参照文面は script 呼び出しと報告 JSON 解釈へ置き換えて短縮する
+- QG-2 の判定に先立つ報告専用の呼び出しを設ける。呼び出し単位は phase 値で表現し、受入検査 script（accept_definition_checks）の phase の値域に報告専用の呼び出しを識別する 1 値（draft-id-residue-report）を追加する（終了コード、報告 JSON の上位キー、step の status 値域は変えない）。この呼び出しの必須入力は Issue 本文ファイルのパス（issueBodyPaths。Root Case〔Epic〕本文と子 Issue 本文。Standard Case では Root Case 本文のみ。agentdev_gh による読み戻し結果をファイル経由で渡す）に限定し、既存の受入検査と削除の各呼び出しの入力検証と入出力契約は変えない。Issue 本文ファイルの指定がない呼び出しと、読取不能・不在のパスを含む呼び出しは入力検証で拒否する（検出 0 件の成功扱いにしない）。検出は未展開の draft 内部 ID（TS-、AG-、RA-、CR- を接頭辞とする 3 桁の連番 ID）のトークン一致（前後が英数字・アンダースコア・ハイフンでない境界を持つ一致）とし、改行コード（CRLF）の違いによる検出漏れを出さない。検出した ID と所在（ファイル・行）を報告 JSON の当該 step の detail へ反映する。GitHub I/O、merge、削除、commit などの副作用を持たない。当該 step の status は検出件数 0 なら pass、1 件以上なら warn（終了コード 2・要判断）とし、合否の確定は親エージェントが QG-2 判定で行う。検出を未展開と判別した場合は Issue 本文を修正した上でこの呼び出しを再度実行して解消を確認し、正規成果物（REQ 行本文・Design 見出し）の引用と判別した場合はその出典と根拠を QG-2 の記録へ残す（許可リストや免除台帳は設けない）。新規の品質ゲート、終了コード、報告 JSON の上位キー、step の status 値域、結果状態は追加しない
 
 ## QG-2 判定の実行と記録（REQ-061-054）
 
 case-ready は受入検査において QG-2（Acceptance Criteria Coverage）の判定を実行する。判定基準の正は agentdev-quality-gates が所有する Gate レベルの合否基準（SKILL.md）と QG-2 の観点別の判定基準（QG-2 reference）であり、本 Design は配置・実行・記録の接続を所有する（観点1〜5・7〜9 の機械化は対象外）。
 
 - 配置: QG-2 の配置は case-ready に確定する（quality-gate-model Design の対象遷移「ready 遷移時の execution structure 確定」と一致する。case-open Design の配置の記述も同一の確定に従う）
-- 実行: 検証ゲート（STEP-6）で QG-2 の判定を実行する。観点6（数値閾値到達可能性検証）には、その案件が作る・変更する成果物との整合性の確認（完了条件の検証手順に書かれた grep 系のコマンドを、確定済みの成果物に対して事前に実行する検査を含む）を含める
+- 実行: 検証ゲート（STEP-6）で QG-2 の判定を実行する。観点6（数値閾値到達可能性検証）には、その案件が作る・変更する成果物との整合性の確認（完了条件の検証手順に書かれた grep 系のコマンドを、確定済みの成果物に対して事前に実行する検査を含める）を含める
 - 記録: 判定の結果（pass / warn / fail と検出理由）を工程の記録コメント（または報告 JSON）へ残す。判定が実行されなかった場合は case-ready を完了として扱わない（ready へ遷移させない）
 - 判定の区別（観点6）: 追跡対象全体で語が0件であることを要求しながら必須の成果物が要求する語を含む構成は不合格とする。対象の範囲（.github 配下など）が明示された0件という要求で、成果物に経緯として語を記載する構成は合格とする
+- **実行主体（Epic の場合）**: Epic が子 Issue を 1 件以上持つ構成では、検証ゲート（STEP-6）の QG-2 判定に先立ち、Issue 本文の作成者とは別の読取専用サブエージェントへ独立検証を委譲する。委譲の入力は最新の合意済み draft（削除前）と作成済み Epic・子 Issue 本文の読み戻し結果の 2 点に限定し、合意内容の原本は削除前の draft に限定する。委譲先の検証の観点は必須受け入れ義務の欠落・縮小・反転、対象範囲の勝手な狭め込み、完了条件の到達可能性・前提矛盾の 3 点に限定する。サブエージェントは候補と根拠のみを返し、QG-2 全観点の判定と最終の pass / fail の確定（QG-2 の結果状態 pass / warn / fail の確定を含む）は親エージェントが行う（agentdev-quality-gates の「委譲接続点の尊重」に同じ）。合意済み draft を取得できない場合、委譲を起動できない場合、または返却 status が partial の場合は、独立検証が実行されないか完結していないものとして QG-2 の判定を実施せず、判定が実行されなかった場合の既存契約（case-ready を完了として扱わない）に従い停止理由を報告する。子 Issue を持たない Standard Case では委譲せず親エージェントが判定する
+- **委譲契約（Epic の場合）**: 実行主体分類は subagent（読取専用。委譲契約と観点は case-ready が組み立て、判定基準は agentdev-quality-gates が所有する）とし、委譲時最小契約は次のとおり。inputs: scope は合意内容の原本（最新の合意済み draft〔削除前〕）と作成済み Epic・子 Issue 本文の読み戻し結果の 2 点、constraints は agentdev-quality-gates の QG-2 判定基準と上記 3 観点。side_effect_boundary: allowed は read_files、inspect_content、return_summary、return_evidence、forbidden は file_write、issue_pr_update、commit、push、user_confirmation。output_contract: status（pass / warn / fail / partial）、summary、evidence（根拠となる Issue 本文の箇所）、parent_decision_required、side_effects: none。capture_handoff: intake_candidates、learning_candidates（保存は親エージェントが判断する）。親エージェントは返却された status と候補・根拠を QG-2 判定の入力として取込み、返却 status を含めて判定結果を記録する
 
 ## 受入検査入力と実行証拠の接続
 
