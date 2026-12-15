@@ -126,5 +126,5 @@ stage 再構成規則の原本は case-auto Design「ドラフト間並列実行
 
 ## 関連 Capability Skill とガードレール
 
-- `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）。integrity checker skill（repo 固有）: check_distribution_boundary.ts（--profile source / --profile link）、generate_indexes.ts
+- `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）。integrity checker skill（repo 固有）: check_distribution_boundary.ts（--profile source / --profile link）
 - 不変条件（単一 Issue のみ処理、委譲1件の実装実行委譲。blocked/failed の SSoT は Issue コメント、completed の SSoT は PR 本文。verify-only closure では検証証跡は SSoT コメントへ記録し carrier commit を作成しない。

@@ -761,11 +761,9 @@ function New-MechanicalStepProbeInput {
                 baseRef = 'origin/main'
                 rootCaseId = '#0'
                 definitionEdits = @(@{ path = 'docs/designs/local/probe.md'; oldText = 'old'; newText = 'new' })
-                requiresIndexRegeneration = $false
                 stagePaths = @('docs/designs/local/probe.md')
                 commitMessage = 'probe'
                 traceabilityReqIds = @($probeReqId)
-                generateIndexesGate = @{ name = 'generate_indexes'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot }
                 checkIntegrityGate = @{ name = 'check_integrity'; command = 'bun'; args = @('run', (Join-Path $RepoRoot 'src/common/skills/repo-agentdev-integrity/scripts/cli.ts'), '--root', $RepoRoot); cwd = $RepoRoot }
                 traceabilityGate = @{ name = 'traceability-check'; command = 'bun'; args = @($traceChecker, '--root', $RepoRoot, '--req', $probeReqId); cwd = $RepoRoot }
             }
@@ -779,7 +777,6 @@ function New-MechanicalStepProbeInput {
                 integrityGates = @(@{ name = 'integrity-check'; command = 'bun'; args = @($traceChecker, '--workflow', 'design-save', '--root', $RepoRoot); cwd = $RepoRoot })
                 traceabilityGate = @{ name = 'traceability-check'; command = 'bun'; args = @($traceChecker, '--root', $RepoRoot, '--req', $probeReqId); cwd = $RepoRoot }
                 overlapGate = @{ name = 'overlap-cross-check'; command = 'bun'; args = @($crossDepScript, '--input', (Join-Path $ProbeDir 'cross-dependency.json'), '--root', $RepoRoot); cwd = $RepoRoot }
-                generateIndexesGate = @{ name = 'generate_indexes'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot }
             }
         }
         'close_mechanical_steps' {
@@ -790,7 +787,6 @@ function New-MechanicalStepProbeInput {
                 branch = 'fix/issue-0'
                 prNumber = 1
                 issueBodyPath = (Join-Path $ProbeDir 'issue-body.md')
-                generateIndexesGate = @{ name = 'generate_indexes'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot }
                 traceabilityGate = @{ name = 'traceability-check'; command = 'bun'; args = @($traceChecker, '--root', $RepoRoot, '--req', $probeReqId); cwd = $RepoRoot }
                 integrityGates = @(@{ name = 'full-integrity-suite'; command = 'bun'; args = @($traceChecker); cwd = $RepoRoot })
                 contractStateCheck = @{ contractStatePaths = @('.agentdev/backlog/learning/inbox/'); approvalEntries = @() }

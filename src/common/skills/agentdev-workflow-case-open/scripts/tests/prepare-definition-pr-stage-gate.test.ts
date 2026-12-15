@@ -58,11 +58,9 @@ function input(): PrepareDefinitionPrInput {
     baseRef: "origin/main",
     rootCaseId: "#3653",
     definitionEdits: [{ path: "REQ.md", oldText: "old", newText: "new" }],
-    requiresIndexRegeneration: true,
     stagePaths: ["REQ.md"],
     commitMessage: "docs(definition): Case #3653",
     traceabilityReqIds: [TARGET_REQ_ID],
-    generateIndexesGate: gate("generate_indexes"),
     checkIntegrityGate: gate("check_integrity"),
     traceabilityGate: gate("traceability-check"),
   };

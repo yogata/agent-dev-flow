@@ -122,13 +122,11 @@ describe("runner-level characterization: prepare_definition_pr", () => {
       "gate-availability",
       "worktree-create",
       "definition-edit",
-      "generate_indexes",
       "stage-and-commit",
       "check_integrity",
       "traceability-check",
     ]);
     expect(gateCalls.map((call: { gate: string }) => call.gate)).toEqual([
-      "generate_indexes",
       "check_integrity",
       "traceability-check",
     ]);
@@ -186,13 +184,11 @@ describe("runner-level characterization: accept_definition_checks", () => {
       "gate-availability",
       "definition-acceptance-checks",
       "overlap-cross-check",
-      "autogen-regeneration-diff",
       "traceability-check",
     ]);
     expect(gateCalls.map((call: { gate: string }) => call.gate)).toEqual([
       "check_integrity",
       "overlap-cross-check",
-      "generate_indexes",
       "traceability-check",
     ]);
     expect(report.result.exitCategory).toBe("success");

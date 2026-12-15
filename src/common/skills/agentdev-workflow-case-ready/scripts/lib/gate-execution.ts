@@ -7,7 +7,6 @@ export {
   buildGateEvidence,
   buildKnownCheckIntegritySpec,
   buildKnownGateArgContracts,
-  buildKnownGenerateIndexesSpec,
   buildKnownOverlapCheckSpec,
   buildKnownTraceabilityCheckSpec,
   buildKnownWorkflowIntegrityGateSpec,

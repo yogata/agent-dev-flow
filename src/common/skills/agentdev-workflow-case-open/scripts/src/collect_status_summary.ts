@@ -122,8 +122,8 @@ export function parseArgs(argv: string[]): { args: CliArgs } | { error: string }
   if (
     args.issuesArgs !== null &&
     (args.issuesArgs.length < 2 ||
-      !GH_READ_RESOURCES.has(args.issuesArgs[0]) ||
-      !GH_READ_ACTIONS.has(args.issuesArgs[1]))
+      !GH_READ_RESOURCES.has(args.issuesArgs[0] ?? "") ||
+      !GH_READ_ACTIONS.has(args.issuesArgs[1] ?? ""))
   ) {
     return {
       error: `--issues-args allows only read subcommands (issue/pr x list/view), got: ${args.issuesArgs.join(" ")}`,

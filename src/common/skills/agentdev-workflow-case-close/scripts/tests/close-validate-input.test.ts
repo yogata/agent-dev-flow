@@ -14,7 +14,6 @@ function consumerFixture(): CloseMechanicalInput {
   return {
   phase: "pre-merge", worktreeRoot: ".worktrees/x", repoRoot: cwd, branch: "fix/issue-9", prNumber: 9,
   issueBodyPath: "body.md",
-  generateIndexesGate: mk("generate_indexes", [gateScript]),
   traceabilityGate: mk("traceability-check", [gateScript, "--root", cwd, "--req", "REQ-001-001"]),
   integrityGates: [mk("full-integrity-suite", [gateScript])],
   contractStateCheck: { contractStatePaths: [".agentdev/backlog/learning/inbox/"], approvalEntries: [] },

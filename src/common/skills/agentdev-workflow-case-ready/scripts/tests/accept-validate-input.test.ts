@@ -16,7 +16,6 @@ function consumerFixture(): AcceptDefinitionInput {
   integrityGates: [mk("integrity-check", [gateScript, "--workflow", "design-save", "--root", cwd])],
   traceabilityGate: mk("traceability-check", [gateScript, "--root", cwd, "--req", "REQ-001-001"]),
   overlapGate: mk("overlap-cross-check", [gateScript, "--input", "x.json", "--root", cwd]),
-  generateIndexesGate: mk("generate_indexes", [gateScript]),
 };
 }
 

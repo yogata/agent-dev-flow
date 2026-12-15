@@ -7,7 +7,6 @@ import {
   assembleReport,
   buildGateEvidence,
   buildKnownCheckIntegritySpec,
-  buildKnownGenerateIndexesSpec,
   buildKnownTraceabilityCheckSpec,
   buildKnownWorkflowIntegrityGateSpec,
   decideExitCode,
@@ -57,11 +56,9 @@ function input(overrides: Partial<PrepareDefinitionPrInput> = {}): PrepareDefini
     baseRef: "origin/main",
     rootCaseId: "#10",
     definitionEdits: [EDIT],
-    requiresIndexRegeneration: true,
     stagePaths: ["docs/req-index/REQ-TARGET.md", "docs/INDEX.md"],
     commitMessage: "docs(definition): REQ-NNNN-NNN 更新 (Refs #10)",
     traceabilityReqIds: [DEFAULT_TRACEABILITY_REQ_ID],
-    generateIndexesGate: gate("generate_indexes"),
     checkIntegrityGate: gate("check_integrity"),
     traceabilityGate: traceabilityGateSpec(),
     ...overrides,
@@ -123,7 +120,7 @@ function fakeRunner(overrides: {
 describe("入力検証（品質ゲートの省略禁止・明示パス stage）", () => {
   test("必須品質ゲートが欠落する入力を拒否する", () => {
     const base = input() as unknown as Record<string, unknown>;
-    for (const field of ["generateIndexesGate", "checkIntegrityGate", "traceabilityGate"]) {
+    for (const field of ["checkIntegrityGate", "traceabilityGate"]) {
       const broken = { ...base, [field]: undefined };
       expect(() => validateInput(broken)).toThrow(/omission forbidden/);
     }
@@ -346,7 +343,6 @@ describe("機械工程の実行（worktree・編集・品質ゲート・明示�
       "gate-availability",
       "worktree-create",
       "definition-edit",
-      "generate_indexes",
       "stage-and-commit",
       "check_integrity",
       "traceability-check",
@@ -511,7 +507,7 @@ describe("機械工程の実行（worktree・編集・品質ゲート・明示�
     const availability = report.result.steps.find((step) => step.name === "gate-availability");
     expect(availability?.status).toBe("pass");
     const gates = availability?.detail.gates as { gate: string; available: boolean; alternativeRoutes: readonly string[] }[];
-    expect(gates).toHaveLength(3);
+    expect(gates).toHaveLength(2);
     for (const record of gates) {
       expect(record.available).toBe(true);
       expect(record.alternativeRoutes).toEqual([]);
@@ -528,7 +524,7 @@ describe("機械工程の実行（worktree・編集・品質ゲート・明示�
     expect(availability?.status).toBe("fail");
     const gates = availability?.detail.gates as { gate: string; available: boolean; alternativeRoutes: readonly string[] }[];
     const missing = gates.filter((record) => !record.available);
-    expect(missing.length).toBe(3);
+    expect(missing.length).toBe(2);
     for (const record of missing) {
       expect(record.alternativeRoutes.join("\n")).toContain("evidence-preservation（証跡化）");
       expect(record.alternativeRoutes.join("\n")).toContain("manual-equivalent-procedure（手動相当手順）");
@@ -549,7 +545,6 @@ describe("機械工程の実行（worktree・編集・品質ゲート・明示�
       args: [name],
     });
     const report = runPrepareDefinitionPr(input({
-      generateIndexesGate: noPathGate("generate_indexes"),
       checkIntegrityGate: noPathGate("check_integrity"),
       traceabilityGate: { ...noPathGate("traceability-check"), args: ["traceability-check", "--req", DEFAULT_TRACEABILITY_REQ_ID] },
     }), runner);
@@ -577,7 +572,7 @@ describe("報告 JSON の4要素組み立て", () => {
 });
 
 describe("検査証拠の一括保存と結果消費（標準出力・標準エラー・終了コード・対象版・実行条件）", () => {
-  test("generate_indexes と check_integrity の stdout・stderr 全文と対象版・実行条件を保存する", () => {
+  test("check_integrity の stdout・stderr 全文と対象版・実行条件を保存する", () => {
     const runner = fakeRunner();
     const originalRun = runner.run.bind(runner);
     runner.run = (spec) => {
@@ -587,9 +582,6 @@ describe("検査証拠の一括保存と結果消費（標準出力・標準エ�
       return originalRun(spec);
     };
     const report = runPrepareDefinitionPr(input(), runner);
-    const gen = report.result.steps.find((s) => s.name === "generate_indexes");
-    expect(gen?.detail.executedCommand).toMatchObject({ command: "bun", cwd: gate("generate_indexes").cwd });
-    expect(gen?.detail.targetRevision).toBe("abc123");
     const check = report.result.steps.find((s) => s.name === "check_integrity");
     expect(check?.detail.exitCode).toBe(3);
     expect(check?.detail.stderr).toBe("integrity full report");
@@ -610,10 +602,9 @@ describe("検査証拠の一括保存と結果消費（標準出力・標準エ�
   test("同一条件の検査の再実行が発生しない（各ゲート1回、対象版取得1回）", () => {
     const runner = fakeRunner();
     runPrepareDefinitionPr(input(), runner);
-    expect(runner.calls.filter((c) => c.command === "bun" && c.args.includes("generate_indexes"))).toHaveLength(1);
     expect(runner.calls.filter((c) => c.command === "bun" && c.args.includes("check_integrity"))).toHaveLength(1);
     expect(runner.calls.filter((c) => c.command === "bun" && c.args.includes("traceability-check"))).toHaveLength(1);
-    expect(runner.calls.filter((c) => c.command === "git" && c.args[0] === "rev-parse")).toHaveLength(2);
+    expect(runner.calls.filter((c) => c.command === "git" && c.args[0] === "rev-parse")).toHaveLength(1);
   });
 });
 
@@ -670,13 +661,10 @@ describe("既知検査入力の事前検証と固定生成（不正入力は検�
     ).toThrow(/workflow value is rejected/);
   });
 
-  test("固定生成: check_integrity と generate_indexes の spec は既知 gate 名を持つ", () => {
+  test("固定生成: check_integrity の spec は既知 gate 名を持つ", () => {
     const integrity = buildKnownCheckIntegritySpec({ command: "bun", scriptArgs: ["./check_integrity.ts"], cwd: "C:/repo" });
     expect(integrity.name).toBe("check_integrity");
     expect(integrity.args).toEqual(["./check_integrity.ts"]);
-    const gen = buildKnownGenerateIndexesSpec({ command: "bun", scriptArgs: ["./generate_indexes.ts"], cwd: "C:/repo" });
-    expect(gen.name).toBe("generate_indexes");
-    expect(gen.args).toEqual(["./generate_indexes.ts"]);
   });
 
   test("実行証跡: buildGateEvidence は実行条件と対象パスを記録する", () => {
@@ -803,17 +791,14 @@ describe("runMeasurementDateConvergence（補正適用と差分検査 fail-close
     expect(Object.keys(runner.written)).toHaveLength(0);
   });
 
-  // checker 実出力突合: check_integrity の markdown 報告詳細行は check id（ケバブ表記）で
-  // 報告される。category 見出し・ルーティング表のキャメル表記を含まない入力で
-  // 検証し、詳細行の表記だけで trigger が成立することを機械突合で固定する。
-  // 報告詳細行の末尾パス（対象文書の具体パス）は trigger 判定の対象外であるため、
-  // エンジン配布ファイルの docs/ 具体パス排除契約（RA-003・TS-004）に従い
-  // プレースホルダへ置換して実出力構造を再現する。
-  const catalogDriftNgLine = "- **[NG]** index-generation-consistency: catalog pre-045 AUTOGEN block out of sync. first mismatch at line 1 (current=| REQ-001 | 例 |, expected=| REQ-002 | 例 |). Run: bun run .opencode/skills/repo-agentdev-integrity/scripts/generate_indexes.ts (IR-061, SC-002) [IR-061] (<checker-report-target-catalog>:24) → route: intake";
+  // checker 実出力突合: check_integrity 報告の req-updated-freshness 以外の NG 行は
+  // 収束 trigger の対象外である。削除済みの索引生成系規則に依存しない surviving 規則
+  // （skill description 長の検査）の報告行で実出力構造を再現する。
+  const otherRuleNgLine = "- **[NG]** skill-description-length: description exceeds the unit limit (src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md) → route: intake";
 
-  test("req-updated-freshness 以外の AUTOGEN 不整合報告では収束 step を生成しない", () => {
+  test("req-updated-freshness 以外の整合性検査の NG 報告では収束 step を生成しない", () => {
     const runner = convergenceRunner({});
-    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, catalogDriftNgLine);
+    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, otherRuleNgLine);
     expect(steps).toHaveLength(0);
     expect(Object.keys(runner.written)).toHaveLength(0);
   });

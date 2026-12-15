@@ -57,7 +57,7 @@ export interface IntegrityRule {
    * 場合でも、最小限の相互参照ルールとして実行される。
    */
   globalScan: boolean;
-  /** カタログ severity（自動生成の単一ソースとして使用）。 */
+  /** カタログ severity。 */
   severity: CatalogSeverity;
   check(ctx: IntegrityContext): RuleViolation[];
 }

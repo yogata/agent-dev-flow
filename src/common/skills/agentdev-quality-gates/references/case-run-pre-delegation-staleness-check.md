@@ -5,7 +5,7 @@ QG-3 本体（case-run STEP-S4 委譲先が実施する PR 作成直前ゲート
 
 ## v4 Quality モデルへの接続
 
-本検査は工程内 deterministic 検査であり、lifecycle 級 semantic Gate（QG-1〜QG-4）とは区別され、QG 番号は付与されない。targeted docs guard / AUTOGEN 鮮度検出 gate と同クラスの陳腐化検出に位置づく。
+本検査は工程内 deterministic 検査であり、lifecycle 級 semantic Gate（QG-1〜QG-4）とは区別され、QG 番号は付与されない。targeted docs guard と同クラスの陳腐化検出に位置づく。
 Gate を checker / test / Skill の別名として増殖させない。
 
 ## 検証項目

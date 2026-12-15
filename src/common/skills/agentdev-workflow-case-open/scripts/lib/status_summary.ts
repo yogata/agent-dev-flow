@@ -306,5 +306,3 @@ export function selectByDotPaths(
   }
   return out;
 }
-
-export { runGitOk };
