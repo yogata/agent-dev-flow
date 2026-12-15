@@ -2,7 +2,7 @@
 title: 整合性ルールカタログ
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(implementation): REQ-010-009 -->
 <!-- ADF-COVERS(design): REQ-051-009 -->
@@ -10,7 +10,7 @@ updated: "2026-11-18"
 
 # 整合性ルールカタログ
 
-整合性検査の全ルールのスキーマ定義とルールインデックスを維持するカタログ（REQ-010-011, REQ-001-008）。
+整合性検査の全ルールのスキーマ定義とルールインデックスを維持するカタログ（REQ-001-008）。
 各ルールの15フィールド詳細は [rules/](rules/) サブディレクトリの個別ファイル `IR-NNN-{slug}.md` に配置する（v2:REQ-0155-007 局所物理分離）。
 
 > **リポジトリローカル文脈**: 整合性検査は `/repo/docs-check` コマンドと `repo-agentdev-integrity` skill により実行されるリポジトリローカル自己監査である（REQ-001）。

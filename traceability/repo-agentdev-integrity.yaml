@@ -32,28 +32,6 @@ implementation:
     - REQ-127-005
   src/common/skills/repo-agentdev-integrity/scripts/tests/tim_declarations_contract.test.ts:
     - REQ-123-002
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/markers.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/markdown.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/collectors.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/integrity_indexes.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/decision_readme.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/req_readme.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/docs_readme.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/skill_manifest.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/measure_date.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/writer.ts:
-    - REQ-123-004
-  src/common/skills/repo-agentdev-integrity/scripts/generate_indexes/run.ts:
-    - REQ-123-004
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/tests/lint_skills.test.ts:
     - REQ-125-005
