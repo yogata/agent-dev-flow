@@ -49,6 +49,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:
     - REQ-029-014
     - REQ-029-015
+    - REQ-129-003
     - REQ-030-032
     - REQ-009-053
     - REQ-029-015

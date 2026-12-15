@@ -22,3 +22,4 @@ implementation:
     - REQ-117-014
   docs/decisions/DEC-062.md:
     - REQ-117-015
+    - REQ-129-006

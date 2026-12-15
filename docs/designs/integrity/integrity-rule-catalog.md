@@ -4,7 +4,7 @@ status: accepted
 created: 2026-08-20
 updated: "2026-12-15"
 ---
-<!-- ADF-COVERS(implementation): REQ-010-009 -->
+<!-- ADF-COVERS(implementation): REQ-010-009, REQ-129-002 -->
 <!-- ADF-COVERS(design): REQ-051-009 -->
 <!-- ADF-COVERS(design): REQ-047-012 -->
 

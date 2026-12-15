@@ -1,6 +1,7 @@
 <!-- ADF-COVERS(implementation): REQ-001-025, REQ-001-026, REQ-001-028, REQ-001-065, REQ-001-069, REQ-052-012, REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-128-005 -->
+<!-- ADF-COVERS(implementation): REQ-129-002 -->
 # Design インデックス
 
 Design ファイルは、REQ を満たすために現在採用している内部構造、内部動作、責務分担、データ構造、処理方式、規則、パラメータを記述する正規文書である（REQ-001）。

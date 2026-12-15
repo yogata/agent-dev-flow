@@ -4,6 +4,7 @@ implementation:
     - REQ-124-001
   docs/requirements/INDEX.md:
     - REQ-124-002
+    - REQ-129-002
   docs/designs/integrity/rules/IR-055-runtime-unresolved-reference.md:
     - REQ-124-003
   docs/designs/integrity/rules/IR-058-distribution-untracked-skill-reference.md:

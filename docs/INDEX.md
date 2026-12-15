@@ -1,4 +1,4 @@
-<!-- ADF-COVERS(implementation): REQ-010-078, REQ-091-003, REQ-125-011 -->
+<!-- ADF-COVERS(implementation): REQ-010-078, REQ-091-003, REQ-125-011, REQ-129-002 -->
 # ドキュメント入口
 
 AgentDevFlow の基本原則と管理方式は [DEC-001](decisions/DEC-001.md) と [憲章](guides/charter.md) を参照。
