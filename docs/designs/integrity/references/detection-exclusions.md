@@ -2,7 +2,7 @@
 title: 検出対象除外
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-06"
+updated: "2026-12-15"
 ---
 
 # 検出対象除外
@@ -23,8 +23,7 @@ updated: "2026-12-06"
 
 - node_modules 系: git 管理外ディレクトリ（`node_modules/` 等）はスキャン対象から除外する
 - frontmatter 信号キー: `audit_for` を検出制御用の正規信号キーとして列挙する。このキーを持つファイルは監査記録としての免除規定に従う
-- 監査記録・AUTOGEN に対する免除: 監査記録（audits/ 配下の Report）と AUTOGEN ブロックは、歴史記録・機械生成領域として該当検出の免除対象とする
-- AUTOGEN retired 参照行領域の免除: AUTOGEN ブロック内の retired 参照行（機械生成領域として生成された索引行）は、retired 成果物残存検出の免除対象とする方針とする。機械生成領域への手動是正要求を行わない
+- 監査記録に対する免除: 監査記録（audits/ 配下の Report）は、歴史記録として該当検出の免除対象とする
 - em-dash 導入時のゲート方針: em-dash（—）を配布文書へ導入する場合は、意図しない異言語文字・記号の混入を検出する既存 checker の許容更新（導入対象の明示）を同一 PR で行うことを方針とする。checker 実装自体の変更は別 Case の責務であり、本 Design は方針のみを所有する
 - 検証エンジン cli.ts（docs-check）の typecheck 対象外範囲: 検証エンジン cli.ts の typecheck 対象は現行の対象範囲に限定し、配布 skill scripts 全体への対象拡張は行わない（対象拡張は本方針の対象外）。対象範囲の拡張判断は別途設計判断を要する
 - traceability corpus の走査対象方針: traceability corpus の一次走査対象は、リポジトリ top-level `traceability/` 配下の YAML ファイル（component / package 単位 sidecar、`policy.yaml`）とする。sidecar と policy.yaml は対応関係と検証スコープの正規情報源であり、走査対象へ追加する拡張子は `.yaml` / `.yml` である。

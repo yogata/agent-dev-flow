@@ -2,9 +2,9 @@
 title: "IR-071: integrity-rule-related-req-existence"
 status: accepted
 created: 2026-09-24
-updated: "2026-11-18"
+updated: "2026-12-15"
 detection_method_class: machine-check
-implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-071.ts, src/common/skills/repo-agentdev-integrity/scripts/generate_indexes.ts]
+implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-071.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
 ---
 
@@ -16,7 +16,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | description | integrity rules（`docs/designs/integrity/rules/IR-*.md`）の related_req フィールドに記述された参照先 REQ の実在性を機械検査する。IR-067（docs 本文の REQ 行引用実在性）は isIntegrityRuleDescriptionFile で rules/IR-*.md 自身を免除するため IR frontmatter related_req は検出盲点であり、IR-055 のファントム参照（REQ-002-079/080/081）の再発防止として導入した（REQ-051-009） |
 | severity | strict |
 | category | document-drift |
-| detection_method | `src/common/skills/repo-agentdev-integrity/rules/ir-071.ts` による走査。related_req の抽出は `generate_indexes.ts` `collectIrFiles`（IR-061 形式 frontmatter 優先、Field/Value 表 fallback）を再利用し、rule-ownership.md AUTOGEN 派生表（Related REQ 列）と単一情報源を維持する。実在性判定: 階層 ID（`REQ-NNN-NNN`）は IR-067 `buildReqRowIndex`（現行 + retired 要件行テーブル）、ファイルレベル ID（`REQ-NNN`）は `docs/requirements/REQ-NNN.md`（現行または retired）の存在で判定する |
+| detection_method | `src/common/skills/repo-agentdev-integrity/rules/ir-071.ts` による走査。related_req の抽出は `lib/markdown-structure.ts` `parseBodyTableArray` による Field/Value 表の related_req 行抽出であり、rule-ownership.md の IR 別関連マッピング（Related REQ 列）と同一の抽出基準を維持する。実在性判定: 階層 ID（`REQ-NNN-NNN`）は IR-067 `buildReqRowIndex`（現行 + retired 要件行テーブル）、ファイルレベル ID（`REQ-NNN`）は `docs/requirements/REQ-NNN.md`（現行または retired）の存在で判定する |
 | affected_artifacts | [docs/designs/integrity/rules/IR-*.md] |
 | related_req | [REQ-051-009] |
 | related_design | [../integrity-rule-catalog.md, ../checker-execution-contracts.md] |
@@ -33,7 +33,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 |---|----------|--------|
 | 1 | related_req フィールドの階層 ID（`REQ-NNN-NNN`）が docs/requirements の要件行テーブル（現行または retired）に実在すること | strict fail |
 | 2 | related_req フィールドのファイルレベル ID（`REQ-NNN`）が docs/requirements の REQ ファイル（現行または retired）として実在すること | strict fail |
-| 3 | related_req の抽出方法が rule-ownership.md AUTOGEN 派生表（`generate_indexes.ts`）と同一であること（単一情報源） | 設計要件 |
+| 3 | related_req の抽出基準が rule-ownership.md の IR 別関連マッピング（Related REQ 列）と一致すること | 設計要件 |
 
 ## exemption（許容条件）
 
@@ -42,7 +42,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | `v2:REQ-NNN-NNN` / `v2:REQ-NNN` プレフィックス付き | 歴史識別子（旧番号帯の正規参照形式、IR-067 v2: 許容と同一） |
 | ID 形式に一致しない記述（注記セル `-（要件行レベルの正規所有者なし…）`、親 ID 省略形 `039` 等） | REQ ID として解決不能な記述は実在性判定の対象外（注記は rule-ownership 派生表の表示も継承） |
 | プレースホルダー様式例示（`REQ-010-NNN` 等の非数字形式） | 正規表現上マッチしない（REQ-010-065 許容条件準拠） |
-| related_req 未記述・空配列の IR | 実在性検査の対象フィールドが存在しない（IR-061 の `-` セル等） |
+| related_req 未記述・空配列の IR | 実在性検査の対象フィールドが存在しない（`-` セル等） |
 
 ## baseline 運用（撤廃済み）
 

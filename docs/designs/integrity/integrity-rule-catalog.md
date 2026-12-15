@@ -82,13 +82,10 @@ catalog はスキーマ定義とインデックスを維持する。
 
 IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `integrity/distribution-boundary.md` である。配布物参照境界の検出脈絡は REQ-029-001..008 と `integrity/distribution-boundary.md` が所有する。
 
-IR エントリ一覧は rules/index.ts のレジストリから `generate_indexes.ts` が自動生成する（SC-002 Phase C、IR-061、DEC-065 決定3）。
-直接編集は行わない（手編集は再生成により上書きされる）。
+ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録（現行20件）と一致させる。ルールの追加・削除時は本一覧と rules/index.ts を同一 PR で更新する（DEC-065 決定3）。
 
-<!-- AUTOGEN:BEGIN:id=catalog-ir-entries -->
 - [IR-001: 現行 REQ frontmatter id ↔ ファイル名](rules/IR-001-req-frontmatter-id-filename.md)
 - [IR-002: 現行 REQ 必須 frontmatter fields](rules/IR-002-req-required-frontmatter.md)
-- [IR-004: REQ index ↔ 現行 REQ 一致](rules/IR-004-req-index-actual-consistency.md)
 - [IR-007: Skill frontmatter name ↔ dir](rules/IR-007-skill-name-dir-match.md)
 - [IR-008: Skill references/ 存在](rules/IR-008-skill-references-existence.md)
 - [IR-013: 完了報告種別実在](rules/IR-013-variant-path-existence.md)
@@ -100,7 +97,6 @@ IR エントリ一覧は rules/index.ts のレジストリから `generate_index
 - [IR-056: project-extensions-integrity](rules/IR-056-project-extensions-integrity.md)
 - [IR-058: distribution-untracked-skill-reference](rules/IR-058-distribution-untracked-skill-reference.md)
 - [IR-059: distribution-reference-boundary](rules/IR-059-distribution-reference-boundary.md)
-- [IR-061: 索引類自動生成整合性](rules/IR-061-index-generation-consistency.md)
 - [IR-062: skill/command パス参照実在](rules/IR-062-reference-path-existence.md)
 - [IR-063: common-policy-identifier-invariant](rules/IR-063-common-policy-identifier-invariant.md)
 - [IR-064: unresolved-placeholder](rules/IR-064-unresolved-placeholder.md)
@@ -108,7 +104,6 @@ IR エントリ一覧は rules/index.ts のレジストリから `generate_index
 - [IR-068: skill-projection-manifest](rules/IR-068-skill-projection-manifest.md)
 - [IR-070: design-frontmatter-required-keys](rules/IR-070-design-frontmatter-required-keys.md)
 - [IR-071: integrity-rule-related-req-existence](rules/IR-071-integrity-rule-related-req-existence.md)
-<!-- AUTOGEN:END -->
 ## メタ整合性
 
 本カタログ自体の整合性を以下で担保する:

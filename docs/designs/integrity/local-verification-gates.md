@@ -2,7 +2,7 @@
 title: ローカル検証ゲート Design
 status: accepted
 created: 2026-11-18
-updated: "2026-11-21"
+updated: "2026-12-15"
 ---
 
 
@@ -20,15 +20,13 @@ agent-dev-flow ソースリポジトリ専用のローカル検証ゲートの�
 ロジックは一切持たせない。REPO_ROOT は git rev-parse --show-toplevel を起点とする
 （worktree 環境対応）。
 
-- Step 1: bun run .opencode/skills/repo-agentdev-integrity/scripts/check_autogen_freshness.ts
-  （インデックス鮮度チェック）。
-- Step 2: bun run .opencode/skills/repo-agentdev-integrity/scripts/cli.ts（全量整合性チェック）。
-- Step 3: bun test ./src/common/skills/repo-agentdev-integrity/scripts/（検証エンジンのテスト
+- Step 1: bun run .opencode/skills/repo-agentdev-integrity/scripts/cli.ts（全量整合性チェック）。
+- Step 2: bun test ./src/common/skills/repo-agentdev-integrity/scripts/（検証エンジンのテスト
   スイート。REQ-060 の実行形態に従い、リポジトリルート cwd と ./ 付き相対パスで実行する）。
   git push がフックへ渡す GIT_DIR・GIT_WORK_TREE・GIT_INDEX_FILE 等の環境変数は、テスト
   スイートが生成するネスト git フィクスチャの操作が外側の実リポジトリへ横取りされ、ブランチ・
-  設定・リモートを破壊するのを防ぐため、Step 3 の実行時のみ無効化する
-  （Step 1・2 は実リポジトリ自身を検査するため無効化しない）。
+  設定・リモートを破壊するのを防ぐため、Step 2 の実行時のみ無効化する
+  （Step 1 は実リポジトリ自身を検査するため無効化しない）。
 - いずれかの失敗は非ゼロ終了で push を物理ブロックする。
 
 ## セットアップ（scripts/setup-hooks.ts）

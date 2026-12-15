@@ -2,7 +2,7 @@
 title: 文書モデル
 status: accepted
 created: 2026-08-20
-updated: "2026-11-29"
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(design): REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-001-007, REQ-001-020, REQ-001-035, REQ-001-038, REQ-001-039, REQ-001-040, REQ-056-001 -->
@@ -243,7 +243,7 @@ integrity-rule-catalog.md の個別ルール（IR-NNN）は integrity/rules/ サ
 
 ## 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）
 
-20 KB を超える大型設計文書は単一トピック単位の `references/` サブファイル等へ分割し、探索入口となる索引は軽量な `INDEX.md`（生成・検査スクリプトと単一体系で連動）へ統一する（詳細構成・`generate_indexes.ts`・`IR-*` 追随は実装単位で展開する）。
+20 KB を超える大型設計文書は単一トピック単位の `references/` サブファイル等へ分割し、探索入口となる索引は軽量な `INDEX.md` へ統一する。
 
 ## 適用範囲宣言
 

@@ -2,7 +2,7 @@
 title: 採番管理 Design
 status: accepted
 created: 2026-07-19
-updated: 2026-10-27
+updated: 2026-12-15
 ---
 <!-- ADF-COVERS(implementation): REQ-001-008, REQ-001-009, REQ-001-013, REQ-001-042 -->
 <!-- ADF-COVERS(implementation): REQ-004-003 -->
@@ -60,7 +60,6 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 採番ミス（重複、飛び越し、誤桁数）を検出した場合、ファイル名と frontmatter `id` を一致させる方向で是正する。
 
 `docs/requirements/INDEX.md`、`docs/decisions/INDEX.md`、`docs/designs/integrity/integrity-rule-catalog.md` の各索引は実体と一致するよう、新規採番、廃止、是正の都度更新する。
-更新忘れを検出するための自動生成機構は `index-auto-generation.md` が定める。
 
 ### 改番時の扱い
 
@@ -72,12 +71,12 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 |------|-----------|----------|
 | REQ/Decision/IR の採番規則 | 本 Design | 各 SKILL（`agentdev-req-file-manager`、`agentdev-decision-file-manager`）は本 Design を参照 |
 | 決定的採番スクリプトの I/O 契約 | `agentdev-req-file-manager` SKILL（Scripts セクション） | 本 Design は概要のみ言及、実装詳細は参照しない |
-| 索引類の記載と実体の整合 | `index-auto-generation.md` | 本 Design は整合の必要性を宣言し、機構は同 Design を参照 |
+| 索引類の記載と実体の整合 | 本 Design（手動更新の宣言） | 各索引は新規採番、廃止、是正の都度実体と一致させる |
 
 ## 関連情報
 
 - 関連 REQ: REQ-001（文書・REQ 管理基準）、REQ-004（要件定義・保存）
-- 関連 Design: `docs/designs/integrity/index-auto-generation.md`（索引類自動生成）、`docs/designs/foundations/patterns.md`（文書フォーマット規約）
+- 関連 Design: `docs/designs/foundations/patterns.md`（文書フォーマット規約）
 - 関連 SKILL: `agentdev-req-file-manager`、`agentdev-decision-file-manager`
 
 ## 現行 Decision の識別子と配置

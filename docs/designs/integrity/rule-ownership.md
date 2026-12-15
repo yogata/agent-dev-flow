@@ -2,7 +2,7 @@
 title: ルール所有権マトリックス
 status: accepted
 created: 2026-08-20
-updated: "2026-12-06"
+updated: "2026-12-15"
 ---
 
 <!-- ADF-COVERS(design): REQ-047-013 -->
@@ -17,10 +17,10 @@ updated: "2026-12-06"
 
 本ファイル（ルールドメイン → canonical REQ/Design）と `../responsibilities/req-impact-map.md`（REQ → 影響するルール/アーティファクト）は逆方向の対応マップである。両者の整合性維持運用:
 
-- IR 別関連マッピング（本ファイルの `rule-ownership-ir-crossref` AUTOGEN ブロック）と req-impact-map の REQ → 影響する Rule IDs（`req-impact-map-req-ir-crossref` AUTOGEN ブロック）は、いずれも IR 文書の frontmatter / Field-Value 表の related_req から `generate_indexes.ts` が自動生成する。新規 IR 追加時は IR 文書の related_req を更新すれば両ブロックが自動追随し、対応行列の手動同期義務はない（「対応表の機械検証への移行（B3-1）」節、REQ-047-013）
-- IR の削除時: 両 AUTOGEN ブロックから自動で除外される。現行文書の参照も削除する。
-- canonical owner 変更時: 対応する IR 文書の related_req / related_design を更新し、次回の `generate_indexes.ts` 実行で両ブロックへ反映する
-- 新規 REQ 追加、廃止時: REQ README 系の AUTOGEN（docs/requirements/INDEX.md 等）と req-impact-map の導出ビューが実ファイル状態から自動更新される。影響先ルールドメインと rule-ownership.md の整合は IR-061 検査が機械検証する
+- IR 別関連マッピング（本ファイルの IR 別関連マッピング表）と req-impact-map の REQ → 影響する Rule IDs 対応は、いずれも IR 文書の frontmatter / Field-Value 表の related_req を正として手動管理する。新規 IR 追加・削除・related_req 変更時は両表を同一 PR で更新する（「対応表の機械検証への移行（B3-1）」節、REQ-047-013）
+- IR の削除時: 両対応表から当該行を除去する。現行文書の参照も削除する。
+- canonical owner 変更時: 対応する IR 文書の related_req / related_design を更新し、両対応表を同期する
+- 新規 REQ 追加、廃止時: req-impact-map の該当行を手動更新する。影響先ルールドメインと rule-ownership.md の整合は手動同期で維持する
 
 req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 冒頭の配置記述であり、本ファイルはそこへの参照導線を保持する。`responsibilities/` 残置を現行配置として維持する。
 本節では関係整理のみを扱い、配置判断の原本を当該ファイルへ集約する。
@@ -95,31 +95,28 @@ REQ-047 が定める対象規則（command format、ガードレール番号、�
 |---|---|---|---|
 | distribution-targets.yaml ↔ `lib/distribution-boundary-rules.ts` | 検出定義データ（IR-047 の allowed サブディレクトリ、IR-048 の marker prefix）は yaml が canonical source であり（REQ-047-009）、lib 実装の `loadDistributionTargets` が fail-closed 読込して IR-047/048 検出に使用する。検出の実行と finding 出力契約（rule 名・description 文言）は lib 実装が所有する | 検出規則変更は同一 PR で yaml・lib 実装・IR-047/048 ルールファイルを更新する。yaml 読込は `loadDistributionTargets` の単一読込点として統合済み。yaml の廃止または読込経路変更は配布境界 checker の内部構成変更を伴うため追加判断とする | `check_distribution_boundary.test.ts` の `loadDistributionTargets: canonical yaml loading (REQ-047-009)` describe が canonical yaml 読込と yaml 欠損時の fail-closed を検証 |
 
-正規契約変更時の派生検査の陳腐化検出は、上表の機械検証に加え、既存の IR-061（AUTOGEN ブロック鮮度）と各 checker の回帰テスト（REQ-010-068）が担う。
+正規契約変更時の派生検査の陳腐化検出は、上表の機械検証と各 checker の回帰テスト（REQ-010-068）が担う。
 新規の生成機構やルールエンジンは導入しない（REQ-047-007）。
 
 ### 対応表の機械検証への移行（B3-1）
 
 - 一方向化マトリクスの実装詳細（checker）・検証資産（test）の列は、IR 規則文書への機械検査可能なパス記載と checker 出力の規則識別子から機械検証できる（REQ-047-011〜013）。規則追加・変更時に本マトリクスの手動同期を必要としない
-- req-impact-map.md の逆方向対応（REQ から規則への対応）は、IR 文書の frontmatter（Related REQ）から AUTOGEN で導出する（「IR 別関連マッピング（自動生成）」と同一の生成経路）。新規 IR 追加時の対応表手動同期義務を廃止する
+- req-impact-map.md の逆方向対応（REQ から規則への対応）は、IR 文書の frontmatter（Related REQ）を正として手動管理する（「IR 別関連マッピング」と同一の抽出基準）。新規 IR 追加・削除・related_req 変更時は対応表を同一 PR で更新する
 - ルールドメイン一覧は意味グルーピングの案内として残置でき、規則追加ごとの同期対象からは除外する
-- 対応表の縮小・廃止に伴う代替の管理表を新設しない。既存の generate_indexes.ts と IR frontmatter スキーマの拡張で対応する
+- 対応表の縮小・廃止に伴う代替の管理表を新設しない。IR frontmatter スキーマの拡張で対応する
 
-## IR 別関連マッピング（自動生成）
+## IR 別関連マッピング
 
-IR-* ファイル（`rules/IR-NNN-*.md`）の frontmatter / Field/Value 表から抽出した Related REQ / Related Design の対応表を `generate_indexes.ts` が自動生成する（SC-002 Phase C、IR-061）。
-直接編集は行わない。
+IR-* ファイル（`rules/IR-NNN-*.md`）の frontmatter / Field/Value 表から抽出した Related REQ / Related Design の手動管理対応表である。
 各 IR の詳細は `rules/IR-NNN-*.md` を参照。
 
 `../responsibilities/req-impact-map.md`（REQ → 影響する Rule IDs）と逆方向の参照関係を持つ。
-両者の整合性は docs-check IR-061 検査が検証する。
+IR の追加・削除・related_req / related_design 変更時に本表と req-impact-map.md を同一 PR で更新する。
 
-<!-- AUTOGEN:BEGIN:id=rule-ownership-ir-crossref -->
 | IR ID | title | Related REQ | Related Design |
 |-------|-------|-------------|--------------|
 | IR-001 | 現行 REQ frontmatter id ↔ ファイル名 | REQ-010-001, REQ-001 | integrity-contracts.md |
 | IR-002 | 現行 REQ 必須 frontmatter fields | REQ-010-001 | integrity-contracts.md |
-| IR-004 | REQ index ↔ 現行 REQ 一致 | REQ-010-003 | integrity-contracts.md |
 | IR-007 | Skill frontmatter name ↔ dir | REQ-010 | integrity-contracts.md |
 | IR-008 | Skill references/ 存在 | REQ-036-008 | integrity-contracts.md |
 | IR-013 | 完了報告種別実在 | REQ-036-008 | integrity-contracts.md |
@@ -131,7 +128,6 @@ IR-* ファイル（`rules/IR-NNN-*.md`）の frontmatter / Field/Value 表か�
 | IR-056 | project-extensions-integrity | REQ-002 | `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
 | IR-058 | distribution-untracked-skill-reference | REQ-002-001, REQ-002-002, REQ-002-003 | ../integrity/integrity-rule-catalog.md, ../integrity/distribution-boundary.md |
 | IR-059 | distribution-reference-boundary | REQ-029 | `distribution-boundary.md`, `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
-| IR-061 | 索引類自動生成整合性 | - | - |
 | IR-062 | skill/command パス参照実在 | REQ-010 | integrity-contracts.md, agentdev-authoring.md |
 | IR-063 | common-policy-identifier-invariant | REQ-051-005, REQ-051-006, REQ-010-064, REQ-010-068 | ../integrity-rule-catalog.md, ../../authoring/command-file-format.md |
 | IR-064 | unresolved-placeholder | REQ-010-065, REQ-010-068 | ../integrity-rule-catalog.md |
@@ -139,9 +135,6 @@ IR-* ファイル（`rules/IR-NNN-*.md`）の frontmatter / Field/Value 表か�
 | IR-068 | skill-projection-manifest | REQ-010-068, REQ-018-002 | ../../local/runtime-package-boundary.md, ../checker-execution-contracts.md, ../integrity-rule-catalog.md |
 | IR-070 | design-frontmatter-required-keys | REQ-010-062, REQ-010-068 | ../checker-execution-contracts.md, ../integrity-rule-catalog.md, ../../foundations/patterns.md |
 | IR-071 | integrity-rule-related-req-existence | REQ-051-009 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
-<!-- AUTOGEN:END -->
-
-> 詳細は `integrity-rule-catalog.md`「IR-019, IR-022, IR-026, IR-036: inspect-docs 移管」節を参照。
 
 ## 重複ルールの解消状況
 

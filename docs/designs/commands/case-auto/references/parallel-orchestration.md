@@ -2,7 +2,7 @@
 title: 複数 execution_unit 並列 orchestration
 status: accepted
 created: "2026-11-19"
-updated: "2026-11-27"
+updated: "2026-12-15"
 ---
 
 <!-- 親: docs/designs/commands/case-auto.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -77,7 +77,7 @@ stage 3 の runtime 制御ループは case-auto が所有し、次の契約に�
 stage 2（case-ready 委譲起動）と stage 4（case-close 委譲起動）の委譲指示は、本書の並列実行契約（「並列実行の判定」「execution_unit 群反復制御への一般化」）を実行文言に反映して構築する。本節は既存契約の変更ではなく、委譲指示の構築規律を明示する。
 
 - 委譲指示は独立した対象全体の逐次実行を命じない。独立対象は並列起動し、必須依存で結合された対象群のみを局所的に順序づける。stage 間の順序（stage 間 fan-in）と stage 内の対象間順序を混同しない
-- 競合する共有書込み（main への merge、push、採番、AUTOGEN 索引更新、同一 Epic Issue 本文更新）は競合対象を特定した上で当該部分のみ直列化し、競合の存在を隠さない
+- 競合する共有書込み（main への merge、push、採番、同一 Epic Issue 本文更新）は競合対象を特定した上で当該部分のみ直列化し、競合の存在を隠さない
 - 並列起動が1件も成立しない場合は「並列起動不能」停止に従い、逐次実行による成功偽装をしない
 - 委譲指示の静的検査（指示文言の確認）、局所排他の検証、実 workflow の並列実行確認（対象別の起動・処理・終了証跡）を区別する。静的検査だけを実行時の並列性の証明として扱わない
 - stage 4（case-close 委譲起動）の委譲指示の MUST DO には、Design 状態評価（対象 REQ に関係する draft Design の棚卸し制）と Design README（docs/designs/INDEX.md）status 列更新を必須項目として含める。委譲指示は、委譲先 workflow skill が契約する STEP 表と MUST DO 義務を網羅確認してから構築し、指示から落ちた工程が委譲先で実行されないことを前提に項目漏れを作らない。本項目は case-close の Design 状態評価契約（REQ-032-024〜026）の実行を委譲指示構築側で確実にする規律であり、case-close 側の棚卸し評価手順は変更しない
@@ -112,7 +112,7 @@ OU 逐次処理（REQ-034-011）は、必須依存で結合した execution_unit
 
 - main への merge / push はリポジトリ単位で直列化する
 - 同一 Epic Issue 本文への更新は Epic 単位で直列化する（per-Epic 単一書き手。無関係な Epic 間は並列可）
-- 採番・AUTOGEN 索引更新はグローバルに直列化する
+- 採番はグローバルに直列化する
 - 対象固有ファイルは対象単位で並列実行可
 
 lock、queue、scheduler 方式は本 Design の範囲外とする（REQ-034-036）。
@@ -197,5 +197,3 @@ Level 1 で解消できる機械的競合は case-auto の停止条件から除�
 
 Level 1 の rebase 実行、エスカレーション判定は case-close の責務（`docs/designs/commands/case-close.md` コンフリクト解消 rebase パス参照）。
 case-auto は Level 2/3 のオーケストレーション級判断を担う。
-
-**Level 2 解消レシピ（AUTOGEN ブロックの競合）**: AUTOGEN ブロック（README 索引、件数キャプション、メトリクス表等）の競合は、手動での競合解決を行わず「新 base 上での再生成」で解消する。先にマージ済み PR を取り込んだ新 base（main）上で `generate_indexes.ts` を再実行し、再生成結果で当該 AUTOGEN ブロックを解消する。この経路を Level 2 の正道とし、AUTOGEN ブロックに対する手動マージを試行しない。

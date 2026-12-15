@@ -2,12 +2,12 @@
 title: docs-check 項目役割範囲
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-15"
 ---
 
 # docs-check 項目役割範囲（REQ-010-004）
 
-> 本ファイルは ../integrity-rule-catalog.md（整合性ルールカタログ）から分離した単一トピックの詳細である。カタログ本体（スキーマ・AUTOGEN ルールインデックス・メタ整合性）は親 Design を正とする。
+> 本ファイルは ../integrity-rule-catalog.md（整合性ルールカタログ）から分離した単一トピックの詳細である。カタログ本体（スキーマ・ルールインデックス・メタ整合性）は親 Design を正とする。
 
 ## docs-check 項目役割範囲（REQ-010-004）
 
@@ -113,10 +113,9 @@ Design 記載項目と profile rules の厳密な 1:1 対応を維持するた�
 
 | test file | 責務 | 根拠 |
 |-----------|------|------|
-| scripts/tests/generate_indexes_catalog.test.ts | カタログ registry 単一ソース化検証（レジストリ 25 構成・再生成冪等性） | （RETIRE 判定済み REQ の検証行） |
 | scripts/rules/rules.test.ts | 残存ルールの正常系・異常系インメモリ検証（IR-044 を含むルール適合検証）、保持3能力の回帰テスト | REQ-010-008 |
 
-両ファイルの使い分け基準（regression 検出 vs ルール適合検証）を明文化し、後続エージェントが誤ったファイルを編集するリスクを排除する。
+テストファイルの使い分け基準（regression 検出 vs ルール適合検証）を明文化し、後続エージェントが誤ったファイルを編集するリスクを排除する。
 
 **regression test fixture mirroring 方式**:
 

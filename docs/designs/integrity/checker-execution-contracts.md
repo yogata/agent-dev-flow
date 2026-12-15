@@ -66,13 +66,6 @@ detector 実装は IR 識別子に基づく命名規約（checkIR_NNN_ 関数接
 IR から detector 実装への機械的逆引きを可能にする。共用 detector を許容する場合も、
 当該 IR への到達性を逆引き結果から追跡できることを維持する。
 
-## 工程連動索引再生成前置との整合
-
-case-close は REQ 行 append を伴う Definition 変更のマージ (squash merge) 後、AUTOGEN 対象索引の再生成を標準工程として実行する。再生成は index-auto-generation Design の計測日導出規則 (対象ドキュメント群の最終コミット日付の最大値) に従い、autogen-freshness gate が同一 commit で失敗しないことを確認して完了とする。
-
-REQ 行 append を伴う工程（Definition 保存（case-ready / case-revise）の REQ 追記等）では、AUTOGEN 対象索引（docs/requirements/INDEX.md、req-health-metrics.md 計測例等）の同 commit 再生成を前置として実行する（工程連動再生成前置）。本前置は、case-run 前置 gate の AUTOGEN 索引再生成 前置 gate（PR 対象ファイルに AUTOGEN 生成元文書の変更を含む場合に再生成を委譲へ先行して強制する）と工程側前置として整合し、REQ 行 append 後の鮮度検査（check_autogen_freshness）が exit 0 となることを期待値とする。
-
-
 ## 手動管理の索引一覧と実ファイル配置の整合（docs-check 検査対象）
 
 docs-check は、手動管理の索引一覧（docs/INDEX.md ガイド一覧を含む）と実ファイル配置の整合を検査対象とする（REQ-010-078、REQ-010-079）。

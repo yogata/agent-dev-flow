@@ -1,7 +1,7 @@
 ---
 title: 長時間機械工程の背景起動実行形態（timeout 切断耐性と証跡の stdout/stderr 分離退避）
 created: 2026-10-11
-updated: 2026-12-06
+updated: 2026-12-15
 ---
 
 # 長時間機械工程の背景起動実行形態（timeout 切断耐性と証跡の stdout/stderr 分離退避）
@@ -22,13 +22,13 @@ case-close / case-run の機械工程 script（close_mechanical_steps.ts 等の 
 
 - 長時間機械工程を foreground 実行し、かつ証跡退避がメモリ（spawnSync stdout 捕捉）のみの場合。
 - 機械工程の所要時間が tool 呼び出し既定 timeout（120s）を超え得る場合。
-- case-close / case-run で full integrity suite、AUTOGEN 再生成等の長時間検証を実行する場合。
+- case-close / case-run で full integrity suite 等の長時間検証を実行する場合。
 
 ## 適用対象
 
 - case-close / case-run の機械工程実行手順（references または docs/knowledge で規律を記載する場所）。
 - spawnSync 経由で gate を起動して報告 JSON を組み立てる機械工程 script の実行形態。
-- 120s を超え得る検証実行全般（integrity suite 分割、AUTOGEN 再生成）。
+- 120s を超え得る検証実行全般（integrity suite 分割 等）。
 
 ## 根拠
 

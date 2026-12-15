@@ -13,28 +13,25 @@ updated: "2026-12-15"
 
 ## 同期更新が必要なケース
 
-本ファイルの REQ → 影響する Rule IDs 対応（`req-impact-map-req-ir-crossref` AUTOGEN ブロック）は、IR 文書（`rules/IR-NNN-*.md`）の frontmatter / Field-Value 表の related_req から `generate_indexes.ts` が自動生成する（rule-ownership.md「対応表の機械検証への移行（B3-1）」と同一の生成経路。REQ-047-013）。
+本ファイルの REQ → 影響する Rule IDs 対応は、IR 文書（`rules/IR-NNN-*.md`）の frontmatter / Field-Value 表の related_req を正として手動管理する（rule-ownership.md「対応表の機械検証への移行（B3-1）」と同一の抽出基準。REQ-047-013）。
 
-- 新規 IR 追加・削除・関連 REQ 変更時: IR 文書の related_req を更新すれば本ブロックは次回の `generate_indexes.ts` 実行で自動追随する。本ブロックの直接編集は行わない
-- 手動の対応行列同期義務（新規 IR 追加時の本ファイル↔rule-ownership.md の双方向同期）は廃止した。rule-ownership.md 側の IR 別関連マッピング（`rule-ownership-ir-crossref`）も同一の IR 文書 frontmatter から生成される
-- IR の物理削除時（AG-008、現行の IR 登録モデルは DEC-013）: IR 文書の物理削除に伴い両 AUTOGEN ブロックから自動除外される。交叉参照の履歴は本ファイルの `## Retired cross-references` 節へ再配置する（この節のみ人手管理を維持する）
+- 新規 IR 追加・削除・関連 REQ 変更時: IR 文書の related_req を更新し、本表と rule-ownership.md の IR 別関連マッピングを同一 PR で更新する
+- IR の物理削除時（AG-008、現行の IR 登録モデルは DEC-013）: 両対応表から当該行を除去する。交叉参照の履歴は本ファイルの `## Retired cross-references` 節へ再配置する（この節のみ人手管理を維持する）
 
-各現行 REQ が影響する整合性ルールを記載するマップ。REQ とルールの対応関係の正は IR 文書の related_req であり、本ブロックはその逆方向導出ビューである。
+各現行 REQ が影響する整合性ルールを記載するマップ。REQ とルールの対応関係の正は IR 文書の related_req であり、本表はその逆方向対応である。
 
 ## 影響マトリックス（Impact Matrix）
 
-<!-- AUTOGEN:BEGIN:id=req-impact-map-req-ir-crossref -->
 | REQ | タイトル | 影響する Rule IDs |
 |-----|---------|------------------|
 | [REQ-001](../../requirements/REQ-001.md) | 文書体系と持続可能な基準構造 | IR-001, IR-024, IR-044 |
 | [REQ-002](../../requirements/REQ-002.md) | 配布成果物の責務境界 | IR-056, IR-058 |
-| [REQ-010](../../requirements/REQ-010.md) | 自己監査コマンド（docs-check） | IR-001, IR-002, IR-004, IR-007, IR-024, IR-044, IR-062, IR-063, IR-064, IR-067, IR-068, IR-070 |
+| [REQ-010](../../requirements/REQ-010.md) | 自己監査コマンド（docs-check） | IR-001, IR-002, IR-007, IR-024, IR-044, IR-062, IR-063, IR-064, IR-067, IR-068, IR-070 |
 | [REQ-011](../../requirements/REQ-011.md) | I/O境界と外部連携手段 | IR-053 |
 | [REQ-018](../../requirements/REQ-018.md) | worktree 構造的制約とテスト fallback | IR-068 |
 | [REQ-029](../../requirements/REQ-029.md) | 配布依存境界 | IR-055, IR-059 |
 | [REQ-036](../../requirements/REQ-036.md) | 検出と診断コマンド群（inspect 系） | IR-008, IR-013 |
 | [REQ-051](../../requirements/REQ-051.md) | ガードレール識別体系と機械検査の再編 | IR-063, IR-071 |
-<!-- AUTOGEN:END -->
 
 ## 要件行影響（Requirement-Line Impact）
 
@@ -66,8 +63,8 @@ REQ 全体ではなく要件行粒度で境界基準、検出観点の影響を�
 本ファイル（REQ → 影響するルール/アーティファクト）と `../integrity/rule-ownership.md`（ルールドメイン → canonical REQ/Design）は逆方向の対応マップである。
 両者の整合性維持運用は前節「同期更新が必要なケース」に従う。
 
-個別 IR（IR-NNN）の対応 REQ / Design は `../integrity/rule-ownership.md` の AUTOGEN ブロック（`rule-ownership-ir-crossref`）が IR-* ファイルの frontmatter / Field/Value 表から自動生成する。
-本節は直接編集せず、`rule-ownership.md` の AUTOGEN ブロックを正とする。
+個別 IR（IR-NNN）の対応 REQ / Design は `../integrity/rule-ownership.md` の IR 別関連マッピングが IR-* ファイルの frontmatter / Field/Value 表から抽出した手動管理対応表である。
+本節は直接編集せず、`rule-ownership.md` を正とする。
 
 file-backed tombstone（IR-011 型）は物理削除する。
 廃止 IR の交叉参照は次節 `## Retired cross-references` へ再配置し、欠番管理は `../foundations/numbering-policy.md` が保持する。
@@ -95,7 +92,7 @@ IR-011（Mapping table 全件記録、file-backed tombstone）の物理削除に
 
 ### IR-047 削除に伴う交叉参照再配置
 
-IR-047（src/opencode-local link origin dir structure）は、実行検出が配布境界 checker の lib 実装（`lib/distribution-boundary-rules.ts`、IR-046・IR-048 として統合）へ移行したため、tombstone とカタログ/所有表の AUTOGEN 導出エントリを削除した。
+IR-047（src/opencode-local link origin dir structure）は、実行検出が配布境界 checker の lib 実装（`lib/distribution-boundary-rules.ts`、IR-046・IR-048 として統合）へ移行したため、tombstone とカタログ/所有表の導出エントリを削除した。
 影響マトリクスの REQ-009 行と影響カテゴリの REQ-009 行から IR-047 を除去し、現行有効ルール（IR-016, IR-046, IR-048）のみを列挙する。
 本節は REQ-001-013（廃止識別子への参照は移行表・履歴節・置換連鎖による履歴参照に限定）に基づく交叉参照の再配置である。
 
@@ -109,7 +106,7 @@ IR-023（Integrity artifact validator drift）は prose-only 規則であり、�
 
 | 旧交叉参照 | 旧タイトル | 再配置元 | 再配置日 | 後継 |
 |---|---|---|---|---|
-| `IR-023` | Integrity artifact validator drift | integrity-rule-catalog.md ルールインデックス AUTOGEN（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md「同期条件と独立所有の明示」節の現行機構引用記述・rule-ownership.md IR 別関連マッピング AUTOGEN | 2026-11-15 | IR-074（ir-rule-classification-traceability）+ integrity-contracts.md「3層検出構造の責務分担」節 |
+| `IR-023` | Integrity artifact validator drift | integrity-rule-catalog.md ルールインデックス（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行・rule-ownership.md「同期条件と独立所有の明示」節の現行機構引用記述・rule-ownership.md IR 別関連マッピング | 2026-11-15 | IR-074（ir-rule-classification-traceability）+ integrity-contracts.md「3層検出構造の責務分担」節 |
 
 ### IR-020 削除に伴う交叉参照再配置
 
@@ -117,20 +114,19 @@ IR-020（基準既知（baseline-known）と新規 finding の区別）は独立
 
 | 旧交叉参照 | 旧タイトル | 再配置元 | 再配置日 | 後継 |
 |---|---|---|---|---|
-| `IR-020` | 基準既知（baseline-known）と新規 finding の区別 | integrity-rule-catalog.md ルールインデックス AUTOGEN（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts annotateIrIds の IR-020 名義 | 2026-11-15 | integrity-contracts.md references/ir-governance.md「baseline 分類・免除機構の撤廃」節・references/execution-profiles.md「IR-020 移管に伴う追記」節 |
+| `IR-020` | 基準既知（baseline-known）と新規 finding の区別 | integrity-rule-catalog.md ルールインデックス（`catalog-ir-entries-pre-045`）・影響マトリクス REQ-010 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts annotateIrIds の IR-020 名義 | 2026-11-15 | integrity-contracts.md references/ir-governance.md「baseline 分類・免除機構の撤廃」節・references/execution-profiles.md「IR-020 移管に伴う追記」節 |
 
 ### IR-009/014/021/046/054/057/065/066 削除に伴う交叉参照再配置
 
 IR-009（旧 namespace 残存）、IR-014（reference/ 残存検出）、IR-021（廃止済み skill 参照検出）、IR-046（consumer-generated リポジトリ種別誤検知防止）、IR-054（draft Design 放置検出）、IR-057（obsolete-spec-path-after-domain-split）、IR-065（obsolete-vocabulary-current-use）、IR-066（legacy-path-removed-name）の8ルールは、レガシー移行資産の完全削除に伴いルールファイル・checker 実装・テストアサーションを物理削除した（DEC-064、REQ-010-003）。移行期の暫定統制であり、恒久維持義務を負わない。
-宣言的データ（data/obsolete-path-map.yaml、data/obsolete-vocabulary-map.yaml、data/retired-artifact-registry.yaml）と実装側スクリプト（ir057_history_exemption.ts、check_retired_artifact_residual.ts）も同時に削除した。IR-055・IR-059 は baseline 運用のみ撤廃して検出器として存続する。影響マトリクスの各行は AUTOGEN 再生成により削除 IR を自動除外する。
-
+宣言的データ（data/obsolete-path-map.yaml、data/obsolete-vocabulary-map.yaml、data/retired-artifact-registry.yaml）と実装側スクリプト（ir057_history_exemption.ts、check_retired_artifact_residual.ts）も同時に削除した。IR-055・IR-059 は baseline 運用のみ撤廃して検出器として存続する。影響マトリクスの各行から削除 IR のエントリを除去する。
 | 旧交叉参照 | 旧タイトル | 再配置元 | 再配置日 | 後継 |
 |---|---|---|---|---|
-| `IR-009` | 旧 namespace 残存 | 影響マトリクス REQ-010/REQ-036 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkLegacyNamespace | 2026-11-18 | なし（レガシー移行資産の完全削除で暫定統制の義務消滅） |
-| `IR-014` | reference/ 残存検出 | 影響マトリクス REQ-002/REQ-037 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteReferenceDirs | 2026-11-18 | なし（SKILL frontmatter 検査の obsolete reference/ 判定も同時削除） |
-| `IR-021` | 廃止済み skill 参照検出 | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkAbolishedSkillReferences | 2026-11-18 | なし（同上） |
-| `IR-046` | consumer-generated リポジトリ種別誤検知防止 | 影響マトリクス REQ-009 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・lib/distribution-boundary-rules.ts checkIr046 | 2026-11-18 | なし（IR-048 は存続。IR-047 は削除済み・上方の交叉参照再配置節参照） |
-| `IR-054` | draft Design 放置検出 | 影響マトリクス REQ-001 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkDraftSpecStaleness | 2026-11-18 | docs/designs/INDEX.md status 列追跡 + case-close Design 確定工程 |
-| `IR-057` | obsolete-spec-path-after-domain-split | 影響マトリクス REQ-001/REQ-009/REQ-036 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteSpecPath・check_changed_docs.ts IR-057 validator | 2026-11-18 | なし（data/obsolete-path-map.yaml も同時削除） |
-| `IR-065` | obsolete-vocabulary-current-use | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteVocabulary | 2026-11-18 | なし（data/obsolete-vocabulary-map.yaml も同時削除。vocabulary-registry 対照表運用は存続） |
-| `IR-066` | legacy-path-removed-name | 影響マトリクス REQ-010 行 AUTOGEN・rule-ownership.md IR 別関連マッピング AUTOGEN・check_integrity.ts checkObsoleteVocabulary / checkDocsDesignsLegacyPathDeclarations | 2026-11-18 | なし（同上） |
+| `IR-009` | 旧 namespace 残存 | 影響マトリクス REQ-010/REQ-036 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkLegacyNamespace | 2026-11-18 | なし（レガシー移行資産の完全削除で暫定統制の義務消滅） |
+| `IR-014` | reference/ 残存検出 | 影響マトリクス REQ-002/REQ-037 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkObsoleteReferenceDirs | 2026-11-18 | なし（SKILL frontmatter 検査の obsolete reference/ 判定も同時削除） |
+| `IR-021` | 廃止済み skill 参照検出 | 影響マトリクス REQ-010 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkAbolishedSkillReferences | 2026-11-18 | なし（同上） |
+| `IR-046` | consumer-generated リポジトリ種別誤検知防止 | 影響マトリクス REQ-009 行・rule-ownership.md IR 別関連マッピング・lib/distribution-boundary-rules.ts checkIr046 | 2026-11-18 | なし（IR-048 は存続。IR-047 は削除済み・上方の交叉参照再配置節参照） |
+| `IR-054` | draft Design 放置検出 | 影響マトリクス REQ-001 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkDraftSpecStaleness | 2026-11-18 | docs/designs/INDEX.md status 列追跡 + case-close Design 確定工程 |
+| `IR-057` | obsolete-spec-path-after-domain-split | 影響マトリクス REQ-001/REQ-009/REQ-036 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkObsoleteSpecPath・check_changed_docs.ts IR-057 validator | 2026-11-18 | なし（data/obsolete-path-map.yaml も同時削除） |
+| `IR-065` | obsolete-vocabulary-current-use | 影響マトリクス REQ-010 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkObsoleteVocabulary | 2026-11-18 | なし（data/obsolete-vocabulary-map.yaml も同時削除。vocabulary-registry 対照表運用は存続） |
+| `IR-066` | legacy-path-removed-name | 影響マトリクス REQ-010 行・rule-ownership.md IR 別関連マッピング・check_integrity.ts checkObsoleteVocabulary / checkDocsDesignsLegacyPathDeclarations | 2026-11-18 | なし（同上） |
