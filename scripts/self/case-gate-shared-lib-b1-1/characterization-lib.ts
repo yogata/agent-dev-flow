@@ -104,11 +104,9 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     definitionEdits: [
       { path: "docs/char-target.md", oldText: "| REQ-NNNN-010 | old |\n", newText: "| REQ-NNNN-010 | old |\n| REQ-NNNN-011 | new |\n" },
     ],
-    requiresIndexRegeneration: true,
     stagePaths: ["docs/char-target.md"],
     commitMessage: "docs(definition): characterization",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
     checkIntegrityGate: gateSpec("check_integrity", "bun", [good]),
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
   });
@@ -122,11 +120,9 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     definitionEdits: [
       { path: "docs/char-target.md", oldText: "| REQ-NNNN-010 | old |\n", newText: "| REQ-NNNN-010 | old |\n| REQ-NNNN-011 | new |\n" },
     ],
-    requiresIndexRegeneration: true,
     stagePaths: ["docs/char-target.md"],
     commitMessage: "docs(definition): characterization",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
     checkIntegrityGate: gateSpec("check_integrity", "bun", [bad]),
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
   });
@@ -140,11 +136,9 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     definitionEdits: [
       { path: "docs/char-target.md", oldText: "| REQ-NNNN-010 | old |\n", newText: "| REQ-NNNN-010 | old |\n| REQ-NNNN-011 | new |\n" },
     ],
-    requiresIndexRegeneration: true,
     stagePaths: [],
     commitMessage: "docs(definition): characterization",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
     checkIntegrityGate: gateSpec("check_integrity", "bun", [good]),
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
   });
@@ -157,7 +151,6 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     integrityGates: [gateSpec("check_integrity", "bun", [good])],
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
     overlapGate: gateSpec("overlap-cross-check", "bun", [good]),
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
   });
 
   const acceptMissing = writeInputFixture("accept-missing-gate.json", {
@@ -168,7 +161,6 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     integrityGates: [gateSpec("check_integrity", "bun", [bad])],
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
     overlapGate: gateSpec("overlap-cross-check", "bun", [good]),
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
   });
 
   const acceptBadPhase = writeInputFixture("accept-bad-phase.json", {
@@ -184,7 +176,6 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     repoRoot: REPO_ROOT,
     branch: "feature/issue-4014-char",
     prNumber: 0,
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
     integrityGates: [gateSpec("full-integrity-suite", "bun", [good])],
     issueBodyPath: `${TMP_DIR}/issue-body.md`,
@@ -203,7 +194,6 @@ export function buildInputFixtures(gatePath: string, missingGatePath: string): R
     repoRoot: REPO_ROOT,
     branch: "feature/issue-4014-char",
     prNumber: 0,
-    generateIndexesGate: gateSpec("generate_indexes", "bun", [good]),
     traceabilityGate: gateSpec("traceability-check", "bun", [good, "--req", "REQ-000-001"]),
     integrityGates: [gateSpec("full-integrity-suite", "bun", [bad])],
     issueBodyPath: `${TMP_DIR}/issue-body.md`,

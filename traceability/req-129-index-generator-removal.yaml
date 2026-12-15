@@ -1,0 +1,26 @@
+component: req-129-index-generator-removal
+implementation:
+  .agentdev/extensions/skills/agentdev-workflow-case-close.yaml:
+    - REQ-129-003
+  README-INSTALL.md:
+    - REQ-129-003
+  docs/designs/commands/case-open/references/script-invocation.md:
+    - REQ-129-005
+  docs/designs/integrity/local-verification-gates.md:
+    - REQ-129-003
+  docs/designs/integrity/rule-ownership.md:
+    - REQ-129-002
+  docs/designs/responsibilities/req-impact-map.md:
+    - REQ-129-002
+  docs/decisions/DEC-039.md:
+    - REQ-129-006
+  docs/decisions/DEC-065.md:
+    - REQ-129-006
+  docs/decisions/DEC-066.md:
+    - REQ-129-006
+  docs/decisions/DEC-072.md:
+    - REQ-129-006
+  docs/decisions/DEC-082.md:
+    - REQ-129-006
+  src/common/skills/agentdev-req-file-manager/references/numbering-and-validation.md:
+    - REQ-129-005

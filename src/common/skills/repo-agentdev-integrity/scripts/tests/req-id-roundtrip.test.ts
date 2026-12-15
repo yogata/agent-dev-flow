@@ -54,9 +54,8 @@ describe("TS-007/008 allocation and consumer round-trip", () => {
       const input = {
         repoRoot: root, worktreeRoot: ".worktrees/probe", branch: "definition/issue-0",
         baseRef: "origin/main", rootCaseId: "#0", definitionEdits: [{ path: "a.md", oldText: "a", newText: "b" }],
-        requiresIndexRegeneration: false, stagePaths: ["a.md"], commitMessage: "probe",
-        traceabilityReqIds: [id], generateIndexesGate: command("generate_indexes", [gate]),
-        checkIntegrityGate: command("check_integrity", [gate, "--profile", "source"]),
+        stagePaths: ["a.md"], commitMessage: "probe",
+        traceabilityReqIds: [id], checkIntegrityGate: command("check_integrity", [gate, "--profile", "source"]),
         traceabilityGate: command("traceability-check", [gate, "--root", root, "--req", id]),
       };
       expect(runValidateInputOnly(validateInput(input), existsSync).ok).toBe(true);

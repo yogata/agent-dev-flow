@@ -1,7 +1,7 @@
 ---
 title: Windows の Node.js Dirent 種別判定は junction を symlink として報告しない
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-15
 ---
 
 # Windows の Node.js Dirent 種別判定は junction を symlink として報告しない
@@ -10,7 +10,7 @@ updated: 2026-11-21
 
 Windows の junction は `readdirSync` 等の Dirent 種別判定では symlink として報告されない実装差がある。`Dirent.isSymbolicLink()` の戻り値はプラットフォーム・Node 版数依存であり、本実行環境（Node v26.12.1）では実在する junction に対して false を返すことを実観測した。
 
-Dirent ベースの列挙で「対象 0 件」を正常系として扱う実装は Windows で静かに失敗する（誤検知ゼロ判定・復元スキップ）。本件は pre-push Step 1 鮮度チェックの失敗という別経路の失敗で初めて検知された静かな失敗であり、検知が失敗経路に依存する構図自体がリスクである。
+Dirent ベースの列挙で「対象 0 件」を正常系として扱う実装は Windows で静かに失敗する（誤検知ゼロ判定・復元スキップ）。本件は別経路の検証失敗で初めて検知された静かな失敗であり、検知が失敗経路に依存する構図自体がリスクである。
 
 取り扱いの規約:
 

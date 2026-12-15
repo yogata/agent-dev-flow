@@ -9,7 +9,7 @@
  * 突合規則と免除規則は整合性ルール referenced-req-row-existence の
  * 書込み時適用版である:
  * - 行 ID インデックスは要件行テーブル（表行）から構築し、本文言及を実在扱いにしない
- * - 免除: code span / fenced code block、AUTOGEN ブロック、テンプレート領域、
+ * - 免除: code span / fenced code block、テンプレート領域、
  *   整合性ルール説明文、履歴領域（retired、docs/reports/）、v2: 歴史識別子プレフィックス
  * - プレースホルダー様式例示（REQ-0NN-NNN、REQ-{NNNN}-{NNN} 等の非数字形式）は
  *   正規表現上マッチしないため誤検出しない
@@ -31,14 +31,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { emitJson, emitError } from "../lib/result.ts";
 import {
-  buildAutogenLineMask,
   computeCodeBlockLineMask,
   extractTableFirstCell,
   isInsideCodeSpan,
   stripHtmlComments,
 } from "../lib/markdown-structure.ts";
 
-export { buildAutogenLineMask, isInsideCodeSpan };
+export { isInsideCodeSpan };
 
 export type ReqRowRef = { path: string; content: string };
 
@@ -125,7 +124,7 @@ export function isInsideCodeBlock(
 
 /**
  * 1つの本文から要件行テーブル（表行の先頭定義欄）に出現する要件行 ID を収集する（純粋関数）。
- * コードブロック、HTML コメント、AUTOGEN ブロック、説明欄 ID、別親の ID を除外する。
+ * コードブロック、HTML コメント、説明欄 ID、別親の ID を除外する。
  */
 export function collectRequirementRowIds(
   content: string,
@@ -135,7 +134,6 @@ export function collectRequirementRowIds(
   const rows = new Set<string>();
   const lines = content.split("\n");
   const codeMask = computeCodeBlockLineMask(lines);
-  const autogenMask = buildAutogenLineMask(lines);
   const strippedLines = stripHtmlComments(lines, codeMask);
 
   let parentReqNum: number | undefined;
@@ -148,7 +146,7 @@ export function collectRequirementRowIds(
   }
 
   for (let i = 0; i < strippedLines.length; i++) {
-    if (codeMask[i] || autogenMask[i]) continue;
+    if (codeMask[i]) continue;
     const firstCell = extractTableFirstCell(strippedLines[i] ?? "");
     if (!firstCell) continue;
     pattern.lastIndex = 0;
@@ -189,7 +187,7 @@ export function buildRequirementRowIndex(
 
 /**
  * 1つの本文から、インデックスに存在しない要件行 ID の引用を検出する（純粋関数）。
- * code block、AUTOGEN ブロック、HTML コメント（ADF-COVERS 除く）、code span 内は免除する。
+ * code block、HTML コメント（ADF-COVERS 除く）、code span 内は免除する。
  */
 export function findPhantomCitations(
   target: ReqRowRef,
@@ -199,13 +197,12 @@ export function findPhantomCitations(
   const phantoms: Array<{ id: string; line: number }> = [];
   const lines = target.content.split("\n");
   const codeMask = computeCodeBlockLineMask(lines);
-  const autogenMask = buildAutogenLineMask(lines);
   const effectiveLines = stripHtmlComments(lines, codeMask, {
     preserveComment: (c) => /^<!--\s*ADF-COVERS\b/.test(c),
   });
   const reportedOnLine = new Set<string>();
   for (let i = 0; i < effectiveLines.length; i++) {
-    if (codeMask[i] || autogenMask[i]) continue;
+    if (codeMask[i]) continue;
     const line = effectiveLines[i] ?? "";
     pattern.lastIndex = 0;
     let m: RegExpExecArray | null;

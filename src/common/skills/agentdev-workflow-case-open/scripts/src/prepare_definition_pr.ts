@@ -1,14 +1,14 @@
 //
 // case-open STEP-4 機械工程の script 入口（実変更判定と Definition PR 作成の機械部分）。
 //
-// 専用 worktree 作成、Definition branch 作成、REQ 行編集、generate_indexes、
-// check_integrity、traceability check、明示パス指定 stage・commit までを 1 script
+// 専用 worktree 作成、Definition branch 作成、REQ 行編集、check_integrity、
+// traceability check、明示パス指定 stage・commit までを 1 script
 // の呼び出しに束ねる。GitHub I/O（pr_create による PR 作成）は行わない（報告 JSON
 // の提案本文をモデルが意味レビューし、agentdev_gh 経由で作成する）。
 //
 // 入力: `--input` に機械工程入力 JSON ファイル。出力: stdout に報告 JSON
 // （実行結果・差分・警告・提案本文の4要素）。終了コード: 成功 0、要判断 2、失敗 1。
-// 対象品質ゲート（generate_indexes、check_integrity、traceability check）の省略は
+// 対象品質ゲート（check_integrity、traceability check）の省略は
 // 入力検証で拒否し、ゲート実行体は起動前に配布先での存在検査を行う（欠落時は
 // 正規の代替経路の案内を報告へ含めて fail-closed で停止する）。意味判断（実変更
 // 判定の確定、警告の重要度評価）はモデルが担当する。実装は
@@ -48,7 +48,6 @@ import {
 export {
   buildGateEvidence,
   buildKnownCheckIntegritySpec,
-  buildKnownGenerateIndexesSpec,
   buildKnownWorkflowIntegrityGateSpec,
   evaluateGateAvailability,
   extractFlagValue,
@@ -98,7 +97,6 @@ export interface PrepareDefinitionPrInput {
   baseRef: string;
   rootCaseId: string;
   definitionEdits: readonly DefinitionEdit[];
-  requiresIndexRegeneration: boolean;
   /** 明示パス指定 stage の対象（worktree root 相対）。スイープ操作は行わない。 */
   stagePaths: readonly string[];
   commitMessage: string;
@@ -112,7 +110,6 @@ export interface PrepareDefinitionPrInput {
    * 追加照合として適用する。
    */
   reqRowIdPattern?: string;
-  generateIndexesGate?: GateCommandSpec;
   checkIntegrityGate?: GateCommandSpec;
   traceabilityGate?: GateCommandSpec;
   /** 変更を適用・commit せず、検証と計画の報告のみを行う（効果測定・冪等確認用）。 */
@@ -138,7 +135,6 @@ export interface PrepareDefinitionPrReport {
 
 /** 必須品質ゲート（省略禁止）。 */
 export const REQUIRED_GATES = [
-  "generate_indexes",
   "check_integrity",
   "traceability-check",
 ] as const;
@@ -161,7 +157,6 @@ export function runValidateInputOnly(
   exists: (absolutePath: string) => boolean,
 ): { ok: boolean; report: Record<string, unknown> } {
   const gates = [
-    validated.generateIndexesGate,
     validated.checkIntegrityGate,
     validated.traceabilityGate,
   ].filter((gate): gate is GateCommandSpec => gate != null);
@@ -229,7 +224,6 @@ export function validateInput(value: unknown): PrepareDefinitionPrInput {
     fail("input.stagePaths must be a non-empty array (explicit path staging)");
   }
   const missing: string[] = [];
-  if (v.generateIndexesGate == null) missing.push("generate_indexes");
   if (v.checkIntegrityGate == null) missing.push("check_integrity");
   if (v.traceabilityGate == null) missing.push("traceability-check");
   if (missing.length > 0) {
@@ -248,12 +242,10 @@ export function validateInput(value: unknown): PrepareDefinitionPrInput {
     baseRef: v.baseRef as string,
     rootCaseId: v.rootCaseId as string,
     definitionEdits: v.definitionEdits as readonly DefinitionEdit[],
-    requiresIndexRegeneration: v.requiresIndexRegeneration === true,
     stagePaths: v.stagePaths as readonly string[],
     commitMessage: v.commitMessage as string,
     traceabilityReqIds: v.traceabilityReqIds as readonly string[],
     reqRowIdPattern: typeof v.reqRowIdPattern === "string" ? v.reqRowIdPattern : undefined,
-    generateIndexesGate: requireGateSpec(v.generateIndexesGate, "generateIndexesGate"),
     checkIntegrityGate: requireGateSpec(v.checkIntegrityGate, "checkIntegrityGate"),
     traceabilityGate,
     dryRun: v.dryRun === true,
@@ -549,12 +541,12 @@ export function runPrepareDefinitionPr(
   const worktreeAbs = path.resolve(repoRoot, input.worktreeRoot);
   const worktreeCwd = worktreeAbs;
 
-  for (const spec of [input.generateIndexesGate, input.checkIntegrityGate, input.traceabilityGate]) {
+  for (const spec of [input.checkIntegrityGate, input.traceabilityGate]) {
     if (spec != null) preValidateGateSpec(spec);
   }
 
   const availability = evaluateGateAvailability(
-    [input.generateIndexesGate, input.checkIntegrityGate, input.traceabilityGate].filter(
+    [input.checkIntegrityGate, input.traceabilityGate].filter(
       (spec): spec is GateCommandSpec => spec != null,
     ),
     (absolutePath) => runner.exists(absolutePath),
@@ -607,9 +599,6 @@ export function runPrepareDefinitionPr(
 
   let editFail = false;
   const editedPaths: string[] = [];
-  const preCommitRevision = runner
-    .run({ command: "git", args: ["rev-parse", "HEAD"], cwd: worktreeCwd })
-    .stdout.trim();
   for (const edit of input.definitionEdits) {
     const abs = path.resolve(worktreeCwd, edit.path);
     let content: string;
@@ -649,23 +638,6 @@ export function runPrepareDefinitionPr(
   if (editFail) {
     warnings.push("definition edit failed on at least one target file");
     return assembleReport(input.dryRun === true, steps, diff, warnings, proposal);
-  }
-
-  if (input.generateIndexesGate) {
-    const gen = runSpec(runner, input.generateIndexesGate);
-    steps.push({
-      name: "generate_indexes",
-      status: gen.exitCode === 0 ? "pass" : "fail",
-      detail: {
-        executed: input.requiresIndexRegeneration,
-        stderrTail: gen.exitCode === 0 ? "" : gen.stderr.trim().slice(-400),
-        ...buildGateEvidence(input.generateIndexesGate, gen, preCommitRevision),
-      },
-    });
-    if (gen.exitCode !== 0) {
-      warnings.push("generate_indexes failed");
-      return assembleReport(input.dryRun === true, steps, diff, warnings, proposal);
-    }
   }
 
   // check_integrity は stage-and-commit の後に実行する。frontmatter updated と git log author date の
@@ -791,7 +763,7 @@ export function runPrepareDefinitionPr(
     "",
     "## 検証",
     "",
-    "- generate_indexes / check_integrity: 本 script 実行内で成功",
+    "- check_integrity: 本 script 実行内で成功",
     deferredTraceabilityObligations.length === 0
       ? (input.traceabilityReqIds ?? []).length === 0
         ? "- traceability stage gate: 対象 REQ 行 0 件の正規の入力構成（対象の集合が空であることの明示 + 全体を対象とする検査）で構造・policy 検査に合格"

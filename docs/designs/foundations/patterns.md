@@ -2,7 +2,7 @@
 title: 文書フォーマット規約
 status: accepted
 created: 2026-08-20
-updated: 2026-10-26
+updated: 2026-12-15
 ---
 <!-- ADF-COVERS(implementation): REQ-001-008, REQ-001-010, REQ-001-011, REQ-001-012, REQ-001-013, REQ-001-014, REQ-001-015, REQ-001-016, REQ-001-030, REQ-001-046, REQ-001-047, REQ-056-001 -->
 <!-- ADF-COVERS(implementation): REQ-059-001 -->
@@ -115,7 +115,7 @@ knowledge 見出し一致の機械判定形式: 必須セクションの存在�
 | `historical-only` | 当時の判断、経緯として残すが現行要件ではない | 履歴参照として保持 |
 
 **新基準 REQ 群**を現行仕様の主参照とする。
-現行 REQ の件数、範囲は `docs/INDEX.md` の AUTOGEN 件数ブロックと `docs/requirements/INDEX.md` を正とし、本 Design 本文では件数、範囲を固定値として記述しない。
+現行 REQ の件数、範囲は `docs/requirements/INDEX.md` を正とし、本 Design 本文では件数、範囲を固定値として記述しない。
 
 
 **要件行の記述規約**（REQ-010, 004）:

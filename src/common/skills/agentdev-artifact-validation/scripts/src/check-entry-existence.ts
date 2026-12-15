@@ -33,7 +33,7 @@ function escapeRegExp(s: string): string {
 
 /**
  * 指定 ID がファイル本文に独立トークンとして含まれるかを判定する（純粋関数）。
- * 空 ID、コードブロック内、HTML コメント内（AUTOGEN 生成本文を除く）、
+ * 空 ID、コードブロック内、HTML コメント内（複数行コメント本文を含む）、
  * および部分一致（長いトークンの一部への誤一致）を除外する。
  */
 export function idExistsInContent(id: string, content: string): boolean {

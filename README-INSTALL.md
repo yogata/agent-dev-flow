@@ -107,7 +107,7 @@ bun run scripts/setup-hooks.ts
 git config --get core.hooksPath   # scripts/git-hooks が返ることを確認
 ```
 
-`git config --get core.hooksPath` が `scripts/git-hooks` を返すと、以後の `git push` で pre-push（インデックス鮮度チェック、全量整合性チェック、検証エンジンのテストスイート実行）が動作する。検証ゲートが不合格になると push は物理ブロックされ、エラーメッセージに対応方法が表示される。緊急時（ロールバック等）のバイパスは `git push --no-verify` を使用する。pre-commit は構成しないため、ローカルコミットは検証ゲートなしで作成できる。
+`git config --get core.hooksPath` が `scripts/git-hooks` を返すと、以後の `git push` で pre-push（全量整合性チェック、検証エンジンのテストスイート実行）が動作する。検証ゲートが不合格になると push は物理ブロックされ、エラーメッセージに対応方法が表示される。緊急時（ロールバック等）のバイパスは `git push --no-verify` を使用する。pre-commit は構成しないため、ローカルコミットは検証ゲートなしで作成できる。
 
 ## 関連
 

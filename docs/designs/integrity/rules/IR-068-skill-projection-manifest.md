@@ -2,7 +2,7 @@
 title: "IR-068: skill-projection-manifest"
 status: accepted
 created: 2026-08-22
-updated: "2026-12-06"
+updated: "2026-12-15"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-068.ts, src/common/skills/repo-agentdev-integrity/rules/projection-manifest.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
@@ -13,7 +13,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | Field | Value |
 |-------|-------|
 | rule_id | IR-068 |
-| description | src 側スキル集合（配布原本・SSoT）と `.agents/skills` 投影スキル集合の突合を検査データ化する。検査データ `data/skill-projection-manifest.yaml`（src/common/skills 列挙の検出ビュー）との不一致はデータ鮮度違反として、投影（junction）との不一致は投影乖離（投影欠落・stale junction）として検出する（REQ-010-080 の整備候補） |
+| description | src 側スキル集合（配布原本・SSoT）と `.agents/skills` 投影スキル集合の突合を検査データ化する。検査データ `data/skill-projection-manifest.yaml` は手動管理であり（`generated_at` フィールドを持たず、src/common/skills のスキル追加・削除時に `skills:` エントリを手動更新する）、src との不一致は manifest 陳腐化として、投影（junction）との不一致は投影乖離（投影欠落・stale junction）として検出する（REQ-010-080 の整備候補） |
 | severity | strict（manifest ↔ src、投影突合ともに strict。manifest スキーマ警告は heuristic） |
 | category | document-drift（投影乖離の stale junction 側は obsolete-structure） |
 | detection_method | `src/common/skills/repo-agentdev-integrity/rules/ir-068.ts`（`rules/projection-manifest.ts` の `loadProjectionManifest`）による3方向集合比較。(1) manifest ↔ src/common/skills ディレクトリ列挙（データ鮮度）、(2) src ↔ .agents/skills 投影（junction 環境のみ）。投影比較は `.agents/skills` に非 repo-* エントリが存在する場合のみ実施し、不在環境（git worktree、junction 未伝播、REQ-018）では info で skip する（worktree 誤検出防止、`isInsideWorktree` と同一の構造的制約に対する junction 実在検出による fallback）。投影エントリは解決可能（実体ディレクトリとして解決できる junction を含む）と解決不能（リンク先欠損の stale junction、ディレクトリ以外の混入物）に分類し、解決不能エントリは projection-broken として検出する（F-01 の stale junction 3 件はリンク先欠損のため listDirs 経由の集合比較には現れず、エントリ単位の解決判定で検出する） |

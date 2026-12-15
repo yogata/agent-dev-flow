@@ -98,7 +98,7 @@ Decision 受理（STEP-3）と execution contract 確定（STEP-4）に正規成
 ## 共通制約
 
 - **内蔵ツール使用規律**: ファイル検索・内容検索・列挙は内蔵ツールを使用し、bash 内蔵コマンドを標準手順としない（script・git 等本来 bash が必要な処理は対象外）
-- **機械工程の script 呼び出し**: 受入検査・overlap 突合・AUTOGEN 差分検出・traceability check・canonical 再取得 / draft-RU 削除は、script `scripts/src/accept_definition_checks.ts` で実行し、報告 JSON の意味レビューと I/O はモデルが担う。検査証拠（標準出力・標準エラーの全文、終了コード、対象版、実行条件）を同じ検査実行から保存し、同一条件の再実行を行わない。非ゼロ終了の integrity gate は証拠を保存した上で後続ゲートを実行しない。overlap の警告確認は要約の件数文字列だけで判断せず、保存された engine 報告 JSON の原証跡を読む。検査実行体不在時は省略せず停止し、正規の代替経路の履行なしに成功扱いにしない
+- **機械工程の script 呼び出し**: 受入検査・overlap 突合・traceability check・canonical 再取得 / draft-RU 削除は、script `scripts/src/accept_definition_checks.ts` で実行し、報告 JSON の意味レビューと I/O はモデルが担う。検査証拠（標準出力・標準エラーの全文、終了コード、対象版、実行条件）を同じ検査実行から保存し、同一条件の再実行を行わない。非ゼロ終了の integrity gate は証拠を保存した上で後続ゲートを実行しない。overlap の警告確認は要約の件数文字列だけで判断せず、保存された engine 報告 JSON の原証跡を読む。検査実行体不在時は省略せず停止し、正規の代替経路の履行なしに成功扱いにしない
 - **realization_actions と runtime-only 判断**: realization_actions は実現方針・完了条件へ投影し、内部属性は転記しない。runtime-only 判断（worktree 状態、staleness、実 diff、実装結果、test 実行結果）は事前確定せず case-run が担う
 
 ## 局所読取と checkpoint 引き継ぎ

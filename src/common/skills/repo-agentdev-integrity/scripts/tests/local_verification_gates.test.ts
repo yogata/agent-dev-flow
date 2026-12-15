@@ -39,9 +39,8 @@ test(": pre-commit・minimal-gate は存在しない（単一ゲート構成）"
   expect(fs.existsSync(path.join(HOOKS_DIR, "minimal-gate.mjs"))).toBe(false);
 });
 
-test(": pre-push は既存チェッカー3呼び出しの薄いラッパーである", () => {
+test(": pre-push は既存チェッカー呼び出しの薄いラッパーである", () => {
   const content = fs.readFileSync(PRE_PUSH_PATH, "utf-8");
-  expect(content).toContain(".opencode/skills/repo-agentdev-integrity/scripts/check_autogen_freshness.ts");
   expect(content).toContain(".opencode/skills/repo-agentdev-integrity/scripts/cli.ts");
   expect(content).toContain("bun test ./src/common/skills/repo-agentdev-integrity/scripts/");
   // 独自ゲートロジックの残存なし: しきい値判定・キュー監視・トレーサビリティ検証は持たない

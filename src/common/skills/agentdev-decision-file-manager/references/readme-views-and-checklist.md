@@ -21,7 +21,7 @@
 **README.md の更新タイミング**:
 - Decision CREATE 時: 全ビューに反映
 - Decision UPDATE（ステータス変更）時: 状態別ビュー（Status View）を更新
-- Decision frontmatter の `related_reqs`/`relations` を更新する APPEND/UPDATE 時: 意思決定マップ/ 関連REQ を更新する（関連REQ ビューは generate_indexes 経由の AUTOGEN 再生成で反映する）
+- Decision frontmatter の `related_reqs`/`relations` を更新する APPEND/UPDATE 時: 意思決定マップ/ 関連REQ を更新する
 
 ## ステータス変更時の README 整合性検証
 

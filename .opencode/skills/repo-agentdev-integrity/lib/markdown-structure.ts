@@ -61,28 +61,6 @@ export function computeCodeBlockLineMask(lines: readonly string[]): boolean[] {
   return mask;
 }
 
-/**
- * AUTOGEN ブロック（機械生成領域）内の行をマスクする。
- * フェンスドコードブロック内のマーカーは無視する。
- */
-export function buildAutogenLineMask(lines: readonly string[]): boolean[] {
-  const codeMask = computeCodeBlockLineMask(lines);
-  const mask = new Array<boolean>(lines.length).fill(false);
-  let inBlock = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (codeMask[i]) continue;
-    const line = lines[i] ?? "";
-    if (/^\s*<!--\s*AUTOGEN:BEGIN:id=\S+\s*-->\s*\r?$/.test(line)) {
-      inBlock = true;
-    }
-    mask[i] = inBlock;
-    if (/^\s*<!--\s*AUTOGEN:END\s*-->\s*\r?$/.test(line)) {
-      inBlock = false;
-    }
-  }
-  return mask;
-}
-
 export type StripHtmlCommentsOptions = {
   /** true を返すコメント文字列（`<!--...-->` 全体）は除去せず保持する。 */
   preserveComment?: (comment: string) => boolean;
@@ -226,4 +204,30 @@ export function extractTableFirstCell(line: string): string | null {
     cell = cell.slice(1, -1).trim();
   }
   return cell;
+}
+
+/**
+ * 本文の Field/Value Markdown 表から指定 field の list 値を抽出する。
+ * 形式: `| related_req | [REQ-0108-001, REQ-0101] |` → ["REQ-0108-001", "REQ-0101"]
+ */
+export function parseBodyTableArray(content: string, field: string): string[] {
+  const lines = content.split("\n");
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|")) continue;
+    // | field | value | 形式
+    const match = trimmed.match(
+      new RegExp(`^\\|\\s*${field}\\s*\\|\\s*(.+?)\\s*\\|$`, "i"),
+    );
+    if (!match) continue;
+    let value = match[1]!.trim();
+    if (value.startsWith("[") && value.endsWith("]")) {
+      value = value.slice(1, -1);
+    }
+    return value
+      .split(",")
+      .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+      .filter((s) => s.length > 0);
+  }
+  return [];
 }

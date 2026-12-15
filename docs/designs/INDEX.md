@@ -1,6 +1,7 @@
 <!-- ADF-COVERS(implementation): REQ-001-025, REQ-001-026, REQ-001-028, REQ-001-065, REQ-001-069, REQ-052-012, REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-128-005 -->
+<!-- ADF-COVERS(implementation): REQ-129-002 -->
 # Design インデックス
 
 Design ファイルは、REQ を満たすために現在採用している内部構造、内部動作、責務分担、データ構造、処理方式、規則、パラメータを記述する正規文書である（REQ-001）。
@@ -192,7 +193,6 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 
 | Design | status | タイトル | 責務 |
 |------|--------|---------|------|
-| integrity/index-auto-generation.md | accepted | 索引類自動生成 Design | README 群、索引類の件数・一覧を実ファイル frontmatter から再生成する機構 |
 | integrity/integrity-contracts.md | accepted | 整合性契約 | strict/heuristic/observation 分類と検査カテゴリ |
 | integrity/integrity-rule-catalog.md | accepted | 整合性ルールカタログ | スキーマ定義とルールインデックス（詳細は rules/ へ分離） |
 | integrity/rules/ | accepted | 整合性ルール詳細 | IR-NNN 個別ルールの15フィールド詳細（局所物理分離） |
@@ -201,10 +201,9 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | integrity/distribution-boundary.md | accepted | 配布依存境界 | REQ-029 が宣言する意味境界の検証モデル、分類値、検出パイプライン、projection 契約、事前 gate と最終 gate の契約、公開前検査、安定実装契約（モジュールパス、plugin パス、tool.execute.before フック種別、公開前検査呼び出し点）。DEC-014 多層 enforcement の正規参照先 |
 | integrity/validator-split-criteria.md | accepted | validator 分割基準 | targeted docs guard の validator 分割基準（責務境界、ファイルサイズ上限、関心分離ルール）。内部 validator 構成は `references/validator-internal-config.md` へ分離 |
 | integrity/targeted-docs-guard-implementation.md | accepted | Targeted Docs Guard 実装詳細 | 検証エンジン cli.ts --workflow（targeted docs guard）変更文書限定検査契約（CLI 引数、workflow 別検査項目、判定条件、false-clean 予防）。Phase 1-6 実装計画、report フィールド一覧、完了済み移行作業は `references/targeted-docs-guard-implementation-details.md` へ分離 |
-| integrity/autogen-freshness-gate.md | accepted | AUTOGEN ブロック鮮度検出 gate | AUTOGEN ブロックの鮮度検出、rename/status 変更時の再生成必要性判定、不合格時の処置 |
 | integrity/test-impact-detection-gate.md | accepted | テスト影響範囲検出 gate | リファクタリング PR で Design 変更に連動する周辺テストの陳腐化検出。変更 Design を参照し同一 PR で未更新のテストを陳腐化候補として報告、不合格時の処置契約（REQ-019） |
 | integrity/checker-execution-contracts.md | accepted | checker 実行契約と検出基盤規則 | checker 共通実行契約、検出対象除外規定、宣言的データ YAML の schema 原則、detector 命名規約 |
-| integrity/integrity-engine-plugin-architecture.md | accepted | 検証エンジン プラグインアーキテクチャ | repo-agentdev-integrity 検証エンジンのプラグイン型アーキテクチャ、共有コンテキストキャッシュ、差分実行、自動起票、カタログ自動生成の契約 |
+| integrity/integrity-engine-plugin-architecture.md | accepted | 検証エンジン プラグインアーキテクチャ | repo-agentdev-integrity 検証エンジンのプラグイン型アーキテクチャ、共有コンテキストキャッシュ、差分実行、自動起票の契約 |
 | integrity/local-verification-gates.md | accepted | ローカル検証ゲート | ローカル検証ゲート（pre-push のみ・既存チェッカーの薄いラッパー、setup-hooks）の実行契約 |
 
 #### local/（ローカル版 Design）

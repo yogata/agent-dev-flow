@@ -2,12 +2,12 @@
 title: ルールインデックス個別注記
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-06"
+updated: "2026-12-15"
 ---
 
 # ルールインデックス個別注記
 
-> 本ファイルは ../integrity-rule-catalog.md（整合性ルールカタログ）から分離した単一トピックの詳細である。カタログ本体（スキーマ・AUTOGEN ルールインデックス・メタ整合性）は親 Design を正とする。
+> 本ファイルは ../integrity-rule-catalog.md（整合性ルールカタログ）から分離した単一トピックの詳細である。カタログ本体（スキーマ・ルールインデックス・メタ整合性）は親 Design を正とする。
 
 
 ### 意味診断の担当
@@ -50,8 +50,7 @@ updated: "2026-12-06"
 > 識別子の再利用禁止は `foundations/numbering-policy.md` が保持し、履歴性は Git で担保する（DEC-013 AG-008）。
 > 上記 8 IR は欠番として維持し、再登録は新規統制追加原則（DEC-001 決定4）の立証を要する。
 
-IR エントリ一覧は rules/index.ts のレジストリから `generate_indexes.ts` が自動生成する（SC-002 Phase C、IR-061、DEC-065 決定3）。
-直接編集は行わない。
+ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録と一致させる。ルールの追加・削除時はカタログ本体と rules/index.ts を同一 PR で更新する。
 
 ### 新規 IR 候補（candidate state、新規 IR 登録 gate 前）
 

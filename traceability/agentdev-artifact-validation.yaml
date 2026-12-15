@@ -2,6 +2,7 @@ component: agentdev-artifact-validation
 implementation:
   src/common/skills/agentdev-artifact-validation/scripts/src/check-req-row-existence.ts:
     - REQ-107-009
+    - REQ-129-001
   src/common/skills/agentdev-artifact-validation/scripts/lib/markdown-heading.ts:
     - REQ-004-058
     - REQ-004-062

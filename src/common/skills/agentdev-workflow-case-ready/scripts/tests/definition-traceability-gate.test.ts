@@ -59,7 +59,6 @@ function input(): AcceptDefinitionInput {
     integrityGates: [gate("check_integrity")],
     traceabilityGate: gate("traceability-check", ["./check.ts", "--root", "C:/repo", "--req", TARGET_REQ_ID]),
     overlapGate: gate("overlap-cross-check"),
-    generateIndexesGate: gate("generate_indexes"),
   };
 }
 

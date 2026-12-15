@@ -2,18 +2,11 @@ component: req-125-large-design-index-split
 implementation:
   docs/decisions/INDEX.md:
     - REQ-125-011
-  src/common/skills/repo-agentdev-integrity/rules/ir-004.ts:
-    - REQ-125-011
-  src/common/skills/repo-agentdev-integrity/rules/ir-061.ts:
-    - REQ-125-011
+    - REQ-129-002
   src/common/skills/repo-agentdev-integrity/rules/ir-067.ts:
     - REQ-125-011
+    - REQ-129-001
   src/common/skills/repo-agentdev-integrity/rules/ir-070.ts:
     - REQ-125-011
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/distribution-boundary-patterns.ts:
-    - REQ-125-011
-verification:
-  src/common/skills/repo-agentdev-integrity/scripts/tests/generate_indexes_catalog.test.ts:
-    - REQ-125-011
-  src/common/skills/repo-agentdev-integrity/scripts/tests/generate_indexes_consumer_repo.test.ts:
     - REQ-125-011

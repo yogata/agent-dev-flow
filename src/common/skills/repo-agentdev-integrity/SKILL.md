@@ -1,6 +1,6 @@
 ---
 name: repo-agentdev-integrity
-description: Repo-local integrity validation for agent-dev-flow; use for consistency checks and index regeneration.
+description: Repo-local integrity validation for agent-dev-flow; use for consistency checks.
 ---
 
 # repo-agentdev-integrity
@@ -9,11 +9,10 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 
 ## 主要な用途
 
-- agent-dev-flow repo artifact（REQ、Decision、Design、skill、command）の整合性検査（残存24 IR ルール、integrity-rule-catalog.md が正）
+- agent-dev-flow repo artifact（REQ、Decision、Design、skill、command）の整合性検査（残存20 IR ルール、integrity-rule-catalog.md が正）
 - 差分実行（`--changed`）: ステージング変更に対応するルールのみ実行し、対象外のみの変更は即時 Exit 0
 - 明示対象 targeted docs guard（`--workflow <name>` + `--files` / `--base-ref`）: 保存工程（req-save / design-save）・case-run・case-close・docs-check の変更文書限定検査。files_checked・unchecked_reasons・更新要否フラグを報告する（対象契約は targeted-docs-guard-implementation Design）
 - warning の自動起票（`--emit-intake`）: `.agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md` へ起票（同一 rule-id で冪等スキップ）
-- 索引類の再生成（`generate_indexes.ts`）と AUTOGEN ブロック鮮度検査（`check_autogen_freshness.ts`）
 - 配布依存境界の検査（IR-059、`--profile source` 相当の trusted-distribution-gate 実行）
 - 検出結果の Markdown / JSON レポート生成
 
@@ -32,11 +31,9 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 | モジュール | 内容 |
 |-----------|------|
 | `scripts/cli.ts` | エントリーポイント（`--changed` / `--emit-intake` / `--rule <id>` / `--json` / `--workflow <name>` targeted docs guard） |
-| `scripts/generate_indexes.ts` | 索引類自動生成（カタログは rules レジストリから単一ソース生成、DEC-065 決定3） |
-| `scripts/check_autogen_freshness.ts` | AUTOGEN ブロック鮮度検査 |
 | `engine/types.ts`・`engine/context.ts`・`engine/runner.ts`・`engine/reporter.ts` | IntegrityRule / IntegrityContext / 単一走査キャッシュ / 差分実行・自動起票 |
 | `engine/targeted-gate.ts` | 明示対象 targeted docs guard（workflow profile・files_checked 算出・unchecked_reasons・更新要否フラグ） |
-| `rules/index.ts` + `rules/ir-NNN.ts` | 残存24コアルールのレジストリと 1ルール1ファイル実装 |
+| `rules/index.ts` + `rules/ir-NNN.ts` | 残存20コアルールのレジストリと 1ルール1ファイル実装 |
 | `lib/` | 共通ユーティリティ（minimal-yaml、glob_walk、cli_utils、builtin-checks 等） |
 | `trusted-distribution-gate/` | 配布境界検証モジュール群（IR-059 検出本体・archive 検証・boundary pipeline/gate） |
 | `data/` | `skill-projection-manifest.yaml`（IR-068 検出データ・copy 投影登録）、`distribution-targets.yaml`（配布境界 gate データ） |

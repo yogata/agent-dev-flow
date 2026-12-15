@@ -2,7 +2,7 @@
 title: ADF Runtime 実行モデル（authority 格子・直列化単位・冪等経路・runtime 制御ループ）
 status: accepted
 created: 2026-09-19
-updated: 2026-11-18
+updated: 2026-12-15
 ---
 <!-- ADF-COVERS(implementation): REQ-035-001, REQ-035-007 -->
 
@@ -33,17 +33,16 @@ tag・branch の lifecycle role 別サブ表:
 
 ## 直列化単位表
 
-競合する共有書き込みは次の 5 単位で局所直列化する。無関係な対象の並列を妨げない。
+競合する共有書き込みは次の 4 単位で局所直列化する。無関係な対象の並列を妨げない。
 
 | 直列化単位 | 対象 | 単位 |
 |---|---|---|
 | merge/push | 統合 branch への merge・push | リポジトリ単位 |
 | Epic Issue 本文 | 実行構成表等の更新 | per-Epic 単一書き手 |
 | 採番割当 | REQ/Decision/IR 等の ID 採番 | グローバル |
-| AUTOGEN 索引再生成 | README 索引・件数の再生成 | グローバル |
 | worktree/git index | worktree 内の git 操作・index 競合 | worktree 単位（隔離または直列化） |
 
-採番割当と AUTOGEN 再生成は別単位とする（割当は短時間、再生成は長時間であるため、同一単位化は待ち時間を増大させる）。並列実行で同一 worktree を共有する場合は読取のみの並列を許可し、書き込みを伴う場合は worktree 隔離または index 競合時の再試行規則を適用する。直列化の実行機構（lock、queue、scheduler）の所有は Tool 契約・実装段階が担い、本 Design は単位の定義と原則を所有する。
+並列実行で同一 worktree を共有する場合は読取のみの並列を許可し、書き込みを伴う場合は worktree 隔離または index 競合時の再試行規則を適用する。直列化の実行機構（lock、queue、scheduler）の所有は Tool 契約・実装段階が担い、本 Design は単位の定義と原則を所有する。
 
 ## 冪等経路
 

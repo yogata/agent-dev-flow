@@ -30,7 +30,7 @@ STEP-4 の最初の docs 編集・PR 本文作成・GitHub 書込みに先立っ
 
 #### 機械工程の script 呼び出し（prepare_definition_pr）
 
-STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、`generate_indexes`、明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（--changed）`、traceability check）は commit 済み HEAD に対して実行する。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約は本スキル配下 scripts/README.md が所有する。
+STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（--changed）`、traceability check）は commit 済み HEAD に対して実行する。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約は本スキル配下 scripts/README.md が所有する。
 
 1. 入力 JSON を組みて script を 1 回呼び出す: `bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json>`。入力 JSON には worktree root、Definition branch 名、base ref、Root Case 識別子、Definition 編集内容（対象パス・旧文・新文の完全一致一意指定）、品質ゲート実行仕様（省略は入力検証で拒否される）、判定対象 REQ 集合（traceabilityReqIds。traceability check の gate 実行範囲 `--req` 指定と同一集合とする）、明示パス指定 stage 対象、commit message を含める。不合格の編集を含む入力は script が fail-closed に拒否する（この前置検証は後述の verbatim 包含突合を代替しない）
 2. 報告 JSON（実行結果・差分・警告・提案する Issue/PR 本文）を解釈する。終了コードは成功 0、要判断 2、失敗 1。空の結果や既定値で成功扱いにしない
@@ -53,12 +53,10 @@ STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ
 
   対象行外の既存債務（corpus 全体の missing-implementation 等）が他の既存経路で gate fail を生じた場合の対照救済は、従来の契約に従う。対照救済は worktree HEAD と main HEAD の両方で check を実行し、findings が完全一致・差分 0 件であることを機械証明して本変更起因の検出悪化 0 件を根拠づけ、PR 作成可と判断する手順である（新規対象行をこの救済へ読み替えない）。証拠は PR 本文へ残す。
 - **計測日収束**: 計測日のずれを内容変更として扱わない。収束（frontmatter updated の commit author date 追随と明示パス指定の補正 commit）は script 内 step（`prepare_definition_pr.ts` の `measurement-convergence` step）として機械化済みであり、手動 contingency は本 step が fail した場合の救済経路として維持する
-- **generate_indexes 派生物の事後突合**: generate_indexes の派生物（索引類）は script 実行後に確定するため、stagePaths への事前包含は構造的に不能である。commit 後の changedFiles 事後突合と stagePaths 外派生物の明示パス指定による補正 commit を標準 contingency として扱う
 
-#### artifact_actions 適用後の verbatim 包含突合と索引手動管理区間の件数照合（受入検査）
+#### artifact_actions 適用後の verbatim 包含突合（受入検査）
 
 - **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
-- **索引手動管理区間の件数照合**: REQ 追加を伴う Definition Package 生成時は、要件索引の手動管理区間の件数記述の照合を初回の変更・検証範囲に含める。generate_indexes は AUTOGEN ブロックのみを更新し、ブロック外の本文に手動で記述された件数（例: AUTOGEN ブロック直後に続く「現行要件はN件である」等の記述）は更新しないため、REQ 追加で AUTOGEN 件数が変化した場合は手動管理区間の記述が旧件数のまま残り得る。script 実行後、AUTOGEN ブロック内の件数と手動管理区間の件数記述を機械検索で突合し、不一致を検出した場合は索引の明示パス指定補正 commit で手動管理区間を新件数へ追随させる。検出・補正・証跡を PR 本文の検証記録へ残す。件数不一致の残存を成功扱いにしない（fail-closed）
 
 #### worktree 実行時の junction 伝播状態確認（機械工程の前置）
 
@@ -140,8 +138,6 @@ STEP-5 の冪等検出（既存 Root Case・既存設計PR検出、横断依存�
 ## Evidence
 
 - 実変更判定根拠（canonical Definition との差分）、作成した PR 番号、既存成果物の検出結果
-- REQ 行変更または Decision 変更を伴う場合の `generate_indexes.ts` 実行結果、再生成された派生物一覧、および派生物が同一 PR に含まれることの確認結果
-- REQ 追加を伴う Definition 変更時の索引手動管理区間件数照合の実行証跡（AUTOGEN ブロック件数と手動管理区間の機械検索突合結果、不一致検出時の検出内容と明示パス指定補正 commit の記録）
 - head branch push の実行証跡（push 出力による refspec 確認結果、push 済み HEAD hash と remote branch 名。実変更時のみ）
 - 並行 case-open 実行時の PR 作成前隔離検査実行証跡（merge-base / diff --stat の結果、救済実施時は差分再構成の記録）
 - 横断依存検査の実行証跡（検査入力、エンジンの報告 JSON、投入者への選択肢提示とその応答）
@@ -153,7 +149,6 @@ STEP-5 の冪等検出（既存 Root Case・既存設計PR検出、横断依存�
 - 実変更がある Case について設計PRが 1 件であること
 - 実変更がある Case について、pr_create の前段で head branch push が実行され、push 先 refspec の確認が記録されていること
 - REQ 行変更を伴う Case について、PR 作成前の missing-design 0 件ゲート確認が行われていること
-- REQ 追加を伴う Definition Package 生成時、索引手動管理区間の件数照合が手順上必須として実行され、派生物補正の証跡が残っていること（REQ 追加のない Case では適用なし）
 - 並行 case-open 実行時に、PR 作成前隔離検査（自 Case 差分のみ・明示パスステージ・1-writer 侵害検知時の早期断念）が実行されていること
 - 再実行時に Root Case と設計PRの件数が増加しないこと
 - 再利用判定が instruction 単位・Issue 節単位の完了度照合に基づいていること（ファイル単位の近似照合で部分完了を完了扱いにしていないこと）

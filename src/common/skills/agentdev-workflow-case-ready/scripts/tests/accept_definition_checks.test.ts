@@ -8,7 +8,6 @@ import { traceabilityReportFromArgs } from "../../../agentdev-workflow-case-open
 import {
   assembleReport,
   buildGateEvidence,
-  buildKnownGenerateIndexesSpec,
   buildKnownOverlapCheckSpec,
   buildKnownTraceabilityCheckSpec,
   buildKnownWorkflowIntegrityGateSpec,
@@ -50,8 +49,6 @@ function acceptanceInput(overrides: Partial<AcceptDefinitionInput> = {}): Accept
       ["REQ", "061", "023"].join("-"),
     ]),
     overlapGate: gate("overlap-cross-dependencies"),
-    generateIndexesGate: gate("generate_indexes"),
-    autogenDerivedPaths: ["autogen/INDEX.md", "autogen/decisions/INDEX.md"],
     ...overrides,
   };
 }
@@ -67,7 +64,6 @@ function cleanupInput(overrides: Partial<AcceptDefinitionInput> = {}): AcceptDef
 
 function fakeRunner(overrides: {
   overlapReport?: Record<string, unknown>;
-  autogenDiff?: string;
   integrityFailGate?: string;
   ffMergeFails?: boolean;
   fetchFails?: boolean;
@@ -98,9 +94,6 @@ function fakeRunner(overrides: {
       if (spec.command === "bun" && overrides.integrityFailGate && spec.args.includes(overrides.integrityFailGate)) {
         result.exitCode = 3;
         result.stderr = "integrity NG";
-      }
-      if (spec.command === "git" && spec.args[0] === "diff") {
-        result.stdout = overrides.autogenDiff ?? "";
       }
       if (spec.command === "git" && spec.args[0] === "merge" && overrides.ffMergeFails) {
         result.exitCode = 1;
@@ -143,7 +136,7 @@ function fakeRunner(overrides: {
 describe("入力検証（品質ゲートの省略禁止）", () => {
   test("受入検査 phase で必須品質ゲートが欠落する入力を拒否する", () => {
     const base = acceptanceInput() as unknown as Record<string, unknown>;
-    for (const field of ["traceabilityGate", "overlapGate", "generateIndexesGate"]) {
+    for (const field of ["traceabilityGate", "overlapGate"]) {
       const broken = { ...base, [field]: undefined };
       expect(() => validateInput(broken)).toThrow(/omission forbidden/);
     }
@@ -160,7 +153,7 @@ describe("入力検証（品質ゲートの省略禁止）", () => {
   });
 });
 
-describe("受入検査 phase（忠実性・整合性・品質検査、overlap 突合、AUTOGEN 差分検出、traceability）", () => {
+describe("受入検査 phase（忠実性・整合性・品質検査、overlap 突合、traceability）", () => {
   test("全ゲートを実行し、報告は4要素で成功を返す", () => {
     const runner = fakeRunner();
     const report = runAcceptDefinitionChecks(acceptanceInput(), runner);
@@ -169,7 +162,6 @@ describe("受入検査 phase（忠実性・整合性・品質検査、overlap �
       "gate-availability",
       "definition-acceptance-checks",
       "overlap-cross-check",
-      "autogen-regeneration-diff",
       "traceability-check",
     ]);
     expect(report.result.exitCategory).toBe("success");
@@ -231,17 +223,6 @@ describe("受入検査 phase（忠実性・整合性・品質検査、overlap �
     const overlap = report.result.steps.find((s) => s.name === "overlap-cross-check");
     expect(overlap?.status).toBe("pass");
     expect(overlap?.detail.summary).toBe("warnings=1 detection_unavailable=1");
-  });
-
-  test("AUTOGEN 再生成差分を検出した場合は警告とともに要判断を返す（復元を実施）", () => {
-    const runner = fakeRunner({ autogenDiff: " docs/INDEX.md | 2 +-\n" });
-    const report = runAcceptDefinitionChecks(acceptanceInput(), runner);
-    const autogen = report.result.steps.find((s) => s.name === "autogen-regeneration-diff");
-    expect(autogen?.status).toBe("warn");
-    expect(report.result.exitCategory).toBe("needs-judgment");
-    expect(decideExitCode(report)).toBe(2);
-    expect(report.warnings.join("\n")).toContain("AUTOGEN");
-    expect(runner.calls.some((c) => c.command === "git" && c.args[0] === "checkout")).toBe(true);
   });
 
   test("整合性検査の失敗時は後続ゲートを実行せず失敗を返す", () => {
@@ -564,12 +545,11 @@ describe("既知検査入力の事前検証と固定生成（不正入力は検�
       reqIds: ["REQ-061-049", "REQ-061-050"],
     });
     const report = runAcceptDefinitionChecks(acceptanceInput({ traceabilityGate }), runner);
-    expect(report.result.steps[4]?.detail.stdout).toBe(traceabilityReportFromArgs(traceabilityGate.args));
+    expect(report.result.steps[3]?.detail.stdout).toBe(traceabilityReportFromArgs(traceabilityGate.args));
     expect(report.result.steps.map((step) => [step.name, step.status])).toEqual([
       ["gate-availability", "pass"],
       ["definition-acceptance-checks", "pass"],
       ["overlap-cross-check", "pass"],
-      ["autogen-regeneration-diff", "pass"],
       ["traceability-check", "pass"],
     ]);
     expect(report.result.exitCategory).toBe("success");
@@ -619,7 +599,7 @@ describe("既知検査入力の事前検証と固定生成（不正入力は検�
     ).toThrow(/invalid requirement row id/);
   });
 
-  test("固定生成: overlap と generate_indexes の spec は下位契約に沿った args を持つ", () => {
+  test("固定生成: overlap の spec は下位契約に沿った args を持つ", () => {
     const overlap = buildKnownOverlapCheckSpec({
       command: "bun",
       scriptArgs: ["./inspect_cross_dependencies.ts"],
@@ -629,9 +609,6 @@ describe("既知検査入力の事前検証と固定生成（不正入力は検�
     });
     expect(overlap.name).toBe("overlap-cross-check");
     expect(overlap.args).toEqual(["./inspect_cross_dependencies.ts", "--input", "input.json", "--root", "C:/repo"]);
-    const gen = buildKnownGenerateIndexesSpec({ command: "bun", scriptArgs: ["./generate_indexes.ts"], cwd: "C:/repo" });
-    expect(gen.name).toBe("generate_indexes");
-    expect(gen.args).toEqual(["./generate_indexes.ts"]);
   });
 
   test("必須品質ゲートの省略拒否は入力検証（validateInput）で行われる", () => {

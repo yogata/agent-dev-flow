@@ -17,11 +17,6 @@ context:
     paths:
       - "docs/designs/commands/case-close.md"
     purpose: "case-close の完了ゲート、QG-4 達成判定、統合先へのマージと実証最終クローズの実行詳細の確認"
-  - id: index-auto-generation-spec
-    when: "Step 3-3 AUTOGEN block 索引再生成差分検出（単一 Issue / Epic Wave E5b 前段）参照時"
-    paths:
-      - "docs/designs/integrity/index-auto-generation.md"
-    purpose: "AUTOGEN block 自動生成機構と generate_indexes.ts の契約確認"
   - id: discovery-2
     purpose: docs/designs/INDEX.md 経由で Design status と整合性ルールカタログを参照してよい
   - id: discovery-3
@@ -32,10 +27,7 @@ rules:
     when: QG-4 で対象要件の実装対応・検証対応の完全性を独立して再検査するとき。利用不能時は既存の品質ゲート、targeted docs guard、rg 等の従来の検査手段で続行する
     skill: agentdev-traceability
 
-checks:
-  - id: autogen-index-regeneration-diff
-    when: "Step 3-3（単一 Issue クローズ）および Step E5b 前段（Epic Wave クローズ）。generate_indexes.ts --dry-run で AUTOGEN block 再生成差分を検出する。差分あり（WOULD UPDATE 行を含む）場合は case-close を停止し case-run へ差戻す（再生成の実 commit は case-run が行う）。ただし、機械工程（close_mechanical_steps.ts の autogen-regeneration-diff step）が差分を計測日行だけの反転と特定した場合は、対象ファイルの復元と次回再生成への引継ぎ警告を記録したうえで続行する（反転の特定は機械工程の分類結果によるものであり、手順側で dry-run 出力を目視判定しない。後段の整合性検査の失敗は従来どおり停止する）。case-close を完了できるのは、差分なし、または機械工程が計測日行だけの反転と特定して復元と引継ぎを記録した場合のみである。case-close 自身は索引ファイルを直接編集・commit しない。契約の詳細は case-close Design Step 3-3 参照"
-    skill: repo-agentdev-integrity
+checks: []
 
 acceptance_gates:
   - 完了した Issue/PR の成果物が docs/requirements/, docs/decisions/, docs/designs/ のいずれかに存在すること

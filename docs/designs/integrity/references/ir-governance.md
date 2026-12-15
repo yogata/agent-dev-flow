@@ -2,7 +2,7 @@
 title: IR 存在条件と governance gate
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-15"
 ---
 
 # IR 存在条件と governance gate
@@ -95,7 +95,7 @@ gate 不合格の場合は新規 IR 登録を取り下げ、必要なら別途 b
 ## 一時検査 registry
 
 一時移行検査（migration residual 等）は原則として恒久 IR とせず、期限/終了条件を持つ別種検査として扱う。
-別種検査の所在は対象 Design または migration plan 配下とし、終了条件監視機構（期限超過警告、または docs-check 等の既存鮮度監視経路の拡張）を規定する。
+別種検査の所在は対象 Design または migration plan 配下とし、終了条件監視機構（期限超過警告、または docs-check 等の既存検査経路の拡張）を規定する。
 
 ### 別種検査の要件
 

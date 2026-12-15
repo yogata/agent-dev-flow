@@ -18,11 +18,9 @@ function consumerFixture(): PrepareDefinitionPrInput {
     baseRef: "origin/main",
     rootCaseId: "#9",
     definitionEdits: [{ path: "a.md", oldText: "o", newText: "n" }],
-    requiresIndexRegeneration: false,
     stagePaths: ["a.md"],
     commitMessage: "m",
     traceabilityReqIds: ["REQ-" + "001-001"],
-    generateIndexesGate: mk("generate_indexes", [gateScript]),
     checkIntegrityGate: mk("check_integrity", [gateScript, "--profile", "source"]),
     traceabilityGate: mk("traceability-check", [gateScript, "--root", cwd, "--req", "REQ-" + "001-001"]),
   };

@@ -2,7 +2,7 @@
 title: 検証エンジン プラグインアーキテクチャ Design
 status: accepted
 created: 2026-11-18
-updated: "2026-12-03"
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(design): REQ-010-071, REQ-010-083（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
 <!-- ADF-COVERS(design): REQ-010-087 -->
@@ -10,7 +10,7 @@ updated: "2026-12-03"
 # 検証エンジン プラグインアーキテクチャ Design
 
 repo-agentdev-integrity 検証エンジンのプラグイン型アーキテクチャ、共有コンテキストキャッシュ、差分実行、
-自動起票、カタログ自動生成の契約を所有する（検証体制中核化 Decision の実行契約）。
+自動起票の契約を所有する（検証体制中核化 Decision の実行契約）。
 
 ## モジュール構成（src/ 原本）
 
@@ -18,8 +18,6 @@ repo-agentdev-integrity 検証エンジンのプラグイン型アーキテク�
 維持。IR-016/IR-068 の投影マニフェストに copy 投影として登録）。
 
 - scripts/cli.ts: エントリーポイント（--changed / --emit-intake / --rule <id> / --json）
-- scripts/generate_indexes.ts: 残存ルールから integrity-rule-catalog.md と各種 README を生成
-- scripts/check_autogen_freshness.ts: インデックス鮮度検査
 - engine/types.ts: IntegrityRule、IntegrityContext、RuleViolation の型定義
 - engine/context.ts: 単一走査・AST/YAML/リンクキャッシュ構築エンジン
 - engine/runner.ts: glob フィルタリング・並列実行オーケストレータ
@@ -57,17 +55,11 @@ cli.ts --emit-intake は severity: warning の RuleViolation を
 
 差分実行（--changed）と対象指定実行（--files、--rule）の規則選択は、規則ごとの targetGlobs に対して照合する。glob パターンの正規表現への変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を共有する配列を使わない。選択結果はレジストリへの登録順序に依存せず、変更ファイルに対応する規則の選択漏れと対象外の規則の誤選択を検出する回帰試験を持つ（REQ-010-087）。
 
-## カタログ自動生成（単一ソース）
-
-generate_indexes.ts は rules/index.ts に登録された全 IntegrityRule オブジェクトのメタデータ（id、title、
-description、relatedReqs、severity）から docs/designs/integrity/integrity-rule-catalog.md を自動生成する。
-ドキュメントと実装の二重管理を廃止し、レジストリが単一ソースとなる。
-
 ## 保持する検査能力
 
 旧構造から以下の検査能力を新構造へ移行して保持する: sidecar malformed-declarations 重複キー検出
 （REQ-117-006）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
-検出（REQ-010-083）、残存24ルールの全検出内容。
+検出（REQ-010-083）、残存20ルールの全検出内容。
 
 ## テスト構成
 

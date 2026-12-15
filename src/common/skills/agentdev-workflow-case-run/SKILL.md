@@ -20,7 +20,7 @@ description: "case-run workflow 本体。単独起動は行わず、対応する
 |---|---|---|
 | STEP-S1 | 単一 Issue を確認し、再開点と引き継ぎ停止を判定 | 本節「STEP-S1」 |
 | STEP-S2 | 要件・受け入れ基準・関連 Decision・work_type を照合し、採用根拠照合と実行境界を適用 | 本節「STEP-S2」 |
-| STEP-S3 | worktree とブランチを準備し、前置 gate 群と AUTOGEN 索引再生成前置 gate を適用 | 本節「STEP-S3」 |
+| STEP-S3 | worktree とブランチを準備し、前置 gate 群を適用 | 本節「STEP-S3」 |
 | STEP-S4 | 前置 gate 合格後に adapter 経由で1件を委譲。 | [delegation-and-result](references/delegation-and-result.md) |
 | STEP-S5 | 3点ゲートと result 4状態の処理。`completed-pr` は配布依存境界の最終 gate へ | [delegation-and-result](references/delegation-and-result.md) |
 | STEP-S6 | 最終 gate 合格後、未コミット変更と当該実行の `.agentdev/tmp/` 残存を確認し報告。停止結果では報告のみ | 本節「STEP-S6」 |
@@ -45,7 +45,6 @@ description: "case-run workflow 本体。単独起動は行わず、対応する
 - STEP-S3-3 QG-3 前置 staleness check: `agentdev-quality-gates` に従い現行存在確認と件数再計測を実行
 - STEP-S3-4 targeted docs guard: docs/** 変更を含む場合に委譲前に実行。
 - STEP-S3-5 配布依存境界の事前委譲 gate: `src/common/{commands,skills}/**` 変更を含む場合に必須実行。反映経路の確認（`.opencode/` 投影パスへの直接変更は違反）と base ベースライン取得（check_distribution_boundary.ts --profile source --json）を行い、ベースラインを委譲プロンプトへ引き渡す。
-- STEP-S3-6 AUTOGEN 索引再生成前置 gate: AUTOGEN 生成元文書の変更を含む場合、「実装完了前に AUTOGEN 索引再生成を実行し、再生成結果を PR 対象に含める」ことを必須指示として委譲へ渡す（generate_indexes.ts）
 - stdout 証跡を要する checker は `spawnSync` で status/stdout を分離取得し UTF-8 明示で退避する（`>` リダイレクトや変数格納を使わない）。
 
 ### STEP-S6: クリーンアップ確認・完了報告

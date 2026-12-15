@@ -2,7 +2,7 @@
 title: agentdev-traceability Design
 status: accepted
 created: "2026-08-21"
-updated: "2026-11-18"
+updated: "2026-12-15"
 ---
 
 <!-- ADF-COVERS(design): REQ-012-027, REQ-012-028, REQ-012-033, REQ-012-042, REQ-012-045, REQ-012-046, REQ-012-047, REQ-012-048, REQ-012-051, REQ-012-054, REQ-012-055 -->
@@ -21,7 +21,7 @@ updated: "2026-11-18"
 ## 適用対象
 
 **USE FOR**: coverage、impact、check の実行、sidecar と policy.yaml の読み込みと正規化、inline declaration の解析と検査、sidecar の作成・更新手順と検証スコープポリシーの利用手順の提供
-**DO NOT USE FOR**: 一般文書探索、任意経路探索、構造診断、依存関係探索、派生索引の生成・鮮度管理、対応関係の意味推定
+**DO NOT USE FOR**: 一般文書探索、任意経路探索、構造診断、依存関係探索、対応関係の意味推定
 
 ## 対応関係データの取得と正規化
 

@@ -2,7 +2,7 @@
 title: "テスト影響範囲検出 gate"
 status: accepted
 created: 2026-08-09
-updated: 2026-10-03
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(implementation): REQ-019-001, REQ-019-002 -->
 <!-- ADF-COVERS(design): REQ-019-003 -->
@@ -93,5 +93,4 @@ exit code: `0`（正常終了、検出件数によらず）、`1`（使用しな
 
 - REQ-019（テスト影響範囲検出 gate 要件、REQ-019-001/002）
 - `/repo/docs-check`（repo-local、配布対象外）。本 gate は PR diff を入力とするため case-run / case-close / CI の PR 系 workflow から呼び出す。`/repo/docs-check`（全件自己監査）には PR diff 文脈が無く、本 gate の呼び出し対象外とする
-- `autogen-freshness-gate.md`（同 PR で新設の姉妹 gate、同等の契約構造を持つ）
 - `targeted-docs-guard-implementation.md`（docs 限定検査の既存実装、本 gate はテスト領域の対称実装）

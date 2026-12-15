@@ -1,8 +1,8 @@
 //
 // case-ready 機械工程の script 入口（Definition 受入の機械部分）。
 //
-// Definition PR の忠実性・整合性・品質検査の実行、overlap 突合、AUTOGEN 対象
-// block の再生成差分検出、traceability check（受入検査 phase）と、merge 後の
+// Definition PR の忠実性・整合性・品質検査の実行、overlap 突合、
+// traceability check（受入検査 phase）と、merge 後の
 // canonical 再取得、draft/RU 削除の git rm と明示パス指定 commit（canonical 再
 // 取得 phase）を 1 script の呼び出しに束ねる。GitHub I/O（pr_read、pr_merge、
 // Issue 本文更新）は行わない。REQ/Decision/Design の保存実体（Capability Skill
@@ -51,7 +51,6 @@ import {
 // 入口の公開名と単体テストの import 名を維持する（supported lib interface 経由）。
 export {
   buildGateEvidence,
-  buildKnownGenerateIndexesSpec,
   buildKnownOverlapCheckSpec,
   buildKnownWorkflowIntegrityGateSpec,
   evaluateGateAvailability,
@@ -98,8 +97,6 @@ export interface AcceptDefinitionInput {
   integrityGates?: readonly GateCommandSpec[];
   traceabilityGate?: GateCommandSpec;
   overlapGate?: GateCommandSpec;
-  generateIndexesGate?: GateCommandSpec;
-  autogenDerivedPaths?: readonly string[];
   /** canonical 再取得 phase の draft/RU 削除対象（repoRoot 相対）。 */
   removalPaths?: readonly string[];
   commitMessage?: string;
@@ -146,7 +143,6 @@ export const REQUIRED_GATES_ACCEPTANCE_CHECKS = [
   "integrity-checks",
   "traceability-check",
   "overlap-cross-check",
-  "generate_indexes",
 ] as const;
 
 function parseArgs(argv: readonly string[]): { input: string; validateOnly: boolean } {
@@ -170,7 +166,6 @@ export function runValidateInputOnly(
     ...(validated.integrityGates ?? []),
     validated.traceabilityGate,
     validated.overlapGate,
-    validated.generateIndexesGate,
   ].filter((gate): gate is GateCommandSpec => gate != null);
   return runGatePreValidation("accept_definition_checks", gates, KNOWN_GATE_ARG_CONTRACTS, exists);
 }
@@ -224,7 +219,6 @@ export function validateInput(value: unknown): AcceptDefinitionInput {
     if (!Array.isArray(v.integrityGates) || v.integrityGates.length === 0) missing.push("integrity-checks");
     if (v.traceabilityGate == null) missing.push("traceability-check");
     if (v.overlapGate == null) missing.push("overlap-cross-check");
-    if (v.generateIndexesGate == null) missing.push("generate_indexes");
     if (missing.length > 0) {
       fail(`required quality gates are missing from input (omission forbidden): ${missing.join(", ")}`);
     }
@@ -248,8 +242,6 @@ export function validateInput(value: unknown): AcceptDefinitionInput {
       : undefined,
     traceabilityGate: v.traceabilityGate != null ? requireGateSpec(v.traceabilityGate, "traceabilityGate") : undefined,
     overlapGate: v.overlapGate != null ? requireGateSpec(v.overlapGate, "overlapGate") : undefined,
-    generateIndexesGate: v.generateIndexesGate != null ? requireGateSpec(v.generateIndexesGate, "generateIndexesGate") : undefined,
-    autogenDerivedPaths: Array.isArray(v.autogenDerivedPaths) ? (v.autogenDerivedPaths as readonly string[]) : [],
     removalPaths: Array.isArray(v.removalPaths) ? (v.removalPaths as readonly string[]) : undefined,
     commitMessage: typeof v.commitMessage === "string" ? v.commitMessage : undefined,
   };
@@ -471,11 +463,11 @@ export function runAcceptDefinitionChecks(
   const repoRoot = path.resolve(input.repoRoot ?? "");
 
   if (input.phase === "acceptance-checks") {
-    for (const spec of [...(input.integrityGates ?? []), input.overlapGate, input.generateIndexesGate, input.traceabilityGate]) {
+    for (const spec of [...(input.integrityGates ?? []), input.overlapGate, input.traceabilityGate]) {
       if (spec != null) preValidateGateSpec(spec);
     }
     const availability = evaluateGateAvailability(
-      [...(input.integrityGates ?? []), input.overlapGate, input.generateIndexesGate, input.traceabilityGate].filter(
+      [...(input.integrityGates ?? []), input.overlapGate, input.traceabilityGate].filter(
         (spec): spec is GateCommandSpec => spec != null,
       ),
       (absolutePath) => runner.exists(absolutePath),
@@ -546,37 +538,6 @@ export function runAcceptDefinitionChecks(
       }
     }
 
-    if (input.generateIndexesGate) {
-      const gen = runSpec(runner, input.generateIndexesGate);
-      let diffOutput = "";
-      if (gen.exitCode === 0) {
-        const derivedPaths = input.autogenDerivedPaths ?? [];
-        const gitDiff = runner.run({
-          command: "git",
-          args: ["diff", "--stat", "--", ...derivedPaths],
-          cwd: repoRoot,
-        });
-        diffOutput = gitDiff.stdout.trim();
-        if (diffOutput.length > 0) {
-          runner.run({ command: "git", args: ["checkout", "--", ...derivedPaths], cwd: repoRoot });
-          warnings.push("AUTOGEN derived files differ after regeneration (restore applied). Regeneration diff must be resolved before merge");
-        }
-      }
-      steps.push({
-        name: "autogen-regeneration-diff",
-        status: gen.exitCode === 0 ? (diffOutput.length > 0 ? "warn" : "pass") : "fail",
-        detail: {
-          diffStat: diffOutput,
-          ...buildGateEvidence(input.generateIndexesGate, gen, targetRevision),
-        },
-      });
-      diff.autogenRegeneration = { exitCode: gen.exitCode, diffStat: diffOutput };
-      if (gen.exitCode !== 0) {
-        warnings.push("generate_indexes failed");
-        return assembleReport(input.phase, steps, diff, warnings, proposal);
-      }
-    }
-
     if (input.traceabilityGate) {
       const check = runSpec(runner, input.traceabilityGate);
       const reqFilter = extractFlagValue(input.traceabilityGate.args, "--req");
@@ -606,7 +567,7 @@ export function runAcceptDefinitionChecks(
     }
 
     proposal.acceptance_summary = [
-      `Definition PR #${input.prNumber} の受入検査（忠実性・整合性・品質検査、overlap 突合、AUTOGEN 再生成差分検出、traceability check）を script 内で実行した。`,
+      `Definition PR #${input.prNumber} の受入検査（忠実性・整合性・品質検査、overlap 突合、traceability check）を script 内で実行した。`,
       ...(deferredTraceabilityObligations.length > 0
         ? [`checker の missing-implementation / missing-verification は raw fail のまま case-run / case-close へ deferred: ${deferredTraceabilityObligations.map((obligation) => `${obligation.check} (${obligation.reqIds.join(", ")})`).join("; ")}`]
         : []),

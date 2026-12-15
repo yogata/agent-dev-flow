@@ -2,7 +2,7 @@
 title: ADF Quality / Verification / Evidence / Gate モデル
 status: accepted
 created: 2026-09-18
-updated: 2026-11-18
+updated: 2026-12-15
 ---
 
 <!-- ADF-COVERS(implementation): REQ-003-013, REQ-007-006, REQ-007-007, REQ-007-008, REQ-007-009, REQ-054-003 -->
@@ -70,7 +70,7 @@ Quality Policy / Verification Obligation / Verifier / Evidence / Gate の定義�
 | トレーサビリティ完全性ゲート | case-ready（構成確定時） | 実行対象要件行の design 対応 1 件以上など構成前提の完全性 |
 | クリーンアップ検証ゲート | case-auto（stage 2 収束後） | draft・RU 残存検証 |
 | 配布依存境界 gate | case-run（PR 化前）・case-close（merge 前） | distribution boundary profile 検査 |
-| targeted docs guard / AUTOGEN 鮮度検出 gate | 各保存・完了工程 | 変更ファイル限定検査と AUTOGEN 再生成鮮度 |
+| targeted docs guard | 各保存・完了工程 | 変更ファイル限定検査 |
 | 設計PR受入 3 検査 | case-ready（Definition merge 前） | 忠実性・整合性・品質（要件doc との照合。QG-1 の保存時構造完全性とは別 Obligation） |
 | テスト影響範囲検出 gate | 実行担当（PR 化前） | 変更が検証資産へ与える影響の検出 |
 

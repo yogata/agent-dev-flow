@@ -138,11 +138,9 @@ describe("prepare_definition_pr 実 Git 変更範囲保護", () => {
           newText: "| 行1 | 新文 |",
         },
       ],
-      requiresIndexRegeneration: false,
       stagePaths: ["a.md"],
       commitMessage: "docs(definition): update a.md",
       traceabilityReqIds: [],
-      generateIndexesGate: makeGate("generate_indexes", worktreeAbs),
       checkIntegrityGate: makeGate("check_integrity", worktreeAbs),
       traceabilityGate: makeGate("traceability-check", worktreeAbs),
     };
@@ -203,11 +201,9 @@ describe("prepare_definition_pr 実 Git 変更範囲保護", () => {
           newText: "| 項目 | 新値 |",
         },
       ],
-      requiresIndexRegeneration: false,
       stagePaths: [targetRel],
       commitMessage: "docs(definition): 日本語空白パス更新",
       traceabilityReqIds: [],
-      generateIndexesGate: makeGate("generate_indexes", worktreeAbs),
       checkIntegrityGate: makeGate("check_integrity", worktreeAbs),
       traceabilityGate: makeGate("traceability-check", worktreeAbs),
     };

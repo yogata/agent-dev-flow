@@ -2,6 +2,7 @@
 // ADF-COVERS(verification): REQ-007-002, REQ-007-003, REQ-007-005
 // ADF-COVERS(implementation): REQ-018-001
 // ADF-COVERS(verification): REQ-018-001, REQ-018-002
+// ADF-COVERS(verification): REQ-059-004
 import { describe, it, expect } from "bun:test";
 import * as fs from "fs";
 import * as path from "path";
@@ -140,5 +141,24 @@ describe("req-draft template YAML parseability (TS-003 draft-data contract)", ()
     );
     expect(yamlMatch).not.toBeNull();
     expect(() => Bun.YAML.parse(yamlMatch![1])).not.toThrow();
+  });
+});
+
+describe("doc_decision template related_reqs initial value (REQ-059-004)", () => {
+  const templateCandidates = [
+    path.join(REPO_ROOT, "src", "common", "skills", "agentdev-decision-file-manager", "templates", "doc_decision.md"),
+    path.join(REPO_ROOT, ".opencode", "skills", "agentdev-decision-file-manager", "templates", "doc_decision.md"),
+  ];
+  const templatePath = templateCandidates.find((p) => fs.existsSync(p));
+
+  it("declares related_reqs: [] as the initial frontmatter value", () => {
+    expect(templatePath).toBeDefined();
+    const content = fs.readFileSync(templatePath!, "utf-8");
+    const fmMatch = content.match(/^---\s*\n([\s\S]*?)\n---\s*\n/);
+    expect(fmMatch).not.toBeNull();
+    const relatedReqLine = fmMatch![1]
+      .split("\n")
+      .find((l) => /^related_reqs:/.test(l));
+    expect(relatedReqLine).toBe("related_reqs: []");
   });
 });

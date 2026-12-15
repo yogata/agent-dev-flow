@@ -81,11 +81,9 @@ export function runPrepareHappyPath(): PrepareProbeResult {
         newText: "| REQ-NNNN-010 | old |\n| REQ-NNNN-011 | new |\n",
       },
     ],
-    requiresIndexRegeneration: true,
     stagePaths: ["docs/probe-target.md"],
     commitMessage: "probe commit",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: probeGateSpec("generate_indexes"),
     checkIntegrityGate: probeGateSpec("check_integrity"),
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
   };
@@ -137,11 +135,9 @@ export function runPrepareMissingGate(): { report: ReturnType<typeof runPrepareD
         newText: "| REQ-NNNN-010 | old |\n| REQ-NNNN-011 | new |\n",
       },
     ],
-    requiresIndexRegeneration: true,
     stagePaths: ["docs/probe-target.md"],
     commitMessage: "probe commit",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: probeGateSpec("generate_indexes"),
     checkIntegrityGate: missing,
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
   };
@@ -181,7 +177,6 @@ export function validateInputOnlyHappy(exists: (p: string) => boolean) {
     stagePaths: ["docs/probe-target.md"],
     commitMessage: "probe",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: probeGateSpec("generate_indexes"),
     checkIntegrityGate: probeGateSpec("check_integrity"),
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
   });
@@ -205,7 +200,6 @@ export function validateInputOnlyMissing(exists: (p: string) => boolean) {
     stagePaths: ["docs/probe-target.md"],
     commitMessage: "probe",
     traceabilityReqIds: ["REQ-000-001"],
-    generateIndexesGate: probeGateSpec("generate_indexes"),
     checkIntegrityGate: probeGateSpec("check_integrity"),
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
   });
@@ -232,8 +226,6 @@ export function runAcceptHappyPath(): AcceptProbeResult {
     integrityGates: [probeGateSpec("check_integrity")],
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
     overlapGate: probeGateSpec("overlap-cross-check"),
-    generateIndexesGate: probeGateSpec("generate_indexes"),
-    autogenDerivedPaths: ["docs/INDEX.md"],
   };
   const runner = {
     run(spec: { command: string; args: readonly string[]; cwd: string }): CommandResult {
@@ -273,7 +265,6 @@ export function runAcceptMissingGate(): { report: ReturnType<typeof runAcceptDef
     ],
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
     overlapGate: probeGateSpec("overlap-cross-check"),
-    generateIndexesGate: probeGateSpec("generate_indexes"),
   };
   const runner = {
     run(spec: { command: string; args: readonly string[]; cwd: string }): CommandResult {
@@ -300,7 +291,6 @@ export function runCloseMissingGatePreMerge(): {
     repoRoot: REPO_ROOT,
     branch: "feature/issue-4014",
     prNumber: 0,
-    generateIndexesGate: probeGateSpec("generate_indexes"),
     traceabilityGate: probeGateSpec("traceability-check", ["--req", "REQ-000-001"]),
     integrityGates: [
       { ...probeGateSpec("full-integrity-suite"), args: [".agentdev/tmp/del4014-char/missing-gate.ts", "--gate", "full-integrity-suite"] },
