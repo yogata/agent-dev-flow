@@ -1,4 +1,4 @@
-component: req-129-index-autogen-removal
+component: req-129-index-generator-removal
 implementation:
   .agentdev/extensions/skills/agentdev-workflow-case-close.yaml:
     - REQ-129-003
