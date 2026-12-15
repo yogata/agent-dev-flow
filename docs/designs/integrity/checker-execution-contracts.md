@@ -2,15 +2,13 @@
 title: checker 実行契約と検出基盤規則
 status: accepted
 created: 2026-08-15
-updated: "2026-12-06"
+updated: "2026-12-15"
 ---
 <!-- ADF-COVERS(design): REQ-010-009 -->
 <!-- ADF-COVERS(implementation): REQ-002-035 -->
 <!-- ADF-COVERS(implementation): REQ-010-062 -->
 <!-- ADF-COVERS(implementation): REQ-010-010 -->
 <!-- ADF-COVERS(design): REQ-018-004 -->
-<!-- ADF-COVERS(implementation): REQ-061-037 -->
-<!-- ADF-COVERS(design): REQ-061-037 -->
 <!-- ADF-COVERS(design): REQ-010-084 -->
 <!-- ADF-COVERS(implementation): REQ-060-006 -->
 <!-- ADF-COVERS(design): REQ-007-016, REQ-060-001, REQ-060-002, REQ-060-003, REQ-060-007 -->
@@ -74,7 +72,6 @@ case-close は REQ 行 append を伴う Definition 変更のマージ (squash me
 
 REQ 行 append を伴う工程（Definition 保存（case-ready / case-revise）の REQ 追記等）では、AUTOGEN 対象索引（docs/requirements/INDEX.md、req-health-metrics.md 計測例等）の同 commit 再生成を前置として実行する（工程連動再生成前置）。本前置は、case-run 前置 gate の AUTOGEN 索引再生成 前置 gate（PR 対象ファイルに AUTOGEN 生成元文書の変更を含む場合に再生成を委譲へ先行して強制する）と工程側前置として整合し、REQ 行 append 後の鮮度検査（check_autogen_freshness）が exit 0 となることを期待値とする。
 
-AG-009(a)（既存対応計画 ID。本前置とは別の取り組み）の領域（REQ-010-059 gate 仕様およびその本体実装）は本前置の対象外であり、不変である。本前置は gate 仕様を変更せず、工程手順の前置としての整合注記を所有するに留まる。
 
 ## 手動管理の索引一覧と実ファイル配置の整合（docs-check 検査対象）
 

@@ -2,7 +2,7 @@
 title: REQ 影響マップ
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-15"
 ---
 
 # REQ 影響マップ
@@ -13,13 +13,13 @@ updated: "2026-11-18"
 
 ## 同期更新が必要なケース
 
-本ファイルの REQ → 影響する Rule IDs 対応（`req-impact-map-req-ir-crossref` AUTOGEN ブロック）は、IR 文書（`rules/IR-NNN-*.md`）の frontmatter / Field-Value 表の related_req から `generate_indexes.ts` が自動生成する（rule-ownership.md「対応表の機械検証への移行（B3-1）」と同一の生成経路。REQ-047-013、REQ-010-011）。
+本ファイルの REQ → 影響する Rule IDs 対応（`req-impact-map-req-ir-crossref` AUTOGEN ブロック）は、IR 文書（`rules/IR-NNN-*.md`）の frontmatter / Field-Value 表の related_req から `generate_indexes.ts` が自動生成する（rule-ownership.md「対応表の機械検証への移行（B3-1）」と同一の生成経路。REQ-047-013）。
 
 - 新規 IR 追加・削除・関連 REQ 変更時: IR 文書の related_req を更新すれば本ブロックは次回の `generate_indexes.ts` 実行で自動追随する。本ブロックの直接編集は行わない
 - 手動の対応行列同期義務（新規 IR 追加時の本ファイル↔rule-ownership.md の双方向同期）は廃止した。rule-ownership.md 側の IR 別関連マッピング（`rule-ownership-ir-crossref`）も同一の IR 文書 frontmatter から生成される
 - IR の物理削除時（AG-008、現行の IR 登録モデルは DEC-013）: IR 文書の物理削除に伴い両 AUTOGEN ブロックから自動除外される。交叉参照の履歴は本ファイルの `## Retired cross-references` 節へ再配置する（この節のみ人手管理を維持する）
 
-各現行 REQ が影響する整合性ルールを記載するマップ（REQ-010-011）。REQ とルールの対応関係の正は IR 文書の related_req であり、本ブロックはその逆方向導出ビューである。
+各現行 REQ が影響する整合性ルールを記載するマップ。REQ とルールの対応関係の正は IR 文書の related_req であり、本ブロックはその逆方向導出ビューである。
 
 ## 影響マトリックス（Impact Matrix）
 
@@ -63,7 +63,7 @@ REQ 全体ではなく要件行粒度で境界基準、検出観点の影響を�
 
 ## IR → REQ 逆方向参照
 
-本ファイル（REQ → 影響するルール/アーティファクト）と `../integrity/rule-ownership.md`（ルールドメイン → canonical REQ/Design）は逆方向の対応マップである（REQ-010-011）。
+本ファイル（REQ → 影響するルール/アーティファクト）と `../integrity/rule-ownership.md`（ルールドメイン → canonical REQ/Design）は逆方向の対応マップである。
 両者の整合性維持運用は前節「同期更新が必要なケース」に従う。
 
 個別 IR（IR-NNN）の対応 REQ / Design は `../integrity/rule-ownership.md` の AUTOGEN ブロック（`rule-ownership-ir-crossref`）が IR-* ファイルの frontmatter / Field/Value 表から自動生成する。

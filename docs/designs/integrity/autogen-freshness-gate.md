@@ -2,7 +2,7 @@
 title: "AUTOGEN ブロック鮮度検出 gate"
 status: accepted
 created: "2026-08-09"
-updated: "2026-09-21"
+updated: "2026-12-15"
 ---
 
 # AUTOGEN ブロック鮮度検出 gate
@@ -80,7 +80,6 @@ driftの機構はdate rollover、Phase 0起因、GitHub squash mergeによるcom
 
 ## 関連
 
-- REQ-010-059（AUTOGEN ブロック鮮度検出 gate 要件行）
 - SC-002（定期再生成、`docs/designs/integrity/index-auto-generation.md`、REQ-010 関連）
 - IR-061（索引類自動生成整合性、`docs/designs/integrity/rules/IR-061-index-generation-consistency.md`）
 - `/repo/docs-check`（repo-local、配布対象外）
