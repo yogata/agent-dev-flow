@@ -1,4 +1,4 @@
-// ADF-COVERS(verification): REQ-010-011, REQ-059-001, REQ-059-002, REQ-059-003, REQ-059-004, REQ-059-005, REQ-047-013, REQ-123-005, REQ-123-006
+// ADF-COVERS(verification): REQ-059-001, REQ-059-004, REQ-059-005, REQ-047-013, REQ-123-005, REQ-123-006
 /**
  * Representative tests for index generation modules (generate_indexes/).
  *
