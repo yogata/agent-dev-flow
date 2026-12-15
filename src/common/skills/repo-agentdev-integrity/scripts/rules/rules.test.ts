@@ -10,7 +10,6 @@ import { checkKnownCorruptionLiterals } from "../../lib/builtin-checks.ts";
 import { detectDuplicateSidecarKeys, parseSidecar } from "../../../../skills/agentdev-traceability/scripts/lib/sidecar.ts";
 import { ir001 } from "../../rules/ir-001.ts";
 import { ir002 } from "../../rules/ir-002.ts";
-import { ir004 } from "../../rules/ir-004.ts";
 import { ir007 } from "../../rules/ir-007.ts";
 import { ir008 } from "../../rules/ir-008.ts";
 import { ir013 } from "../../rules/ir-013.ts";
@@ -139,16 +138,9 @@ updated: "2026-01-02"
 
 const REQ_MD_BAD_ID = REQ_MD_OK.replace("id: REQ-001", "id: REQ-002");
 
-const REQ_README_OK = `# 要件
-
-| REQ ID | タイトル |
-|---|---|
-| [REQ-001](REQ-001.md) | サンプル |
-`;
-
 describe("IR-016: source/projection 整合性", () => {
   const manifestWithCopy =
-    "schema_version: 1\n\nskills:\n  - agentdev-sample\n\ncopy_projections:\n  - canonical: src/common/skills/repo-sample\n    projection: .opencode/skills/repo-sample\n";
+    "skills:\n  - agentdev-sample\n\ncopy_projections:\n  - canonical: src/common/skills/repo-sample\n    projection: .opencode/skills/repo-sample\n";
 
   test("異常系: copy 投影に無い canonical ファイルは違反", () => {
     const ctx = new MemoryContext(
@@ -252,27 +244,6 @@ describe("IR-002: 現行 REQ 必須 frontmatter fields", () => {
     const violations = ir002.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("updated");
-  });
-});
-
-describe("IR-004: REQ index ↔ 現行 REQ 一致", () => {
-  test("正常系: README インデックスが実ファイルと一致", () => {
-    const ctx = new MemoryContext("/repo", {
-      "docs/requirements/REQ-001.md": REQ_MD_OK,
-      "docs/requirements/INDEX.md": REQ_README_OK,
-    });
-    expect(ir004.check(ctx)).toEqual([]);
-  });
-
-  test("異常系: README に無い REQ ファイルは違反", () => {
-    const ctx = new MemoryContext("/repo", {
-      "docs/requirements/REQ-001.md": REQ_MD_OK,
-      "docs/requirements/REQ-002.md": REQ_MD_OK,
-      "docs/requirements/INDEX.md": REQ_README_OK,
-    });
-    const violations = ir004.check(ctx);
-    expect(violations.length).toBe(1);
-    expect(violations[0]?.message).toContain("REQ-002 exists as file");
   });
 });
 
@@ -532,7 +503,7 @@ describe("IR-068: skill-projection-manifest", () => {
   const skillMd = (name: string): string =>
     `---\nname: ${name}\ndescription: sample skill\n---\n\nUSE FOR: sample\n`;
   const manifestYaml = (copy: string): string =>
-    `schema_version: 1\ngenerated_at: 2026-11-18\n\nskills:\n  - agentdev-sample\n${copy}`;
+    `skills:\n  - agentdev-sample\n${copy}`;
 
   test("異常系: manifest 未掲載の src skill は違反", () => {
     const ctx = new MemoryContext(

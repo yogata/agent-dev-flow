@@ -57,28 +57,6 @@ export function computeCodeBlockLineMask(lines: readonly string[]): boolean[] {
   return mask;
 }
 
-/**
- * AUTOGEN ブロック（機械生成領域）内の行をマスクする。
- * フェンスドコードブロック内のマーカーは無視する。
- */
-export function buildAutogenLineMask(lines: readonly string[]): boolean[] {
-  const codeMask = computeCodeBlockLineMask(lines);
-  const mask = new Array<boolean>(lines.length).fill(false);
-  let inBlock = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (codeMask[i]) continue;
-    const line = lines[i] ?? "";
-    if (/^\s*<!--\s*AUTOGEN:BEGIN:id=\S+\s*-->\s*\r?$/.test(line)) {
-      inBlock = true;
-    }
-    mask[i] = inBlock;
-    if (/^\s*<!--\s*AUTOGEN:END\s*-->\s*\r?$/.test(line)) {
-      inBlock = false;
-    }
-  }
-  return mask;
-}
-
 export type StripHtmlCommentsOptions = {
   /** true を返すコメント文字列（`<!--...-->` 全体）は除去せず保持する。 */
   preserveComment?: (comment: string) => boolean;

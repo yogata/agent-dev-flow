@@ -360,11 +360,6 @@ export function buildKnownOverlapCheckSpec(input: KnownOverlapGateInput): GateCo
   return toGateSpec("overlap-cross-check", input, ["--input", input.inputPath, "--root", input.root]);
 }
 
-/** generate_indexes の gate spec を既知入力型から固定生成する。 */
-export function buildKnownGenerateIndexesSpec(input: KnownGateInvocation): GateCommandSpec {
-  return toGateSpec("generate_indexes", input, []);
-}
-
 /** check_integrity の gate spec を既知入力型から固定生成する。 */
 export function buildKnownCheckIntegritySpec(input: KnownGateInvocation): GateCommandSpec {
   return toGateSpec("check_integrity", input, []);

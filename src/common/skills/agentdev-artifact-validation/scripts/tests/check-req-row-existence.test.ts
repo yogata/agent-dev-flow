@@ -146,7 +146,7 @@ describe("findPhantomCitations", () => {
     expect(phantoms).toEqual([{ id: "REQ-107-009", line: 1 }]);
   });
 
-  test("exempts code span, code block, autogen, placeholders, v2: prefix", () => {
+  test("exempts code span, code block, placeholders, v2: prefix", () => {
     const index = buildRequirementRowIndex([baseTableReq()], [], compile(DEFAULT_ID_PATTERN));
     const target: ReqRowRef = {
       path: "docs/designs/x.md",
@@ -155,9 +155,6 @@ describe("findPhantomCitations", () => {
         "```",
         "REQ-107-778 in block",
         "```",
-        "<!-- AUTOGEN:BEGIN:id=t -->",
-        "REQ-107-779 in autogen",
-        "<!-- AUTOGEN:END -->",
         "placeholder: REQ-010-NNN and REQ-{NNNN}-{NNN} and REQ-107-NNN",
         "historical: v2:REQ-0108-193",
         "invalid empty segment: REQ-107-",

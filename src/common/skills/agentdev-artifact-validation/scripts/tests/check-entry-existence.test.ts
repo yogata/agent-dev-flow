@@ -28,9 +28,9 @@ describe("idExistsInContent", () => {
     expect(idExistsInContent(id, "~~~\n" + id + "\n~~~")).toBe(false);
   });
 
-  test("returns true inside AUTOGEN block body", () => {
+  test("returns true for body lines between two standalone HTML comments", () => {
     const id = formatReqId(103n);
-    const content = `<!-- AUTOGEN:BEGIN:id=req-active-table -->\n| ${id} | title |\n<!-- AUTOGEN:END -->`;
+    const content = `<!-- section marker -->\n| ${id} | title |\n<!-- section end -->`;
     expect(idExistsInContent(id, content)).toBe(true);
   });
 });

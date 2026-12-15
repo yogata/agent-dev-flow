@@ -7,7 +7,6 @@ import type {
   RuleViolation,
 } from "../engine/types.ts";
 import {
-  buildAutogenLineMask,
   computeCodeBlockLineMask,
   extractTableFirstCell,
   isInsideCodeSpan,
@@ -16,8 +15,6 @@ import {
 
 export const REQ_ROW_ID_RE = /(?<!v2:)(?<![\w-])REQ-(\d+)-(\d+)(?![\w-])/g;
 
-export { buildAutogenLineMask };
-
 /** 1つの REQ ファイルの行配列から実定義の要件行 ID のみを収集する。 */
 export function collectReqRowDefsFromLines(
   lines: readonly string[],
@@ -25,11 +22,10 @@ export function collectReqRowDefsFromLines(
 ): Set<string> {
   const rows = new Set<string>();
   const codeMask = computeCodeBlockLineMask(lines);
-  const autogenMask = buildAutogenLineMask(lines);
   const strippedLines = stripHtmlComments(lines, codeMask);
 
   for (let i = 0; i < strippedLines.length; i++) {
-    if (codeMask[i] || autogenMask[i]) continue;
+    if (codeMask[i]) continue;
     const firstCell = extractTableFirstCell(strippedLines[i] ?? "");
     if (!firstCell) continue;
     const m = /^(REQ-(\d+)-(\d+))$/.exec(firstCell);
@@ -134,13 +130,12 @@ export const ir067: IntegrityRule = {
       const file = ctx.readFile(targetPath);
       if (file === null) continue;
       const codeMask = computeCodeBlockLineMask(file.lines);
-      const autogenMask = buildAutogenLineMask(file.lines);
       const effectiveLines = stripHtmlComments(file.lines, codeMask, {
         preserveComment: (c) => /^<!--\s*ADF-COVERS\b/.test(c),
       });
       const reportedOnLine = new Set<string>();
       for (let i = 0; i < effectiveLines.length; i++) {
-        if (codeMask[i] || autogenMask[i]) continue;
+        if (codeMask[i]) continue;
         const line = effectiveLines[i] ?? "";
         REQ_ROW_ID_RE.lastIndex = 0;
         let m: RegExpExecArray | null;

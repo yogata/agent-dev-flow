@@ -70,8 +70,7 @@ export const ir068: IntegrityRule = {
       ctx
         .listDir("src/common/skills")
         // repo-*（repo-agentdev-integrity 等）は copy 投影登録（copy_projections:）の
-        // 管理対象であり、skills:（junction 投影の検出ビュー）の突合対象から除外する
-        // （generate_indexes deriveSkillProjectionManifestSkills と同一規則）。
+        // 管理対象であり、skills:（junction 投影の検出ビュー）の突合対象から除外する。
         .filter((d) => !d.startsWith("repo-")),
     );
     const manifestSet = new Set(manifest.skills);
