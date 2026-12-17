@@ -1,6 +1,6 @@
 # src/senpi/tools/（Senpi 向け Tool 接続）
 
-Custom Tool（`agentdev_gh`）の Senpi（OmO Native）向け Tool 登録単位と変換を配置する領域である。操作契約・fail-closed ゲート・VERIFY（読み戻し照合）は共通 Tool engine（`src/common/tools/agentdev-gh/`）が所有し、本領域は Tool 登録単位、引数（host 非依存公開スキーマの参照）、結果の直列化、実行 context の変換のみを担う。ホスト接続領域の配置契約はマルチホスト原本モデル Design（`docs/designs/foundations/multi-host-canonical-model.md`）を正とする。
+Custom Tool（`agentdev_gh`）の Senpi（OmO Native）向け Tool 登録単位と変換を配置する領域である。操作契約・fail-closed ゲート・VERIFY（読み戻し照合）は共通 Tool engine（`src/common/tools/agentdev-gh/`）が所有し、本領域は Tool 登録単位、引数（host 非依存公開スキーマの参照）、結果の直列化、実行 context の変換のみを担う。ホスト接続領域の配置契約は、マルチホスト原本モデル Design「ホスト接続領域の配置契約（src/opencode/、src/senpi/、src/codex/、src/antigravity/）」節を正とする。
 
 ## 配置内容
 

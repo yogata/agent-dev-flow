@@ -1,6 +1,6 @@
 # src/common/（共通原本領域）
 
-AgentDevFlow の host 非依存の共通原本を配置する領域である。共通原本の配置契約、投影モデル、バックエンド×ホスト接続構成、guard 編集解釈の分離は、マルチホスト原本モデル Design（`docs/designs/foundations/multi-host-canonical-model.md`）を正とする。ホスト別接続領域は `src/opencode/`（OpenCode）、`src/senpi/`（Senpi）、`src/codex/`（Codex）、`src/antigravity/`（Antigravity）であり、全ホストの公開入口は同じ業務契約を参照する。
+AgentDevFlow の host 非依存の共通原本を配置する領域である。共通原本の配置契約、投影モデル、バックエンド×ホスト接続構成、guard 編集解釈の分離は、マルチホスト原本モデル Design「共通原本領域の配置契約（src/common/）」節を正とする。ホスト別接続領域は `src/opencode/`（OpenCode）、`src/senpi/`（Senpi）、`src/codex/`（Codex）、`src/antigravity/`（Antigravity）であり、全ホストの公開入口は同じ業務契約を参照する。
 
 ## 配置内容
 
