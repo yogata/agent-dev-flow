@@ -2,6 +2,7 @@ component: agentdev-workflow-intake-promote
 implementation:
   src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
     - REQ-096-004
+    - REQ-130-004
     - REQ-096-018
     - REQ-125-013
     - REQ-127-005

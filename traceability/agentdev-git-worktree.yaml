@@ -38,6 +38,7 @@ implementation:
     - REQ-125-024
   src/common/skills/agentdev-git-worktree/references/worktree-bun-test-environment.md:
     - REQ-125-023
+    - REQ-130-003
     - REQ-125-024
   src/common/skills/agentdev-git-worktree/references/worktree-remove-fallbacks.md:
     - REQ-125-023

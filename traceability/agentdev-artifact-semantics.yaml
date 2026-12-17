@@ -15,6 +15,7 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-artifact-semantics/scripts/README.md:
     - REQ-105-009
+    - REQ-130-004
     - REQ-105-010
     - REQ-105-011
   src/common/skills/agentdev-artifact-semantics/scripts/lib/design-basis.ts:

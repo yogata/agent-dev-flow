@@ -30,6 +30,7 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-workflow-req-define/references/steps-requirement-development.md:
     - REQ-001-044
+    - REQ-130-001
     - REQ-004-070
     - REQ-004-078
     - REQ-004-079

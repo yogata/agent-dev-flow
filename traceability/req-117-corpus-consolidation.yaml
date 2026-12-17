@@ -18,6 +18,7 @@ implementation:
     - REQ-117-009
   src/common/skills/agentdev-workflow-case-run/scripts/README.md:
     - REQ-117-010
+    - REQ-130-004
   src/common/skills/agentdev-req-file-manager/scripts/src/alloc-composite-id.ts:
     - REQ-117-014
   docs/decisions/DEC-062.md:

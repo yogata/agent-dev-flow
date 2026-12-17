@@ -18,6 +18,10 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md:
     - REQ-125-012
+    - REQ-130-001
+    - REQ-130-002
+    - REQ-130-003
+    - REQ-130-004
     - REQ-125-016
   # backlog-auto 配下の REQ-125-012/013/016 implementation 対応は、references 統合
   # （Issue #4434）により自コンポーネント sidecar
@@ -47,6 +51,7 @@ implementation:
     - REQ-127-005
   src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
     - REQ-125-013
+    - REQ-130-003
     - REQ-125-016
   src/common/skills/agentdev-issue-management/references/update-and-reconcile.md:
     - REQ-125-013
@@ -71,6 +76,7 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-templates/references/selection-rules.md:
     - REQ-125-013
+    - REQ-130-003
     - REQ-125-016
   src/common/skills/agentdev-workflow-templates/references/verification-diff-section.md:
     - REQ-125-013
@@ -78,9 +84,12 @@ implementation:
   # Wave-2 unit #4305
   src/common/skills/agentdev-adversarial-review/SKILL.md:
     - REQ-125-013
+    - REQ-130-003
+    - REQ-130-004
     - REQ-125-016
   src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md:
     - REQ-125-016
+    - REQ-130-004
   src/common/skills/agentdev-adversarial-review/references/consensus-and-output.md:
     - REQ-125-016
   src/common/skills/agentdev-adversarial-review/references/deliberation-operations.md:
@@ -96,6 +105,7 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-req-file-manager/SKILL.md:
     - REQ-125-013
+    - REQ-130-003
     - REQ-125-016
   src/common/skills/agentdev-req-file-manager/references/req-scripts.md:
     - REQ-125-013

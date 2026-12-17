@@ -34,6 +34,7 @@ implementation:
     - REQ-111-020
   src/common/skills/agentdev-phase-theme-collaboration/scripts/README.md:
     - REQ-106-016
+    - REQ-130-004
     - REQ-111-025
     - REQ-111-026
     - REQ-110-040

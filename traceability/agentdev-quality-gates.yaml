@@ -7,6 +7,7 @@ design:
 implementation:
   src/common/skills/agentdev-quality-gates/SKILL.md:
     - REQ-096-001
+    - REQ-130-004
     - REQ-096-002
     - REQ-096-013
     - REQ-032-048
