@@ -100,7 +100,7 @@ stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orche
 - 中断回復後の再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。
 - 実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。
 - 対象別 stage 進行度は draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表の証跡から再構成する。
-- stage 1 / 2 / 4 の並列委譲子 task は worktree を保持しないため、成果物状態の証跡は当該工程の成果物の durable state（Issue / PR の存在と状態）で行う（stage 1: Root Case Issue 確立と設計 PR〔case-revise 例外経路では設計修正 PR〕。stage 2: canonical な REQ・Decision・Design と execution contract の確定、Standard / Epic・Child Issue 構成、draft・RU 削除完了。stage 4: PR merge、docs・Design の確定、Epic Wave クローズ、Case・Issue クローズ、Capture 回収の記録）。
+- stage 1 / 2 / 4 の成果物状態の証跡は当該工程の成果物の durable state（Issue / PR の存在と状態）で行う（stage 1: Root Case Issue 確立と設計 PR〔case-revise 例外経路では設計修正 PR〕。stage 2: canonical な REQ・Decision・Design と execution contract の確定、Standard / Epic・Child Issue 構成、draft・RU 削除完了。stage 4: PR merge、docs・Design の確定、Epic Wave クローズ、Case・Issue クローズ、Capture 回収の記録）。
 
 ### background 委譲の起動消失の回復手順
 

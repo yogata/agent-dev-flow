@@ -10,7 +10,7 @@ intake-promote workflow の実装本体である（backlog-auto stage 2 が Work
 classification → review → HITL → persistence → destructive handling の各段階を独立 resume point として構成する。
 
 intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）であり、入出力契約・ガードレール・分類値契約は本スキルと intake-promote Design が所有する（責務3層分化と1:N分割原則、intake pipeline 要件〔蓄積・capture 整理・分類確定・配置先限定〕）。
-各 item の分類確定は、横断契約Designの HITL 判断確定原則に基づき、取得可能な根拠から正規契約からの導出または委譲された裁量の範囲で確定できる item を自律確定し、人間判断への引き上げ条件（intake 分類確定契約。`<foundations/responsibility-boundaries>` Design「人間判断への引き上げ条件」節）に該当する item のみを HITL 対象とする（後述「自律確定とHITL境界」）。
+各 item の分類確定は、横断契約Designの HITL 判断確定原則に基づき、取得可能な根拠から正規契約からの導出または委譲された裁量の範囲で確定できる item を自律確定し、人間判断への引き上げ条件（intake 分類確定契約）に該当する item のみを HITL 対象とする（後述「自律確定とHITL境界」）。
 会話経由の intake capture 入口（intake-from-github を含む）の知識を公開知識節として併せ持つ（「公開知識節（intake pipeline）」節）。
 
 ## 入力
@@ -46,14 +46,14 @@ intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）�
 
 本節が扱う intake item（`.agentdev/backlog/intake/inbox/*.md`）、採用済み成果物（`.agentdev/backlog/intake/promoted/*.md`）は永続状態の優先順位に従う。
 (1) SSoT 再構成（inbox/ promoted/ 配下の永続ファイル、REQ/Decision/Design は docs/ 配下）、(2) identifier 保持（item path、promoted item path）、(3) 最小 scalar、(4) runtime artifact（暫定分類、評価結果、adversarial-review findings、caller 統合共通契約の finding lifecycle）。
-優先順位の詳細は `<foundations/durable-state-and-recovery>` Design 参照。
+優先順位の詳細は `references/resume-and-hitl-protocol.md`「再開プロトコル（永続状態による再開）」参照。
 
 intake-promote workflow の各 STEP は本節が扱う出力（採用済み成果物、分類結果レポート）を STEP の result evidence として扱い、次 STEP の Input Resolution で再取得できる。
-STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参照。
+STEP reference 8 要素は `agentdev-workflow-req-define` SKILL.md「STEP model 連携」節参照。
 
 ### 継続コラボレーションループにおける位置づけ
 
-intake capture（intake-from-github を含む）と intake-promote は継続コラボレーションループ（`<workflows/collaboration-loop>` Design）の Intake 段の実現手段であり、intake-from-github のクローズ済み成果物からの抽出は Observe 段の実現手段の一部でもある。
+intake capture（intake-from-github を含む）と intake-promote は継続コラボレーションループの Intake 段の実現手段であり、intake-from-github のクローズ済み成果物からの抽出は Observe 段の実現手段の一部でもある。
 受容した観測結果は inbox に未評価 Observation として蓄積され、採用後に backlog-review を経て RU へ合流する。
 
 ### 詳細 reference
@@ -68,7 +68,7 @@ intake capture（intake-from-github を含む）と intake-promote は継続コ�
 ## 制御平面（STEP 一覧）
 
 intake-promote workflow は次の6 STEP で構成する。
-各 STEP は再開ポイント（resume point）を持ち（STEP resume point と会話記憶非依存、`<foundations/durable-state-and-recovery>` Design「再構成優先順位の一般化」節）、classification / review / HITL / persistence / destructive handling の5段階がそれぞれ独立した再開ポイントである。
+各 STEP は再開ポイント（resume point）を持ち（STEP resume point と会話記憶非依存、`references/resume-and-hitl-protocol.md`「再開プロトコル（永続状態による再開）」）、classification / review / HITL / persistence / destructive handling の5段階がそれぞれ独立した再開ポイントである。
 会話コンテキストに依存せず、永続状態（inbox / promoted の実ファイル状態、分類確定状態）から再開点を再構成する。
 
 | STEP | 名称 | 開始条件 | 結果 | 詳細 reference |
@@ -127,10 +127,6 @@ intake-promote の review 候補判断と内部手続きの実行詳細は refer
 
 ## See Also
 
-- **`<foundations/responsibility-boundaries>` Design**: HITL 判断確定原則（人間判断への引き上げ条件）の集約所有者
-- **`<workflows/workflow-skill-model>` Design**: Workflow Skill 固有契約の正規所有者
-- **`<foundations/durable-state-and-recovery>` Design**: STEP reference 構造、resume point
-- **`<foundations/durable-state-and-recovery>` Design**: 永続状態の優先順位、current STEP 再構成
 - **責務3層分化と1:N分割原則**: Command は公開入口、Workflow Skill は工程の実装、Capability Skill は共通能力を所有する。Workflow Skill の分割は制御構造の実質差異に基づき評価し、操作の違いだけでは分割しない
 - **STEP resume point と会話記憶非依存**: 安定した STEP 識別子と永続情報から再開点を再構成する。再開点を決める契約と、実行基盤による現在 STEP の選択処理を区別する。
 - **`agentdev-workflow-lifecycle`**: work_type 判定基準、フェーズ定義

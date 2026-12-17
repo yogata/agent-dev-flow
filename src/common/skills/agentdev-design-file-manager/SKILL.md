@@ -101,17 +101,17 @@ Design 保存（Design 本体へ要件を反映する case-ready / case-revise �
 
 ## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
 
-本スキルは Capability Skill として、case-ready Workflow Skill が所有する STEP の Design 保存内部責務から呼び出される（`<workflows/workflow-skill-model>` Design）。
+本スキルは Capability Skill として、case-ready Workflow Skill が所有する STEP の Design 保存内部責務から呼び出される（`workflow-skill-model` Design）。
 本スキル自身は STEP を所有しない。
 
 ### 永続成果物と Input Resolution
 
 本スキルが操作する Design ファイル群は永続状態の最上位（SSoT 再構成）に位置する。
 Design `status`（`draft` / `accepted`）は最小 scalar 相当の状態値として扱う。
-優先順位の詳細は `<foundations/durable-state-and-recovery>` Design 参照。
+優先順位の詳細は `durable-state-and-recovery` Design 参照。
 
 呼出元 STEP（Design 保存内部責務）は本スキルの操作結果（Design ファイル作成、target_area 置換結果）を STEP の result evidence として扱い、次 STEP の Input Resolution で SSoT 再構成から再取得できる。
-STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参照。
+STEP reference 8 要素は `durable-state-and-recovery` Design 参照。
 
 ## See Also
 

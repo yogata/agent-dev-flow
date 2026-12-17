@@ -39,7 +39,7 @@ Epic本文の実行構成表は1形式のみである。
 | Parent 配置 | 子Issue 本文の先頭行に `親Epic: #N`。旧形式（`Parent: #N`、`## 親Issue` セクション配置）を後方互換で読み続けない |
 | 実行構成 | `| Wave | Issue | 前提 | 状態 |` の一表。本文に一つだけ存在する。Wave = 所属 Wave 番号（整数）、Issue 列 = `#N` のみ（OU ID 等の付記は前提列または子 Issue 本文へ）、子状態初期値 `pending` |
 
-子Issue のタイトル書式は `<workflows/issue-title-policy>` Design（Issue タイトル記述規則）に従う。本スキルの実行構成表更新は Issue 列の `#N` 参照を正とし、タイトル文字列の解析から実行順序を決定しない。
+子Issue のタイトル書式は `issue-title-policy` Design（Issue タイトル記述規則）に従う。本スキルの実行構成表更新は Issue 列の `#N` 参照を正とし、タイトル文字列の解析から実行順序を決定しない。
 
 行特定には、Wave 列の整数と Issue 列の `#N` のみを許容するパターンを使用する:
 

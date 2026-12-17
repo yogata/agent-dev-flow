@@ -18,3 +18,9 @@ implementation:
     - REQ-130-004
   src/common/skills/agentdev-project-extensions/references/command-integration-contracts.md:
     - REQ-130-003
+  src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
+    - REQ-130-004
+  src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:
+    - REQ-130-004
+  src/opencode/plugins/agentdev-gh-write-guard/README.md:
+    - REQ-130-004

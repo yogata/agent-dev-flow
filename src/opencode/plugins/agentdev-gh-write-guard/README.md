@@ -24,7 +24,7 @@ OpenCode の `tool.execute.before` フックでコマンド実行系ツール（
 
 許容: `gh issue view/list/status`、`gh pr view/list/diff/checks/status`、`gh api`（GET）、その他 gh 読み取り系。
 
-禁止範囲（読み取り系の許容等を含む）の詳細は Design `docs/designs/responsibilities/custom-tool-contracts.md`「迂回防止」が所有する。検出は over-block を許容し under-block を許さない（迂回防止優先）。
+禁止範囲（読み取り系の許容等を含む）の詳細は `custom-tool-contracts` Design「迂回防止」節が所有する。検出は over-block を許容し under-block を許さない（迂回防止優先）。
 
 ## 設定
 

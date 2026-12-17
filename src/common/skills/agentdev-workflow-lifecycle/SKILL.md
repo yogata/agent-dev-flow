@@ -15,23 +15,23 @@ agentdev系コマンドのフェーズ定義、SSoT遷移、work_type 判定基�
 ## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
 
 本スキルは Workflow Skill として宣言的定義（ライフサイクル判定、work_type 判定、scale 判定、SSoT 遷移、上位への引き継ぎ判定）を提供する。
-本スキル自身は workflow STEP を所有せず、各 command の Workflow Skill が所有する STEP から参照される（`<workflows/workflow-skill-model>` Design）。
+本スキル自身は workflow STEP を所有せず、各 command の Workflow Skill が所有する STEP から参照される（`workflow-skill-model` Design）。
 
 ### 宣言的定義と Input Resolution
 
 本スキルが提供する宣言的定義は、各 STEP の Input Resolution において永続状態の優先順位の最上位（SSoT 再構成）に位置する。
-優先順位の詳細は `<foundations/durable-state-and-recovery>` Design 参照。
+優先順位の詳細は `durable-state-and-recovery` Design 参照。
 
 | 宣言的定義 | SSoT 配置 | 利用 STEP |
 |---|---|---|
-| work_type 判定基準 | 本スキル + `<workflows/standard-lifecycle>` Design「work_type / scale / Epic / Wave の意味モデル」節 | case-open / case-run `prepare` STEP |
+| work_type 判定基準 | 本スキル + `standard-lifecycle` Design「work_type / scale / Epic / Wave の意味モデル」節 | case-open / case-run `prepare` STEP |
 | scale 判定基準 | 本スキル | req-define / case-open `prepare` STEP |
 | SSoT 遷移定義 | 本スキル | 全 workflow の STEP transition |
 | 上位への引き継ぎ判定 | 本スキル（`references/upstream-handoff.md`） | 全 workflow の `prepare` STEP |
 | 工程間構造化文脈引き継ぎ | 本スキル（`references/structured-stage-handoff.md`） | 全 workflow の STEP transition、完了報告 |
 | 参照先解決ポリシー（source / projection 目的判別） | 本スキル（`references/reference-resolution.md`） | 全 workflow の canonical_references 生成・消費、配布物参照の読み取り先解決 |
 
-STEP reference 8 要素、STEP 識別子、永続状態復元契約は `<foundations/durable-state-and-recovery>` Design に従う。
+STEP reference 8 要素、STEP 識別子、永続状態復元契約は `durable-state-and-recovery` Design に従う。
 compaction 後の current STEP 復元、ToDo 使用、compaction 検出の実処理は harness 固有（AGENTS.md、harness reference）。
 
 ## work_type とコマンド経路
@@ -42,7 +42,7 @@ Issue/PR をスキップする直接完了経路は存在しない。
 
 workflow_route（direct_case 等）は work_type 固定分類ではなく、Definition 構成（artifact_actions の有無等）から導出される値である。
 `direct_case` は Definition 保存工程を別入口で実行しないことを指し、Issue/PR を経由しないことを指さない。
-導出表の正は `<foundations/design-principles>` Design「実行経路の導出（Definition 構成一次）」節であり、`<workflows/standard-lifecycle>` Design「work_type / scale / Epic / Wave の意味モデル」節に整合する。
+導出表の正は `design-principles` Design「実行経路の導出（Definition 構成一次）」節であり、`standard-lifecycle` Design「work_type / scale / Epic / Wave の意味モデル」節に整合する。
 
 経路一覧、docs_chore 経路の要素、inspect 系診断の選択（routing）の詳細は [references/route-tables.md](references/route-tables.md) を参照する。
 
@@ -126,8 +126,8 @@ promote 系コマンド（intake-promote・learning-promote・inspect-promote）
 ### ルーティング結果と Input Resolution
 
 レビュー NG 時の次コマンド推論結果は、呼出元 STEP から次 STEP への遷移入力として扱われる。
-Input Resolution は永続状態の優先順位（`<foundations/durable-state-and-recovery>` Design）に従い、ルーティング結果は自然言語の引き継ぎのみに依存せず、Issue ラベル、PR 番号等の identifier と組み合わせて復元される。
-STEP reference 8 要素、STEP 識別子、永続状態復元契約は `<foundations/durable-state-and-recovery>` Design に従う。
+Input Resolution は永続状態の優先順位（`durable-state-and-recovery` Design）に従い、ルーティング結果は自然言語の引き継ぎのみに依存せず、Issue ラベル、PR 番号等の identifier と組み合わせて復元される。
+STEP reference 8 要素、STEP 識別子、永続状態復元契約は `durable-state-and-recovery` Design に従う。
 
 レビューNG理由の定義、対応フロー、レビューNGコメント投稿の詳細は [references/review-ng.md](references/review-ng.md) を、次コマンド推論ルールと Epic関連推論ルールの詳細は [references/next-command-rules.md](references/next-command-rules.md) を参照する。
 

@@ -4,7 +4,7 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 
 ## 操作契約
 
-各操作は次の外部契約のみを公開する（Design `docs/designs/responsibilities/custom-tool-contracts.md`）。
+各操作は次の外部契約のみを公開する（`custom-tool-contracts` Design）。
 
 | 要素 | 内容 | 実装 |
 |---|---|---|

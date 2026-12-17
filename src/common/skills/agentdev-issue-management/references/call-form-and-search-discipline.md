@@ -19,7 +19,7 @@ Issue 本文、タイトルを書き込む操作（issue_create、issue_update�
 
 ### タイトル書込みの書式参照
 
-- issue_create、issue_update の title 引数で Issue タイトルを書き込む際は、Issue の役割に応じた書式（`<workflows/issue-title-policy>` Design〔Issue タイトル記述規則〕を参照。追跡Issueは Tracking 接頭辞書式）に従う。本手順は書式を複製せず、書式の具体と付与・更新の場面は同 Design を参照する
+- issue_create、issue_update の title 引数で Issue タイトルを書き込む際は、Issue の役割に応じた書式（`issue-title-policy` Design〔Issue タイトル記述規則〕を参照。追跡Issueは Tracking 接頭辞書式）に従う。本手順は書式を複製せず、書式の具体と付与・更新の場面は同 Design を参照する
 
 ### 本文・タイトルの二重引用符回避
 

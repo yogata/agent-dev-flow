@@ -25,6 +25,7 @@ implementation:
     - REQ-002-039
     - REQ-002-041
     - REQ-125-013
+    - REQ-130-003
   src/common/commands/agentdev/phase-transition.md:
     - REQ-111-002
     - REQ-111-003
