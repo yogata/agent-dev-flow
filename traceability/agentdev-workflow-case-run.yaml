@@ -3,6 +3,10 @@ implementation:
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-003-030
     - REQ-007-014
+    - REQ-130-001
+    - REQ-130-002
+    - REQ-130-003
+    - REQ-130-004
     - REQ-007-015
     - REQ-031-004
     - REQ-031-006
@@ -46,6 +50,10 @@ implementation:
     - REQ-032-047
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-014-016
+    - REQ-130-001
+    - REQ-130-002
+    - REQ-130-003
+    - REQ-130-004
     - REQ-017-022
     - REQ-017-023
     - REQ-017-024
@@ -66,6 +74,9 @@ implementation:
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
     - REQ-007-014
+    - REQ-130-001
+    - REQ-130-002
+    - REQ-130-004
     - REQ-007-015
     - REQ-017-019
     - REQ-017-020

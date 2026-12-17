@@ -1,81 +1,18 @@
 component: req-130-adf-pre-refactor-text-and-ref-repair
 implementation:
-  src/common/skills/agentdev-workflow-case-run/SKILL.md:
-    - REQ-130-001
-    - REQ-130-002
-    - REQ-130-003
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
-    - REQ-130-001
-    - REQ-130-002
-    - REQ-130-003
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md:
-    - REQ-130-001
-    - REQ-130-002
-    - REQ-130-003
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
-    - REQ-130-001
-    - REQ-130-002
-    - REQ-130-004
   src/common/skills/agentdev-workflow-case-run/references/self-healing-and-errors.md:
     - REQ-130-001
   src/common/skills/agentdev-workflow-case-run/references/subagent-protocol.md:
     - REQ-130-001
-  src/common/skills/agentdev-workflow-req-define/references/steps-requirement-development.md:
-    - REQ-130-001
-  src/common/skills/agentdev-workflow-templates/references/selection-rules.md:
-    - REQ-130-003
-  src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
-    - REQ-130-003
   src/common/skills/agentdev-workflow-templates/references/issue-progress-sections.md:
-    - REQ-130-003
-  src/common/skills/agentdev-req-file-manager/references/numbering-and-validation.md:
-    - REQ-130-003
-  src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
-    - REQ-130-003
-  src/common/skills/agentdev-workflow-case-open/references/root-case-and-definition-package.md:
     - REQ-130-003
   src/opencode/plugins/agentdev-gh-tool/README.md:
     - REQ-130-003
-  src/common/skills/agentdev-issue-management/references/issue-operation-recovery.md:
-    - REQ-130-003
-    - REQ-130-004
-  src/common/skills/agentdev-git-worktree/references/worktree-bun-test-environment.md:
-    - REQ-130-003
-  src/common/skills/agentdev-workflow-lifecycle/SKILL.md:
-    - REQ-130-003
-  src/common/skills/agentdev-req-file-manager/SKILL.md:
-    - REQ-130-003
   src/common/commands/agentdev/templates/common/git-error-messages.md:
-    - REQ-130-004
-  src/common/skills/agentdev-issue-management/references/issue-operation-safety.md:
-    - REQ-130-004
-  src/common/skills/agentdev-adversarial-review/SKILL.md:
-    - REQ-130-003
-    - REQ-130-004
-  src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md:
     - REQ-130-004
   src/common/skills/agentdev-design-file-manager/references/design-restructuring.md:
     - REQ-130-004
   src/common/skills/agentdev-design-file-manager/references/design-script-contract.md:
     - REQ-130-004
-  src/common/skills/agentdev-design-file-manager/references/target-resolution-detail.md:
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-case-run/scripts/README.md:
-    - REQ-130-004
-  src/common/skills/agentdev-quality-gates/SKILL.md:
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-templates/templates/pr_desc.md:
-    - REQ-130-004
-  src/common/skills/agentdev-artifact-semantics/scripts/README.md:
-    - REQ-130-004
-  src/common/skills/agentdev-phase-theme-collaboration/scripts/README.md:
-    - REQ-130-004
-  src/common/skills/agentdev-authoring/references/placement-and-granularity.md:
-    - REQ-130-004
   src/senpi/tools/README.md:
-    - REQ-130-004
-  src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
     - REQ-130-004

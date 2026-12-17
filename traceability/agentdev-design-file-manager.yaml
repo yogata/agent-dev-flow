@@ -20,6 +20,7 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-design-file-manager/references/target-resolution-detail.md:
     - REQ-125-013
+    - REQ-130-004
 verification:
   src/common/skills/agentdev-design-file-manager/scripts/tests/search-target-area.test.ts:
     - REQ-004-058
