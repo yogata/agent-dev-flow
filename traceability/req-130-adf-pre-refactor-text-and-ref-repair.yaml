@@ -75,16 +75,6 @@ implementation:
     - REQ-130-004
   src/common/skills/agentdev-authoring/references/placement-and-granularity.md:
     - REQ-130-004
-  src/antigravity/README.md:
-    - REQ-130-004
-  src/codex/README.md:
-    - REQ-130-004
-  src/opencode/README.md:
-    - REQ-130-004
-  src/common/README.md:
-    - REQ-130-004
-  src/senpi/README.md:
-    - REQ-130-004
   src/senpi/tools/README.md:
     - REQ-130-004
   src/common/skills/agentdev-workflow-intake-promote/SKILL.md:
