@@ -24,3 +24,5 @@ implementation:
     - REQ-130-004
   src/opencode/plugins/agentdev-gh-write-guard/README.md:
     - REQ-130-004
+  src/common/skills/agentdev-workflow-phase-transition/references/record-and-restore.md:
+    - REQ-130-003
