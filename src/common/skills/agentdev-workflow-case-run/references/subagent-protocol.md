@@ -51,7 +51,7 @@ driver 起動プロンプトには以下を明記する:
 - **構造化文脈（10意味）の直列化**: 委譲プロンプトの入力内に構造化文脈を直列化して含める。形式は `delegation-prompt-construction.md`「構造化文脈の直列化（委譲時）」に従う。
 - **参照先の目的判別**: 配布物参照の読み取り先は実行目的（正規原本確認、実行時投影確認、双方整合確認）で判別する（ポリシーは `agentdev-workflow-lifecycle`「参照先解決ポリシー」）。
 - **worktree 内 `.opencode/` は空**: ジャンクション未伝播のため `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が存在しない。
-- **source/ projection 手動両辺編集**: source（`src/` 配下）と projection（`.opencode/`）を手動で両辺編集する（agent-dev-flow 自己ホストでは merge 後に自動反映のため projection 手動編集は不要。
+- **source/ projection 手動両辺編集**: source（`src/` 配下）と projection（`.opencode/`）を手動で両辺編集する（agent-dev-flow 自己ホストでは merge 後に自動反映のため projection 手動編集は不要）。
 - **同期スクリプト非依存**: `self-sync.ps1`、`install.ps1` を worktree 内で実行してジャンクションを再作成しない。
 - **並列起動時の対象帰属**: 本プロンプトは対象単位の委譲である。
 

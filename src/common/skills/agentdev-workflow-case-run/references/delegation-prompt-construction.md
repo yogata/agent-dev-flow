@@ -17,13 +17,13 @@ case-run が実行担当サブエージェントを起動する際の委譲プ�
 <structured_context>
 purpose: Issue #N の実行契約（完了条件、test strategy、必須品質統制）を満たす実装と PR 作成
 workflow_phase: case-run（実装実行）
-execution_unit: Issue #N（単一 Issue 実行。
+execution_unit: Issue #N（単一 Issue 実行。委譲単位識別子: DEL-{N}-1）
 resolved_context:
   - 要件定義・Design 保存済み（正規情報源: 対象 REQ・Design ファイル）
 open_items:
   - なし（発生時は停止条件に従い blocked として報告）
 canonical_references:
-  - Issue 本文（実行契約。
+  - Issue 本文（実行契約。正規原本）
   - docs/ 配下の対象 REQ、Decision、Design（正規原本）
 stop_conditions:
   - 実行契約の不足、曖昧さ、矛盾、実現不能の検出（自律補完禁止）
@@ -70,12 +70,12 @@ plan_change: なし（発生時は result に理由を付して報告）
 
 | 意味 | キー | 内容 |
 |---|---|---|
-| 目的 | `purpose` | 委譲の目的（実行契約の要約。 |
+| 目的 | `purpose` | 委譲の目的（実行契約の要約。委譲先 Issue 本文の概要または正規 REQ から抽出） |
 | 現在の ADF 工程 | `workflow_phase` | 委譲を起動する工程（case-run 等） |
 | 現在の実行単位 | `execution_unit` | 実行単位の識別子（Issue 番号、Wave、OU 等）と委譲単位識別子 |
 | 前工程で確定した事項 | `resolved_context` | 確定済み事項の要約と正規情報源の参照先。継続指示・提案・形式的に受理された採用指定は採用根拠の識別情報に記載しない |
-| 未確定事項 | `open_items` | 未解決事項。 |
-| 正規参照先 | `canonical_references` | 使用すべき解決済み参照先（正規原本、実行時投影、双方確認の別を含む。 |
+| 未確定事項 | `open_items` | 未解決事項。判断待ちの状態として後工程へ引き継ぐ。 |
+| 正規参照先 | `canonical_references` | 使用すべき解決済み参照先（正規原本、実行時投影、双方確認の別を含む。判別は `agentdev-workflow-lifecycle` スキルの参照先解決ポリシー参照） |
 | 停止条件 | `stop_conditions` | 委譲先が停止して報告すべき条件 |
 | 期待する実行結果 | `expected_output` | 成果物と受理基準の要約 |
 | 後続工程へ渡すべき成果 | `handoff_artifacts` | 後続工程が利用する成果（PR 本文、Issue コメント等） |
@@ -125,10 +125,10 @@ plan_change: なし（発生時は result に理由を付して報告）
 ## Findings / Capture候補
 
 ### intake
-（intake 候補をここに記述。
+（intake 候補をここに記述。本筋外発見・intake inbox 該当項目等）
 
 ### learning
-（learning 候補をここに記述。
+（learning 候補をここに記述。再発防止知見・学び等）
 ```
 
 case-run は本テンプレート構造を維持し、result に含まれる回収項目を PR 本文に転記する。

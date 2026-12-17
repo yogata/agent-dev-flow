@@ -41,7 +41,7 @@ CI/CD失敗検出時は実装フェーズへループバックし自律修正す
 
 整合性検査（検証エンジン cli.ts）を worktree（`.worktrees/{N}`）内で実行した際、`source-projection-sync`が失敗する既知のパターン。
 
-- 発生条件/原因: worktree 内の整合性検査で `source-projection-sync` が「projection 側不存在」で失敗（メインリポジトリのジャンクションリンクが worktree へ未伝播のため。
+- 発生条件/原因: worktree 内の整合性検査で `source-projection-sync` が「projection 側不存在」で失敗（メインリポジトリのジャンクションリンクが worktree へ未伝播のため）。
 - 対処: ジャンクションを再作成してから整合性検査を再実行する。再作成手順は README の Install/Update 手順に準拠し、本スキルで新規手順は定義しない。
 - フォールバックの限界: source 読取フォールバックは存在するが、双方向の存在比較を要する `source-projection-sync` までは解決しない。
 
