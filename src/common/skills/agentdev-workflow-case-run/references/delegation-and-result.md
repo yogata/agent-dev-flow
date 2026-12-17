@@ -21,7 +21,7 @@
 - 対応宣言の付与義務と、producer 側 metadata 直書き禁止・sidecar 登録規約の予防引き渡しは SKILL.md「トレーサビリティ能力の利用」「配布物ゼロ汚染」に従うよう指示する
 - 事実・結果、停止（再開条件を含む）、判断変更の影響対象を報告すること、実装または検証に実着手した事実を報告すること、工程終了を待たず確定した停止・判断待ちを途中報告できることを指示する
 - bun test フル suite の実行は正規形（3 cwd 分割実行・`./` prefix・環境ラベル・timeout 明示指定）に従う。
-- 委譲の引き渡し: Issue番号、worktree root（相対パス指定）、ブランチ名、PR base（main。
+- 委譲の引き渡し: Issue番号、worktree root（相対パス指定）、ブランチ名、PR base（main。rebase・同期基準も main を参照）
 - 実行担当サブエージェントが直接 PR 作成を行い、PR URL を委譲 result として返却する（PR URL フォールバック検索は使用しない）
 - 実装方針の形成、adversarial-review 呼出、結果反映は委譲内で実施する。
 - 委譲起動直前・直後に壁時計タイムスタンプ（JST）を記録し、実行担当サブエージェント実行時間を計測する
@@ -100,7 +100,7 @@ stage 再構成規則の原本は case-auto Design「ドラフト間並列実行
 - 中断回復後の再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。
 - 実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。
 - 対象別 stage 進行度は draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表の証跡から再構成する。
-- stage 1 / 2 / 4 の並列委譲子 task は worktree を保持しないため、成果物状態の証跡は当該工程の成果物の durable state（Issue / PR の存在と状態）で行う（stage 1: Root Case Issue 確立と設計修正PR。
+- stage 1 / 2 / 4 の並列委譲子 task は worktree を保持しないため、成果物状態の証跡は当該工程の成果物の durable state（Issue / PR の存在と状態）で行う（stage 1: Root Case Issue 確立と設計 PR〔case-revise 例外経路では設計修正 PR〕。stage 2: canonical な REQ・Decision・Design と execution contract の確定、Standard / Epic・Child Issue 構成、draft・RU 削除完了。stage 4: PR merge、docs・Design の確定、Epic Wave クローズ、Case・Issue クローズ、Capture 回収の記録）。
 
 ### background 委譲の起動消失の回復手順
 
@@ -108,7 +108,7 @@ stage 再構成規則の原本は case-auto Design「ドラフト間並列実行
 
 ### 委譲起動不能時の事前判定経路と異常終了時事後処理
 
-委譲起動手段が制限された harness で起動できない場合、直ちに `delegation-unavailable` と判断せず次の経路に従う（本経路は起動**前**の事前判定であり、起動**後**の異常終了時事後処理と対象段階が異なり排他的でなく接続する。
+委譲起動手段が制限された harness で起動できない場合、直ちに `delegation-unavailable` と判断せず次の経路に従う（本経路は起動**前**の事前判定であり、起動**後**の異常終了時事後処理と対象段階が異なり排他的でなく接続する）。
 
 1. 能力検出: 実行担当サブエージェント型の利用可否、起動 API の状態等を検出する。
 2. 接合形態の決定: 委譲起動が不可能な場合はプロセス内直接実装を接合形態とする。result 契約（4状態）、3点ゲート、PR 本文 SSoT を self-apply する（同一契約の自己適用であり委譲契約の変更ではない）。
@@ -127,4 +127,4 @@ stage 再構成規則の原本は case-auto Design「ドラフト間並列実行
 ## 関連 Capability Skill とガードレール
 
 - `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）。integrity checker skill（repo 固有）: check_distribution_boundary.ts（--profile source / --profile link）
-- 不変条件（単一 Issue のみ処理、委譲1件の実装実行委譲。blocked/failed の SSoT は Issue コメント、completed の SSoT は PR 本文。verify-only closure では検証証跡は SSoT コメントへ記録し carrier commit を作成しない。
+- 不変条件（単一 Issue のみ処理、委譲1件の実装実行委譲。blocked/failed の SSoT は Issue コメント、completed の SSoT は PR 本文。verify-only closure では検証証跡は SSoT コメントへ記録し carrier commit を作成しない）

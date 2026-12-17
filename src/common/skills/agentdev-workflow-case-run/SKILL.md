@@ -1,6 +1,6 @@
 ---
 name: agentdev-workflow-case-run
-description: "case-run workflow 本体。単独起動は行わず、対応する /agentdev/* コマンド経由で利用する。
+description: "case-run workflow 本体。単一 Issue 実行の実行担当サブエージェント委譲と result 4状態処理を制御する。DO NOT USE FOR: 単独起動（対応する /agentdev/* コマンド経由で利用すること）。"
 ---
 
 # case-run workflow スキル
@@ -109,7 +109,7 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 ### 実行担当サブエージェントの責務
 
 1. **Issue 読込と context 再確認**: Issue 本文・受け入れ基準を読み込み（実行 command が success criteria に分解）、Decision/ REQ/ Design/ docs/ repository context を再確認して矛盾を排除する。
-2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査する（Decision 対応の欠落は検出対象に含めない。tsconfig 系（tsconfig*.json）変更検出時は意図した変更とコンパイラによるメタデータ書き戻しの区別を確認する警告として扱う（自動破棄しない）。
+2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査する（Decision 対応の欠落は検出対象に含めない）。tsconfig 系（tsconfig*.json）変更検出時は意図した変更とコンパイラによるメタデータ書き戻しの区別を確認する警告として扱う（自動破棄しない）。
 3. **blocker 処理と result 返却**: 回答可能な blocker は実行 command 内で再評価でき、result 契約に従い case-run へ返却する
 
 実行担当サブエージェントのファイル検索・内容検索・ディレクトリ列挙は実行基盤の内蔵ツールを使用し、bash 内蔵コマンドを標準手順としない（bash が本来必要な処理と fail-open 代替探索は対象外）。
@@ -120,9 +120,9 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 
 ### Result 契約と3点ゲート
 
-実行担当は `completed-pr`（実装完了、PR作成済み。
+実行担当は `completed-pr`（実装完了、PR作成済み。**PR番号**を伴う。case-run の成功成果は PR 作成）、`blocked`（回答可能な blocker。詳細本文は **Issue コメント** に SSoT 記録）、`failed`（repository context で回答不能な blocker。詳細本文は **Issue コメント** に構造化記録）、`delegation-unavailable`（委譲起動不能。実行未試行のため `pending` に戻し case-run を停止）のいずれか1状態を返す。SSoT: 成功は **PR 本文**、blocked/ failed は **Issue コメント**。一時コンテキスト、ローカル変数、中間ファイルは SSoT としない。
 
-case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。必須欄欠落の応答を `completed-pr` として扱わない。PR も carrier commit もない verify-only closure は SSoT コメントで判定し、不足扱いにしない。
+case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める。PR も carrier commit もない verify-only closure は SSoT コメントで判定し、不足扱いにしない）。
 
 #### 最終返却本文のサマリ上限
 
@@ -140,7 +140,7 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ### adversarial-review 統合（case-run: adapter 委譲内）
 
-最初の実装変更前に実施する。正規原本は case-run execution adapter Design「adversarial-review 統合（実装方針→review→結果反映）」節、caller integration の共通実行手続は共通配布 Skill `agentdev-adversarial-review` を名レベルで参照する（本節は重複定義しない）。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す（勝手に仕様変更しない。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
+最初の実装変更前に実施する。正規原本は case-run execution adapter Design「adversarial-review 統合（実装方針→review→結果反映）」節、caller integration の共通実行手続は共通配布 Skill `agentdev-adversarial-review` を名レベルで参照する（本節は重複定義しない）。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す（勝手に仕様変更しない）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
 
 ### See Also
 
