@@ -24,7 +24,7 @@ docs gate 群は変更面に応じて実行し、違反時はマージを停止�
 |---|---|
 | extensions 整合性検査（`cli.ts`） | 配布物パターン（commands/skills のソース面と投影先）または `.agentdev/extensions/**` 変更時。違反 0 を確認 |
 | targeted docs guard | `cli.ts --workflow case-close --files <PR 変更ファイル一覧> --json`（マージ後 main 環境のため `--files` を使用）。`failures` に strict severity を含む場合は停止して修正し再実行。`files_checked` 空時は検査見逃しリスクとして扱い、空の理由が正当であることを確認してから続行（終了コード単独で合格判定しない）。Design status 変更時は `spec_readme_update_required` を STEP-3-2 へ反映 |
-| knowledge 列挙整合（`check_knowledge_docs.ts`） | `docs/knowledge/**` 変更時。`--root <検査対象 root> --json` で実行し、違反時は修正して再実行 |
+| knowledge 列挙整合（`check_knowledge_docs.ts`） | knowledge 文書領域の変更時。`--root <検査対象 root> --json` で実行し、違反時は修正して再実行 |
 | 配布依存境界の最終変更経路 gate | PR 変更ファイルが `--profile source` の配布 command/skill ソース面に含まれる場合。checker `check_distribution_boundary.ts --profile source --json` を PR HEAD の worktree で実行する。adapter bypass 時も最終 gate で停止し、読込不能・未分類エントリ・adapter 起動失敗は gate-not-passed として clean として通過させない。検出事項は PR 本文 `## Findings / Capture候補` に `### distribution-boundary` 小見出しで記録（case-run 記録済みは追記のみ） |
 | link profile と junction 伝播確認 | worktree 実行では junction 未伝播で検証不能。結果は無効分類として記録し、main root 実行時点で再実行した結果を採用する。checker 実行前に `.opencode/` の実在構成を実測し、検査対象 0 件に解決された実行を clean 扱いにしない |
 

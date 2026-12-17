@@ -18,7 +18,7 @@
 
 - **完了条件チェックボックス評価・更新は case-close の責務**（QG-4）。case-run、実行担当サブエージェント、外部実行バックエンドは更新しない。case-close は case-run とは別コンテキストで PR 作成後に独立して再読込し最終完了判定する。項目の機械的抽出は工程別 script（completion-checkbox-extraction step）が実行し、評価・確定（未達判定、not applicable 根拠判定）はモデルが担当する
 - **PR 対象範囲 vs 全体 評価スコープ判定（QG-4 観点8）**: unchecked 完了条件の達成判定前に、各完了条件の評価スコープ（PR 対象範囲 または 全体）を観点8「判定マトリクス」に従い決定する
-- **トレーサビリティ check の実行前提**: `agentdev-traceability` SKILL.md「実行方法」節の実行前提に従う（`--req` は要件行IDの個別カンマ指定のみ、`..` 非対応、`--root` はルート明示）。前提を満たさない実行結果は QG-4 の判定根拠に使わない
+- **トレーサビリティ check の実行前提**: `agentdev-traceability` scripts/README.md「実行方法」節の実行前提に従う（`--req` は要件行IDの個別カンマ指定のみ、`..` 非対応、`--root` はルート明示）。前提を満たさない実行結果は QG-4 の判定根拠に使わない
 - **検証対応の3完全性ゲート（完了阻止）**: 完了阻止条件の判定本文は `agentdev-quality-gates` に従う。`agentdev-traceability` の check（`missing-design` / `missing-implementation` / `missing-verification`）を case-close STEP-2 の完了判定で実行し、検出時は case-run へ差し戻す
 - **契約状態記録・未追跡残存検査（完了判定の前置）**: 工程別 script（contract-state-residue-check step、`evaluateContractStateResidue`）の検査範囲・入力契約・人間確認の詳細は [終了前の機械検査と後片付け](close-acceptance-evidence.md) を適用する。検出時は `isCloseOperationPermitted` が終了操作を抑止する（fail-closed）
 - **QG-4 checker 実測**: checker 実測は merge 直前 HEAD・evidence 化・baseline 登録漏れ検査の3要素を満たして実施する（3要素の正は `agentdev-quality-gates` に従う）。worktree root 起点で完全性が確定できない場合、main 側 root で check を再実行し、トレーサビリティポリシー登録 commit の時系列を確認してから完了阻止を判断する。durable state 上で解消済みの対象行を本変更起因の失敗と誤判定しない

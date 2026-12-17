@@ -67,7 +67,7 @@ Verifier の verdict は `pass`/ `warn`/ `fail`/ `partial` の 4 値であり（
 | `partial` | 判定保留として遷移不可（残余 Obligation の解消後に再判定が必要） |
 
 QG-4 は `partial` を不可として扱い、再判定は当該 close 内で完了させる。
-QG-1〜QG-4 は lifecycle 級 semantic Gate であり、遷移に直接接続せず、lifecycle-state-machine の deterministic gate predicate 接続点（唯一の接続点）を経由して遷移を制御する。
+QG-1〜QG-4 は lifecycle 級 semantic Gate であり、遷移に直接接続せず、deterministic gate predicate 接続点（唯一の接続点）を経由して遷移を制御する。
 
 ### Evidence-First 原則
 
