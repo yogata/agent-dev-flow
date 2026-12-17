@@ -1,6 +1,6 @@
 # 文章品質・書込み規約（write-guard-norms）
 
-> 本 reference は `agentdev-workflow-lifecycle` SKILL.md「文章品質・書込み規約（反復規則の単一原本）」節である。
+> 本 reference は `agentdev-workflow-lifecycle` SKILL.md「共通報告・Decision・自律確定規約（反復規則の単一原本）」節から参照される規則本文の原本である。
 
 ## 文章品質・書込み規約（反復規則の単一原本）
 
@@ -21,10 +21,10 @@ guard による書込みブロックは fail-closed として維持し、guard �
 
 例外回復・検証の障害知識は本文へ複製せず、次の条件が発生したときだけ参照先を読む。通常工程の常時手順は縮小してよいが、次の参照経路を通じて障害時の回復手順へ到達できることを維持する:
 
-- shell inline・heredoc に起因するコンテンツ伝達破損（3機構）の別個の検知方法と判別、切替手段: docs/knowledge/windows-git-bash-inline-content-corruption.md
-- bun test の実行形態逸脱（3分割正規形からの逸脱）の検知条件と判別観点: docs/knowledge/bun-test-execution-form-drift-signals.md
-- checker CLI の stdout 証跡が Windows + bun で失われる問題の安定実行経路: docs/knowledge/checker-cli-stdout-loss-on-windows-bun.md
-- 長時間機械工程の timeout 切断耐性と証跡の stdout/stderr 分離退避: docs/knowledge/long-running-mechanical-step-background-execution.md
-- worktree 環境差 fail の由来分離手順と依存前提の実行形態知見: docs/knowledge/worktree-environment-fail-classification.md
-- PowerShell 経由の UTF-8 破壊（一括読み書き・パイプ・リダイレクト）の標準回避手段: docs/knowledge/windows-powershell-bulk-io-corruption.md
+- shell inline・heredoc に起因するコンテンツ伝達破損（3機構）の別個の検知方法と判別、切替手段: 知識文書 `windows-git-bash-inline-content-corruption`「知識内容」節
+- bun test の実行形態逸脱（3分割正規形からの逸脱）の検知条件と判別観点: 知識文書 `bun-test-execution-form-drift-signals`「知識内容」節
+- checker CLI の stdout 証跡が Windows + bun で失われる問題の安定実行経路: 知識文書 `checker-cli-stdout-loss-on-windows-bun`「知識内容」節
+- 長時間機械工程の timeout 切断耐性と証跡の stdout/stderr 分離退避: 知識文書 `long-running-mechanical-step-background-execution`「知識内容」節
+- worktree 環境差 fail の由来分離手順と依存前提の実行形態知見: 知識文書 `worktree-environment-fail-classification`「知識内容」節
+- PowerShell 経由の UTF-8 破壊（一括読み書き・パイプ・リダイレクト）の標準回避手段: 知識文書 `windows-powershell-bulk-io-corruption`「知識内容」節
 

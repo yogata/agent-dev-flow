@@ -64,7 +64,7 @@ REQ-ID（`REQ-{NNNN}`）は安定IDであり、ファイル配置や要件の分
 REQ単位の関連情報（Status、Related artifacts、Related ADRs、Supersedes、Superseded by）は frontmatter ではなくREQ本文内に記述する（REQ標準構成 `## 目的`/`## 要件`/`## 適用範囲` 以外に専用セクションは仮定しない）。
 詳細は [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
 
-REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内に記載する（専用セクションは仮定しない、記述規約は numbering-and-validation.md「REQ本文内メタデータ規約」参照）。
+REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内に記載する（専用セクションは仮定しない、記述規約は [numbering-and-validation.md](references/numbering-and-validation.md)「REQ本文内メタデータ規約」参照）。
 詳細は [references/matching-and-merge.md](references/matching-and-merge.md) 参照。
 
 ---

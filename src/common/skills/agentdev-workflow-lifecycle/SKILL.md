@@ -88,7 +88,7 @@ req-define Step 8 が参照する。
 decision 成果物は、工程をまたぐ意思決定・未解決課題の管理・方式選択を記録する成果物である。
 受領・テーマ・未決を扱う工程系コマンドおよびワークフロースキルは、decision の操作を行うとき、次の参照経路を辿って decision の役割と原本の優先度を確認する:
 
-- 原本の優先度（source-of-truth priority）は `inspect-docs` コマンド定義「不変条件」節を参照する
+- 原本の優先度（source-of-truth priority）は `agentdev-workflow-inspect-docs` SKILL.md「共通制約」節を参照する
 - decision の記録内容の規定は document-model Design「責務マトリックス」節を参照する
 
 参照先の定義本文を、参照を追記する各所へ複製しない。「Decision を直接更新しない」規律と Decision の既存状態規則を変更せず、source-of-truth priority の順序自体を変更しない。

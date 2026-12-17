@@ -20,7 +20,7 @@ gh CLI の認証状態は `gh auth status` で確認できる。未認証やリ�
 
 リポジトリ解決に失敗した場合の failure detail には、試行した解決手段、`gh repo view` の終了コードと stderr の要因が診断情報として含まれる。診断情報と併せて、`AGENTDEV_GH_REPO` 設定による解決手続きの導線が維持される。
 
-起動環境障害（`AGENTDEV_GH_REPO` 未設定、harness 内 spawnSync 失敗による起動不能）は全操作に及ぶ。障害発生後の診断・回復（harness 再起動）・blocked 時の resume 手順は、agentdev-issue-management skill の参照文書「Issue 操作安全性手順」の「起動環境障害の known-issues」節を参照する。
+起動環境障害（`AGENTDEV_GH_REPO` 未設定、harness 内 spawnSync 失敗による起動不能）は全操作に及ぶ。障害発生後の診断・回復（harness 再起動）・blocked 時の resume 手順は、agentdev-issue-management skill の参照文書「Issue 操作の起動環境障害」の「起動環境障害（全操作対象）」節を参照する。
 
 ## 実行権限の所有者
 
