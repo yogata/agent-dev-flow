@@ -12,7 +12,7 @@
 1. 対象が特定できる場合は `agentdev_gh` の `issue_read` で対象を直接参照する
 2. 対象番号が不明な場合は `gh issue list` の読み取りで存在を確認する（gh CLI による書込みには使用しない）
 
-gh CLI は読取専用の確認に限り、GitHub 書込みを代替しない。search index の反映を待つ sleep・ポーリングは行わず、観測事象は[「観測 known-issues」節](issue-operation-recovery.md#観測-known-issues)へ記録する。
+gh CLI は読取専用の確認に限り、GitHub 書込みを代替しない。search index の反映を待つ sleep・ポーリングは行わず、観測事象は[「観測 known-issues」節](issue-operation-recovery.md#観測-known-issues運用時発見事象の蓄積)へ記録する。
 
 ### server-side search の偽陰性に対する呼出側規律
 

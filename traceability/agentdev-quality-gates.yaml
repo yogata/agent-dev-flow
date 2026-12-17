@@ -64,6 +64,7 @@ implementation:
     - REQ-096-032
     - REQ-096-033
     - REQ-103-025
+    - REQ-130-003
   docs/knowledge/qg4-baseline-detached-worktree-reproduction.md:
     - REQ-007-013
 verification:

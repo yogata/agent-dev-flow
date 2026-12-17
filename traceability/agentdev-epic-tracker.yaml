@@ -30,6 +30,7 @@ implementation:
     - REQ-100-004
     - REQ-103-014
     - REQ-103-022
+    - REQ-130-004
   src/common/skills/agentdev-epic-tracker/scripts/tests/tracking-table.test.ts:
     - REQ-035-019
     - REQ-035-020

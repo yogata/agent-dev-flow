@@ -1,8 +1,8 @@
 # src/antigravity/（Antigravity ホスト別接続領域）
 
-Antigravity ホスト向けの接続を配置する領域である。ホスト接続領域の配置契約（公開入口、Tool 登録、plugin/hook、引数・結果・実行 context の変換）は、マルチホスト原本モデル Design（`docs/designs/foundations/multi-host-canonical-model.md`）を正とする。共通原本（業務契約・本文、template、Tool engine、guard 共通判定）は `src/common/` に配置されており、本領域は接続の配線のみを担う。
+Antigravity ホスト向けの接続を配置する領域である。ホスト接続領域の配置契約（公開入口、Tool 登録、plugin/hook、引数・結果・実行 context の変換）は、マルチホスト原本モデル Design「ホスト接続領域の配置契約（src/opencode/、src/senpi/、src/codex/、src/antigravity/）」節を正とする。共通原本（業務契約・本文、template、Tool engine、guard 共通判定）は `src/common/` に配置されており、本領域は接続の配線のみを担う。
 
-Antigravity の入口構成（`.agents/skills/`）は公開資料に基づく静的検討による。実機での確認項目と期待結果はマルチホスト運用ガイド（`docs/guides/multi-host-operations.md`）が提供する。
+Antigravity の入口構成（`.agents/skills/`）は公開資料に基づく静的検討による。実機での確認項目と期待結果はマルチホスト運用ガイド「利用者が行う動作確認項目と期待結果」節が提供する。
 
 ## 配置内容
 

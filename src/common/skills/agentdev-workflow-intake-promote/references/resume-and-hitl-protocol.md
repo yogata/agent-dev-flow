@@ -20,7 +20,7 @@ intake-promote workflow スキルの自律確定とHITL境界、再開プロト�
 ## 再開プロトコル（永続状態による再開）
 
 会話コンテキストを権威情報源とせず、永続状態から current STEP を再構成する（STEP resume point と会話記憶非依存）。
-優先順位は `<foundations/durable-state-and-recovery>` Design に従う。
+優先順位は次のとおり。
 
 1. SSoT 再構成: `.agentdev/backlog/intake/inbox/` と `.agentdev/backlog/intake/promoted/` の実ファイル状態
 2. identifier 保持: item ファイルパス、採用済み成果物パス

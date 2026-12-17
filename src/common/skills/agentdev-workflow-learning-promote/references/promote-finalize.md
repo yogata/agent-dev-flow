@@ -7,7 +7,7 @@ SKILL.md は control plane として STEP 遷移を管理し、本 reference は
 ## 目次
 
 - [STEP-5: 判定確定（自律確定・HITL）](#step-5-判定確定自律確定hitl)
-- [STEP-6: 永続化（成果物生成・deferred 移動・prune・commit/push）](#step-6-永続化成果物生成deferred-移動prune-commitpush)
+- [STEP-6: 永続化（成果物生成・deferred 移動・prune・commit/push）](#step-6-永続化成果物生成deferred-移動prunecommitpush)
 - [STEP-7: 完了報告](#step-7-完了報告)
 
 ## STEP-5: 判定確定（自律確定・HITL）

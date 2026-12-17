@@ -7,7 +7,7 @@
 
 16の agentdev command は、対応する project extension を Workflow Skill が読み込む旨の同一宣言を持つ。
 この宣言は「公開契約宣言」（command 公開契約の宣言部分）と「詳細契約」（extension の context/rules/checks 等の中身）に分離できる。
-分離の判断基準は artifact-responsibilities Design「重複許容基準 適用例集」適用パターン1（project extensions boilerplate）に準拠する。
+分離の判断基準は artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。
 
 ### 公開契約宣言
 

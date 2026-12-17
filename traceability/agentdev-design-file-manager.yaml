@@ -9,6 +9,7 @@ implementation:
     - REQ-105-012
     - REQ-105-013
     - REQ-125-013
+    - REQ-130-004
   src/common/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts:
     - REQ-117-002
     - REQ-004-058

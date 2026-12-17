@@ -52,7 +52,7 @@ GitHub Issue/PR を使用するリポジトリ種別のみ実施する。GitHub 
 2. Root Case のタイトルは合意済みの対象・目的から主題を生成し、SKILL.md の「Root Case と Issue のタイトル書式」節の書式に従う（Root Case は Case 接頭辞書式）
 3. 実行識別情報セクションを本文へ記録しない（Issue 本文には実行識別情報セクションを設けない。PR テンプレートのみが持つ）
 4. `review_dispositions` は本文へ全件転記しない。採用内容（accepted disposition）は本文の該当章（対象範囲、実現方針、完了条件の検証方法）へ反映し、必要な採否理由だけをコメントへ残す
-5. 起票前重複確認（冪等検索の前置）: Root Case の起票（手順 6 の issue_create）に先立って、`agentdev_gh` の issue_list で既存オープン Issue に同一主題の Root Case が存在しないことを確認する。検索は STEP-5 の冪等キー検索（SKILL.md「冪等分岐」）と同一の基準を起票前に前置して実施する。先行実行・中断再開で既存 Root Case を検出した場合は当該 Issue を正規 Root Case として再利用し、重複起票しない
+5. 起票前重複確認（冪等検索の前置）: Root Case の起票（手順 6 の issue_create）に先立って、`agentdev_gh` の issue_list で既存オープン Issue に同一主題の Root Case が存在しないことを確認する。検索は STEP-5 の冪等キー検索（SKILL.md「STEP 間の依存と分岐」の冪等分岐）と同一の基準を起票前に前置して実施する。先行実行・中断再開で既存 Root Case を検出した場合は当該 Issue を正規 Root Case として再利用し、重複起票しない
 6. 曖昧性が残らず Root Case を確立できる場合にのみ、`agentdev_gh` の issue_create で Root Case を作成する（VERIFY）
 7. `agentdev_gh` の issue_create の labels は Tool 契約上の必須フィールドであり、起票時は空配列以上を渡す。付与するラベル値の選択は任意であり、起票時の既定付与は設けない。構造・役割ラベルの物理写像は Tool 内部の責務である
 8. Root Case 確立後の状態は open とし、実装開始を許可しない

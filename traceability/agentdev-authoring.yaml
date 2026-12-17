@@ -6,6 +6,7 @@ implementation:
     - REQ-125-016
     - REQ-002-049
     - REQ-002-050
+    - REQ-130-003
   src/common/skills/agentdev-authoring/references/command-authoring-standards.md:
     - REQ-125-016
   src/common/skills/agentdev-authoring/references/delegation-standards.md:

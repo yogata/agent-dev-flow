@@ -183,7 +183,7 @@ STEP-4 の変更影響候補抽出の詳細手順である。
 2. REQ 要件行に採用せず Design 等に配置すべきと判定された候補は、`draft-meta.spec-candidates` にエントリを追加する。各エントリは以下のフィールドを持つ:
  - `id`: `SC-{NNN}`（3桁ゼロ埋め連番）
  - `content`: Design 候補の内容
-  - `intended_spec`: 想定配置先 Design（既存 Design の識別。該当する既存 Design がなければ `target_design: {operation: create, domain, slug}` 構造化（新規 Design は `agentdev-design-file-manager` が管理する Design 領域に `agentdev-design-file-manager` の配置契約に従って作成） とする
+  - `intended_spec`: 想定配置先 Design（既存 Design の識別）。該当する既存 Design がなければ `target_design: {operation: create, domain, slug}` 構造化（新規 Design は `agentdev-design-file-manager` が管理する Design 領域に `agentdev-design-file-manager` の配置契約に従って作成）とする
   - `classification` の Design 分離基準該当種別（schema field/ enum 値一覧/ route、category、status 詳細判定表/ file pattern/ テンプレート種別/ report format/ fixture detail/ regression test 条件/ checker 個別ルール/ false positive 抑制方式/ retry 回数/ token 目安/ 行数上限/ Step 番号/ Phase 番号/ 内部アルゴリズム/ 作業履歴）
   - `source`: 元候補の出處（壁打ち候補行番号 または 対象 REQ の要件行 ID `REQ-NNNN-MMM`）
 3. 安定契約例外に該当する候補は Design 候補から除外し、REQ に要約として残す（詳細は Design 等に分割してもよい）。

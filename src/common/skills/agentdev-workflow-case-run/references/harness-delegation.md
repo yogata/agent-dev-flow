@@ -7,7 +7,7 @@ AgentDevFlow 側（case-run）から実行担当サブエージェントを委�
 case-run は実行担当サブエージェントを委譲起動する。
 
 - 委譲プロンプトは実行 command を prompt 内で指定し Issue の実装を指示する（command の具体名は AGENTS.md 参照）。
-- 並列委譲では起動集中を抑えるため、委譲起動ごとに runtime-execution-model Design「runtime 制御ループ」節の起動間隔を置く。
+- 並列委譲では起動集中を抑えるため、委譲起動ごとに起動間隔を置く。起動間隔の実施は投入制御を単一所有する Script が担い（`agentdev-workflow-case-auto` SKILL.md「orchestration stage モデル（STEP-3）」節参照）、本節は間隔の数値を所有しない。
 - case-auto からの先行作業起動も単一の背景委譲とし、先行担当は個別試験とローカルコミットまで、採用と GitHub 書込みと統合品質ゲートは正式担当のみ
 - 各ツール呼び出しは timeout で保護され、timeout 値は harness 責務が所有する。
 
@@ -21,7 +21,7 @@ case-run は実行担当サブエージェントを委譲起動する。
 
 ## PR 作成と URL 受領
 
-実行担当サブエージェントは実装完了後、Custom Tool `agentdev_gh` の pr_create 操作で PR を作成する（対象 Case Issue の番号を number で指定。
+実行担当サブエージェントは実装完了後、Custom Tool `agentdev_gh` の pr_create 操作で PR を作成する（対象 Case Issue の番号を number で指定）。対象識別を欠く要求は Tool が受理しない（GitHub 実装は対象を head branch で特定するため number は作成対象解決には使用しないが、要求に含めることは公開契約の同一性のために必須）。
 
 ## 実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）
 
@@ -54,7 +54,7 @@ case-run は実行担当サブエージェントを委譲起動する。
 
 | 区分 | 内容 | 正規所有者 |
 |---|---|---|
-| external execution boundary | 外部バックエンド接続（起動、result 受領、PR URL 受領）。 | I/O 境界 Design。case-run は I/O 境界 Design へ委譲し、自身は所有しない |
+| external execution boundary | 外部バックエンド接続（起動、result 受領、PR URL 受領）。 | 公開知識節「実行担当委譲契約（外部実行アダプター）」の委譲契約。case-run は境界を所有せず、外部実行基盤へ委譲する |
 | harness execution mechanism | agent 起動 API、background task、並列実行、context 管理、timeout、retry、queue、heartbeat | harness 責務（ADF 規範所有対象外）。 |
 
 外部成果物の取扱い: 外部実行基盤の結果は **PR URL** で受領する（透明）。

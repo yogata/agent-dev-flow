@@ -14,7 +14,7 @@ Root Case 本文は work_type によらず同一テンプレートを使用す�
 work_type は Definition Package の属性として記録し、ラベル付与と設計PRの実変更判定（bugfix 等の実変更なし Case では PR 不作成）に用いる。
 work_type 判定基準と固有ルールは `agentdev-workflow-lifecycle` を参照する。
 
-本文テンプレートは Issue 本文の構造のみを規定し、Issue タイトルを規定しない。テンプレート例・変数値にタイトル書式を複製せず、起票時のタイトル書式と付与・更新の場面は `<workflows/issue-title-policy>` Design（Issue タイトル記述規則）を参照する。
+本文テンプレートは Issue 本文の構造のみを規定し、Issue タイトルを規定しない。テンプレート例・変数値にタイトル書式を複製せず、起票時のタイトル書式と付与・更新の場面は `issue-title-policy` Design（Issue タイトル記述規則）を参照する。
 
 ### Issueクローズ時のテンプレート選定（case-close）
 
@@ -54,4 +54,4 @@ work_type 判定基準と固有ルールは `agentdev-workflow-lifecycle` を参
 
 ## 完了条件書き方ガイド
 
-関数削除を要求する完了条件の書き方標準は [references/record-comments-and-criteria.md](references/record-comments-and-criteria.md)「完了条件書き方ガイド」を参照（遅延読み込み）。
+関数削除を要求する完了条件の書き方標準は [record-comments-and-criteria.md](record-comments-and-criteria.md)「完了条件書き方ガイド」を参照（遅延読み込み）。

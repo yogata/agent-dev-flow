@@ -49,6 +49,7 @@ implementation:
     - REQ-125-013
     - REQ-125-016
     - REQ-127-005
+    - REQ-130-004
   src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
     - REQ-125-013
     - REQ-130-003
@@ -67,6 +68,8 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-workflow-lifecycle/references/write-guard-norms.md:
     - REQ-125-013
+    - REQ-130-003
+    - REQ-130-004
     - REQ-125-016
   src/common/skills/agentdev-workflow-templates/references/execution-identity-section.md:
     - REQ-125-013
@@ -77,6 +80,7 @@ implementation:
   src/common/skills/agentdev-workflow-templates/references/selection-rules.md:
     - REQ-125-013
     - REQ-130-003
+    - REQ-130-004
     - REQ-125-016
   src/common/skills/agentdev-workflow-templates/references/verification-diff-section.md:
     - REQ-125-013
@@ -106,6 +110,7 @@ implementation:
   src/common/skills/agentdev-req-file-manager/SKILL.md:
     - REQ-125-013
     - REQ-130-003
+    - REQ-130-004
     - REQ-125-016
   src/common/skills/agentdev-req-file-manager/references/req-scripts.md:
     - REQ-125-013
@@ -115,6 +120,7 @@ implementation:
     - REQ-125-016
   src/common/skills/agentdev-traceability/references/check-finding-layers.md:
     - REQ-125-013
+    - REQ-130-004
     - REQ-125-016
   src/common/skills/agentdev-traceability/references/policy-and-update-procedures.md:
     - REQ-125-013
@@ -122,6 +128,7 @@ implementation:
   src/common/skills/agentdev-workflow-intake-promote/references/resume-and-hitl-protocol.md:
     - REQ-125-013
     - REQ-125-016
+    - REQ-130-004
   src/common/skills/agentdev-workflow-phase-review/references/finding-categories.md:
     - REQ-125-013
     - REQ-125-016

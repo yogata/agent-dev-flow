@@ -70,7 +70,7 @@ resume point / export / import を持たない。各遷移操作が1完結単位
 
 ## GitHub 版と Local 版の両対応
 
-本スキルは GitHub 版・Local 版のいずれの正規利用経路からも単独起動でき、遷移記録は両版共通の `.agentdev/project/phase-gates/` に保存し、backend の物理表現に依存しない。Local 版で遷移後の作業が実装作業を伴う場合の突合は、実装接続先の case 系実行経路（`/agentdev/case-auto`）が担う（`agentdev-workflow-case-auto` の「Local 版での実装作業突合」。成功報告だけでは取り込み完了としない）。後継経路への切替は切替時の情報保全の既存契約に従い、旧経路は後継経路の実現・採用まで失効しない。（詳細は `references/record-and-restore.md`）
+本スキルは GitHub 版・Local 版のいずれの正規利用経路からも単独起動でき、遷移記録は両版共通の `.agentdev/project/phase-gates/` に保存し、backend の物理表現に依存しない。Local 版で遷移後の作業が実装作業を伴う場合の突合は、実装接続先の case 系実行経路（`/agentdev/case-auto`）が担う（成功報告だけでは取り込み完了としない）。後継経路への切替は切替時の情報保全の既存契約に従い、旧経路は後継経路の実現・採用まで失効しない。（詳細は `references/record-and-restore.md`）
 
 ## 決定的処理 script（公開操作契約）
 

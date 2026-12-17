@@ -86,7 +86,7 @@ caller integration 共通契約の正規所有者は本 Skill であり、本節
 | unresolved 時の扱い | caller 統合共通契約・unresolved 時不可逆処理禁止条項 | unresolved 残時は不可逆処理へ進まず、adversarial-review 自体を恒久統制ゲート化しない |
 | 呼出失敗時の扱い | caller 統合共通契約・呼出失敗時報告条項 | silent skip 禁止、利用不能報告後に従来フローと既存 QG/HITL を維持 |
 
-user-decision-required の位置づけ（case-run result enum の第5状態ではなく case-auto の停止理由分類）は lifecycle-state-machine Design「adversarial-review 由来の停止信号」節、review 経路での parent_decision_required / decision_context 適用は delegation-contracts Designadversarial-review-delegation.md「adversarial-review との委譲契約接続」節をそれぞれ正とする（caller 統合共通契約・user-decision-required 位置づけ条項）。
+user-decision-required の位置づけ（case-run result enum の第5状態ではなく case-auto の停止理由分類）は lifecycle-state-machine Design「異常・例外状態と回復経路」節、review 経路での parent_decision_required / decision_context 適用は delegation-contracts Design の参照文書 adversarial-review-delegation.md「adversarial-review との委譲契約接続」節をそれぞれ正とする（caller 統合共通契約・user-decision-required 位置づけ条項）。
 
 ## 非対象
 
@@ -106,7 +106,7 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 - **agentdev-quality-gates**: QG-1〜QG-4 品質ゲート基準
 - **agentdev-workflow-inspect-docs**: 証拠付き finding の診断
 - **agentdev-authoring**: 配布成果物のオーサリング基準
-- **Design `docs/designs/<skills/agentdev-adversarial-review>.md`**: 振る舞い契約の正典
+- **agentdev-adversarial-review Design**: 振る舞い契約の正典
 - **references/adversarial-review-protocol.md**: 審議プロトコルの詳細手続き（分岐表の入口）
 - **references/review-strategy.md**: レビュー戦略と争点判定の詳細
 - **references/consensus-and-output.md**: 合意候補管理と出力契約の詳細

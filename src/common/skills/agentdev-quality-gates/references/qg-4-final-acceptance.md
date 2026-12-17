@@ -155,7 +155,7 @@ Issue 本文のテスト戦略セクションに含まれる全 test strategy �
 
 | 評価軸 | 種別 | 性質 | 用途 |
 |--------|------|------|------|
-| ファイル相対パス（配布コマンド定義の `case-run.md` 等） | 主評価値 | 安定 | 完了条件の判定主軸、staleness check の参照解決 |
+| ファイル相対パス（配布 Workflow Skill 定義の `SKILL.md` 等） | 主評価値 | 安定 | 完了条件の判定主軸、staleness check の参照解決 |
 | NG 識別子（`NG-xxx`） | 主評価値 | 安定 | 完了条件の判定主軸 |
 | IR ID（`IR-NNN`） | 主評価値 | 安定 | 完了条件の判定主軸 |
 | REQ ID（`REQ-NNNN-MMM`） | 主評価値 | 安定 | 完了条件の判定主軸 |
@@ -405,7 +405,7 @@ baseline 系 durable state（baseline commit、baseline 期待値・許容リス
 
 - ③ の baseline 差し替えは検証用の一時操作とし、差し替え対象のパスと旧状態を事前に記録した上で、検証完了後に同一の旧状態へ復元することを必須とする。復元後、`git status --porcelain` で baseline 系 durable state の差分が残留していないことを確認し、復元漏れを残留変更として扱わない
 - 3点対照の実行記録（各対照の起動コマンド、pass/ fail 件数、判定、復元確認）を PR 本文の検証差分セクションへ残す。証跡は本節「証跡の stdout・stderr 分離併退避（`2>` 常時付与）」の形式に従う
-- 分岐点以降の追随差の有無は、検証開始前に `git fetch origin` 後の `git log --oneline origin/main -1` と worktree 作成元 baseline commit の比較で確認できる（`agentdev-git-worktree`「main の鮮度確認」参照）
+- 分岐点以降の追随差の有無は、検証開始前に `git fetch origin` 後の `git log --oneline origin/main -1` と worktree 作成元 baseline commit の比較で確認できる（`agentdev-git-worktree` SKILL.md「`{type}` の定義」節の main 基準を参照）
 ### 機械受理基準
 
 本基準は、検証義務がリポジトリ全体の試験を要求する対象（試験範囲を安全に限定できない案件、利用者または正規契約による明示要求、正式リリースのリリース対象コミット）におけるフル suite 実行の受理判断に適用する。

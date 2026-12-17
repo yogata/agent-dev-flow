@@ -64,7 +64,7 @@ REQ-ID（`REQ-{NNNN}`）は安定IDであり、ファイル配置や要件の分
 REQ単位の関連情報（Status、Related artifacts、Related ADRs、Supersedes、Superseded by）は frontmatter ではなくREQ本文内に記述する（REQ標準構成 `## 目的`/`## 要件`/`## 適用範囲` 以外に専用セクションは仮定しない）。
 詳細は [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
 
-REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内に記載する（専用セクションは仮定しない、記述規約は numbering-and-validation.md「REQ本文内メタデータ規約」参照）。
+REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内に記載する（専用セクションは仮定しない、記述規約は [numbering-and-validation.md](references/numbering-and-validation.md)「REQ本文内メタデータ規約」参照）。
 詳細は [references/matching-and-merge.md](references/matching-and-merge.md) 参照。
 
 ---
@@ -124,17 +124,17 @@ REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内�
 
 ## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
 
-本スキルは Capability Skill として、case-open / case-close / case-ready / case-revise 等の Workflow Skill が所有する STEP から呼び出される（`<workflows/workflow-skill-model>` Design）。
+本スキルは Capability Skill として、case-open / case-close / case-ready / case-revise 等の Workflow Skill が所有する STEP から呼び出される（`workflow-skill-model` Design）。
 本スキル自身は STEP を所有しない。
 
 ### 永続成果物と Input Resolution
 
 本スキルが操作する REQ ファイル（`docs/requirements/REQ-{NNNN}.md`）は永続状態の最上位（SSoT 再構成）に位置する。
 REQ-ID（`REQ-{NNNN}`）は identifier 保持として安定 ID として扱う。
-優先順位の詳細は `<foundations/durable-state-and-recovery>` Design 参照。
+優先順位の詳細は `durable-state-and-recovery` Design 参照。
 
 呼出元 STEP は本スキルの操作結果（REQ ファイル更新、要件行 ID 採番結果）を STEP の result evidence として扱い、次 STEP の Input Resolution で SSoT 再構成または identifier 保持から再取得できる。
-STEP reference 8 要素は `<foundations/durable-state-and-recovery>` Design 参照。
+STEP reference 8 要素は `durable-state-and-recovery` Design 参照。
 
 ## See Also
 

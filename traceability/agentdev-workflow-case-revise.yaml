@@ -13,6 +13,7 @@ implementation:
     - REQ-108-005
     - REQ-125-013
     - REQ-125-016
+    - REQ-130-004
   src/common/skills/agentdev-workflow-case-revise/references/definition-revision.md:
     - REQ-062-010
     - REQ-083-001

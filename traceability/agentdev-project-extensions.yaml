@@ -3,6 +3,7 @@ implementation:
   src/common/skills/agentdev-project-extensions/SKILL.md:
     - REQ-050-016
     - REQ-125-013
+    - REQ-130-003
   src/common/skills/agentdev-project-extensions/references/procedure-steps.md:
     - REQ-125-013
 verification:
