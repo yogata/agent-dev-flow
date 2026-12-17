@@ -55,7 +55,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 
 ## case-run internal lifecycle フェーズと STEP 識別子の対応
 
-case-run は orchestration stage（case-auto 所有）と区別し、case-run internal lifecycle（case-run 所有）を管理する（用語の正は委譲契約 Design case-execution-terms.md「case 実行責務の 4 用語と委譲」）。
+case-run は orchestration stage（case-auto 所有）と区別し、case-run internal lifecycle（case-run 所有）を管理する。harness execution mechanism と external execution boundary の用語境界は [harness-delegation](references/harness-delegation.md)「external execution boundary と harness execution mechanism の用語境界」節を正とする。
 
 | STEP 識別子 | 対応フェーズ | 再開条件（precondition） |
 |---|---|---|
@@ -140,11 +140,11 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ### adversarial-review 統合（case-run: adapter 委譲内）
 
-最初の実装変更前に実施する。正規原本は case-run execution adapter Design「adversarial-review 統合（実装方針→review→結果反映）」節、caller integration の共通実行手続は共通配布 Skill `agentdev-adversarial-review` を名レベルで参照する（本節は重複定義しない）。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す（勝手に仕様変更しない）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
+最初の実装変更前に実施する。正規原本は共通配布 Skill `agentdev-adversarial-review` の「caller integration 共通契約」節と caller integration 共通実行手続であり、本節は重複定義しない。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す（勝手に仕様変更しない）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
 
 ### See Also
 
-- **Design `delegation-contracts.md`**: 委譲契約横断 Design
+- **[delegation-prompt-construction](references/delegation-prompt-construction.md)**: 委譲契約必須要約（雛形埋め込み）と委譲指示規律
 
 ## 公開知識節：case-run オーケストレーション知識
 
@@ -183,6 +183,6 @@ Windows + ジャンクション環境の worktree では `.agents/skills/agentde
 
 ## 関連ガイドライン
 
-- **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: 検証・比較系タスクで PowerShell 経由の gh / git 出力を扱う場合の防御手順。
+- **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: 検証・比較系タスクで PowerShell 経由の gh / git 出力を扱う場合は、STEP-S3 の stdout 証跡規定に従い UTF-8 明示で取得する。
 - **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（詳細は `agentdev-workflow-req-define` 参照）
 - **エラー処理**: result が blocked/ failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントをユーザーに報告する

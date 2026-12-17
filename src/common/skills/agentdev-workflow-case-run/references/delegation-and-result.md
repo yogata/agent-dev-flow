@@ -18,7 +18,7 @@
 - 実行契約を生成した合意の変更が発生し影響する場合は、反映と読み戻し確認（Issue 本文の再取得）が成立するまで旧実行契約に基づく dispatch を行わない
 - トレーサビリティ check の実行前提（`--req` は要件行IDの個別カンマ指定のみ受理、`--root` は検証対象リポジトリのルート明示）を渡す
 - 対象 Issue に関連する重複解消方針（Epic Issue 本文・Wave 記録に記録された競合リスク情報）を参照して実行するよう指示する。
-- 対応宣言の付与義務と、producer 側 metadata 直書き禁止・sidecar 登録規約の予防引き渡しは SKILL.md「トレーサビリティ能力の利用」「配布物ゼロ汚染」に従うよう指示する
+- 対応宣言の付与義務と、producer 側 metadata 直書き禁止・sidecar 登録規約の予防引き渡しは SKILL.md「トレーサビリティ能力の利用」節と「安全境界」の配布物ゼロ汚染に従うよう指示する
 - 事実・結果、停止（再開条件を含む）、判断変更の影響対象を報告すること、実装または検証に実着手した事実を報告すること、工程終了を待たず確定した停止・判断待ちを途中報告できることを指示する
 - bun test フル suite の実行は正規形（3 cwd 分割実行・`./` prefix・環境ラベル・timeout 明示指定）に従う。
 - 委譲の引き渡し: Issue番号、worktree root（相対パス指定）、ブランチ名、PR base（main。rebase・同期基準も main を参照）
@@ -95,7 +95,7 @@ verify-only closure（PR も carrier commit も存在しない Issue 完了）�
 
 ### orchestration stage モデルへの復帰と並列委譲の回復
 
-stage 再構成規則の原本は case-auto Design「ドラフト間並列実行モデル」節と `agentdev-workflow-case-auto` SKILL.md「再開プロトコル」が保持し本節は原本を持たない。
+stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orchestration stage モデル（STEP-3）」節と「停止と再開（STEP-4/5/6）」節が保持し本節は原本を持たない。
 
 - 中断回復後の再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。
 - 実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。

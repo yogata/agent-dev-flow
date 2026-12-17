@@ -93,7 +93,7 @@ plan_change: なし（発生時は result に理由を付して報告）
 
 ### structured_context の SSoT 抽出と突合検査
 
-原本仕様は `<workflows/delegation-contracts>` Design「structured_context の SSoT 抽出制約」である。
+SSoT 抽出と突合検査の制約は次のとおりである。
 
 - purpose は Issue 本文の概要または正規 REQ から抽出し、会話コンテキスト由来の推定を注入しない
 - 委譲 prompt 生成時に、委譲先 Issue 番号と対象成果物パス（Execution Contract が示す変更対象成果物）の一致を検査し、不一致なら委譲を開始しない
@@ -112,9 +112,9 @@ plan_change: なし（発生時は result に理由を付して報告）
 
 ### 委譲粒度（1 課題・1 小モジュール単位）
 
-委譲単位の構築者は、委譲粒度を委譲契約 Design「委譲粒度（1 課題・1 小モジュール単位）」節の制約に従い決める。
+委譲単位の構築者は、本節の制約に従い委譲粒度を決める。
 
-- Subagent への委譲単位は 1 課題または 1 小モジュール（委譲契約 Design の規模目安）に分割し、1 委譲で複数課題・複数モジュールを扱わせない
+- Subagent への委譲単位は 1 課題または 1 小モジュールに分割し、1 委譲で複数課題・複数モジュールを扱わせない
 - 委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する
 
 ## 委譲プロンプト雛形（委譲契約必須テンプレート）
@@ -140,11 +140,11 @@ case-run は本テンプレート構造を維持し、result に含まれる回�
 ```markdown
 <delegation-contract-summary>
 - result 契約（4状態）: completed-pr（PR番号/ PR URL を伴う）/ blocked（回答可能な blocker）/ failed（回答不能な blocker）/ delegation-unavailable（実行未試行のため pending に戻す）。
-- 3点ゲート: 4状態のいずれか1状態と状態別必須欄（completed-pr は commit hash・PR URL、停止は理由と再開情報〔SSoT 記録先含む〕。開始前・途中の停止に PR URL・commit hash は要求しない）を含める。要約で完結した completed-pr は 3点の代替にならない。正: adapter skill「委譲結果受領の最終ゲート（3点ゲート）」節
+- 3点ゲート: 4状態のいずれか1状態と状態別必須欄（completed-pr は commit hash・PR URL、停止は理由と再開情報〔SSoT 記録先含む〕。開始前・途中の停止に PR URL・commit hash は要求しない）を含める。要約で完結した completed-pr は 3点の代替にならない。正: `agentdev-workflow-case-run` SKILL.md「Result 契約と3点ゲート」節
 - worktree 隔離: 引き渡された worktree root 配下でのみ作業（メインリポジトリ・他 worktree は編集禁止。検知時は停止し failed、Issue コメントに構造化記録）。
 - PR 本文の必須セクション: Refs（Issue 番号）、実行識別情報（adf_delegation へ委譲単位識別子を転記）、検証差分（実行工程 case-run の行ごとに観測証跡）、Findings / Capture候補、Design確定候補。
 - SSoT チャネル: 成功は PR 本文、blocked / failed は Issue コメント。
-- 返却サマリ上限: 最終返却本文は構造化サマリとし、超過する場合も明示する。正: adapter skill「最終返却本文のサマリ上限」節
+- 返却サマリ上限: 最終返却本文は構造化サマリとし、超過する場合も明示する。正: `agentdev-workflow-case-run` SKILL.md「最終返却本文のサマリ上限」節
 - 禁止事項の要点: チェックボックス更新（case-close 専任）、Issue 進行状況更新（取りまとめ専任）、raw gh CLI による GitHub 書込み（Custom Tool 経由）、配布物本文への concrete ID 直書き（対応関係は traceability/ sidecar へ）、`.agentdev/backlog/intake/` `.agentdev/backlog/learning/` の直接変更、生 gh WRITE 迂回、スイープ stage（`git add -A` 等）。
 - 検証用一時資材と後片付け: 検証用remote、clone、退避ログ、補助スクリプト、専用server 等は許可範囲で作成・利用し、安全条件成立範囲で回収する。許可範囲超過の必要副作用は既存の停止・判断経路を利用。
 </delegation-contract-summary>
