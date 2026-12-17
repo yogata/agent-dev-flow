@@ -1,7 +1,7 @@
 # check 結果の解釈と coverage / impact / links / inventory / reuse の利用方法
 
 本 reference は、check の11検出項目の finding の読み方と解消手順、および coverage / impact / links / inventory / reuse の利用方法と結果の読み方を提供する。
-検査契約の原本は producer 側リポジトリの `agentdev-traceability` Design と ADF v4 Traceability モデル Design（traceability-model、docs/designs/<foundations/traceability-model>.md）が所有する。本 reference は原本を参照して使うための解釈手順を記述し、規範の独立定義を行わない。
+検査契約の原本は producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design が所有する。本 reference は原本を参照して使うための解釈手順を記述し、規範の独立定義を行わない。
 
 ## check の実行と出力の読み方
 
@@ -22,7 +22,7 @@ check は `src/check.ts` を `--root <repo-root>` 付きで実行する。出力
 
 | kind | 意味 | 主な原因と解消手順 |
 |---|---|---|
-| `malformed-declarations` | sidecar または inline declaration の形式・構文違反 | 宣言行・YAML を正規形式へ修正する。形式の原本は ADF v4 Traceability モデル Design（traceability-model、docs/designs/<foundations/traceability-model>.md）と `agentdev-traceability` Design |
+| `malformed-declarations` | sidecar または inline declaration の形式・構文違反 | 宣言行・YAML を正規形式へ修正する。形式の原本は traceability-model Design と `agentdev-traceability` Design |
 | `unknown-roles` | decision / design / implementation / verification 以外の role | role キーを4種のいずれかへ修正する |
 | `unknown-req-refs` | 存在しない要件行 ID への参照（sidecar、inline declaration、policy.yaml の optional 列挙を含む） | 要件行 ID の誤記を修正する。参照先が廃止済み要件行の場合は後継要件行へ対応付け替える、または対応関係を削除する |
 | `invalid-artifact-paths` | 存在しない、または取得不能な artifact path（sidecar 参照先のファイル不在・読取不能を含む） | sidecar のパスを成果物の現行リポジトリ相対パスへ更新する。成果物を削除した場合は対応関係ごと整理する |
@@ -37,7 +37,7 @@ check は `src/check.ts` を `--root <repo-root>` 付きで実行する。出力
 補足:
 
 - Decision 対応の欠落はどの検出項目にも計上されない（対応完全性規則の任意役割）。Decision の有無を理由に対応関係を追加・修正する必要はない
-- missing 系3項目（`missing-design` / `missing-implementation` / `missing-verification`）は、検証スコープポリシーの3軸（design・implementation・verification）のうち当該軸で任意と明示登録された現行要件行の欠落を計上しない。各軸とも required が既定であり、policy への明示登録のみが任意区分の手段である（区分機構の用途、登録・解除の規律は references/sidecar-and-policy.md「検証スコープポリシー（policy.yaml）の利用手順」節を参照）
+- missing 系3項目（`missing-design` / `missing-implementation` / `missing-verification`）は、検証スコープポリシーの3軸（design・implementation・verification）のうち当該軸で任意と明示登録された現行要件行の欠落を計上しない。各軸とも required が既定であり、policy への明示登録のみが任意区分の手段である（区分機構の用途、登録・解除の規律は references/policy-and-update-procedures.md「検証スコープポリシー（policy.yaml）の利用手順」節を参照）
 - 検証スコープポリシーが存在しない場合、全現行要件行が3軸とも対応必須として計上対象になる（安全側既定）。これは検査の誤動作ではなく規定の挙動である。任意行として扱いたい要件行は policy へ明示登録する
 - findings の解消は対応関係データの修正のみで行い、要件そのものや検査基準を改変しない
 

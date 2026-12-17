@@ -54,4 +54,4 @@ work_type 判定基準と固有ルールは `agentdev-workflow-lifecycle` を参
 
 ## 完了条件書き方ガイド
 
-関数削除を要求する完了条件の書き方標準は [references/record-comments-and-criteria.md](references/record-comments-and-criteria.md)「完了条件書き方ガイド」を参照（遅延読み込み）。
+関数削除を要求する完了条件の書き方標準は [record-comments-and-criteria.md](record-comments-and-criteria.md)「完了条件書き方ガイド」を参照（遅延読み込み）。

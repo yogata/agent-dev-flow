@@ -10,13 +10,17 @@ implementation:
     - REQ-107-007
     - REQ-125-004
     - REQ-125-013
+    - REQ-130-003
   src/common/skills/agentdev-traceability/references/check-interpretation.md:
     - REQ-012-058
     - REQ-107-005
     - REQ-107-007
+    - REQ-130-003
+    - REQ-130-004
   src/common/skills/agentdev-traceability/references/sidecar-and-policy.md:
     - REQ-012-058
     - REQ-030-024
+    - REQ-130-004
   src/common/skills/agentdev-traceability/scripts/lib/check.ts:
     - REQ-012-056
     - REQ-012-061

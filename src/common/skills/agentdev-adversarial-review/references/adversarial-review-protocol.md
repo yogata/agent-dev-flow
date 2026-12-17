@@ -1,7 +1,7 @@
 # 対論型レビューの詳細プロトコル
 
 > **文脈**: 本ファイルは `agentdev-adversarial-review` の詳細プロトコルの入口であり、SKILL.md が要約する振る舞いプロトコル（状態遷移）、対称的相互反証、独立 stream、争点状態、finding lifecycle、審議状態の保存形式、呼出元との契約の実装詳細を定義する。
-> 振る舞い契約の正典は `docs/designs/<skills/agentdev-adversarial-review>.md` であり、本ファイルは Design が委譲する実装詳細を所有する。
+> 振る舞い契約の正典は agentdev-adversarial-review Design であり、本ファイルは Design が委譲する実装詳細を所有する。
 > 重複または不一致がある場合は Design を正とする。
 
 ## 分岐表（詳細の参照先）

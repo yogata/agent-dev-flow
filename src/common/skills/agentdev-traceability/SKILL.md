@@ -29,7 +29,7 @@ covers 対応関係は要件行（`REQ-{NNNN}-{MMM}`）を中心に、成果物�
 - 宣言は下流→上流の参照（upstream 方向）のみ。逆方向は links 能力の逆引きで追跡し、双方向の宣言を要求しない
 - links の完全性検査は存在しない。不在は check の不合格に計上せず、未採用の参照例を判定基準に含めない
 - links 対応は covers の対応完全性（missing-*）の代替にならない。グループ化しても個別の covers 計上と検証義務は消えない
-- 語義の原本は traceability-model Design「標準関係の構造（v5 語義）」節
+- 語義の原本は traceability-model Design「標準関係の構造」節
 
 ## 対応関係の表現
 

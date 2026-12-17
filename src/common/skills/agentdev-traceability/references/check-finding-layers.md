@@ -20,7 +20,7 @@ check を `--req` で対象要件行へ限定した実行では、検出され�
 
 ## completeness の 2 層解釈（lifecycle gate と corpus）
 
-missing 系検出項目（`missing-design` / `missing-implementation` / `missing-verification`）の完全性は、ADF v4 Traceability モデル Design（traceability-model、docs/designs/<foundations/traceability-model>.md）「completeness の 2 層」節の定義に従い、次の2層で解釈する。
+missing 系検出項目（`missing-design` / `missing-implementation` / `missing-verification`）の完全性は、traceability-model Design「completeness の 2 層」節の定義に従い、次の2層で解釈する。
 
 | 層 | 対象 scope | 判定性格 | 運用 |
 |---|---|---|---|
