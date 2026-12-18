@@ -15,12 +15,18 @@ implementation:
   src/common/skills/agentdev-req-file-manager/references/matching-and-merge.md:
     - REQ-004-069
     - REQ-004-070
+  src/common/skills/agentdev-req-file-manager/references/numbering-and-validation.md:
+    - REQ-130-003
+    - REQ-131-001
+    - REQ-131-003
   src/common/skills/agentdev-req-file-manager/references/save-procedure.md:
     - REQ-107-009
     - REQ-004-073
     - REQ-004-074
   src/common/skills/agentdev-req-file-manager/references/reference-notes.md:
     - REQ-125-013
+  src/common/skills/agentdev-req-file-manager/references/restructure-operations.md:
+    - REQ-131-003
 verification:
   src/common/skills/agentdev-req-file-manager/scripts/tests/alloc-req-number.test.ts:
     - REQ-001-013
