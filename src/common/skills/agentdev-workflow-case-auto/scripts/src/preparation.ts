@@ -3,7 +3,11 @@ import {
   planSlotAdmissions,
   type SlotQueueInput,
 } from "./slot_queue.ts";
-import { canDispatchNewExecution, type ChildExecutionRecord } from "./wave-gate.ts";
+import {
+  canDispatchNewExecution,
+  canRedelegateLevel2,
+  type ChildExecutionRecord,
+} from "./wave-gate.ts";
 
 export const START_INTERVAL_MS = 10_000;
 
@@ -186,7 +190,8 @@ if (import.meta.main) {
     else if (Bun.argv[2] === "verify") console.log(JSON.stringify({
       reusable: verifyPreparation(input.preparation, input.receipt),
     }));
-    else throw new Error("expected plan or verify");
+    else if (Bun.argv[2] === "level2") console.log(JSON.stringify(canRedelegateLevel2(input)));
+    else throw new Error("expected plan, verify, or level2");
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 2;

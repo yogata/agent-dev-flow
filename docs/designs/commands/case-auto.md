@@ -54,7 +54,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 ## 副作用
 
 - 各工程（case-open / case-ready / case-revise / case-run / case-close）の副作用を集約
-- 委譲起動: case-open（再合意済み Definition の反映では case-revise）、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-revise / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない
+- 委譲起動: case-open（再合意済み Definition の反映では case-revise）、case-ready、case-close を各 Workflow Skill（agentdev-workflow-case-open / case-revise / case-ready / case-close）の load 指定により実行担当サブエージェントへ委譲する（case-run はインライン実行）。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-011-018）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない
 - git 操作: 各工程の委譲範囲内で実行。case-auto 自体は git 操作を行わない
 - 自走対象: repo にファイルとして残る変更のみ。DB migration実行、deploy/apply、課金、権限変更は対象外
 
@@ -76,7 +76,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
   - artifact_actions は case-ready の Definition action 入力へ渡し、work_type 固定分岐には使用しない
   - auto_gate preflight（auto_gate.auto_ready が false または未解決項目が残る場合は停止）
 - 各工程の実行
-  - 委譲工程（case-open / case-ready / case-revise / case-close）: 各コマンド委譲契約に従い実行担当サブエージェントとして起動。委譲起動不能時に delegation-unavailable 報告（REQ-002-003/004）
+  - 委譲工程（case-open / case-ready / case-revise / case-close）: 各コマンド委譲契約に従い実行担当サブエージェントとして起動。委譲起動不能時に delegation-unavailable 報告（REQ-034-028）
   - case-run（インライン実行）: case-auto が case-run の Workflow Skill（`agentdev-workflow-case-run`）を正規情報源として読み込み、準備/クリーンアップフェーズを自ら実行。実行担当サブエージェント委譲フェーズでは case-auto から直接実行担当サブエージェントへ委譲（委譲起点の折りたたみ/002）。adapter 契約（case-run Workflow Skill 内部の委譲契約知識）を case-auto が読み込む
   - 結果状態の4次元集約（REQ-034-031）: 各工程の output_contract から結果状態を収集し、後述する4次元を混同せず保持する
 - Wave 反復制御（Epic Issue 指定時）
@@ -117,7 +117,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 - DB migration実行、deploy/apply、クラウドリソース操作、外部SaaS設定変更、課金、権限、認証情報変更、repo 外実データ操作、通知送信
 - migrationファイル、IaCファイルの作成、修正以外の migration実行、IaC apply
 - remote branch 削除で当該 case-auto / case-run が作成した branch 以外の対象
-- 各工程のインライン実行は通常時対象外（委譲起動必須、v2:ADR-0127, REQ-030-006/073/084）。委譲起動不能時の `delegation-unavailable` 報告は例外として許可（REQ-002-003/004）
+- 各工程のインライン実行は通常時対象外（委譲起動必須、v2:ADR-0127, REQ-030-006/073/084）。委譲起動不能時の `delegation-unavailable` 報告は例外として許可（REQ-034-028）
 - 既存 case-open / case-ready / case-revise / case-run / case-close の責務変更（case-auto は起動方式と工程間制御のみを所有）
 - source path の実行時パス読み替え
 - Issue 階層決定ロジックの独自保持（case-open に委譲）
@@ -226,7 +226,7 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 - v2:REQ-0137（並列実行安全 git 操作規律）
 - REQ-008（構造化 req_draft 契約）
 - REQ-006（RU群バッチ処理と複数 execution_unit 並列実行）
-- REQ-003（コンフリクト解消モデルと実行時間観測）
+- REQ-032（コンフリクト解消モデルのエスカレーション）、REQ-034（再委譲の回数上限、タイミング情報の報告）
 - REQ-002（配布物の harness 実行制御分離）
 - v2:ADR-0112（サブエージェント委譲）
 - v2:ADR-0127（case-auto 工程委譲）

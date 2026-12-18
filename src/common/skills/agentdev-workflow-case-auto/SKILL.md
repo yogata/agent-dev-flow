@@ -29,7 +29,7 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 | STEP-1〜2 | 入力と `case_auto_started_at` を確定し再開または継続工程を選択 |
 | STEP-3 | orchestration stage を順次実行 |
 | STEP-4〜6 | 停止理由を分類（`user-decision-required` と `decision_context` は STEP-6 を先に適用） |
-| STEP-7 | Level 1 失敗時はインライン case-run を最大2回、Level 3 失敗は停止 |
+| STEP-7 | Level 1 失敗時は Script の投入可否判定に従いインライン case-run 再実行、Level 3 失敗は停止 |
 | STEP-8 | 停止または全 OU 完了時に結果4次元・L1 を集約し `.agentdev/tmp/` 残存を確認 |
 
 ## 入力解決と工程分岐（STEP-1/2）
@@ -73,20 +73,9 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 
 ### 停止理由分類（10分類）
 
-| 分類 | 対応停止条件 |
-|---|---|
-| req-define 合意要件からの逸脱 | (1) |
-| command 契約・実装不整合 | (11) |
-| 要件未合意のスコープ拡大 | (2) |
-| repo 外実体変更 | (3)(4)(5)(6) |
-| CI/test/lint 失敗 | (7)(8) |
-| branch 削除検出 | (9) |
-| 未コミット変更の帰属不明 | (10) |
-| 上位合意矛盾 | STEP-6 経由（自律解決できない場合に限る） |
-| 新規ユーザー判断事項 | STEP-6 経由（再開入口は Root Case 指定の req-define） |
-| 並列起動不能（実行環境由来） | 独立停止事由。delegation-unavailable とは区別する |
+分類値の列挙: req-define 合意要件からの逸脱、command 契約・実装不整合、要件未合意のスコープ拡大、repo 外実体変更、CI/test/lint 失敗、branch 削除検出、未コミット変更の帰属不明、上位合意矛盾、新規ユーザー判断事項、並列起動不能（実行環境由来）。値域・定義・対応（対応停止条件、実行結果状態、利用者判断の要否、再開入口）の単一原本は case-auto Design「停止理由分類」節であり、本節は分類値を列挙して名前で参照する。
 
-infra-transient（ツール基盤故障）は Case 失敗（blocked / failed）と区別して回復経路を併記する。execution_unit 分割可能なのに case-open が停止した場合は「command 契約・実装不整合」として報告する。
+infra-transient（ツール基盤故障）の判定条件と回復経路、execution_unit 分割可能なのに case-open が停止した場合の「command 契約・実装不整合」報告は、case-auto Design「停止理由分類」節の単一原本に従う。
 
 ### 義務投影不完全・検証不能申告の停止伝播
 
@@ -112,14 +101,14 @@ infra-transient（ツール基盤故障）は Case 失敗（blocked / failed）�
 | Level | 担当 | 手順 | 失敗時 |
 |---|---|---|---|
 | Level 1 | case-close | `git rebase` による機械的解消 | case-auto へエスカレーション |
-| Level 2 | case-auto | コンフリクト文脈付きインライン case-run 再実行、最大2回 | Level 3 へ |
+| Level 2 | case-auto | コンフリクト文脈付きインライン case-run 再実行。投入可否は `scripts/src/preparation.ts` の `level2` 起動入口へ実施回数を渡して Script が判定する（上限の値は Design が所有。実施回数は実行内のローカル再試行カウンタで数え、durable に置かず再開をまたいで引き継がない）。上限到達時は Level 3 へ進む | Level 3 へ |
 | Level 3 | case-auto | マージ順序変更、blocked 単位の隔離 | 停止（停止条件 (8)） |
 
 各レベルを試行しても解消できない場合のみ次レベルへ進む。詳細は `agentdev-workflow-case-run` の公開知識節「case-run オーケストレーション知識」を参照する。
 
 ## 停止時集約報告と完了報告（STEP-8）
 
-集約と次コマンド報告の生成は `scripts/src/records-report.ts`（`aggregateUnits` / `buildStopReport` / `formatStopReport`）で行い、観測不能対象は進行中と断定せず明示する。様式と要素の一覧は [completion-report.md](references/completion-report.md) を参照する。
+集約と次コマンド報告の生成は `scripts/src/records-report.ts` で行い、観測不能対象は進行中と断定せず明示する。様式と要素の一覧は [completion-report.md](references/completion-report.md) を参照する。
 
 ## ハンドオフと通知
 

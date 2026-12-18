@@ -4,8 +4,8 @@ SKILL.md「入出力」の詳細契約。モード契約の正は SKILL.md「v5 
 
 ## 入力
 
-- 要件doc（req-define 完了直後の単一起動 / 引数なし時は `.agentdev/drafts/req-draft-*.md` 全件処理 / 明示パス / セッション指定キーワード。構造化 `draft-data` 形式）
-- Issue番号（数値）または Issue URL: 既存 Root Case から継続工程を解決して自走する。Root Case の正規状態、Epic 実行構成、既存成果物、実行の生存状況の照合で通常経路と例外経路を解決し、再合意済み Definition 変更の未適用が確認された場合は例外経路 case-revise → case-ready を駆動する
+- 要件doc（入力モードの列挙と分岐の正は SKILL.md「入力解決と工程分岐」節。構造化 `draft-data` 形式）
+- Issue番号（数値）または Issue URL: 既存 Root Case から継続工程を解決して自走する（経路解決の正は SKILL.md「入力解決と工程分岐」節）
 - 実行モード指定（省略時は v4 標準モード）: v5 有限実行モードを指定できる。モード契約の正は SKILL.md「v5 有限実行モード」節が所有する
 
 ## 呼出し元との整合
