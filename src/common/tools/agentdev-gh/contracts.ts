@@ -1,4 +1,4 @@
-// agentdev-gh Custom Tool の操作契約（種別契約 REQ、決定4・6）。
+// agentdev-gh Custom Tool の操作契約。
 //
 // 本ファイルは Design `docs/designs/responsibilities/custom-tool-contracts.md`
 // が所有する操作契約の構成要素（入力、出力、保証、失敗時の意味）を型と

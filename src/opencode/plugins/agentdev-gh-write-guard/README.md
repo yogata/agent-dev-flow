@@ -1,6 +1,6 @@
 # agentdev-gh-write-guard（Plugin / Hook）
 
-Custom Tool 等の正規経路の迂回（生 gh WRITE 等の直接実行）を検出・拒否する ADF 汎用 Plugin（決定5、多層 enforcement の適用対象拡張）。
+Custom Tool 等の正規経路の迂回（生 gh WRITE 等の直接実行）を検出・拒否する ADF 汎用 Plugin（多層 enforcement の適用対象拡張）。
 
 ## 仕組み
 
@@ -8,7 +8,7 @@ OpenCode の `tool.execute.before` フックでコマンド実行系ツール（
 
 拒否時はフックが `GuardBlockError` を throw し、対象ツール呼び出しを block する。
 
-## fail-closed（決定6）
+## fail-closed
 
 | 状態 | 挙動 |
 |---|---|

@@ -1,4 +1,4 @@
-// agentdev-gh Custom Tool の公開入口・登録構造（決定4）。
+// agentdev-gh Custom Tool の公開入口・登録構造。
 //
 // 登録構造は操作カタログ（contracts.ts）、fail-closed 実行ゲート（engine.ts）、
 // 操作スペック（specs-issue.ts / specs-pr.ts）を単一の Tool 定義へ接続する。

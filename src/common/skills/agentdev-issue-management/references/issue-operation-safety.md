@@ -53,7 +53,7 @@ gh CLI による読取補完は、**ラベルフィルタなしの列挙**と**�
 
 ## 禁止事項
 
-- GitHub Issue 操作は Custom Tool `agentdev_gh` へ委譲（gh コマンド直接記述禁止、REQ）
+- GitHub Issue 操作は Custom Tool `agentdev_gh` へ委譲（gh コマンド直接記述禁止）
 - Issue番号を確認せずに後続操作へ進むこと禁止
 - Parent/Child リンクの片方向のみ確認して完了とすること禁止（双方向確認が必須）
 - Epic テーブル更新後に VERIFY 操作を省略すること禁止

@@ -1,4 +1,4 @@
-// agentdev-gh-write-guard Plugin（決定5、多層 enforcement の適用対象拡張）。
+// agentdev-gh-write-guard Plugin（多層 enforcement の適用対象拡張）。
 //
 // OpenCode の tool.execute.before フックでコマンド実行系ツール（既定: bash）の
 // コマンド文字列を検査し、Custom Tool（agentdev-gh 等）の正規経路を迂回する

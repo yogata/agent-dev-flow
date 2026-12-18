@@ -1,6 +1,6 @@
 # agentdev-gh（Custom Tool）
 
-Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Custom Tool（種別契約 REQ、決定4）。
+Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Custom Tool。
 
 ## 操作契約
 
@@ -24,7 +24,7 @@ Comment は Issue と Pull Request の会話コメントを同一の論理リソ
 
 追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は issue-tracking Design が所有する。
 
-## fail-closed（決定6）
+## fail-closed
 
 設定を解釈できない（`config-uninterpretable`）、対象パス等を安全に解決できない（`path-unresolvable`）、強制処理自体が異常終了した（`enforcement-crashed`）、必須検証が完了できない（`verification-incomplete`）のいずれかの場合、対象副作用を実行せず成功扱いとしない。
 
