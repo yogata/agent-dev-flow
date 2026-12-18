@@ -29,5 +29,5 @@ closed 等の広範囲な population を実測する場合は、`search` なし�
 
 ### issue_update の引数制約
 
-- `issue_update` は `role` を受理しない（`unknown-field` 失敗）。`role` の設定は `issue_create` 専用である。kind と trackingState も Tool 操作契約から削減済みであり、`unknown-field` 失敗となる（本文標準構造への集約。追跡Issue状態の遷移は本文の状態保持節の更新として呼出側が行い、Tool は機械適用しない）。`issue_update` で `labels` を省略した場合は追跡軸（role）の現行値が維持される
+- `issue_update` は `role` を受理しない（`unknown-field` 失敗）。`role` の設定は `issue_create` 専用である。kind と trackingState も Tool 操作契約で受理せず、`unknown-field` 失敗となる（本文標準構造への集約。追跡Issue状態の遷移は本文の状態保持節の更新として呼出側が行い、Tool は機械適用しない）。`issue_update` で `labels` を省略した場合は追跡軸（role）の現行値が維持される
 - `invalid-input`（`unknown-field`）の構造化失敗は同一引数で再試行せず、不正な引数を修正してから再実行する
