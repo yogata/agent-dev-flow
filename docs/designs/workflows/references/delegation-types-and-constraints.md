@@ -22,9 +22,9 @@ delegation_type は参考分類であり、Command 本文での使用は任意�
 | `extraction` | 候補、論点、未回収事項の抽出 | 禁止 | - |
 | `draft_generation` | Issue本文、PR本文、レポート案などの草案生成 | 禁止 | - |
 | `controlled_case_execution` | case-run から実行担当サブエージェントへの単一 Issue の実装実行委譲。既存の result 4状態（`completed-pr` / `blocked` / `failed` / `delegation-unavailable`）を使用する | 条件付き | case-run のみ |
-| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する（REQ-002-003/004）。起動手段と実行制御パラメータの配置は [harness separation model](../../foundations/harness-separation-model.md) に従う（REQ-002-002） |
+| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する（REQ-034-028）。起動手段と実行制御パラメータの配置は [harness separation model](../../foundations/harness-separation-model.md) に従う（REQ-011-018） |
 
-委譲起動不能時は `delegation-unavailable` 状態として報告し、インラインフォールバックは harness 固有の実行制御として配布 Design から除外する（REQ-002-004）。
+委譲起動不能時は `delegation-unavailable` 状態として報告し、インラインフォールバックは harness 固有の実行制御として配布 Design から除外する（REQ-034-028）。
 
 GitHub I/O を伴う委譲の Custom Tool 経路: 委譲先サブエージェントは GitHub Issue / PR 操作を Custom Tool（`agentdev_gh`）の操作契約経由で実行する。driver 経由で委譲された場合も同じ経路であり、起動手段（driver、実行制御パラメータ）の差異を Tool 操作契約の利用方式に反映しない。生 gh コマンドの直接実行（WRITE）は正規経路としない（custom-tool-contracts Design「迂回防止」）。
 

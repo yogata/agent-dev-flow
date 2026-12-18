@@ -53,7 +53,7 @@ case-run が使用する検査ツール（[integrity-contracts.md](../../../inte
 - cli.ts --workflow case-run（targeted docs guard）: PR 対象ファイルに docs/** 変更を含む場合、委譲前に実行（[docs/** 変更時の targeted docs guard（REQ-031-011）](#docs-変更時の-targeted-docs-guardREQ-031-011) 参照）
 - 検証エンジン cli.ts（全量実行）: docs/** を変更する case では commit 前に full 実行し、検出違反の前段階差分（既出/新規）を分離して新規 0 件を確認する。詳細は [gate-semantics.md](gate-semantics.md)「docs 変更を含む case での commit 前の検証エンジン全量実行工程」を参照する。
 - check_extensions.ts（IR-056）: `src/common/commands/agentdev/**/*.md`, `src/common/skills/agentdev-*/SKILL.md`, `src/common/skills/agentdev-*/references/**/*.md`, `.agentdev/extensions/**` のいずれかを変更した場合に実行
-- test_strategy: Issue 完了条件検証（REQ-031-008/030）
+- test_strategy: Issue 完了条件検証（REQ-031-008）
 
 docs 変更を含まない case での全体監査は `/repo/docs-check` の責務である。targeted docs guard は別途維持する。
 

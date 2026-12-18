@@ -17,7 +17,7 @@ updated: "2026-12-15"
 - 各子Issue のクローズ処理を準並列化する（REQ-032-015）
   - 並列実行: PR情報取得、PR変更ファイル取得、Issue本文読取、PR本文読取、完了条件チェック事前評価、capture候補抽出、Design確定候補確認、worktree/branch削除前チェック
   - 直列集約: squash merge、main pull&hash確認、Epic 実行構成の状態更新、.agentdev永続化commit&push、ローカル branch/worktree 最終削除
-  - rebase による機械的コンフリクト解消は停止条件外（REQ-003-006 Level1）。解消不能時は case-auto へエスカレーション（REQ-031-004、REQ-003-002 Level2/3）
+  - rebase による機械的コンフリクト解消は停止条件外（REQ-032-010）。解消不能時は case-auto へエスカレーション（REQ-032-011）
 - Epic 実行構成の状態更新（per-Epic の単一書き手による排他制御（DEC-039、REQ-035-001））。状態列は4値のみ（`pending` → `completed` 等）。PR 番号・URL は状態列に付記せず、子 Issue の結果と PR 自体から取得する
 
 ### Epic Issue 完了条件チェックボックス最終評価・更新
@@ -59,8 +59,8 @@ Epic Issue 本文の `## 完了条件` セクションを読み込み、全完�
   - Design 確定フロー（v2:ADR-0123 Decision #4, REQ-001-015）（対象 REQ に基づく draft Design 棚卸し列挙と、PR 本文 `## Design確定候補` セクションの申告候補（補助入力）の統合による全件評価、確定判断（(a) 昇格 / (b) case-revise 再起動提案（case-ready の Design 保存内部責務で反映）/ (c) 見送り）。申告の有無に関わらず棚卸し列挙を実行する）
 - PRマージ（squash merge（Custom Tool `agentdev_gh` の pr_merge。一時的失敗への上限付き再試行は Custom Tool のコードが担う）、対応記録コメント追記）
   - squash merge 前の mergeable UNKNOWN ポーリング（REQ-032-012）（機械工程の Script が mergeable 状態を取得し、UNKNOWN の場合は間隔 10 秒・最大 30 回でポーリング待機。上限超過時はマージ中止・要判断として停止する〔Script は warn と終了コード 2 の報告を返す〕。CONFLICTING 遷移時はコンフリクト解消 rebase パスへ分岐）
-  - Squash merge 後のローカル先行 commit 検出、処理（REQ-003-005）（`git log origin/{branch}..HEAD --oneline` で検出、内容重複確認後に `git reset --hard origin/{branch}` で reset（`agentdev-git-worktree` の squash merge 後分岐ハンドリング手順参照））
-  - コンフリクト解消 rebase パス（REQ-003-001/002、REQ-031-003/025）（squash merge 失敗時）。squash merge がコンフリクトで失敗した場合、`git rebase` による機械的解消を試みる。rebase が自動解決した場合は再マージ（PR マージへ戻る）。rebase 自体がコンフリクトを発生した場合は実装変更を行わず case-auto へエスカレーションし停止する（コンフリクト解消モデル Level 1、`docs/designs/commands/case-auto.md` コンフリクト解消モデル Level 2/3 参照）
+  - Squash merge 後のローカル先行 commit 検出、処理（REQ-003-026）（`git log origin/{branch}..HEAD --oneline` で検出、内容重複確認後に `git reset --hard origin/{branch}` で reset（`agentdev-git-worktree` の squash merge 後分岐ハンドリング手順参照））
+  - コンフリクト解消 rebase パス（REQ-032-010、REQ-032-011）（squash merge 失敗時）。squash merge がコンフリクトで失敗した場合、`git rebase` による機械的解消を試みる。rebase が自動解決した場合は再マージ（PR マージへ戻る）。rebase 自体がコンフリクトを発生した場合は実装変更を行わず case-auto へエスカレーションし停止する（コンフリクト解消モデル Level 1、`docs/designs/commands/case-auto.md` コンフリクト解消モデル Level 2/3 参照）
 - Post-merge 完了条件検証項目の反映確認（CI 通過等）
 - Issueクローズ（Custom Tool `agentdev_gh` の issue_close、reason: completed）
 - ローカルブランチ、worktree削除（`agentdev-git-worktree` 手順）。未コミット変更検出、共有作業ツリーでの `git checkout .` 禁止（1-writer 検知規律は REQ-030-017）

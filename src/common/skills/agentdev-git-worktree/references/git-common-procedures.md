@@ -4,13 +4,7 @@
 
 ## 分岐表（プロシージャの参照先）
 
-| 手順 | 参照先 |
-|---|---|
-| 1. 実行前同期、9. git 同期リスク事前検出 | 本ファイル |
-| 2. ドメイン状態永続化（git add + commit + push）、3. 並列実行安全ステージング | 本ファイル |
-| 4. HEAD hash 記録、5. 未コミット変更検出、6. ブランチ・worktree削除、7. merge 前重複ファイルチェック | 本ファイル |
-| 8. Windows + worktree の git 操作フォールバック、10. Windows git 出力のエンコーディング処理 | [windows-git-procedures.md](windows-git-procedures.md) |
-| Conflict 対応パターン、squash merge 後分岐ハンドリング、解消 rebase パス、worktree 内 conflict 対応 | 本ファイル |
+本ファイル: 1. 実行前同期、2. ドメイン状態永続化、3. 並列実行安全ステージング、4. HEAD hash 記録、5. 未コミット変更検出、6. ブランチ・worktree削除、7. merge 前重複ファイルチェック、9. git 同期リスク事前検出、Conflict 対応パターン、squash merge 後分岐ハンドリング、解消 rebase パス、worktree 内 conflict 対応。[windows-git-procedures.md](windows-git-procedures.md): 8. Windows + worktree の git 操作フォールバック、10. Windows git 出力のエンコーディング処理。
 
 ## 1. 実行前同期（git pull --ff-only）
 
@@ -24,7 +18,7 @@
 2. 「3. 並列実行安全ステージング」に従い明示パスでステージ・コミットする（Conventional Commits 形式の message）
 3. `git push` を実行する。失敗時は構造化エラーで停止
 
-push 失敗の認証起因分類（構造化エラーの「認証起因分類」へ記載。判定不能時は「非認証起因」）: 認証失敗（`Authentication failed`、`403` / `401` 等の認証拒否出力）、対話要求（対話 UI 起動、prompt 要求、入力待ち）、タイムアウト（タイムアウト出力、完了しない待機）。認証起因時は待機の継続で復帰を試みず、必要な処置と再開条件を報告して停止する。同一条件での長時間待機の無条件再試行をしない。認証の設定・選定規律の所有は実行環境側、本プロシージャは分類と報告までを扱う。資格情報の値を証跡・ログへ出力しない。
+push 失敗の認証起因分類（認証失敗〔`Authentication failed`、`403` / `401` 等の認証拒否出力〕、対話要求、タイムアウト。判定不能時は「非認証起因」）: 認証起因時は待機の継続で復帰を試みず、必要な処置と再開条件を報告して停止する。同一条件での長時間待機の無条件再試行をしない。認証の設定・選定規律の所有は実行環境側、本プロシージャは分類と報告までを扱う。資格情報の値を証跡・ログへ出力しない。
 
 ## 3. 並列実行安全ステージング（concurrent-safe staging）
 
@@ -50,18 +44,13 @@ worktree 内で `git status --short` を実行し、未コミット変更あり�
 
 ## 7. PR merge 前重複ファイルチェック
 
-PR squash merge と `git pull --ff-only` の実行前に、ローカル未コミット変更ファイル（`git status --short` を正規化した集合 A）と対象 PR 変更ファイル（`agentdev_gh` の pr_changed_files / pr_mergeable で取得。集合 B）の重複を検出する。重複時は構造化警告で merge / pull を停止しユーザー対応を促す。`agentdev_gh` 操作実行不可時は本チェックをスキップし「1. 実行前同期」のローカル変更検出でフォールバックする（早期警告であり、既存のローカル変更検出を置き換えない）。
+PR squash merge と `git pull --ff-only` の実行前に、ローカル未コミット変更ファイル（`git status --short` 正規化集合 A）と対象 PR 変更ファイル（`agentdev_gh` の pr_changed_files / pr_mergeable で取得。集合 B）の重複を検出する。重複時は構造化警告で merge / pull を停止しユーザー対応を促す。`agentdev_gh` 操作実行不可時は本チェックをスキップし「1. 実行前同期」のローカル変更検出へフォールバックする（早期警告であり既存検出を置き換えない）。
 
 ## 9. git 同期リスク事前検出
 
 `git pull --ff-only` 実行前に 3 リスクを事前検出し、安全な代替同期手順を選択する（case-close STEP-6-3 から参照。pull を伴わない PR base 移動判定は対象外）。同期対象ブランチは `main`。
 
-| 検出リスク | 判定 | 選択手順 |
-|---|---|---|
-| リスク1（dirty tree） | `git status --porcelain` が空でない | 構造化エラーで停止 |
-| リスク2（ref lock 競合） | `.git/index.lock` 存在または並列実行コンテキスト | 直列化待機し解放後に再試行（上限超過時は停止） |
-| リスク3（main 以外のブランチ占有） | `git rev-parse --abbrev-ref HEAD` が main 以外 | `git fetch origin main:main` による非チェックアウト同期 |
-| リスク1 + 2/3 | リスク1 優先 | 構造化エラーで停止 |
+リスク1（dirty tree: `git status --porcelain` が空でない）は構造化エラーで停止。リスク2（ref lock 競合: `.git/index.lock` 存在または並列実行コンテキスト）は直列化待機し解放後に再試行する（上限超過時は停止）。リスク3（main 以外のブランチ占有: `git rev-parse --abbrev-ref HEAD` が main 以外）は `git fetch origin main:main` による非チェックアウト同期。リスク1 と 2/3 の併存時はリスク1 優先で構造化エラー停止。
 
 `git fetch origin main:main` はブランチを切替えずにローカル main ref を更新する。ローカル main がリモートから分岐している場合は non-fast-forward エラーのため構造化エラーで停止しユーザー判断を仰ぐ。
 

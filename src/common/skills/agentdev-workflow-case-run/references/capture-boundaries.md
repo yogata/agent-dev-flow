@@ -9,19 +9,11 @@ AgentDevFlow コマンド群における Intake/ Learning キャプチャの責�
 
 ## 分割ルール（観測の分割）
 
-単一の観測から Intake 内容と Learning 内容の両方が得られる場合、別々の成果物に分離する。
-
-| 内容の性質 | 向け先 | 理由 |
-|---|---|---|
-| 具体的な修正対象 | Intake 候補 | 具体的作業は Intake ワークフローが管理 |
-| 再発防止知見 | Learning 候補 | 知見の蓄積、昇華は Learning パイプラインが管理 |
-| 両方含まれる | 両方に分割 | 1観測 = 最大 1 Learning 項目 + 1 Intake 項目 |
+単一の観測から Intake 内容と Learning 内容の両方が得られる場合、別々の成果物に分離する。具体的な修正対象は Intake 候補（具体的作業は Intake ワークフローが管理）、再発防止知見は Learning 候補（知見の蓄積・昇華は Learning パイプラインが管理）、両方含まれる場合は両方に分割する（1観測 = 最大 1 Learning 項目 + 1 Intake 項目）。
 
 **禁止事項**: Intake/ Learning を混ぜた単一成果物を作成してはならない。
 
-分類に迷った場合の判断質問: (1) 具体的な修正対象が特定できるか → Intake 候補。
-
-キャプチャ非対象: Issue 完了条件内の作業、既に REQ として扱われている内容、ユーザーの新規要望（req-define で扱う）、推測のみで実観測のない内容。
+分類に迷った場合の判断質問: 具体的な修正対象が特定できるか → Intake 候補。キャプチャ非対象: Issue 完了条件内の作業、既に REQ として扱われている内容、ユーザーの新規要望（req-define で扱う）、推測のみで実観測のない内容。
 
 ## PR 本文 = 唯一のキャプチャ引き継ぎ
 
@@ -37,7 +29,7 @@ AgentDevFlow コマンド群における Intake/ Learning キャプチャの責�
 |----------|-------------|------|
 | case-run | **記録のみ** | 本筋外の検出事項を PR 本文に記録。backlog の inbox 直接変更は禁止 |
 | case-close | **回収、保存** | PR 本文から Intake/ Learning を分離回収。自身の実観測も分割ルールに基づいて保存。ユーザーに「学びがあるか」質問禁止 |
-| Definition 保存内部責務（case-ready / case-revise） | **原則非関与** | 通常はキャプチャを行わない。例外: REQ 再構成 Intake（`.agentdev/backlog/intake/inbox/req-restructure/**`）のみ生成可能 |
+| Definition 保存内部責務（case-ready / case-revise） | **原則非関与** | REQ 再構成 Intake（`.agentdev/backlog/intake/inbox/req-restructure/**`）のみ生成可能 |
 | case-open | **非関与** | Intake/ Learning キャプチャを行わない |
 | case-auto | **委譲** | 構成コマンド（case-run/ case-close）の責務境界に従う。case-auto 固有のキャプチャ振る舞いは持たない |
 
@@ -53,10 +45,7 @@ subagent 委譲を実施する agentdev command（case-auto、case-open、case-r
 
 ## 委譲可否 probe と Inability 記録
 
-case-run は委譲起動前にハーネス能力を probe し、委譲可否を判断する。
-
-- Inability は委譲不可と判定した時点で、実装作業の冒頭（worktree 作成後、実装開始前）に明示する。
-- キャプチャ分類は既存の分割ルールに従う: ハーネス制約そのものは Learning 候補、特定 Issue での影響は Intake 候補
+case-run は委譲起動前にハーネス能力を probe し、委譲可否を判断する。Inability は委譲不可と判定した時点で、実装作業の冒頭（worktree 作成後、実装開始前）に明示する。キャプチャ分類は既存の分割ルールに従う（ハーネス制約そのものは Learning 候補、特定 Issue での影響は Intake 候補）。
 
 ## See Also
 

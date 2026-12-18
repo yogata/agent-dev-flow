@@ -16,7 +16,7 @@ updated: "2026-11-18"
 
 case-run が Issue 実装を実行担当サブエージェントへ委譲する際のアダプタープロトコルを定義し、実行結果（completed-pr / blocked / failed / delegation-unavailable）を処理する。
 実行 command は委譲 prompt 内で指定され、`load_skills` には adapter skill を指定する。
-command の具体名、起動手段は AGENTS.md および references/<harness>.md 参照（REQ-002-002）。
+command の具体名、起動手段は AGENTS.md および references/<harness>.md 参照（REQ-011-018）。
 
 ## 適用対象
 
@@ -26,7 +26,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## 提供する判断、操作
 
-- 委譲プロトコル（adapter skill 経由での委譲起動 + 委譲 prompt 内で実行 command を指定）。起動手段の詳細は AGENTS.md および references/<harness>.md 参照（REQ-002-002）
+- 委譲プロトコル（adapter skill 経由での委譲起動 + 委譲 prompt 内で実行 command を指定）。起動手段の詳細は AGENTS.md および references/<harness>.md 参照（REQ-011-018）
 - result 契約（4状態: completed-pr / blocked / failed / delegation-unavailable）
 - 欠陥類型を修正単位とする修正・検証契約（本質的な指摘事項確認時の修正前整理、欠陥類型単位の検証対象選定）
 - worktree 隔離遵守、自己検証
@@ -38,11 +38,11 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 
 ## 現在の動作
 
-- 実行担当サブエージェントの起動手段、実行制御パラメータは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）
+- 実行担当サブエージェントの起動手段、実行制御パラメータは AGENTS.md および references/<harness>.md に配置する（REQ-011-018）
 - worktree root 外での作業を禁止
-- PR URL を SSoT として返却（`REQ-006-105..111` の PR URL 義務に伴い PR URL フォールバック検索不使用）
+- PR URL を SSoT として返却（REQ-031-029 の PR URL 必須と durable state 実在確認に伴い PR URL フォールバック検索不使用）
 - 各ツール呼び出しは120秒 timeout で保護
-- runtime workspace（実行監査トレイル等）の構造、配置は harness の責務であり、配布 Design は関与しない（REQ-002-002）
+- runtime workspace（実行監査トレイル等）の構造、配置は harness の責務であり、配布 Design は関与しない（REQ-011-018）
 - 実行担当サブエージェントは検証証跡（標準出力、標準エラー、終了コード、版、検査範囲、実行環境）を PR 本文の検証差分セクション（verify-only closure では SSoT コメント）へ保持する。証跡の必須要素と再実行条件の正は agentdev-quality-gates Design「QG-4 検証証拠の再利用と再実行条件」が所有し、本 Design は保持経路のみを定義する（REQ-007-014/015）
 - Result 契約（最小契約）は維持する。検証証跡の保持は result 4状態の拡張ではなく PR 本文・Issue コメントの永続チャネル経由で行う
 
@@ -66,8 +66,8 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 - [agentdev-git-worktree.md](../../../skills/agentdev-git-worktree.md)
 - [commands/case-run.md](../../case-run.md)
 - REQ-006（case-run / 実装パイプライン）
-- REQ-003（外部エージェント統合契約）
-- REQ-011（case-auto 最大自走モード）
+- REQ-003（委譲時の判断・承認・副作用境界）
+- REQ-011（I/O境界と外部連携手段）
 - v2:ADR-0128（case-run 外部実行委譲）
 
 ## adversarial-review 統合（実装方針→review→結果反映）

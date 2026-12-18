@@ -43,7 +43,7 @@ case-run / 実行担当サブエージェント / 外部実行バックエンド
 
 **Epic Issue 本文（実行構成表）への書き込みは per-Epic の単一書き手による排他制御の下で実施する**（DEC-039、REQ-035-001）。
 
-**責務境界（REQ-003-007）**: 完了処理 + マージ時コンフリクトの機械的解消（rebase のみ、解消不能時は即エスカレーション、実装変更は行わない）。
+**責務境界（REQ-003-001、REQ-032-010、REQ-032-011）**: 完了処理 + マージ時コンフリクトの機械的解消（rebase のみ、解消不能時は即エスカレーション、実装変更は行わない）。
 コンフリクト解消の実装変更、オーケストレーション級判断（マージ順序変更、blocked 単位の隔離）は case-auto の責務（`docs/designs/commands/case-auto.md` コンフリクト解消モデル Level 2/3 参照）。
 
 ## 承認・HITL 境界
@@ -247,7 +247,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 - `agentdev-issue-management` skill（Issue 操作安全性）
 - REQ-006（case-close / 完了処理）
 - v2:REQ-0137（並列実行安全 git 操作規律）
-- REQ-003（コンフリクト解消モデルと実行時間観測）
-- REQ-011（完了条件チェックボックス case-close 専任）
+- REQ-003（委譲時の判断・承認・副作用境界）
+- REQ-011（I/O境界と外部連携手段）
 - v2:ADR-0125（Epic Issue 本文単一書き手）
 - v2:ADR-0132（コンフリクト解消モデル（3レベルエスカレーションと責務割当））

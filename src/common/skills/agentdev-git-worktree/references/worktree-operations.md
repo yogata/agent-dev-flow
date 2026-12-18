@@ -2,17 +2,7 @@
 
 ## 分岐表（詳細の参照先）
 
-| 目的 | 参照先 |
-|---|---|
-| 作成・削除・conflict 対応 | 本ファイル「作成手順」「削除手順」「worktree 内 merge conflict 対応」 |
-| 判定ヘルパー・gitignore 受け渡し不可・junction checker skip | 本ファイル「検証環境」 |
-| 標準運用・ツール実行規約・git 操作の前置確認 | 本ファイル「標準運用と git 操作の前置確認」 |
-| main root 実体 + --root 指定による読取系 checker 実行手順 | 本ファイル同名節 |
-| 書込み規律・guard ブロック事例・退避ファイルの統一配置 | 本ファイル「書込み規律」 |
-| 削除失敗時のフォールバック | [worktree-remove-fallbacks.md](worktree-remove-fallbacks.md) |
-| git stash 運用手順 | [worktree-stash-procedures.md](worktree-stash-procedures.md) |
-| bun test 環境前提・依存整備 | [worktree-bun-test-environment.md](worktree-bun-test-environment.md) |
-| git 共通手順、Windows git 出力のエンコーディング処理 | [git-common-procedures.md](git-common-procedures.md)、[windows-git-procedures.md](windows-git-procedures.md) |
+本ファイル: 作成手順・削除手順・worktree 内 merge conflict 対応・検証環境（判定ヘルパー、gitignore 受け渡し不可、junction checker skip）・標準運用と git 操作の前置確認・main root 実体 + --root 指定による読取系 checker 実行手順・書込み規律（guard ブロック事例、退避ファイルの統一配置）。[worktree-remove-fallbacks.md](worktree-remove-fallbacks.md): 削除失敗時のフォールバック。[worktree-stash-procedures.md](worktree-stash-procedures.md): git stash 運用手順。[worktree-bun-test-environment.md](worktree-bun-test-environment.md): bun test 環境前提・依存整備。[git-common-procedures.md](git-common-procedures.md)・[windows-git-procedures.md](windows-git-procedures.md): git 共通手順、Windows git 出力のエンコーディング処理。
 
 ## 作成手順
 
@@ -27,7 +17,7 @@ git worktree add ".worktrees/{N}-{type}" -b "{type}/issue-{N}" origin/main
 
 ## 検証環境
 
-worktree 内判定ヘルパー（case-run precondition gate と実行担当の自己検証が参照）: 検証A `git worktree list` に当該 worktree が含まれること、検証B `git rev-parse --show-toplevel` がメインリポジトリルートと一致しないこと。両方成立で隔離済み。検証B不成立はメインリポジトリにいるため停止、検証A不成立は未作成。
+worktree 内判定ヘルパー（case-run precondition gate と実行担当の自己検証が参照）: 検証A `git worktree list` に当該 worktree が含まれること、検証B `git rev-parse --show-toplevel` がメインリポジトリルートと一致しないこと。両方成立で隔離済み（検証B不成立はメインリポジトリ在住のため停止、検証A不成立は未作成）。
 
 .gitignore 対象ファイル（`.agents/skills/agentdev-*/` ジャンクション配下等）は worktree 側へ受け渡しできない。参照が必要な場合は `git add -f` 強制追加か source 側ツリーへ fallback。
 
@@ -36,12 +26,12 @@ junction 依存 checker の skip 挙動: `.agents/skills/agentdev-*` ジャン�
 ## 標準運用と git 操作の前置確認
 
 - SoT パス起点実行: worktree 内では `.opencode/skills/` の junction が再作成されないため、整合性検査・スキル参照は source 側ツリーを起点とする
-- src 側のみ編集: 編集対象は `src/` 配下に限定（`.opencode/` の投影実体は git 管理外で main へ反映されない）
+- 投影の編集境界（4点）: (1) 利用プロジェクトでは、すべての投影を直接編集しない。(2) ジャンクション投影は自己ホスト開発でも編集せず、原本である `src/` 配下のみを編集する。(3) copy 投影（`.opencode/skills/repo-*`）は、原本を変更する自己ホストの Case だけが、原本と同一内容を同じ変更内で写し取る（全量整合性検査の pre-push が worktree root で copy 投影整合を検査するため）。(4) merge 後の main での同期は逸脱の修復用とする。正はマルチホスト原本モデル Design「投影モデルと installer 対象選択」節
 - ツール実行規約: worktree 内作業は `workdir` パラメータに worktree パスを指定し `cd` で移動しない。Edit/Write ツールのパスにも `.worktrees/{N}-{type}/` を含める
 
-git 操作の前置確認: 操作開始前に長形式の `git status` で operation in progress（rebase、merge、cherry-pick、revert 等）が表示されないことを確認し、表示された場合は解除後に再確認する。
+git 操作の前置確認: 操作開始前に長形式の `git status` で operation in progress（rebase、merge、cherry-pick 等）が表示されないことを確認し、表示された場合は解除後に再確認する。
 
-commit 前の current branch 確認: main への永続化を含む commit 直前に `git branch --show-current` を実行し、current branch が `main` であることを確認する。`main` 以外の場合は main で直接 commit せず、対象 worktree を用いる手順へ切り替える。この前置確認の後も、stash 往復前確認・merge 前 clean 確認・push 前 branch 確認は各段階で引き続き実施する。
+commit 前の current branch 確認: main への永続化を含む commit 直前に `git branch --show-current` を実行し current branch が `main` であることを確認する。`main` 以外の場合は main で直接 commit せず対象 worktree を用いる手順へ切り替える。この確認の後も stash 往復前確認・merge 前 clean 確認・push 前 branch 確認は各段階で引き続き実施する。
 
 ## main root 実体 + --root 指定による読取系 checker 実行手順
 
@@ -65,7 +55,7 @@ worktree 内で実行禁止の操作: PowerShell cmdlet（`Get-Content` / `Set-C
 - 既存ファイルの部分編集: edit ツール（per-line string replace）
 - プログラム経由の一括読み書き: node `readFileSync` / `writeFileSync`（エンコーディング明示）または `[System.IO.File]` 明示エンコーディング指定
 - 証跡退避: `spawnSync` + `fs.writeFileSync`（UTF-8 明示）
-- shell inline・heredoc 破損の回避: (a) 一時スクリプトファイル経由を標準とし、単発の短い解析は (b) PowerShell 単一引用符ヒアドキュメント、バックスラッシュを含む内容は (c) バックスラッシュフリー実装または base64 等の中間エンコードで伝達する（quoted heredoc でもバックスラッシュは転送層で消費される）
+- shell inline・heredoc 破損の回避: 一時スクリプトファイル経由を標準とし、単発の短い解析は PowerShell 単一引用符ヒアドキュメント、バックスラッシュを含む内容はバックスラッシュフリー実装または base64 等の中間エンコードで伝達する（quoted heredoc でもバックスラッシュは転送層で消費される）
 
 edit の規律: oldString 不一致時は再読取して再試行する。同一ファイルへの複数 edit は相互非依存の oldString 選択または後続 edit の順次実行とする。並行委譲では編集着手前に durable state 帰属確認を行い、同一ファイルへの編集は担当を一方へ寄せる。
 
@@ -73,10 +63,7 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 
 ### 退避ファイルの統一配置（.agentdev/tmp/）
 
-| 分類 | 対象 | 配置先 |
-|---|---|---|
-| (b) 証跡性退避ファイル | checker stdout / stderr 分離退避等の検証証跡 | `.agentdev/tmp/`（worktree root 相対。workspace 外へ出力しない） |
-| (c) 恒久証跡 | 恒久保持が要求される検証レポート | `.agentdev/integrity/reports/`（後始末対象外） |
+(b) 証跡性退避ファイル（checker stdout / stderr 分離退避等の検証証跡）は `.agentdev/tmp/`（worktree root 相対。workspace 外へ出力しない）へ配置する。(c) 恒久証跡（恒久保持が要求される検証レポート）は `.agentdev/integrity/reports/`（後始末対象外）へ配置する。
 
 - (b) の退避対象は証跡に限定し、ドメイン状態（tmp/ 以外）を含めない。main root 実体から `--root` 指定で実行する checker の退避は main root 配下の `.agentdev/tmp/` を用いる
 - (a) 検査専用本文ファイルはリポジトリ外の一時領域に作成し検査後に即時削除。(b) は検証完了後 worktree remove 前に削除する（削除手順は case-close SKILL.md STEP-6 の「remove 前退避ファイル掃除」を参照する）
@@ -89,7 +76,7 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 
 ### remove 前退避ファイル掃除
 
-`git worktree remove` の実行前に、worktree 内の退避ファイル（`.agentdev/tmp/`〔worktree root 相対〕配下の checker stdout / stderr 分離退避、検査入力 JSON 等の一時ファイル）と依存整備物（`node_modules`・`vendor/` 等の gitignore 対象の整備実体）を列挙し削除する（明示パス指定。junction は node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない）。
+`git worktree remove` の実行前に、worktree 内の退避ファイル（`.agentdev/tmp/` 配下の checker stdout / stderr 分離退避、検査入力 JSON 等の一時ファイル）と依存整備物（`node_modules`・`vendor/` 等の gitignore 対象の整備実体）を列挙し削除する（明示パス指定。junction は node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない）。
 
 1. `ls .agentdev/tmp/`（worktree root 相対）で列挙し件数を記録する
 2. 列挙した退避ファイルを削除する（ドメイン状態は対象外）

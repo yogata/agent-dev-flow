@@ -9,7 +9,7 @@ updated: "2026-12-15"
 <!-- ADF-COVERS(design): REQ-021-015, REQ-021-016, REQ-031-006, REQ-031-015, REQ-031-016, REQ-031-027, REQ-031-033, REQ-031-034, REQ-031-035, REQ-035-012, REQ-035-021 -->
 <!-- ADF-COVERS(design): REQ-031-036（委譲指示規律の docs 配下パス抽象化参照設計） -->
 <!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020 -->
-<!-- ADF-COVERS(design): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-013, REQ-031-014, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024, REQ-031-025, REQ-031-026, REQ-031-028 -->
+<!-- ADF-COVERS(design): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-013, REQ-031-014, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024, REQ-031-025, REQ-031-026, REQ-031-028, REQ-031-029, REQ-031-030 -->
 <!-- ADF-COVERS(implementation): REQ-015-010, REQ-015-011 -->
 <!-- ADF-COVERS(implementation): REQ-017-007, REQ-017-008, REQ-017-010, REQ-017-011, REQ-017-013, REQ-017-016 -->
 <!-- ADF-COVERS(implementation): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-006, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-012, REQ-031-013, REQ-031-014, REQ-031-015, REQ-031-016, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024 -->
@@ -37,11 +37,11 @@ execution contract に投影された実現面の変更方針（realization_acti
 
 case-run から実行担当サブエージェントへの委譲契約を以下に正規化する。
 
-- **委譲先**: case-run は実行担当サブエージェントへ実装作業を委譲する。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-002-002）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない。
+- **委譲先**: case-run は実行担当サブエージェントへ実装作業を委譲する。起動方法のノートは AGENTS.md および references/<harness>.md に配置する（REQ-011-018）。agent 起動の timeout・再試行等の harness 固有の実行制御パラメータの数値は配布スキルの本文に置かない。
 - **adapter skill**: AgentDevFlow 側の case-run 実行 adapter skill（`agentdev-workflow-case-run`）を指定する。adapter skill は委譲契約、result 契約、worktree 隔離等の case-run 固有知識を提供する。adapter skill 経由で委譲を起動する。
 - **委譲 prompt**: 実行 command を prompt 内に含めて委譲する。実行担当サブエージェントは prompt 内で指定された command を起動する。command の具体名は AGENTS.md および references/<harness>.md 参照。
 - **実行主体分類**: 委譲 prompt 内で実行される command は skill ではなく command である。`load_skills` には command 名を指定せず、adapter skill 名を指定する。
-- **完了条件の検証項目の test-fix ループ（REQ-031-008/030）**: 完了条件に検証項目（3要素構造: 条件 / 検証方法 / 合格条件）が含まれる場合、委譲契約は各項目の検証、不合格時の処置（on_failure の記載がない項目は実装修正して再検証を既定とし、記載がある項目は記載に従う。実装修正して再検証、または Findings 記録）、全項目処理までの反復を実行担当サブエージェントに要求する。詳細な責務は adapter skill（`agentdev-workflow-case-run`）が定義する。
+- **完了条件の検証項目の test-fix ループ（REQ-031-008）**: 完了条件に検証項目（3要素構造: 条件 / 検証方法 / 合格条件）が含まれる場合、委譲契約は各項目の検証、不合格時の処置（on_failure の記載がない項目は実装修正して再検証を既定とし、記載がある項目は記載に従う。実装修正して再検証、または Findings 記録）、全項目処理までの反復を実行担当サブエージェントに要求する。詳細な責務は adapter skill（`agentdev-workflow-case-run`）が定義する。
 
 ## 承認・HITL 境界
 
@@ -181,8 +181,8 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - 実行担当サブエージェント result 以外の状態扱い（`agentdev-workflow-case-run` result 契約に従う）
 - 完了条件チェックボックスの評価、更新（case-close QG-4 責務、`POL-completion-checkbox-single-writer`）
 - blocked / failed SSoT の一時会話コンテキスト、中間ファイル使用（Issue コメント、PR 本文が SSoT）
-- 外部実行ハーネス中間成果物の内部構造依存処理、検証（REQ-003-007）
-- 外部実行手段中間成果物の永続成果物扱い（REQ-003-007）
+- 外部実行ハーネス中間成果物の内部構造依存処理、検証（REQ-011-018）
+- 外部実行手段中間成果物の永続成果物扱い（REQ-003-004）
 - worktree 未作成時、メインリポジトリでの 実行担当サブエージェント起動（worktree precondition gate）
 - 実行担当サブエージェントへメインリポジトリパスを渡すこと（worktree root 相対パス指定）
 - Epic Wave 実行モードの Wave 処理の引き受け（1 Wave を超える処理、Wave 境界（PR マージ）、Wave 構成の読み取りと fan-out。Wave 実行制御は case-auto stage 3 が単一所有し、Wave 境界（PR マージ）は case-close へ委譲）
@@ -192,7 +192,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 - worktree precondition gate: worktree+ブランチ作成済みを検証（`git worktree list` + `git rev-parse --show-toplevel`）。検証失敗時は 実行担当サブエージェント起動禁止
 - 実行担当サブエージェント result 4状態（completed-pr / blocked / failed / delegation-unavailable）の取り扱い正確性
-- PR URL 受領の確実性（`REQ-006-105..111` の PR URL 義務に伴い PR URL フォールバック検索不使用）
+- PR URL 受領の確実性（REQ-031-029 の PR URL 必須と durable state 実在確認に伴い PR URL フォールバック検索不使用）
 - Epic Wave 実行モードの Wave 単位処理の不実施（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動を行わない。REQ-031-015）、再開時の単一 Issue 冪等処理（REQ-031-016）
 - 出力制約: PR 本文、commit message は verbatim で返す（成果物本文）
 
@@ -254,8 +254,8 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - `agentdev-workflow-req-define` skill（チェックボックス品質基準）
 - [case-auto の並列 orchestration](./case-auto/references/parallel-orchestration.md)（Wave 実行制御）
 - REQ-006（case-run / 実装パイプライン）
-- REQ-003（外部エージェント統合契約）
-- REQ-011（case-auto 最大自走モード）
+- REQ-003（委譲時の判断・承認・副作用境界）
+- REQ-011（I/O境界と外部連携手段）
 - v2:ADR-0128（case-run 外部実行委譲）
 
 ## adversarial-review 挿入境界（case-run: adapter 委譲内）
