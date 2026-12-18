@@ -259,7 +259,7 @@ describe("planApply", () => {
   });
 
   test("未送信対象は初回反映対象（pending）として区別する", () => {
-    const targets = [t("resume", "body", "#405")];
+    const targets = [t("hold", "body", "#405")];
     const plan = planApply({ targets });
     expect(plan.pending.map(applyTargetKey)).toEqual([applyTargetKey(targets[0]!)]);
     expect(hasOutstandingFaces(plan)).toBe(true);
