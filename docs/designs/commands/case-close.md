@@ -247,7 +247,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 - `agentdev-issue-management` skill（Issue 操作安全性）
 - REQ-006（case-close / 完了処理）
 - v2:REQ-0137（並列実行安全 git 操作規律）
-- REQ-003（コンフリクト解消モデルと実行時間観測）
-- REQ-011（完了条件チェックボックス case-close 専任）
+- REQ-003（委譲時の判断・承認・副作用境界）
+- REQ-011（I/O境界と外部連携手段）
 - v2:ADR-0125（Epic Issue 本文単一書き手）
 - v2:ADR-0132（コンフリクト解消モデル（3レベルエスカレーションと責務割当））

@@ -1,7 +1,6 @@
 # 委譲プロンプト構築（delegation-prompt-construction）
 
-> 本 reference は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」および harness-delegation.md から参照される委譲プロンプト構築の詳細実装である。
-> 返却サマリ上限の契約の正は SKILL.md 公開知識節「最終返却本文のサマリ上限」節である。
+> 本 reference は `agentdev-workflow-case-run` SKILL.md 公開知識節「実行担当委譲契約（外部実行アダプター）」および harness-delegation.md から参照される委譲プロンプト構築の詳細実装である。返却サマリ上限の正は SKILL.md「最終返却本文のサマリ上限」節である。
 
 ## 委譲プロンプト構築例
 
@@ -19,15 +18,15 @@ purpose: Issue #N の実行契約（完了条件、test strategy、必須品質�
 workflow_phase: case-run（実装実行）
 execution_unit: Issue #N（単一 Issue 実行。委譲単位識別子: DEL-{N}-1）
 resolved_context:
-  - 要件定義・Design 保存済み（正規情報源: 対象 REQ・Design ファイル）
+  - 要件定義・Design 保存済み（正規情報源: 対象 REQ・Design）
 open_items:
   - なし（発生時は停止条件に従い blocked として報告）
 canonical_references:
   - Issue 本文（実行契約。正規原本）
   - docs/ 配下の対象 REQ、Decision、Design（正規原本）
 stop_conditions:
-  - 実行契約の不足、曖昧さ、矛盾、実現不能の検出（自律補完禁止）
-  - 既確定文書（REQ、Decision、Design）の変更、追加、撤回が必要と判明した場合
+  - 実行契約の不足・曖昧さ・矛盾・実現不能の検出（自律補完禁止）
+  - 既確定文書（REQ、Decision、Design）の変更・追加・撤回が必要と判明した場合
 expected_output: 実装済みブランチ + PR（PR 本文に検証証跡・Findings / Capture候補）
 handoff_artifacts:
   - PR 本文（検証結果・Findings / Capture候補・Design確定候補）
@@ -44,10 +43,9 @@ plan_change: なし（発生時は result に理由を付して報告）
 </Issue body>
 ```
 
-- `<execution-command>`: 委譲 prompt 内で実行 command を起動し Issue の実装を指示する
-- `<delegation-ident>`: 委譲識別情報ブロック（後述）
-- `<structured_context>`: 構造化文脈（10意味）の直列化ブロック（後述）
-- `<worktree>`: worktree root とブランチ名を明示。
+- `<execution-command>`: 実行 command の起動指示。
+- `<delegation-ident>` / `<structured_context>`: 後述の各節のとおり。
+- `<worktree>`: worktree root とブランチ名の明示。
 - `<Issue body>`: 対象 Issue の本文。
 
 ## 委譲識別情報ブロック
@@ -105,17 +103,13 @@ SSoT 抽出と突合検査の制約は次のとおりである。
 委譲 prompt の構築者と実行担当サブエージェントが、配布物本文・委譲 prompt・PR 本文・Issue コメントへ ID を書き込む際に従う指示規律。
 
 - **canonical 参照は節名のみ**: REQ 行 ID、Decision ID、CR 番号等の concrete ID を本文に直書きしない。
-- **docs 配下パスの literal 参照禁止**: docs 配下パスを literal に書かず、抽象化参照へ統一する。
-- **検出カテゴリの区別**: docs 配下パス literal 参照禁止（heuristic 検査対象）と concrete ID 直書き禁止（checker 対象）は別規律であり混同しない
+- **docs 配下パスの literal 参照禁止**: docs 配下パスを literal に書かず抽象化参照へ統一する（heuristic 検査対象。concrete ID 直書き禁止〔checker 対象〕は別規律であり混同しない）
 - **対応関係は traceability sidecar への記録**: concrete ID を伴う対応関係は `traceability/` 配下 sidecar へ記録する。
 - **適用範囲**: 新規配布物の作成を含まない委譲にも同一規律を適用する。作成時予防と checker による事後検知は両立し、いずれか一方を他方の代替にしない
 
 ### 委譲粒度（1 課題・1 小モジュール単位）
 
-委譲単位の構築者は、本節の制約に従い委譲粒度を決める。
-
-- Subagent への委譲単位は 1 課題または 1 小モジュールに分割し、1 委譲で複数課題・複数モジュールを扱わせない
-- 委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する
+委譲粒度の横断制約の正は委譲契約 Design「委譲種別と委譲制約」reference であり本節は再定義しない。Subagent への委譲単位は 1 課題または 1 小モジュールに分割し、1 委譲で複数課題・複数モジュールを扱わせない。委譲先が上限・停止で完了しなかった場合は残務を分割して回収側が再委譲する。
 
 ## 委譲プロンプト雛形（委譲契約必須テンプレート）
 

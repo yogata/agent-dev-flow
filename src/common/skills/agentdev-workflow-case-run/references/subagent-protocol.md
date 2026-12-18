@@ -21,25 +21,6 @@
 
 大規模ファイルの変更を単一タスクとして委譲しない（タイムアウト・コンテキスト溢れの原因）。
 
-## 機械的置換の AST-grep 推奨
-
-### AST-grep の適用場面と使用ガイドライン
-
-1. **名前変更（rename）**: 変数名、関数名、クラス名の一括変更
-2. **名前空間変更（namespace change）**: コマンド名やパスの変更
-3. **パターン置換**: 特定のコードパターンを別パターンに置換
-
-使用ガイドライン: 手動 edit ではなく AST-grep を優先（構造的マッチで意図しない削除を防止）。
-
-### AST-grep と edit の使い分け
-
-| 操作 | 推奨ツール | 理由 |
-|------|-----------|------|
-| 変数、関数のリネーム | AST-grep | 構造的マッチで安全 |
-| 名前空間変更 | AST-grep | 境界を正確に認識 |
-| 特定行の追加、変更 | edit | 位置指定が明確な場合に適している |
-| 大規模なコードブロックの再構築 | Write | ファイル全体の再生成が必要な場合 |
-
 ## driver 起動プロンプトテンプレート（Windows + ジャンクション環境）
 
 実行担当サブエージェント（driver）へ引き継ぐプロンプトに**必須**で含める項目。
@@ -50,8 +31,8 @@ driver 起動プロンプトには以下を明記する:
 
 - **構造化文脈（10意味）の直列化**: 委譲プロンプトの入力内に構造化文脈を直列化して含める。形式は `delegation-prompt-construction.md`「構造化文脈の直列化（委譲時）」に従う。
 - **参照先の目的判別**: 配布物参照の読み取り先は実行目的（正規原本確認、実行時投影確認、双方整合確認）で判別する（ポリシーは `agentdev-workflow-lifecycle`「参照先解決ポリシー」）。
-- **worktree 内 `.opencode/` は空**: ジャンクション未伝播のため `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が存在しない。
-- **source/ projection 手動両辺編集**: source（`src/` 配下）と projection（`.opencode/`）を手動で両辺編集する（agent-dev-flow 自己ホストでは merge 後に自動反映のため projection 手動編集は不要）。
+- **worktree 内のジャンクション投影は空**: ジャンクション未伝播のため `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が存在しない（`.opencode/` が空であるのはジャンクション投影に限る。copy 投影 `.opencode/skills/repo-*` は実ディレクトリとして伝播する）。
+- **投影の編集境界（4点）**: SKILL.md「投影の編集境界（4点）」節を正として、すべての投影を直接編集せず、ジャンクション投影は自己ホスト開発でも編集せず `src/` 配下のみを編集し、copy 投影は原本を変更する Case が同一変更内で写し取り、merge 後の main での同期は逸脱の修復用とする。
 - **同期スクリプト非依存**: `self-sync.ps1`、`install.ps1` を worktree 内で実行してジャンクションを再作成しない。
 - **並列起動時の対象帰属**: 本プロンプトは対象単位の委譲である。
 
@@ -62,10 +43,10 @@ driver 起動プロンプトの末尾に以下を埋め込む:
 ```
 ## 環境制約（Windows + ジャンクション）
 
-- 本 worktree の `.opencode/skills/agentdev-*`・`.opencode/commands/agentdev/` は空です（ジャンクション未伝播）。
-- source（`src/common/` 配下と `src/opencode/`、`src/senpi/` 配下）を編集してください。
+- 本 worktree のジャンクション投影（.opencode/skills/agentdev-*、.opencode/commands/agentdev/）は空です（ジャンクション未伝播）。
+- source（`src/common/` 配下と `src/opencode/`、`src/senpi/` 配下）を編集してください。ジャンクション投影は自己ホスト開発でも編集しません。
+- copy 投影（.opencode/skills/repo-*）は、原本を変更する Case だけが原本と同一内容を同じ変更内で写し取ります。投影を独自には編集しません。
 - 参照先の読み取りは実行目的（正規原本確認、実行時投影確認、双方整合確認）に応じて判別してください。
 - 同期スクリプト（self-sync.ps1 等）を worktree 内で実行しないでください。
-- `.opencode/skills/repo-*`（実ディレクトリ）は worktree にも伝播しているため直接編集してかまいません。
 - 本プロンプトは対象単位の委譲です。
 ```

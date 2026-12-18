@@ -67,7 +67,7 @@ case-run 本体は発動条件の有無を判定、伝達しない。
 
 skip 条件該当時は case-run の既存処理段階を変更せずに継続する。呼出失敗時の共通取扱い（silent skip の禁止と利用不能の報告、REQ-014-010）は [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。
 review 挿入境界は case-run 本体の既存処理段階を追加、削除、並べ替えせず、委譲内での発動条件判定と review 呼出の分離のみを追加する。
-委譲 result が `completed-pr` の場合、従来どおり result 処理で PR 番号を受領しクリーンアップフェーズへ進む。
+委譲 result が `completed-pr` の場合、従来どおり result 処理で commit hash・PR URL を受領し、durable state での PR 実在確認のうえクリーンアップフェーズへ進む。
 
 ### 戻り先と反映責務
 

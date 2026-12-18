@@ -21,8 +21,8 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 | STEP-S1 | 単一 Issue を確認し、再開点と引き継ぎ停止を判定 | 本節「STEP-S1」 |
 | STEP-S2 | 要件・受け入れ基準・関連 Decision・work_type を照合し、採用根拠照合と実行境界を適用 | 本節「STEP-S2」 |
 | STEP-S3 | worktree とブランチを準備し、前置 gate 群を適用 | 本節「STEP-S3」 |
-| STEP-S4 | 前置 gate 合格後に adapter 経由で1件を委譲。 | [delegation-and-result](references/delegation-and-result.md) |
-| STEP-S5 | 3点ゲートと result 4状態の処理。`completed-pr` は配布依存境界の最終 gate へ | [delegation-and-result](references/delegation-and-result.md) |
+| STEP-S4 | 前置 gate 合格後に adapter 経由で1件を委譲 | 本節「STEP-S4」 |
+| STEP-S5 | 3点ゲートと result 4状態の受理。`completed-pr` は配布依存境界の最終 gate へ | 本節「STEP-S5」 |
 | STEP-S6 | 最終 gate 合格後、未コミット変更と当該実行の `.agentdev/tmp/` 残存を確認し報告。停止結果では報告のみ | 本節「STEP-S6」 |
 
 ### STEP-S1: フェーズ判定・再開ポイント検出
@@ -35,7 +35,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 - Issue 本文から要件docと受け入れ基準を抽出し `agentdev-workflow-req-define` の品質基準で検証する。
 - 採用根拠照合: 依拠する正規成果物の採用状態を、利用者の明示判断または有効な正規決定という採用基準へ照合する。
 - execution contract 消費境界: 不足・曖昧さ・矛盾・実現不能の検出時は自律補完せず blocked とする。test strategy は記録済み項目を実行し、必須品質統制の適用要否を再判断しない。
-- 検証義務と検証手段を区別して読み取り、区別を保持したまま委譲へ渡す（義務なし手段のみ、または手段不明の義務のみの完了条件は実行契約の不足として blocked 対象）。親の受け入れ義務が未投影と判明した場合、非該当扱いにせず親の横断最終検証義務保持を確認するか、投影不完全として blocked 報告する。
+- 検証義務と検証手段を区別して読み取り、区別を保持したまま委譲へ渡す（義務なし手段のみ、手段不明の義務のみの完了条件は実行契約の不足として blocked 対象）。親の受け入れ義務が未投影の場合は非該当扱いにせず、親の横断最終検証義務保持を確認するか投影不完全として blocked 報告する。
 - Execution Contract セクション・必須品質統制セクションの存在有無で新旧 Issue を識別し、必須セクション不存在の legacy Issue を新契約項目欠落のみで一律 blocked にしない
 
 ### STEP-S3: Worktree 準備と前置 gate 群
@@ -44,14 +44,46 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 - STEP-S3-2 worktree precondition gate: worktree 内判定ヘルパーで worktree+ブランチの作成済みと worktree 内在住を検証し、失敗時は起動せず停止報告
 - STEP-S3-3 QG-3 前置 staleness check: `agentdev-quality-gates` に従い現行存在確認と件数再計測を実行
 - STEP-S3-4 targeted docs guard: docs/** 変更を含む場合に委譲前に実行。
-- STEP-S3-5 配布依存境界の事前委譲 gate: `src/common/{commands,skills}/**` 変更を含む場合に必須実行。反映経路の確認（`.opencode/` 投影パスへの直接変更は違反）と base ベースライン取得（check_distribution_boundary.ts --profile source --json）を行い、ベースラインを委譲プロンプトへ引き渡す。
+- STEP-S3-5 配布依存境界の事前委譲 gate: `src/common/{commands,skills}/**` 変更を含む場合に必須実行。反映経路の確認（「投影の編集境界（4点）」節を満たすこと）と base ベースライン取得（check_distribution_boundary.ts --profile source --json）を行い、ベースラインを委譲プロンプトへ引き渡す。
 - stdout 証跡を要する checker は `spawnSync` で status/stdout を分離取得し UTF-8 明示で退避する（`>` リダイレクトや変数格納を使わない）。
+
+### STEP-S4: 実行担当サブエージェント委譲（通常経路）
+
+前置 gate 群（STEP-S3）合格後、実行担当サブエージェント1件へ委譲する。通常経路は本節と「STEP-S5」で完結し、references/ は例外手順・テンプレート・スキーマに限定する。
+
+- 委譲識別子の発行: `DEL-{N}-{seq}`（N = Issue 番号、seq = 同一 Issue への委譲連番）を発行し委譲 prompt の委譲識別情報ブロックへ記録する。実行担当は PR 本文の実行識別情報セクションへ転記する
+- 構造化文脈の直列化指示: 委譲時最小契約の inputs に構造化文脈（10意味）を直列化して含める。形式・雛形・委譲契約必須要約の埋め込みは [delegation-prompt-construction](references/delegation-prompt-construction.md)「構造化文脈の直列化（委譲時）」「委譲契約必須要約（雛形埋め込み）」を正とする
+- MUST NOT DO セクションの必須化: 委譲 prompt に MUST NOT DO セクションを必須で記載する（記載要件は [capture-boundaries](references/capture-boundaries.md)「Subagent 委譲プロトコルの MUST NOT DO 記載要件」節）
+- 委譲 prompt の必須指示一覧（検証義務と検証手段の分離、反例申告、stdout 証跡退避等）は [delegation-and-result](references/delegation-and-result.md)「STEP-S4 委譲 prompt の必須指示一覧」をテンプレートとして使用する
+- run-gate.ts run の呼出し形態: 委譲内および当該実行の検証コマンドは `run-gate.ts` 経由で実行する（`run --label <ラベル> [--case <Case番号>] [--revision <HEAD SHA>] [--timeout-sec <秒>] -- <検証コマンド...>`。生ログ退避・一行サマリ・reclaim の契約は「検証結果の表示（生ログ抑止）」節を正とする）
+- 兄弟変更集合の交差検査の発火条件: commit・push の直前に、同一 Wave 内で並列実行中の兄弟 Issue が存在する場合のみ実施し、単独実行時はスキップする（手順は [delegation-and-result](references/delegation-and-result.md)「並列兄弟 branch 実差分交差確認」節）
+- durable なチャネルでの結果受領: 委譲 result と検証証跡は durable なチャネル（PR 本文、Issue コメント、run-gate の meta 退避ファイル）で受領し、一時 session 通信（子 task 応答）を受領経路としない。委譲起動直前・直後に JST の壁時計タイムスタンプを記録する
+- 一時資材（検証用 remote、clone、退避ログ等）の作成・利用・回収義務を委譲 prompt へ渡し、STEP-S5 で片付け結果・残件を確認する
+
+### STEP-S5: result 受理（通常経路）
+
+- 3点ゲート: 委譲応答が4状態 result のいずれか1状態と状態別必須欄を満たすかを必須検査する（4状態と必須欄の正は「Result 契約と3点ゲート」節）
+- completed-pr の受理: commit hash・PR URL を受領し、PR が durable state に実在することを読み取り専用の確認で確かめてから受理する（手順の正は「Result 契約と3点ゲート」節）。受理後は STEP-S5-1 最終 gate へ進む
+- verify-only closure の受理: PR も carrier commit もない完了は完了経路 `verify` を付した completed-pr として受理し、必須項目は SSoT コメントである（不足判定と受理条件の正は「Result 契約と3点ゲート」節）。検証実行と SSoT コメント記録の手順は [delegation-and-result](references/delegation-and-result.md)「verify-only closure の検証実行と SSoT コメント記録」節を例外手順として使用する
+- blocked / failed: SSoT 記録済みのためエラー処理に従い停止報告する。delegation-unavailable: 実行未試行のため `pending` に戻す
+- 委譲応答の記録反映: 記録契機の判定と記録コメント投稿の手順は [delegation-and-result](references/delegation-and-result.md)「工程記録の取りまとめ反映」節（投稿前検証 `record-comments.ts`〔fail-closed〕、実行は `agentdev_gh` の comment_create / issue_update）
+- STEP-S5-1: result が `completed-pr` の場合、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う。手順と違反検出時の停止契約は [delegation-and-result](references/delegation-and-result.md)「STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）」節を正とする
+- 委譲応答が4状態のいずれでも確定しない場合（起動消失・起動失敗・異常終了・応答途絶）は即 failed と確定せず、durable state からの再開点5区分による状態分類へ渡す。手順は [delegation-and-result](references/delegation-and-result.md)「回復系例外手順」各節
+
+### 投影の編集境界（4点）
+
+投影の編集境界は次の4点とする（正はマルチホスト原本モデル Design「投影モデルと installer 対象選択」節）。
+
+1. 利用プロジェクトでは、すべての投影を直接編集しない。
+2. ジャンクション投影は自己ホスト開発でも編集せず、原本である `src/` 配下のみを編集する。
+3. copy 投影（`.opencode/skills/repo-*`）は、原本を変更する自己ホストの Case だけが、原本と同一内容を同じ変更内で写し取る（作業用 worktree でも同じ変更内で写し取る。投影を独自には編集しない。全量整合性検査の pre-push が worktree root で copy 投影整合を検査するため）。
+4. merge 後の main での同期は逸脱の修復用とする。
 
 ### STEP-S6: クリーンアップ確認・完了報告
 
 - 未コミット変更あり時は報告してユーザーの指示に従い、自動的な破棄・コミットを行わない。
-- 完了報告に result 状態・PR番号（verify-only closure 時は SSoT コメントの記録済み確認）と L2 内訳（JST）を含める
-- 配布物本体の ADF-COVERS 宣言の除去は、対応関係の移行先（docs 配下の正規成果物の inline 宣言または `traceability/` 配下 sidecar）が成立していることを条件に行う。coverage 突合では implementation 役割かつ producer 側パスの対応関係を集約済み実装対応として、対応関係の表現形式を区別せずに認定する。
+- 完了報告に result 状態・commit hash・PR URL（verify-only closure 時は SSoT コメントの記録済み確認）と L2 内訳（JST）を含める
+- 配布物本体の ADF-COVERS 宣言の除去は、対応関係の移行先（docs 配下の正規成果物の inline 宣言または `traceability/` 配下 sidecar）が成立していることを条件に行う。coverage 突合では implementation 役割かつ producer 側パスの対応関係を、対応関係の表現形式を区別せずに認定する。
 
 ## case-run internal lifecycle フェーズと STEP 識別子の対応
 
@@ -63,34 +95,33 @@ case-run は orchestration stage（case-auto 所有）と区別し、case-run in
 | `execute` | 実装フェーズ（STEP-S4 委譲内の実装・検証） | work plan が未完了 または チェックボックス未完了 |
 | `submit` | 提出フェーズ（STEP-S4 後半〜STEP-S6） | PR が未作成 |
 
-STEP 識別子は workflow 内安定識別子であり、command 固定番号とは区別する。永続状態の優先順位は SSoT 再構成、identifier 保持（Issue 番号、PR 番号、ブランチ名、STEP 識別子）、最小 scalar（保持しない）、runtime artifact の順で、Input Resolution はこの優先順位で入力を再構成し、自然言語の前 STEP result のみに依存しない。
+STEP 識別子は workflow 内安定識別子であり、command 固定番号とは区別する。Input Resolution は永続状態の優先順位（SSoT 再構成、identifier 保持、最小 scalar〔保持しない〕、runtime artifact）で入力を再構成し、自然言語の前 STEP result のみに依存しない。
 
 ## 再開プロトコル（resume protocol）
 
-安定した STEP ID と永続状態で再開点を復元する。verify-only closure は SSoT コメントを確認して再開する。未決判断に依存する部分を保留し、依存しない作業を停止しない。
+安定した STEP ID と永続状態で再開点を復元する（verify-only closure は SSoT コメント確認で再開）。未決判断に依存する部分を保留し、依存しない作業を停止しない。
 
 ## 単独工程からの実装・検証接続（v5 有限実行モード）
 
-確定済み設計、有限な実装対象、既存の検証条件を入力に、実装・検証だけを同じ委譲契約で実行する。
+確定済み設計・有限な実装対象・既存の検証条件を入力に、実装・検証だけを同じ委譲契約で実行する。
 
 ## 委譲結果と停止
 
-- 委譲 result の検査・4状態処理・SSoT 契約は公開知識節「Result 契約と3点ゲート」を正とする。返却サマリ上限は「最終返却本文のサマリ上限」を正とし、報告用ステータスから PR 完了やゲート合格を導出しない。
+- 委譲 result の検査・4状態処理・SSoT 契約は公開知識節「Result 契約と3点ゲート」を正とする。
 - **blocked 正規再開経路**: Issue scope 内の内部実装上の影響は自律処理する。Issue scope、完了条件、REQ/Decision/Design、必須品質統制の追加変更が必要な場合は blocked とし、Root Case 指定の正規再開経路に従う。
-- STEP-S4 で一時資材の作成・利用・回収義務を渡し、STEP-S5 で片付け結果・残件を確認する。
 - 文書変更時は対象 root で docs 整合性検査を実行し、結果を PR 本文に記録して case-close へ連携する。
 
 ## トレーサビリティ能力の利用
 
-委譲内で `agentdev-traceability` の coverage を利用し、実現成果物と恒常的な検証手段へ対応を付ける。consumer distribution closure に含まれる成果物はリポジトリ直下の `traceability/` の component / package 単位 sidecar、producer 側の正規成果物は inline `ADF-COVERS` 宣言または sidecar を用いる。新規配布物ではこの規約を委譲 prompt へ渡し、前置・最終 gate も維持する。
+委譲内で `agentdev-traceability` の coverage を利用し、実現成果物と恒常的な検証手段へ対応を付ける。consumer distribution closure の成果物は `traceability/` の component / package 単位 sidecar、producer 側の正規成果物は inline `ADF-COVERS` 宣言または sidecar を用いる。新規配布物ではこの規約を委譲 prompt へ渡し、前置・最終 gate も維持する。
 
 ## 工程記録の取りまとめ反映（記録契機）
 
-記録契機は停止・判断変更・検証証拠。着手・引き渡し・再開ではコメントを生成しない。実着手報告で進行状況の開始日時を一度だけ設定する。停止・判断変更の途中報告は result 確定を待たず反映する。
+記録契機は停止・判断変更・検証証拠。着手・引き渡し・再開ではコメントを生成しない。実着手報告で進行状況の開始日時を一度だけ設定し、停止・判断変更の途中報告は result 確定を待たず反映する（手順の詳細は [delegation-and-result](references/delegation-and-result.md)「工程記録の取りまとめ反映」節）。
 
 ## 重要変更の通知と結果説明
 
-委譲契約に重要変更の識別と報告を含める。利用者判断が必要なら `blocked` に従い、照合・影響評価・更新・再検証を通知で代替しない。STEP-S6 の報告には変更した重要事項、見込みと実績の違い、残る影響、未完了事項を含め、成功・失敗・未確認・中断を実際の成立状況に応じて区別して報告する。
+委譲契約に重要変更の識別と報告を含める。利用者判断が必要なら `blocked` に従い、照合・影響評価・更新・再検証を通知で代替しない。STEP-S6 の報告には変更した重要事項、見込みと実績の違い、残る影響、未完了事項を含め、成功・失敗・未確認・中断を区別して報告する。
 
 ## 検証結果の表示（生ログ抑止）
 
@@ -104,25 +135,21 @@ STEP 識別子は workflow 内安定識別子であり、command 固定番号と
 
 **入力**: worktree root（相対パス）、ブランチ名、対象 Issue 番号、実行 command 指定。
 
-case-run 本体は単一 Issue で実行担当サブエージェントを委譲起動し（委譲1件、Epic・Wave の実行制御は case-auto orchestration stage 3 が単一所有）、result を処理する。実行担当サブエージェント（外部実行基盤〔AGENTS.md で選定〕のエージェント型、1 Issue あたり1起動、再解釈・再設計しないアダプター）は委譲 prompt 内で実行 command（success criteria へ分解・observable evidence 要求・品質ゲート実行）を起動する。
+case-run 本体は単一 Issue で実行担当サブエージェントを委譲起動し（委譲1件、Epic・Wave の実行制御は case-auto orchestration stage 3 が単一所有）、result を処理する。実行担当サブエージェント（外部実行基盤〔AGENTS.md で選定〕のエージェント型、1 Issue あたり1起動、再解釈・再設計しないアダプター）は委譲 prompt 内で実行 command を起動する。
 
 ### 実行担当サブエージェントの責務
 
-1. **Issue 読込と context 再確認**: Issue 本文・受け入れ基準を読み込み（実行 command が success criteria に分解）、Decision/ REQ/ Design/ docs/ repository context を再確認して矛盾を排除する。
-2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査する（Decision 対応の欠落は検出対象に含めない）。tsconfig 系（tsconfig*.json）変更検出時は意図した変更とコンパイラによるメタデータ書き戻しの区別を確認する警告として扱う（自動破棄しない）。
+1. **Issue 読込と context 再確認**: Issue 本文・受け入れ基準を読み込み、Decision/ REQ/ Design/ docs/ repository context を再確認して矛盾を排除する。
+2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査し、Decision 対応の欠落は検出対象に含めない。tsconfig*.json 変更検出時は意図した変更とコンパイラのメタデータ書き戻しの区別を警告として確認する（自動破棄しない）。
 3. **blocker 処理と result 返却**: 回答可能な blocker は実行 command 内で再評価でき、result 契約に従い case-run へ返却する
 
 実行担当サブエージェントのファイル検索・内容検索・ディレクトリ列挙は実行基盤の内蔵ツールを使用し、bash 内蔵コマンドを標準手順としない（bash が本来必要な処理と fail-open 代替探索は対象外）。
 
-### 報告契約（記録契機向け）と background 委譲の回復
-
-取りまとめ（case-run）の記録反映用の報告で、記録反映自体は実行担当の責務外。
-
 ### Result 契約と3点ゲート
 
-実行担当は `completed-pr`（実装完了、PR作成済み。**PR番号**を伴う。case-run の成功成果は PR 作成）、`blocked`（回答可能な blocker。詳細本文は **Issue コメント** に SSoT 記録）、`failed`（repository context で回答不能な blocker。詳細本文は **Issue コメント** に構造化記録）、`delegation-unavailable`（委譲起動不能。実行未試行のため `pending` に戻し case-run を停止）のいずれか1状態を返す。SSoT: 成功は **PR 本文**、blocked/ failed は **Issue コメント**。一時コンテキスト、ローカル変数、中間ファイルは SSoT としない。
+実行担当は `completed-pr`（実装完了、PR 作成済み。**commit hash・PR URL** を伴う）、`blocked`（回答可能な blocker。詳細本文は **Issue コメント** に SSoT 記録）、`failed`（repository context で回答不能な blocker。詳細本文は **Issue コメント** に構造化記録）、`delegation-unavailable`（委譲起動不能。実行未試行のため `pending` に戻し case-run を停止）のいずれか1状態を返す。SSoT: 成功は **PR 本文**、blocked/ failed は **Issue コメント**。一時コンテキスト、ローカル変数、中間ファイルは SSoT としない。
 
-case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める。PR も carrier commit もない verify-only closure は SSoT コメントで判定し、不足扱いにしない）。
+case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める）。`completed-pr` の受理には、PR が durable state に実在することを読み取り専用の確認で確かめることを必須とする（委譲応答の PR URL と実状態の照合。PR の実在を確認できない場合は受理しない。PR を探すための検索へのフォールバックは使用せず、取得不能を不存在の証拠にしない）。受理できない応答への対応に先立ち durable state を確認し、PR が実在する場合は再実行せずに成果物を回収し、それ以外は再開点分類（再開点5区分）に従って再開する。PR も carrier commit もない verify-only closure は完了経路 `verify` を付した completed-pr として受理し、必須項目は SSoT コメントである（PR URL・commit hash は不要。不足扱いにしない）。結果状態は既存4値のままとし、5つ目の結果状態を追加しない。
 
 #### 最終返却本文のサマリ上限
 
@@ -140,11 +167,7 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ### adversarial-review 統合（case-run: adapter 委譲内）
 
-最初の実装変更前に実施する。正規原本は共通配布 Skill `agentdev-adversarial-review` の「caller integration 共通契約」節と caller integration 共通実行手続であり、本節は重複定義しない。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す（勝手に仕様変更しない）。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
-
-### See Also
-
-- **[delegation-prompt-construction](references/delegation-prompt-construction.md)**: 委譲契約必須要約（雛形埋め込み）と委譲指示規律
+最初の実装変更前に実施する。正規原本は共通配布 Skill `agentdev-adversarial-review` の「caller integration 共通契約」節と caller integration 共通実行手続であり、本節は重複定義しない。default-on であり、実装方針が自明で意味的決定が存在しない場合（既確定 Design の機械的反映、単一ファイル編集等）は skip して従来フローを継続し、skip 判定理由と代替自己反証（却下案・緩和策・unresolved なしの確認）を PR 本文へ必須記録する（silent skip 禁止）。既確定文書の変更・追加・撤回が必要な場合、要件・仕様問題検出時、unresolved な争点またはユーザー判断事項が残る場合は、最初の実装変更を行わず result を `blocked` として返す。副作用境界は `semantic_review`（書き込み禁止型）、新規 artifact 非生成。
 
 ## 公開知識節：case-run オーケストレーション知識
 
@@ -152,16 +175,14 @@ workflow state 管理は case-run、Epic orchestration は case-auto/ case-run�
 
 ### 準備フェーズの既知の制約（Windows + ジャンクション環境）
 
-メインリポジトリの `.opencode/` 配下ジャンクションリンクは git worktree へ伝播しないため、worktree 作成後に個別に再作成が必要になる場合がある。
+メインリポジトリの `.opencode/` 配下ジャンクションリンクは git worktree へ伝播しない。ジャンクション投影の再作成は行わず、worktree を検査対象とする checker は main root 実体から `--root` 指定で実行する。
 
 ### driver サブエージェント引き継ぎプロンプト制約
 
 Windows + ジャンクション環境の worktree では `.agents/skills/agentdev-*`、`.opencode/commands/agentdev/` が空になる（ジャンクション未伝播）。
 
-- 構造化文脈（10意味）を構造化して含めること。意味の一覧と直列化形式は [delegation-prompt-construction](references/delegation-prompt-construction.md)「構造化文脈の直列化（委譲時）」を参照
-- worktree 内 `.opencode/` は空（ジャンクション未伝播）。
-- source（`src/` 配下）と projection（`.opencode/`）は手動両辺編集（自己ホストでは merge 後に自動反映のため projection 手動編集は不要）
-- 同期スクリプト（`self-sync.ps1` 等）に依存しない（worktree 内でのジャンクション再作成を行わない）
+- worktree 内の `.opencode/` ジャンクション投影（`skills/agentdev-*`、`commands/agentdev`）は空（ジャンクション未伝播）。copy 投影 `.opencode/skills/repo-*` は実ディレクトリとして伝播する
+- source（`src/` 配下）のみを編集する。投影の編集境界は「投影の編集境界（4点）」節を正とする
 - 起動プロンプトテンプレートは [subagent-protocol](references/subagent-protocol.md)「driver 起動プロンプトテンプレート（Windows + ジャンクション環境）」を参照
 
 ### 参照先
@@ -171,10 +192,10 @@ Windows + ジャンクション環境の worktree では `.agents/skills/agentde
 | STEP-S4 委譲・STEP-S5 result 処理・最終 gate・回復 | [delegation-and-result](references/delegation-and-result.md) |
 | 委譲起動環境・result 受領・evidence 確認・実行形式 | [harness-delegation](references/harness-delegation.md) |
 | 委譲プロンプト構築・委譲識別情報・構造化文脈の直列化 | [delegation-prompt-construction](references/delegation-prompt-construction.md) |
-| キャプチャ境界定義 | [capture-boundaries](references/capture-boundaries.md)（Intake/Learning 境界、分割ルール、コマンド責務境界） |
+| キャプチャ境界定義 | [capture-boundaries](references/capture-boundaries.md) |
 | 自律修正ループ、CI 対応ループ、エラー回復 | [self-healing-and-errors](references/self-healing-and-errors.md) |
-| サブエージェント編集安全手順 | [subagent-protocol](references/subagent-protocol.md)（oldString 最小化、Read 検証、driver 起動プロンプトテンプレート） |
-| 試験影響範囲判定と実行試験範囲の特定 | [test-scope-selection](references/test-scope-selection.md)（検証義務ベースの試験範囲選択） |
+| サブエージェント編集安全手順 | [subagent-protocol](references/subagent-protocol.md) |
+| 試験影響範囲判定 | [test-scope-selection](references/test-scope-selection.md) |
 
 ### See Also
 
@@ -183,6 +204,6 @@ Windows + ジャンクション環境の worktree では `.agents/skills/agentde
 
 ## 関連ガイドライン
 
-- **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: 検証・比較系タスクで PowerShell 経由の gh / git 出力を扱う場合は、STEP-S3 の stdout 証跡規定に従い UTF-8 明示で取得する。
+- **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: PowerShell 経由の gh / git 出力は STEP-S3 の stdout 証跡規定に従い UTF-8 明示で取得する。
 - **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（詳細は `agentdev-workflow-req-define` 参照）
-- **エラー処理**: result が blocked/ failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントをユーザーに報告する
+- **エラー処理**: result が blocked/ failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントを報告する
