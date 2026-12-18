@@ -60,6 +60,7 @@ implementation:
     - REQ-030-017
     - REQ-032-038
     - REQ-034-021
+    - REQ-034-031
     - REQ-034-041
     - REQ-034-043
     - REQ-034-044
@@ -92,6 +93,10 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/references/finite-execution.md:
     - REQ-125-004
 
+  src/common/skills/agentdev-workflow-case-auto/references/completion-report.md:
+    - REQ-125-012
+    - REQ-125-016
+    - REQ-034-031
   src/common/skills/agentdev-workflow-case-auto/scripts/src/preparation.ts:
     - REQ-034-049
     - REQ-034-050
@@ -115,6 +120,9 @@ implementation:
     - REQ-034-029
     - REQ-034-041
     - REQ-034-044
+    - REQ-034-051
+    - REQ-034-052
+    - REQ-034-053
   src/common/skills/agentdev-workflow-case-auto/scripts/src/sibling-changes.ts:
     - REQ-034-043
   src/common/skills/agentdev-workflow-case-auto/scripts/src/git-state.ts:
@@ -141,6 +149,7 @@ verification:
     - REQ-111-017
     - REQ-111-018
     - REQ-111-035
+    - REQ-034-031
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/records-report.test.ts:
     - REQ-034-021
     - REQ-101-008
@@ -160,6 +169,9 @@ verification:
     - REQ-034-041
     - REQ-034-043
     - REQ-034-044
+    - REQ-034-051
+    - REQ-034-052
+    - REQ-034-053
   src/common/skills/agentdev-workflow-case-auto/scripts/tests/real-git-state.test.ts:
     - REQ-034-029
     - REQ-034-043

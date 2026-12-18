@@ -30,8 +30,10 @@ import {
   canCloseEpic,
   canCompleteChild,
   canDispatchNewExecution,
+  canRedelegateLevel2,
   isDependencySatisfied,
   isWaveConverged,
+  MAX_CONFLICT_REDELEGATIONS,
   type ChildExecutionRecord,
 } from "../src/wave-gate";
 
@@ -114,6 +116,12 @@ describe("実経路接続の参照関係", () => {
     expect(stop).toContain("canCompleteChild");
     expect(stop).toContain("isDependencySatisfied");
     expect(stop).toContain("scripts/src/wave-gate.ts");
+  });
+
+  test("コンフリクト解消 Level 2 の投入可否判定が起動入口の呼出しとして実行手順に接続される", () => {
+    const orchestration = readSkillMd();
+    expect(orchestration).toContain("scripts/src/preparation.ts");
+    expect(orchestration).toContain("level2");
   });
 
   test("完了報告経路が誤完了拒否判定を同じ経路で消費する", () => {
@@ -461,5 +469,35 @@ describe("Epic 系の最終終了判定", () => {
     });
     expect(result.allowed).toBe(true);
     expect(result.blockers).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// コンフリクト解消 Level 2 の再委譲の投入可否（上限到達で Level 3 へ）
+// ---------------------------------------------------------------------------
+
+describe("canRedelegateLevel2（Level 2 再委譲の投入可否）", () => {
+  test("実施回数 0 および上限未満は投入を許可する", () => {
+    expect(canRedelegateLevel2({ attemptsMade: 0 }).allowed).toBe(true);
+    expect(canRedelegateLevel2({ attemptsMade: MAX_CONFLICT_REDELEGATIONS - 1 }).allowed)
+      .toBe(true);
+    expect(canRedelegateLevel2({ attemptsMade: 0 }).reason).toBeUndefined();
+  });
+
+  test("上限到達と上限超過は不許可と理由を返す（Level 3 へ進む）", () => {
+    for (const attemptsMade of [MAX_CONFLICT_REDELEGATIONS, MAX_CONFLICT_REDELEGATIONS + 1]) {
+      const denied = canRedelegateLevel2({ attemptsMade });
+      expect(denied.allowed).toBe(false);
+      expect(denied.reason).toContain("level2-limit-reached");
+      expect(denied.reason).toContain("Level 3");
+    }
+  });
+
+  test("実施回数が負または非整数の場合は不許可と理由を返す", () => {
+    for (const attemptsMade of [-1, 0.5, Number.NaN]) {
+      const denied = canRedelegateLevel2({ attemptsMade });
+      expect(denied.allowed).toBe(false);
+      expect(denied.reason).toContain("level2-attempts-invalid");
+    }
   });
 });

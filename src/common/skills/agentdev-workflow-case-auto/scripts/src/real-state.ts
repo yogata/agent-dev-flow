@@ -86,7 +86,11 @@ export interface ResumeDecision {
   readonly action: "observe" | "collect-result" | "reconcile-close" | "recover-uncommitted" | "recover-committed" | "resume-after-repair" | "admit" | "skip";
   issue: string;
   resumePoint: ResumePointKind;
-  /** 再実行・再委譲の抑止。true の対象を新規委譲してはならない（呼出側は activeIssues へ計上する）。 */
+  /**
+   * 実行（実装）の再委譲の抑止。true の対象に新規の実行（実装）委譲を起こさない
+   * （呼出側は activeIssues へ計上する）。親ループの回復代行・成果収集は
+   * 実行（実装）の再委譲ではない。
+   */
   rerunForbidden: boolean;
   /** 既存の実行観測レコード語彙へ正規化した対象観測（既存の決定的判定が消費する）。 */
   record: ChildExecutionRecord;
@@ -190,7 +194,7 @@ export function classifyResumePoint(observation: ResumeObservation): ResumeDecis
       resumePoint: "partial",
       rerunForbidden: true,
       record: record("active"),
-      basis: "実変更が残存するため委譲単位は未収束。親ループの状態別回復（commit 済み PR 未作成と未コミット変更残存の区別）で継続し、新規委譲を起こさない",
+      basis: "実変更が残存するため委譲単位は未収束。親ループの状態別回復（commit 済み PR 未作成と未コミット変更残存の区別）で継続し、実行（実装）の再委譲を起こさない（回復代行・成果収集は実行（実装）の再委譲ではない）",
     };
   }
   return {

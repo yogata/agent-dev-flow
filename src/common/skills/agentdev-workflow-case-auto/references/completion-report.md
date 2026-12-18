@@ -1,6 +1,6 @@
 # case-auto の完了報告（completion-report）
 
-STEP-8 の報告契約。停止理由分類と集約の生成経路は SKILL.md「停止時集約報告と完了報告」節、入出力の種別は [input-output-contract.md](input-output-contract.md) を参照する。
+STEP-8 の報告契約。停止理由分類と集約の生成経路は SKILL.md「停止時集約報告と完了報告」節を参照する。
 
 ## 報告の契約
 
@@ -17,7 +17,7 @@ STEP-8 の報告契約。停止理由分類と集約の生成経路は SKILL.md�
 
 ## 取りまとめ経路（反映・読み戻し確認・引き渡し・未反映回復）
 
-記録契機（着手、引き渡し、停止、再開、判断変更、完了）ごとに実行する。反映面（Case Issue 本文 / コメント / Epic 本文）は独立して管理し、部分成功を区別する。`planApply` が 4 区分（applied / retry / verifyFirst / pending）を返し、pending を Custom Tool 経由で反映する。Epic 本文面は書込み経路の正規所有に接合し、書込み経路を複製しない。反映後に対象面を読み戻し部分成功を確定し、verifyFirst は読み戻し完了まで再試行対象に含めず（未確認のまま再送すると重複投稿を生む）、retry のみ再試行し、applied は再送しない。工程境界では未反映の有無を含む反映状態を引き継ぎ報告として渡し、未反映の重要条件に基づく新作業開始を行わない。未反映の回復は `buildRecoveryPlan` が回復計画を生成し、回復用のローカル記録は未反映内容と識別情報に限定し、第二の恒久状態源として扱わない。成果確定済みでも記録未完了の場合は終了処理を未完了として扱う。
+記録契機（着手、引き渡し、停止、再開、判断変更、完了）ごとに実行する。反映面（Case Issue 本文 / コメント / Epic 本文）は独立して管理し、部分成功を区別する。`planApply` が 4 区分（applied / retry / verifyFirst / pending）を返し、pending を Custom Tool 経由で反映する。Epic 本文面は書込み経路の正規所有に接合し、書込み経路を複製しない。反映後に対象面を読み戻し部分成功を確定し、verifyFirst は読み戻し完了まで再試行対象に含めず（未確認のまま再送すると重複投稿を生む）、retry のみ再試行し、applied は再送しない。工程境界では未反映の有無を引き継ぎ報告へ渡し、未反映の重要条件に基づく新作業開始を行わない。未反映の回復は `buildRecoveryPlan` が回復計画を生成し、回復用のローカル記録は未反映内容と識別情報に限定し、第二の恒久状態源として扱わない。成果確定済みでも記録未完了の場合は終了処理を未完了として扱う。
 
 tmp/ 残存確認: 当該実行で `.agentdev/tmp/` に作成した一時ファイルの残存を確認し、残存時は workflow 側 cleanup 規定に従って処理し、残存ファイルと対応結果を完了報告に明示する。
 
@@ -26,8 +26,8 @@ tmp/ 残存確認: 当該実行で `.agentdev/tmp/` に作成した一時ファ�
 - 停止理由分類（10分類）。adversarial-review 由来の user-decision-required は停止伝播に付随する報告として併記する
 - HITL question の一括提示（取り出しは `scripts/src/hitl_queue.ts` の `drainSkippableQueue`）
 - 開始時刻・終了時刻・所要時間、工程別タイムスタンプ内訳（L1: case-open / case-ready / case-run / case-close。例外経路時は case-revise を含む。case-run の L2 内訳は case-run result から読み取る）
-- 対象別・stage 別の開始/完了観測証跡（対象識別子付きタイムスタンプまたは等価の bg task ID と Issue status 遷移記録）。並列実行の逐次退化判定、fan-in 前の次 stage 先行開始判定、stage 別集約はこの観測証跡に基づく
+- 対象別・stage 別の開始/完了観測証跡（対象識別子付きタイムスタンプまたは等価の bg task ID と Issue status 遷移記録）
 - インライン実行の記録と stage 別結果・破棄回復記録（並列起動不能時の起動試行履歴、bg task 破棄検知時の状態区分と回復結果）
-- 結果状態の4次元報告: (1) 工程結果 pass/warn/fail、(2) artifact_action 適用結果 applied/skipped/failed/no-op、(3) 定義適用工程の完了状態、(4) OU ライフサイクル完了状態（Issue 作成・PR 作成・PR マージ・Issue クローズ）
+- 結果状態の4次元報告: (1) 工程結果 pass/warn/fail、(2) artifact_action 適用結果 applied/skipped/failed/no-op、(3) 定義適用工程の完了状態、(4) OU ライフサイクル完了状態（Issue 作成・PR 作成・PR マージ・Issue クローズ）。完了経路が `verify` の OU では、PR 作成と PR マージを非適用として報告し、非適用を未完了に数えない。非適用は報告の区分としてのみ使い、品質ゲートや検証の必須項目を減らさない。
 
 case-close（stage 4）完了後に未処理 OU が残存する場合は次 OU の処理を STEP-3 から開始し、全 OU 処理完了時のみ全体完了報告を出す（OU処理ループ）。

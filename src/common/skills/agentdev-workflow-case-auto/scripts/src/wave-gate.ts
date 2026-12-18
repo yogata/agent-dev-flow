@@ -29,6 +29,13 @@
  *   1フラグであり、新しい結果状態を追加しない。修復確認済み対象は無関係な
  *   兄弟の実行・結果回収の状態を理由に投入を後ろ倒ししない
  *
+ * - コンフリクト解消 Level 2 の再委譲の投入可否: case-close からのエスカレー
+ *   ション受領時の case-run 再委譲は、当該実行内のローカルな再試行カウンタの
+ *   実施回数が上限に達するまで許可し、上限に達した場合は不許可として
+ *   Level 3 へ進む。上限の値の所有者は case-auto Design のコンフリクト解消
+ *   モデル節であり、本モジュールの定数はその値を写すのみである。実施回数は
+ *   durable な状態には置かず、再開をまたいで引き継がない
+ *
  * 新しい結果状態・新しい品質ゲートを追加しない。判定値は既存の実行結果 4状態
  * （pass / blocked / failed / delegation-unavailable）と対象観測状態のみで
  * 表現する。
@@ -118,6 +125,50 @@ export function canDispatchNewExecution(
     return {
       allowed: false,
       reason: "影響する合意変更が下流消費成果物へ反映され読み戻しが確認されるまで、旧実行契約に基づく新規 dispatch を行わない",
+    };
+  }
+  return { allowed: true };
+}
+
+/**
+ * コンフリクト解消 Level 2 の case-run 再委譲の回数上限。
+ *
+ * 値の所有者は case-auto Design のコンフリクト解消モデル節であり、
+ * 本定数はその値を写すのみである。元の並列実行は含まず、Level 2 での
+ * 再委譲の実施回数を数える。
+ */
+export const MAX_CONFLICT_REDELEGATIONS = 2;
+
+/** Level 2 再委譲の投入可否判定の入力。 */
+export interface Level2RedelegationInput {
+  /**
+   * 当該実行内で既に実施した Level 2 再委譲の回数（元の並列実行は含まない）。
+   * 当該実行内のローカルな再試行カウンタで数え、durable な状態には置かず、
+   * 再開をまたいで引き継がない。
+   */
+  attemptsMade: number;
+}
+
+/**
+ * コンフリクト解消 Level 2 の再委譲の投入可否判定。
+ *
+ * 実施回数が上限未満の間は投入を許可し、上限に達した場合は不許可として
+ * 呼出側へ Level 3 への移行を返す。実施回数は当該実行内のローカルな
+ * 再試行カウンタであり、Issue コメント等の durable な記録に計上しない。
+ */
+export function canRedelegateLevel2(
+  input: Level2RedelegationInput,
+): { allowed: boolean; reason?: string } {
+  if (!Number.isSafeInteger(input.attemptsMade) || input.attemptsMade < 0) {
+    return {
+      allowed: false,
+      reason: "level2-attempts-invalid:実施回数は 0 以上の整数で渡すこと",
+    };
+  }
+  if (input.attemptsMade >= MAX_CONFLICT_REDELEGATIONS) {
+    return {
+      allowed: false,
+      reason: `level2-limit-reached:コンフリクト解消 Level 2 の再委譲は上限（${MAX_CONFLICT_REDELEGATIONS}回）に達したため投入せず Level 3 へ進む（上限の値は Design が所有）`,
     };
   }
   return { allowed: true };

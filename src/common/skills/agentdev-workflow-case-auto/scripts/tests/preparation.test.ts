@@ -1,8 +1,11 @@
+import { spawnSync } from "node:child_process";
+import * as path from "path";
 import { expect, test } from "bun:test";
 import {
   planNextDispatch, verifyPreparation,
   type DispatchSnapshot, type Preparation, type PreparationReceipt, type RunningTask,
 } from "../src/preparation.ts";
+import { canRedelegateLevel2 } from "../src/wave-gate.ts";
 
 const base = "a".repeat(40);
 const next = "b".repeat(40);
@@ -87,4 +90,19 @@ test("adopts only scoped, verified receipts and rechecks a moved base", () => {
     baseChangedPaths: ["src/shared/interface.ts"] })).toBe(false);
   expect(verifyPreparation(preparation, { ...receipt, officialBaseSha: next,
     baseChangedPaths: ["src/predecessor/index.ts"] })).toBe(true);
+});
+
+test("level2 entry returns the admission decision matching the pure gate", () => {
+  const run = (attemptsMade: number): { allowed: boolean; reason?: string } => {
+    const proc = spawnSync(process.execPath, ["src/preparation.ts", "level2"], {
+      cwd: path.join(import.meta.dir, ".."),
+      input: JSON.stringify({ attemptsMade }),
+      encoding: "utf8",
+    });
+    if (proc.status !== 0) throw new Error(proc.stderr || `level2 entry exited ${proc.status}`);
+    return JSON.parse(proc.stdout);
+  };
+  for (const attemptsMade of [0, 1, 2, 3]) {
+    expect(run(attemptsMade)).toEqual(canRedelegateLevel2({ attemptsMade }));
+  }
 });

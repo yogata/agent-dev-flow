@@ -26,16 +26,14 @@ implementation:
   # backlog-auto 配下の REQ-125-012/013/016 implementation 対応は、references 統合
   # （Issue #4434）により自コンポーネント sidecar
   # （traceability/agentdev-workflow-backlog-auto.yaml）へ単一化した。
+  # case-auto references 配下の implementation 対応（completion-report.md の
+  # REQ-125-012/016 を含む）は、REQ-034-031 の登録（Issue #4470）に伴い
+  # traceability/agentdev-workflow-case-auto.yaml へ単一化した
+  # （artifact × role の宣言は単一情報源）。
 
-
-
-  src/common/skills/agentdev-workflow-case-auto/references/completion-report.md:
-    - REQ-125-012
-    - REQ-125-016
   src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md:
     - REQ-125-012
     - REQ-125-016
-
 
 
 
