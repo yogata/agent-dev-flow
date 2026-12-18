@@ -148,12 +148,13 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 | (1) 工程結果 | 全工程（case-open / case-ready / case-revise / case-run / case-close）の pass/warn/fail | pass / warn / fail |
 | (2) artifact_action 適用結果 | case-ready / case-revise の action id ごとの適用結果 | applied / skipped / failed / no-op |
 | (3) 定義適用工程の完了状態 | (1)(2) の組み合わせから導出 | 定義適用完了 / 警告付き工程完了 / 定義適用未完了 |
-| (4) OU ライフサイクル完了状態 | case-open（Issue 作成）、case-run（PR 作成）、case-close（PR マージ、Issue クローズ）の各成否 | 各ライフサイクル事象ごとに完了 / 未完了 |
+| (4) OU ライフサイクル完了状態 | case-open（Issue 作成）、case-run（PR 作成）、case-close（PR マージ、Issue クローズ）の各成否 | 各ライフサイクル事象ごとに完了 / 未完了 / 非適用（完了経路 `verify` の OU の PR 作成・PR マージ） |
 
 集約規則:
 
 - (3) の導出: 全必須 action が applied または正当な no-op で工程結果 (1) が pass なら定義適用完了、同条件で (1) が warn なら警告付き工程完了とする。warn を pass へ変換しない。必須 action に skipped または failed が1件以上ある場合は定義適用未完了とし、定義適用完了または警告付き工程完了と報告しない。正当な no-op は case-ready / case-revise の contract が対象外と判定した action 不実施を指す。正当な理由なく必須 action を飛ばした場合は skipped とする。
 - (4) の OU ライフサイクル完了状態は (3) と独立して扱う。(3) が定義適用完了または警告付き工程完了でも、case-open（Issue 作成）が未実行なら OU ライフサイクルは未完了と報告する。
+- 完了経路が `verify` の OU では、PR 作成と PR マージを非適用として報告し、非適用を未完了に数えない。非適用は報告の区分であり、品質ゲートや検証の必須項目を減らさない。
 - Phase 0 と OU 完了の分離: Phase 0 成功（(3) の定義適用完了/警告付き工程完了）と OU 完了（(4) の全ライフサイクル事象完了）を別々に報告する。一方を他方へすり替えて報告しない。
 - warn 変換禁止: (1) が warn の工程を pass として集約しない。完了報告には warn を warn のまま残す。
 - 完了報告（停止時フォーマットを含む）には4次元を工程別・action id 別・ライフサイクル事象別に列挙する。実行定義は Workflow Skill（`agentdev-workflow-case-auto`）の「結果状態の4次元集約（REQ-034-031）」および「結果状態の4次元報告（REQ-034-031）」を正とする。
@@ -163,9 +164,10 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 詳細は references/parallel-orchestration.md を参照（遅延読み込み）。
 
 共有 active Issue task 数の上限（現行 5）と stage 3 の委譲起動間隔（10 秒）の値は本 Design が所有し（DEC-075 決定2。runtime 制御としての位置づけは runtime-execution-model の「runtime 制御ループ」節）、投入制御の Script（slot_queue、preparation）が強制する。stage 3 の委譲では、配布スキルの本文は Script が返す 1 件を起動する指示と停止条件のみを持つ。stage 1（case-open・case-revise の委譲）・stage 2（case-ready の委譲）・stage 4（case-close の委譲）の各委譲は background で起動し、起動が成立したことを受けてから次の委譲を起動する（1 つの委譲の完了を次の委譲の起動の前提にしない。stage 間の fan-in は変えない）。数値による起動間隔は設けない。この起動方法は REQ-125-003 のモデル提供者への瞬間的な起動集中の抑制と待機だけの往復の排除を満たす（整合の説明は runtime-execution-model「runtime 制御ループ」節）。
-## 子 task 中断回復パス（REQ-002）
+## 子 task 中断回復パス（REQ-034-029、REQ-034-051、REQ-034-052、REQ-034-053）
 
 詳細は references/task-recovery.md を参照（遅延読み込み）。
+
 ## 工程別タイムスタンプ計測と対象別・stage 別観測証跡（L1: case-auto）（REQ-003-028、REQ-034-045）
 
 詳細は references/observability-and-commit-scope.md を参照（遅延読み込み）。
