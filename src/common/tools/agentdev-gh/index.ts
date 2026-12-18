@@ -4,8 +4,8 @@
 // 操作スペック（specs-issue.ts / specs-pr.ts）を単一の Tool 定義へ接続する。
 // ツール名・公開単位の詳細は Design `custom-tool-contracts.md` の所有事項である。
 //
-// gh CLI への具体的な実装（GhRunner 実装、harness への tool 登録配線）は
-// GitHub I/O 移管の後続 Issue が本構造を再利用して接続する。
+// gh CLI への具体的な実装（GhRunner 実装）は `runner-cli.ts` が、harness への tool 登録配線は
+// 各ホストの登録単位（OpenCode plugin・Senpi registration）が、本構造を再利用して接続する。
 
 
 import {

@@ -70,9 +70,9 @@ learning 分岐は `agentdev-workflow-case-run` の intake/learning 境界判定
 1. `.agentdev/backlog/intake/promoted/` が存在しない場合は作成する。
 2. ファイル名は `YYYY-MM-DD-{topic-slug}.md` とする。
 元 item 名を維持するか、束ねた内容に応じた名前にする。
-3. 採用 item の元 inbox item は削除する（`.agentdev/backlog/intake/archive/promoted/` への移動を廃止）。
+3. 採用 item の元 inbox item は削除する（`.agentdev/backlog/intake/archive/promoted/` への移動は行わない）。
 4. 保留 item は `.agentdev/backlog/intake/inbox/` に残す。
-5. 却下 item は即時削除する（`.agentdev/backlog/intake/archive/rejected/` への移動を廃止）。
+5. 却下 item は即時削除する（`.agentdev/backlog/intake/archive/rejected/` への移動は行わない）。
 reject 時の commit message に却下理由を含める（監査証跡の補強）。
 
 ## Git 永続化

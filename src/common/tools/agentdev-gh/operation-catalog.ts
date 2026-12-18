@@ -66,7 +66,7 @@ function f(
   return { name, required, type, ...(enumValues !== undefined ? { enumValues } : {}) };
 }
 
-// 操作群ごとの not-a-record 様式（現行の specs 実装の構造化エラーを原本へ移管）。
+// 操作群ごとの not-a-record 様式（required field ごとの構造化エラー）。
 const nonRecordFor = (operation: string, field: string): NonRecordOutcome => ({
   field,
   detail: `required field '${field}' is missing for ${operation}`,

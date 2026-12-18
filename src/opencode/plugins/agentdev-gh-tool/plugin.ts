@@ -35,7 +35,7 @@ import {
 import type { CloseAcceptanceIo } from "../../../common/tools/agentdev-gh/close-acceptance.ts";
 import type { GhRunner } from "../../../common/tools/agentdev-gh/runner.ts";
 
-// 公開名・公開型は旧 plugin 定義名のまま維持（既存の参照・テスト互換）。
+// 公開名・公開型は plugin の公開名として維持する（既存の参照・テスト互換）。
 export { AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA as REQUEST_PROPERTY_SCHEMA } from "../../../common/tools/agentdev-gh/public-schema.ts";
 export type { RepoResolution, RepoResolveDiagnostics } from "../../../common/tools/agentdev-gh/repo-resolution.ts";
 

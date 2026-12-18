@@ -115,9 +115,9 @@
 
 ### Procedure
 
-1. 採用 item の元 inbox item を削除する（`.agentdev/backlog/intake/archive/promoted/` への移動は廃止）
+1. 採用 item の元 inbox item を削除する（`.agentdev/backlog/intake/archive/promoted/` への移動は行わない）
 2. 保留 item は `.agentdev/backlog/intake/inbox/` に残す
-3. 却下 item は即時削除する（`.agentdev/backlog/intake/archive/rejected/` への移動は廃止）
+3. 却下 item は即時削除する（`.agentdev/backlog/intake/archive/rejected/` への移動は行わない）
 4. `git pull --ff-only` を実行する。失敗時は構造化エラーメッセージを表示して停止する（自動解消しない）
 5. `git diff --name-only` で `.agentdev/backlog/intake/` 配下の変更ファイルを確認する。変更なしの場合は commit/push せず完了報告で「変更なし」と報告する
 6. `git add` は `.agentdev/backlog/intake/` 配下の変更ファイルを対象とする（明示パス指定）
