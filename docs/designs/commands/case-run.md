@@ -96,20 +96,21 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ### 実行担当サブエージェント委譲フェーズ
 
-- 実行担当サブエージェント起動（adapter protocol: `agentdev-workflow-case-run`）（v2:ADR-0128, REQ-034-015/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-002-002）
+- 実行担当サブエージェント起動（adapter protocol: `agentdev-workflow-case-run`）（v2:ADR-0128, REQ-034-015/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-011-018）
  - 委譲プロンプト: 実行 command を prompt 内で指定（command の具体名は AGENTS.md 参照）
- - 実行担当サブエージェント責務: 委譲 prompt 内で指定された command による目標分解、observable evidence 要求、品質ゲート（code review + QA review + gate review）、test strategy 項目の test-fix ループ（各項目ごとの検証、不合格時処置（fix-and-reverify / record-in-findings）、全項目処理までの反復、REQ-031-009）
- - 委譲起動失敗、異常終了時の扱い: 即 `failed` とせず**実装完了、検証未完了**として扱う（REQ-031-004）。委譲起動不能の場合は `delegation-unavailable` として報告する（REQ-002-003/004）
+ - 実行担当サブエージェント責務: 委譲 prompt 内で指定された command による目標分解、observable evidence 要求、品質ゲート（code review + QA review + gate review）、test strategy 項目の test-fix ループ（各項目ごとの検証、不合格時処置（fix-and-reverify / record-in-findings）、全項目処理までの反復、REQ-031-008）
+ - 委譲起動失敗・異常終了・応答途絶時の扱い: 即 `failed` と確定せず、durable state（worktree の git 状態、PR の存在、Issue コメント）による状態分類に従う（REQ-031-030）。PR、worktree、Issue コメント、Issue 状態のいずれかを観測できない対象と稼働中または稼働状態不明の対象は観測不能・帰属不明として再起動せず、正規完了条件と最終 HEAD に対応する独立照合済みの子完了は維持する。Issue が closed の対象は成功とせず、成果・受入・記録・後片付けを個別に照合する。commit や未コミット変更の帰属が確認できない対象は観測不能・帰属不明として再委譲も回復代行もしない。成果物が実在し確定記録（blocked、failed、delegation-unavailable）もある対象は矛盾として観測不能・帰属不明とし、照合の結果を確認するまで実行枠を保持する。成果物が実在する対象は再実行せずに成果物の照合と回収を行い（REQ-034-053）、確定記録（blocked、failed、delegation-unavailable）のある対象は後続不能確定として修復と再開条件の確認まで再委譲も回復代行もしない。実変更残存は case-auto 親ループの状態別回復（REQ-034-029、REQ-034-051、REQ-034-052）へ渡し、実行未試行は background で再委譲する。当該実行で再委譲の起動が成立しなかった対象は、委譲起動不能時の扱いの再試行計上契約に基づき `delegation-unavailable` として再開可能な停止報告へ確定する（REQ-031-030、REQ-034-028）
  - 委譲起動手段が制限された harness での起動不能時経路（REQ-031-033）: 実行担当の接合を起動できない場合、直ちに delegation-unavailable と判断せず、能力検出→接合形態の決定（委譲実行者によるプロセス内直接実装と、result 4状態・3点ゲート・PR 本文 SSoT の契約 self-apply）→記録の経路に従う。本経路は起動前の事前判定であり、上記の起動後の事後処理規定と排他的でなく接続する。接合形態決定の実行詳細は adapter skill reference（harness-delegation.md）が所有し、配布 SKILL（`agentdev-workflow-case-run` SKILL.md）の委譲契約自体は変更しない（REQ-031-007、起動手段は harness 責務）
  - case-run が直接行わない（実行担当サブエージェント責務）: work plan生成、実装実行、TDD、乖離検出（QG-3）、specs更新、関連ドキュメント整合性確認、ローカル検証、PR本文作成、PR作成、デプロイ検証
  - PR URL 受領: 実行担当サブエージェントが直接 PR 作成し PR URL を委譲 result として返却
  - Findings / Capture 候補: 実行担当サブエージェントが PR 本文の `## Findings / Capture候補` に記録
  - Design確定候補: 実行担当サブエージェントが PR 本文の `## Design確定候補` セクションに記録（v2:ADR-0123 Decision #4, REQ-001-015）
 - 実行担当サブエージェント result 処理（`agentdev-workflow-case-run` result 契約の4状態のいずれかを処理）
- - completed-pr: 実装完了、PR作成済み。PR番号を受け取りクリーンアップフェーズへ
+ - completed-pr: 実装完了、PR作成済み。完了経路 `pr` を伴う。commit hash・PR URL を受け取り、PR が durable state に実在することを読み取り専用の確認で確かめてからクリーンアップフェーズへ進む。PR の実在を確認できない場合は completed-pr として受理しない（REQ-031-029、REQ-031-030）
+  - completed-pr（完了経路 `verify`）: verify-only closure。PR を作成せず、SSoT コメントを必須項目として受理し、検証証跡を case-close へ引き渡す（REQ-031-028、REQ-031-029）
  - blocked: 回答可能な blocker。詳細本文は Issue コメントに SSoT として記録済み
  - failed: repository context で回答不能な blocker。詳細本文は Issue コメントに構造化して記録済み
-  - delegation-unavailable: 実行インフラが委譲を起動できなかった状態。実行未試行のため `pending` に戻す（REQ-002-004）
+ - delegation-unavailable: 実行インフラが委譲を起動できなかった状態。実行未試行のため `pending` に戻す（REQ-035-004）
 
 ### case-run gate 意味論（前置 gate と最終 gate）
 
@@ -208,7 +209,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 - result が blocked の場合（回答可能な blocker。詳細は Issue コメント SSoT。ユーザー判断待ちとして停止、Root Case 指定による正規再開経路）。
 - result が failed の場合（repository context で回答不能な blocker。詳細は Issue コメント SSoT）。
-- result が delegation-unavailable の場合（実行未試行のため Issue を `pending` に戻す、REQ-002-004）。
+- result が delegation-unavailable の場合（実行未試行のため Issue を `pending` に戻す、REQ-035-004）。
 - 前工程からの引き継ぎ停止判定（`agentdev_handoff: true`）検出時（実装開始せず停止する）。
 - worktree precondition gate 失敗時（worktree、ブランチ未作成なら実行担当サブエージェントを起動しない）。
 - 完了条件の不足、曖昧さ、矛盾、実現不能の検出時（自律補完せず blocked とする。execution contract 消費境界参照）。

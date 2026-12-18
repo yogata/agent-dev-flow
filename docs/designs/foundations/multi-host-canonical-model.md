@@ -48,6 +48,7 @@ ADF 共通原本（src/common/）とホスト別接続領域（src/opencode/、s
 - Codex・Antigravity を選択した導入では、command 本文、Skill 探索の共通 lib、agentdev_gh の engine と gh 用 runner、ホスト接続領域の adapter も、導入先リポジトリの .agents/agentdev/（AgentDevFlow が所有する配置先。共有スキルの配置先 .agents/skills/ とは別の領域）配下へ原本の src/ と同じ相対構造（common/ と codex/・antigravity/ を兄弟とする構成）で配置する。ホスト接続領域のモジュールはこの配下で相対 import を解決し、展開元のリポジトリと OpenCode の配置先に依存しない。Skill 探索の adapter は command 本文の root を展開元リポジトリの src/common/commands/agentdev に固定せず、導入先の .agents/agentdev/common/commands/agentdev から解決する。チェックアウト版では管理リンクで配置する。
 - 共通原本への投影は同一 ADF 版に整合させる。ホスト別の管理範囲を分離し、片方の更新・除去は他方を壊さない。repo-local 資産（.agentdev/extensions/**）とユーザー設定（AGENTS.md の harness 選定記述等）を書込み対象から保護する。再実行は冪等とし、不要な登録を増やさない。
 - CLI 未導入でも配置可能とし、配置検査と実行環境の診断を区別する。OmO 版は診断・互換確認にのみ使用する。
+- 投影の編集境界は次の4点とする。(1) 利用プロジェクトでは、すべての投影を直接編集しない。(2) ジャンクション投影は自己ホスト開発でも編集しない（原本である src/ 配下のみを編集する）。(3) copy 投影は、原本を変更する自己ホストの Case だけが、原本と同一内容を同じ変更内で写し取り、投影を独自には編集しない（作業用 worktree でも同じ変更内で写し取る。全量整合性検査の pre-push が worktree root で IR-016 を検査するため）。(4) merge 後の main での同期は逸脱の修復用とする。
 
 ## バックエンド×ホスト接続構成
 

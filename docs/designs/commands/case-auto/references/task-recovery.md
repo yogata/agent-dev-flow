@@ -7,11 +7,13 @@ updated: "2026-11-27"
 
 <!-- 親: docs/designs/commands/case-auto.md から参照される詳細仕様（遅延読み込み）。 -->
 
+<!-- ADF-COVERS(design): REQ-034-051, REQ-034-052, REQ-034-053 -->
+
 # 子 task 中断回復パス
 
-## 子 task 中断回復パス（REQ-002）
+## 子 task 中断回復パス（REQ-034-029、REQ-034-051、REQ-034-052、REQ-034-053）
 
-case-auto が Phase 2（case-run インライン実行）で起動した子 task の bg task が破棄された場合、case-auto 親ループが当該子 task の状態を回復する。
+case-auto が stage 3（case-run インライン実行）で起動した子 task の bg task が破棄された場合、case-auto 親ループが当該子 task の状態を回復する。
 
 ### 同一 Root の自動再開
 
@@ -35,15 +37,15 @@ case-auto が Phase 2（case-run インライン実行）で起動した子 task
 
 ### 中断検知と状態分類
 
-case-auto が子 task の bg task 破棄を検知した場合、当該子 task の worktree で `git status` を実行し、以下の3状態のいずれかに分類する。
+case-auto が子 task の bg task 破棄を検知した場合、子 task の durable state（worktree の git 状態、PR の存在、Issue コメント）から、case-auto の Script の再開点決定（real-state.ts の classifyResumePoint）と同じ順序で次の処理を判定する。PR、worktree、Issue コメント、Issue 状態のいずれかを観測できない対象と稼働中または稼働状態不明の対象は観測不能・帰属不明（result-unknown）とし、当該子の枠を保持して同じ対象を再起動しない。正規完了条件と最終 HEAD に対応する独立照合済みの子完了は成果物実在（completed-saved）として維持する。Issue が closed の対象は成功とせず、成果・受入・記録・後片付けを個別に照合する（成果物実在）。commit や未コミット変更の帰属が確認できない対象は観測不能・帰属不明とし、(a) (b) のいずれにも分類せず、再実行も強制 commit もしない。PR が実在し確定記録（blocked、failed、delegation-unavailable）もある対象は矛盾として観測不能・帰属不明とし、照合の結果を確認するまで実行枠を保持する。PR が実在する対象は応答の欠落や異常の有無にかかわらず実行を再委譲せず、最終 HEAD と対応する検証証跡を照合して成果物を回収する（成果物実在。REQ-034-053）。確定記録のある対象は後続不能確定（failed）とし、修復と再開条件の確認まで再委譲も回復代行もしない。PR が実在せず、確定記録もない対象は当該子 task の worktree で `git status` を実行し、以下の3状態のいずれかに分類する。
 
 | 状態 | 判定条件 |
 |---|---|
-| (a) commit 済み、PR 未作成 | commit 履歴があるが PR が未作成 |
-| (b) 未コミット変更あり | worktree に未コミット変更が残留 |
-| (c) クリーン | commit 履歴も未コミット変更もない |
+| (a) commit 済み、PR 未作成 | base からの commit があり、未コミット変更はない（commit の帰属が確認できる場合に限る） |
+| (b) 未コミット変更あり | 未コミット変更が worktree に残留する（commit 済みでもこちらを優先する） |
+| (c) クリーン（実行未試行） | commit 履歴も未コミット変更もない |
 
-状態 (c) クリーンの場合は回復対象がないため回復処理をスキップし、当該子 task を pending へ戻す（REQ-002-004 準拠）。
+状態 (c) クリーンの場合は回復対象がないため回復処理をスキップし、当該子 task を pending へ戻す（REQ-035-004 準拠）。
 状態 (a) (b) はそれぞれ後述の回復手順へ進む。
 
 ### 状態 (a) の回復（commit 済み、PR 未作成）
@@ -53,23 +55,25 @@ case-auto 親ループが当該 worktree で回復処理を代行する。
 1. `git rebase origin/main` で最新の main へ追従する（必要時）。rebase で解消できないコンフリクトは [parallel-orchestration.md](parallel-orchestration.md)「コンフリクト解消モデル」節へ委譲する
 2. `git push` でリモートへ反映する
 3. PR 作成を代行する。PR の base branch、タイトル、本文は子 task の Issue に紐づく情報（Issue 番号、Issue タイトル、受け入れ条件、work_type）から生成する。子 task の Issue タイトルは Issue タイトル記述規則（`workflows/issue-title-policy` Design）適用済みの表示用タイトルである。PR タイトル自体は Conventional Commits 形式であり Issue タイトル記述規則 Design の対象外であるため、生成時に書式を複製せず Issue タイトルを入力として参照する
-4. 作成した PR 番号を子 task の result に `completed-pr` として記録する
+4. 作成した PR の URL と commit hash を子 task の result に `completed-pr` として記録する
 5. 通常の case-close フローへ合流させる
 
-回復時の PR 作成代行は case-auto 親ループが担い、子 task は追加の委譲を起動しない。
+回復時の PR 作成代行は case-auto 親ループが担い、PR 本文に回復代行の旨を記録する。子 task で実行（実装）の再委譲を起こさない（REQ-034-052）。
 
 ### 状態 (b) の回復（未コミット変更あり）
 
 未コミット変更の帰属は安全上の懸念となるため、変更内容の作業意図整合確認ステップを必須とする。
 
-1. worktree の変更内容（`git diff`、`git status`）を確認する
-2. 変更内容が子 task の case-run 作業意図（Issue の受け入れ条件、実装計画）と整合するかを確認する
-3. 整合確認ができた場合のみ、commit、push、PR 作成を代行する（PR 生成情報の Issue 紐づけは状態 (a) と同じ）
-4. 整合確認できない場合（別 Issue 由来の変更混入、意図不明の変更等）は当該子 task を `blocked` とし、停止理由を「未コミット変更の帰属不明」（REQ-006-108）として報告する
+1. 親が `git status` で変更ファイルの集合を取る（軽量な状態確認は一〜二回のコマンドに限る）
+2. 親が変更ファイルの集合と子 task の case-run 作業意図（Issue の受け入れ条件、実装計画）とを照合し、整合するかを判断する
+3. 整合すると判断した場合、差分の読取と Issue の完了条件の各検証項目の検証を、実行担当から独立した書き込み禁止の検証委譲（`gate_check` 型）1 回で行う。検証には対象範囲外の変更（別 Issue 由来の変更）の検出を含める。テスト実行に伴う一時資材の作成と利用は、委譲時最小契約の副作用境界に具体名で列挙して許可する。親は検証スイートを直接実行しない
+4. 検証が成立した場合のみ、commit、push、PR 作成を代行する（PR 生成情報の Issue 紐づけは状態 (a) と同じ）
+5. 検証が不成立の場合（対象範囲外の変更が検出された場合は除く。当該場合は手順 6 に進む）は当該子 task を `blocked` とし、停止理由と再開情報を SSoT コメントに記録する。再開時は修復の確認後に実行を再委譲する（REQ-034-051）
+6. 作業意図と整合しない場合（別 Issue 由来の変更の混入を含む）、または帰属を確認できない場合は、blocked として確定させず観測不能・帰属不明（result-unknown）として扱う。再委譲も強制 commit もせず、終了確認まで実行枠を保持する。親ループが続行を断念する場合は、停止理由「未コミット変更の帰属不明」（REQ-034-022）を停止報告に含め、Issue には blocked の確定記録を残さない（REQ-034-051）
 
 安全のため、未確認の変更を強制 commit しない。
 強制 commit は帰属不明の変更を本流へ持ち込む原因となる。
 
 ### 回復後の再委譲形態（REQ-034-044）
 
-状態 (a)/(b) の親ループによる回復代行（REQ-034-029）は維持する。回復代行によらず子 task へ再委譲する場合（実行未試行判定時等）、再委譲の形態は同期実行によらず staggered background fan-out とし、並列性の回復を resume の反復で追求する（REQ-034-044、REQ-031-030、DEC-042）。background 再委譲の起動失敗が継続する場合は、Design が所有する再試行計上契約に基づき delegation-unavailable として再開可能な停止報告へ確定する。
+状態 (a)/(b) の親ループによる回復代行（REQ-034-029）は維持する。回復代行によらず子 task へ再委譲する場合（実行未試行判定時等）、再委譲の形態は同期実行によらず staggered background fan-out とし、並列性の回復を resume の反復で追求する（REQ-034-044、REQ-031-030、DEC-042）。background 再委譲の起動失敗が継続する場合は、委譲起動不能時の扱い（delegation-fallback.md）が所有する再試行計上契約に基づき delegation-unavailable として再開可能な停止報告へ確定する。
