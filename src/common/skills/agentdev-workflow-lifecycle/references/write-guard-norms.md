@@ -5,7 +5,7 @@
 ## 文章品質・書込み規約（反復規則の単一原本）
 
 本節は、case 系 workflow（agentdev-workflow-case-auto、case-open、case-ready、case-revise、case-run、case-close、workflow-issue）で適用する書込み guard の説明の本文の原本である。
-各 workflow の project extension rules に反復していた規則エントリは Phase B（extensions 抜本縮減）で除去され、本節が規則の唯一の実装点である。工程側 references は対象範囲と呼出条件のみを保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
+各 workflow の project extension rules に規則エントリを複製せず、本節が規則の唯一の実装点である。工程側 references は対象範囲と呼出条件のみを保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
 
 ### 書込み guard の拒否対象・許可対象
 

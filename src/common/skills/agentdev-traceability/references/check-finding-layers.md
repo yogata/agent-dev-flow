@@ -28,7 +28,7 @@ missing 系検出項目（`missing-design` / `missing-implementation` / `missing
 | corpus completeness | corpus 全体（全現行要件行） | advisory・fail-open | missing 系の計数を診断指標として数値追跡する。corpus の到達目標状態の診断に用い、lifecycle gate の判定には使用しない |
 
 - 完全性規則を規定する要件行群は corpus の到達目標状態を定め、lifecycle gate での判定対象（対象要件行 scope）はワークフロー統合側の要件行群が所有する。この区分の正は traceability-model Design「解釈 clause」節を参照する
-- corpus 債務方針: v4 移行期間の corpus 計数（missing-design・missing-implementation の既知債務）は診断指標として数値追跡し、是正評価は full validation（第13段）で行う。corpus 計数は lifecycle gate を阻害しない（traceability-model Design「corpus 債務方針」節）
+- corpus 債務方針: corpus 計数（missing-design・missing-implementation の既知債務）は診断指標として数値追跡し、是正評価は full validation で行う。corpus 計数は lifecycle gate を阻害しない（traceability-model Design「corpus 債務方針」節）
 - check を `--root` 指定のみで実行した場合の missing 系計数は corpus completeness（corpus 全体）の診断指標である。lifecycle gate の完全性判定は `--req` で対象要件行へ限定した実行で導出する（fail-closed）
 
 ## inline 宣言の役割タグと coverage 役割解釈の関係

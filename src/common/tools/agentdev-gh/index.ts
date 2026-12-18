@@ -19,7 +19,7 @@ import { ISSUE_OPERATION_SPECS, COMMENT_OPERATION_SPECS } from "./specs-issue.ts
 import { PR_OPERATION_SPECS } from "./specs-pr.ts";
 import { RELEASE_OPERATION_SPECS } from "./specs-release.ts";
 
-/** Tool の公開名。命名は Design の所有事項（仮確定、Design確定候補参照）。 */
+/** Tool の公開名。命名は Design の所有事項。 */
 export const AGENTDEV_GH_TOOL_NAME = "agentdev_gh";
 
 /** 操作ごとの入力説明（JSON Schema の description 相当の公開メタデータ）。 */
@@ -42,7 +42,7 @@ export const AGENTDEV_GH_PUBLIC_CONTRACTS: readonly OperationPublicContract[] =
 /**
  * Tool の説明（利用者への公開契約の要約）。
  * 両ホストの登録単位（OpenCode plugin・Senpi registration）が本原本を単一参照する
- * （B3-5e 配線整理。J-001 型のホスト別複製による更新漏れの再発防止構造）。
+ * （ホスト別複製による更新漏れの再発防止構造）。
  */
 export const AGENTDEV_GH_TOOL_DESCRIPTION =
   "Structured GitHub issue/PR operations with a verified operation contract. " +

@@ -5,7 +5,7 @@
 //（lib/command-write-interpreter.ts）で正準化し、gh WRITE 迂回検出の
 // 共通判定（src/common/guards/gh-write/）へ接続する。本モジュールは
 // Senpi ホストの plugin/hook 配線から消費される接続契約を提供する
-//（実配備の hook 形状は Wave 3 の全組合せ試験で確定する）。
+//（実配備の hook 形状は本 package の範囲外である）。
 //
 // fail-closed:
 //   - コマンド解釈の検査不能（command 引数の欠落・非 string・空文字列）: block

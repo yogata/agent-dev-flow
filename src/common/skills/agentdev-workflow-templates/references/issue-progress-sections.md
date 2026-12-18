@@ -29,10 +29,10 @@ Case Issue 本文テンプレートに、工程記録の「進行状況」「結
 - 完了判定は case-close 等の判定主体が完了条件と証拠を照合して確定し、実行の申告だけで完了扱いにしない。case-run は完了条件チェックボックスを更新しない
 - 本セクションは新規作成 Issue にのみ適用し、既存 Issue への遡及適用は行わない
 
-# review_dispositions の消費（Issue 本文への転記廃止）
+# review_dispositions の消費
 
 case-open / case-ready は draft-data の `review_dispositions` を Issue 本文へ全件転記しない。
 
 - 採用内容（accepted disposition）は実行契約の該当章（対象範囲、実現方針、完了条件の検証方法）へ反映する
 - 必要な採否理由（後から判断根拠を確認する必要があるもの）だけをコメントへ残す
-- review_dispositions の構造（id、disposition、reason_code、reason、evidence）の正は既存の正規所有先（artifact-contracts Design の参照文書 req-draft-output.md「req_draft 出力構造」節）のままとし、本変更でスキーマを変更しない。Issue 本文へ転記用の同型セクションを定義しない
+- review_dispositions の構造（id、disposition、reason_code、reason、evidence）の正は既存の正規所有先（artifact-contracts Design の参照文書 req-draft-output.md「req_draft 出力構造」節）のままとし、スキーマを変更しない。Issue 本文へ転記用の同型セクションを定義しない

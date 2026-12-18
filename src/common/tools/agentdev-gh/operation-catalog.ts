@@ -1,7 +1,7 @@
 // agentdev-gh Custom Tool の操作定義単一原本（操作一覧・副作用分類・共通入力検査）。
 //
 // Design `docs/designs/responsibilities/custom-tool-contracts.md`
-// 「対象操作の境界（初期セット）」節の一元化条項（B3-5c）に従い、
+// 「対象操作の境界（初期セット）」節の一元化条項に従い、
 // 操作名称、副作用分類（side-effect / read-only）、操作ごとの入力フィールド宣言
 // （許容フィールド、必須、型、enum 値域）を本モジュールの単一テーブルのみで所有する。
 // contracts.ts（操作カタログ・公開型）、public-schema.ts（公開スキーマの enum と

@@ -27,7 +27,7 @@ Issue 本文テンプレートは本文基本構造（目的、対象範囲・�
 
 ### コメントテンプレート
 
-着手・引き渡し・再開を契機とするコメントは生成せず、対応するテンプレート実体は廃止した。記録対象の正は `workflows/issue-lifecycle-records` Design「コメント種別と実装語彙」節である。
+着手・引き渡し・再開を契機とするコメントは生成せず、対応するテンプレート実体は持たない。記録対象の正は `workflows/issue-lifecycle-records` Design「コメント種別と実装語彙」節である。
 詳細は [comment-templates.md](references/comment-templates.md) を参照。
 
 ### 工程記録コメントテンプレート（Case Issue 記録契機）

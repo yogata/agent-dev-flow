@@ -181,7 +181,7 @@ function toLogicalLines(text: string): readonly string[] {
  *   行区切りの欠落）を拒否する
  * - 連結検出: newText が oldText（末尾の行末改行 1 個を除いた接頭辞）を保持し
  *   追加内容が空でない場合、追加内容は行頭から始まる（"\n" 直後である）ことを
- *   要求する。追加行が oldText の末尾行に連結された編集（Case #3779 の行区切り
+ *   要求する。追加行が oldText の末尾行に連結された編集（行区切り
  *   欠落の組立形状）を拒否する
  * 当該確認は適用後の受入検査（artifact_actions の verbatim 包含突合）を代替しない。
  */
