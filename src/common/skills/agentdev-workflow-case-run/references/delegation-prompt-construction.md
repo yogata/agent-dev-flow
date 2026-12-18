@@ -133,7 +133,7 @@ case-run は本テンプレート構造を維持し、result に含まれる回�
 
 ```markdown
 <delegation-contract-summary>
-- result 契約（4状態）: completed-pr（PR番号/ PR URL を伴う）/ blocked（回答可能な blocker）/ failed（回答不能な blocker）/ delegation-unavailable（実行未試行のため pending に戻す）。
+- result 契約（4状態）: completed-pr（commit hash・PR URL を伴う）/ blocked（回答可能な blocker）/ failed（回答不能な blocker）/ delegation-unavailable（実行未試行のため pending に戻す）。
 - 3点ゲート: 4状態のいずれか1状態と状態別必須欄（completed-pr は commit hash・PR URL、停止は理由と再開情報〔SSoT 記録先含む〕。開始前・途中の停止に PR URL・commit hash は要求しない）を含める。要約で完結した completed-pr は 3点の代替にならない。正: `agentdev-workflow-case-run` SKILL.md「Result 契約と3点ゲート」節
 - worktree 隔離: 引き渡された worktree root 配下でのみ作業（メインリポジトリ・他 worktree は編集禁止。検知時は停止し failed、Issue コメントに構造化記録）。
 - PR 本文の必須セクション: Refs（Issue 番号）、実行識別情報（adf_delegation へ委譲単位識別子を転記）、検証差分（実行工程 case-run の行ごとに観測証跡）、Findings / Capture候補、Design確定候補。

@@ -181,8 +181,8 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - 実行担当サブエージェント result 以外の状態扱い（`agentdev-workflow-case-run` result 契約に従う）
 - 完了条件チェックボックスの評価、更新（case-close QG-4 責務、`POL-completion-checkbox-single-writer`）
 - blocked / failed SSoT の一時会話コンテキスト、中間ファイル使用（Issue コメント、PR 本文が SSoT）
-- 外部実行ハーネス中間成果物の内部構造依存処理、検証（REQ-003-007）
-- 外部実行手段中間成果物の永続成果物扱い（REQ-003-007）
+- 外部実行ハーネス中間成果物の内部構造依存処理、検証（REQ-011-018）
+- 外部実行手段中間成果物の永続成果物扱い（REQ-003-004）
 - worktree 未作成時、メインリポジトリでの 実行担当サブエージェント起動（worktree precondition gate）
 - 実行担当サブエージェントへメインリポジトリパスを渡すこと（worktree root 相対パス指定）
 - Epic Wave 実行モードの Wave 処理の引き受け（1 Wave を超える処理、Wave 境界（PR マージ）、Wave 構成の読み取りと fan-out。Wave 実行制御は case-auto stage 3 が単一所有し、Wave 境界（PR マージ）は case-close へ委譲）
