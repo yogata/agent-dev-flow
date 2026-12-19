@@ -1,5 +1,5 @@
 /**
- * REQ番号採番スクリプト（「Script 所有権と委譲契約」に基づく本 skill 正規所有）。
+ * REQ番号採番スクリプト（artifact-contracts Design「Script 所有権と委譲契約」に基づく本 skill 正規所有）。
  *
  * 既発行番号を現行ファイル群と Git 履歴（--all、削除・改名・移動済みを含む）の
  * 両方から確認し、採番対象集合（numbering-policy「新規採番」の和集合）の最大番号
