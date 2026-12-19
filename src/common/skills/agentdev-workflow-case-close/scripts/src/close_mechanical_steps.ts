@@ -752,10 +752,10 @@ export function extractCompletionCheckboxes(
 /**
  * 正規完了条件の個別識別子（条件本文と本文内位置の両方から決定的に導出）。
  * 判定入力（ConditionVerdict.conditionId）との対応付けはこの識別子で行い、
- * 条件数の突合だけでは個別対応しない（A-12）。識別子は本文の文言・位置の
+ * 条件数の突合だけでは個別対応しない。識別子は本文の文言・位置の
  * いずれかが変われば変わるため、変更前の完了条件へ紐付いた判定（stale 判定）は
  * 現行の識別子集合に現れず、受入側で拒否される。恒久台帳は設けない
- * （A-12 固定制約。識別子は常に正規本文から再導出可能）。
+ * （固定制約。識別子は常に正規本文から再導出可能）。
  */
 export function deriveCompletionConditionId(text: string, line: number): string {
   const digest = createHash("sha256").update(`${line}\u0000${text}`, "utf8").digest("hex");

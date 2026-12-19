@@ -38,4 +38,4 @@ missing 系検出項目（`missing-design` / `missing-implementation` / `missing
 - **役割タグ → 役割の対応**: design 役割タグ付き inline 宣言は design 役割の対応関係、implementation 役割タグ付きは implementation 役割、verification 役割タグ付きは verification 役割として coverage の役割付き対応関係に帰属する。coverage `--req` の出力（`relations`、`counts`）では、inline 宣言由来の対応はこの役割で分類されて返る
 - **decision 役割に対応するタグは inline 宣言に通常存在しない**: Decision 対応は対応完全性規則の任意役割であり、Decision 文書からの対応付けは sidecar 側の `decision` セクションまたは Design 文書内の Decision 参照から解釈される（inline タグの欠如は decision 対応の欠落を意味しない。Decision 対応はどの検出項目にも計上されない）
 - **coverage 実装の役割解釈仕様は現状正**: 本節は現行 coverage 実装の解釈を説明するものであり、実装仕様の変更を要求しない。coverage は advisory・fail-open であり、対応完全性の完了条件判定は check の責務（本reference「completeness の 2 層解釈」節）
-- **タグ形式の原本**: inline 宣言の書式と配置規約の正は ADF v4 Traceability モデル Design（traceability-model）と `agentdev-traceability` Design である。形式違反は check の `malformed-declarations` として検出される
+- **タグ形式の原本**: inline 宣言の書式と配置規約の正は traceability-model Design と `agentdev-traceability` Design である。形式違反は check の `malformed-declarations` として検出される

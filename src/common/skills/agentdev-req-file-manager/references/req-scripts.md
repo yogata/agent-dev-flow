@@ -4,7 +4,7 @@ REQファイル管理の決定的処理 scripts の I/O 契約、スクリプト
 
 ## Scripts（決定的処理）
 
-`scripts/` 配下の決定的スクリプトが、本スキルが規定する REQ/Decision 採番、要件行 ID 採番を機械的に実行する（design-principles.md 第5節「Script は決定的でテスト可能な処理を担う」、「Script 所有権と委譲契約」）。
+`scripts/` 配下の決定的スクリプトが、本スキルが規定する REQ/Decision 採番、要件行 ID 採番を機械的に実行する（design-principles.md 第5節、「Script 所有権と委譲契約」）。
 LLM 推論で実行していた決定的処理をスクリプトへ委譲することで、番号の重複、欠番埋めを確実に防止する。
 
 配置先: `.agents/skills/agentdev-req-file-manager/scripts/`（REQ/Decision 固有採番）。

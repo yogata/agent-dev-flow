@@ -3,7 +3,7 @@
 case-run STEP-S3 で実施する、実装作業開始前の入力妥当性検査。
 QG-3 本体（case-run STEP-S4 委譲先が実施する PR 作成直前ゲート）とは順序依存を持たない独立した前置検査であり、QG-3 deviation 分類（spec-bug 等）運用と QG-3 本体の実施要否を変更しない。
 
-## v4 Quality モデルへの接続
+## Quality モデルへの接続
 
 本検査は工程内 deterministic 検査であり、lifecycle 級 semantic Gate（QG-1〜QG-4）とは区別され、QG 番号は付与されない。targeted docs guard と同クラスの陳腐化検出に位置づく。
 Gate を checker / test / Skill の別名として増殖させない。

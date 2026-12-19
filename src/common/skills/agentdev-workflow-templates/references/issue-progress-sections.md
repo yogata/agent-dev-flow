@@ -2,7 +2,7 @@
 title: Case Issue 工程記録テンプレート（進行状況・結果セクション）と review_dispositions 消費
 ---
 
-<!-- 親: agentdev-workflow-templates SKILL.md「Case Issue 工程記録テンプレート」節と「review_dispositions の消費」節から参照される詳細仕様（遅延読み込み）。 -->
+<!-- 親: agentdev-workflow-templates SKILL.md「Case Issue 工程記録テンプレート」節から参照される詳細仕様（遅延読み込み）。 -->
 
 # Case Issue 工程記録テンプレート（進行状況・結果セクション）
 
