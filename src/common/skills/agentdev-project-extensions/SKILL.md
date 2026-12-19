@@ -31,8 +31,7 @@ extension は以下の配置を持つ。
 .agentdev/extensions/skills/{capability-skill-name}.yaml
 ```
 
-旧配置 `.agentdev/extensions/commands/**` は廃止済みである。
-runtime は旧配置を後方互換で読まない。
+`.agentdev/extensions/commands/**` は配置対象外であり、runtime は読まない。
 
 ## Extension kind enum（公式）
 
@@ -45,7 +44,7 @@ Extension 種別は以下の3値のみを machine-readable `kind` literal とし
 | `capability-skill-extension` | Capability Skill Extension | `.agentdev/extensions/skills/{capability-skill-name}.yaml` |
 
 上記3値以外の `kind` はすべて無効値である。
-旧 kind（`command-extension` / `skill-extension`）は完全廃止済みであり、検出時は migration-required として停止する。
+`command-extension` / `skill-extension` を検出した場合は migration-required として停止する。
 
 ### id binding
 

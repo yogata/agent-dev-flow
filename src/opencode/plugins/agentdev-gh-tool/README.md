@@ -1,6 +1,6 @@
 # agentdev-gh-tool（Plugin / Custom Tool 登録）
 
-Custom Tool `agentdev_gh` を OpenCode の実行時へ登録する ADF 汎用 Plugin（REQ-{NNNN}、REQ-{NNNN}、DEC-{NNN} 決定4）。
+Custom Tool `agentdev_gh` を OpenCode の実行時へ登録する ADF 汎用 Plugin。
 
 Plugin は登録の配線のみを担う。操作契約（入力、出力、保証、失敗時の意味）、fail-closed 実行ゲート、VERIFY（読み戻し照合）は Tool 本体（`src/common/tools/agentdev-gh/`）が所有する。
 

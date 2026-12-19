@@ -1,4 +1,4 @@
-// agentdev-gh Custom Tool の fail-closed 実行ゲート（決定6）。
+// agentdev-gh Custom Tool の fail-closed 実行ゲート。
 //
 // 全操作に共通する実行制御を所有する:
 //   1. preflight   : 設定解釈（config-uninterpretable）とパス解決（path-unresolvable）。

@@ -139,10 +139,6 @@ README 分類ビューの運用とステータス変更時の README 整合性�
 accepted status の Decision へ直接編集（UPDATE）を実施する場合、Design `agentdev-decision-file-manager` の「accepted Decision 直接編集チェックリスト」セクションに従い、以下の全てを満たすことを確認する（[accepted-decision-update-rules.md](accepted-decision-update-rules.md) 準拠）。
 本節は実行入口の要約であり、正規原本は Design とする。
 
-本チェックリストの見出し（`accepted Decision 直接編集チェックリスト`）は歴史的経緯により ADR という語を含まない `accepted Decision` 表記を採用する。
-これは本スキルが ADR から Decision へ移行した成果物であることによる。
-v2:ADR-* 形式の過去参照は原本 Design 側で保持する。
-
 ### 事前確認
 
 - [ ] 対象 Decision の frontmatter `status` が `accepted` である（現行 Decision であること、`superseded`/`deprecated` は対象外）

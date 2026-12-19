@@ -1,4 +1,4 @@
-// gh WRITE 迂回検出器（正規経路迂回防止、決定5）。
+// gh WRITE 迂回検出器（正規経路迂回防止）。
 //
 // Custom Tool（agentdev-gh 等）の正規経路を迂回する生 gh WRITE コマンドを
 // コマンド文字列から検出する純関数群。Plugin / Hook（tool.execute.before）が

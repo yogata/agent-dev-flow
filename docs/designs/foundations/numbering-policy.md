@@ -7,6 +7,7 @@ updated: 2026-12-19
 <!-- ADF-COVERS(implementation): REQ-001-008, REQ-001-009, REQ-001-013, REQ-001-042 -->
 <!-- ADF-COVERS(implementation): REQ-004-003 -->
 <!-- ADF-COVERS(implementation): REQ-001-070 -->
+<!-- ADF-COVERS(implementation): REQ-129-005, REQ-131-002, REQ-131-004 -->
 <!-- ADF-COVERS(design): REQ-001-070 -->
 <!-- ADF-COVERS(design): REQ-001-013 -->
 

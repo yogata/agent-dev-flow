@@ -38,8 +38,8 @@ Issue 本文、タイトルを書き込む操作（issue_create、issue_update�
 | フィールド | issue_create | issue_update | issue_list | 備考 |
 |---|---|---|---|---|
 | `role` | 受理（tracking / case） | **不受理**（unknown-field 失敗） | 受理（絞り込み論理軸） | role の設定は起票時のみ。既存 Issue の role は変更しない |
-| `kind` | **不受理**（unknown-field 失敗。本文標準構造の kind 項目として本文へ表現する） | **不受理**（unknown-field 失敗） | **不受理**（unknown-field 失敗） | kind の Tool 操作契約上の受理・導出・絞り込みは削減済み |
-| `trackingState` | **不受理**（unknown-field 失敗。起票時の状態は本文標準構造の状態保持節の初期値 起票 として本文へ生成する） | **不受理**（unknown-field 失敗。状態遷移は本文の状態保持節の更新として呼出側が行う。クローズは `issue_close` を使用） | **不受理**（unknown-field 失敗） | 追跡Issue状態の Tool 機械適用は廃止済み |
+| `kind` | **不受理**（unknown-field 失敗。本文標準構造の kind 項目として本文へ表現する） | **不受理**（unknown-field 失敗） | **不受理**（unknown-field 失敗） | kind の Tool 操作契約上の受理・導出・絞り込みは行わない |
+| `trackingState` | **不受理**（unknown-field 失敗。起票時の状態は本文標準構造の状態保持節の初期値 起票 として本文へ生成する） | **不受理**（unknown-field 失敗。状態遷移は本文の状態保持節の更新として呼出側が行う。クローズは `issue_close` を使用） | **不受理**（unknown-field 失敗） | 追跡Issue状態の Tool 機械適用は行わない |
 | `labels` | 必須（空配列も明示） | 省略時は追跡軸（role）ラベル維持 | tracking 論理軸写像入力専用 | Case Issue の work_type（maintenance 等）を通常ラベル（物理ラベル）として `labels` へ指定できる運用は任意であり、付与義務と起票時の既定付与は設けない |
 | `role` と `labels` の同時指定 | tracking のとき可 | 不可（`role` が不受理のため） | 可（tracking 軸） | `role: case` と `labels` の組み合わせは起票時に Case Issue の work_type を指定する形として受理される |
 
@@ -53,7 +53,7 @@ gh CLI による読取補完は、**ラベルフィルタなしの列挙**と**�
 
 ## 禁止事項
 
-- GitHub Issue 操作は Custom Tool `agentdev_gh` へ委譲（gh コマンド直接記述禁止、REQ）
+- GitHub Issue 操作は Custom Tool `agentdev_gh` へ委譲（gh コマンド直接記述禁止）
 - Issue番号を確認せずに後続操作へ進むこと禁止
 - Parent/Child リンクの片方向のみ確認して完了とすること禁止（双方向確認が必須）
 - Epic テーブル更新後に VERIFY 操作を省略すること禁止

@@ -40,13 +40,3 @@ REQ/Decision/Design の保存は内部 lifecycle の case-ready（初回確定�
 - [phase-transition.md](./phase-transition.md)
 - [migrate.md](./migrate.md)
 
-## 廃止コマンドの移行案内
-
-旧コマンドは v4 で公開コマンドから廃止され、alias は残さない。内部 lifecycle 段階として case-auto が駆動する。
-
-- `/agentdev/case-open` → `/agentdev/case-auto`（内部 lifecycle の case-open 段階が駆動）
-- `/agentdev/case-ready` → `/agentdev/case-auto`（内部 lifecycle の case-ready 段階が駆動）
-- `/agentdev/case-revise` → req-define で再合意後の `/agentdev/case-auto`（例外経路 case-revise → case-ready を解決）
-- `/agentdev/case-run` → `/agentdev/case-auto`（内部 lifecycle の case-run 段階が駆動）
-- `/agentdev/case-close` → `/agentdev/case-auto`（内部 lifecycle の case-close 段階が駆動）
-

@@ -25,7 +25,7 @@ Custom Tool（`agentdev_gh`）の Senpi（OmO Native）向け Tool 登録単位�
 
 - 本領域の `.ts` は `src/common/`（共通原本）と `node:` 組込みモジュールのみを参照し、他ホスト接続領域（`src/opencode/`）を参照しない（横断構造テストで固定）
 - Tool engine 契約の変更を本領域で行わない。本領域は配線と変換のみを編集対象とする
-- Senpi harness の extension 機構への物理登録（投影・ローダーシム相当の生成）は installer 投影と Wave 3 統合検証の対象であり、本領域は repo 内で検証可能な登録単位と変換を提供する
+- Senpi harness の extension 機構への物理登録（投影・ローダーシム相当の生成）は installer 投影と統合検証の対象であり、本領域は repo 内で検証可能な登録単位と変換を提供する
 
 ## テスト実行
 

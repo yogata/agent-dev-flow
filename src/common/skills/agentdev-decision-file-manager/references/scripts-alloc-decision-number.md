@@ -3,7 +3,7 @@
 ## Scripts（決定的処理）
 
 
-Decision 番号採番は決定的スクリプトで実行する（artifact-contracts Design「Script 所有権と委譲契約」、OU-{NNN} 移行）。
+Decision 番号採番は決定的スクリプトで実行する（artifact-contracts Design「Script 所有権と委譲契約」）。
 
 | スクリプト | 役割 | 入力 | 出力 JSON |
 |-----------|------|------|-----------|

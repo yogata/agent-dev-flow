@@ -40,8 +40,8 @@ Senpi ホスト接続領域の guard 接続である。ホスト接続側は当�
 bun test        # cwd: src/senpi/plugins/agentdev-guard-connection
 ```
 
-テストスライス: TS-007（gh WRITE 迂回検出）。生の書込み経路で、拒否時の副作用 0 件、正常操作の誤拒否 0 件、検査不能の成功扱い 0 件を固定する。
+テストスライス: gh WRITE 迂回検出。生の書込み経路で、拒否時の副作用 0 件、正常操作の誤拒否 0 件、検査不能の成功扱い 0 件を固定する。
 
-## 実配備（Wave 3 の接続確定事項）
+## 実配備
 
-- Senpi ホストの plugin/hook 配線（`tool.execute.before` 相当のフックから本接続の enforce 関数を消費する形状）は Wave 3 の全組合せ試験（Epic #3316 の #3324）で確定する。本 package は配線に必要な接続契約（interpret / evaluate / enforce）を提供する
+- Senpi ホストの plugin/hook 配線（`tool.execute.before` 相当のフックから本接続の enforce 関数を消費する形状）の実装は本 package の範囲外である。本 package は配線に必要な接続契約（interpret / evaluate / enforce）を提供する

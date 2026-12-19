@@ -22,6 +22,3 @@ implementation:
     - REQ-129-006
   docs/decisions/DEC-082.md:
     - REQ-129-006
-  src/common/skills/agentdev-req-file-manager/references/numbering-and-validation.md:
-    - REQ-129-005
-    - REQ-130-003

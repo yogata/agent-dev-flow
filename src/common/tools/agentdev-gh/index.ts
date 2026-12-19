@@ -1,11 +1,11 @@
-// agentdev-gh Custom Tool の公開入口・登録構造（決定4）。
+// agentdev-gh Custom Tool の公開入口・登録構造。
 //
 // 登録構造は操作カタログ（contracts.ts）、fail-closed 実行ゲート（engine.ts）、
 // 操作スペック（specs-issue.ts / specs-pr.ts）を単一の Tool 定義へ接続する。
 // ツール名・公開単位の詳細は Design `custom-tool-contracts.md` の所有事項である。
 //
-// gh CLI への具体的な実装（GhRunner 実装、harness への tool 登録配線）は
-// GitHub I/O 移管の後続 Issue が本構造を再利用して接続する。
+// gh CLI への具体的な実装（GhRunner 実装）は `runner-cli.ts` が、harness への tool 登録配線は
+// 各ホストの登録単位（OpenCode plugin・Senpi registration）が、本構造を再利用して接続する。
 
 
 import {
@@ -19,7 +19,7 @@ import { ISSUE_OPERATION_SPECS, COMMENT_OPERATION_SPECS } from "./specs-issue.ts
 import { PR_OPERATION_SPECS } from "./specs-pr.ts";
 import { RELEASE_OPERATION_SPECS } from "./specs-release.ts";
 
-/** Tool の公開名。命名は Design の所有事項（仮確定、Design確定候補参照）。 */
+/** Tool の公開名。命名は Design の所有事項。 */
 export const AGENTDEV_GH_TOOL_NAME = "agentdev_gh";
 
 /** 操作ごとの入力説明（JSON Schema の description 相当の公開メタデータ）。 */
@@ -42,7 +42,7 @@ export const AGENTDEV_GH_PUBLIC_CONTRACTS: readonly OperationPublicContract[] =
 /**
  * Tool の説明（利用者への公開契約の要約）。
  * 両ホストの登録単位（OpenCode plugin・Senpi registration）が本原本を単一参照する
- * （B3-5e 配線整理。J-001 型のホスト別複製による更新漏れの再発防止構造）。
+ * （ホスト別複製による更新漏れの再発防止構造）。
  */
 export const AGENTDEV_GH_TOOL_DESCRIPTION =
   "Structured GitHub issue/PR operations with a verified operation contract. " +

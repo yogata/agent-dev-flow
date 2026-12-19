@@ -107,4 +107,4 @@ bun src/derivations.ts --root <repo-root>
 
 ## 対応宣言の導出（derivations）
 
-`traceability/derivations.yaml`（repository-local 導出規約）が宣言するテストディレクトリ配下の `.test.ts` について、テスト本文の import 実測と検証対象モジュールへの手動対応宣言（inline + sidecar）から verification 対応を決定的に導出する。導出根拠のないテストは導出せず手動付与対象として残る。導出対象と手動付与対象の境界は traceability-model Design「永続情報と導出可能情報の分離」節が所有する。検証対応要否はトレーサビリティポリシー（policy.yaml）が所有し導出しない。導出された対応宣言も対応関係の存在であり、対応宣言の存在だけを根拠に実現または検証の成立を推定しない（T-003）。
+`traceability/derivations.yaml`（repository-local 導出規約）が宣言するテストディレクトリ配下の `.test.ts` について、テスト本文の import 実測と検証対象モジュールへの手動対応宣言（inline + sidecar）から verification 対応を決定的に導出する。導出根拠のないテストは導出せず手動付与対象として残る。導出対象と手動付与対象の境界は traceability-model Design「永続情報と導出可能情報の分離」節が所有する。検証対応要否はトレーサビリティポリシー（policy.yaml）が所有し導出しない。導出された対応宣言も対応関係の存在であり、対応宣言の存在だけを根拠に実現または検証の成立を推定しない。

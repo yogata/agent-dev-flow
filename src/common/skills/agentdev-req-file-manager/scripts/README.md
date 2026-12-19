@@ -1,9 +1,9 @@
 # `agentdev-req-file-manager` scripts
 
-REQ 固有の採番・検索処理のみを扱う決定的処理スクリプト群（REQ/160、「Script 所有権と委譲契約」、design-principles.md 第5節）。
-`search-target-area.ts` は `agentdev-design-file-manager` へ移管済み。
-`alloc-decision-number.ts`（旧 `alloc-adr-number.ts`）は `agentdev-decision-file-manager` へ移管済み（Script 所有権と委譲契約に基づく移管）。
-文書種別横断の検証 script（`check-frontmatter-consistency`、`check-entry-existence`、`check-change-impact`）と共有 lib は `agentdev-artifact-validation` へ移管済み（「Script 所有権と委譲契約」による共通検証の所有集約）。
+REQ 固有の採番・検索処理のみを扱う決定的処理スクリプト群（「Script 所有権と委譲契約」、design-principles.md 第5節）。
+`search-target-area.ts` は `agentdev-design-file-manager` が所有する。
+`alloc-decision-number.ts` は `agentdev-decision-file-manager` が所有する。
+文書種別横断の検証 script（`check-frontmatter-consistency`、`check-entry-existence`、`check-change-impact`）と共有 lib は `agentdev-artifact-validation` が所有する。
 
 ## 構成
 

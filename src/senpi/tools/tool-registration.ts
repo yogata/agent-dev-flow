@@ -1,7 +1,7 @@
 // Senpi ホスト接続の Tool 登録単位の共通境界型。
 //
 // Senpi（OmO Native v5）の extension 機構への物理登録はホスト接続領域の配置契約
-// （multi-host-canonical-model Design）と installer 投影・Wave 3 統合検証が扱う。
+// （multi-host-canonical-model Design）と installer 投影・統合検証が扱う。
 // 本モジュールは host 非依存の登録単位形状を固定し、Tool engine（src/common/tools/）
 // への委譲と、引数・結果・実行 context の変換の所在を定める。
 

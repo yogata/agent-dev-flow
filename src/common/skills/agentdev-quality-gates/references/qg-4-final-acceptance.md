@@ -111,14 +111,14 @@ Issue 本文のテスト戦略セクションに含まれる全 test strategy �
 
 ### 7. 機械横断是正向け完了判定
 
-機械的テキスト置換、複数ディレクトリ横断是正を含む PR 向けの完了判定検査項目（L-012、PR #1090 / #1122 由来）。
+機械的テキスト置換、複数ディレクトリ横断是正を含む PR 向けの完了判定検査項目。
 
 - **検査項目**: 機械横断是正を含む PR は PR 本文に再 grep 結果（0 件）が記載されていることを完了条件とする
 - **fail**: 再 grep 結果（0 件）の記載がない場合、完了扱いとしない（構造化エラーで停止）
 
 ### 8. PR 対象範囲 vs 全体 判定マトリクス
 
-完了条件が横断評価（全成果物を横断する評価）を含む場合、PR が一部ファイル修正の時に「PR 対象範囲」で評価するか「全体（リポジトリ全体、または当該 Design/REQ 全体）」で評価するかを判定する（境界ケース #1532 由来）。
+完了条件が横断評価（全成果物を横断する評価）を含む場合、PR が一部ファイル修正の時に「PR 対象範囲」で評価するか「全体（リポジトリ全体、または当該 Design/REQ 全体）」で評価するかを判定する。
 
 #### 判定マトリクス
 
@@ -149,7 +149,7 @@ Issue 本文のテスト戦略セクションに含まれる全 test strategy �
 ### 9. 識別子中心評価の運用実例集
 
 識別子中心評価（識別子を主評価値、実測値を補助値とする運用）の運用実例集。
-主評価値は安定（実装進行中に変動しない）で、補助値はスナップショット（変動する）ため、識別子を主軸とすることで QG-3 前置 staleness check、QG-4 最終評価が安定して参照解決する（境界ケース #1532 に関連）。
+主評価値は安定（実装進行中に変動しない）で、補助値はスナップショット（変動する）ため、識別子を主軸とすることで QG-3 前置 staleness check、QG-4 最終評価が安定して参照解決する。
 
 #### 主評価値と補助値の使い分け
 
@@ -383,7 +383,7 @@ fail 由来分類の判定は本節の4分類語彙で行う。
 1. **単独再実行**: fail したテストファイルを単独で再実行し、再現性（同一 fail の再現 / 非再現）を確認する。単独実行結果（起動コマンド、pass/ fail 件数）を記録する。単独実行で再現しない fail は、同一環境ラベル下でのフル suite 再実行により状態依存性を確認する
 2. **フル再実行**: 単独再実行の後にフル suite（同一 cwd 分割）を再実行し、fail 件数の変化を確認する。単独→フルの順序で得られた両記録は、fail が個別テストの問題か suite 実行の相互作用かを区別する証拠となる
 3. **同一環境件数比較**: 単独再実行とフル再実行の pass/ fail 件数を、同一環境ラベル（実行環境、junction 伝播状態、依存パッケージ状態の3要素が一致する実行）の間でのみ比較する。環境ラベルが異なる実行結果の件数差を由来判定の根拠にしない。件数比較の結果（fail 件数の一致・不一致と、その解釈）を記録する
-4. **baseline 再現確認**: pre-existing と分類する場合は、ワークツリー変更ゼロの baseline commit で同一テストを再実行した再現確認を記録する。baseline 再現確認の実施手順は、stash による退避を行わない detached worktree による baseline 比較（`agentdev-git-worktree` worktree-operations「git stash 運用手順（一時退避）」の detached worktree 標準手順）を用いる
+4. **baseline 再現確認**: pre-existing と分類する場合は、ワークツリー変更ゼロの baseline commit で同一テストを再実行した再現確認を記録する。baseline 再現確認の実施手順は、stash による退避を行わない detached worktree による baseline 比較（`agentdev-git-worktree` references `worktree-stash-procedures.md`「git stash 運用手順（一時退避）」の detached worktree 標準手順）を用いる
 
 #### baseline 系 durable state の並行追随差に起因する疑似 fail の3点対照手順
 
@@ -392,7 +392,7 @@ baseline 系 durable state（baseline commit、baseline 期待値・許容リス
 | 対照 | 手順 | 判定への寄与 |
 |---|---|---|
 | ① 単独再実行 | fail したテストを同一環境ラベル下で単独に再実行し、再現の有無を確認する | 再現しない場合は状態依存・相互作用由来として本節証跡手順 1〜2 へ分岐する |
-| ② 分岐点 main root 再現 | 分岐点 baseline での同一テスト再現を確認する。detached worktree による baseline 比較（`agentdev-git-worktree` worktree-operations「git stash 運用手順（一時退避）」の detached worktree 標準手順、stash を使わない）または分岐点 commit 指定の main root 読取系実行で行う | ② の再現有無だけで由来を確定せず、③の現行 baseline 差し替え再実行と併せて分類する |
+| ② 分岐点 main root 再現 | 分岐点 baseline での同一テスト再現を確認する。detached worktree による baseline 比較（`agentdev-git-worktree` references `worktree-stash-procedures.md`「git stash 運用手順（一時退避）」の detached worktree 標準手順、stash を使わない）または分岐点 commit 指定の main root 読取系実行で行う | ② の再現有無だけで由来を確定せず、③の現行 baseline 差し替え再実行と併せて分類する |
 | ③ 現行 baseline 差し替え再実行（検証後に旧状態へ復元） | baseline 系 durable state を現行（origin/main 追随後）の状態へ一時差し替えし、同一テストを再実行する。検証完了後、旧状態へ復元する | ③ で fail が解消する場合、fail は baseline 追随差（baseline の陳腐化）起因の疑似 fail と分類する |
 
 由来分類への写像:
@@ -418,7 +418,7 @@ baseline 系 durable state（baseline commit、baseline 期待値・許容リス
 4. 件数突合の記録: 各分割実行の「Ran N tests across M files」件数が記録されていること
 5. fail 全件の由来分類: fail が 0 件、または全 fail に由来分類（変更由来 / pre-existing / 実行形態由来 / 不明）が付与され、由来不明が 0 件であり、実行形態由来と分類した fail については実行形態規律へ適合させて再実行した結果の採用が記録されていること
 6. baseline 基準の明示: 由来判定が remediation 開始前の baseline commit 基準で行われたことが記録されていること
-7. pre-existing fail の baseline 再現確認の記録: pre-existing と分類した fail がある場合、ワークツリー変更ゼロの baseline commit で同一テストを再実行した同一 fail 再現確認の記録が存在すること。baseline 再現確認は detached worktree による baseline 比較（`agentdev-git-worktree` worktree-operations「git stash 運用手順（一時退避）」の detached worktree 標準手順、stash を使わない）で実施したことが記録から確認できること。単独→フル再実行の証拠順序と同一環境件数比較の実施は「fail 由来分類」節の証跡手順に従う
+7. pre-existing fail の baseline 再現確認の記録: pre-existing と分類した fail がある場合、ワークツリー変更ゼロの baseline commit で同一テストを再実行した同一 fail 再現確認の記録が存在すること。baseline 再現確認は detached worktree による baseline 比較（`agentdev-git-worktree` references `worktree-stash-procedures.md`「git stash 運用手順（一時退避）」の detached worktree 標準手順、stash を使わない）で実施したことが記録から確認できること。単独→フル再実行の証拠順序と同一環境件数比較の実施は「fail 由来分類」節の証跡手順に従う
 8. 終了コードの記録: 各分割実行の終了コードが記録されていること。記録する終了コードは検証コマンド自体の終了コードであり、表示用のパイプや後続処理の終了コードへの変換を行わない。非ゼロ終了・timeout 打ち切り・切断した実行結果を pass 証拠として扱わない。この禁止は、由来分類記録を欠く生の実行結果単独を pass 証拠としない意味として適用する
 9. 実行ランナー版の記録: 実行した正規ランナーの版（bun のバージョン等）が記録されていること。必要な版境界（ランナー版変更後に該当する再検証）を判別できる情報とする
 10. 検査範囲の記録: 各分割実行の対象ディレクトリ（`./` prefix 付き指定）と実施範囲が記録されていること。worktree での分割③ 対象欠落（plugins 未伝播）等の環境差を含む実施範囲が記録から判別できること。検査範囲が欠落した実行結果を完全な合格証拠として扱わない

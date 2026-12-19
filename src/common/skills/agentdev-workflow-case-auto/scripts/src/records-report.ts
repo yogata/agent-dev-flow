@@ -171,7 +171,7 @@ export function formatStopReport(report: StopReport): string {
 /**
  * 記録契機。識別子は record-comments.ts の RECORD_KINDS
  * （hold / decision_change / completion）と共通語彙。
- * 着手・引き渡し・再開は記録契機から削除済み（着手は進行状況の開始日時、
+ * 着手・引き渡し・再開は記録契機ではない（着手は進行状況の開始日時、
  * 引き渡しと再開は本文・PR で工程移行を表現する）。
  */
 export type RecordOccasion =

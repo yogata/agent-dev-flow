@@ -1,4 +1,4 @@
-// agentdev-gh Custom Tool の操作契約（種別契約 REQ、決定4・6）。
+// agentdev-gh Custom Tool の操作契約。
 //
 // 本ファイルは Design `docs/designs/responsibilities/custom-tool-contracts.md`
 // が所有する操作契約の構成要素（入力、出力、保証、失敗時の意味）を型と
@@ -6,7 +6,7 @@
 // 同 Design の所有事項である。
 //
 // 操作名称・副作用分類・共通入力検査の原本は operation-catalog.ts
-// （単一テーブル。B3-5c 一元化）であり、本ファイルの操作カタログ（名称一覧と
+// （単一テーブル。一元化）であり、本ファイルの操作カタログ（名称一覧と
 // 副作用分類のエントリ）は原本から派生する。操作の追加は operation-catalog.ts
 // の1箇所更新だけで本ファイル・public-schema.ts・各 specs へ反映される。
 //
@@ -61,14 +61,14 @@ export function prNumber(n: number): PrNumber {
 /**
  * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
  * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
- * 保持しない（B3-5c 一元化）。操作の意味論（Comment の共通論理リソース扱い、
+ * 保持しない（一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
  * 本ファイル上部の契約コメントが所有する。
  */
 /**
  * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
  * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
- * 保持しない（B3-5c 一元化）。操作の意味論（Comment の共通論理リソース扱い、
+ * 保持しない（一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
  * 本ファイル上部の契約コメントが所有する。
  */

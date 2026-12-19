@@ -29,7 +29,7 @@ import type { CloseAcceptanceIo } from "../../../common/tools/agentdev-gh/close-
 import type { GhRunner } from "../../../common/tools/agentdev-gh/runner.ts";
 import type { SenpiToolContext, SenpiToolDefinition, SenpiToolResult } from "../tool-registration.ts";
 
-/** Senpi 向け Local 実装の投影パス（worktree 相対。仮確定、Design確定候補参照）。 */
+/** Senpi 向け Local 実装の投影パス（worktree 相対）。 */
 export const LOCAL_RUNNER_PROJECTION = path.join(".senpi", "tools", "agentdev-gh", "runner-local.ts");
 
 /** 依存の注入点（テストは偽実装を差し込める）。 */

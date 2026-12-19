@@ -261,9 +261,9 @@ export interface IntegrityGateResult {
  * 契約状態記録・未追跡残存検査の入力契約。
  * 正規契約から導出した状態記録パスの範囲導出は意味判断としてモデルが担当し、
  * 本 script は与えられた範囲の commit 済み検証と、リポジトリ全体の未追跡残存の
- * 承認一覧突合を決定的に実行する。承認一覧は撤廃済みの承認一覧機構（ng-baseline）。撤廃後は承認一覧は空を正規入力とし
- * （category/check/file/evidence/count/provenance/reason の恒久承認記録）と同一の
- * 物理実体から、当該実行の対象エントリが渡される。script が承認を自動追加することはない。
+ * 承認一覧突合を決定的に実行する。承認一覧（approvalEntries）は呼出側から渡し、
+ * script は入力検証で検査する。承認一覧と一致した検出は承認済みとして報告にとどめる。
+ * script 自身は承認を追加しない。
  */
 export interface ContractStateCheck {
   /** 正規契約から導出した、当該 Case 実行に関連する git 管理契約の状態記録パス（repoRoot 相対）。 */
@@ -752,10 +752,10 @@ export function extractCompletionCheckboxes(
 /**
  * 正規完了条件の個別識別子（条件本文と本文内位置の両方から決定的に導出）。
  * 判定入力（ConditionVerdict.conditionId）との対応付けはこの識別子で行い、
- * 条件数の突合だけでは個別対応しない（A-12）。識別子は本文の文言・位置の
+ * 条件数の突合だけでは個別対応しない。識別子は本文の文言・位置の
  * いずれかが変われば変わるため、変更前の完了条件へ紐付いた判定（stale 判定）は
  * 現行の識別子集合に現れず、受入側で拒否される。恒久台帳は設けない
- * （A-12 固定制約。識別子は常に正規本文から再導出可能）。
+ * （固定制約。識別子は常に正規本文から再導出可能）。
  */
 export function deriveCompletionConditionId(text: string, line: number): string {
   const digest = createHash("sha256").update(`${line}\u0000${text}`, "utf8").digest("hex");
@@ -890,7 +890,7 @@ function normalizeObservationPath(value: string): string {
 }
 
 /**
- * 必須完了条件の評価結果（変更後の正規完了判定。旧台帳照合の結果は含まない）。
+ * 必須完了条件の評価結果（正規完了判定）。
  * 終了判定記録の判定内容として書き出す。
  */
 export interface CloseAcceptanceRecordJudgment {
@@ -1066,7 +1066,7 @@ function writeCloseAcceptanceRecord(
 }
 
 /**
- * 終了判定記録の accepted 書出し条件（変更後の正規完了判定）。
+ * 終了判定記録の accepted 書出し条件（正規完了判定）。
  * 受入評価（必須完了条件の評価結果）の確定・許可に加え、契約状態記録の
  * コミット済み検査・未追跡残存検査（diff.contractStateResidue）と機械受理
  * （full integrity suite の受理判定 diff.integrityMachineAcceptance）の成立を
@@ -1406,7 +1406,7 @@ export function evaluateIntegrityMachineAcceptance(
 /**
  * 報告 JSON から終了操作（issue_close、Epic 終了、Wave クローズ）の実行可否を
  * 決定的に判定する。既存終了経路（case-close STEP-5、E1〜E6）が消費する gate
- * であり、受入評価の拒否・未確定は終了操作の前提を満たさない。判定は変更後の
+ * であり、受入評価の拒否・未確定は終了操作の前提を満たさない。判定は
  * 正規完了判定（必須完了条件の評価結果）と契約状態記録・未追跡残存検査
  * （diff.contractStateResidue）の明示消費で構成する（機械受理不成立時は
  * permitted=false で終了操作を実行しない）。

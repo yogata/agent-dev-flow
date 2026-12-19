@@ -4,7 +4,7 @@
 // シェル呼出、一時ファイル操作、CLI オプション運用等の実装詳細はこの境界の内側に
 // 隠蔽され、契約（contracts.ts）を利用する呼び出し側には現れない。
 // gh CLI への具体的な写像（--body-file、UTF-8 BOM なし、chcp 初期化等）は
-// 本境界の実装として GitHub I/O 移管の後続 Issue が接続する。
+// 本境界の実装として `runner-cli.ts` が担う。
 //
 // ローカル版（consumer-generated）は同一の操作契約で Case ファイル
 // 読み書きへ読み替えた Local 実装をこの境界へ差し替える。Workflow は差を認識しない。

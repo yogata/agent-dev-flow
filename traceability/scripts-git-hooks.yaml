@@ -3,3 +3,4 @@ implementation:
   scripts/git-hooks/pre-push:
     - REQ-129-003
     - REQ-129-007
+    - REQ-131-005

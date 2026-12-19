@@ -69,4 +69,4 @@
 
 | 観測事象 | 対処 |
 |---|---|
-| Case #3175: search index の遅延により、実在する Issue が search で 0 件帰着した | 検索結果 0 件だけで不在と判断せず、「search 0 件帰着の二重確認と population 実測」節に従って直接参照で確認する。index 反映待ちの sleep・ポーリングは行わない |
+| search index の遅延により、実在する Issue が search で 0 件帰着した | 検索結果 0 件だけで不在と判断せず、「search 0 件帰着の二重確認と population 実測」節に従って直接参照で確認する。index 反映待ちの sleep・ポーリングは行わない |

@@ -5,7 +5,7 @@ STEP-8 の報告契約。停止理由分類と集約の生成経路は SKILL.md�
 ## 報告の契約
 
 - 最終工程（case-close 委譲）の完了報告をそのまま出力する。完了報告は stage 4 の終了時に出し、工程境界の引き継ぎ報告を完了報告で代替しない。Epic Issue を伴う Wave 反復実行時は、完了・blocked・failed 子Issue 一覧を Epic Issue 本文実行構成表から読み取りのみで含める（case-auto は書き込まない）。
-- warn を pass へ変換して集約しない。Phase 0 成功と OU 完了は別々に報告する。成果の確定（PR マージ、Issue クローズ等）と記録・終了処理の完了（`completionState` 区分）を区別して報告する。
+- warn を pass へ変換して集約しない。定義適用完了と OU 完了は別々に報告する。成果の確定（PR マージ、Issue クローズ等）と記録・終了処理の完了（`completionState` 区分）を区別して報告する。
 
 ## 完了報告経路での必須未達・親横断義務の取り扱い
 

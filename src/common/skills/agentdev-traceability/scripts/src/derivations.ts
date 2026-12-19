@@ -15,7 +15,7 @@
 // 終了コード: 導出と重複・矛盾検出がすべて pass で 0、検出ありで 2、実行エラーで 1。
 //
 // 注意: 本 CLI は重複・矛盾検出（構造検査）のみを出力する。対応宣言の存在は
-// 要件の実現または検証の成立を証明しない（T-003）。
+// 要件の実現または検証の成立を証明しない。
 
 import { fail, emitJson, parseArgs, resolveRoot } from "../lib/cli_utils.ts";
 import { scanCorpus } from "../lib/corpus.ts";

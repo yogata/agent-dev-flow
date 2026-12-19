@@ -121,7 +121,7 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 ### 共通制約（処分工程の必須ゲート）
 
 - **HITL 承認必須**: 自動 promote 対象（`--auto`）と自律確定対象（次節の判定基準に従う）を除き、ユーザーの明示的な承認なしに採用済み成果物を生成しない（`POL-promoted-artifact-requires-approval`）
-- **reject は即時削除**: `archive/rejected/` への移動は廃止。即時削除以外の取扱を禁止し、reject 時の commit message に却下理由を含める（command 不変条件）
+- **reject は即時削除**: 即時削除以外の取扱（`archive/rejected/` への移動を含む）を禁止し、reject 時の commit message に却下理由を含める（command 不変条件）
 - **defer は inbox 残置**: defer となった検出事項を `.agentdev/backlog/inspect/inbox/` から移動しない（command 不変条件）
 - **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は「自動 promote 対象カテゴリ」（設計詳細の分離基準違反〔high-specificity〕、構造的即時是正。詳細は [references/disposition-workflow.md](references/disposition-workflow.md)「STEP-4」節）に合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
 - **実行ログ**: `--auto` 実行の都度、投入対象、根拠を `.agentdev/backlog/inspect/promoted/auto-promote-log.md` に記録する（command 不変条件）
