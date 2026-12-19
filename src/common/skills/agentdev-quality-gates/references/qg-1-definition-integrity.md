@@ -54,7 +54,7 @@ Design候補セクション（`## Design候補`）は補助（任意）セクシ
 ### 6. REQ/Design 配置判定
 
 要件行候補が REQ に記述すべき外部契約、状態要件であるか、Design、rule catalog、command reference 等に配置すべき詳細、内部パラメータであるかを判定する。
-判定基準は `agentdev-workflow-req-define` の REQ/Design 境界判定基準（-069, -055）に従う。
+判定基準は `agentdev-workflow-req-define` の REQ/Design 境界判定基準に従う。
 
 - **fail**: REQ に記述すべき外部契約、状態要件（公開 command 名、ドメイン状態の位置づけ、接続契約、安全境界等）が Design 等にしか配置されていない。または Design 等に配置すべき詳細、内部パラメータ（schema field、enum 値一覧、判定表、内部アルゴリズム等）が REQ 要件行を専有している。
 - **warn**: 安定契約例外の適用境界が曖昧な候補がある。REQ/Design 両方に要約と詳細を分割すべき候補が未整理。
