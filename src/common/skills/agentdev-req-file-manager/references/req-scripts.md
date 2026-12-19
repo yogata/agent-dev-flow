@@ -43,10 +43,10 @@ LLM 推論で実行していた決定的処理をスクリプトへ委譲する�
 
 ```bash
 # bun 経由で直接実行（REQ: LLM は bash 経由で呼び出し）
-bun src/common/skills/agentdev-req-file-manager/scripts/src/alloc-req-number.ts docs/requirements
+bun .agents/skills/agentdev-req-file-manager/scripts/src/alloc-req-number.ts docs/requirements
 
 # テスト実行（npm test または bun test）
-cd src/common/skills/agentdev-req-file-manager/scripts && npm test
+cd .agents/skills/agentdev-req-file-manager/scripts && npm test
 ```
 
 ### 保存内部責務からの呼び出し

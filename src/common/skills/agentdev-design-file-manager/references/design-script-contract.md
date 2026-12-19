@@ -13,7 +13,7 @@ bun .agents/skills/agentdev-design-file-manager/scripts/src/search-target-area.t
 echo '{"target_area":"パターン","files":["`docs/designs/`{domain}/<existing-design>.md"]}' | bun .agents/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts
 
 # テスト実行
-cd src/common/skills/agentdev-design-file-manager/scripts && bun test
+cd .agents/skills/agentdev-design-file-manager/scripts && bun test
 ```
 
 ## Design 保存内部責務からの呼び出し
