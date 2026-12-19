@@ -58,7 +58,7 @@ description: Owns deterministic skill discovery, command entry, bundled asset, a
 ## 実行方法
 
 ```bash
-bun test ./src/common/skills/agentdev-skill-resolution/scripts/tests/
+cd .agents/skills/agentdev-skill-resolution/scripts && bun test
 ```
 
 テストは一時ディレクトリ配下に workspace を構成し、メインリポジトリや他 worktree に書き込まない。

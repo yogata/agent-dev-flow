@@ -61,7 +61,7 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 ### 終了条件（termination）
 
 - 正常終了: STEP-6 の完了報告出力まで
-- 停止終了: 要件が曖昧で Root Case を確立できない、`auto_gate.auto_ready` が false、未解決質問、未解決衝突、repo 外操作、停止理由が残る、adversarial-review 由来の unresolved ユーザー判断事項、引き継ぎ停止（consumer）、実変更判定不能、Definition 確定後の投影不備（忠実性照合の欠落・縮小・反転、対応先のない義務の残存）。preflight の「設定無効」・「設定照会不能」は区別した警告として報告され、当該設定理由だけでは停止しない（実操作の認証・権限が確認できない場合は既存の安全契約に従い停止）
+- 停止終了: 要件が曖昧で Root Case を確立できない、`auto_gate.auto_ready` が false、未解決質問、未解決衝突、repo 外操作、停止理由が残る、adversarial-review 由来の unresolved ユーザー判断事項、引き継ぎ停止（consumer）、実変更判定不能、Definition 確定後の投影不備（忠実性照合の欠落・縮小・反転、対応先のない義務の残存）、合意済み REQ 行の明示パス commit が REQ/Design 境界違反検出の warning で物理ブロックされた場合（停止報告に記録し、req-define 側の走査適用漏れとして capture する）。preflight の「設定無効」・「設定照会不能」は区別した警告として報告され、当該設定理由だけでは停止しない（実操作の認証・権限が確認できない場合は既存の安全契約に従い停止）
 
 ## 安全境界と HITL 承認境界
 

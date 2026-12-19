@@ -142,7 +142,7 @@ AgentDevFlow 本体は初期テンプレート、schema、検査、保守 comman
 
 ## 公開契約宣言と詳細契約の分離
 
-16の agentdev command は、対応する project extension を Workflow Skill が読み込む旨の同一宣言を持つ。
+agentdev command の公開契約と extension 読み込みの詳細契約の分離は、artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。対応する project extension を Workflow Skill が読み込み、command は internal Workflow Extension を直接読まない。
 宣言は「公開契約宣言」（宣言文 1 行 + boilerplate 4 行上限）と「詳細契約」（本 SKILL へ集約）に分離され、判断基準は artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。
 
 詳細手続きの参照先（本節を分岐の入口とする）:
@@ -173,4 +173,4 @@ AgentDevFlow 本体は初期テンプレート、schema、検査、保守 comman
 - **references/procedure-steps.md**: 責務ごとの手順の判定順序・5セクションの意味・委譲対象 entry 形式
 
 - 本機構を定義する基盤 Design（extension schema、配置、実行時読み込み契約、project-local skill 委譲、配布物参照境界）
-- 保守診断 command（extension 一覧化、構造確認、path 実在確認、skill 存在確認、旧参照リスト機構残存検出を担う）
+- 保守診断: 決定的検査は docs-check・検証エンジンの機械検査が、意味診断は inspect-skills 診断単位（`agentdev-workflow-inspect-docs` 公開知識節の skill 構造診断）が担う

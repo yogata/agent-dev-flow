@@ -94,15 +94,15 @@ Epic の全体完了判定は子Issueの完了と区別して評価する。
 
 ```bash
 # closing 書き込み（子状態のべき等置換）
-bun run src/common/skills/agentdev-epic-tracker/scripts/src/reflect.ts closing \
+bun run scripts/src/reflect.ts closing \
   --epic-body <latest-body.md> --child 43 --status completed
 
 # 再試行の pending 戻し（blocked / failed から。completed は拒否される）
-bun run src/common/skills/agentdev-epic-tracker/scripts/src/reflect.ts reset \
+bun run scripts/src/reflect.ts reset \
   --epic-body <latest-body.md> --child 42
 
 # 全体条件評価（評価結果の返却のみ。本文を書き換えない）
-bun run src/common/skills/agentdev-epic-tracker/scripts/src/reflect.ts overall \
+bun run scripts/src/reflect.ts overall \
   --epic-body <latest-body.md> --child-issues '42,43,44' \
   --evaluation '{"evaluatedCriteria":[{"criterion":"全Wave完了","met":false,"basis":"Wave 2 未完了"}]}'
 ```
