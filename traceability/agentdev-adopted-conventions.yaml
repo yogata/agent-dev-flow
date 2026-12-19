@@ -10,6 +10,7 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-adopted-conventions/scripts/README.md:
     - REQ-104-003
+    - REQ-132-001
   src/common/skills/agentdev-adopted-conventions/scripts/lib/schema.ts:
     - REQ-104-003
     - REQ-104-005

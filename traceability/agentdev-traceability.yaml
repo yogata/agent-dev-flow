@@ -11,16 +11,19 @@ implementation:
     - REQ-125-004
     - REQ-125-013
     - REQ-130-003
+    - REQ-132-001
   src/common/skills/agentdev-traceability/references/check-interpretation.md:
     - REQ-012-058
     - REQ-107-005
     - REQ-107-007
     - REQ-130-003
     - REQ-130-004
+    - REQ-132-001
   src/common/skills/agentdev-traceability/references/sidecar-and-policy.md:
     - REQ-012-058
     - REQ-030-024
     - REQ-130-004
+    - REQ-132-001
   src/common/skills/agentdev-traceability/scripts/lib/check.ts:
     - REQ-012-056
     - REQ-012-061
@@ -35,6 +38,7 @@ implementation:
     - REQ-012-055
   src/common/skills/agentdev-traceability/scripts/lib/declarations.ts:
     - REQ-012-054
+    - REQ-132-001
   src/common/skills/agentdev-traceability/scripts/lib/derivations.ts:
     - REQ-012-060
     - REQ-012-061
@@ -44,6 +48,7 @@ implementation:
     - REQ-107-001
     - REQ-107-002
     - REQ-107-004
+    - REQ-132-001
   src/common/skills/agentdev-traceability/scripts/lib/relied_diff.ts:
     - REQ-106-001
     - REQ-106-002
@@ -97,6 +102,9 @@ implementation:
     - REQ-096-031
   src/common/skills/agentdev-traceability/references/script-contracts.md:
     - REQ-125-013
+    - REQ-132-001
+  src/common/skills/agentdev-traceability/scripts/README.md:
+    - REQ-132-001
 links:
   upstream:
     src/common/skills/agentdev-traceability/scripts/lib/check.ts:

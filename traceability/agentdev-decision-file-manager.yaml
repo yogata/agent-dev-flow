@@ -10,3 +10,5 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-decision-file-manager/references/scripts-alloc-decision-number.md:
     - REQ-125-013
+  src/common/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts:
+    - REQ-132-001

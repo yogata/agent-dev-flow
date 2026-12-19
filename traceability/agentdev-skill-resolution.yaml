@@ -1,0 +1,4 @@
+component: agentdev-skill-resolution
+implementation:
+  src/common/skills/agentdev-skill-resolution/SKILL.md:
+    - REQ-132-001

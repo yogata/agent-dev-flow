@@ -14,10 +14,12 @@ implementation:
     - REQ-130-004
   src/common/skills/agentdev-design-file-manager/references/design-script-contract.md:
     - REQ-130-004
+    - REQ-132-001
   src/senpi/tools/README.md:
     - REQ-130-004
   src/common/skills/agentdev-project-extensions/references/command-integration-contracts.md:
     - REQ-130-003
+    - REQ-132-001
   src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
     - REQ-130-004
   src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:
