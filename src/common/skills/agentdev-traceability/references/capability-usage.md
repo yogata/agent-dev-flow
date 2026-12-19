@@ -1,6 +1,6 @@
 # coverage / impact / links / inventory / reuse の利用方法
 
-check 結果の解釈（check-interpretation.md）から分割した5能力の利用方法である。
+check 以外の5能力（coverage / impact / links / inventory / reuse）の利用方法である。check 結果の解釈は check-interpretation.md が所有する。
 
 ## coverage の利用方法
 
