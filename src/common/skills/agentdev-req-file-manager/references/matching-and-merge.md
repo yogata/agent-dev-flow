@@ -109,7 +109,7 @@ REQ間の関連、依存はREQ本文内に記載する（frontmatterフィール
 
 ### README.md ↔ REQ
 
-- `docs/requirements<README>.md` のインデックスに全REQが記載されているか確認
+- `docs/requirements/INDEX.md` のインデックスに全REQが記載されているか確認
 - インデックスに記載されているがファイルが存在しないREQを検出
 - ファイルが存在するがインデックスに未記載のREQを検出
 

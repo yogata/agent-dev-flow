@@ -37,7 +37,7 @@ scripts/
 
 ```bash
 # 型チェック（本ディレクトリを cwd として実行）
-bun run tsc --noEmit
+bun run typecheck
 
 # 解決
 bun src/resolve.ts --root <project-root>

@@ -44,7 +44,7 @@ resolve 公開操作契約）が返す単一の有効規約解決を消費する
 
 ```bash
 # 型チェック
-bun run tsc --noEmit
+bun run typecheck
 
 # 成果物役割の判定（classify）
 bun src/classify.ts --root <repo-root> --files docs/designs/x.md,src/y.ts

@@ -13,7 +13,7 @@ SKILL.md 本文では3モードの要点のみを提示し、個別の操作条�
 | 操作 | テンプレートを適用して新規ファイル作成 |
 | 採番 | 最大REQ番号+1で採番 |
 | パス | `docs/requirements/REQ-{NNNN}.md` |
-| README | `docs/requirements<README>.md` のインデックスに新規REQを追加 |
+| README | `docs/requirements/INDEX.md` のインデックスに新規REQを追加 |
 | ドキュメントハブ | `docs/INDEX.md` の Requirements セクションに新規REQを追加 |
 
 ### APPEND（既存要件への追加）

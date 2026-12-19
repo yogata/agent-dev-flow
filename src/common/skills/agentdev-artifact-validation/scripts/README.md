@@ -41,7 +41,7 @@ bun install
 bun test         # または npm test
 
 # 型チェック
-bun run tsc --noEmit   # または npm run typecheck
+bun run typecheck   # または npm run typecheck
 
 # 個別スクリプト実行
 bun src/check-frontmatter-consistency.ts ../../../docs/requirements req

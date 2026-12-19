@@ -65,7 +65,7 @@ description: Owns the public verification contract for deterministic document ch
 bun .agents/skills/agentdev-artifact-validation/scripts/src/check-frontmatter-consistency.ts docs/requirements req
 
 # stdin JSON 入力
-echo '{"id":"REQ-{NNNN}","files":["docs/requirements<README>.md"]}' | bun .agents/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
+echo '{"id":"REQ-{NNNN}","files":["docs/requirements/INDEX.md"]}' | bun .agents/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
 
 # テスト実行
 cd .agents/skills/agentdev-artifact-validation/scripts && bun test

@@ -40,7 +40,7 @@ bun install
 bun test         # または npm test
 
 # 型チェック
-bun run tsc --noEmit   # または npm run typecheck
+bun run typecheck   # または npm run typecheck
 
 # 個別スクリプト実行
 bun src/alloc-req-number.ts ../../../docs/requirements

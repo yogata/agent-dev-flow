@@ -57,7 +57,7 @@ scripts/
 
 ```bash
 # 型チェック
-bun run tsc --noEmit
+bun run typecheck
 
 # coverage
 bun src/coverage.ts --root <repo-root> --req REQ-{NNNN}-{MMM}
