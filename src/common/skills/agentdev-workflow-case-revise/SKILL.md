@@ -90,7 +90,7 @@ case-revise workflow は次の5 STEP で構成する。
 - **`workflow-skill-model` Design**: Workflow Skill 固有契約の正規所有者
 - **`durable-state-and-recovery` Design**: STEP reference 構造、resume point
 - **case-open / case-ready Design**: Definition Package、設計修正PRの lifecycle、canonical Definition 判定、冪等キー
-- **Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則の Decision**: 責務3層分化の採用記録（docs/decisions/ 配下）
+- **Command / Workflow Skill / Capability Skill 責務3層分化と1:N分割原則の Decision**: 責務3層分化の採用記録
 - **case-revise command**: 本スキルの呼出元（公開 interface・ガードレール・dispatch を所有）
 - **req-define workflow スキル**: 上流工程（Definition の意味判断と再合意。case-revise は未合意変更を本工程へ差し戻す）
 - **case-ready workflow スキル**: 後続工程（設計修正PR受入と execution contract / execution structure 再確定）

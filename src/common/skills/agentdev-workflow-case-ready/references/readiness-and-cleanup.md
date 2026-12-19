@@ -35,7 +35,7 @@
 - **検出源と範囲**: canonical Definition（確定済み execution contract が宣言する変更対象成果物と対象要件行）と未クローズ Case 群の宣言（Issue 本文の execution contract 系セクション）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わない。スキャン範囲は未クローズ Case 群の全体とする
 - **検出条件**: (a) 変更対象成果物の同一パス重複、(b) 2 以上の Case の対象要件行が同一共有領域（トレーサビリティポリシー、対応関係領域等）への未登録行を含む重複需要
 - **入力の構成規律**: Epic 化済み Root Case の検査では入力の epic_ref に当該 Epic の識別子を設定する（null は誤り）。対応関係領域の file_paths は traceability sidecar と design 対応 inline 宣言ファイルの和集合で構成する。入力 JSON の置き場所は `agentdev-workflow-case-open` scripts README「検査入力 JSON の置き場所指針」節に従う
-- **警告時の挙動**: エラーではなく警告とし、先行整備の選択肢を投入者（HITL）へ提示する。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では decision_context による親判断解決へ委譲する
+- **警告時の挙動**: エラーではなく警告とし、`agentdev-workflow-case-open` references definition-pr-and-idempotency.md「横断依存検査」節の警告時の挙動（3選択肢の提示）に従う。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では decision_context による親判断解決へ委譲する
 - **ready 遷移判定への非影響**: 警告の提示記録を完了報告へ含める。検出源取得不能時は比較を省略せず検出不能として報告する。再実行時も本検査を再実行し警告を再提示する。Epic 経路の Wave 内重複は STEP-5 の重複前置検出へ委譲し二重検査としない
 
 ### docs 文言期待テスト影響確認（Definition 品質検査）

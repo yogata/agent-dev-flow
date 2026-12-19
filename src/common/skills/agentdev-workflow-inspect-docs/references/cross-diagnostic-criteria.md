@@ -226,7 +226,7 @@ docs 横断診断の横断スキャンは対象範囲の特定とルーティン
 ### ルーティング先
 
 - `agentdev-workflow-inspect-docs` の診断工程: 「配布物整合性検査・route 判定」（[diagnostic-workflow.md](diagnostic-workflow.md) STEP-3）
-- skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位）: 「診断観点の評価・分類・route 提示」。診断観点の詳細は [skill-structure-criteria.md](skill-structure-criteria.md)
+- skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位）: 「診断観点」。診断観点の詳細は [skill-structure-criteria.md](skill-structure-criteria.md)
 
 ## finding 出力契約
 

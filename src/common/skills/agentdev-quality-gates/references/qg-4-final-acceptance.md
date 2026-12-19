@@ -365,7 +365,7 @@ bun test ./.opencode/plugins/ ./scripts/ >stdout-3.log 2>stderr-3.log
 
 1. **実行環境**: `git rev-parse --show-toplevel` で top-level パスを取得し、パスが `.worktrees/` 配下かで worktree / main の別を判定する。ブランチ名（`git branch --show-current`）と HEAD hash を併記する
 2. **junction 伝播状態**: 対象 root 直下の `.opencode/skills/` 配下で junction エントリの有無を確認する（main root: junction 構成が存在するか、stale junction（参照先不在）の有無。worktree: 未伝播である旨）
-3. **依存パッケージ状態**: integrity scripts ディレクトリと Project Extensions scripts ディレクトリの `node_modules` 存在確認結果と、`bun install` 前置の実施有無を記録する（整備手段と選択根拠は `agentdev-git-worktree` worktree-operations「bun test 実行の環境前提」の選択基準参照）
+3. **依存パッケージ状態**: integrity scripts ディレクトリと Project Extensions scripts ディレクトリの `node_modules` 存在確認結果と、`bun install` 前置の実施有無を記録する（整備手段と選択根拠は `agentdev-git-worktree` の references/worktree-bun-test-environment.md「整備手段の選択基準」を参照）
 
 ### fail 由来分類
 
