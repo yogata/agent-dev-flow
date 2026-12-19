@@ -51,13 +51,14 @@ scripts/
 
 - `--req` は要件行ID（`REQ-{NNNN}-{MMM}`）の個別カンマ指定のみを受理する。`..` 形式の範囲構文は範囲展開されずリテラルの reqId として扱われるため、check の完全性検査（`missing-design` / `missing-implementation` / `missing-verification`）の対象限定が空振りし、未検査の行が存在しないかのような結果を返す。対象行は1つずつ列挙すること
 - 本 README のコマンド例は scripts ディレクトリを cwd に起動することを前提とする。worktree を検証対象とする場合は `--root` にその worktree のルートを明示する（相対パス指定の注意は前段のとおり）
+- Windows + bash（MSYS）環境では `--root` に MSYS 形式パス（`/c/Users/...`）を渡すと root 解決が破損し、検査対象が見かけ上全件欠落する。`C:/Users/...` 形式の絶対パス（forward slash 記法）を指定する。backslash 形式を渡す場合は引用符で囲む
 - inline 宣言の走査対象は拡張子 `.md` / `.ts` のファイルのみで、除外ディレクトリは `.git`、`.agentdev`、`.agentdev-plugin`、`.worktrees`、`node_modules`。`docs/reports/` 配下は履歴記録領域として走査対象から除外する（checker 実行契約 Design「検出対象除外規定」）。除外ディレクトリ配下や対象拡張子以外のファイルに配置した宣言は計上されない
 - sidecar の走査対象は top-level `traceability/` 配下の `.yaml` / `.yml`（`policy.yaml` と `derivations.yaml` を除く。それぞれ検証スコープポリシー・導出規約であり対応関係データではない）。sidecar が参照する成果物はリポジトリ相対パスで存在確認される（checker 実行契約 Design の走査対象方針）
 - 導出機構は `traceability/derivations.yaml`（repository-local 導出規約）が存在する場合のみ活性化する。規約不在時は導出が不活性（導出宣言 0・issue 0）。規約の解析不能・schema 不備は check の `derived-declaration-conflicts` として fail-closed に計上する
 
 ```bash
 # 型チェック
-bun run tsc --noEmit
+bun run typecheck
 
 # coverage
 bun src/coverage.ts --root <repo-root> --req REQ-{NNNN}-{MMM}

@@ -175,7 +175,7 @@ NG 分類（false positive / pre-existing / 今回修正対象）は docs 横断
 
 ### STEP-4-3: .agentdev/backlog/inspect/ 変更の commit と push
 
-`agentdev-git-worktree` の「ドメイン状態永続化プロシージャ」（並列実行安全ステージングプロシージャ含む）に従い、`.agentdev/backlog/inspect/` 配下の変更を commit/ push する。
+`agentdev-git-worktree` references `git-common-procedures.md`「2. ドメイン状態永続化（git add + commit + push）」（並列実行安全ステージングプロシージャ含む）に従い、`.agentdev/backlog/inspect/` 配下の変更を commit/ push する。
 commit message は `chore(agentdev): capture inspect-docs finding`（Conventional Commits 形式）。
 変更なし時は commit/push せず完了報告で「変更なし」と報告する。
 push 失敗時は同プロシージャの構造化エラー形式で停止する（完了扱いにしない）。

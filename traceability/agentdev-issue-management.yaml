@@ -20,6 +20,7 @@ implementation:
     - REQ-101-013
     - REQ-125-013
     - REQ-125-016
+    - REQ-132-001
   src/common/skills/agentdev-issue-management/references/issue-operation-recovery.md:
     - REQ-052-014
     - REQ-052-015
@@ -30,9 +31,11 @@ implementation:
     - REQ-102-001
     - REQ-102-002
     - REQ-102-004
+    - REQ-132-001
   src/common/skills/agentdev-issue-management/scripts/lib/reconcile.ts:
     - REQ-101-011
     - REQ-101-013
+    - REQ-132-001
   src/common/skills/agentdev-issue-management/scripts/lib/runner.ts:
     - REQ-101-011
   src/common/skills/agentdev-issue-management/scripts/src/reconcile.ts:
@@ -43,8 +46,11 @@ implementation:
     - REQ-101-013
     - REQ-125-013
     - REQ-125-016
+    - REQ-132-001
   src/common/skills/agentdev-issue-management/references/comment-discipline.md:
     - REQ-125-013
+    - REQ-132-001
+    - REQ-132-002
   src/common/skills/agentdev-issue-management/references/issue-body-standard-structure.md:
     - REQ-125-013
   src/common/skills/agentdev-issue-management/references/logical-schema-summary.md:

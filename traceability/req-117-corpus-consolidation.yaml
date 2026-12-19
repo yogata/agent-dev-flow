@@ -21,6 +21,7 @@ implementation:
     - REQ-130-004
   src/common/skills/agentdev-req-file-manager/scripts/src/alloc-composite-id.ts:
     - REQ-117-014
+    - REQ-132-001
   docs/decisions/DEC-062.md:
     - REQ-117-015
     - REQ-129-006

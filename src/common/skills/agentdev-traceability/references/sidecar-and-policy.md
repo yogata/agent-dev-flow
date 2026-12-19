@@ -1,6 +1,6 @@
 # sidecar と検証スコープポリシーの作成・更新手順
 
-本 reference は、対応関係 sidecar（`traceability/<component-slug>.yaml`）と検証スコープポリシー（`traceability/policy.yaml`）の作成・更新手順、および要件・Design・実装・検証変更時の対応関係更新手順を提供する。
+本 reference は、対応関係 sidecar（`traceability/<component-slug>.yaml`）の作成・更新手順、component/sidecar の事前確認、同一 artifact × role を跨ぐ宣言の集約規則、links セクションの書式、inline 宣言行の記述形式を提供する。検証スコープポリシー（policy.yaml）の利用手順と変更時の対応関係更新手順は references/policy-and-update-procedures.md が提供する。
 schema とモデルの原本は producer 側リポジトリの traceability-model Design が所有する。本 reference は原本への参照を前提とした利用手順を記述し、規範の独立定義を行わない。
 
 ## sidecar の作成手順
@@ -48,7 +48,7 @@ sidecar へ対応宣言（artifact パス × role × 要件行 ID）を追加す
 
 ## 同一 artifact × role を跨ぐ宣言の集約規則
 
-複数 Case が同一 artifact パス × role の対応宣言を必要とする場合、sidecar 宣言を複数情報源へ分散させず、既存 sidecar への追加統合を原則とする。本節は別 Case の別 REQ 行宣言の統合方向を規定するものであり、「対応宣言追加前の component / sidecar 対応一覧の事前確認」節の事前突合手順と、「inline 宣言と sidecar の集合一致の適用前確認」節の集合一致確認を置換しない。
+複数 Case が同一 artifact パス × role の対応宣言を必要とする場合、sidecar 宣言を複数情報源へ分散させず、既存 sidecar への追加統合を原則とする。本節は別 Case の別 REQ 行宣言の統合方向を規定するものであり、「対応宣言追加前の component / sidecar 対応一覧の事前確認」節の事前突合手順と、「inline 宣言と sidecar の集合一致の適用前確認」節（references/policy-and-update-procedures.md）の集合一致確認を置換しない。
 
 - 既存 sidecar 追加原則: ある artifact パス × role の宣言が既存 sidecar に存在する場合、別 Case の新規要件行の宣言は新規 sidecar を作らず、既存 sidecar の該当 role 配下へ要件行を追加統合する。`duplicate-inconsistencies` の単一情報源集約制は、同一 artifact × role の宣言が複数情報源へ分散した場合に REQ 集合が完全一致する場合のみ pass とするため、分散は必ず検出され統合修正の往復を生む
 - 新設許容条件: 追加対象の producer / component の責務境界上、既存 sidecar の component に所属しない artifact の場合は新設を許容する。既存 sidecar への統合が component の命名と内容の恒常的乖離を生む場合は、統合先を新設へ変更できる

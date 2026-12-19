@@ -14,14 +14,18 @@ implementation:
     - REQ-117-002
     - REQ-004-058
     - REQ-004-062
+    - REQ-132-001
   src/common/skills/agentdev-design-file-manager/references/design-lifecycle-application.md:
     - REQ-021-026
     - REQ-032-025
   src/common/skills/agentdev-design-file-manager/references/scripts-io-contract.md:
     - REQ-125-013
+    - REQ-132-001
   src/common/skills/agentdev-design-file-manager/references/target-resolution-detail.md:
     - REQ-125-013
     - REQ-130-004
+  src/common/skills/agentdev-design-file-manager/scripts/README.md:
+    - REQ-132-001
 verification:
   src/common/skills/agentdev-design-file-manager/scripts/tests/search-target-area.test.ts:
     - REQ-004-058

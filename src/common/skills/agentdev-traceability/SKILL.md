@@ -57,7 +57,7 @@ covers 対応関係は要件行（`REQ-{NNNN}-{MMM}`）を中心に、成果物�
 - inline 宣言と sidecar links は同一論理関係へ正規化され、links、check から同一に扱う。同一 source × target の矛盾重複は check が検出する
 - 方向は upstream（下流→上流）のみ許容する。不明方向の宣言は check（`malformed-links`）の検出対象とする
 
-inline declaration 優先規則（重複解消の整備方向）の詳細は references/sidecar-and-policy.md 参照。
+inline declaration 優先規則（重複解消の整備方向）の詳細は references/policy-and-update-procedures.md 参照。
 
 ## Scripts
 
@@ -88,10 +88,10 @@ inline declaration 優先規則（重複解消の整備方向）の詳細は ref
 
 ## See Also
 
-- references/sidecar-and-policy.md: sidecar 作成・更新手順、links 書式、policy.yaml 利用、対応関係更新手順、inline declaration 優先規則
-- references/policy-and-update-procedures.md: policy.yaml 利用、変更時の対応関係更新手順、inline declaration 優先規則（sidecar-and-policy.md から分割）
+- references/sidecar-and-policy.md: sidecar 作成・更新手順、component/sidecar の事前確認、同一 artifact × role を跨ぐ宣言の集約規則、links 書式、inline 宣言行の記述形式
+- references/policy-and-update-procedures.md: policy.yaml 利用、変更時の対応関係更新手順、inline declaration 優先規則
 - references/check-interpretation.md: finding 解釈、coverage / impact / links / inventory / reuse の利用と結果の読み方
-- references/check-finding-layers.md: 3段判定、completeness の 2 層解釈、inline 役割タグの解釈（check-interpretation.md から分割）
-- references/capability-usage.md: coverage / impact / links / inventory / reuse の利用方法（check-interpretation.md から分割）
+- references/check-finding-layers.md: 3段判定、completeness の 2 層解釈、inline 役割タグの解釈
+- references/capability-usage.md: coverage / impact / links / inventory / reuse の利用方法
 - scripts/README.md: スクリプト構成、I/O 契約、実行方法とコマンド例、出力 JSON 詳細、12種検査、対応宣言の導出
 - **Design**: producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design（原本仕様とモデルの原本）

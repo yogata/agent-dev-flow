@@ -7,13 +7,13 @@
 
 ```bash
 # bun 経由で直接実行（REQ: LLM は bash 経由で呼び出し）
-bun src/common/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts "target_area文字列" `docs/designs/`{domain}/<existing-design>.md
+bun .agents/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts "target_area文字列" `docs/designs/`{domain}/<existing-design>.md
 
 # stdin JSON 入力
-echo '{"target_area":"パターン","files":["`docs/designs/`{domain}/<existing-design>.md"]}' | bun src/common/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts
+echo '{"target_area":"パターン","files":["`docs/designs/`{domain}/<existing-design>.md"]}' | bun .agents/skills/agentdev-design-file-manager/scripts/src/search-target-area.ts
 
 # テスト実行
-cd src/common/skills/agentdev-design-file-manager/scripts && bun test
+cd .agents/skills/agentdev-design-file-manager/scripts && bun test
 ```
 
 ## Design 保存内部責務からの呼び出し

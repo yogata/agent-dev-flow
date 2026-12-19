@@ -1,8 +1,8 @@
 /**
  * README のエントリ存在確認スクリプト
- * （「Script 所有権と委譲契約」による共通検証 script の正規所有）。
+ * （artifact-contracts Design「Script 所有権と委譲契約」による共通検証 script の正規所有）。
  *
- * 指定 ID（例: REQ-{NNNN}、ADR-{NNNN}）が、対象インデックスファイル本文に
+ * 指定 ID（例: REQ-{NNNN}）が、対象インデックスファイル本文に
  * 出現するかを確認する。出現しない場合はエラーとして報告する。
  *
  * I/O:

@@ -18,6 +18,7 @@ implementation:
     - REQ-103-024
     - REQ-125-025
     - REQ-125-026
+    - REQ-132-001
   src/common/skills/agentdev-quality-gates/references/qg-1-definition-integrity.md:
     - REQ-096-013
     - REQ-125-013
@@ -65,6 +66,7 @@ implementation:
     - REQ-096-033
     - REQ-103-025
     - REQ-130-003
+    - REQ-132-001
   docs/knowledge/qg4-baseline-detached-worktree-reproduction.md:
     - REQ-007-013
 verification:

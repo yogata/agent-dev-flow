@@ -96,7 +96,7 @@ Epic本文の実行構成表は1形式のみである。
 
 ## PR merge 前後のEpic状態遷移
 
-Epic Issue 本文（永続状態）の書き込みは case-close(#epic) が行う（単一書き手）。
+Epic Issue 本文（永続状態）の書き込みは closing 書き込み（case-close(#epic)）と取りまとめ反映の 2 系統で per-Epic 排他制御の下で直列化される（references/epic-reflect-coordination.md）。
 `ready`/ `running` は runtime 実行状態であり、Epic Issue 本文には書き込まれない。
 
 **子 Issue 実行中（case-auto stage 3 のインライン case-run。merge前、Epic Issue 本文不変）**:
@@ -120,7 +120,7 @@ Epic Issue 本文（永続状態）の書き込みは case-close(#epic) が行�
 
 ## merge失敗がEpic進捗に与える影響
 
-PR mergeに失敗した場合、Epic状態の整合性を保つ。Epic Issue 本文は case-close が完了するまで更新されないため、merge失敗時は `pending` が維持される:
+PR mergeに失敗した場合、Epic状態の整合性を保つ。Epic Issue 本文は case-close が完了するまで更新されないため、merge失敗時は `pending` が維持される（取りまとめ反映の `hold` 記録契機で停止が確定した場合は references/record-trigger-reflection.md の反映に従う）:
 
 **merge失敗時の対応**:
 

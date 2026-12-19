@@ -21,7 +21,6 @@ anchor、alias、カスタムタグ、複数ドキュメントは保証対象外
 利用時は本ディレクトリで `bun install` を実行して `node_modules/` を生成する。
 
 ```powershell
-cd src/common/skills/agentdev-project-extensions/scripts
 bun install
 bun test
 ```

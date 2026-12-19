@@ -1,6 +1,6 @@
 # `agentdev-design-file-manager` scripts
 
-Design 固有の決定的処理スクリプト群（「Script 所有権と委譲契約」、design-principles.md 第5節）。
+Design 固有の決定的処理スクリプト群（artifact-contracts Design「Script 所有権と委譲契約」、design-principles.md 第5節）。
 
 ## 構成
 
@@ -41,7 +41,7 @@ bun install
 bun test         # または npm test
 
 # 型チェック
-bun run tsc --noEmit   # または npm run typecheck
+bun run typecheck   # または npm run typecheck
 
 # 個別スクリプト実行
 bun src/search-target-area.ts "target_area文字列" ../../../docs/designs/{domain}/<existing-spec>.md

@@ -17,3 +17,9 @@ Tool 接続は `tools/` 配下に配置済みである（`agentdev_gh` の Senpi
 
 - 本領域に共通業務 Workflow 本文・Capability Skill 本文・command 業務契約・template を重複配置しない（独立編集構造を持たない）
 - 両ホストで業務名（req-define、case-auto 等）と引数の意味を維持し、表記が異なる場合は対応表を提供して同じ Workflow Skill へ到達させる
+
+## テスト実行
+
+```bash
+bun test ./src/senpi/   # cwd: repo root
+```
