@@ -20,7 +20,7 @@ AgentDevFlow 主ワークフローの品質ゲート QG-1〜QG-4 の判定基準
 | Gate | 名称 | 配置コマンド | 参照ファイル |
 |------|------|-------------|-------------|
 | QG-1 | Definition Integrity Gate | req-define/ case-ready/ case-revise | [qg-1-definition-integrity.md](references/qg-1-definition-integrity.md) |
-| QG-2 | Acceptance Criteria Coverage Gate | case-open | [qg-2-acceptance-criteria-coverage.md](references/qg-2-acceptance-criteria-coverage.md) |
+| QG-2 | Acceptance Criteria Coverage Gate | case-ready | [qg-2-acceptance-criteria-coverage.md](references/qg-2-acceptance-criteria-coverage.md) |
 | QG-3 | Implementation Deviation Gate | case-run | [qg-3-implementation-deviation.md](references/qg-3-implementation-deviation.md) |
 | QG-4 | Final Acceptance Gate | case-close | [qg-4-final-acceptance.md](references/qg-4-final-acceptance.md) |
 
@@ -34,7 +34,6 @@ AgentDevFlow 主ワークフローの品質ゲート QG-1〜QG-4 の判定基準
 - `intake-*`（intake-capture/ intake-from-github/ intake-promote）
 - `learning-*`（learning-capture/ learning-promote）
 - `backlog-*`（backlog-review）
-- `case-revise`（QG 直接参照なし。レビュー NG 対応時は QG-3 の結果を引用する）
 
 ## 全 Gate 共通契約
 

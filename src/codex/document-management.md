@@ -1,6 +1,6 @@
 # Codex 文書管理の接続指示
 
-Codex 上で AgentDevFlow の command を適用する際の文書管理指示である。本指示は command 本文の条件を置き換えない。公開8コマンドの業務名・引数・編集範囲の原本は command 本文そのものであり、本指示はその適用手順のみを定める。
+Codex 上で AgentDevFlow の command を適用する際の文書管理指示である。本指示は command 本文の条件を置き換えない。公開9コマンドの業務名・引数・編集範囲の原本は command 本文そのものであり、本指示はその適用手順のみを定める。
 
 ## 適用手順
 
@@ -16,7 +16,7 @@ Codex 上で AgentDevFlow の command を適用する際の文書管理指示で
 
 ## 参照の読み替え
 
-- 共通原本の本文が OpenCode の投影経路で参照先を書いている場合は、対応する接続先へ読み替えて参照する。`.opencode/skills/` は公開入口 `.agents/skills/`（入口にない場合は共通原本 `src/common/skills/`）へ読み替える。`.opencode/commands/agentdev/` は共通原本 `src/common/commands/agentdev/` へ読み替える。
+- 共通原本の本文が OpenCode の投影経路で参照先を書いている場合は、対応する接続先へ読み替えて参照する。`.opencode/skills/` は公開入口 `.agents/skills/`（入口にない場合は共通原本 `src/common/skills/`、release 導入配置では `.agents/agentdev/common/skills/`）へ読み替える。`.opencode/commands/agentdev/` は共通原本 `src/common/commands/agentdev/` へ読み替える。
 - 読み替えた参照先が存在しない場合は推測せず、失敗として報告する。
 
 ## 拒否規則（副作用の前）

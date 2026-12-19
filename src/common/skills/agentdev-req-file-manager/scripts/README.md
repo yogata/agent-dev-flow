@@ -1,6 +1,6 @@
 # `agentdev-req-file-manager` scripts
 
-REQ 固有の採番・検索処理のみを扱う決定的処理スクリプト群（「Script 所有権と委譲契約」、design-principles.md 第5節）。
+REQ 固有の採番・検索処理のみを扱う決定的処理スクリプト群（artifact-contracts Design「Script 所有権と委譲契約」、design-principles.md 第5節）。
 `search-target-area.ts` は `agentdev-design-file-manager` が所有する。
 `alloc-decision-number.ts` は `agentdev-decision-file-manager` が所有する。
 文書種別横断の検証 script（`check-frontmatter-consistency`、`check-entry-existence`、`check-change-impact`）と共有 lib は `agentdev-artifact-validation` が所有する。
@@ -40,7 +40,7 @@ bun install
 bun test         # または npm test
 
 # 型チェック
-bun run tsc --noEmit   # または npm run typecheck
+bun run typecheck   # または npm run typecheck
 
 # 個別スクリプト実行
 bun src/alloc-req-number.ts ../../../docs/requirements

@@ -59,6 +59,7 @@ implementation:
     - REQ-125-013
     - REQ-125-025
     - REQ-125-026
+    - REQ-132-001
   src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
     - REQ-083-001
     - REQ-130-003

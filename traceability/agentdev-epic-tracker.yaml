@@ -14,6 +14,7 @@ implementation:
     - REQ-101-014
     - REQ-035-001
     - REQ-125-013
+    - REQ-132-001
   src/common/skills/agentdev-epic-tracker/scripts/lib/tracking-table.ts:
     - REQ-035-001
     - REQ-035-019
@@ -31,6 +32,7 @@ implementation:
     - REQ-103-014
     - REQ-103-022
     - REQ-130-004
+    - REQ-132-001
   src/common/skills/agentdev-epic-tracker/scripts/tests/tracking-table.test.ts:
     - REQ-035-019
     - REQ-035-020

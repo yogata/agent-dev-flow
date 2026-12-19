@@ -102,6 +102,8 @@ implementation:
     - REQ-125-013
   src/common/skills/agentdev-phase-theme-collaboration/references/scripts-public-contract.md:
     - REQ-125-013
+  src/common/skills/agentdev-phase-theme-collaboration/references/script-contract.md:
+    - REQ-132-001
 verification:
   src/common/skills/agentdev-phase-theme-collaboration/SKILL.md:
     - REQ-106-016

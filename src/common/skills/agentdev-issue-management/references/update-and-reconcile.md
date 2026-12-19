@@ -7,10 +7,7 @@
 
 Epic Issue 本文内の実行構成表（`| Wave | Issue | 前提 | 状態 |`、子状態4値）を更新する場合、更新前後でテーブル構造と子状態値の整合性を保つ。
 
-**単一書き手制約**: Epic Issue 本文実行構成表の子状態更新は **case-close のみ**が実施する。
-case-run は Epic Issue 本文を読み取るのみ（書き込まない）。
-case-auto は Wave 反復制御のみを行い、Epic Issue 本文に直接書き込まない。
-last-write-wins 競合防止は case-close の単一書き手で維持される。
+**単一書き手制約**: 子状態更新は per-Epic の単一書き手の排他制御の下で行う。書き手は closing 書き込み（case-close(#epic)）と取りまとめによる記録契機別反映の 2 系統で同一の直列化の下で書き込む（詳細は `agentdev-epic-tracker` の references/epic-reflect-coordination.md）。case-run は読み取りのみ、case-auto は Wave 反復制御としては書き込まない
 
 1. Epic Issue の現状本文を安全な読み取り手順で取得し、実行構成表の行数、列数、子状態値を記録する（更新前スナップショット）。
 
@@ -64,7 +61,7 @@ last-write-wins 競合防止は case-close の単一書き手で維持される�
 
 ## 取りまとめ反映の部分成功区別と読み戻し再試行
 
-複数の書込み対象（子 Issue 本文、記録コメント、Epic 本文テーブル等）を一括で反映する取りまとめ経路では、一部だけが成功する部分成功（コメントのみ成功、本文のみ成功、Epic のみ未反映）が発生し得る。本節は部分成功を成功扱いにしないための実行経路規律を定める。原本要件は Case Issue 工程記録モデルの REQ 文書（要件行レベルの対応は repository top-level の traceability/ sidecar が正）であり、突合・重複防止・回復記録の決定的実装は本スキル配下の `scripts/`（reflect-reconcile）が所有する。Tool の操作契約（Custom Tool 操作契約 Design）は変更しない。
+複数の書込み対象（子 Issue 本文、記録コメント、Epic 本文テーブル等）を一括で反映する取りまとめ経路では、一部だけが成功する部分成功（コメントのみ成功、本文のみ成功、Epic のみ未反映）が発生し得る。本節は部分成功を成功扱いにしないための実行経路規律を定める。原本要件は Case Issue 工程記録モデルの REQ 文書であり、突合・重複防止・回復記録の決定的実装は本スキル配下の `scripts/`（reflect-reconcile）が所有する。Tool の操作契約（Custom Tool 操作契約 Design）は変更しない。
 
 ### 部分成功の区別（成功扱いにしない）
 
@@ -79,7 +76,7 @@ last-write-wins 競合防止は case-close の単一書き手で維持される�
 3. **読み戻し**: 全対象の本文・コメント・Epic 本文を読み戻す。コメントには操作単位の識別署名（`<!-- adf-reflect:キー -->`）が埋め込まれており、署名の有無で反映済み・未反映・重複を判定する。本文・Epic 本文は反映予定全文との突合で判定する
 4. **突合（決定的実装）**: 反映計画と読み戻し結果を reflect-reconcile CLI へ渡して突合する。未反映（pending）・重複（duplicates）・回復記録が結果に含まれる。
    ```
-   bun ./src/common/skills/agentdev-issue-management/scripts/src/reconcile.ts --plan <plan.json> --readback <readback.json>
+   bun scripts/src/reconcile.ts --plan <plan.json> --readback <readback.json>
    ```
    終了コードは complete で 0、部分成功（partial）で 2、入力エラーで 1。partial を 0 として扱わない（fail-closed）
 5. **不足分の再試行**: 未反映分のみを再試行する。読み戻し突合で反映済みと確認できた操作（応答失敗でも実体が反映されている操作を含む）は再試行しないため、重複投稿・重複実行が生じない。再試行は 1 回までとし、再試行後も未反映が残る場合は次の手順へ進む

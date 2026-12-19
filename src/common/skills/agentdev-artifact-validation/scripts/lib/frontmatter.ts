@@ -2,7 +2,7 @@
  * Frontmatter と ID 形式の parse ヘルパー（純粋関数）。
  *
  * Markdown ヘッダの `---` 区切り frontmatter を抽出し、
- * REQ-NNNN / ADR-NNNN / REQ-NNNN-MMM 形式の ID から番号を取り出す。
+ * REQ-NNNN / DEC-NNN / REQ-NNNN-MMM 形式の ID から番号を取り出す。
  */
 
 export type Frontmatter = Record<string, string>;

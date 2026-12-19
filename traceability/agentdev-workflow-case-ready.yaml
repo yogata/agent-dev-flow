@@ -128,6 +128,7 @@ implementation:
     - REQ-061-052
     - REQ-061-055
     - REQ-061-056
+    - REQ-132-001
 verification:
   src/common/skills/agentdev-workflow-case-ready/SKILL.md:
     - REQ-017-025

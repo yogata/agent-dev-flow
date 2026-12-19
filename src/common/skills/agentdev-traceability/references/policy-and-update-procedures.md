@@ -1,6 +1,6 @@
 # 検証スコープポリシーと対応関係更新手順
 
-sidecar と検証スコープポリシーの手順（sidecar-and-policy.md）から分割した検証スコープポリシー（policy.yaml）の利用手順、要件・Design・実装・検証変更時の対応関係更新手順、inline declaration 優先規則（重複解消の整備方向）である。
+検証スコープポリシー（policy.yaml）の利用手順、要件・Design・実装・検証変更時の対応関係更新手順、inline declaration 優先規則（重複解消の整備方向）を所有する。sidecar の作成・更新手順は sidecar-and-policy.md が所有する。
 
 ## 検証スコープポリシー（policy.yaml）の利用手順
 

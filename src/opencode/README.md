@@ -6,9 +6,9 @@ OpenCode ホスト向けの接続を配置する領域である。ホスト接�
 
 | パス | 内容 |
 |---|---|
-| `plugins/` | OpenCode plugin/hook の原本（REQ-002-045）。Tool 登録配線（`agentdev-gh-tool`）、guard 接続（`agentdev-gh-write-guard`） |
+| `plugins/` | OpenCode plugin/hook の原本。Tool 登録配線（`agentdev-gh-tool`）、guard 接続（`agentdev-gh-write-guard`） |
 
-OpenCode 用 plugin/hook の原本は本パッケージ配下の独立 Plugin パッケージとして管理する（REQ-002-045）。OpenCode は `.opencode/plugins/` 直下の depth-1 ファイルのみを自動読み込みするため、導入時はインストーラが junction 作成とローダーシム生成を行う。
+OpenCode 用 plugin/hook の原本は本パッケージ配下の独立 Plugin パッケージとして管理する。OpenCode は `.opencode/plugins/` 直下の depth-1 ファイルのみを自動読み込みするため、導入時はインストーラが junction 作成とローダーシム生成を行う。
 
 ## 拘束条件
 

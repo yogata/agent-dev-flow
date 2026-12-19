@@ -54,6 +54,8 @@ implementation:
     - REQ-101-007
   src/common/skills/agentdev-workflow-templates/references/comment-templates.md:
     - REQ-125-013
+    - REQ-132-001
+    - REQ-132-002
 verification:
   src/common/skills/agentdev-workflow-templates/SKILL.md:
     - REQ-100-005

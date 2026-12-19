@@ -75,7 +75,7 @@ Decision体系の全面改定時は、`DEC-NNN` 以降の番号帯を基準番�
 | APPEND | 既存Decisionに新規セクションを追加（補足説明、参照、学び） | 既存Decisionへセクション追記 | `updated` を現在日時に更新 |
 | UPDATE | 既存Decisionの特定セクションを修正（ステータス変更、内容修正） | 該当セクション更新 | `updated` を現在日時に更新 |
 
-- accepted後のUPDATEは非セマンティックな軽微な誤字修正のみ。意味的変更は新規Decision作成による置き換えが必須
+- accepted後の直接更新は、明示承認済みの非意味修正（6分類）または上位契約と矛盾した無効条項の整理に限る。意味変更は後継 Decision で扱う。詳細は accepted-decision-update-rules.md を参照。
 - accepted 遷移時は「## 承認記録」セクションを本文末尾へ追記する。形式（日付・遷移・承認根拠）の
   正規所有は patterns.md Design「承認記録セクション形式」。本追記は UPDATE 操作の標準手順に含める
 

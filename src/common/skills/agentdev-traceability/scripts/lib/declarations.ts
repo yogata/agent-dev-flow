@@ -71,7 +71,7 @@ function isCoverRole(value: string): value is CoverRole {
  * 本文 prose 行は説明文コンテキスト対象外として null を返す。
  * - .md: 行全体が HTML コメント（<!-- ... -->）で完結する行のみ正規位置
  * - .ts: 行頭 // コメント行のみ正規位置
- * - それ以外の拡張子は従来どおり行全体を対象とする（マーカーはファイル種別に依存しない）
+ * - それ以外の拡張子は行全体を対象とする（マーカーはファイル種別に依存しない）
  */
 function extractDeclarationLineText(file: string, raw: string): string | null {
   if (file.endsWith(".md")) {

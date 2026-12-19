@@ -1,6 +1,6 @@
 # check 結果の解釈と coverage / impact / links / inventory / reuse の利用方法
 
-本 reference は、check の11検出項目の finding の読み方と解消手順、および coverage / impact / links / inventory / reuse の利用方法と結果の読み方を提供する。
+本 reference は、check の12検出項目の finding の読み方と解消手順、および coverage / impact / links / inventory / reuse の利用方法と結果の読み方を提供する。
 検査契約の原本は producer 側リポジトリの `agentdev-traceability` Design と traceability-model Design が所有する。本 reference は原本を参照して使うための解釈手順を記述し、規範の独立定義を行わない。
 
 ## check の実行と出力の読み方
@@ -18,7 +18,7 @@ check は `src/check.ts` を `--root <repo-root>` 付きで実行する。出力
 - `--req` で完全性検査（missing 系）の対象を限定できる。対象行は1つずつ列挙する（`..` 範囲構文は展開されない）
 - 実行不能・読取不能・判定不能の状態を合格として扱わない（fail-closed）。対応完全性を完了条件とする工程では、check が「完全性を検査できなかった」状態と「対応関係が完全である」状態を区別して扱う
 
-## 11検出項目の finding 解釈
+## 12検出項目の finding 解釈
 
 | kind | 意味 | 主な原因と解消手順 |
 |---|---|---|
@@ -33,6 +33,7 @@ check は `src/check.ts` を `--root <repo-root>` 付きで実行する。出力
 | `duplicate-inconsistencies` | 同一 artifact パス × role × 要件行 ID の組み合わせが sidecar と inline declaration の間、または同一情報源内で矛盾する状態 | 保持したい保存方式へ統一する（sidecar と inline の重複の整理、または同一情報源内の矛盾の解消）。移行中の矛盾は移行完了時に解消する |
 | `malformed-links` | 隣接工程間対応の宣言形式・構文違反（inline 宣言の形式不備・不明方向、sidecar links セクションの schema 不正） | 宣言行・sidecar links セクションを正規形式へ修正する。書式は本スキル SKILL.md「links 宣言」節と references/sidecar-and-policy.md。方向は upstream（下流→上流）のみ許容する |
 | `dangling-links` | links の source / target 参照先の不存在 | 参照先パスを成果物の現行リポジトリ相対パスへ更新する。成果物を削除した場合は links 対応ごと整理する。参照先が採用されていない参照例の成果物である場合は links 対応を削除してよい |
+| `derived-declaration-conflicts` | 導出対応宣言と手動宣言の重複・矛盾。導出された論理関係と同一の手動宣言の共存〔重複〕、導出対象範囲の論理関係で手動宣言と導出結果が部分重複しつつ要件行 ID 集合が一致しない状態〔矛盾〕、導出規約 `traceability/derivations.yaml` の解析不能・schema 不備を含む | 重複・矛盾は手動宣言と導出結果の要件行 ID 集合を突合して重複を解消し、単一情報源へ整理する。導出規約の解析不能・schema 不備は `traceability/derivations.yaml` を正規 schema へ修正する。交差なしの共存〔導出に含まれない要件行 ID のみの手動宣言〕は手動付与対象の正当な残存として検出しない |
 
 補足:
 

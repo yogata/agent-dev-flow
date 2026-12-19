@@ -1,6 +1,6 @@
 # check finding の段階判定と completeness・inline 役割タグの解釈
 
-check 結果の解釈（check-interpretation.md）から分割した --req 限定実行時の検出結果計上性格判定（3段判定）、completeness の 2 層解釈（lifecycle gate と corpus）、inline 宣言の役割タグと coverage 役割解釈の関係である。
+本 reference は --req 限定実行時の検出結果計上性格判定（3段判定）、completeness の 2 層解釈（lifecycle gate と corpus）、inline 宣言の役割タグと coverage 役割解釈の関係を所有する。check 結果の解釈は check-interpretation.md が所有する。
 
 ## --req 限定実行時の検出結果計上性格判定（3段判定）
 

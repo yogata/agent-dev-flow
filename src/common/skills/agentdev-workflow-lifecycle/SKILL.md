@@ -49,7 +49,7 @@ workflow_route（direct_case 等）は work_type 固定分類ではなく、Defi
 ## スケール判定基準
 
 scale（standard/ large）判定基準である。scale は全 work_type にわたって standard、large を設定できる。大規模 bugfix 等も scale/Epic 構成の対象になり得る（standard-lifecycle Design）。
-req-define Step 8 が参照する。
+req-define が参照する。
 
 ### standard
 
@@ -68,7 +68,7 @@ req-define Step 8 が参照する。
 
 ## 共通報告・Decision・自律確定規約（反復規則の単一原本）
 
-本節は、工程駆動系の操作（テーマ形成・テーマ更新・成果物反映・独立レビュー・工程遷移・テーマ原本管理）と promote 系コマンド（intake-promote・learning-promote・inspect-promote）、inspect 系コマンド（inspect-docs・inspect-skills）に反復していた共通規則の本文の原本である。
+本節は、工程駆動系の操作（テーマ形成・テーマ更新・成果物反映・独立レビュー・工程遷移・テーマ原本管理）と promote 系 workflow（intake-promote・learning-promote・inspect-promote）、inspect 系診断（inspect-docs workflow・inspect-skills 診断単位）に適用する共通規則の本文の原本である。
 各 command 定義・Workflow Skill・Capability Skill は対象範囲と呼出条件を保持し、本節への名レベル参照により規則本文を消費する。規則本文を各ファイルへ複製しない。本節の配置変更は公開契約の変更として扱う。
 
 ### 完了報告の必須要素
@@ -95,7 +95,7 @@ decision 成果物は、工程をまたぐ意思決定・未解決課題の管�
 
 ### promote 系操作の自律確定と HITL 境界
 
-promote 系コマンド（intake-promote・learning-promote・inspect-promote）の判断が正規契約からの導出または委譲された裁量の範囲で確定できる対象はユーザー承認なしで確定する（自律確定）。人間に留保された判断が必要な対象のみを HITL 対象とする。
+promote 系 workflow（intake-promote・learning-promote・inspect-promote）の判断が正規契約からの導出または委譲された裁量の範囲で確定できる対象はユーザー承認なしで確定する（自律確定）。人間に留保された判断が必要な対象のみを HITL 対象とする。
 同一実行内に自律確定可能な対象と人間に留保された判断が必要な対象が混在する場合、未決項目に依存しない対象を先行確定する（部分自律確定）。
 自律確定はユーザー承認の擬制ではなく、保留・未処理の対象を自動削除しない安全境界は維持する。
 自律確定可否の詳細判定（確定権限3分類〔正規契約からの導出・委譲された裁量・人間に留保された判断〕の判定表、人間判断への引き上げ条件）は responsibility-boundaries Design（extension 経由で解決）「ADF判断アーキテクチャ詳細基準」節が集約所有し、本節と各 command 定義・Workflow Skill は判定表を複製しない。
