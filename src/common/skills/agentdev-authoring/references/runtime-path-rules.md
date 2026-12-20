@@ -10,10 +10,10 @@ Source path は開発リポジトリ内でのみ有効であり、個別プロ�
 | 用途 | 実行時パス（使用する） | Source path（使用しない） |
 |------|-------------------------|--------------------------|
 | Command 定義 | `.opencode/commands/agentdev/` | source ツリーの `commands/agentdev/` |
-| Skill 本体 | `.opencode/skills/{name}/SKILL.md` | source ツリーの `skills/{name}/SKILL.md` |
-| Skill テンプレート | `.opencode/skills/{name}/templates/` | source ツリーの対応 `templates/` |
-| Skill 参照 | `.opencode/skills/{name}/references/` | source ツリーの対応 `references/` |
-| Skill スクリプト | `.opencode/skills/{name}/scripts/` | source ツリーの対応 `scripts/` |
+| Skill 本体 | `.agents/skills/{name}/SKILL.md` | source ツリーの `skills/{name}/SKILL.md` |
+| Skill テンプレート | `.agents/skills/{name}/templates/` | source ツリーの対応 `templates/` |
+| Skill 参照 | `.agents/skills/{name}/references/` | source ツリーの対応 `references/` |
+| Skill スクリプト | `.agents/skills/{name}/scripts/` | source ツリーの対応 `scripts/` |
 
 ## OK/ NG 具体例
 
@@ -36,4 +36,4 @@ Source path は開発リポジトリ内でのみ有効であり、個別プロ�
 - テンプレートパス、スクリプトパスの記述
 
 Source path は開発リポジトリ内の開発用文書（Decision, Design, Guide）でのみ使用する。
-Commandの Steps/ Guardrails 内で template や reference のパスを記述する際は、必ず `.opencode/skills/...` で始めること。
+Commandの Steps/ Guardrails 内で skill の template や reference のパスを記述する際は、必ず `.agents/skills/...` で始めること（共有スキル入口投影。導入 script が配置しない旧配置 `.opencode/skills/agentdev-*` を正とする記述は書かない）。

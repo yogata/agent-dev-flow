@@ -21,3 +21,4 @@ verification:
   src/senpi/tools/tests/structure.test.ts:
     - REQ-099-002
     - REQ-099-006
+    - REQ-133-005

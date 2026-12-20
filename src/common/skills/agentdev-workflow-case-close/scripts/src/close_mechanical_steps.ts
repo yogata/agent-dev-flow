@@ -89,7 +89,7 @@ export type {
   KnownArgContract,
 } from "../lib/gate-execution.ts";
 
-const USAGE = `usage: bun ./src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]
+const USAGE = `usage: bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]
   --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）
   --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の
                     存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル

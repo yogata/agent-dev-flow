@@ -150,7 +150,7 @@ describe("REQ-0030-002: Delegation declaration structure", () => {
     describe(`command file: ${file}`, () => {
       const content = fs.readFileSync(path.join(CMD_DIR, file), "utf-8");
 
-      it("delegates to the dedicated Workflow Skill via the workflow section", () => {
+      it("delegates to the dedicated Workflow Skill", () => {
         // thin Command モデル（workflow-skill-model Design「Command 責務」節）:
         // Command は入口と引数の受渡し、Workflow Skill への委譲宣言のみを持ち、
         // 入出力契約・確認境界・不変条件・ガードレールの業務契約は委譲先 Skill が
@@ -161,7 +161,6 @@ describe("REQ-0030-002: Delegation declaration structure", () => {
           "agentdev-workflow-" + base.replace(/[^a-z0-9-]/g, "") + "\\b",
         );
         expect(dispatch.test(content)).toBe(true);
-        expect(content).toMatch(/(^##\s+workflow\s*$)/m);
       });
 
       it("has no invariant/rail contract sections (thin Command)", () => {

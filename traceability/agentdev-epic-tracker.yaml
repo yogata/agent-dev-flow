@@ -37,6 +37,7 @@ implementation:
     - REQ-035-019
     - REQ-035-020
     - REQ-101-010
+    - REQ-133-005
   src/common/skills/agentdev-epic-tracker/references/child-state-values.md:
     - REQ-125-013
   src/common/skills/agentdev-epic-tracker/references/record-trigger-reflection.md:

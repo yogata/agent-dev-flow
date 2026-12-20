@@ -2123,40 +2123,6 @@ describe("受入評価の実経路接続（final-acceptance-evaluation step と�
     );
     expect((evaluationStep?.detail as { subjectKind?: string }).subjectKind).toBe("epic");
   });
-
-  test("実経路の reference pin: STEP-2 と STEP-5 が終了操作許可判定を実手順として参照する", () => {
-    const step2 = fs.readFileSync(
-      path.join(
-        REPO_ROOT,
-        "src",
-        "common",
-        "skills",
-        "agentdev-workflow-case-close",
-        "references",
-        "issue-resolution-and-qg4.md",
-      ),
-      "utf-8",
-    );
-    const step5 = fs.readFileSync(
-      path.join(
-        REPO_ROOT,
-        "src",
-        "common",
-        "skills",
-        "agentdev-workflow-case-close",
-        "SKILL.md",
-      ),
-      "utf-8",
-    );
-    for (const reference of [step2, step5]) {
-      expect(reference).toContain("close_mechanical_steps.ts");
-      expect(reference).toContain("isCloseOperationPermitted");
-    }
-    expect(step2).toContain("受入評価の母集団導入と終了操作への接続");
-    expect(step2).toContain("evaluateFinalAcceptance");
-    expect(step5).toContain("受入評価結果の確認");
-    expect(step2).toContain("completion-checkbox-extraction");
-  });
 });
 
 describe("判定個別対応の経路試験（既存コミット再利用・途中再開・verify-only closure）", () => {

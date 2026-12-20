@@ -17,14 +17,12 @@
  * open until the parent cross obligations hold while satisfied children
  * complete through the very same gate functions.
  *
- * The route connection itself is pinned by reading the case-auto SKILL.md and
- * reference bodies and asserting the module/function references, so the tests
- * fail if the live route stops consuming this determination.
+ * The route connection between the case-auto SKILL.md instructions and this
+ * determination is verified by scenario review / live-route execution (the
+ * natural-language contract meaning), not by string matching here.
  */
 
 import { describe, expect, test } from "bun:test";
-import * as fs from "fs";
-import * as path from "path";
 
 import {
   canCloseEpic,
@@ -36,19 +34,6 @@ import {
   MAX_CONFLICT_REDELEGATIONS,
   type ChildExecutionRecord,
 } from "../src/wave-gate";
-
-function findRepoRoot(start: string): string {
-  let dir = path.resolve(start);
-  for (let i = 0; i < 20; i++) {
-    if (fs.existsSync(path.join(dir, "src", "common"))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return path.resolve(start);
-}
-
-const REPO_ROOT = findRepoRoot(import.meta.dir);
 
 /** 条件を満たし、受入評価が許可した子 Issue の標本（完了可能な状態）。 */
 function satisfiedChild(issue: string): ChildExecutionRecord {
@@ -70,68 +55,6 @@ function claimedChild(issue: string): ChildExecutionRecord {
     ownRequiredConditionsMet: true,
   };
 }
-
-// ---------------------------------------------------------------------------
-// 実経路接続の参照関係確認（テストが実経路から利用される判定処理に接続）
-// ---------------------------------------------------------------------------
-
-describe("実経路接続の参照関係", () => {
-  function readReference(fileName: string): string {
-    return fs.readFileSync(
-      path.join(
-        REPO_ROOT,
-        "src",
-        "common",
-        "skills",
-        "agentdev-workflow-case-auto",
-        "references",
-        fileName,
-      ),
-      "utf-8",
-    );
-  }
-
-  function readSkillMd(): string {
-    return fs.readFileSync(
-      path.join(REPO_ROOT, "src", "common", "skills", "agentdev-workflow-case-auto", "SKILL.md"),
-      "utf-8",
-    );
-  }
-
-  test("stage 3 runtime 制御契約が wave gate の決定的判定を実行手順として参照する", () => {
-    const orchestration = readSkillMd();
-    expect(orchestration).toContain("scripts/src/wave-gate.ts");
-    expect(orchestration).toContain("isWaveConverged");
-    expect(orchestration).toContain("isDependencySatisfied");
-    expect(orchestration).toContain("canCompleteChild");
-    expect(orchestration).toContain("canCloseEpic");
-    expect(orchestration).toContain("canDispatchNewExecution");
-    expect(orchestration).toContain("dispatch 入口での旧実行契約抑止");
-    expect(orchestration).toContain("子完了と親横断義務の分離");
-  });
-
-  test("停止伝播経路が義務投影不完全・検証不能申告の停止伝播で判定処理を消費する", () => {
-    const stop = readSkillMd();
-    expect(stop).toContain("義務投影不完全・検証不能申告の停止伝播");
-    expect(stop).toContain("canCompleteChild");
-    expect(stop).toContain("isDependencySatisfied");
-    expect(stop).toContain("scripts/src/wave-gate.ts");
-  });
-
-  test("コンフリクト解消 Level 2 の投入可否判定が起動入口の呼出しとして実行手順に接続される", () => {
-    const orchestration = readSkillMd();
-    expect(orchestration).toContain("scripts/src/preparation.ts");
-    expect(orchestration).toContain("level2");
-  });
-
-  test("完了報告経路が誤完了拒否判定を同じ経路で消費する", () => {
-    const reporting = readReference("completion-report.md");
-    expect(reporting).toContain("完了報告経路での必須未達・親横断義務の取り扱い");
-    expect(reporting).toContain("canCompleteChild");
-    expect(reporting).toContain("canCloseEpic");
-    expect(reporting).toContain("scripts/src/wave-gate.ts");
-  });
-});
 
 // ---------------------------------------------------------------------------
 // 偽陽性シナリオ（FP-10）: 旧実行契約による新規 dispatch の抑止

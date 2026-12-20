@@ -86,7 +86,7 @@ interface PriorIndexEntry {
  * prior 記録から重複判定用の索引（key → digest と確定採否）を構築する（O(n)）。
  * 判定対象は本文ダイジェストを持つ全エントリ（not-adopted を含む）である:
  * 不採用として記録した本文の再投入を黙って新規として再処理しないためである。
- * 本文ダイジェストを持たないエントリ（旧様式）は重複判定の対象にしない:
+ * 本文ダイジェストを持たないエントリは重複判定の対象にしない:
  * 内容同一性を確認できない入力を同一内容と断定して除外しないためである。
  */
 function buildPriorIndex(prior: ReceiveResult): ReadonlyMap<string, PriorIndexEntry> {

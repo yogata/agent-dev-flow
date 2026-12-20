@@ -1,9 +1,10 @@
 // Case Issue 本文テンプレートの新形式構造（目的、対象範囲・対象外、完了条件、進行状況、
 // 結果は条件付き）の検査。セクション名・順序・項目様式の正は workflows/issue-lifecycle-records
-// Design（Case Issue 工程記録モデル）であり、本テストはテンプレート実体への投影が Design
-// 確定事項と一致することを検査する。結果・実現方針は非該当時に章を常設しないため、
-// 起票時の本文には含めないことを併せて検査する。
-// 要件との対応関係の正は repository top-level traceability/ sidecar が保持する。
+// Design（Case Issue 工程記録モデル）であり、本テストはテンプレート実体への投影のうち
+// 機械的に消費される様式（進行状況・完了条件・実行構成表・記録コメントの解析契約）と、
+// 廃止章・旧形式の不在（削除・統合・縮小を妨げない負の境界）を検査する。
+// 現行節の存在・順序・必須マーカーといった様式の意味の検証は、
+// その契約を変更する変更単位のシナリオレビューへ移行する。
 
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -61,24 +62,9 @@ describe("Case Issue 本文テンプレートの新形式投影", () => {
   for (const target of TARGETS) {
     describe(target.file, () => {
       const body = readTemplate(target.file);
-      const idxPurpose = body.indexOf("## 目的");
-      const idxScope = body.indexOf("## 対象範囲・対象外");
-      const idxCriteria = body.indexOf("## 完了条件");
       const idxProgress = body.indexOf("## 進行状況");
       const progressBlock =
         idxProgress >= 0 ? body.slice(idxProgress, idxProgress + 900) : "";
-
-      it("本文基本構造を順序どおり保持する（目的 → 対象範囲・対象外 → 完了条件 → 進行状況）", () => {
-        expect(idxPurpose).toBeGreaterThanOrEqual(0);
-        expect(idxScope).toBeGreaterThan(idxPurpose);
-        expect(idxCriteria).toBeGreaterThan(idxScope);
-        expect(idxProgress).toBeGreaterThan(idxCriteria);
-      });
-
-      it("進行状況セクションは必須セクションである", () => {
-        const afterHeading = body.slice(idxProgress, idxProgress + 200);
-        expect(afterHeading).toContain("<!-- 【必須】 -->");
-      });
 
       it("廃止章を生成しない構造である", () => {
         for (const heading of ABOLISHED_HEADINGS) {
@@ -92,21 +78,14 @@ describe("Case Issue 本文テンプレートの新形式投影", () => {
       });
 
       if (target.role === "child") {
-        it("Child 本文の冒頭行は 親Epic: #N である", () => {
-          expect(body).toMatch(/^親Epic: #\{epic_number\}/m);
-          expect(body).not.toContain("Parent: #");
-        });
-
         it("Child の進行状況は開始・終了日時のみで正規状態行を持たない", () => {
           expect(progressBlock).toContain("- 開始日時:");
           expect(progressBlock).toContain("- 終了日時:");
           expect(progressBlock).not.toContain("- 正規状態:");
         });
 
-        it("Child の完了条件はチェックボックス形式の検証項目（条件・検証方法・合格条件）を保持する", () => {
-          expect(body).toContain("- [ ] [");
-          expect(body).toContain("検証方法:");
-          expect(body).toContain("合格条件:");
+        it("Child の完了条件はチェックボックス形式である（親が解析する様式）", () => {
+          expect(body).toContain("- [ ]");
         });
       } else {
         it("Root の進行状況は正規状態と開始・終了日時のみを保持する", () => {
@@ -128,10 +107,8 @@ describe("Case Issue 本文テンプレートの新形式投影", () => {
           expect(progressBlock).not.toContain("待機");
         });
 
-        it("完了条件はチェックボックス形式の検証項目（条件・検証方法・合格条件）を保持する", () => {
-          expect(body).toContain("- [ ] [");
-          expect(body).toContain("検証方法:");
-          expect(body).toContain("合格条件:");
+        it("完了条件はチェックボックス形式である（親が解析する様式）", () => {
+          expect(body).toContain("- [ ]");
         });
       }
 

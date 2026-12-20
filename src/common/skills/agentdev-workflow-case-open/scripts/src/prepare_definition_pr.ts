@@ -67,7 +67,7 @@ export type {
   KnownWorkflowGateInput,
 } from "../lib/gate-execution.ts";
 
-const USAGE = `usage: bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]
+const USAGE = `usage: bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]
   --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）
   --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の
                     存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル

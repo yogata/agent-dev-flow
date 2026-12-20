@@ -25,6 +25,7 @@ ADF 共通原本（src/common/）とホスト別接続領域（src/opencode/、s
 
 - 公開入口（Command の薄い接続）、Tool 登録、plugin/hook または extension、引数・結果・実行 context の変換を配置する。
 - ホスト固有の起動 API、category／agent 選定、通知・継続・取消の扱い、品質実行入口は、限定された実行設定・reference に集約する。
+- ホスト接続領域の `.ts` は共通原本（`src/common/`）、自領域の相対参照、`node:` 組込みモジュールのみを参照し、他のホスト接続領域を参照しない（領域間の非参照境界）。ホスト接続領域の列挙は git 管理対象の 4 領域（`src/opencode/`、`src/senpi/`、`src/codex/`、`src/antigravity/`）を正とし、git 非追跡の領域は列挙対象外とする。横断構造テスト（接続試験）がこの非参照境界と参照する領域への fixture 拒否を検査する。
 - OpenCode 用 plugin/hook の原本は src/opencode/plugins/ 配下（REQ-002-045）。他ホスト用は当該ホスト接続領域に同等の位置づけで配置する。
 
 ### Codex・Antigravity の配布接続

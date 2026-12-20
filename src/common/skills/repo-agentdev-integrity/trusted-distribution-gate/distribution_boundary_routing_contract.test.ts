@@ -276,11 +276,6 @@ describe("distribution-boundary final gate routing contract", () => {
       expect(e41.section).not.toContain("src/opencode/");
     });
 
-    it("both case-close routes describe the trigger via source-profile vocabulary", () => {
-      expect(step31.section).toMatch(/配布.*ソース面|source.*profile/i);
-      expect(e41.section).toMatch(/配布.*ソース面|source.*profile/i);
-    });
-
     it("single-Issue and Epic Wave routes both stop merge on gate violation", () => {
       // E4-1 uses "blocked" state; Step 3-1 uses "gate-not-passed" classification.
       expect(step31.section).toMatch(/gate/i);

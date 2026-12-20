@@ -1,87 +1,14 @@
 // ---------------------------------------------------------------------------
-// 昇格3系統の実並列と競合排他の手順 pin と検証用模擬。一気通貫実行契約の
-// 「昇格3系統の実並列と競合排他の接続」契約と stage-execution reference
-// （STEP-3、直列化キュー節）、fan-in-and-reporting reference（STEP-6）の
-// 手順が本 skill 配下 reference に実装されていることを anchor 型 pin で
-// 確認し、直列化キューの規則を検証用模擬（fake 3系統の同時要求列を
-// 決定的に模擬）で検査する。模擬は runtime 機構ではなく検証コードであり、
-// 規則表の改訂時は本模擬も追随更新する。対応関係の正は repository
-// top-level の traceability sidecar（本ファイルは配布物のため concrete ID
-// を直書きせず節名参照のみ）。
+// 昇格3系統の実並列と競合排他の直列化キュー規則の検証用模擬。
+// stage-execution reference（STEP-3、直列化キュー節）・fan-in-and-reporting
+// reference（STEP-6）の手順が本 skill 配下 reference に実装されていることの
+// 確認はシナリオレビューへ移行しており、本ファイルは直列化キューの規則を
+// 検証用模擬（fake 3系統の同時要求列を決定的に模擬）で検査する。
+// 模擬は runtime 機構ではなく検証コードであり、規則表の改訂時は本模擬も
+// 追随更新する。
 // ---------------------------------------------------------------------------
 
 import { describe, expect, test } from "bun:test";
-import * as fs from "fs";
-import * as path from "path";
-
-function findRepoRoot(start: string): string {
-  let dir = path.resolve(start);
-  for (let i = 0; i < 20; i++) {
-    if (fs.existsSync(path.join(dir, "src", "common"))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return path.resolve(start);
-}
-
-const REPO_ROOT = findRepoRoot(import.meta.dir);
-
-function readBacklogAutoReference(fileName: string): string {
-  return fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-workflow-backlog-auto",
-      "references",
-      fileName,
-    ),
-    "utf-8",
-  );
-}
-
-describe("昇格3系統の実並列の手順 pin", () => {
-  test("stage-execution STEP-3 に並列起動原則（実際に並列に進め、系統全体の逐次直列化を行わない）が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage-execution.md");
-    expect(stage).toContain("実際に並列に進める");
-    expect(stage).toContain("系統全体の逐次直列化を行わず");
-    expect(stage).toContain("提供元不調や Git 競合を理由に系統全体を直列化しない");
-    expect(stage).toContain("逐次実行で完了を装わず");
-  });
-
-  test("stage-execution STEP-3 に起動記録と活動区間（起動時刻・終了時刻）の記録と完了報告への集約が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage-execution.md");
-    expect(stage).toContain("各系統の起動時刻と終了時刻を記録し");
-    expect(stage).toContain("活動区間（起動時刻から終了時刻まで）");
-    expect(stage).toContain("STEP-6 の完了報告へ集約する");
-    expect(stage).toContain("活動区間の重なりから複数系統の並列実行を確認できること");
-  });
-
-  test("stage-execution STEP-3 に失敗・停止時の排他解除と結果回収、兄弟非連鎖停止が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage-execution.md");
-    expect(stage).toContain("他系統を連鎖停止しない");
-    expect(stage).toContain("投入済みの操作要求と排他を解除し");
-    expect(stage).toContain("投入済み要求の結果を回収する");
-  });
-
-  test("直列化キュー節に既存報告項目の再定義禁止と実行記録の記録先・最小形式が明文化されている", () => {
-    const stage = readBacklogAutoReference("stage-execution.md");
-    expect(stage).toContain("報告項目の再定義は行わない");
-    expect(stage).toContain("操作要求と発行・抑止");
-    expect(stage).toContain("解除・結果回収");
-    expect(stage).toContain("新しい台帳・永続化先を追加しない");
-  });
-
-  test("fan-in-and-reporting STEP-6 に活動区間と直列化キュー実行記録の報告集約と並列性確認が明文化されている", () => {
-    const reporting = readBacklogAutoReference("fan-in-and-reporting.md");
-    expect(reporting).toContain("系統別の起動時刻・終了時刻（活動区間）");
-    expect(reporting).toContain("直列化キューの実行記録（操作要求、発行と抑止、実行順序、解除、結果回収を含む）");
-    expect(reporting).toContain("排他解除と結果回収の実施結果");
-    expect(reporting).toContain("活動区間の重なりから並列実行の成立を確認できること");
-  });
-});
 
 // ---------------------------------------------------------------------------
 // 直列化キュー規則の検証用模擬（fake 3系統）。規則（直列化キュー節）の機械化

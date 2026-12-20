@@ -17,33 +17,19 @@
  * unmet parent cross obligation; the Epic/Root stays open until the parent
  * obligations hold).
  *
- * The route connection itself is pinned by reading the reference bodies and
- * asserting the module/function references, so the tests fail if the live
- * route stops consuming this determination.
+ * The route connection between the case-close STEP-2 reference instructions
+ * and this determination is verified by scenario review / live-route
+ * execution (the natural-language contract meaning), not by string matching
+ * here.
  */
 
 import { describe, expect, test } from "bun:test";
-import * as fs from "fs";
-import * as path from "path";
 
 import {
   evaluateFinalAcceptance,
   type ConditionPopulation,
   type ConditionVerdict,
 } from "../src/final-acceptance";
-
-function findRepoRoot(start: string): string {
-  let dir = path.resolve(start);
-  for (let i = 0; i < 20; i++) {
-    if (fs.existsSync(path.join(dir, "src", "common"))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return path.resolve(start);
-}
-
-const REPO_ROOT = findRepoRoot(import.meta.dir);
 
 /** 正当な pass 判定の標本（全根拠が正当）。正常系の基盤に使う。 */
 function soundPass(conditionId: string, required = true): ConditionVerdict {
@@ -74,92 +60,6 @@ function populated(
     ...(requiredIds !== undefined ? { contractRequiredConditionIds: requiredIds } : {}),
   };
 }
-
-// ---------------------------------------------------------------------------
-// 実経路接続の参照関係確認（テストが実経路から利用される判定処理に接続）
-// ---------------------------------------------------------------------------
-
-describe("実経路接続の参照関係", () => {
-  const reference = fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-workflow-case-close",
-      "references",
-      "issue-resolution-and-qg4.md",
-    ),
-    "utf-8",
-  );
-  const qg4Reference = fs.readFileSync(
-    path.join(
-      REPO_ROOT,
-      "src",
-      "common",
-      "skills",
-      "agentdev-quality-gates",
-      "references",
-      "qg-4-final-acceptance.md",
-    ),
-    "utf-8",
-  );
-
-  test("case-close STEP-2 reference が完了条件単位最終評価の決定的判定処理を実行手順として参照する", () => {
-    expect(reference).toContain("scripts/src/final-acceptance.ts");
-    expect(reference).toContain("evaluateFinalAcceptance");
-    expect(reference).toContain("完了条件単位の最終評価");
-  });
-
-  test("reference が本判定処理を既存 QG-4 判定手順の範囲内と明示する（機構追加禁止の境界明示）", () => {
-    expect(reference).toContain("既存の QG-4 判定手順が消費する決定的検査であり");
-    expect(reference).toContain("新しい品質ゲート、新しい結果状態、恒久的な受け入れ義務台帳を構成しない");
-  });
-
-  test("QG-4 gate reference（観点 12）が同一の判定処理を消費する", () => {
-    expect(qg4Reference).toContain("### 12. 完了条件単位の最終評価と非循環証拠");
-    expect(qg4Reference).toContain("scripts/src/final-acceptance.ts");
-    expect(qg4Reference).toContain("evaluateFinalAcceptance");
-  });
-
-  test("QG-4 gate reference の機械受理基準が由来分類済み fail を含む受理経路と3つの拒否経路を規定する", () => {
-    // 受理条件8の解釈明確化: 非ゼロ終了等の pass 証拠禁止は由来分類記録を欠く
-    // 生の実行結果単独を指し、分類記録を完備した受理経路と混同しない。
-    expect(qg4Reference).toContain(
-      "この禁止は、由来分類記録を欠く生の実行結果単独を pass 証拠としない意味として適用する",
-    );
-    // bun test suite fail の既知欠陥登録様式は機械受理基準の記録一式であり、
-    // 恒久台帳は新設せず PR 本文検証差分が登録として機能する。
-    expect(qg4Reference).toContain(
-      "#### bun test suite fail の既知欠陥登録様式（機械受理基準の記録一式）",
-    );
-    expect(qg4Reference).toContain(
-      "恒久台帳は新設せず、既存の PR 本文検証差分セクションが当該記録一式の登録として機能する",
-    );
-    // 記録欠落・由来不明 fail の残存・未登録の既知欠陥の拒否は維持される。
-    expect(qg4Reference).toContain(
-      "いずれかの記録が欠落する場合、由来不明の fail が残存する場合、未登録の既知欠陥を合格の根拠にする場合は fail とする。",
-    );
-  });
-
-  test("case-close STEP-3 reference が証拠の追跡可能性保持を既存証拠チャネルで要求する", () => {
-    const promotion = fs.readFileSync(
-      path.join(
-        REPO_ROOT,
-        "src",
-        "common",
-        "skills",
-        "agentdev-workflow-case-close",
-        "references",
-        "docs-and-design-promotion.md",
-      ),
-      "utf-8",
-    );
-    expect(promotion).toContain("完了条件証拠の追跡可能性保持");
-    expect(promotion).toContain("既存の証拠チャネル");
-    expect(promotion).toContain("証拠台帳、専用のメタデータ形式、追加の管理ファイルを新たに導入せず");
-  });
-});
 
 // ---------------------------------------------------------------------------
 // 偽陽性シナリオ（FP-1 〜 FP-9）: 欠陥のある受け入れ経路を全て拒否する

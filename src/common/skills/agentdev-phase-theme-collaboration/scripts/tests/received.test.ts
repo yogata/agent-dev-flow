@@ -11,6 +11,9 @@ theme: THEME-001
 purpose: "テーマAの具体化の外部意見"
 question: "分割の判断材料は何か"
 references: ["docs/designs/workflows/phase-driven-collaboration-model.md"]
+provenance: user-provided
+adoptionBasis: user-explicit
+bodyDigest: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 ---
 
 ## 採用
@@ -27,6 +30,9 @@ receivedAt: 2026-10-14T10:00:00Z
 theme: THEME-002
 purpose: "テーマBの検証範囲の外部意見"
 references: ["docs/requirements/REQ-110.md"]
+provenance: evaluator-finding
+adoptionBasis: null
+bodyDigest: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
 ---
 
 ## 保留
@@ -51,6 +57,9 @@ describe("受領記録 frontmatter の検証", () => {
         purpose: "テーマAの具体化の外部意見",
         question: "分割の判断材料は何か",
         references: ["docs/designs/workflows/phase-driven-collaboration-model.md"],
+        provenance: "user-provided",
+        adoptionBasis: null,
+        bodyDigest: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
       },
       "2026-10-13-THEME-001.md",
     );
@@ -60,8 +69,17 @@ describe("受領記録 frontmatter の検証", () => {
   });
 
   test("receivedAt・theme・purpose の欠落は例外で拒否する（破損記録を受領済み知見として扱わない）", () => {
-    expect(() => parseReceivedRecordMeta({ theme: "THEME-001" }, "broken.md")).toThrow();
-    expect(() => parseReceivedRecordMeta({ receivedAt: "2026-10-13", purpose: "目的" }, "broken.md")).toThrow();
+    const required = {
+      receivedAt: "2026-10-13T09:00:00Z",
+      theme: "THEME-001",
+      purpose: "目的",
+      provenance: "user-provided",
+      adoptionBasis: null,
+      bodyDigest: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    };
+    expect(() => parseReceivedRecordMeta({ ...required, receivedAt: undefined }, "broken.md")).toThrow();
+    expect(() => parseReceivedRecordMeta({ ...required, theme: undefined }, "broken.md")).toThrow();
+    expect(() => parseReceivedRecordMeta({ ...required, purpose: undefined }, "broken.md")).toThrow();
     expect(() => parseReceivedRecordMeta(null, "broken.md")).toThrow();
   });
 
@@ -263,20 +281,59 @@ describe("由来と採用根拠の区別（REQ-110-029・読み出し側）", ()
     ).toThrow(/adoptionBasis が不正/);
   });
 
-  test("旧様式（provenance・adoptionBasis 欠落）の受領記録は null として読め、既存の照会動作を維持する", () => {
-    const meta = parseReceivedRecordMeta(
-      {
-        receivedAt: "2026-10-13T09:00:00Z",
-        theme: "THEME-001",
-        purpose: "旧様式の記録",
-        question: "問い",
-        references: ["docs/requirements/REQ-110.md"],
-      },
-      "legacy.md",
+  test("provenance・adoptionBasis・bodyDigest のキー欠落は null と区別して例外で拒否する（fail-closed）", () => {
+    const required = {
+      receivedAt: "2026-10-13T09:00:00Z",
+      theme: "THEME-001",
+      purpose: "目的",
+      provenance: "user-provided",
+      adoptionBasis: null,
+      bodyDigest: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    };
+    // provenance のキー欠落・null は拒否（null 許容の値域にない）
+    expect(() =>
+      parseReceivedRecordMeta(
+        { receivedAt: required.receivedAt, theme: required.theme, purpose: required.purpose, adoptionBasis: null, bodyDigest: required.bodyDigest },
+        "broken.md",
+      ),
+    ).toThrow(/provenance がありません/);
+    expect(() =>
+      parseReceivedRecordMeta(
+        { ...required, provenance: null },
+        "broken.md",
+      ),
+    ).toThrow(/provenance がありません/);
+    // adoptionBasis はキー必須（未採用は null を明示記録）。キー欠落は null と区別して拒否する
+    expect(() =>
+      parseReceivedRecordMeta(
+        { receivedAt: required.receivedAt, theme: required.theme, purpose: required.purpose, provenance: "user-provided", bodyDigest: required.bodyDigest },
+        "broken.md",
+      ),
+    ).toThrow(/adoptionBasis キーがありません/);
+    const explicitNull = parseReceivedRecordMeta(
+      { receivedAt: required.receivedAt, theme: required.theme, purpose: required.purpose, provenance: "user-provided", adoptionBasis: null, bodyDigest: required.bodyDigest },
+      "ok.md",
     );
-    expect(meta.provenance).toBeNull();
-    expect(meta.adoptionBasis).toBeNull();
-    expect(meta.adoptionBasis !== null).toBe(false);
+    expect(explicitNull.adoptionBasis).toBeNull();
+    // bodyDigest のキー欠落・null は拒否（64桁十六進が必須）
+    expect(() =>
+      parseReceivedRecordMeta(
+        { receivedAt: required.receivedAt, theme: required.theme, purpose: required.purpose, provenance: "user-provided", adoptionBasis: null },
+        "broken.md",
+      ),
+    ).toThrow(/bodyDigest がありません/);
+    expect(() =>
+      parseReceivedRecordMeta(
+        { ...required, bodyDigest: null },
+        "broken.md",
+      ),
+    ).toThrow(/bodyDigest がありません/);
+    expect(() =>
+      parseReceivedRecordMeta(
+        { ...required, bodyDigest: "not-a-digest" },
+        "broken.md",
+      ),
+    ).toThrow(/bodyDigest が不正/);
   });
 
   test("プロジェクト固有追記フィールドを含む受領記録でも必要な契約に到達でき、固有情報を読み替えない", () => {
@@ -285,6 +342,9 @@ describe("由来と採用根拠の区別（REQ-110-029・読み出し側）", ()
         receivedAt: "2026-10-13T09:00:00Z",
         theme: "THEME-001",
         purpose: "目的",
+        provenance: "user-provided",
+        adoptionBasis: null,
+        bodyDigest: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
         projectSpecific: { note: "プロジェクト固有の追記" },
       },
       "extended.md",

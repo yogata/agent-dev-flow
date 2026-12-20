@@ -18,6 +18,8 @@ implementation:
     - REQ-130-004
   src/common/skills/agentdev-authoring/references/review-checklist.md:
     - REQ-125-016
+    - REQ-133-005
   src/common/skills/agentdev-authoring/references/runtime-path-rules.md:
     - REQ-125-013
     - REQ-125-016
+    - REQ-133-005

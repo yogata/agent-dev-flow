@@ -5,7 +5,6 @@
 
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   buildProgressSection,
   buildResultSection,
@@ -19,12 +18,6 @@ import {
   validateRecordComment,
   applySection,
 } from "../record-comments.ts";
-
-const repoRoot = join(import.meta.dir, "..", "..", "..", "..", "..", "..");
-const caseRunSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-run", "SKILL.md"), "utf8");
-const caseCloseSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-case-close", "SKILL.md"), "utf8");
-const adapterSkill = caseRunSkill;
-const templatesSkill = readFileSync(join(repoRoot, "src", "common", "skills", "agentdev-workflow-templates", "SKILL.md"), "utf8");
 
 function templateBody(kind: (typeof RECORD_KINDS)[number]): string {
   return readFileSync(recordTemplatePath(kind), "utf8");
@@ -45,7 +38,6 @@ describe("記録契機3種と記録コメントテンプレートの対応", () 
   test("各記録契機に対応するテンプレート実体が存在し、記録種別を表示する", () => {
     for (const kind of RECORD_KINDS) {
       const body = templateBody(kind);
-      expect(body).toContain(`# 工程記録（${RECORD_KIND_LABELS[kind]}）`);
       expect(extractSectionBody(body, "記録種別")).toBe(RECORD_KIND_LABELS[kind]);
     }
   });
@@ -76,16 +68,6 @@ describe("記録契機3種と記録コメントテンプレートの対応", () 
       const body = templateBody(kind);
       for (const section of baseSections) {
         expect(extractSectionBody(body, section)).not.toBeNull();
-      }
-    }
-  });
-
-  test("種別別必須セクションは必須マーカー付きで宣言されている", () => {
-    for (const kind of RECORD_KINDS) {
-      const body = templateBody(kind);
-      for (const section of KIND_REQUIRED_SECTIONS[kind]) {
-        const markerIndex = body.indexOf(`## ${section}\n<!-- 【必須】 -->`);
-        expect(markerIndex).toBeGreaterThanOrEqual(0);
       }
     }
   });
@@ -538,37 +520,5 @@ describe("本文進行状況・結果セクションの構築と適用", () => {
     }));
     expect(next).toContain("- 開始日時: 2026-10-04 05:25 JST");
     expect(next).not.toContain("断片コメントの開始のみ");
-  });
-});
-
-describe("工程記録の取りまとめ反映の規定（SKILL.md 構造照合）", () => {
-  test("case-run SKILL.md は記録契機の縮小（着手・引き渡し・再開の廃止）と進行状況の新様式を規定する", () => {
-    expect(caseRunSkill).toContain("停止");
-    expect(caseRunSkill).toContain("判断変更");
-    expect(caseRunSkill).toContain("進行状況");
-    expect(caseRunSkill).toContain("着手");
-    expect(caseRunSkill).toContain("着手・引き渡し・再開ではコメントを生成しない");
-    expect(caseRunSkill).not.toContain("現在地");
-  });
-
-  test("case-close SKILL.md は完了確定と結果セクション更新を規定する", () => {
-    expect(caseCloseSkill).toContain("結果");
-    expect(caseCloseSkill).toContain("完了条件");
-  });
-
-  test("adapter SKILL.md は実行担当の報告契約（事実・結果、停止、変更影響）を規定する", () => {
-    expect(adapterSkill).toContain("blocked");
-    expect(adapterSkill).toContain("failed");
-    expect(adapterSkill).toContain("PR 本文");
-  });
-
-  test("workflow-templates SKILL.md は記録契機3種とテンプレートの対応と選定ルールを規定する", () => {
-    expect(templatesSkill).toContain("issue_comment_record_hold.md");
-    expect(templatesSkill).toContain("issue_comment_record_decision_change.md");
-    expect(templatesSkill).toContain("issue_comment_record_completion.md");
-    expect(templatesSkill).toContain("着手・引き渡し・再開");
-    expect(templatesSkill).not.toContain("issue_comment_record_start.md");
-    expect(templatesSkill).not.toContain("issue_comment_record_handoff.md");
-    expect(templatesSkill).not.toContain("issue_comment_record_resume.md");
   });
 });

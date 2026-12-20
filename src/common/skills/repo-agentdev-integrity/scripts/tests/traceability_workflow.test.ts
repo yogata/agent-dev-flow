@@ -4,9 +4,10 @@
 // 3能力（coverage、impact、check）の統合動作（派生 Graph 非依存・旧公開API非依存・
 // `.agentdev/graph/` の生成・鮮度管理の非実行）、REQ-012-043〜050 の対応宣言の完全性
 // （実コーパス）、トレーサビリティのワークフロー統合の切替検証（対象 Design・Workflow
-// Skill 本文・extension の旧参照の残存なし、診断・レビュー系工程の一般探索利用の禁止、
-// 割り当て文言の存在）、case-ready / case-close / case-run のトレーサビリティ契約文言を
-// 検証する。
+// Skill・extension の旧参照の残存なし〔SKILL.md の references/ は個別ファイルとして
+// 判定する〕、診断・レビュー系工程の Design 文書における一般探索利用の禁止、
+// 割り当て文言の存在、extension rule の設定値、workflow スキル本文スコープの
+// 旧語彙の残存なし）を検証する。
 
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import {
@@ -274,35 +275,16 @@ describe("3能力の統合（coverage・impact・check）", () => {
 
 describe("ワークフロー統合の切替検証", () => {
   // トレーサビリティのワークフロー統合（OU-003、Issue #2361）の切替検証。
-  // 対象 Design・Workflow Skill 本文・extension の旧 agentdev-artifact-graph 参照の残存なし、
-  // 診断・レビュー系工程の agentdev-traceability 一般探索利用の禁止、
-  // REQ-021-011〜022 の割り当て文言の存在を検証する。
+  // 対象 Design・Workflow Skill・extension の旧 agentdev-artifact-graph 参照の残存なし
+  // （SKILL.md の references/ は個別ファイルとして判定する）、診断・レビュー系工程の
+  // Design 文書における agentdev-traceability 一般探索利用の禁止、
+  // REQ-021-011〜022 の割り当て文言の存在、extension rule の設定値、
+  // workflow スキル本文スコープの旧語彙の残存なしを検証する。
 
   const REPO_ROOT = join(import.meta.dir, "..", "..", "..", "..", "..", "..");
 
-  const REFERENCE_CONCAT_SKILLS = [
-    "agentdev-epic-tracker",
-    "agentdev-adversarial-review",
-    "agentdev-workflow-case-close",
-    "agentdev-workflow-backlog-auto",
-    "agentdev-workflow-phase-tasks-update",
-    "agentdev-workflow-case-ready",
-    "agentdev-workflow-req-define",
-    "agentdev-workflow-learning-promote",
-    "agentdev-workflow-case-run",
-  ];
-
   function read(rel: string): string {
-    const base = readFileSync(join(REPO_ROOT, rel), "utf-8");
-    const skillMatch = rel.match(/^src\/common\/skills\/([^/]+)\/SKILL\.md$/);
-    if (!skillMatch || !REFERENCE_CONCAT_SKILLS.includes(skillMatch[1])) return base;
-    const refDir = join(REPO_ROOT, rel.replace(/SKILL\.md$/, ""), "references");
-    if (!existsSync(refDir)) return base;
-    let acc = base;
-    for (const f of readdirSync(refDir).sort()) {
-      if (f.endsWith(".md")) acc += "\n" + readFileSync(join(refDir, f), "utf-8");
-    }
-    return acc;
+    return readFileSync(join(REPO_ROOT, rel), "utf-8");
   }
 
   /** Issue #2361 の対象範囲（Design + Workflow Skill + extension）。
@@ -330,17 +312,30 @@ describe("ワークフロー統合の切替検証", () => {
     ".agentdev/extensions/skills/agentdev-workflow-case-close.yaml",
   ];
 
-  /** REQ-021-021 の対象（診断・レビュー系5工程: Design と Workflow Skill 本文） */
+  /** 旧参照の不在（負の境界 pin）の対象一覧。SKILL.md の対象は references/*.md を
+   * 個別ファイルとして対象一覧へ展開し、連結した本文を作らない。 */
+  const LEGACY_TARGET_FILES: readonly string[] = SWITCH_TARGET_FILES.flatMap((rel) => {
+    const skillMatch = rel.match(/^src\/common\/skills\/([^/]+)\/SKILL\.md$/);
+    if (!skillMatch) return [rel];
+    const refDir = join(REPO_ROOT, rel.replace(/SKILL\.md$/, ""), "references");
+    if (!existsSync(refDir)) return [rel];
+    return [
+      rel,
+      ...readdirSync(refDir)
+        .sort()
+        .filter((f) => f.endsWith(".md"))
+        .map((f) => rel.replace(/SKILL\.md$/, `references/${f}`)),
+    ];
+  });
+
+  /** REQ-021-021 の対象（診断・レビュー系工程の Design 文書。配布対象 Markdown である
+   * Workflow Skill 本文への文言一致は本テストの対象外とする） */
   const DIAGNOSTIC_REVIEW_FILES: readonly string[] = [
     "docs/designs/commands/inspect-docs.md",
     "docs/designs/commands/backlog-auto/references/review-stage.md",
     "docs/designs/commands/inspect-docs/references/doc-diagnostics.md",
     // agentdev-adversarial-review Design は AG-015（Q15(a)）/ TS-011 の Definition 変更で
     // 位置づけの記述に縮小され、探索手段の記述を所有しないため対象から除外する。
-    // 契約の正規所有者である共通配布 Skill（下記 SKILL.md）が記述を維持する。
-    "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
-    "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
-    "src/common/skills/agentdev-adversarial-review/SKILL.md",
   ];
 
   const LEGACY_PATTERNS: readonly RegExp[] = [
@@ -350,7 +345,7 @@ describe("ワークフロー統合の切替検証", () => {
   ];
 
   describe("トレーサビリティのワークフロー統合: 旧参照の残存なし", () => {
-    it.each(SWITCH_TARGET_FILES)("対象ファイルに旧参照が残存しない: %s", (rel) => {
+    it.each(LEGACY_TARGET_FILES)("対象ファイルに旧参照が残存しない: %s", (rel) => {
       const content = read(rel);
       for (const pattern of LEGACY_PATTERNS) {
         expect(pattern.test(content)).toBe(false);
@@ -368,7 +363,7 @@ describe("ワークフロー統合の切替検証", () => {
       }
     });
 
-    it.each(DIAGNOSTIC_REVIEW_FILES.slice(0, 5))("独立探索手段への切替が記述されている: %s", (rel) => {
+    it.each(DIAGNOSTIC_REVIEW_FILES)("独立探索手段への切替が記述されている: %s", (rel) => {
       expect(read(rel).includes("独立探索手段")).toBe(true);
     });
   });
@@ -489,24 +484,7 @@ describe("ワークフロー統合の切替検証", () => {
     });
   });
 
-  describe("Workflow Skill 本文・extension の切替", () => {
-    it.each([
-      "src/common/skills/agentdev-workflow-req-define/SKILL.md",
-      "src/common/skills/agentdev-workflow-case-open/SKILL.md",
-      "src/common/skills/agentdev-workflow-case-run/SKILL.md",
-      "src/common/skills/agentdev-workflow-case-close/SKILL.md",
-    ])("Workflow Skill がトレーサビリティ能力の利用節を持つ: %s", (rel) => {
-      expect(read(rel).includes("## トレーサビリティ能力の利用")).toBe(true);
-    });
-
-    it.each([
-      "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
-      "src/common/skills/agentdev-adversarial-review/SKILL.md",
-    ])("診断・レビュー系 Workflow Skill が独立探索手段の節を持つ: %s", (rel) => {
-      expect(read(rel).includes("## 候補探索（独立探索手段）")).toBe(true);
-    });
-
+  describe("extension rule の切替", () => {
     it.each([
       ".agentdev/extensions/skills/agentdev-workflow-req-define.yaml",
       ".agentdev/extensions/skills/agentdev-workflow-case-run.yaml",
@@ -521,120 +499,6 @@ describe("ワークフロー統合の切替検証", () => {
     ])("traceability を利用しない工程の extension が traceability rule を持たない: %s", (rel) => {
       // 本テストの判定対象は traceability 委譲 rule の不在とする
       expect(read(rel).includes("skill: agentdev-traceability")).toBe(false);
-    });
-  });
-
-  describe("case-ready トレーサビリティ完全性ゲート契約（REQ-061-023、CR-009、TS-009）", () => {
-    const CASE_READY_SKILL = "src/common/skills/agentdev-workflow-case-ready/SKILL.md";
-    const CASE_READY_GATE_REF =
-      "src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md";
-    const CASE_READY_DEF_REF =
-      "src/common/skills/agentdev-workflow-case-ready/references/definition-acceptance.md";
-
-    it("case-ready 本文が Design 対応 1 件以上とポリシー有効性を ready 遷移の必要条件として記述する", () => {
-      const skill = read(CASE_READY_SKILL);
-      expect(skill.includes("Design 対応 1 件以上")).toBe(true);
-      expect(skill.includes("トレーサビリティポリシーの有効性")).toBe(true);
-      expect(skill.includes("ready 遷移の必要条件")).toBe(true);
-    });
-
-    it("missing-design / policy 不正を ready 不遷移条件として記述する", () => {
-      const skill = read(CASE_READY_SKILL);
-      expect(skill.includes("missing-design")).toBe(true);
-      expect(skill.includes("ready へ遷移させない")).toBe(true);
-      const gateRef = read(CASE_READY_GATE_REF);
-      expect(gateRef.includes("ready へ遷移させず")).toBe(true);
-      const defRef = read(CASE_READY_DEF_REF);
-      expect(defRef.includes("case-open へ差し戻す")).toBe(true);
-    });
-
-    it("missing-verification 単独では ready 遷移を拒否しない（CR-009）", () => {
-      for (const rel of [CASE_READY_SKILL, CASE_READY_GATE_REF, CASE_READY_DEF_REF]) {
-        const content = read(rel);
-        expect(content.includes("ready 拒否条件に含めない")).toBe(true);
-      }
-    });
-  });
-
-  describe("REQ 保存・Root Case 確立の対応不在非阻害（REQ-021-012、REQ-021-024、TS-010）", () => {
-    it("case-open 本文が Design 対応未成立でも Root Case 確立を妨げないことを記述する", () => {
-      const skill = read("src/common/skills/agentdev-workflow-case-open/SKILL.md");
-      expect(skill.includes("設計根拠対応が未成立でも Root Case の確立を妨げない")).toBe(true);
-      expect(skill.includes("設計根拠対応の成立判定（トレーサビリティ完全性ゲート）は case-ready が所有する")).toBe(true);
-    });
-
-    it("req-define 本文が対応作成除外と保存非阻害を記述する（REQ-021-012）", () => {
-      const skill = read("src/common/skills/agentdev-workflow-req-define/SKILL.md");
-      expect(skill.includes("Design 対応、実装対応、検証対応のいずれかを作成する責務を持たない")).toBe(true);
-      expect(skill.includes("対応が存在しないことを理由に保存を失敗させない")).toBe(true);
-    });
-
-    it("req-define 本文が policy 登録記録と未登録非阻害を記述する（REQ-021-023）", () => {
-      const skill = read("src/common/skills/agentdev-workflow-req-define/SKILL.md");
-      expect(skill.includes("トレーサビリティポリシーへ明示登録されているかを保存結果に記録できる")).toBe(true);
-      expect(skill.includes("未登録（検証対応必須扱い）であることを理由として保存を失敗させない")).toBe(true);
-    });
-  });
-
-  describe("case-close QG-4 の3完全性再検査（REQ-021-018、REQ-021-025、REQ-021-027、TS-011）", () => {
-    const CASE_CLOSE_SKILL = "src/common/skills/agentdev-workflow-case-close/SKILL.md";
-
-    it("QG-4 が Design・implementation・required 行 verification の3完全性を独立再検査する", () => {
-      const skill = read(CASE_CLOSE_SKILL);
-      expect(
-        skill.includes(
-          "Design 対応、implementation 対応、verification 対応（policy が required と判定する要件行）の完全性",
-        ),
-      ).toBe(true);
-      expect(skill.includes("inline declaration と top-level `traceability/` 配下の sidecar を同一に扱う")).toBe(true);
-    });
-
-    it("check 実行不能時に対応完全性を合格扱いしない（fail-closed。検査不能と代替検証の統合文）", () => {
-      const skill = read(CASE_CLOSE_SKILL);
-      expect(skill.includes("の場合は合格として扱わず、検査不能の旨を報告して完了判定とマージへ進まない")).toBe(true);
-    });
-
-    it("worktree root と main 側 root の再実行と policy 登録 commit の時系列確認を記述する（REQ-021-027）", () => {
-      const skill = read(CASE_CLOSE_SKILL);
-      expect(skill.includes("main 側 root で check を再実行")).toBe(true);
-      expect(skill.includes("トレーサビリティポリシー登録 commit の時系列")).toBe(true);
-      expect(skill.includes("durable state 上で解消済みの対象行を本変更起因の失敗と誤判定しない")).toBe(true);
-    });
-  });
-
-  describe("case-run cleanup 判定の producer 側パス認定（REQ-021-015、RA-009）", () => {
-    it("単一 Issue 実行の cleanup 判定が producer 側パス認定と表現形式非区別を記述する", () => {
-      const content = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
-      expect(content.includes("implementation 役割かつ producer 側パス")).toBe(true);
-      expect(content.includes("対応関係の表現形式を区別せず")).toBe(true);
-      expect(content.includes("docs/ パスフィルタ")).toBe(false);
-    });
-
-    it("case-run の traceability-usage reference が対応宣言の作成先を配布境界で決定することを記述する", () => {
-      const skill = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
-      expect(skill.includes("consumer distribution closure")).toBe(true);
-      expect(skill.includes("component / package 単位 sidecar")).toBe(true);
-      expect(skill.includes("inline `ADF-COVERS` 宣言または sidecar")).toBe(true);
-    });
-  });
-
-  describe("case-run PR 前 check 契約の9検出項目（REQ-021-016、RA-009）", () => {
-    it("adapter 本文が9検出項目を列挙し Decision 欠落を非計上とする", () => {
-      const content = read("src/common/skills/agentdev-workflow-case-run/SKILL.md");
-      for (const kind of [
-        "malformed-declarations",
-        "unknown-roles",
-        "unknown-req-refs",
-        "invalid-artifact-paths",
-        "missing-design",
-        "missing-implementation",
-        "missing-verification",
-        "policy-invalid",
-        "duplicate-inconsistencies",
-      ]) {
-        expect(content.includes(`\`${kind}\``)).toBe(true);
-      }
-      expect(content.includes("Decision 対応の欠落は検出対象に含めない")).toBe(true);
     });
   });
 
