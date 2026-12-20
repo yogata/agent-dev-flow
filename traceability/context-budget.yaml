@@ -36,6 +36,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md:
     - REQ-125-012
     - REQ-125-016
+    - REQ-133-002
 
 
 

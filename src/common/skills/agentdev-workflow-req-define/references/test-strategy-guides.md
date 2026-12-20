@@ -2,7 +2,7 @@
 
 test strategy 策定時の記述基準である。pass_criteria 記述基準と数値閾値策定ガイドを集約する。
 pass_criteria は REQ content が pipeline stage によって表現を変えることに起因する QG-4 評価時の食い違いを防ぐ。
-数値閾値ガイドは QG-2（`agentdev-quality-gates` の QG-2 観点6「数値閾値到達可能性検証」）と連動し、req-define から case-open まで一貫した数値閾値運用を担保する。
+数値閾値ガイドは QG-2（`agentdev-quality-gates` references `qg-2-acceptance-criteria-coverage.md`「数値閾値到達可能性検証」（QG-2 観点6））と連動し、req-define から case-open まで一貫した数値閾値運用を担保する。
 
 ## 目次
 
@@ -63,7 +63,7 @@ pass_criteria: |
   # "pass_criteria" が識別子から外れ、対象セクションが特定できない
 ```
 
-**QG-4 との連動**: QG-4 は意味的等価性で pass_criteria 充足を判定する（`agentdev-quality-gates` の QG-4 観点6「test strategy 処理完了」、観点9「識別子中心評価の運用実例集」）。
+**QG-4 との連動**: QG-4 は意味的等価性で pass_criteria 充足を判定する（`agentdev-quality-gates` references `qg-4-final-acceptance.md` の QG-4 観点6「test strategy 処理完了」、観点9「識別子中心評価の運用実例集」）。
 req-define は意味的等価を許容する表現で pass_criteria を策定することで、QG-4 評価時の食い違いを未然に防ぐ。
 
 ### 「存在しないこと」と「変更されていないこと」の使い分け

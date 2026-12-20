@@ -1,10 +1,10 @@
 # 共通委譲・result 処理（delegation-and-result）
 
-> 本 reference は `agentdev-workflow-case-run` SKILL.md の STEP-S4・STEP-S5（通常経路）を補助する委譲 prompt テンプレートと、result 処理・回復系の例外手順である。通常経路の正は SKILL.md「STEP-S4」「STEP-S5」「Result 契約と3点ゲート」各節である。
+> 本 reference は `agentdev-workflow-case-run` SKILL.md の通常経路 STEP を補助する委譲 prompt テンプレートと、result 処理・回復系の例外手順である。通常経路の正は SKILL.md「制御平面（STEP 一覧）」節の STEP-S4・STEP-S5 と「Result 契約と3点ゲート」節である。
 
 ## STEP-S4 委譲 prompt の必須指示一覧（テンプレート）
 
-SKILL.md「STEP-S4」の委譲に含める必須指示（1 項目 1 行）:
+SKILL.md の STEP-S4（「制御平面（STEP 一覧）」節）の委譲に含める必須指示（1 項目 1 行）:
 
 - 検証差分記録（5分類・観測証跡）は SKILL.md 公開知識節「実行担当サブエージェントの責務」に従い、初回検証では全 finding を新規として記録するよう指示する
 - docs の内容変更を伴う委譲に限り、check_integrity 相当の全体整合検査（integrity 検査エンジン cli.ts 全量実行）の単独実行を必須指示として含める
@@ -33,7 +33,7 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 
 ## STEP-S5: result 処理・配布依存境界 最終 gate
 
-3点ゲートと result 4状態処理の正は SKILL.md「STEP-S5」「Result 契約と3点ゲート」節である。本節は記録反映・最終 gate・verify-only closure の例外手順を所有する。
+3点ゲートと result 4状態処理の正は SKILL.md の STEP-S5 と「Result 契約と3点ゲート」節である。本節は記録反映・最終 gate・verify-only closure の例外手順を所有する。
 
 ### 工程記録の取りまとめ反映（result 受領時・途中報告受領時）
 
@@ -49,7 +49,7 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 
 ### STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）
 
-STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当サブエージェントが追加した変更も含めて検査する）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、.opencode 側（投影）は同スクリプトに `--profile link` を指定して `.opencode/` 投影を検査する。source / link いずれかの profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
+STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当の追加変更を含む）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、.opencode 側（投影）は同スクリプトに `--profile link` を指定して `.opencode/` 投影を検査する。source / link いずれかの profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
 checker 実行記録の欠落検出: 本 gate の合格判定では、PR 本文の品質メトリクス表「checker 実行記録（配布依存境界）」必須行に src 側・.opencode 側の実行結果が記録されていることを確認する。
 違反検出時の停止契約（adapter result `blocked` とは区別）: 違反検出時は PR 本文の `## Findings / Capture候補` セクションに `### distribution-boundary` 小見出しで記録し、STEP-S6 へ進まず case-run を停止する。adapter result は `completed-pr` のまま変更せず `blocked` へ上書きしない。停止理由は「配布依存境界 最終 gate 違反（PR 本文記録済み）」と報告し、SSoT は PR 本文とする。
 L2 タイムスタンプ受け渡し: result 状態にかかわらず、STEP-S3・STEP-S4 で計測した L2 タイムスタンプを result に含める。
@@ -86,7 +86,7 @@ verify-only closure（PR も carrier commit もない Issue 完了）では、�
 
 | 状態 | 判定条件 | 回復 |
 |---|---|---|
-| (a) commit 済み、PR 未作成 | base からの commit があり未コミット変更はない（commit の帰属が確認できる場合に限る。帰属不明は前節 4. のとおり） | 最新 main への追従（rebase、必要時）、push、PR 作成を代行し、PR 本文に回復代行の旨を記録して commit hash・PR URL 付き `completed-pr` として記録し case-close へ合流させる。実装の再委譲を起こさない |
+| (a) commit 済み、PR 未作成 | base からの commit があり未コミット変更はない（帰属確認済みの場合に限る。帰属不明は前節 4. のとおり） | 最新 main への追従（rebase、必要時）、push、PR 作成を代行し、PR 本文へ回復代行を記録し commit hash・PR URL 付き `completed-pr` として記録し case-close へ合流させる。実装の再委譲を起こさない |
 | (b) 未コミット変更あり | 未コミット変更が worktree に残留する（commit 済みでもこちらを優先する） | 下記「状態 (b) の回復手順」に従う |
 | (c) クリーン（実行未試行） | commit 履歴も未コミット変更もない | 回復対象なし。当該子 task を pending へ戻す |
 
@@ -105,7 +105,7 @@ verify-only closure（PR も carrier commit もない Issue 完了）では、�
 
 ### orchestration stage モデルへの復帰と並列委譲の回復
 
-stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orchestration stage モデル（STEP-3）」節と「停止と再開（STEP-4/5/6）」節が保持し本節は原本を持たない。中断回復後の再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。対象別 stage 進行度と stage 1 / 2 / 4 の成果物状態の証跡は、当該工程の成果物の durable state（draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表）から再構成する。
+stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orchestration stage モデル（STEP-3）」節と「停止と再開（STEP-4/5/6）」節が保持し本節は原本を持たない。再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。対象別 stage 進行度と stage 1 / 2 / 4 の成果物状態の証跡は、当該工程の成果物の durable state（draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表）から再構成する。
 
 ### 委譲起動不能時の事前判定経路と起動後の異常・消失の扱い
 

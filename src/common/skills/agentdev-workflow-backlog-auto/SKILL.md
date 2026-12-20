@@ -181,7 +181,7 @@ Intake / Learning / inspect の各昇格系統由来の採用済み成果物は�
 
 ## 主要 Capability Skill 連携
 
-- `agentdev-project-extensions`: project extension 読込。子が依存する Capability Skill は子経由で継承され、直接参照しない（backlog-review 工程の Capability 連携は「backlog-review 工程」節を参照する）
+- `agentdev-project-extensions`: project extension 読込。子が依存する Capability Skill は子経由で継承され、直接参照しない（backlog-review 工程の Capability 連携も同様に子経由の継承に従う）
 
 ## set-state 永続化契約（一気通貫実行）
 

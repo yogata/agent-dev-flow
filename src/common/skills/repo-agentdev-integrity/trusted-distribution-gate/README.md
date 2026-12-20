@@ -7,7 +7,7 @@
 | 対象 | 配置場所 |
 |---|---|
 | Stage A trust-root gate 本体（canonical detector・launcher・検査群） | 本ディレクトリ（`trusted-distribution-gate/`） |
-| trust-root gate の PowerShell ランチャー | `scripts/self/release/trusted-distribution-gate.ps1` |
+| trust-root gate の PowerShell ランチャー | [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1) |
 | 配布依存境界 checker（最終 gate の実行 CLI） | `check_distribution_boundary.ts`（同一 scripts ディレクトリ） |
 | 配布依存境界の契約（意味境界・検出パイプライン・projection・gate 契約・安定実装契約） | 配布依存境界 Design（[distribution-boundary.md](../../../../../docs/designs/integrity/distribution-boundary.md)） |
 
@@ -26,7 +26,7 @@ bun run check_distribution_boundary.ts [--profile P] [--json] [repoRoot]
 
 ### Stage A trust-root gate
 
-`scripts/self/release/trusted-distribution-gate.ps1` から起動する。PowerShell ランチャーが配列形式の引数で TypeScript CLI（`cli.ts`）を呼び出し、shell 展開なし・一時スクリプトファイルなしで検査を実行する。パラメータの意味（`-BaseOid`、`-CandidateOid`、`-RepoRoot`、`-RepositoryIdentity`、`-DefaultBranch`、`-BootstrapMode`/`-SeedMode`、`-BootstrapReport`）は当該スクリプト冒頭のパラメータ文書を出典とする。検査対象は不変な candidate Git OID であり、candidate コードを実行しない（出典: [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1) 冒頭文書）。
+[trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1) から起動する。PowerShell ランチャーが配列形式の引数で TypeScript CLI（`cli.ts`）を呼び出し、shell 展開なし・一時スクリプトファイルなしで検査を実行する。パラメータの意味（`-BaseOid`、`-CandidateOid`、`-RepoRoot`、`-RepositoryIdentity`、`-DefaultBranch`、`-BootstrapMode`/`-SeedMode`、`-BootstrapReport`）は当該スクリプト冒頭のパラメータ文書を出典とする。検査対象は不変な candidate Git OID であり、candidate コードを実行しない（出典: [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1) 冒頭文書）。
 
 pipeline 実行の前提（main root・Windows）: 検証は本体リポジトリの main root から行う。`-BaseOid`・`-CandidateOid` には検証対象の commit OID を指定し、`-RepoRoot` には main root の絶対パスを指定する。trust-root 保護パスの列挙は起動した cli.ts の物理位置から決まり（出典: [protected-paths.ts](protected-paths.ts) の trust-root ディレクトリ走査契約）、PowerShell ランチャーはランチャー自身の配置位置から cli.ts を解決する（出典: trusted-distribution-gate.ps1 の cli.ts 解決）。このため trusted-distribution-gate 配下に変更を含む commit の検証は、その変更を含む checkout（merge 後の main root、または当該 commit を checkout して dirty がない検証用作業ツリー）から起動する。作業中 worktree から起動した場合、未 commit の trust-root ファイルが保護期待値に混入して exit 1 で停止する。
 
@@ -34,11 +34,11 @@ pipeline 実行の前提（main root・Windows）: 検証は本体リポジト�
 
 ### 配布依存境界 checker の終了コード
 
-`exit 0` は合格、`exit 1` は違反検出、`exit 2` は検査エラー（検査不能）である。検査エラーを合格として扱わない（出典: [check_distribution_boundary_cli.ts](../check_distribution_boundary_cli.ts) 冒頭契約コメント「exit codes: 0 ok, 1 violation, 2 error」）。
+`exit 0` は合格、`exit 1` は違反検出、`exit 2` は検査エラー（検査不能）である。検査エラーを合格として扱わない（出典: [check_distribution_boundary_cli.ts](check_distribution_boundary_cli.ts) 冒頭契約コメント「exit codes: 0 ok, 1 violation, 2 error」）。
 
 ### Stage A trust-root gate の終了コード
 
-終了コードは `scripts/self/release/trusted-distribution-gate.ps1` 冒頭の終了コード文書を出典とする:
+終了コードは [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1) 冒頭の終了コード文書を出典とする:
 
 | 終了コード | 意味 |
 |---|---|
@@ -62,5 +62,5 @@ pipeline 実行の前提（main root・Windows）: 検証は本体リポジト�
 ## See Also
 
 - 配布依存境界 Design（[distribution-boundary.md](../../../../../docs/designs/integrity/distribution-boundary.md)）: 意味境界・検出パイプライン・最終 gate 契約・安定実装契約の正
-- [check_distribution_boundary_cli.ts](../check_distribution_boundary_cli.ts): checker CLI 契約（引数・終了コード）の出典
+- [check_distribution_boundary_cli.ts](check_distribution_boundary_cli.ts): checker CLI 契約（引数・終了コード）の出典
 - [trusted-distribution-gate.ps1](../../../../../scripts/self/release/trusted-distribution-gate.ps1): ランチャーのパラメータ・終了コード文書の出典

@@ -65,7 +65,7 @@ cd .agents/skills/agentdev-skill-resolution/scripts && bun test
 
 ## 関連
 
-- マルチホスト原本モデル Design: 共通原本とホスト接続領域の配置契約。本スキルは「Skill 探索の業務契約は共通原本側所有」を lib として実装する
+- マルチホスト原本モデル Design: 共通原本とホスト接続領域の配置契約。本スキルは、マルチホスト原本モデル Design「共通原本領域の配置契約（src/common/）」節の原則（Skill 探索の業務契約は共通原本側所有）を lib として実装する
 - **agentdev-project-extensions**: 実行時プロジェクト固有拡張の読み込み。Skill 読込契約の上に接続される
 - **agentdev-workflow-case-run**: worktree 隔離と委譲契約。指定 workspace への収束の利用側
 

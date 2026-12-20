@@ -9,7 +9,7 @@ agentdev系コマンドのフェーズ定義、SSoT遷移、work_type 判定基�
 
 ## 対象コマンド
 
-全 agentdev コマンドの一覧、入出力リファレンスは command README（`commands/agentdev/README.md`）を参照。
+全 agentdev コマンドの一覧、入出力リファレンスは command README（`src/common/commands/agentdev/README.md`）を参照。
 本 skill は全 agentdev コマンドからフェーズ定義、work_type 判定基準の参照元として使用される。
 
 ## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）

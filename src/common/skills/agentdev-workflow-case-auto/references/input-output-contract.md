@@ -1,6 +1,6 @@
 # case-auto の入力と出力（input-output-contract）
 
-SKILL.md「入出力」の詳細契約。モード契約の正は SKILL.md「v5 有限実行モード（開発中経路・移行期）」節から [finite-execution.md](finite-execution.md) へ辿る。
+SKILL.md「入力」節と「出力」節の詳細契約。モード契約の正は SKILL.md「v5 有限実行モード（開発中経路・移行期）」節から [finite-execution.md](finite-execution.md) へ辿る。
 
 ## 入力
 

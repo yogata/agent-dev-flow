@@ -30,7 +30,7 @@
 driver 起動プロンプトには以下を明記する:
 
 - **構造化文脈（10意味）の直列化**: 委譲プロンプトの入力内に構造化文脈を直列化して含める。形式は `delegation-prompt-construction.md`「構造化文脈の直列化（委譲時）」に従う。
-- **参照先の目的判別**: 配布物参照の読み取り先は実行目的（正規原本確認、実行時投影確認、双方整合確認）で判別する（ポリシーは `agentdev-workflow-lifecycle`「参照先解決ポリシー」）。
+- **参照先の目的判別**: 配布物参照の読み取り先は実行目的（正規原本確認、実行時投影確認、双方整合確認）で判別する（ポリシーは `agentdev-workflow-lifecycle` references `reference-resolution.md`「参照先解決ポリシー」）。
 - **worktree 内のジャンクション投影は空**: ジャンクション未伝播のため `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が存在しない（`.opencode/` が空であるのはジャンクション投影に限る。copy 投影 `.opencode/skills/repo-*` は実ディレクトリとして伝播する）。
 - **投影の編集境界（4点）**: SKILL.md「投影の編集境界（4点）」節を正として、すべての投影を直接編集せず、ジャンクション投影は自己ホスト開発でも編集せず `src/` 配下のみを編集し、copy 投影は原本を変更する Case が同一変更内で写し取り、merge 後の main での同期は逸脱の修復用とする。
 - **同期スクリプト非依存**: `self-sync.ps1`、`install.ps1` を worktree 内で実行してジャンクションを再作成しない。

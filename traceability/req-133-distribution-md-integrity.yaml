@@ -1,0 +1,6 @@
+component: req-133-distribution-md-integrity
+implementation:
+  src/common/skills/agentdev-decision-file-manager/references/readme-views-and-checklist.md:
+    - REQ-133-002
+  src/common/skills/agentdev-phase-theme-collaboration/references/theme-operations.md:
+    - REQ-133-002

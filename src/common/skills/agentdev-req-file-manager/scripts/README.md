@@ -46,4 +46,4 @@ bun run typecheck   # または npm run typecheck
 bun src/alloc-req-number.ts ../../../docs/requirements
 ```
 
-各スクリプトの詳細な I/O は親 SKILL.md の「Scripts（決定的処理）」セクション参照。
+各スクリプトの詳細な I/O は親 SKILL.md の「Scripts（決定的処理）の分割先」セクション参照。
