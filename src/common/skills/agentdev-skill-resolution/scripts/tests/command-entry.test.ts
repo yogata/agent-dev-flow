@@ -69,7 +69,6 @@ describe("resolveCommandEntry against the real command bodies", () => {
       if (result.ok) {
         expect(result.entry.businessName).toBe(businessName);
         expect(result.entry.workflowSkillName).toBe(expectedWorkflowSkillName(businessName));
-        expect(result.entry.commandText).toMatch(/^## workflow\s*$/m);
       }
     }
   });

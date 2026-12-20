@@ -599,8 +599,8 @@ describe("launcher / canonical projection labels and counts", () => {
       expect(result.exit_code).toBe(0);
       const labels = Object.keys(result.manifests).sort();
       expect(labels).toEqual(["link", "source"]);
-      for (const label of labels) {
-        expect(result.manifests[label]?.projection).toBe(label);
+      for (const label of ["link", "source"] as const) {
+        expect(result.manifests[label].projection).toBe(label);
       }
       expect(result.manifests["source"].entries.length).toBe(7);
       expect(result.manifests["link"].entries.length).toBe(3);

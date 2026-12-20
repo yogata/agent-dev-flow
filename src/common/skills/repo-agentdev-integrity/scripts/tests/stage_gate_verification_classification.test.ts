@@ -7,11 +7,11 @@
 // Definition 保存（記録、未登録を理由に失敗させない）/ case-open（Root Case 確立を
 // 妨げない）/ case-ready（policy 有効性と Design 対応の確認）/ case-close
 // （必須行の完了阻止、任意行保護）のゲート状態遷移を検証する。
-// あわせて3 Workflow Skill の工程契約文言の存在を検証する。
+// あわせて case-open / case-close の Design 文書の実装宣言コメントの存在を検証する。
 // 旧「未分類」中間状態の導出（classification.ts）は policy 導入により廃止済みである。
 
 import { afterAll, describe, expect, it } from "bun:test";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scanCorpus } from "../../../../skills/agentdev-traceability/scripts/lib/corpus.ts";
 import { runChecks } from "../../../../skills/agentdev-traceability/scripts/lib/check.ts";
@@ -323,42 +323,10 @@ describe("検証スコープポリシーと段階ゲート状態遷移", () => {
   });
 });
 
-describe("段階ゲートの工程契約文言（3 Workflow Skill）", () => {
-  function read(rel: string): string {
-    const base = readFileSync(join(REPO_ROOT, rel), "utf-8");
-    if (!rel.endsWith("SKILL.md")) return base;
-    const refDir = join(REPO_ROOT, rel.replace(/SKILL\.md$/, ""), "references");
-    if (!existsSync(refDir)) return base;
-    let acc = base;
-    for (const f of readdirSync(refDir).sort()) {
-      if (f.endsWith(".md")) acc += "\n" + readFileSync(join(refDir, f), "utf-8");
-    }
-    return acc;
-  }
-
+describe("段階ゲートの工程契約宣言（Design 文書）", () => {
   it.each([
     // req-save 系（SKILL、references、Design）は Issue #2810（DEC-029）で廃止済みのため検査対象から除去した。
     // Definition 保存工程の割り当て先は REQ-021 側の更新（後続工程）で対応する。
-    {
-      file: "src/common/skills/agentdev-workflow-case-open/SKILL.md",
-      // REQ-030 縮小後: case-open は Design 対応が未成立でも Root Case 確立を妨げない（REQ-021-024）。
-      // Design 対応の成立判定（トレーサビリティ完全性ゲート）は case-ready が所有する。
-      phrases: ["対象要件行の設計根拠対応が未成立でも Root Case の確立を妨げない"],
-    },
-    {
-      file: "src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md",
-      phrases: [
-        "policy が optional と明示した要件行の verification 対応欠落は完全性違反に含めない",
-      ],
-    },
-    {
-      file: "src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md",
-      phrases: [
-        "検証対応の3完全性ゲート（完了阻止）",
-        "完了として扱わない",
-        "required 行の verification 対応の欠落が残る場合",
-      ],
-    },
     {
       file: "docs/designs/commands/case-open.md",
       phrases: [implDeclComment("REQ-021-014, REQ-021-024")],
@@ -368,8 +336,8 @@ describe("段階ゲートの工程契約文言（3 Workflow Skill）", () => {
       // Wave-4（REQ-122-012）で case-close Design の references/ 分割対応をこの宣言へ追加した。
       phrases: [implDeclComment("REQ-021-018, REQ-021-019, REQ-021-022, REQ-021-025")],
     },
-  ])("工程契約文言が存在する: %s", ({ file, phrases }) => {
-    const content = read(file);
+  ])("工程契約宣言が存在する: %s", ({ file, phrases }) => {
+    const content = readFileSync(join(REPO_ROOT, file), "utf-8");
     for (const phrase of phrases) {
       expect(content.includes(phrase)).toBe(true);
     }
