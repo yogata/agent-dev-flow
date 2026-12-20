@@ -6,11 +6,11 @@ Plugin は登録の配線のみを担う。操作契約（入力、出力、保�
 
 ## 仕組み
 
-OpenCode は `.opencode/plugins/` 直下のファイル（depth-1）のみを自動読み込みする。本パッケージはディレクトリ型のため、インストーラ（`scripts/install.ps1` / `scripts/self-sync.ps1` / archive installer）が junction 作成に加えて、同ディレクトリ直下へローダーシム `<パッケージ名>.ts`（`plugin.ts` の default を再エクスポートする1行）を生成する。シム経由で本 Plugin が読み込まれ、custom tool `agentdev_gh` が登録される。
+OpenCode は `.opencode/plugins/` 直下のファイル（depth-1）のみを自動読み込みする。本パッケージはディレクトリ型のため、インストーラ（[install.ps1](../../../../scripts/install.ps1) / [self-sync.ps1](../../../../scripts/self-sync.ps1) / archive installer）が junction 作成に加えて、同ディレクトリ直下へローダーシム `<パッケージ名>.ts`（`plugin.ts` の default を再エクスポートする1行）を生成する。シム経由で本 Plugin が読み込まれ、custom tool `agentdev_gh` が登録される。
 
 ## 実行の差し替え（ローカル版）
 
-既定は GitHub 実装（Tool の `runner-cli.ts` が gh CLI を実行）。投影パス `.opencode/tools/agentdev-gh/runner-local.ts` に Local 実装が存在する場合（`install.ps1 -LocalMode` により junction 先が `src/common/tools/agentdev-gh/local/` に差し替わっている場合）は、それを動的に読み込んで差し替える。Workflow は差を認識しない（REQ-{NNNN}-{NNN}、DEC-{NNN}）。
+既定は GitHub 実装（Tool の `runner-cli.ts` が gh CLI を実行）。Local 実装は `src/common/tools/agentdev-gh/local/runner-local.ts` に存在し、`install.ps1 -LocalMode` により junction 先が `src/common/tools/agentdev-gh/local/` に差し替わっている場合は、投影パス経由でそれを動的に読み込んで差し替える。Workflow は差を認識しない（REQ-{NNNN}-{NNN}、DEC-{NNN}）。
 
 ## 設定
 

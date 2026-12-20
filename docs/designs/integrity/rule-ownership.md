@@ -126,7 +126,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-053 | gh 直接記述検出 | REQ-011 | integrity-rule-catalog.md, integrity-contracts.md, ../../responsibilities/custom-tool-contracts.md |
 | IR-055 | runtime-unresolved-reference（配布物内の導入先未解決参照検出） | REQ-029-003 | integrity-rule-catalog.md, integrity-contracts.md |
 | IR-056 | project-extensions-integrity | REQ-002 | `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
-| IR-058 | distribution-untracked-skill-reference | REQ-002-001, REQ-002-002, REQ-002-003 | ../integrity/integrity-rule-catalog.md, ../integrity/distribution-boundary.md |
+| IR-058 | distribution-untracked-skill-reference | REQ-002-001, REQ-002-002, REQ-002-003, REQ-010-090 | ../integrity/integrity-rule-catalog.md, ../integrity/distribution-boundary.md |
 | IR-059 | distribution-reference-boundary | REQ-029 | `distribution-boundary.md`, `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
 | IR-062 | skill/command パス参照実在 | REQ-010 | integrity-contracts.md, agentdev-authoring.md |
 | IR-063 | common-policy-identifier-invariant | REQ-051-005, REQ-051-006, REQ-010-064, REQ-010-068 | ../integrity-rule-catalog.md, ../../authoring/command-file-format.md |
@@ -135,6 +135,9 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-068 | skill-projection-manifest | REQ-010-068, REQ-018-002 | ../../local/runtime-package-boundary.md, ../checker-execution-contracts.md, ../integrity-rule-catalog.md |
 | IR-070 | design-frontmatter-required-keys | REQ-010-062, REQ-010-068 | ../checker-execution-contracts.md, ../integrity-rule-catalog.md, ../../foundations/patterns.md |
 | IR-071 | integrity-rule-related-req-existence | REQ-051-009 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
+| IR-072 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-073 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-074 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 
 ## 重複ルールの解消状況
 

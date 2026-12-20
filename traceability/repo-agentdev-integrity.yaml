@@ -28,6 +28,25 @@ implementation:
     - REQ-129-004
   src/common/skills/repo-agentdev-integrity/rules/index.ts:
     - REQ-129-001
+  src/common/skills/repo-agentdev-integrity/rules/ir-058.ts:
+    - REQ-002-001
+    - REQ-002-002
+    - REQ-002-003
+    - REQ-010-090
+  src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts:
+    - REQ-010-088
+    - REQ-010-089
+    - REQ-010-090
+    - REQ-133-001
+  src/common/skills/repo-agentdev-integrity/rules/ir-072.ts:
+    - REQ-010-088
+    - REQ-133-001
+  src/common/skills/repo-agentdev-integrity/rules/ir-073.ts:
+    - REQ-010-089
+    - REQ-133-001
+  src/common/skills/repo-agentdev-integrity/rules/ir-074.ts:
+    - REQ-010-090
+    - REQ-133-001
   src/common/skills/repo-agentdev-integrity/rules/ir-016.ts:
     - REQ-129-004
   src/common/skills/repo-agentdev-integrity/rules/ir-071.ts:

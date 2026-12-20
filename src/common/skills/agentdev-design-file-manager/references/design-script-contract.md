@@ -19,7 +19,7 @@ cd .agents/skills/agentdev-design-file-manager/scripts && bun test
 ## Design 保存内部責務からの呼び出し
 
 Design 保存内部責務は本スクリプト群を bash 経由で呼び出し、JSON 結果を parse して意味判断（複数マッチ時の warning、未検出時のスキップ判定等）を行う。
-これにより target_area 見出し検索を LLM 推論ではなく機械的に実行する（design-principles.md 第5節「決定的処理の Script 委譲原則」）。
+これにより target_area 見出し検索を LLM 推論ではなく機械的に実行する（決定的処理の Script 委譲原則: design-principles Design 第5節）。
 
 Design の初回作成・増分更新の保存では、書込み直前の適用後本文に対して、`agentdev-artifact-validation` の公開検証契約（書込み時引用識別子実在検証、`check-req-row-existence`）を実行する。
 

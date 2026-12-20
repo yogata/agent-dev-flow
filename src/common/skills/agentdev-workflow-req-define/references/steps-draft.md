@@ -262,7 +262,7 @@ adversarial-review は構造・変更前提検査、組立、差分・完結性�
 次コマンド実行を確定の意思表示として扱う。
 
 各副ステップ（複数RU同時入力受付、統合/分離判定、操作単位ごとの出力生成、Epic 規模検出時の記録、Wave 候補/依存関係の記録、OU 構造検証）の詳細は本ファイルの「複数 RU 処理と Epic 構成の記録」節と SKILL.md の要件分析の公開知識節を参照。
-統合/分離判定では生成ドラフト自身の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、`agentdev-workflow-inspect-docs` 公開知識節（REQ 構造診断）の SPLIT 観点に基づいて SPLIT 要否を自律的意味評価で判断して合意内容に反映する（機械的な点数・閾値・合計点による判定を行わない）。SPLIT 候補と評価した場合は検出シグナルの意味的根拠を添えてユーザーへ提案する。計測手順と記録構造は [steps-requirement-development.md](steps-requirement-development.md)「SPLIT 予兆の意味評価」節に従う。
+統合/分離判定では生成ドラフト自身の健全性メトリクス（要件行数、関心分類数、成果物種別数）を補助情報として計上し、`agentdev-workflow-inspect-docs` 公開知識節（REQ 構造診断）の SPLIT 観点に基づいて SPLIT 要否を自律的意味評価で判断して合意内容に反映する（機械的な点数・閾値・合計点による判定を行わない）。SPLIT 候補と評価した場合は検出シグナルの意味的根拠を添えてユーザーへ提案する。計測手順と記録構造は `agentdev-workflow-inspect-docs` references `req-structure-criteria.md`「SPLIT 予兆の意味評価」節に従う。
 
 ### Result
 

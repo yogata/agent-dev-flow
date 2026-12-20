@@ -1,6 +1,6 @@
 # README 分類ビューと整合性検証（readme-views-and-checklist）
 
-> 本 reference は `agentdev-decision-file-manager` の [validation-and-consistency.md](validation-and-consistency.md) から分割し、「README 分類ビューの運用」と「ステータス変更時の README 整合性検証」の詳細を所有する。
+> 本 reference は `agentdev-decision-file-manager` の [validation-and-consistency.md](validation-and-consistency.md) から分割し、README 分類ビューの運用とステータス変更時の README 整合性検証の詳細を所有する。
 
 ## README 分類ビューの運用
 

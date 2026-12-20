@@ -2,6 +2,7 @@ component: agentdev-workflow-case-auto
 implementation:
   src/common/skills/agentdev-workflow-case-auto/SKILL.md:
     - REQ-034-049
+    - REQ-133-002
     - REQ-034-050
     - REQ-034-032
     - REQ-103-014

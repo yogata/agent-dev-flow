@@ -73,9 +73,9 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 
 ### 停止理由分類（10分類）
 
-分類値の列挙: req-define 合意要件からの逸脱、command 契約・実装不整合、要件未合意のスコープ拡大、repo 外実体変更、CI/test/lint 失敗、branch 削除検出、未コミット変更の帰属不明、上位合意矛盾、新規ユーザー判断事項、並列起動不能（実行環境由来）。値域・定義・対応（対応停止条件、実行結果状態、利用者判断の要否、再開入口）の単一原本は case-auto Design「停止理由分類」節であり、本節は分類値を列挙して名前で参照する。
+分類値の列挙: req-define 合意要件からの逸脱、command 契約・実装不整合、要件未合意のスコープ拡大、repo 外実体変更、CI/test/lint 失敗、branch 削除検出、未コミット変更の帰属不明、上位合意矛盾、新規ユーザー判断事項、並列起動不能（実行環境由来）。値域・定義・対応（対応停止条件、実行結果状態、利用者判断の要否、再開入口）の単一原本は case-auto Design「orchestration stage モデル・ドラフト間並列実行モデル・停止理由分類」節であり、本節は分類値を列挙して名前で参照する。
 
-infra-transient（ツール基盤故障）の判定条件と回復経路、execution_unit 分割可能なのに case-open が停止した場合の「command 契約・実装不整合」報告は、case-auto Design「停止理由分類」節の単一原本に従う。
+infra-transient（ツール基盤故障）の判定条件と回復経路、execution_unit 分割可能なのに case-open が停止した場合の「command 契約・実装不整合」報告は、case-auto Design「orchestration stage モデル・ドラフト間並列実行モデル・停止理由分類」節の単一原本に従う。
 
 ### 義務投影不完全・検証不能申告の停止伝播
 
@@ -112,7 +112,7 @@ infra-transient（ツール基盤故障）の判定条件と回復経路、execu
 
 ## ハンドオフと通知
 
-1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。実行を所有する監督から子 task の通知欠落・中断の照合を求められた場合も、同じ Root でこの再開入口を使い、工程別の照合は `src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md` の「case-auto 子 task 中断回復プロトコル」に従う。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
+1工程1セッション Handoff を標準とし、各工程の終了時に正規の永続状態（Issue・Epic・PR・`.agentdev/`）へ確定してセッションを終了する。Epic execution_unit の Wave 間および最終 Wave の case-close(#epic) は stage 3 の内部処理でありセッション境界としない。次工程は新しいセッションで正規の永続状態から最早の未収束 stage を再構成し、完了済み対象を再実行せず、稼働中タスクを二重起動しない。case-ready 後の再開は削除された draft / RU に依存しない。実行を所有する監督から子 task の通知欠落・中断の照合を求められた場合も、同じ Root でこの再開入口を使い、工程別の照合は `agentdev-workflow-case-run` references `delegation-and-result.md`「case-auto 子 task 中断回復プロトコル」節に従う。引き継ぎ報告を完了報告で代替せず、実行中や未確認を収束と扱わない。子工程からの通知を失わずに利用者へ提示し、変更単位へ集約し、重複通知を繰り返さない。通知と承認を区別し、通知だけで一律停止を設けない。
 
 ## v5 有限実行モード（開発中経路・移行期）
 

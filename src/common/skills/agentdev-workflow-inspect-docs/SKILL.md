@@ -118,18 +118,18 @@ STEP ラベルは工程順序の整理ラベルであり、**resume point では
 - **HITL 承認状態**: 承認は処理実行（STEP-7）の完了状態から逆算して再構成する。処理実行が済んでいない検出事項は未確定と扱い、確定（STEP-6 の自律確定判定と HITL 確定）から再開する。自律確定項目にユーザー承認は存在しないため、再開時は判定基準に従い再判定する
 - 自然言語の前 STEP result のみに依存した再開を行わない
 
-### 共通制約（処分工程の必須ゲート）
+### 処分工程の共通制約（必須ゲート）
 
 - **HITL 承認必須**: 自動 promote 対象（`--auto`）と自律確定対象（次節の判定基準に従う）を除き、ユーザーの明示的な承認なしに採用済み成果物を生成しない（`POL-promoted-artifact-requires-approval`）
 - **reject は即時削除**: 即時削除以外の取扱（`archive/rejected/` への移動を含む）を禁止し、reject 時の commit message に却下理由を含める（command 不変条件）
 - **defer は inbox 残置**: defer となった検出事項を `.agentdev/backlog/inspect/inbox/` から移動しない（command 不変条件）
-- **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は「自動 promote 対象カテゴリ」（設計詳細の分離基準違反〔high-specificity〕、構造的即時是正。詳細は [references/disposition-workflow.md](references/disposition-workflow.md)「STEP-4」節）に合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
+- **`--auto` は明示 opt-in の場合のみ有効**: 省略時は自動 promote を一切行わない。自動 promote 対象は「自動 promote 対象カテゴリ」（設計詳細の分離基準違反〔high-specificity〕、構造的即時是正。詳細は [references/disposition-workflow.md](references/disposition-workflow.md)「STEP-4: 自動 promote（--auto opt-in 時のみ）」節）に合致する検出事項のみとし、意味判断、曖昧な分類、Decision 要否判断を含む検出事項は手動分類へ回す（command 不変条件）。通常の backlog-auto 実行によって `--auto` を暗黙的に有効化しない
 - **実行ログ**: `--auto` 実行の都度、投入対象、根拠を `.agentdev/backlog/inspect/promoted/auto-promote-log.md` に記録する（command 不変条件）
 - **adversarial-review は任意助言手段**: 必須工程、QG、承認ゲート、統制ゲートとして導入しない。呼出失敗時は silent skip を禁止し、従来フロー（HITL 確定）を維持する
 
 ### 自律確定の判定位置とHITLフォールバック
 
-判断確定の境界は共通原則（確定権限3分類）に従う。確定権限3分類の判定表、人間判断への引き上げ条件の完全な一覧、引き上げ条件ではない事項は promote 系の所有箇所（`agentdev-workflow-learning-promote` の SKILL.md 公開知識節「自律確定と HITL 境界（確定権限 3 分類と引き上げ条件）」）に保持し、本節と本スキルの処分工程詳細 reference（[references/disposition-workflow.md](references/disposition-workflow.md)「STEP-6」節）は判定表を重複保持しない。処分工程における各分類の適用、失敗・停止理由の原因別処理、promote 系への適用は同 reference「STEP-6」節が保持する。
+判断確定の境界は共通原則（確定権限3分類）に従う。確定権限3分類の判定表、人間判断への引き上げ条件の完全な一覧、引き上げ条件ではない事項は promote 系の所有箇所（`agentdev-workflow-learning-promote` の SKILL.md 公開知識節「自律確定と HITL 境界（確定権限 3 分類と引き上げ条件）」）に保持する。本節と本スキルの処分工程詳細 reference は判定表を重複保持しない。処分工程における各分類の適用、失敗・停止理由の原因別処理、promote 系への適用の詳細は [references/disposition-workflow.md](references/disposition-workflow.md)「STEP-6: 確定（自律確定判定と HITL 確定）」節が保持する。
 
 - **判定位置**: 分類・検証（STEP-3）と必要な adversarial-review（STEP-5）を経た後、取得可能な根拠から promote / defer / reject を正規契約からの導出または委譲された裁量の範囲で確定できる検出事項は、ユーザー承認なしで確定する（inspect-promote の自律確定と HITL 限定条項）
 - **部分自律確定**: 同一実行内に自律確定可能項目とユーザー判断必要項目が混在する場合、未決項目に依存しない項目を先行確定し、ユーザー判断必要項目のみ HITL 対象とする（inspect-promote の自律確定と HITL 限定条項）
@@ -254,9 +254,9 @@ docs 横断診断と REQ 構造診断の判定基準は本スキルの公開知�
 agentdev-traceability の coverage、impact、check を一般文書探索、構造診断、依存関係探索の用途に利用しない。
 構造診断候補の探索と整理は、docs-check（利用可能な環境での実行結果の取り込み。機械的検査を本スキル内で再実装しない）、README 索引、正規成果物の直接読取、文字列検索等の既存手段で行う。
 候補には未解決参照、superseded 成果物への現行参照、参照先が取得できない記述、正規所有者のいない成果物、構造的重複候補を含む（診断工程 STEP-2 意味診断の入力）。
-収集した候補は診断工程の並列委譲に先立ち、診断担当ごとの対象範囲と根拠箇所（file:line 形式）へ整理し、委譲時に明示する（[references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0」節）。
+収集した候補は診断工程の並列委譲に先立ち、診断担当ごとの対象範囲と根拠箇所（file:line 形式）へ整理し、委譲時に明示する（[references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0: 候補整理の前置」節）。
 
-- 探索で得た候補の取扱い（決定的検査の所有、未検証 evidence としての利用、構造診断と意味診断の区別、意味判断を構造情報だけから確定しない制約）は [references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0」節に従う
+- 探索で得た候補の取扱い（決定的検査の所有、未検証 evidence としての利用、構造診断と意味診断の区別、意味判断を構造情報だけから確定しない制約）は [references/diagnostic-workflow.md](references/diagnostic-workflow.md)「STEP-2-0: 候補整理の前置」節に従う
 
 ## 共通制約
 

@@ -225,8 +225,8 @@ docs 横断診断の横断スキャンは対象範囲の特定とルーティン
 
 ### ルーティング先
 
-- `agentdev-workflow-inspect-docs` の診断工程: 「配布物整合性検査・route 判定」（[diagnostic-workflow.md](diagnostic-workflow.md) STEP-3）
-- skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位）: 「診断観点」。診断観点の詳細は [skill-structure-criteria.md](skill-structure-criteria.md)
+- `agentdev-workflow-inspect-docs` の診断工程: references `diagnostic-workflow.md`「STEP-3: 配布物整合性検査・route 判定」
+- skill 構造診断（`agentdev-workflow-inspect-docs` の診断単位）: references `skill-structure-criteria.md`「診断観点」。診断観点の詳細は [skill-structure-criteria.md](skill-structure-criteria.md)
 
 ## finding 出力契約
 
@@ -318,7 +318,7 @@ confidence 決定ルール:
 inspect lifecycle との協調:
 
 - 検出事項ファイルは `.agentdev/backlog/inspect/inbox/` に配置し、処分工程（inspect-promote）への入力となる
-- reject された検出事項の取扱いは SKILL.md「共通制約（処分工程の必須ゲート）」の即時削除規範に従う
+- reject された検出事項の取扱いは SKILL.md「処分工程の共通制約（必須ゲート）」の即時削除規範に従う
 - promote された検出事項は `.agentdev/backlog/inspect/promoted/` へ保存し、backlog-review の入力となる
 - 検出事項の source_type は `inspect`
 

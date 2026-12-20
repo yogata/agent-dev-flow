@@ -16,16 +16,16 @@
 | `backlog/learning/inbox/` | 未整理 learning entry |
 | `backlog/learning/deferred/` | 分類済み learning entry の living pool |
 | `backlog/learning/promoted/` | learning-promote workflow の採用 artifact |
-| `backlog/learning/evaluation-report.md` | learning-promote workflow の評価レポート（毎回上書き） |
+| `.agentdev/backlog/learning/evaluation-report.md` | learning-promote workflow の評価レポート（毎回上書き） |
 | `backlog/inspect/inbox/` | 未分類 inspect finding |
 | `backlog/inspect/promoted/` | inspect-promote workflow の採用 artifact（auto-promote-log.md を含む） |
 | `backlog/req-units/` | 要件単位（RU） |
 | `backlog/runs/` | backlog-auto 一気通貫実行の状態記録（実行中の一式の set-state.json と evidence） |
 | `.agentdev/project/` | 工程駆動の正規保存先（識別・テーマ・受領・課題・工程ゲート・変更・判断） |
-| `project/README.md` | project 配下の様式と導出規律 |
-| `project/identity.yaml` | 取組識別（project・target_version・current_phase） |
-| `project/themes.md` | 検討テーマ原本（テーマ一覧はこのファイルから導出） |
-| `project/issue-log.md` | 課題（未決事項と判断根拠） |
+| `.agentdev/project/README.md` | project 配下の様式と導出規律 |
+| `.agentdev/project/identity.yaml` | 取組識別（project・target_version・current_phase） |
+| `.agentdev/project/themes.md` | 検討テーマ原本（テーマ一覧はこのファイルから導出） |
+| `.agentdev/project/issue-log.md` | 課題（未決事項と判断根拠） |
 | `project/received/` | 受領済み途中検討知見（1受領1ファイル） |
 | `project/phase-gates/` | 工程ゲート（遷移記録。1遷移1ファイル） |
 | `project/change-log/` | 変更記録 |

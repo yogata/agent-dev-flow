@@ -3,7 +3,7 @@
 ## 8. Windows + worktree の git 操作フォールバック
 
 - **git mv workdir フォールバック**: `git -C ".worktrees/{N}-{type}" mv` が `fatal: renaming ... failed` で失敗する場合、workdir パラメータに worktree パスを指定し平置き `git mv` にフォールバックする
-- **pull --ff-only 失敗時フォールバック（並列セッション安全化）**: 共有 main worktree の `git pull --ff-only` が他セッションの未コミット変更により拒否される場合、未コミット変更を保持したまま停止しユーザー対応を待つ。スイープ操作は並列実行安全ステージングプロシージャ（[git-common-procedures.md](git-common-procedures.md)「3. 並列実行安全ステージング」）で禁止されているため実行しない
+- **pull --ff-only 失敗時フォールバック（並列セッション安全化）**: 共有 main worktree の `git pull --ff-only` が他セッションの未コミット変更により拒否される場合、未コミット変更を保持したまま停止しユーザー対応を待つ。スイープ操作は並列実行安全ステージングプロシージャ（[git-common-procedures.md](git-common-procedures.md)「並列実行安全ステージング」）で禁止されているため実行しない
 
 ## 10. Windows git 出力のエンコーディング処理
 

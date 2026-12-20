@@ -37,19 +37,19 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 - squash merge 先は main。base が main でない PR は構造化エラーで停止する。
 - マージ前に PR タイトルを Conventional Commits 形式 + (Refs #N) へ issue_update で変更し、branch HEAD の commit message の auto-close キーワード近接も常時確認する（意図しない Issue クローズ回避）。
 - main へ pr_merge（squash）を実行し HEAD commit hash を記録する。merge 後は main HEAD 上で重複行実検査を前置し、CLEAN 判定単独で取り込みを受理しない。`--delete-branch` は使用しない。
-- コンフリクト時は `agentdev-git-worktree` の「コンフリクト解消 rebase パス」で Level 1（実装変更なし）のみ行い、残存時は case-auto へエスカレーション停止する。
+- コンフリクト時は `agentdev-git-worktree` references `git-common-procedures.md` の「コンフリクト解消 rebase パス」で Level 1（実装変更なし）のみ行い、残存時は case-auto へエスカレーション停止する。
 - ローカル版では取り込み実在確認後に pr_merge へ commitHash 渡しで記録し、実在確認不能時は Local Issue を `blocked` 更新する。
 
 ### STEP-5: Issue クローズ
 
 - マージ後のみ確認可能な項目（CI 通過等）を `agentdev_gh` の issue_update で本文へ反映する。
-- 完了記録コメント（判定根拠必須）は `agentdev-workflow-case-run/scripts/record-comments.ts` で検査してから投稿し、結果セクション更新後はセクション後コンテンツ保全を確認する（欠落時は採用せず復元）。
+- 完了記録コメント（判定根拠必須）は `.agents/skills/agentdev-workflow-case-run/scripts/record-comments.ts` で検査してから投稿し、結果セクション更新後はセクション後コンテンツ保全を確認する（欠落時は採用せず復元）。
 - **受入評価結果の確認（issue_close 実行前、進行禁止）**: `evaluateFinalAcceptance` と `scripts/src/close_mechanical_steps.ts` の `isCloseOperationPermitted` を確認する。拒否・未確定・機械工程失敗時は issue_close を実行せず、拒否理由と未成立条件を記録して修正・再検証へ戻す。Issue 書込み完了後に fresh revision で機械工程を冪等再実行して終了判定記録を再生成し、Issue 書込みを挟まず直後に issue_close（理由: completed）を実行する。
 
 ### STEP-6: クリーンアップ・同期・Capture・永続化
 
 - worktree・ローカルブランチは `agentdev-git-worktree` の手順で削除する。**remove 前退避ファイル掃除**: remove 前に `.agentdev/tmp/` 配下の退避ファイルと依存整備物を列挙・削除する（手順は `agentdev-git-worktree` references `worktree-operations.md`「remove 前退避ファイル掃除」節）。明示パス指定、tmp/ 以外のドメイン状態は対象外、`--force` 不使用、削除失敗時は停止、リモート削除は GitHub 委譲。
-- `git pull --ff-only` 直前に `agentdev-git-worktree` の「PR merge 前重複ファイルチェック」と「git 同期リスク事前検出プロシージャ」を再実行する。重複検出時は構造化エラーで停止。親Epic 更新は `agentdev-epic-tracker` に従い、全子Issue CLOSED の場合のみ自動クローズ。
+- `git pull --ff-only` 直前に `agentdev-git-worktree` references `git-common-procedures.md` の「PR merge 前重複ファイルチェック」と「git 同期リスク事前検出」を再実行する。重複検出時は構造化エラーで停止。親Epic 更新は `agentdev-epic-tracker` に従い、全子Issue CLOSED の場合のみ自動クローズ。
 - Capture 回収は PR 本文 `## Findings / Capture候補` のみを入力に intake / learning を分離する。学び検知は `agentdev-workflow-learning-promote` スキルに従いエージェント自律で行い、ユーザーに問わない。verify-only closure では capture 回収は N/A。
 - `.agentdev/` 配下を commit/push する（learning と intake を同一 commit、明示パスでステージ）。コミットメッセージは `agentdev-workflow-lifecycle` の「コミットメッセージ規約」節に従い、コマンド名と Issue 番号の `#` 近接を避ける。
 - 当該実行で `.agentdev/tmp/` に作成した一時ファイルの残存を確認する。完了報告は結果状態別 template（`.opencode/commands/agentdev/templates/case-close/` 配下。push 失敗時は standard を使用しない）を選択し、GitHub 完了・`.agentdev` 永続化・ブランチ削除の各状態を分離して報告する。資源回収は実在の読み戻しで判断し、retained と回収失敗を区別して reclaimed と混同しない。

@@ -114,13 +114,13 @@
   2. **skip 条件**: `--auto` 経路（fast path）、または手動分類対象の検出事項が0件（inbox 空、全件 fast path 完了）の場合、省略して従来フロー（STEP-6 確定）を継続できる。skip 判断のためだけの新規 HITL、承認点は追加しない
   3. **ユーザー明示指示時**: ユーザーが review の実施を明示的に指示した場合は通常のユーザー指示としてその場で実行する。専用の検出、専用フラグ、Issue 本文への専用保存、後工程への専用伝播、skip 条件の専用上書き処理を持たない。ただし review 対象（手動分類対象）が存在しない場合は発動しない
   4. **review 呼出**: 手動分類対象の検出事項と暫定分類結果を入力コンテキストとして adversarial-review を呼び出す。
-adversarial-review の任意性と Gate 上位化禁止の規範は SKILL.md「共通制約（処分工程の必須ゲート）」に従う。
+adversarial-review の任意性と Gate 上位化禁止の規範は SKILL.md「処分工程の共通制約（必須ゲート）」に従う。
 共通契約（入力コンテキスト、返却契約、呼出失敗時取扱い、再 review 条件、停止条件4点）は `agentdev-adversarial-review` を正とし、本 STEP は再定義しない
   5. **結果反映**: accepted finding を暫定分類結果へ反映する。反映で暫定分類の意味内容が変更された場合、STEP-3（検出事項分類）へ戻し再分類する
 - **Result**: review 結果反映済みの暫定分類、または unresolved 停止、または従来フロー継続
 - **Evidence**: review 呼出の実行記録、accepted finding の反映記録
 - **Completion Verification**: accepted finding の反映が完了していること、または unresolved 判定時に停止していること、または skip 条件該当時に従来フローへ遷移していること
-- **Resume-Idempotency**: `--auto` により STEP-4 で自動 promote された検出事項は HITL を経由しない fast path であり、本判定、本 review の対象外とする（review 挿入迂回）。skip 条件該当時、呼出失敗時は review を実行せず従来フロー（STEP-6 確定）を維持する。unresolved な本質的争点が残る場合、STEP-6 へ進まずユーザー判断事項として停止する（adversarial-review 自体を恒久的な統制ゲートとしない）。呼出失敗時（スキル不在、起動異常、timeout 等）は SKILL.md「共通制約（処分工程の必須ゲート）」の silent skip 禁止に従い、利用不能を報告した上で従来フローを維持する
+- **Resume-Idempotency**: `--auto` により STEP-4 で自動 promote された検出事項は HITL を経由しない fast path であり、本判定、本 review の対象外とする（review 挿入迂回）。skip 条件該当時、呼出失敗時は review を実行せず従来フロー（STEP-6 確定）を維持する。unresolved な本質的争点が残る場合、STEP-6 へ進まずユーザー判断事項として停止する（adversarial-review 自体を恒久的な統制ゲートとしない）。呼出失敗時（スキル不在、起動異常、timeout 等）は SKILL.md「処分工程の共通制約（必須ゲート）」の silent skip 禁止に従い、利用不能を報告した上で従来フローを維持する
 
 ## STEP-6: 確定（自律確定判定と HITL 確定）
 
@@ -206,5 +206,5 @@ push 失敗時は共通 template（`.opencode/commands/agentdev/templates/common
 
 ## 関連ガードレール（SKILL.md で宣言、本 reference は詳細実装）
 
-- 本工程のガードレールと不変条件（HITL 承認必須、`--auto` 明示 opt-in、reject 即時削除、defer 残置、実行ログ、promoted/ 保存限定）は SKILL.md「共通制約（処分工程の必須ゲート）」節の宣言に従い、本 reference は再掲しない
-- docs-check ルール／検査データ追加候補の取扱いは diagnostic-workflow.md「STEP-3-2」節に従う
+- 本工程のガードレールと不変条件（HITL 承認必須、`--auto` 明示 opt-in、reject 即時削除、defer 残置、実行ログ、promoted/ 保存限定）は SKILL.md「処分工程の共通制約（必須ゲート）」節の宣言に従い、本 reference は再掲しない
+- docs-check ルール／検査データ追加候補の取扱いは diagnostic-workflow.md「STEP-3-2: docs-check route 判定」節に従う

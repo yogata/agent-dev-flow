@@ -69,4 +69,4 @@ projection  = .opencode/       （実行時投影）
 - 「OpenCode ソース・プロジェクション分離」を定める Decision（source / projection 責務境界の原本）
 - `structured-stage-handoff.md`（工程間の直列化形式の所有者）
 - `agentdev-workflow-case-run` の委譲契約（委譲プロンプト雛形。委譲時の直列化形式の所有者）
-- `agentdev-workflow-case-run` の `references/delegation-and-result.md`（配布依存境界 最終 gate における双方反映検証の適用形）
+- `agentdev-workflow-case-run` の `.agents/skills/agentdev-workflow-case-run/references/delegation-and-result.md`（配布依存境界 最終 gate における双方反映検証の適用形）

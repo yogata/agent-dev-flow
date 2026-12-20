@@ -74,7 +74,7 @@ cd .agents/skills/agentdev-artifact-validation/scripts && bun test
 ### 保存内部責務からの呼び出し
 
 Definition 保存内部責務と Design 保存内部責務は本スキルの公開検証契約を bash 経由で呼び出し、JSON 結果を解析して意味判断（NG 時の対応等）を行う。
-これにより frontmatter id↔ファイル名整合性確認、エントリ存在確認、変更範囲検証を LLM 推論ではなく機械的に実行する（design-principles.md 第5節「決定的処理の Script 委譲原則」）。
+これにより frontmatter id↔ファイル名整合性確認、エントリ存在確認、変更範囲検証を LLM 推論ではなく機械的に実行する（決定的処理の Script 委譲原則: design-principles Design 第5節）。
 
 `check-req-row-existence.ts`（書込み時引用識別子実在検証）は、REQ、Decision、Design の初回作成・増分更新の保存経路（req-file-manager、design-file-manager、decision-file-manager、phase-artifacts-update 経由の保存）で、書込み直前の適用後本文に対して実行する。
 

@@ -9,7 +9,7 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 
 ## 主要な用途
 
-- agent-dev-flow repo artifact（REQ、Decision、Design、skill、command）の整合性検査（残存20 IR ルール、integrity-rule-catalog.md が正）
+- agent-dev-flow repo artifact（REQ、Decision、Design、skill、command）の整合性検査（残存23 IR ルール、integrity-rule-catalog.md が正）
 - 差分実行（`--changed`）: ステージング変更に対応するルールのみ実行し、対象外のみの変更は即時 Exit 0
 - 明示対象 targeted docs guard（`--workflow <name>` + `--files` / `--base-ref`）: 保存工程（req-save / design-save）・case-run・case-close・docs-check の変更文書限定検査。files_checked・unchecked_reasons・更新要否フラグを報告する（対象契約は targeted-docs-guard-implementation Design）
 - warning の自動起票（`--emit-intake`）: `.agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md` へ起票（同一 rule-id で冪等スキップ）
@@ -33,7 +33,7 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 | `scripts/cli.ts` | エントリーポイント（`--changed` / `--emit-intake` / `--rule <id>` / `--json` / `--workflow <name>` targeted docs guard） |
 | `engine/types.ts`・`engine/context.ts`・`engine/runner.ts`・`engine/reporter.ts` | IntegrityRule / IntegrityContext / 単一走査キャッシュ / 差分実行・自動起票 |
 | `engine/targeted-gate.ts` | 明示対象 targeted docs guard（workflow profile・files_checked 算出・unchecked_reasons・更新要否フラグ） |
-| `rules/index.ts` + `rules/ir-NNN.ts` | 残存20コアルールのレジストリと 1ルール1ファイル実装 |
+| `rules/index.ts` + `rules/ir-NNN.ts` | 残存23コアルールのレジストリと 1ルール1ファイル実装 |
 | `lib/` | 共通ユーティリティ（minimal-yaml、glob_walk、cli_utils、builtin-checks 等） |
 | `trusted-distribution-gate/` | 配布境界検証モジュール群（IR-059 検出本体・archive 検証・boundary pipeline/gate） |
 | `data/` | `skill-projection-manifest.yaml`（IR-068 検出データ・copy 投影登録）、`distribution-targets.yaml`（配布境界 gate データ） |

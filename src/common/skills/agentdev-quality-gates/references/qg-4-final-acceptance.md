@@ -179,7 +179,6 @@ case-open は Root Case 確立時に完了条件を確定しない。
 ```
 
 **実例2: QG-3 前置 staleness check**
-```
 
 case-run の QG-3 前置 staleness check は完了条件の識別子（ファイルパス、NG ID、IR ID）を入力として、検出時点から起票時点までの状態変動を検出する。
 件数（補助値）は変動するため主軸にしない。
@@ -243,7 +242,7 @@ case-run が提示した検査対象、期待結果、除外条件、合格申�
 
 達成判定は正規契約から評価範囲・期待結果・反例条件・許容除外を導出し、pass / fail / blocked / not applicable で区別する（not applicable は正規契約で説明できる場合だけ許可）。形式的一致だけを達成証拠にせず、全称条件では反例探索し、工程状態を証明へ循環利用しない。現在の完了条件を否定する反例を finding 分類しただけでは達成扱いにせず、切り離しには正規な要件変更等を要する。
 
-上記の構造的検査（証拠・根拠の性質検査、必須未達の集約、close 可否判定）は `agentdev-workflow-case-close` スキル配下の実行コード `scripts/src/final-acceptance.ts` の決定的関数 `evaluateFinalAcceptance` で行う（case-close STEP-2 の完了条件単位最終評価と同一の判定処理を消費する）。本関数は既存の QG-4 判定手順が消費する決定的検査であり、新しい品質ゲート、新しい結果状態、恒久的な受け入れ義務台帳を構成しない。
+上記の構造的検査（証拠・根拠の性質検査、必須未達の集約、close 可否判定）は `agentdev-workflow-case-close` スキル配下の実行コード `src/common/skills/agentdev-workflow-case-close/scripts/src/final-acceptance.ts` の決定的関数 `evaluateFinalAcceptance` で行う（case-close STEP-2 の完了条件単位最終評価と同一の判定処理を消費する）。本関数は既存の QG-4 判定手順が消費する決定的検査であり、新しい品質ゲート、新しい結果状態、恒久的な受け入れ義務台帳を構成しない。
 
 #### 検査手順
 
@@ -365,7 +364,7 @@ bun test ./.opencode/plugins/ ./scripts/ >stdout-3.log 2>stderr-3.log
 
 1. **実行環境**: `git rev-parse --show-toplevel` で top-level パスを取得し、パスが `.worktrees/` 配下かで worktree / main の別を判定する。ブランチ名（`git branch --show-current`）と HEAD hash を併記する
 2. **junction 伝播状態**: 対象 root 直下の `.opencode/skills/` 配下で junction エントリの有無を確認する（main root: junction 構成が存在するか、stale junction（参照先不在）の有無。worktree: 未伝播である旨）
-3. **依存パッケージ状態**: integrity scripts ディレクトリと Project Extensions scripts ディレクトリの `node_modules` 存在確認結果と、`bun install` 前置の実施有無を記録する（整備手段と選択根拠は `agentdev-git-worktree` の references/worktree-bun-test-environment.md「整備手段の選択基準」を参照）
+3. **依存パッケージ状態**: integrity scripts ディレクトリと Project Extensions scripts ディレクトリの `node_modules` 存在確認結果と、`bun install` 前置の実施有無を記録する（整備手段と選択根拠は `agentdev-git-worktree` の references/worktree-bun-test-environment.md の「依存整備の運用規則」節（**整備手段の選択基準** 項）を参照）
 
 ### fail 由来分類
 

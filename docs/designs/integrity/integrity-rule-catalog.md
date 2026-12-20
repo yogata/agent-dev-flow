@@ -82,7 +82,7 @@ catalog はスキーマ定義とインデックスを維持する。
 
 IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `integrity/distribution-boundary.md` である。配布物参照境界の検出脈絡は REQ-029-001..008 と `integrity/distribution-boundary.md` が所有する。
 
-ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録（現行20件）と一致させる。ルールの追加・削除時は本一覧と rules/index.ts を同一 PR で更新する（DEC-065 決定3）。
+ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録（現行23件）と一致させる。ルールの追加・削除時は本一覧と rules/index.ts を同一 PR で更新する（DEC-065 決定3）。
 
 - [IR-001: 現行 REQ frontmatter id ↔ ファイル名](rules/IR-001-req-frontmatter-id-filename.md)
 - [IR-002: 現行 REQ 必須 frontmatter fields](rules/IR-002-req-required-frontmatter.md)
@@ -104,6 +104,9 @@ IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `
 - [IR-068: skill-projection-manifest](rules/IR-068-skill-projection-manifest.md)
 - [IR-070: design-frontmatter-required-keys](rules/IR-070-design-frontmatter-required-keys.md)
 - [IR-071: integrity-rule-related-req-existence](rules/IR-071-integrity-rule-related-req-existence.md)
+- [IR-072: markdown-bracket-quote-pairing](rules/IR-072-markdown-bracket-quote-pairing.md)
+- [IR-073: distributed-markdown-path-reference](rules/IR-073-distributed-markdown-path-reference.md)（投影対応写像に self-host copy 投影 `.opencode/skills/repo-*` → `src/common/skills/repo-*` を含む。旧配置 `.opencode/skills/agentdev-*`・`.senpi/skills/agentdev-*` は写像対象外）
+- [IR-074: named-reference-resolution](rules/IR-074-named-reference-resolution.md)
 ## メタ整合性
 
 本カタログ自体の整合性を以下で担保する:

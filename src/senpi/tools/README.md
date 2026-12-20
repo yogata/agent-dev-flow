@@ -19,7 +19,7 @@ Custom Tool（`agentdev_gh`）の Senpi（OmO Native）向け Tool 登録単位�
 
 ## バックエンド選択（単一選択）
 
-`agentdev_gh` の Senpi 接続は、同じ Tool 名で GitHub バックエンドとローカルIssueバックエンドを同時有効化しない。既定は GitHub 実装（`runner-cli.ts`）であり、Senpi 向け投影パス（`.senpi/tools/agentdev-gh/runner-local.ts`）に Local 実装が存在する場合のみ、単一の runner として Local 実装へ差し替える。runner は初回構築時に単一バックエンドへ収束し、以後キャッシュを再利用する（テストで固定）。
+`agentdev_gh` の Senpi 接続は、同じ Tool 名で GitHub バックエンドとローカルIssueバックエンドを同時有効化しない。既定は GitHub 実装（`runner-cli.ts`）であり、Local 実装（`src/common/tools/agentdev-gh/local/runner-local.ts`。Senpi 向け投影では LocalMode 時に junction 先が `src/common/tools/agentdev-gh/local/` へ差し替わる）が存在する場合のみ、単一の runner として Local 実装へ差し替える。runner は初回構築時に単一バックエンドへ収束し、以後キャッシュを再利用する（テストで固定）。
 
 ## 拘束条件
 

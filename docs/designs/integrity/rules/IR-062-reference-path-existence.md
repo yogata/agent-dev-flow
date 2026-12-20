@@ -2,7 +2,7 @@
 title: skill/command パス参照実在
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-20"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-062.ts, src/common/skills/repo-agentdev-integrity/rules/reference-path-core.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
@@ -27,6 +27,8 @@ command 定義（`.opencode/commands/agentdev/*.md`）、skill の SKILL.md、�
 
 backtick 囲みパス成分はパス解決前に除去する（REQ-036-008）。
 パスセグメントの正規表現は ASCII 系文字に限定し、CJK 句読点に隣接した参照が句読点を跨いで延長されることを防ぐ。
+
+配布 Markdown 全体を対象に、配布単位ルート相対と `.agents/`・`.opencode/` 等から `src/` 原本への投影対応写像によるパス解決を行う検査は IR-073（distributed-markdown-path-reference）が所有する。本 IR は command 定義・SKILL.md・references/ の repo-native スコープを所有し、両者の抽出・解決は相互に包含しない。
 
 ## severity
 
@@ -79,4 +81,5 @@ strict（参照切れは broken-reference として即時修正対象）
 - 検出器: `src/common/skills/repo-agentdev-integrity/rules/`（`checkScriptTemplateReferencePaths`）
 - 回帰テスト: `src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts`
 - 実体化テンプレート: `src/common/skills/agentdev-workflow-templates/templates/case-open/`（standard.md、epic.md、multi-req-epic.md）
+- [IR-073-distributed-markdown-path-reference.md](IR-073-distributed-markdown-path-reference.md)（配布 Markdown 全体のパス参照実在。所有者分離は「検出方法」節参照）
 - 関連 REQ: REQ-010（docs-check）。旧 REQ-028-012（新規 IR 登録 gate、retired）

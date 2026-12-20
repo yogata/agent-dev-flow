@@ -10,7 +10,7 @@
 
 ### STEP-1-1: 重複ファイルチェック（merge/pull 実行前、単一 Issue クローズ時）
 
-`agentdev-git-worktree` の「PR merge 前重複ファイルチェック」プロシージャに従い、ローカル未コミット変更ファイルと対象 PR 変更ファイルの重複を検出し停止条件を判定する。pr_changed_files / pr_mergeable 実行不可時は STEP-6（実行前同期）でフォールバック検出を維持する。
+`agentdev-git-worktree` references `git-common-procedures.md` の「PR merge 前重複ファイルチェック」プロシージャに従い、ローカル未コミット変更ファイルと対象 PR 変更ファイルの重複を検出し停止条件を判定する。pr_changed_files / pr_mergeable 実行不可時は STEP-6（実行前同期）でフォールバック検出を維持する。
 
 ## STEP-2: QG-4 達成判定（前提確認）
 
@@ -24,7 +24,7 @@
 - **QG-4 checker 実測**: checker 実測は merge 直前 HEAD・evidence 化・baseline 登録漏れ検査の3要素を満たして実施する（3要素の正は `agentdev-quality-gates` に従う）。worktree root 起点で完全性が確定できない場合、main 側 root で check を再実行し、トレーサビリティポリシー登録 commit の時系列を確認してから完了阻止を判断する。durable state 上で解消済みの対象行を本変更起因の失敗と誤判定しない
 - **完了条件単位の最終評価**: 判定は `agentdev-quality-gates` に従う（`agentdev-quality-gates` の QG-4 合否判断の本文を消費する）。構造的検査は `scripts/src/final-acceptance.ts` の決定的関数 `evaluateFinalAcceptance` で行い、既存の QG-4 判定手順が消費する決定的検査であり、新しい品質ゲート、新しい結果状態、恒久的な受け入れ義務台帳を構成しない
 - **受入評価の母集団導入と終了操作への接続**: 母集団は正規完了条件から独立取得し、実行担当の報告は照合対象（条件削除・重複・空化は突合で検出し拒否）。空状態は条件の取得失敗、必須条件があるのに判定配列が空、正規契約上の完了条件なしの3状態を区別し、抽出失敗を「条件なし」へ変換しない。pass 判定は `derivedFromContract` と `evidenceProvesSemanticProposition` の明示確認を要求する。拒否・未確定時は STEP-5 の issue_close と E1〜E6 へ進まず、理由と未成立条件を記録して修正・再検証へ戻す
-- **verify-only closure の QG-4 達成判定（SSoT コメント参照）**: PR も carrier commit も存在しない完了では、case-run が記録した SSoT コメントの実行コマンド列と検証結果を判定根拠とする（3検査記録・新規違反 0・N/M 突合・再実行可能性を確認）。SSoT コメント不在・記載欠落時は QG-4 不合格として完了扱いにしない。docs_chore 特例は対象外
+- **verify-only closure の QG-4 達成判定（SSoT コメント参照）**: PR も carrier commit も存在しない完了では、SSoT コメントの実行コマンド列と検証結果を判定根拠とする（3検査記録・新規違反 0・N/M 突合・再実行可能性を確認）。SSoT コメント不在・記載欠落時は QG-4 不合格として完了扱いにしない。docs_chore 特例は対象外
 - mergeable 取得ポーリング、完了条件チェックボックス抽出、traceability check、full integrity suite の機械工程は `scripts/src/close_mechanical_steps.ts`（phase: pre-merge / post-merge）の呼び出しで実行する。報告 JSON の意味レビューと状態遷移はモデルが `agentdev_gh` 経由で担当する
 
 ## 局所読取と checkpoint 引き継ぎ（例外手順）

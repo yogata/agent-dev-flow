@@ -63,7 +63,7 @@ echo '{"root":"<repo-root>","files":[{"path":"<written-artifact-path>","content"
 共有 lib（frontmatter、fs-helpers、gate-execution、markdown-heading、markdown-structure、result）の正は本 skill が所有する。
 gate-execution は case 系 workflow 入口が共有するゲート機械処理です。
 利用側は supported lib interface（利用側 skill の `scripts/lib/` 配下の再エクスポート shim）経由でのみ利用する。
-本 skill の内部 lib パスを利用側が直接参照することはありません。共有 lib は検証操作の副作用を持ちません（agentdev-artifact-validation Design「現在の動作」「境界」節）。
+本 skill の内部 lib パスを利用側が直接参照することはありません。共有 lib は検証操作の副作用を持ちません（agentdev-artifact-validation Design「現在の動作」節、同 Design「境界」節）。
 同一 script または共有 lib を複数 skill へ複製しない（artifact-contracts Design「Script 所有権と委譲契約」の複製禁止規則）。
 
 公開検証契約への委譲とは別に、兄弟 skill は共有 lib（frontmatter、fs-helpers、gate-execution、markdown-heading、markdown-structure、result）を supported lib interface 経由で利用できる。

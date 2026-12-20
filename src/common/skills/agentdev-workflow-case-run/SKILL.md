@@ -147,13 +147,13 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 
 ### Result 契約と3点ゲート
 
-実行担当は `completed-pr`（実装完了、PR 作成済み。**commit hash・PR URL** を伴う）、`blocked`（回答可能な blocker。詳細本文は **Issue コメント** に SSoT 記録）、`failed`（repository context で回答不能な blocker。詳細本文は **Issue コメント** に構造化記録）、`delegation-unavailable`（委譲起動不能。実行未試行のため `pending` に戻し case-run を停止）のいずれか1状態を返す。SSoT: 成功は **PR 本文**、blocked/ failed は **Issue コメント**。一時コンテキスト、ローカル変数、中間ファイルは SSoT としない。
+実行担当は `completed-pr`（実装完了、PR 作成済み。**commit hash・PR URL** を伴う）、`blocked`（回答可能な blocker。詳細は **Issue コメント** に SSoT 記録）、`failed`（repository context で回答不能な blocker。詳細は **Issue コメント** に構造化記録）、`delegation-unavailable`（委譲起動不能。実行未試行のため `pending` に戻し case-run を停止）のいずれか1状態を返す。SSoT: 成功は **PR 本文**、blocked/ failed は **Issue コメント**。一時コンテキスト、ローカル変数、中間ファイルは SSoT としない。
 
-case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める）。`completed-pr` の受理には、PR が durable state に実在することを読み取り専用の確認で確かめることを必須とする（委譲応答の PR URL と実状態の照合。PR の実在を確認できない場合は受理しない。PR を探すための検索へのフォールバックは使用せず、取得不能を不存在の証拠にしない）。受理できない応答への対応に先立ち durable state を確認し、PR が実在する場合は再実行せずに成果物を回収し、それ以外は再開点分類（再開点5区分）に従って再開する。PR も carrier commit もない verify-only closure は完了経路 `verify` を付した completed-pr として受理し、必須項目は SSoT コメントである（PR URL・commit hash は不要。不足扱いにしない）。結果状態は既存4値のままとし、5つ目の結果状態を追加しない。
+case-run は4状態 result と状態別必須欄を検査する（`completed-pr`: commit hash、PR URL。停止: 理由と再開情報〔SSoT 記録先含む〕。停止に PR URL・commit hash は不要。必須欄欠落の応答を `completed-pr` として扱わない。実装・検証の要約は3点検査の通過を代替しない。不足時は再開して欠落情報を求める）。`completed-pr` の受理には、PR が durable state に実在することの読み取り専用確認を必須とする（委譲応答の PR URL と実状態の照合。実在確認不能は受理しない。検索へのフォールバックは使用せず、取得不能を不存在の証拠にしない）。不受理応答の対応前に durable state を確認し、PR が実在する場合は再実行せずに成果物を回収し、それ以外は再開点分類（再開点5区分）に従って再開する。PR も carrier commit もない verify-only closure は完了経路 `verify` を付した completed-pr として受理し、必須項目は SSoT コメントである（PR URL・commit hash は不要。不足扱いにしない）。結果状態は既存4値のままとし、5つ目の結果状態を追加しない。
 
 #### 最終返却本文のサマリ上限
 
-case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。上限を超過する場合も八項目と詳細参照先を欠落させず、超過している旨を明示する。長大な詳細は Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または Issue・PR 等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。
+case-run への最終返却本文（result の報告本文）は、ステータス（報告用 `completed` / `blocked` / `failed`）、副作用有無を含む判定要約、変更ファイルパス一覧、コミット SHA、Issue/PR 番号、テスト結果の pass/fail 件数、未達事項/ブロッカー、詳細成果物パスの八項目で構成し、本文の上限目安を 1,500 文字以内とする。上限を超過する場合も八項目と詳細参照先を欠落させず、超過旨を明示する。長大な詳細は Case に紐づく一時ファイル、Case 外の既存作業専用一時領域または Issue・PR 等の既存権限で参照できる場所に置き、返却本文にはその参照のみを含める。報告用ステータスは4状態を変更せず、サマリの `completed` から PR 完了やゲート合格を導出しない。`delegation-unavailable` は実行未試行のため実行担当のサマリ返却対象外。
 
 ### 責務境界
 

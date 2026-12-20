@@ -59,7 +59,7 @@ cli.ts --emit-intake は severity: warning の RuleViolation を
 
 旧構造から以下の検査能力を新構造へ移行して保持する: sidecar malformed-declarations 重複キー検出
 （REQ-117-006）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
-検出（REQ-010-083）、残存20ルールの全検出内容。
+検出（REQ-010-083）、残存23ルールの全検出内容。
 
 ## テスト構成
 

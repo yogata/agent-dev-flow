@@ -24,7 +24,7 @@ detached worktree による代替が成立しない場合に限り `git stash` �
 git stash push -u -- . ':(exclude).agentdev/**'
 ```
 
-除外対象は実行環境に応じて追加する（ビルド成果物等）。共有作業ツリー（main worktree）では、`git stash` を含むスイープ操作は並列実行安全ステージングプロシージャ（[git-common-procedures.md](git-common-procedures.md)「3. 並列実行安全ステージング」）の禁止対象である。
+除外対象は実行環境に応じて追加する（ビルド成果物等）。共有作業ツリー（main worktree）では、`git stash` を含むスイープ操作は並列実行安全ステージングプロシージャ（[git-common-procedures.md](git-common-procedures.md)「並列実行安全ステージング」）の禁止対象である。
 
 ## 3. 複数 worktree 環境での stash 往復前確認
 

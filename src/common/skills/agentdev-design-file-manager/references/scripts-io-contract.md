@@ -3,7 +3,7 @@
 ## Scripts（決定的処理）
 
 
-`scripts/` 配下の決定的スクリプトが、本スキルが規定する Design 固有処理を機械的に実行する（design-principles.md 第5節、artifact-contracts Design「Script 所有権と委譲契約」）。
+`scripts/` 配下の決定的スクリプトが、本スキルが規定する Design 固有処理を機械的に実行する（決定的処理の Script 委譲原則: design-principles Design 第5節、artifact-contracts Design「Script 所有権と委譲契約」）。
 LLM 推論で実行していた決定的処理をスクリプトへ委譲することで、target_area マッチングのばらつきを確実に防止する。
 
 配置先: 本スキル配下の `scripts/`（Design 固有）。

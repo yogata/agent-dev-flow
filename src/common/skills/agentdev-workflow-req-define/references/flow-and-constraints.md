@@ -18,7 +18,7 @@ req-define の STEP 間依存・分岐制御と、中断からの再開（resume
 - **標準経路**: STEP-1 → STEP-2 → STEP-3 → STEP-4 → STEP-5 → STEP-6 → STEP-7 → STEP-8（skip 条件該当時は省略）→ STEP-9 → STEP-10 → STEP-11
 - **引数あり開始**: STEP-1 をスキップし STEP-2 から開始できる（明示入力ファイル指定時）
 - **差し戻し**: STEP-4 の Decision要否確認ゲートでブロッカーまたは未決事項残存時は STEP-2 へ。STEP-8 の Decision finding は STEP-5 へ戻し再評価、要件展開関連 finding は該当 STEP へ戻す。STEP-10 差し戻し時は壁打ち継続（STEP-2 へ）
-- **session由来RU**: STEP-1/2 で `source_type: chat` かつ `generated_by: session` のRU を受領した場合、session由来RU 消費契約に従う（詳細は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「session由来RU 受領時」）
+- **session由来RU**: STEP-1/2 で `source_type: chat` かつ `generated_by: session` のRU を受領した場合、session由来RU 消費契約に従う（詳細は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「STEP-1: セッションコンテキスト検知・入力解決」節の session由来RU 受領時の項）
 
 ### resume protocol
 
@@ -41,7 +41,7 @@ req-define 実行全体に適用される共通制約である。
 - **関連ドキュメントの特定**: 関連ドキュメントの特定（探索サブエージェントへの委譲を含む）は本スキルが担い、ユーザーへの個別ファイル列挙の依頼は省く
 - **draft-data 形式**: 出力は構造化 `draft-data`（`# draft-data` fenced YAML block）。`operation_units` を出力し、`execution_groups` は出力しない。`workflow_route` は派生値として保存しない（後続工程の分岐は `artifact_actions` の存在で決定）
 - **Issue 階層非決定**: req-define は Issue 階層を決定しない。`depends_on` は case-open の execution_unit 構成が使用する依存情報であり、最終 Issue 構成は case-open が決定する
-- **session由来RU 消費契約**: session由来RU の消費は session由来RU 消費契約へ委譲し、本スキルで再定義しない（契約の概要は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「session由来RU 受領時」）
+- **session由来RU 消費契約**: session由来RU の消費は session由来RU 消費契約へ委譲し、本スキルで再定義しない（契約の概要は [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「STEP-1: セッションコンテキスト検知・入力解決」節の session由来RU 受領時の項）
 - **機械抽出・安全な書込みの規律**: 調査対象の全文の機械抽出と取得物の引き継ぎは [steps-dialogue-and-investigation.md](steps-dialogue-and-investigation.md)「サブエージェント調査委譲スコープの絞り込み」節の「全文の機械抽出と取得物の引き継ぎ」に従う。ドラフト保存の安全な書込みと読み戻しによる完結性確認は [steps-draft.md](steps-draft.md)「ドラフト保存時永続化」節に従う。調査委譲の並列化と依存待機は [steps-requirement-development.md](steps-requirement-development.md)「STEP-4 展開ゲート詳細」節に従う。手段の具体（ツール名、シェル、起動 API）は実行基盤側の操作規律に委譲し、固定しない
 
 ## Capability Skill 連携
