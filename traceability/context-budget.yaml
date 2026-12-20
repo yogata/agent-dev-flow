@@ -5,6 +5,7 @@ design:
     - REQ-125-016
     - REQ-125-017
     - REQ-125-018
+    - REQ-125-031
 implementation:
   src/common/skills/agentdev-decision-file-manager/SKILL.md:
     - REQ-125-018
