@@ -1,6 +1,6 @@
-// rules/distribution-md-core.ts — IR-072 / IR-073 / IR-074 共有の配布対象 Markdown 検査コア。
-// ルール詳細: docs/designs/integrity/rules/IR-072-markdown-bracket-quote-pairing.md、
-//   IR-073-distributed-markdown-path-reference.md、IR-074-named-reference-resolution.md。
+// rules/distribution-md-core.ts — IR-076 / IR-077 / IR-078 共有の配布対象 Markdown 検査コア。
+// ルール詳細: docs/designs/integrity/rules/IR-076-markdown-bracket-quote-pairing.md、
+//   IR-077-distributed-markdown-path-reference.md、IR-078-named-reference-resolution.md。
 // 検査クラス全体の根拠: docs/designs/integrity/docs-spec-rebuild-integrity.md（REQ-010-088/089/090）。
 // ルール内の I/O は IntegrityContext 経由のみ（IntegrityRule 契約）。
 
@@ -80,7 +80,7 @@ function inSpans(pos: number, spans: [number, number][]): boolean {
   return spans.some(([a, b]) => pos >= a && pos < b);
 }
 
-// ---------- IR-072: 括弧・引用符対応 ----------
+// ---------- IR-076: 括弧・引用符対応 ----------
 
 const PAIRS: Record<string, string> = {
   "（": "）",
@@ -141,7 +141,7 @@ function checkBalanceUnit(
   }
 }
 
-/** IR-072 本体: 1 ファイルの括弧・引用符対応を検査する。 */
+/** IR-076 本体: 1 ファイルの括弧・引用符対応を検査する。 */
 export function checkBracketPairing(file: ParsedFile): MdDetection[] {
   const out: MdDetection[] = [];
   const cb = codeBlockFlags(file.lines);
@@ -186,7 +186,7 @@ export function checkBracketPairing(file: ParsedFile): MdDetection[] {
   return out;
 }
 
-// ---------- IR-073: backtick パス / Markdown リンク実在 ----------
+// ---------- IR-077: backtick パス / Markdown リンク実在 ----------
 
 const PROJ_MAPPINGS: { prefix: string; map: (rest: string) => string | null }[] = [
   { prefix: ".opencode/skills/repo-", map: (rest) => `src/common/skills/repo-${rest}` },
@@ -288,7 +288,7 @@ export function resolvePathCandidates(
   return [...targets];
 }
 
-/** IR-073 本体: 1 ファイルの backtick パスと Markdown リンクを実在検査する。 */
+/** IR-077 本体: 1 ファイルの backtick パスと Markdown リンクを実在検査する。 */
 export function checkPathReferences(
   file: ParsedFile,
   ctx: IntegrityContext,
@@ -349,7 +349,7 @@ function posixDirname(p: string): string {
   return idx === -1 ? "" : p.slice(0, idx);
 }
 
-// ---------- IR-074: 名前解決参照 ----------
+// ---------- IR-078: 名前解決参照 ----------
 
 export function stripEmphasis(s: string): string {
   return s.replace(/\*\*([^*]*)\*\*/g, "$1").replace(/`/g, "").trim();
@@ -934,7 +934,7 @@ function resolveChain(
   return resolveQuotes(targetDoc, steps, ordinal, initialScope);
 }
 
-/** IR-074 本体: 1 ファイルの名前解決参照を検査する。 */
+/** IR-078 本体: 1 ファイルの名前解決参照を検査する。 */
 export function checkNameReferences(
   file: ParsedFile,
   ctx: IntegrityContext,

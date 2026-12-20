@@ -1,6 +1,6 @@
-// rules/ir-073.ts — 配布 Markdown パス参照実在（backtick パス / Markdown リンク）。
-// ルール詳細: docs/designs/integrity/rules/IR-073-distributed-markdown-path-reference.md
-// 検出コアは rules/distribution-md-core.ts を IR-072 / IR-074 と共有する。
+// rules/ir-077.ts — 配布 Markdown パス参照実在（backtick パス / Markdown リンク）。
+// ルール詳細: docs/designs/integrity/rules/IR-077-distributed-markdown-path-reference.md
+// 検出コアは rules/distribution-md-core.ts を IR-076 / IR-078 と共有する。
 
 import type {
   IntegrityContext,
@@ -13,8 +13,8 @@ import {
   collectDistributionMdFiles,
 } from "./distribution-md-core.ts";
 
-export const ir073: IntegrityRule = {
-  id: "IR-073",
+export const ir077: IntegrityRule = {
+  id: "IR-077",
   slug: "distributed-markdown-path-reference",
   title: "配布 Markdown パス参照実在",
   description:
@@ -29,7 +29,7 @@ export const ir073: IntegrityRule = {
       for (const d of checkPathReferences(file, ctx)) {
         const ambiguous = d.kind.startsWith("ambiguous-");
         violations.push({
-          ruleId: "IR-073",
+          ruleId: "IR-077",
           severity: "error",
           filePath: file.path,
           line: d.line,

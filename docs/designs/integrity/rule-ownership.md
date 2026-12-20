@@ -135,9 +135,9 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-068 | skill-projection-manifest | REQ-010-068, REQ-018-002 | ../../local/runtime-package-boundary.md, ../checker-execution-contracts.md, ../integrity-rule-catalog.md |
 | IR-070 | design-frontmatter-required-keys | REQ-010-062, REQ-010-068 | ../checker-execution-contracts.md, ../integrity-rule-catalog.md, ../../foundations/patterns.md |
 | IR-071 | integrity-rule-related-req-existence | REQ-051-009 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
-| IR-072 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
-| IR-073 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
-| IR-074 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-076 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-077 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-078 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 
 ## 重複ルールの解消状況
 

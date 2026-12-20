@@ -1,6 +1,6 @@
-// rules/ir-072.ts — markdown-bracket-quote-pairing。
-// ルール詳細: docs/designs/integrity/rules/IR-072-markdown-bracket-quote-pairing.md
-// 検出コアは rules/distribution-md-core.ts を IR-073 / IR-074 と共有する。
+// rules/ir-076.ts — markdown-bracket-quote-pairing。
+// ルール詳細: docs/designs/integrity/rules/IR-076-markdown-bracket-quote-pairing.md
+// 検出コアは rules/distribution-md-core.ts を IR-077 / IR-078 と共有する。
 
 import type {
   IntegrityContext,
@@ -13,8 +13,8 @@ import {
   collectDistributionMdFiles,
 } from "./distribution-md-core.ts";
 
-export const ir072: IntegrityRule = {
-  id: "IR-072",
+export const ir076: IntegrityRule = {
+  id: "IR-076",
   slug: "markdown-bracket-quote-pairing",
   title: "Markdown 括弧・引用符対応",
   description:
@@ -28,7 +28,7 @@ export const ir072: IntegrityRule = {
     for (const file of collectDistributionMdFiles(ctx)) {
       for (const d of checkBracketPairing(file)) {
         violations.push({
-          ruleId: "IR-072",
+          ruleId: "IR-076",
           severity: "error",
           filePath: file.path,
           line: d.line,

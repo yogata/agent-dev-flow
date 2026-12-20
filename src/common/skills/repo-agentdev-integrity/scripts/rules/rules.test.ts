@@ -28,9 +28,9 @@ import { ir067 } from "../../rules/ir-067.ts";
 import { ir068 } from "../../rules/ir-068.ts";
 import { ir070 } from "../../rules/ir-070.ts";
 import { ir071 } from "../../rules/ir-071.ts";
-import { ir072 } from "../../rules/ir-072.ts";
-import { ir073 } from "../../rules/ir-073.ts";
-import { ir074 } from "../../rules/ir-074.ts";
+import { ir076 } from "../../rules/ir-076.ts";
+import { ir077 } from "../../rules/ir-077.ts";
+import { ir078 } from "../../rules/ir-078.ts";
 
 class MemoryContext implements IntegrityContext {
   #byPath: Map<string, ParsedFile>;
@@ -688,7 +688,7 @@ describe("保持能力の回帰: sidecar 重複キー検出（REQ-117-006）", (
   });
 });
 
-describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
+describe("IR-076: markdown-bracket-quote-pairing（REQ-010-088）", () => {
   const note = "src/common/skills/agentdev-demo/references/note.md";
 
   test("正常系: 対応する括弧・英字箇条書き・Issue 参照は違反 0", () => {
@@ -696,14 +696,14 @@ describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
       [note]:
         "- 手順（詳細は別途）を実行する。\n- a) 英字箇条書き項目\n- Conventional Commits 形式 + (Refs #N) へ変更する\n",
     });
-    expect(ir072.check(ctx)).toEqual([]);
+    expect(ir076.check(ctx)).toEqual([]);
   });
 
   test("違反系: 閉じのない開き括弧を検出する", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "未閉じ（テスト本文\n",
     });
-    const violations = ir072.check(ctx);
+    const violations = ir076.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("閉じのない開き '（'");
   });
@@ -712,7 +712,7 @@ describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "（ASCII) 混在本文\n",
     });
-    const violations = ir072.check(ctx);
+    const violations = ir076.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("対応不一致");
   });
@@ -721,7 +721,7 @@ describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "| 未閉じ（セル | 値 |\n\n## 未閉じ（見出し\n",
     });
-    const violations = ir072.check(ctx);
+    const violations = ir076.check(ctx);
     expect(violations.length).toBe(2);
   });
 
@@ -729,7 +729,7 @@ describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "本文は正常（対応済み）。\n\n```\nコード内（未閉じ\n```\n",
     });
-    expect(ir072.check(ctx)).toEqual([]);
+    expect(ir076.check(ctx)).toEqual([]);
   });
 
   test("再現系: 複合行（全角括弧 + (Refs #N) + 箇条書き）の誤検出なし", () => {
@@ -737,11 +737,11 @@ describe("IR-072: markdown-bracket-quote-pairing（REQ-010-088）", () => {
       [note]:
         "- mergeable UNKNOWN ポーリング（phase: pre-merge）で実行し、可否判定は mergeStateStatus（CLEAN）基準。\n- マージ前に PR タイトルを Conventional Commits 形式 + (Refs #N) へ変更し、確認する（意図しないクローズ回避）。\n",
     });
-    expect(ir072.check(ctx)).toEqual([]);
+    expect(ir076.check(ctx)).toEqual([]);
   });
 });
 
-describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
+describe("IR-077: distributed-markdown-path-reference（REQ-010-089）", () => {
   const skill = "src/common/skills/agentdev-demo";
   const note = `${skill}/references/note.md`;
 
@@ -751,7 +751,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
       "src/common/skills/agentdev-demo/references/foo.md": "# foo\n",
       "src/common/skills/agentdev-demo/scripts/a.ts": "export const a = 1;\n",
     });
-    expect(ir073.check(ctx)).toEqual([]);
+    expect(ir077.check(ctx)).toEqual([]);
   });
 
   test("正常系: .opencode/skills/repo-* 写像先原本が実在する参照は違反 0", () => {
@@ -759,14 +759,14 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
       "src/common/skills/repo-demo/references/note.md": "投影は `.opencode/skills/repo-demo/scripts/x.ts`。\n",
       "src/common/skills/repo-demo/scripts/x.ts": "export const x = 1;\n",
     });
-    expect(ir073.check(ctx)).toEqual([]);
+    expect(ir077.check(ctx)).toEqual([]);
   });
 
   test("違反系: .opencode/skills/repo-* 写像先原本が不在の参照は未解決", () => {
     const ctx = new MemoryContext("/repo", {
       "src/common/skills/repo-demo/references/note.md": "投影は `.opencode/skills/repo-demo/scripts/missing.ts`。\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Unresolved path reference: .opencode/skills/repo-demo/scripts/missing.ts");
   });
@@ -775,7 +775,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
     const ctx = new MemoryContext("/repo", {
       "src/common/skills/repo-demo/references/note.md": "旧配置は `.opencode/skills/agentdev-demo/scripts/x.ts`。\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Unresolved path reference: .opencode/skills/agentdev-demo/scripts/x.ts");
   });
@@ -784,7 +784,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
     const ctx = new MemoryContext("/repo", {
       "src/common/skills/repo-demo/references/note.md": "旧配置は `.senpi/skills/agentdev-demo/scripts/x.ts`。\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Unresolved path reference: .senpi/skills/agentdev-demo/scripts/x.ts");
   });
@@ -793,7 +793,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "処理は `lib/missing.ts` を用いる。\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Unresolved path reference: lib/missing.ts");
   });
@@ -802,7 +802,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "詳細は [存在しない文書](../missing.md) を参照。\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Unresolved path reference: ../missing.md");
   });
@@ -813,7 +813,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
       "src/opencode/tools/agentdev-gh/scripts/x.ts": "export const a = 1;\n",
       "src/opencode/tools/scripts/x.ts": "export const b = 2;\n",
     });
-    const violations = ir073.check(ctx);
+    const violations = ir077.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("Ambiguous path reference");
   });
@@ -823,7 +823,7 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
       [note]:
         "原本は `src/common/skills/agentdev-demo/SKILL.md`。`case-auto` Design の節である。\n\n| 判定 | 内容 |\n|---|---|\n| ❌ | `lib/missing.ts` |\n\n`{type}/main.md` を置換する。\n",
     });
-    expect(ir073.check(ctx)).toEqual([]);
+    expect(ir077.check(ctx)).toEqual([]);
   });
 
   test("再現系: skill 内 scripts/lib パスの相対解決", () => {
@@ -832,11 +832,11 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
         "出は `scripts/lib/reflection.ts` の決定的処理による。\n",
       "src/common/skills/agentdev-phase-demo/scripts/lib/reflection.ts": "export const r = 1;\n",
     });
-    expect(ir073.check(ctx)).toEqual([]);
+    expect(ir077.check(ctx)).toEqual([]);
   });
 });
 
-describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
+describe("IR-078: named-reference-resolution（REQ-010-090）", () => {
   const skill = "src/common/skills/agentdev-demo";
   const skillMd = `${skill}/SKILL.md`;
   const note = `${skill}/references/note.md`;
@@ -850,7 +850,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [skillMd]: targetSkillMd,
       [note]: "`agentdev-demo` スキルの公開知識節「実行担当委譲契約（外部実行アダプター）」の契約に従う\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("正常系: references docHint と番号・括弧除去形の節引用", () => {
@@ -859,7 +859,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [gitProcedures]: "## 3. 並列実行安全ステージング（concurrent-safe staging）\n\n手順。\n",
       [note]: "`agentdev-demo` references `git-procedures.md`「並列実行安全ステージング」節に従う\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("正常系: 同一参照先への連鎖引用（「A」と「B」）と 第N節", () => {
@@ -870,7 +870,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [note]:
         "- `agentdev-demo` references `git-procedures.md` の「PR merge 前重複ファイルチェック」と「git 同期リスク事前検出」を再実行する\n- 詳細は `agentdev-demo` references `git-procedures.md` 第3節「設定手順」に従う\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("異常系: 実在しない節名への引用を検出する", () => {
@@ -878,7 +878,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [skillMd]: targetSkillMd,
       [note]: "`agentdev-demo` SKILL.md「存在しない節」に従う\n",
     });
-    const violations = ir074.check(ctx);
+    const violations = ir078.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("「存在しない節」");
   });
@@ -888,7 +888,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [skillMd]: "## 設定\n\nA。\n\n## 設定（詳細）\n\nB。\n",
       [note]: "`agentdev-demo` SKILL.md「設定」に従う\n",
     });
-    const violations = ir074.check(ctx);
+    const violations = ir078.check(ctx);
     expect(violations.length).toBe(1);
     expect(violations[0]?.message).toContain("曖昧");
   });
@@ -898,7 +898,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [skillMd]: targetSkillMd,
       [note]: "テンプレート選定は `agentdev-demo` に従う。転記対象がない場合は「該当なし」\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("許容系: backtick 内の「…」は引用候補外", () => {
@@ -906,7 +906,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [skillMd]: targetSkillMd,
       [note]: "書式例は `「not-a-citation」` と書く。\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("再現系: 参照文書「題名」の「節名」の入れ子解決", () => {
@@ -917,7 +917,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       [note]:
         "復旧手順は `agentdev-demo` skill の参照文書「Issue 操作の起動環境障害」の「起動環境障害（全操作対象）」節を参照する\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("再現系: Design `key` の逆順 Design 所有者表現", () => {
@@ -927,7 +927,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
         "---\ntitle: \"demo-contract\"\n---\n\n# demo-contract\n\n## 対象操作の境界（初期セット）\n\n内容。\n",
       [note]: "操作カタログ（Design `demo-contract.md`「対象操作の境界（初期セット）」）に従う\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("再現系: 「、」前置の逆順 Design 所有者表現", () => {
@@ -937,7 +937,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
         "---\ntitle: \"demo-contract\"\n---\n\n# demo-contract\n\n## 対象操作の境界\n\n内容。\n",
       [note]: "accepted status の Decision へ直接編集（UPDATE）を実施する場合、Design `demo-contract` の「対象操作の境界」セクションに従う\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 
   test("再現系: 「、」前置の同 Design による兄弟節引用", () => {
@@ -946,7 +946,7 @@ describe("IR-074: named-reference-resolution（REQ-010-090）", () => {
       "docs/designs/skills/agentdev-demo.md": "# agentdev-demo Design\n\n## 現在の動作\n\n内容。\n\n## 境界\n\n内容。\n",
       [note]: "共有 lib は検証操作の副作用を持ちません（agentdev-demo Design「現在の動作」節、同 Design「境界」節）。\n",
     });
-    expect(ir074.check(ctx)).toEqual([]);
+    expect(ir078.check(ctx)).toEqual([]);
   });
 });
 

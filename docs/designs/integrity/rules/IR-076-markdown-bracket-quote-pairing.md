@@ -1,28 +1,28 @@
 ---
-title: "IR-072: markdown-bracket-quote-pairing"
+title: "IR-076: markdown-bracket-quote-pairing"
 status: accepted
 created: 2026-12-20
 updated: "2026-12-20"
 detection_method_class: machine-check
-implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-072.ts, src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts]
+implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-076.ts, src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
 ---
 
-# IR-072: markdown-bracket-quote-pairing
+# IR-076: markdown-bracket-quote-pairing
 
 | Field | Value |
 |-------|-------|
-| rule_id | IR-072 |
+| rule_id | IR-076 |
 | description | 配布対象 Markdown の本文段落・表セル・見出しについて、括弧と引用符の開き・閉じの対応を検証する。コードブロック内部は対象外とする |
 | severity | strict |
 | category | document-drift |
-| detection_method | `checkBracketPairing`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-072.ts` から呼び出し）。対照単位は段落（空行区切りで結合）・表セル・見出しの独立単位。開き（`（` `(` `「` `『` `【` 等）と閉じをスタックで対照し、閉じのない開き・開きのない閉じ・対応不一致を検出する |
+| detection_method | `checkBracketPairing`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-076.ts` から呼び出し）。対照単位は段落（空行区切りで結合）・表セル・見出しの独立単位。開き（`（` `(` `「` `『` `【` 等）と閉じをスタックで対照し、閉じのない開き・開きのない閉じ・対応不一致を検出する |
 | affected_artifacts | [src/common/{commands,skills,tools,guards}/**/*.md, src/{opencode,senpi,codex,antigravity}/**/*.md] |
 | related_req | [REQ-010-088] |
 | related_design | [../integrity-rule-catalog.md, ../distribution-boundary.md] |
 | gate_level | full-audit |
 | false_positive_risk | 低。コードブロック内部・箇条書き英字マーカー（`a)` 等）・Issue 参照 `(Refs #N)` 形式（`#` 直後の `)` は対照対象から除外）は対象外。表と見出しは行単位の独立対照のため、複数行跨ぎの誤検出は発生しない |
-| regression_test | `scripts/rules/rules.test.ts` describe `IR-072: markdown-bracket-quote-pairing（REQ-010-088）`。正常系（対応する括弧・英字箇条書き・Issue 参照）・違反系（閉じのない開き・対応不一致）・境界系（表セルと見出しの独立対照）・許容系（コードブロック内）・再現系（全角括弧 + `(Refs #N)` + 箇条書きの複合行）を同一ケースで保持 |
+| regression_test | `scripts/rules/rules.test.ts` describe `IR-076: markdown-bracket-quote-pairing（REQ-010-088）`。正常系（対応する括弧・英字箇条書き・Issue 参照）・違反系（閉じのない開き・対応不一致）・境界系（表セルと見出しの独立対照）・許容系（コードブロック内）・再現系（全角括弧 + `(Refs #N)` + 箇条書きの複合行）を同一ケースで保持 |
 | finding_route | intake |
 | triage_action | 対応する閉じ括弧・閉じ引用符を追記するか、過剰な開き括弧を削除する。例示としての意図的な片側表記はコードブロックへ移動する |
 | last_verified | 2026-12-20 |
@@ -46,10 +46,10 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 ## hard governance 追加 gate の充足（DEC-001 決定4 の7条件）
 
-1. 既存統制と重複しない: 既存 IR 群（IR-062 パス参照、IR-064 placeholder、IR-074 名前解決）は括弧・引用符の構文対照を包含しない
+1. 既存統制と重複しない: 既存 IR 群（IR-062 パス参照、IR-064 placeholder、IR-078 名前解決）は括弧・引用符の構文対照を包含しない
 2. 既存統制を置換しない: 既存 IR の廃止・変更を伴わない新設である
-3. 削除/統合/interface 縮小との関係: 検出器は IR-073 / IR-074 と配布 Markdown 収集・走査基盤を共有するが、対照ロジックは独立関数であり既存 interface を縮小しない
-4. 実機能上の制約: 括弧の対応不一致は本文の意味読解を壊し、後続の名前解決（IR-074）の節名抽出も誤らせる
+3. 削除/統合/interface 縮小との関係: 検出器は IR-077 / IR-078 と配布 Markdown 収集・走査基盤を共有するが、対照ロジックは独立関数であり既存 interface を縮小しない
+4. 実機能上の制約: 括弧の対応不一致は本文の意味読解を壊し、後続の名前解決（IR-078）の節名抽出も誤らせる
 5. 機械的検証可能: スタック対照の走査のみで意味判断を要しない
 6. 運用コスト: 検証エンジンの既存実行経路（full-audit / --changed）に乗り、追加の実行基盤を要しない
 7. 例外条件と false positive 抑制方式: 本ファイル「exemption（許容条件）」に文書化済み
@@ -58,5 +58,5 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 - [integrity-rule-catalog.md](../integrity-rule-catalog.md)
 - [rule-ownership.md](../rule-ownership.md)
-- [IR-073-distributed-markdown-path-reference.md](IR-073-distributed-markdown-path-reference.md)（同一収集基盤を共有するパス参照実在）
-- [IR-074-named-reference-resolution.md](IR-074-named-reference-resolution.md)（同一収集基盤を共有する名前解決参照実在）
+- [IR-077-distributed-markdown-path-reference.md](IR-077-distributed-markdown-path-reference.md)（同一収集基盤を共有するパス参照実在）
+- [IR-078-named-reference-resolution.md](IR-078-named-reference-resolution.md)（同一収集基盤を共有する名前解決参照実在）

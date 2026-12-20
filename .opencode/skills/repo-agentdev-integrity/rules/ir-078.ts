@@ -1,6 +1,6 @@
-// rules/ir-074.ts — 名前解決参照実在（Design 名・節名・Skill 名・Skill 内文書・Script ファイル名）。
-// ルール詳細: docs/designs/integrity/rules/IR-074-named-reference-resolution.md
-// 検出コアは rules/distribution-md-core.ts を IR-072 / IR-073 と共有する。
+// rules/ir-078.ts — 名前解決参照実在（Design 名・節名・Skill 名・Skill 内文書・Script ファイル名）。
+// ルール詳細: docs/designs/integrity/rules/IR-078-named-reference-resolution.md
+// 検出コアは rules/distribution-md-core.ts を IR-076 / IR-077 と共有する。
 
 import type {
   IntegrityContext,
@@ -14,8 +14,8 @@ import {
   collectDistributionMdFiles,
 } from "./distribution-md-core.ts";
 
-export const ir074: IntegrityRule = {
-  id: "IR-074",
+export const ir078: IntegrityRule = {
+  id: "IR-078",
   slug: "named-reference-resolution",
   title: "名前解決参照実在",
   description:
@@ -30,7 +30,7 @@ export const ir074: IntegrityRule = {
     for (const file of collectDistributionMdFiles(ctx)) {
       for (const d of checkNameReferences(file, ctx, index)) {
         violations.push({
-          ruleId: "IR-074",
+          ruleId: "IR-078",
           severity: "error",
           filePath: file.path,
           line: d.line,

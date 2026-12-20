@@ -38,13 +38,13 @@ implementation:
     - REQ-010-089
     - REQ-010-090
     - REQ-133-001
-  src/common/skills/repo-agentdev-integrity/rules/ir-072.ts:
+  src/common/skills/repo-agentdev-integrity/rules/ir-076.ts:
     - REQ-010-088
     - REQ-133-001
-  src/common/skills/repo-agentdev-integrity/rules/ir-073.ts:
+  src/common/skills/repo-agentdev-integrity/rules/ir-077.ts:
     - REQ-010-089
     - REQ-133-001
-  src/common/skills/repo-agentdev-integrity/rules/ir-074.ts:
+  src/common/skills/repo-agentdev-integrity/rules/ir-078.ts:
     - REQ-010-090
     - REQ-133-001
   src/common/skills/repo-agentdev-integrity/rules/ir-016.ts:
