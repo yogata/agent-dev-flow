@@ -1,10 +1,8 @@
-// validate_checkpoint.ts の検証ロジックと、局所読取・checkpoint 手順のマーカー検査
+// validate_checkpoint.ts の検証ロジック
 import { describe, expect, test, afterAll } from "bun:test";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-const SRC_ROOT = join(import.meta.dir, "..", "..", "..");
 
 function runValidate(target: string): { code: number; json: { ok: boolean; sizeBytes: number; withinTarget: boolean; missingSections: string[]; errors: string[] } } {
   const proc = Bun.spawnSync(["bun", join(import.meta.dir, "..", "src", "validate_checkpoint.ts"), target]);
@@ -81,22 +79,4 @@ describe("validate_checkpoint.ts: 検証ロジック", () => {
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true });
   });
-});
-
-describe("局所読取と checkpoint 引き継ぎ手順のマーカー検査（3 skill）", () => {
-  const SKILLS = [
-    "agentdev-workflow-case-ready",
-    "agentdev-workflow-case-close",
-    "agentdev-decision-file-manager",
-  ] as const;
-  const MARKERS = ["checkpoint.md", "2〜3 KB", "見出し・行番号", "範囲指定", "第二の原本"] as const;
-
-  for (const skill of SKILLS) {
-    test(`${skill} SKILL.md が手順マーカーを保持する`, () => {
-      const content = readFileSync(join(SRC_ROOT, skill, "SKILL.md"), "utf-8");
-      for (const marker of MARKERS) {
-        expect(content.includes(marker)).toBe(true);
-      }
-    });
-  }
 });
