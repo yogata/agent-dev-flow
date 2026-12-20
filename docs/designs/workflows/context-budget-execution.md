@@ -2,9 +2,9 @@
 title: 実行時のコンテキスト予算
 status: accepted
 created: 2026-12-01
-updated: 2026-12-03
+updated: 2026-12-20
 ---
-<!-- ADF-COVERS(design): REQ-125-015, REQ-125-016, REQ-125-017, REQ-125-018 -->
+<!-- ADF-COVERS(design): REQ-125-015, REQ-125-016, REQ-125-017, REQ-125-018, REQ-125-031 -->
 # 実行時のコンテキスト予算
 ## 配布文書の予算
 

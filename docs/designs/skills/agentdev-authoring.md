@@ -2,7 +2,7 @@
 title: `agentdev-authoring` Design
 status: accepted
 created: 2026-12-04
-updated: 2026-12-06
+updated: 2026-12-20
 ---
 
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
@@ -36,7 +36,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 - 実行時に配布物として読まれるか、執筆時にだけ参照される資料かで配置を判定する。実行時配布物は skill、script、template へ配置し、執筆時にだけ参照される規範は Design、Decision、guide へ配置する
 - skill の `references/` には実行時配布物のみを含め、執筆時にだけ参照される資料を含めない
 - command 固有の実行手順を skill にせず command に置く。複数 workflow 共通の能力は Capability Skill とし、workflow 固有の工程は Workflow Skill が所有する。両者を同一 skill に混在させない
-- command 本文と skill 本文が参照するパスは実行時パス（`.opencode/` 配下）とする。source ツリー（`src/` 配下）のパスは導入先環境に投影されないため、配布物の本文に書かない
+- command 本文と skill 本文が参照するパスは実行時パス（配布 skill は共有スキル入口投影の `.agents/skills/` 配下、command、tool、plugin は `.opencode/` 配下）とする。source ツリー（`src/` 配下）のパスは導入先環境に投影されないため、配布物の本文に書かない。導入 script が配置しない旧配置（`.opencode/skills/agentdev-*`）のパスは書かない
 - command は Workflow Skill を名レベルで参照し、STEP 内部のパスに直接依存しない。command 固有の Step 番号を skill 側に保持しない
 - 参照は実在するパスか概念名で示し、自然言語のラベルだけで参照しない。skill から command を参照するときは Step 番号ではなく概念名を使う
 
