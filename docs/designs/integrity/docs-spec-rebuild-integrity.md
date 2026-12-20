@@ -2,7 +2,7 @@
 title: "配布物整合性検査ルール"
 status: accepted
 created: 2026-06-22
-updated: "2026-11-18"
+updated: "2026-12-20"
 ---
 
 <!-- ADF-COVERS(design): REQ-010-088, REQ-010-089, REQ-010-090, REQ-133-001, REQ-133-002, REQ-133-003, REQ-133-004, REQ-133-005, REQ-133-006, REQ-133-007, REQ-133-008（配布対象 Markdown の構造と参照の整合性検査クラスの設計根拠。検査クラス全体の追加根拠は本 Design「新規検査クラスの追加根拠（DEC-001 決定4）」節が所有する。REQ-116 型の covers 宣言） -->

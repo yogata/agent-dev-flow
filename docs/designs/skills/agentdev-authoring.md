@@ -2,7 +2,7 @@
 title: `agentdev-authoring` Design
 status: accepted
 created: 2026-12-04
-updated: 2026-12-06
+updated: 2026-12-20
 ---
 
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
