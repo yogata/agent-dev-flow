@@ -21,7 +21,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | related_req | [REQ-010-090] |
 | related_design | [../integrity-rule-catalog.md, ../distribution-boundary.md] |
 | gate_level | full-audit |
-| false_positive_risk | 低。文末（。）を挟んだ値の例示（「該当なし」「N/A」等）は所有者手掛かり無効により対象外。backtick 内の「…」は対象外。見出し一致は生・強調除去・ラベル除去（`公開知識節：`）・番号除去・括弧除去の一致形を許容し、一致候補が複数ある場合は曖昧として報告する。IR-058 拡張の skill 名存在検査とプレースホルダー語幹・末尾ハイフンの除外基準を共有する |
+| false_positive_risk | 低。文末（。）を挟んだ値の例示（「該当なし」「N/A」等）は所有者手掛かり無効により対象外。引用連鎖の解析は空白・括弧・引用符に加え読点（、）・句点（。）を境界クラスとし、文中の句読点を跨ぐ引用や同 Design の複数節引用（「現在の動作」節、同 Design「境界」節）を連鎖分断の誤検出にしない。backtick 内の「…」は対象外。見出し一致は生・強調除去・ラベル除去（`公開知識節：`）・番号除去・括弧除去の一致形を許容し、一致候補が複数ある場合は曖昧として報告する。IR-058 拡張の skill 名存在検査とプレースホルダー語幹・末尾ハイフンの除外基準を共有する |
 | regression_test | `scripts/rules/rules.test.ts` describe `IR-074: named-reference-resolution（REQ-010-090）`。正常系（ラベル付き見出しの括弧付き引用・references docHint + 番号・括弧除去形・連鎖引用「A」と「B」・第N節）・異常系（実在しない節名・複数一致の曖昧）・境界系（文末を挟んだ値の例示）・許容系（backtick 内の「…」）・再現系（参照文書「題名」の「節名」の入れ子解決・Design `key` の逆順 Design 所有者表現・`、` 前置の逆順 Design・`、` 前置の同 Design 兄弟節引用）を同一ケースで保持 |
 | finding_route | intake |
 | triage_action | 所有者表現と参照先を実在する見出し・文書名へ一致させる。参照先の節名変更が意図される場合は参照元を後追い修正する |

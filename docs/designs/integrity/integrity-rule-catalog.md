@@ -105,7 +105,7 @@ IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `
 - [IR-070: design-frontmatter-required-keys](rules/IR-070-design-frontmatter-required-keys.md)
 - [IR-071: integrity-rule-related-req-existence](rules/IR-071-integrity-rule-related-req-existence.md)
 - [IR-072: markdown-bracket-quote-pairing](rules/IR-072-markdown-bracket-quote-pairing.md)
-- [IR-073: distributed-markdown-path-reference](rules/IR-073-distributed-markdown-path-reference.md)
+- [IR-073: distributed-markdown-path-reference](rules/IR-073-distributed-markdown-path-reference.md)（投影対応写像に self-host copy 投影 `.opencode/skills/repo-*` → `src/common/skills/repo-*` を含む。旧配置 `.opencode/skills/agentdev-*`・`.senpi/skills/agentdev-*` は写像対象外）
 - [IR-074: named-reference-resolution](rules/IR-074-named-reference-resolution.md)
 ## メタ整合性
 

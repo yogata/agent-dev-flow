@@ -754,6 +754,41 @@ describe("IR-073: distributed-markdown-path-reference（REQ-010-089）", () => {
     expect(ir073.check(ctx)).toEqual([]);
   });
 
+  test("正常系: .opencode/skills/repo-* 写像先原本が実在する参照は違反 0", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/repo-demo/references/note.md": "投影は `.opencode/skills/repo-demo/scripts/x.ts`。\n",
+      "src/common/skills/repo-demo/scripts/x.ts": "export const x = 1;\n",
+    });
+    expect(ir073.check(ctx)).toEqual([]);
+  });
+
+  test("違反系: .opencode/skills/repo-* 写像先原本が不在の参照は未解決", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/repo-demo/references/note.md": "投影は `.opencode/skills/repo-demo/scripts/missing.ts`。\n",
+    });
+    const violations = ir073.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("Unresolved path reference: .opencode/skills/repo-demo/scripts/missing.ts");
+  });
+
+  test("違反系: 旧配置 .opencode/skills/agentdev-* は写像されず未解決", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/repo-demo/references/note.md": "旧配置は `.opencode/skills/agentdev-demo/scripts/x.ts`。\n",
+    });
+    const violations = ir073.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("Unresolved path reference: .opencode/skills/agentdev-demo/scripts/x.ts");
+  });
+
+  test("違反系: 旧配置 .senpi/skills/agentdev-* は写像されず未解決", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/repo-demo/references/note.md": "旧配置は `.senpi/skills/agentdev-demo/scripts/x.ts`。\n",
+    });
+    const violations = ir073.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("Unresolved path reference: .senpi/skills/agentdev-demo/scripts/x.ts");
+  });
+
   test("違反系: 未解決の backtick パスを検出する", () => {
     const ctx = new MemoryContext("/repo", {
       [note]: "処理は `lib/missing.ts` を用いる。\n",
