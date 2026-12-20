@@ -1,28 +1,28 @@
 ---
-title: "IR-074: named-reference-resolution"
+title: "IR-078: named-reference-resolution"
 status: accepted
 created: 2026-12-20
 updated: "2026-12-21"
 detection_method_class: machine-check
-implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-074.ts, src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts]
+implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-078.ts, src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
 ---
 
-# IR-074: named-reference-resolution
+# IR-078: named-reference-resolution
 
 | Field | Value |
 |-------|-------|
-| rule_id | IR-074 |
+| rule_id | IR-078 |
 | description | 配布対象 Markdown から Design 名・節名、Skill 名、Skill 内文書名（SKILL.md・references/*.md・scripts・templates）・節名、第N節による名前解決参照（「…」引用）が、所有者表現で絞り込んだ候補集合の中の実在する 1 つに解決することを検証する |
 | severity | strict |
 | category | broken-reference |
-| detection_method | `buildNameIndex` + `checkNameReferences`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-074.ts` から呼び出し）。Design 文書の identity index（docs/designs 配下の stem・frontmatter title・H1 由来 key）を構築し、引用連鎖（「…」）ごとに所有者表現から参照先候補を解決して見出し一致を検証する。詳細は「所有者表現の解決規約」節 |
+| detection_method | `buildNameIndex` + `checkNameReferences`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-078.ts` から呼び出し）。Design 文書の identity index（docs/designs 配下の stem・frontmatter title・H1 由来 key）を構築し、引用連鎖（「…」）ごとに所有者表現から参照先候補を解決して見出し一致を検証する。詳細は「所有者表現の解決規約」節 |
 | affected_artifacts | [src/common/{commands,skills,tools,guards}/**/*.md, src/{opencode,senpi,codex,antigravity}/**/*.md] |
 | related_req | [REQ-010-090] |
 | related_design | [../integrity-rule-catalog.md, ../distribution-boundary.md] |
 | gate_level | full-audit |
 | false_positive_risk | 低。文末（。）を挟んだ値の例示（「該当なし」「N/A」等）は所有者手掛かり無効により対象外。引用連鎖の解析は空白・括弧・引用符に加え読点（、）・句点（。）を境界クラスとし、文中の句読点を跨ぐ引用や同 Design の複数節引用（「現在の動作」節、同 Design「境界」節）を連鎖分断の誤検出にしない。backtick 内の「…」は対象外。見出し一致は生・強調除去・ラベル除去（`公開知識節：`）・番号除去・括弧除去の一致形を許容し、一致候補が複数ある場合は曖昧として報告する。IR-058 拡張の skill 名存在検査とプレースホルダー語幹・末尾ハイフンの除外基準を共有する |
-| regression_test | `scripts/rules/rules.test.ts` describe `IR-074: named-reference-resolution（REQ-010-090）`。正常系（ラベル付き見出しの括弧付き引用・references docHint + 番号・括弧除去形・連鎖引用「A」と「B」・第N節）・異常系（実在しない節名・複数一致の曖昧）・境界系（文末を挟んだ値の例示）・許容系（backtick 内の「…」）・再現系（参照文書「題名」の「節名」の入れ子解決・Design `key` の逆順 Design 所有者表現・`、` 前置の逆順 Design・`、` 前置の同 Design 兄弟節引用）を同一ケースで保持 |
+| regression_test | `scripts/rules/rules.test.ts` describe `IR-078: named-reference-resolution（REQ-010-090）`。正常系（ラベル付き見出しの括弧付き引用・references docHint + 番号・括弧除去形・連鎖引用「A」と「B」・第N節）・異常系（実在しない節名・複数一致の曖昧）・境界系（文末を挟んだ値の例示）・許容系（backtick 内の「…」）・再現系（参照文書「題名」の「節名」の入れ子解決・Design `key` の逆順 Design 所有者表現・`、` 前置の逆順 Design・`、` 前置の同 Design 兄弟節引用）を同一ケースで保持 |
 | finding_route | intake |
 | triage_action | 所有者表現と参照先を実在する見出し・文書名へ一致させる。参照先の節名変更が意図される場合は参照元を後追い修正する |
 | last_verified | 2026-12-20 |
@@ -74,7 +74,7 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 
 1. 既存統制と重複しない: IR-055 は導入先プロジェクト視点の未解決参照、IR-008 は references/ 実在であり、節名・文書名・Design 名の名前解決参照はどちらも包含しない
 2. 既存統制を置換しない: 既存 IR の廃止・変更を伴わない新設である（IR-058 への skill 名存在検査の追加は、skill 名トークンという別対象の検査追加であり既存検出の変更ではない）
-3. 削除/統合/interface 縮小との関係: IR-072 / IR-073 と収集・走査基盤を共有するが、名前解決ロジックは独立であり既存 interface を縮小しない
+3. 削除/統合/interface 縮小との関係: IR-076 / IR-077 と収集・走査基盤を共有するが、名前解決ロジックは独立であり既存 interface を縮小しない
 4. 実機能上の制約: 節名・文書名の名前解決参照切れは手順追従の失敗（参照先実在なき引用）に直結する
 5. 機械的検証可能: 見出しインデックスの構築と一致形照合のみで意味判断を要しない
 6. 運用コスト: 検証エンジンの既存実行経路に乗り、追加の実行基盤を要しない
@@ -85,5 +85,5 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 - [integrity-rule-catalog.md](../integrity-rule-catalog.md)
 - [rule-ownership.md](../rule-ownership.md)
 - [IR-058-distribution-untracked-skill-reference.md](IR-058-distribution-untracked-skill-reference.md)（skill 名トークン存在検査の拡張先）
-- [IR-072-markdown-bracket-quote-pairing.md](IR-072-markdown-bracket-quote-pairing.md)（同一収集基盤を共有する構文対照）
-- [IR-073-distributed-markdown-path-reference.md](IR-073-distributed-markdown-path-reference.md)（同一収集基盤を共有するパス参照実在）
+- [IR-076-markdown-bracket-quote-pairing.md](IR-076-markdown-bracket-quote-pairing.md)（同一収集基盤を共有する構文対照）
+- [IR-077-distributed-markdown-path-reference.md](IR-077-distributed-markdown-path-reference.md)（同一収集基盤を共有するパス参照実在）

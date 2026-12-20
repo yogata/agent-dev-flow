@@ -22,9 +22,9 @@ import { ir067 } from "./ir-067.ts";
 import { ir068 } from "./ir-068.ts";
 import { ir070 } from "./ir-070.ts";
 import { ir071 } from "./ir-071.ts";
-import { ir072 } from "./ir-072.ts";
-import { ir073 } from "./ir-073.ts";
-import { ir074 } from "./ir-074.ts";
+import { ir076 } from "./ir-076.ts";
+import { ir077 } from "./ir-077.ts";
+import { ir078 } from "./ir-078.ts";
 
 /** 残存 23 コアルールのレジストリ（IR 番号順）。 */
 export const rules: IntegrityRule[] = [
@@ -48,7 +48,7 @@ export const rules: IntegrityRule[] = [
   ir068,
   ir070,
   ir071,
-  ir072,
-  ir073,
-  ir074,
+  ir076,
+  ir077,
+  ir078,
 ];

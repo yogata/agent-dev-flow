@@ -1,7 +1,7 @@
 // rules/ir-058.ts — distribution-untracked-skill-reference。
 // ルール詳細: docs/designs/integrity/rules/IR-058-distribution-untracked-skill-reference.md
 // REQ-010-090 拡張: 配布対象 Markdown 中の skill 名トークン（agentdev-*）の存在検査を含む
-// （検査コアは rules/distribution-md-core.ts を IR-072/073/074 と共有）。
+// （検査コアは rules/distribution-md-core.ts を IR-076/077/078 と共有）。
 
 import type {
   IntegrityContext,
