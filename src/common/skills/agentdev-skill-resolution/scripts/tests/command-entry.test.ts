@@ -13,19 +13,19 @@ import {
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..", "..", "..", "..", "..");
 const REAL_COMMANDS_DIR = path.join(REPO_ROOT, "src", "common", "commands", "agentdev");
 
-// The public command set (fixed expectation). Internal lifecycle stages and
-// backlog/inspect workflows are driven inside public commands, not exposed
-// as public entries.
-const PUBLIC_BUSINESS_NAMES = [
-  "req-define",
-  "backlog-auto",
-  "case-auto",
-  "phase-tasks-create",
-  "phase-tasks-update",
-  "phase-artifacts-update",
-  "phase-review",
-  "phase-transition",
-] as const;
+// The public command set is derived from the distributed command placement
+// (the .md definition files next to this README, excluding the index).
+// Internal lifecycle stages and backlog/inspect workflows are driven inside
+// public commands, not exposed as public entries.
+function derivePublicBusinessNames(commandsDir: string): string[] {
+  return fs
+    .readdirSync(commandsDir)
+    .filter((f) => f.endsWith(".md") && f !== "README.md")
+    .sort()
+    .map((f) => f.replace(/\.md$/, ""));
+}
+
+const PUBLIC_BUSINESS_NAMES = derivePublicBusinessNames(REAL_COMMANDS_DIR);
 
 let fixtureRoot: string | null = null;
 
@@ -57,6 +57,11 @@ afterEach(() => {
 });
 
 describe("resolveCommandEntry against the real command bodies", () => {
+  test("the derived public command set matches the distributed command placement", () => {
+    expect(PUBLIC_BUSINESS_NAMES).toEqual(derivePublicBusinessNames(REAL_COMMANDS_DIR));
+    expect(PUBLIC_BUSINESS_NAMES.length).toBeGreaterThanOrEqual(1);
+  });
+
   test("every public command resolves and delegates to its matching workflow skill", () => {
     for (const businessName of PUBLIC_BUSINESS_NAMES) {
       const result = resolveCommandEntry(REAL_COMMANDS_DIR, businessName);

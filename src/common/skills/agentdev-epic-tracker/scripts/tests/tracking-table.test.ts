@@ -2,7 +2,6 @@
 // 実行構成表（`| Wave | Issue | 前提 | 状態 |`）の解析、旧4列形式の非受理、
 // 子状態4値の正規化（PR 付記形式の非受理）、closing 書き込みのべき等性、
 // 再試行の pending 戻し（completed 戻し禁止）、per-Epic 直列化 gate の直列化を検査する。
-// 要件との対応関係の正は repository top-level traceability/ sidecar が保持する。
 
 import { describe, expect, test } from "bun:test";
 import {

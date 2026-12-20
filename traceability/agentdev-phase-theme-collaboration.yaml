@@ -37,6 +37,7 @@ implementation:
     - REQ-130-004
     - REQ-111-025
     - REQ-111-026
+    - REQ-133-005
     - REQ-110-040
   src/common/skills/agentdev-phase-theme-collaboration/scripts/lib/revision-record.ts:
     - REQ-106-013
@@ -57,6 +58,7 @@ implementation:
     - REQ-110-009
     - REQ-110-015
     - REQ-110-027
+    - REQ-133-005
   src/common/skills/agentdev-phase-theme-collaboration/scripts/lib/received-record.ts:
     - REQ-110-026
     - REQ-110-027
@@ -150,6 +152,7 @@ verification:
     - REQ-110-013
     - REQ-110-028
     - REQ-110-029
+    - REQ-133-005
 links:
   upstream:
     src/common/skills/agentdev-phase-theme-collaboration/SKILL.md:

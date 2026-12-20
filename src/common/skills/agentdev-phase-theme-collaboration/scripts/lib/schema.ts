@@ -214,20 +214,21 @@ export interface ReceivedRecordMeta {
   readonly references: readonly string[];
   /**
    * 受領内容の由来。採用根拠とは別フィールド。
-   * 旧様式の記録では欠落し null になる（後方互換）。
+   * キーの欠落は旧様式の互換読み取りとして受理せず拒否する。
    */
-  readonly provenance: ProvenanceKind | null;
+  readonly provenance: ProvenanceKind;
   /**
    * 正式な採用の根拠。採用済み判定はこのフィールドのみから導出し、
-   * provenance を根拠にしない。旧様式・未採用の記録では null。
+   * provenance を根拠にしない。未採用の記録では null を明示記録する
+   * （キーの欠落は拒否する）。
    */
   readonly adoptionBasis: AdoptionBasisKind | null;
   /**
    * 受領本文を正規化した固定長ダイジェスト。
    * 受領記録・採否記録・戻り入力の同一性識別に使う（証跡規律の bodyDigest による同一性識別）。
-   * 旧様式の記録では欠落し null になる。
+   * キーの欠落は旧様式の互換読み取りとして受理せず拒否する。
    */
-  readonly bodyDigest: string | null;
+  readonly bodyDigest: string;
 }
 
 /**
@@ -253,21 +254,38 @@ export function parseReceivedRecordMeta(value: unknown, file: string): ReceivedR
   if (references !== undefined && !Array.isArray(references)) {
     throw new Error(`${file}: 受領記録の references が配列でない`);
   }
-  const provenance = record["provenance"] ?? null;
-  if (provenance !== null && !isProvenanceKind(provenance)) {
-    throw new Error(`${file}: 受領記録の provenance が不正: ${String(provenance)}`);
+  const provenance = record["provenance"];
+  if (provenance === undefined || provenance === null) {
+    throw new Error(
+      `${file}: 受領記録の frontmatter に provenance がありません（由来を記録するか、この記録を修正または破棄して再受領してください）`,
+    );
   }
-  const adoptionBasis = record["adoptionBasis"] ?? null;
+  if (!isProvenanceKind(provenance)) {
+    throw new Error(
+      `${file}: 受領記録の provenance が不正: ${String(provenance)}（user-provided、delegated-derivation、evaluator-finding のいずれかを記録するか、この記録を修正または破棄して再受領してください）`,
+    );
+  }
+  const adoptionBasis = record["adoptionBasis"];
+  if (adoptionBasis === undefined) {
+    throw new Error(
+      `${file}: 受領記録の frontmatter に adoptionBasis キーがありません（未採用は adoptionBasis: null と明示記録するか、この記録を修正または破棄して再受領してください）`,
+    );
+  }
   if (adoptionBasis !== null && !isAdoptionBasisKind(adoptionBasis)) {
-    throw new Error(`${file}: 受領記録の adoptionBasis が不正: ${String(adoptionBasis)}`);
+    throw new Error(
+      `${file}: 受領記録の adoptionBasis が不正: ${String(adoptionBasis)}（null、user-explicit、decision のいずれかを記録するか、この記録を修正または破棄して再受領してください）`,
+    );
   }
   const bodyDigest = record["bodyDigest"];
-  if (
-    bodyDigest !== null &&
-    bodyDigest !== undefined &&
-    (typeof bodyDigest !== "string" || !/^[0-9a-f]{64}$/.test(bodyDigest))
-  ) {
-    throw new Error(`${file}: 受領記録の bodyDigest が不正: ${String(bodyDigest)}`);
+  if (bodyDigest === undefined || bodyDigest === null) {
+    throw new Error(
+      `${file}: 受領記録の frontmatter に bodyDigest がありません（受領本文の正規化ダイジェストを記録するか、この記録を修正または破棄して再受領してください）`,
+    );
+  }
+  if (typeof bodyDigest !== "string" || !/^[0-9a-f]{64}$/.test(bodyDigest)) {
+    throw new Error(
+      `${file}: 受領記録の bodyDigest が不正: ${String(bodyDigest)}（64桁の十六進ダイジェストを記録するか、この記録を修正または破棄して再受領してください）`,
+    );
   }
   return {
     receivedAt: record["receivedAt"],
@@ -277,6 +295,6 @@ export function parseReceivedRecordMeta(value: unknown, file: string): ReceivedR
     references: Array.isArray(references) ? references.filter((r): r is string => typeof r === "string") : [],
     provenance,
     adoptionBasis,
-    bodyDigest: typeof bodyDigest === "string" ? bodyDigest : null,
+    bodyDigest,
   };
 }

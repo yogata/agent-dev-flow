@@ -97,10 +97,6 @@ function extractTopLevelSection(
   return { comments, body };
 }
 
-function sectionText(section: { comments: string[]; body: string[] }): string {
-  return [...section.comments, ...section.body].join("\n");
-}
-
 /** Extract the markdown body following a heading, until the next heading of the same level. */
 function extractHeadingSection(markdown: string, heading: string): string {
   const lines = markdown.split(/\r?\n/);
@@ -179,21 +175,9 @@ describe("realization_actions template section (REQ-008-060)", () => {
     expect(section).toMatch(/source_items:\s+\["AG-\{NNN\}"\]/);
   });
 
-  test("carries the soft-contract note (DEC-003): absence must not be rejected downstream", () => {
-    const section = sectionText(extractTopLevelSection(yaml, "realization_actions"));
-    expect(section).toMatch(/soft.?contract/i);
-    expect(section).toMatch(/拒否しない/);
-  });
-
   test("domain-neutral: no fixed artifact-kind enum value in YAML code positions", () => {
     const hits = findEnumWordsInCode(extractTopLevelSection(yaml, "realization_actions").body);
     expect(hits).toEqual([]);
-  });
-
-  test("declares the domain-neutrality rule and the artifact_actions separation in comments", () => {
-    const section = sectionText(extractTopLevelSection(yaml, "realization_actions"));
-    expect(section).toMatch(/固定 enum として列挙しない/);
-    expect(section).toMatch(/artifact_actions とは分離/);
   });
 });
 

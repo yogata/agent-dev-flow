@@ -303,7 +303,7 @@ describe("再投入・内容変更の重複判定（REQ-110-027）", () => {
     expect(JSON.stringify(result)).not.toContain("テーマAを具体化する案の本文です");
   });
 
-  test("本文ダイジェストを持たない旧様式の prior は同一断定で除外せず、新たな受理・採否の対象にする", () => {
+  test("本文ダイジェストを持たない prior エントリは同一断定で除外せず、新たな受理・採否の対象にする", () => {
     const legacy = loadPriorRecord({
       result: "received",
       entries: [

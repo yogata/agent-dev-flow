@@ -1392,7 +1392,7 @@ if ($Mode -eq 'check') {
         Write-Host '[DIVERGENCE] Mechanical-step script runtime prerequisite (bun) not found in PATH; mechanical-step script prerequisite verification is unavailable (not treated as success)'
         $divergences++
     } elseif (-not $mechanicalProbeSkillsDir) {
-        Write-Host '[DIVERGENCE] Mechanical-step script prerequisites unavailable: no managed skills placement root exists for the current selection (expected .opencode/skills, .senpi/skills, or .agents/skills)'
+        Write-Host '[DIVERGENCE] Mechanical-step script prerequisites unavailable: no managed skills placement root exists for the current selection (expected .agents/skills)'
         $divergences++
     } else {
         # 検査入力の一時領域。対象 script 契約の置き場所指針（workspace 外一時領域不使用・

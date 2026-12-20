@@ -17,6 +17,7 @@ implementation:
     - REQ-132-001
   src/senpi/tools/README.md:
     - REQ-130-004
+    - REQ-133-005
   src/common/skills/agentdev-project-extensions/references/command-integration-contracts.md:
     - REQ-130-003
     - REQ-132-001

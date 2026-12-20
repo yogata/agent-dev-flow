@@ -1,0 +1,66 @@
+component: req-133-distributed-test-remediation
+implementation:
+  # REQ-125-031 / REQ-133-004: 配布成果物に係るテストの文言固定（SKILL.md 連結読込 pin、
+  # プロンプト本文の文・見出し名への文字列一致 pin）の廃止と、機械検証可能部分の
+  # コードと checker の振る舞いの検証への置き換え（Issue #4483 の棚卸し是正）。
+  # artifact × role の宣言は単一情報源のため、監査指摘是正の対象成果物のうち
+  # 既存 sidecar が implementation/verification を既に所有するものは
+  # 各所有 sidecar へ REQ を追記して統合している（本 sidecar は重複しない）。
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/process-conformance.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  src/common/skills/agentdev-workflow-case-auto/scripts/tests/wave-gate.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  src/common/skills/agentdev-workflow-case-close/scripts/tests/final-acceptance.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  src/common/skills/agentdev-workflow-case-close/scripts/tests/close_mechanical_steps.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  # 監査4（配布テストのヘッダコメント）の対象でもある 3 ファイル。
+  src/common/skills/agentdev-workflow-backlog-auto/tests/serialization-queue-pins.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+    - REQ-133-005
+  src/common/skills/agentdev-workflow-backlog-auto/tests/ru-numbering-history.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+    - REQ-133-005
+  src/common/skills/agentdev-workflow-templates/tests/case-issue-records-sections.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+    - REQ-133-005
+  src/common/skills/repo-agentdev-integrity/scripts/tests/execution_ident_contract.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  src/common/skills/repo-agentdev-integrity/scripts/tests/issue_tracking_list.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  scripts/self/release/epic-reflect-coordination.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  scripts/self/release/realization-actions-contract.test.ts:
+    - REQ-125-031
+    - REQ-133-004
+  # REQ-133-005: 公開 command 名固定一覧の廃止（監査5）の是正成果物。
+  src/common/skills/agentdev-skill-resolution/scripts/tests/command-entry.test.ts:
+    - REQ-133-005
+  # REQ-133-005: senpi 非参照境界（監査6）の検査本体。
+  src/senpi/tools/tests/structure.test.ts:
+    - REQ-133-005
+  # REQ-133-005: 受領記録旧様式の厳格化（監査3）。
+  src/common/skills/agentdev-phase-theme-collaboration/scripts/lib/schema.ts:
+    - REQ-133-005
+  # REQ-133-005: Design の配置境界への非参照境界追記（監査7）。
+  docs/designs/foundations/multi-host-canonical-model.md:
+    - REQ-133-005
+verification:
+  # REQ-133-005: golden 一致（case-gate 共有 lib の特性試験）。
+  # 受領記録 3 フィールドの欠落拒否・全公開 command の解決検証・senpi 非参照境界の
+  # 全領域検査の verification は各所有 sidecar へ統合済み。
+  scripts/self/case-gate-shared-lib-b1-1/characterization.test.ts:
+    - REQ-133-005

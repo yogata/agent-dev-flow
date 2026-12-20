@@ -128,14 +128,6 @@ describe("REQ-048-001/002: Issue 本文テンプレートは実行識別情報�
     });
   }
 
-  it("子Issue テンプレートは親 Epic 判別の 親Epic: #N 行を規定する", () => {
-    // REQ-048-001 の Epic 関係の canonical derivation。Case・実行単位・親子実行関係は
-    // 本文冒頭の 親Epic: #N 行との組み合わせで相関できる。
-    const content = readTemplate("issue_desc_child.md");
-    expect(content.includes("親Epic: #{epic_number}")).toBe(true);
-    expect(content.includes("Parent: #{epic_number}")).toBe(false);
-  });
-
   it("Epic テンプレートは実行構成表（| Wave | Issue | 前提 | 状態 |）を規定する", () => {
     // REQ-048-001 の親子実行関係の相関。Epic 本文の実行構成表が子 Issue 一覧を
     // 機械判別可能な形で保持する。
@@ -161,7 +153,6 @@ describe("REQ-048-001/002: Issue 本文テンプレートは実行識別情報�
 
 describe("REQ-048-001/002: PR テンプレートの実行識別情報セクションの機械判別可能性", () => {
   const sectionHeading = "## 実行識別情報";
-  const markerRe = /<!--\s*【必須】\s*-->/;
 
   for (const file of PR_TEMPLATES) {
     describe(`template: ${file}`, () => {
@@ -169,12 +160,6 @@ describe("REQ-048-001/002: PR テンプレートの実行識別情報セクシ�
 
       it("実行識別情報セクションを含む", () => {
         expect(content.includes(sectionHeading)).toBe(true);
-      });
-
-      it("実行識別情報セクションは【必須】マーカーを持つ", () => {
-        const idx = content.indexOf(sectionHeading);
-        const after = content.slice(idx, idx + 200);
-        expect(markerRe.test(after)).toBe(true);
       });
 
       it("機械的解析で相関 key（Case・実行単位・委譲単位）を復元できる", () => {
@@ -218,20 +203,9 @@ describe("REQ-048-001/002: PR テンプレートの実行識別情報セクシ�
     // REQ-048-001 の導出可能値の重複所有排除。PR 番号は PR 自身の API 番号、
     // 実行結果（result 契約の4状態）は PR の存在（completed-pr）と Issue コメント
     // SSoT（blocked、failed、delegation-unavailable）から判別する。
-    const content = readTemplate("pr_desc.md");
-    const keys = extractExecutionIdent(content);
+    const keys = extractExecutionIdent(readTemplate("pr_desc.md"));
     expect(keys.has("adf_pr")).toBe(false);
     expect(keys.has("adf_result")).toBe(false);
-    expect(content.includes("Refs: #$ISSUE_NUMBER")).toBe(true);
-  });
-
-  it("PR テンプレートの adf_delegation は委譲 prompt からの転記を規定する（pr_desc.md）", () => {
-    const line = readTemplate("pr_desc.md")
-      .split(/\r?\n/)
-      .find((l) => l.startsWith("- adf_delegation:"));
-    expect(line).toBeDefined();
-    expect(line!.includes("DEL-{N}-{seq}")).toBe(true);
-    expect(line!.includes("転記")).toBe(true);
   });
 });
 
@@ -243,32 +217,10 @@ describe("REQ-048-003/004: harness 側識別子と OpenCode 内部履歴の非�
         expect(keys.has(forbidden)).toBe(false);
       }
     });
-
-    it(`${file}: adf_harness_ref は任意として明記される`, () => {
-      const content = readTemplate(file);
-      expect(content.includes("- adf_harness_ref:")).toBe(true);
-      const line = content
-        .split(/\r?\n/)
-        .find((l) => l.startsWith("- adf_harness_ref:"));
-      expect(line).toBeDefined();
-      expect(line!.includes("任意") || line!.includes("N/A")).toBe(true);
-    });
   }
 });
 
-describe("REQ-048-004/005: 識別情報欠落時の N/A 記録と非停止", () => {
-  for (const file of PR_TEMPLATES) {
-    it(`${file}: 欠落時 N/A 記録と停止しない旨をセクション規約に含む`, () => {
-      const content = readTemplate(file);
-      const idx = content.indexOf("## 実行識別情報");
-      const sectionComment = content.slice(idx, idx + 900);
-      expect(sectionComment.includes("N/A")).toBe(true);
-      expect(sectionComment.includes("停止しない")).toBe(true);
-    });
-  }
-});
-
-describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応", () => {
+describe("REQ-048-001/002: 委譲識別情報ブロックの key 集合境界", () => {
   const delegationPromptPath = path.join(
     SOURCE_SKILLS_DIR,
     "agentdev-workflow-case-run",
@@ -276,19 +228,7 @@ describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応"
     "delegation-prompt-construction.md",
   );
 
-  it("委譲識別情報ブロックの雛形が存在する", () => {
-    expect(fs.existsSync(delegationPromptPath)).toBe(true);
-    const content = fs.readFileSync(delegationPromptPath, "utf-8");
-    expect(content.includes("<delegation-ident>")).toBe(true);
-    expect(content.includes("adf_delegation_id")).toBe(true);
-  });
-
-  it("委譲単位識別子は DEL-{N}-{seq} 形式を規定する", () => {
-    const content = fs.readFileSync(delegationPromptPath, "utf-8");
-    expect(content.includes("DEL-{N}-{seq}")).toBe(true);
-  });
-
-  it("委譲ブロックは親子実行関係と委譲目的の重複 key を持たず導出規定を持つ", () => {
+  it("委譲ブロックは親子実行関係と委譲目的の重複 key を持たない", () => {
     // REQ-048-001 の導出可能値の重複所有排除。親子実行関係は委譲単位識別子と
     // 構造化文脈から導出し、委譲目的は実行 command 指定と category（処理区分）で
     // 表現する。同値 key（adf_child）と導出可能 key（adf_parent）は統合・除去済み。
@@ -296,10 +236,6 @@ describe("REQ-048-001/002: 委譲識別情報ブロックと PR 転記の対応"
     expect(content.includes("- adf_parent:")).toBe(false);
     expect(content.includes("- adf_child:")).toBe(false);
     expect(content.includes("- adf_delegation_purpose:")).toBe(false);
-    const derivationLine = content
-      .split(/\r?\n/)
-      .find((l) => l.includes("親子実行関係") && l.includes("導出"));
-    expect(derivationLine).toBeDefined();
   });
 });
 

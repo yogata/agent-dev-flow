@@ -135,6 +135,8 @@ verification:
     - REQ-099-016
     - REQ-125-001
     - REQ-125-010
+    - REQ-133-004
+    - REQ-125-031
     - REQ-032-049
     - REQ-125-013
   src/codex/skill-discovery/tests/codex-skill-discovery.test.ts:
@@ -149,6 +151,7 @@ verification:
     - REQ-099-021
   src/common/skills/agentdev-skill-resolution/scripts/tests/command-entry.test.ts:
     - REQ-099-022
+    - REQ-133-005
   src/codex/tests/codex-adapter.test.ts:
     - REQ-099-023
     - REQ-099-035

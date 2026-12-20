@@ -1,6 +1,6 @@
 {
   "recordedPurpose": "B1-1 (Issue #4014 / DEL-4014-1) pre-change characterization of the 3 gate entry scripts (TS-001)",
-  "recordedAt": "2026-12-15T09:01:09.848Z",
+  "recordedAt": "2026-12-20T13:42:07.130Z",
   "gateEntryOutcomes": {
     "prepare_definition_pr": {
       "p-1-validate-input-valid": {
@@ -26,16 +26,16 @@
       "p-5-no-args": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: --input is required\nusage: bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: --input is required\nusage: bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "p-6-unknown-arg": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: unknown argument: --bogus\nusage: bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: unknown argument: --bogus\nusage: bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "p-7-help": {
         "exitCode": 0,
-        "stdout": "usage: bun ./src/common/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
+        "stdout": "usage: bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（worktree、branch、Definition 編集内容、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
         "stderr": ""
       },
       "p-8-run-missing-gate": {
@@ -73,16 +73,16 @@
       "a-5-no-args": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: --input is required\nusage: bun ./src/common/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: --input is required\nusage: bun .agents/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "a-6-unknown-arg": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: unknown argument: --bogus\nusage: bun ./src/common/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: unknown argument: --bogus\nusage: bun .agents/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "a-7-help": {
         "exitCode": 0,
-        "stdout": "usage: bun ./src/common/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
+        "stdout": "usage: bun .agents/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、品質ゲート実行仕様、削除対象パス等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
         "stderr": ""
       },
       "a-8-run-missing-gate": {
@@ -120,16 +120,16 @@
       "c-5-no-args": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: --input is required\nusage: bun ./src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: --input is required\nusage: bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "c-6-unknown-arg": {
         "exitCode": 1,
         "stdout": "",
-        "stderr": "error: unknown argument: --bogus\nusage: bun ./src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
+        "stderr": "error: unknown argument: --bogus\nusage: bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n"
       },
       "c-7-help": {
         "exitCode": 0,
-        "stdout": "usage: bun ./src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
+        "stdout": "usage: bun .agents/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts --input <input.json> [--validate-input]\n  --input           機械工程入力 JSON（phase、worktree_root、PR番号、品質ゲート実行仕様等）\n  --validate-input  検証専用経路。入力 JSON の契約検証・既知 gate 引数契約検査・ゲート実行体の\n                    存在確認のみを行い（worktree 作成・ゲート実行・git/gh 操作・管理対象ファイル\n                    変更なし）、報告 JSON を stdout へ出力する（合格 0 / 不合格 1）\n",
         "stderr": ""
       },
       "c-9-run-input-file-missing": {

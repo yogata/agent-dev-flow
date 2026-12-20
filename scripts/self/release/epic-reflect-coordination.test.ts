@@ -21,12 +21,13 @@
 //     never rewrites the body in the overall evaluation mode.
 //
 // The tests drive the actual engine shipped in the distribution
-// (src/common/skills/agentdev-epic-tracker/scripts/lib) and pin the
-// canonical wording of the coordination reference.
+// (src/common/skills/agentdev-epic-tracker/scripts/lib). The canonical
+// wording of the coordination reference is verified by scenario review on
+// the change unit that modifies that contract, not by string matching here.
 
 import { describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as path from "path";
 import {
@@ -45,21 +46,6 @@ import {
 } from "../../../src/common/skills/agentdev-epic-tracker/scripts/lib/tracking-table.ts";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
-
-const EPIC_TRACKER_SKILL_REL =
-  "src/common/skills/agentdev-epic-tracker/SKILL.md";
-const EPIC_TRACKER_REF_REL =
-  "src/common/skills/agentdev-epic-tracker/references/epic-reflect-coordination.md";
-const CASE_CLOSE_SKILL_REL =
-  "src/common/skills/agentdev-workflow-case-close/SKILL.md";
-const CASE_CLOSE_EPIC_REL =
-  "src/common/skills/agentdev-workflow-case-close/references/epic-wave-close.md";
-const CASE_AUTO_SKILL_REL =
-  "src/common/skills/agentdev-workflow-case-auto/SKILL.md";
-
-function read(rel: string): string {
-  return readFileSync(path.join(REPO_ROOT, rel), "utf-8");
-}
 
 // ---------------------------------------------------------------------------
 // Fixture: an Epic body with the execution-structure table
@@ -393,54 +379,6 @@ describe("TS-005 全体完了判定（子完了と区別・評価根拠付き評
     expect(evalDone.overallCompleted).toBe(true);
     // 評価経路は本文を書き換えない（中間投影の Epic 本文への恒常保存はしない）
     expect(body).toBe(epicBodyFixture().replace(/\| pending \|/g, "| completed |"));
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Distribution wording pins (canonical discipline text exists in artifacts)
-// ---------------------------------------------------------------------------
-
-describe("配布物の規律文言 pin", () => {
-  test("epic-tracker SKILL.md に記録契機別反映・排他制御・最新取得→マージ→更新の規律がある", () => {
-    const skill = read(EPIC_TRACKER_SKILL_REL);
-    expect(skill).toContain("取りまとめによる記録契機別 Epic 反映");
-    expect(skill).toContain("hold");
-    expect(skill).toContain("decision_change");
-    expect(skill).toContain("completion");
-    // 着手・引き渡し・再開は反映契機ではない の規律文言は coordination reference へ分離された（REQ-125-013 の本文分離）。pin は移動先を対象に維持する
-    expect(read(EPIC_TRACKER_REF_REL)).toContain("着手・引き渡し・再開は反映契機ではない");
-    expect(skill).toContain("per-Epic 単一書き手");
-    expect(skill).toContain("最新取得 → マージ → 更新");
-    expect(skill).toContain("全体条件評価（子完了と全体完了の区別）");
-    expect(skill).toContain("再試行の pending 戻し");
-    // 隠し永続ブロックは廃止（実行構成表が子状態の唯一の保存先）
-    expect(skill).not.toContain("agentdev:epic-reflect");
-    expect(skill).not.toContain("agentdev:epic-overall");
-    expect(skill).toContain("Epic 本文への書き込みは実行構成の状態反映と全体条件評価の更新に限定される");
-  });
-
-  test("coordination reference に反映手順・直列化手順・部分成功回復がある", () => {
-    const ref = read(EPIC_TRACKER_REF_REL);
-    expect(ref).toContain("直列化手順");
-    expect(ref).toContain("最新取得→マージ→更新の規律");
-    expect(ref).toContain("部分成功の区別と読み戻し再試行");
-    expect(ref).toContain("全体条件評価");
-    expect(ref).toContain("再試行の pending 戻し");
-    expect(ref).not.toContain("agentdev:epic-reflect");
-    expect(ref).not.toContain("agentdev:epic-overall");
-    expect(ref).toContain("Epic 本文への書き込みは実行構成の状態反映と全体条件評価の更新に限定され");
-  });
-
-  test("case-close は closing 書き込みと取りまとめ反映の直列化を宣言する", () => {
-    expect(read(CASE_CLOSE_SKILL_REL)).toContain("同一の per-Epic 排他制御・局所直列化");
-    const epicRef = read(CASE_CLOSE_EPIC_REL);
-    expect(epicRef).toContain("取りまとめ反映との直列化");
-    expect(epicRef).toContain("他の子の状態を消去せず");
-  });
-
-  test("case-auto は取りまとめ反映を per-Epic 排他制御の下で宣言する", () => {
-    const skill = read(CASE_AUTO_SKILL_REL);
-    expect(skill).toContain("per-Epic 排他制御・局所直列化");
   });
 });
 

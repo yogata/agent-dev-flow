@@ -28,15 +28,5 @@ REQ/Decision/Design の保存は内部 lifecycle の case-ready（初回確定�
 | `/agentdev/backlog-auto` | 要求蓄積入口: なし（durable state から解決） | 検出事項、採用済み成果物、`RU-*.md`（backlog整理サイクル一巡）、一気通貫の実行結果報告（全体完了判定結果、リリース結果または保留理由） | RU がある場合: `/agentdev/req-define` → `/agentdev/case-auto` が一気通貫実行として自動接続される（利用者判断境界は維持。手動の `/agentdev/req-define` 起動も利用可能） |
 | `/agentdev/migrate` | 構成移行: 移行の指示（省略時は install.ps1 -Mode check の検知結果から解決） | 移行の結果（適用した差分仕様、旧新対応、引き継いだ情報とその内容・処理状態、決定論的検証の結果） | 完了（install.ps1 -Mode check の合格を確認） |
 
-## 各コマンドの定義ファイル
-
-- [req-define.md](./req-define.md)
-- [case-auto.md](./case-auto.md)
-- [backlog-auto.md](./backlog-auto.md)
-- [phase-tasks-create.md](./phase-tasks-create.md)
-- [phase-tasks-update.md](./phase-tasks-update.md)
-- [phase-artifacts-update.md](./phase-artifacts-update.md)
-- [phase-review.md](./phase-review.md)
-- [phase-transition.md](./phase-transition.md)
-- [migrate.md](./migrate.md)
+公開コマンドの定義ファイルは本ディレクトリ直下の `<command>.md` である。一覧は配置から導出され、ここに列挙を複製しない。
 
