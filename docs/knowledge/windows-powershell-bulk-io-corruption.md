@@ -1,7 +1,7 @@
 ---
 title: Windows PowerShell の一括読み書きによる UTF-8 ファイル破壊リスク
 created: 2026-09-01
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Windows PowerShell の一括読み書きによる UTF-8 ファイル破壊リスク
@@ -22,12 +22,21 @@ PS5.1 表示文言の ASCII 限定規律: Windows PowerShell 5.1（powershell.ex
 
 コミットメッセージ渡し規則: `git commit -m` は ASCII-only とし、日本語等の非 ASCII 文字を含むコミットメッセージは `git commit -F {utf8-file}` で渡す。PowerShell 既定 cp932 環境で `-m` に日本語を渡すとコンソールエンコーディング変換により mojibake が発生する。utf8-file は UTF-8（BOMなし）、改行コード LF で作成する（作成手段は本書の標準手段に従う）。
 
+ConvertFrom-Json の暗黙 DateTime 変換: PowerShell の ConvertFrom-Json は ISO 8601 日時形式の文字列を DateTime 型へ自動変換する。変換後の値を文字列として扱う比較処理は文字列比較が壊れるため、日時形式の値を含む JSON 解析では自動変換の影響を比較前に確認する。
+
+.Tests.ps1 実行時 stdout の証拠性判定: pwsh による .Tests.ps1 実行時の stdout 日本語はコンソール cp932 の影響で文字化けし得るため、証拠性判定は stdout の日本語目視に依存せず ASCII の行数・exit code で行う。
+
+node -e インライン実行の quoting: PowerShell 経由の node -e インライン実行は quoting 衝突で壊れ得るため、複雑な補助処理は node -e へ渡さず .mjs ファイル化して実行する。
+
 ## 適用条件
 
 - Windows 環境（win32）で PowerShell（pwsh / Windows PowerShell）を使用する場合。
 - 対象ファイルが既存の UTF-8（BOM なし）・LF のファイルである場合（repo 標準の文字コード・行末）。
 - 一括読み書き（全面読込→全面書込、置換、リダイレクト、パイプ出力のファイル化）を行う場合。
 - Windows PowerShell 5.1（powershell.exe）で実行するスクリプトを作成・編集する場合（BOM なしスクリプトは ANSI（cp932）で解釈される。スクリプト内の埋め込み表示文言に ASCII 限定規律を適用する）。
+- ConvertFrom-Json で ISO 8601 日時形式を含む JSON を解析し、その値を文字列比較に使う場合（暗黙 DateTime 変換の確認）。
+- pwsh による .Tests.ps1 実行結果の証拠性を stdout 目視で判定しようとする場合（ASCII の行数・exit code で判定する）。
+- PowerShell 経由で node -e インライン実行により補助処理を行う場合（複雑な処理は .mjs ファイル化する）。
 
 ## 適用対象
 
@@ -37,6 +46,9 @@ PS5.1 表示文言の ASCII 限定規律: Windows PowerShell 5.1（powershell.ex
 - gh CLI 等の外部ツール出力の退避（`gh pr view --json` 、`git show` 等の出力退避。PR #2595 の case-close capture 回収で同一系統を再確認）。
 - PS5.1 スクリプト内の埋め込み表示文言（ログ出力・プロンプト・エラーメッセージ等のリテラル。ASCII 限定規律の適用対象）。
 - コミットメッセージの作成（`git commit -m` への日本語等のメッセージ渡し。コミットメッセージ渡し規則の適用対象）。
+- ConvertFrom-Json による JSON 解析結果の文字列比較（暗黙 DateTime 変換の適用対象）。
+- .Tests.ps1 の実行証跡判定（ASCII 行数・exit code による証拠性判定の適用対象）。
+- node -e インライン実行による補助処理（.mjs ファイル化指針の適用対象）。
 
 ## 根拠
 
@@ -45,6 +57,9 @@ PS5.1 表示文言の ASCII 限定規律: Windows PowerShell 5.1（powershell.ex
 - learning クラス2（git show パイプの cp932 デコード破壊。項4として記録）・クラス12（PowerShell パイプ/リダイレクト系の UTF-8 出力破壊。項3として規定化済み）。
 - AGENTS.md 既知事象（Write ツール全面上書きの cp932 化け実証済み）。
 - learning（Windows PowerShell 5.1 環境でスクリプト内に埋め込んだ日本語表示文言が cp932 解釈により文字化けした実運用観測。PS5.1 表示文言の ASCII 限定規律として本書へ記録）。
+- learning entry `2026-11-30-powershell-convertfrom-json-iso8601-datetime`: ConvertFrom-Json が ISO 8601 日時文字列を DateTime 型へ変換して文字列比較を壊した観測。
+- learning entry `2026-11-30-pwsh-test-stdout-cp932-mojibake`: pwsh による .Tests.ps1 実行時の stdout 日本語文字化けと、ASCII 行数・exit code による証拠性判定の観測。
+- learning entry `2026-12-04-complex-inline-node-e-scripts-break-in-powershell-quoting`: PowerShell 経由の node -e インライン実行での quoting 衝突と、補助処理の .mjs ファイル化指針の観測。
 
 ## 関連知識
 

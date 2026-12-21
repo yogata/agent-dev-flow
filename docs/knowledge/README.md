@@ -20,7 +20,7 @@ docs/knowledge/ はプロジェクト知識（プロジェクト固有の再利�
 
 ## 現在の知識文書
 
-38件。
+46件。
 
 - [windows-powershell-bulk-io-corruption.md](windows-powershell-bulk-io-corruption.md)
 - [checker-cli-stdout-loss-on-windows-bun.md](checker-cli-stdout-loss-on-windows-bun.md)
@@ -60,6 +60,14 @@ docs/knowledge/ はプロジェクト知識（プロジェクト固有の再利�
 - [gh-isolated-verification-repository.md](gh-isolated-verification-repository.md)
 - [windows-junction-detection-not-symlink-in-dirent.md](windows-junction-detection-not-symlink-in-dirent.md)
 - [test-analysis-logic-producer-import-over-reimplementation.md](test-analysis-logic-producer-import-over-reimplementation.md)
+- [bun-test-output-accounting-pitfalls.md](bun-test-output-accounting-pitfalls.md)
+- [run-gate-exit-code-interpretation.md](run-gate-exit-code-interpretation.md)
+- [bun-yaml-structure-editing-pitfalls.md](bun-yaml-structure-editing-pitfalls.md)
+- [git-and-search-evidence-pitfalls.md](git-and-search-evidence-pitfalls.md)
+- [opencode-server-restart-and-task-recovery.md](opencode-server-restart-and-task-recovery.md)
+- [opencode-cli-and-tool-behavior.md](opencode-cli-and-tool-behavior.md)
+- [gh-write-guard-and-api-alternatives.md](gh-write-guard-and-api-alternatives.md)
+- [windows-bun-node-and-native-tool-pitfalls.md](windows-bun-node-and-native-tool-pitfalls.md)
 
 知識文書は learning から昇華されて成長する（REQ-056）。
 登録経路と承認条件は REQ-056 を参照する。
