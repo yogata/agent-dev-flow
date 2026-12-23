@@ -78,7 +78,7 @@ STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ
 
 1. head branch push（前段）: `git push -u origin definition/issue-{N}` を実行し、push 出力で remote branch 名と upstream 設定が意図した先であることを確認する。pr_create は remote に存在する branch を head とするため、push を pr_create より手前に位置させる
 2. 並行 case-open 実行時は、PR 作成前に STEP-2 の「並行 case-open の作業隔離」節の隔離検査（merge-base 起点 `git diff --stat "$MB" HEAD` による自 Case 差分検査、`git log --oneline "$MB"..HEAD` によるスタック構造判定、明示パス指定ステージ、1-writer 侵害検知時の早期断念）を実行する。origin/main 直指定の diff は merge-base 起点検査の代替にしない
-3. PR 作成は `agentdev_gh` の pr_create で行い、GitHub Draft PR ではない通常 Pull Request として作成する（draft 指定は公開契約に存在しない）。要求には対象識別（対象 Root Case Issue の番号を number で指定）を含める。対象識別を欠く要求は Tool が受理しない（要求への含めは公開契約の同一性のために必須）。PR 本文は script の提案本文を意味レビューした上で verbatim で記録する
+3. PR 作成は `agentdev_gh` の pr_create で行い、GitHub Draft PR ではない通常 Pull Request として作成する（draft 指定は公開契約に存在しない）。要求には対象識別（対象 Root Case Issue の番号を number で指定）を含める。対象識別を欠く要求は Tool が受理しない（要求への含めは公開契約の同一性のために必須）。PR 本文は script の提案本文を意味レビューした上で、レビュー結果を反映した本文を UTF-8（BOM なし）の本文ファイルへ保存し、そのファイルパスを body_file として渡す（本文を文字列として呼出引数へ組み立てない）
 4. REQ 行変更（新規行の追加・移管・廃止等）を伴う設計PRでは、PR 作成前に Design の ADF-COVERS 宣言の追随反映を確認し、トレーサビリティ check で当該 REQ 行の missing-design が 0 件であることを確認する（missing-design 0 件ゲート。coverage `--req` による実測帰着確認を併用する。coverage は advisory・fail-open であり、check の判定を代替しない）。**宣言形式は design 役割タグ付きの ADF-COVERS 宣言を標準とする**。missing-design が残る場合は既存 sidecar の `design` セクションへの追加を標準の宣言先とする。宣言追随が Definition に含まれておらず missing-design が 0 件でない場合は PR を作成せず、Definition Package の構成へ戻して宣言追随を確定する。coverage `--req` のカンマ連結指定は複数 REQ 行の union の関係一覧を返し、行単位の design 対応帰着証明には使えない。行単位の確認は coverage 単行実行または check --req の missing-design findings による
 
 #### 投影不備判明時の正規訂正経路差し戻し（Definition 確定後）

@@ -109,6 +109,7 @@ implementation:
     - REQ-096-002
     - REQ-096-026
     - REQ-117-012
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-ready/scripts/README.md:
     - REQ-009-053
   src/common/skills/agentdev-workflow-case-ready/scripts/src/accept_definition_checks.ts:
@@ -130,12 +131,14 @@ implementation:
     - REQ-061-055
     - REQ-061-056
     - REQ-132-001
+    - REQ-134-007
 verification:
   src/common/skills/agentdev-workflow-case-ready/SKILL.md:
     - REQ-017-025
     - REQ-100-001
     - REQ-100-004
     - REQ-100-006
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-ready/scripts/tests/accept-validate-input.test.ts:
     - REQ-009-053
     - REQ-117-010

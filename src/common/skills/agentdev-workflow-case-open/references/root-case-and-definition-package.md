@@ -48,7 +48,7 @@ GitHub Issue/PR を使用するリポジトリ種別のみ実施する。GitHub 
 
 本文候補の生成は preflight 設定検証の警告報告後に行う（最初の GitHub Issue 作成前に本検証を完了させる）。
 
-1. Root Case 本文候補を生成する。本文は要件doc の合意済み入力を投影し、機能要件、非機能要件、制約、対象外、受け入れ条件を新規に作成しない。テンプレートは `agentdev-workflow-templates` の選定ルールに従う（Root Case 用テンプレート、【必須】セクション完備）
+1. Root Case 本文候補を生成し、UTF-8（BOM なし）の本文ファイルへ保存する。本文は要件doc の合意済み入力を投影し、機能要件、非機能要件、制約、対象外、受け入れ条件を新規に作成しない。テンプレートは `agentdev-workflow-templates` の選定ルールに従う（Root Case 用テンプレート、【必須】セクション完備）。本文ファイルのパスを手順 6 の issue_create の body_file として渡す
 2. Root Case のタイトルは合意済みの対象・目的から主題を生成し、SKILL.md の「Root Case と Issue のタイトル書式」節の書式に従う（Root Case は Case 接頭辞書式）
 3. 実行識別情報セクションを本文へ記録しない（Issue 本文には実行識別情報セクションを設けない。PR テンプレートのみが持つ）
 4. `review_dispositions` は本文へ全件転記しない。採用内容（accepted disposition）は本文の該当章（対象範囲、実現方針、完了条件の検証方法）へ反映し、必要な採否理由だけをコメントへ残す

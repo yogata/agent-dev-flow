@@ -56,10 +56,13 @@ implementation:
     - REQ-125-013
     - REQ-132-001
     - REQ-132-002
+    - REQ-134-007
 verification:
   src/common/skills/agentdev-workflow-templates/SKILL.md:
     - REQ-100-005
     - REQ-100-008
+  src/common/skills/agentdev-workflow-templates/references/selection-rules.md:
+    - REQ-134-007
   src/common/skills/agentdev-workflow-templates/tests/case-issue-records-sections.test.ts:
     - REQ-035-019
     - REQ-101-002

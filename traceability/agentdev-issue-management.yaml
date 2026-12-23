@@ -32,6 +32,7 @@ implementation:
     - REQ-102-002
     - REQ-102-004
     - REQ-132-001
+    - REQ-134-007
   src/common/skills/agentdev-issue-management/scripts/lib/reconcile.ts:
     - REQ-101-011
     - REQ-101-013
@@ -47,6 +48,7 @@ implementation:
     - REQ-125-013
     - REQ-125-016
     - REQ-132-001
+    - REQ-134-007
   src/common/skills/agentdev-issue-management/references/comment-discipline.md:
     - REQ-125-013
     - REQ-132-001
@@ -65,6 +67,14 @@ verification:
   src/common/skills/agentdev-issue-management/references/issue-operation-recovery.md:
     - REQ-052-014
     - REQ-052-015
+  src/common/skills/agentdev-issue-management/references/call-form-and-search-discipline.md:
+    - REQ-134-007
+  src/common/skills/agentdev-issue-management/references/update-and-reconcile.md:
+    - REQ-134-007
+  src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
+    - REQ-134-007
+  src/common/skills/agentdev-issue-management/references/verification-and-history.md:
+    - REQ-134-007
   src/common/skills/agentdev-issue-management/scripts/tests/reconcile.test.ts:
     - REQ-101-011
     - REQ-101-013

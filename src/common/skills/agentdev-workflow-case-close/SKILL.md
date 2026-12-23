@@ -42,8 +42,8 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 
 ### STEP-5: Issue クローズ
 
-- マージ後のみ確認可能な項目（CI 通過等）を `agentdev_gh` の issue_update で本文へ反映する。
-- 完了記録コメント（判定根拠必須）は `.agents/skills/agentdev-workflow-case-run/scripts/record-comments.ts` で検査してから投稿し、結果セクション更新後はセクション後コンテンツ保全を確認する（欠落時は採用せず復元）。
+- マージ後のみ確認可能な項目（CI 通過等）を `agentdev_gh` の issue_update で本文へ反映する（更新手順は `agentdev-issue-management` の Issue 更新手順〔更新前の本文を issue_read の body_out_file で取得し、機械的に編集して body_file へ渡す〕に従う）。
+- 完了記録コメント（判定根拠必須）は `.agents/skills/agentdev-workflow-case-run/scripts/record-comments.ts` で検査してから投稿し、結果セクション更新後はセクション後コンテンツ保全を確認する（欠落時は採用せず、編集をやり直して編集前の本文へ復元する）。
 - **受入評価結果の確認（issue_close 実行前、進行禁止）**: `evaluateFinalAcceptance` と `scripts/src/close_mechanical_steps.ts` の `isCloseOperationPermitted` を確認する。拒否・未確定・機械工程失敗時は issue_close を実行せず、拒否理由と未成立条件を記録して修正・再検証へ戻す。Issue 書込み完了後に fresh revision で機械工程を冪等再実行して終了判定記録を再生成し、Issue 書込みを挟まず直後に issue_close（理由: completed）を実行する。
 
 ### STEP-6: クリーンアップ・同期・Capture・永続化

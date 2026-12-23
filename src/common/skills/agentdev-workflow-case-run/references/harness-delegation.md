@@ -21,7 +21,7 @@ case-run は実行担当サブエージェントを委譲起動する。
 
 ## PR 作成と URL 受領
 
-実行担当サブエージェントは実装完了後、Custom Tool `agentdev_gh` の pr_create 操作で PR を作成する（対象 Case Issue の番号を number で指定。対象識別を欠く要求は Tool が受理しない）。
+実行担当サブエージェントは実装完了後、Custom Tool `agentdev_gh` の pr_create 操作で PR を作成する（PR 本文は UTF-8（BOM なし）の本文ファイルへ保存し body_file で渡す。対象 Case Issue の番号を number で指定。対象識別を欠く要求は Tool が受理しない）。
 
 ## 実行形式（bun ./ prefix・junction projection 挙動・checker skip の test 補完）
 

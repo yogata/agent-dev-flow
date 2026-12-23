@@ -23,6 +23,7 @@ implementation:
     - REQ-132-001
   src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
     - REQ-130-004
+    - REQ-134-007
   src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:
     - REQ-130-004
   src/opencode/plugins/agentdev-gh-write-guard/README.md:

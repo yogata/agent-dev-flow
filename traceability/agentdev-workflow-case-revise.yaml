@@ -25,11 +25,16 @@ implementation:
     - REQ-101-009
     - REQ-101-017
     - REQ-101-019
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-revise/references/impact-reassessment.md:
     - REQ-101-009
     - REQ-101-018
     - REQ-101-019
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-revise/references/capability-connections.md:
     - REQ-125-013
   src/common/skills/agentdev-workflow-case-revise/references/step-dependencies.md:
     - REQ-125-013
+verification:
+  src/common/skills/agentdev-workflow-case-revise/references/handoff-and-update.md:
+    - REQ-134-007

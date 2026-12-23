@@ -6,7 +6,7 @@ description: GitHub Issue の作成・更新・リンク・確認の安全手順
 # `agentdev-issue-management`
 
 GitHub Issue の作成、更新、リンク、確認を安全に行うための操作手順を提供するスキルである。
-Custom Tool `agentdev_gh`（書き込みは Tool 内部の読み戻し検証で完了）と連携し、Issue 操作特有の安全性要件を補完する。
+Custom Tool `agentdev_gh`（書き込みは Tool 内部の読み戻し検証〔送信本文と読み戻し本文の正規化後 sha256 照合〕で完了）と連携し、Issue 操作特有の安全性要件を補完する。
 
 ## 対象コマンド
 
@@ -34,10 +34,10 @@ Custom Tool `agentdev_gh`（書き込みは Tool 内部の読み戻し検証で�
 
 ## 動作指針
 
-- 本スキルの各手順は Custom Tool `agentdev_gh` の操作と連携する。読み取り、書き込みの基本安全性（文字コード、一時ファイル、読み戻し検証）は Tool が内部で担保する。
+- 本スキルの各手順は Custom Tool `agentdev_gh` の操作と連携する。本文は本文ファイルのパス（body_file）で渡し、本文ファイルの読み取りとパス境界、正規化後の本文の sha256 照合は Tool が内部で担保する。
 - Issue 操作特有の安全性要件（リンク確認、テーブル整合性、前後比較、プレースホルダー残存検証）を本スキルが補完する。
-- issue_create、issue_update、comment_create の呼出は「`agentdev_gh` 標準呼出形式」（本文・タイトルの二重引用符回避、labels 引数の明示）に従う。
-- 各書き込み操作（作成、更新、コメント追加）ごとに個別に VERIFY を実行すること（一括検証は不可）。
+- issue_create、issue_update、comment_create の呼出は「`agentdev_gh` 標準呼出形式」（本文は body_file で渡す、labels 引数の明示）に従う。
+- 各書き込み操作（作成、更新、コメント追加）ごとに個別に VERIFY（成功結果の sha256 と、本文ファイルに同一の正規化〔CRLF を LF へ置換し末尾の改行を除去〕を施して計算した値の機械比較）を実行すること（一括検証は不可）。
 - 取りまとめ経路での複数対象の反映（本文・コメント・Epic テーブル等）では、部分成功（コメントのみ成功、本文のみ成功、Epic のみ未反映）を成功扱いにしない。操作単位の冪等キーを伴う反映計画を作成し、読み戻し突合で不足分を特定してから再試行し、反映済みの対象を再書込みしない（「取りまとめ反映の部分成功区別と読み戻し再試行」節。突合の決定的実装は `scripts/` 配下の reconcile CLI が所有する）。
 - 更新回復用のローカル記録（未反映分の保持）は未反映内容と識別情報に限定し、第二の作業定義・恒久状態源として扱わない（原本要件は Case Issue 工程記録モデルの REQ 文書）。
 
@@ -90,7 +90,7 @@ Issue 本文では、変動しやすい実測値ではなく、作業対象を�
 本節の規則は追跡軸（role: tracking）の操作に限定する（Case Issue の操作手続きは case-open / case-run / case-close 側の参照先に従う）。
 
 1. **labels 省略の取扱い**: `issue_create` の labels 引数は必須のため空配列を明示する。`issue_update` で labels を省略した場合、Tool は追跡軸のラベルを維持する
-2. **read-back 確認**: 書き込み系操作の成功応答は Tool 内部の読み戻し検証済みであり、呼出側は成功応答をもって反映確認として扱い、同一内容の再読込を重複実行しない
+2. **read-back 確認**: 書き込み系操作の成功応答は Tool 内部の読み戻し検証済みである。呼出側は成功結果の sha256 を、送信した本文ファイルに同一の正規化（CRLF を LF へ置換し末尾の改行を除去）を施して計算した値と機械的に比較して反映を確認し、同一内容の再読込を重複実行しない
 3. **論理値指定**: role は論理値で指定し、kind と追跡Issue状態は本文標準構造の項目として本文へ表現し、物理ラベル名を呼出側から指定しない
 
 規則の詳細と前提は [references/tool-operations-and-recovery.md](references/tool-operations-and-recovery.md) を正とする。
