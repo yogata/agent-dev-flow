@@ -49,7 +49,7 @@ describe("登録形状（OpenCode registry が要求する構造）", () => {
     expect(typeof def.execute).toBe("function");
   });
 
-  test("args.request の JSON Schema は20操作を enum で公開する", async () => {
+  test("args.request の JSON Schema は22操作を enum で公開する", async () => {
     const server = createAgentdevGhToolPlugin({
       resolveRepo: () => "owner/repo",
       createRunner: () =>
