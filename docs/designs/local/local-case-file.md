@@ -2,13 +2,14 @@
 title: ローカルIssue共通スキーマ
 status: accepted
 created: 2026-06-20
-updated: "2026-11-18"
+updated: "2026-12-23"
 ---
 <!-- ADF-COVERS(implementation): REQ-009-014, REQ-009-026, REQ-009-027, REQ-009-028, REQ-009-029, REQ-009-030, REQ-009-031, REQ-009-032, REQ-009-033, REQ-009-034, REQ-009-037, REQ-009-039 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-011-007 -->
 <!-- ADF-COVERS(implementation): REQ-100-001 -->
 <!-- ADF-COVERS(design): REQ-009-029, REQ-009-033 -->
+<!-- ADF-COVERS(design): REQ-011-036, REQ-011-037, REQ-011-039, REQ-011-040 -->
 
 # ローカルIssue共通スキーマ
 
@@ -144,7 +145,8 @@ Case ファイル本文は Case Issue 本文構造（目的、対象範囲・対
 `## マージ結果` セクションには、ローカル版 `case-close` がローカル Git 上で実施済みの取り込み、反映結果を記録する。GitHub PR 取り込みは実行しない。
 
 必須記録項目: 実行した操作、関連するコミットハッシュ、実行日時、結果（`PASS` / `FAIL`）。
-ブランチを使用した場合は取り込み先ブランチ、取り込み元ブランチも記録する（ブランチ未使用時はブランチ名の記録を必須としない）。
+ブランチを使用した場合は取り込み先ブランチ、取り込み元ブランチも記録する（ブランチ未使用時はブランチ名の記録を必須としない）。pr_merge による取り込みでは、取り込み元ブランチは対象の `## マージ前確認` セクションの PR head 行から取得し、呼出元の申告では決めない（PR head 行のないセクションへの pr_merge は拒否する）。
+マージ結果は統合した Pull Request ごとに記録し、取り込み元ブランチ（PR head）によって対象の Pull Request に紐づける。取り込み元ブランチを記録しないマージ結果は、どの Pull Request にも紐づかず、pr_merge の再統合の拒否、pr_mergeable、pr_read の state のいずれの判定にも用いない。同一の Pull Request について結果が PASS のマージ結果は高々 1 つとし、結果が PASS のマージ結果が既に記録された Pull Request への pr_merge は拒否する。同一 Issue に紐づく他の Pull Request のマージ結果は、対象の Pull Request の作成・読取・統合の成否に影響しない（REQ-011-039、REQ-011-040）。
 取り込み、反映結果が失敗または未完了の場合、ローカル版 `case-close` は `status` を `blocked` に更新し、理由を `## 残課題` に記録する。
 ローカル版 Tool はマージ結果の記録に際し、関連コミットハッシュのローカル Git 上の実在を確認（VERIFY）してから記録する。実在しないコミットハッシュでは記録せず失敗する。
 
@@ -152,10 +154,15 @@ Case ファイル本文は Case Issue 本文構造（目的、対象範囲・対
 
 PR 系操作の対象解決（拡張）:
 
-- PR 系操作（pr_create、pr_read、pr_merge、pr_changed_files、pr_mergeable、pr_update）の対象は role: case のローカルIssueに限る
+- PR 系操作（pr_create、pr_read、pr_merge、pr_changed_files、pr_mergeable、pr_update、pr_close、pr_list）の対象は role: case のローカルIssueに限る
 - ローカル版における Pull Request 本文の論理範囲は、`## マージ前確認`、`## Design確定候補`、`## Findings / Capture候補` の3セクションの内容を定義順に直列化したものとする。pr_read の body は当該直列化を返し、pr_update の body 指定は当該3セクションの内容を置換する（セクション見出し構造は呼出側の round-trip 責任。GitHub 版の本文全体置換と同一規律）
 - Pull Request タイトルの正は `## マージ前確認` セクション内の PR タイトル行とし、pr_read の title は同行から、pr_update の title 指定は同行を置換する。frontmatter の title はローカルIssue（Issue 側）のタイトルであり Pull Request タイトルの更新対象としない
 - `## マージ前確認` セクションが存在しない場合、pr_read と pr_update は operation-failed とする。セクションが複数存在する場合（pr_create の繰り返し実行時）、最後のセクションを対象とする
+- Pull Request の状態の正は対象セクション内の PR 状態行（`### PR state:`。値は open または closed）とする。pr_create は open を記録し、pr_close は closed へ置換する。PR 状態行のないセクションは open とみなす。PR 状態行は PR base 行・PR head 行と同じく論理 PR 本文から除外する
+- pr_read の state は、PR 状態が closed なら closed、そうでなければ対象の Pull Request に紐づく結果 PASS のマージ結果（「マージ結果の記録方針（role: case）」節）があれば merged、なければ open とする
+- pr_mergeable は、PR 状態が open で対象の Pull Request に紐づく結果 PASS のマージ結果がない場合に MERGEABLE を返し、PR 状態が closed の場合と結果 PASS のマージ結果がある場合に UNKNOWN を返す。CONFLICTING は Local 版では返さない。Issue の status を state と mergeable の判定条件に含めない
+- pr_close は PR 状態行を closed へ置換した後、読み戻して state が closed であることを VERIFY する。PR 状態行のないセクションへの pr_close は、PR 状態行（closed）を当該セクションへ追加した後、読み戻して VERIFY する。state が merged の Pull Request への pr_close は拒否する。`## マージ前確認` セクションが存在しない場合の pr_close と pr_mergeable は operation-failed とする（pr_read と pr_update に準じる）。pr_list は `## マージ前確認` セクションを持つ role: case のローカルIssueを走査し、Issue ごとに最後のセクションから number（ローカルIssue番号）、title、state、head（PR head 行）、base（PR base 行）、isDraft（false）を返す
+- PR 状態行の様式は case-schema の機械可読定義が所有する
 
 ## コメント読み替えの role 分岐
 
