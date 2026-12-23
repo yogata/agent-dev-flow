@@ -84,6 +84,106 @@ describe("本文契約: 文字列本文は公開入力契約に存在しない�
   });
 });
 
+describe("本文契約: 7 操作走査の文字列本文と body_file 欠落（TS-001 相当・7 操作）", () => {
+  const stringBodyRequests: Record<string, Record<string, unknown>> = {
+    issue_create: { operation: "issue_create", title: "T", body: "文字列本文", labels: [] },
+    issue_update: { operation: "issue_update", number: 7, body: "文字列本文" },
+    pr_create: { operation: "pr_create", title: "P", body: "文字列本文", base: "main", head: "x" },
+    pr_update: { operation: "pr_update", number: 7, body: "文字列本文" },
+    comment_create: { operation: "comment_create", number: 7, body: "文字列本文" },
+    comment_update: { operation: "comment_update", commentId: "7", body: "文字列本文" },
+    release_create: { operation: "release_create", tagName: "v1", title: "T", body: "文字列本文", prerelease: false },
+  };
+
+  test.each(Object.keys(stringBodyRequests))("%s は文字列本文を含む要求を契約外フィールド（unknown-field: body）として副作用発 生前に拒否し、runner は呼ばれない", async (operation) => {
+    const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+    const result = await runAgentdevGhOperation(makeEnv(runner), stringBodyRequests[operation] as object);
+    expect(result.ok, `operation=${operation}`).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.kind).toBe("invalid-input");
+      expect(result.failure.detail).toContain("unknown-field");
+      expect(result.failure.detail).toContain("'body'");
+    }
+    expect(runner.requests.length).toBe(0);
+  });
+
+  const missingBodyFileRequests: Record<string, Record<string, unknown>> = {
+    issue_create: { operation: "issue_create", title: "T", labels: [] },
+    pr_create: { operation: "pr_create", title: "P", base: "main", head: "x" },
+    comment_create: { operation: "comment_create", number: 7 },
+    comment_update: { operation: "comment_update", commentId: "7" },
+    release_create: { operation: "release_create", tagName: "v1", title: "T", prerelease: false },
+  };
+
+  test.each(Object.keys(missingBodyFileRequests))("%s は body_file を欠く要求を必須欠落（missing-field: body_file）として副作用発 生前に拒否し、runner は呼ばれない", async (operation) => {
+    const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+    const result = await runAgentdevGhOperation(makeEnv(runner), missingBodyFileRequests[operation] as object);
+    expect(result.ok, `operation=${operation}`).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.kind).toBe("invalid-input");
+      expect(result.failure.detail).toContain("missing-field");
+      expect(result.failure.detail).toContain("'body_file'");
+    }
+    expect(runner.requests.length).toBe(0);
+  });
+});
+
+describe("本文契約: 7 操作走査の本文ファイル読取条件（TS-004 相当・7 操作）", () => {
+  function bodyFileRequest(operation: string, body_file: string): Record<string, unknown> {
+    switch (operation) {
+      case "issue_create": return { operation, title: "T", body_file, labels: [] };
+      case "issue_update": return { operation, number: 7, body_file };
+      case "pr_create": return { operation, title: "P", body_file, base: "main", head: "x" };
+      case "pr_update": return { operation, number: 7, body_file };
+      case "comment_create": return { operation, number: 7, body_file };
+      case "comment_update": return { operation, commentId: "7", body_file };
+      case "release_create": return { operation, tagName: "v1", title: "T", body_file, prerelease: false };
+      default: throw new Error(`unexpected operation: ${operation}`);
+    }
+  }
+
+  const bodyFileOperations = ["issue_create", "issue_update", "pr_create", "pr_update", "comment_create", "comment_update", "release_create"];
+
+  test("7 操作は不在の本文ファイルを invalid-input で拒否し、runner は呼ばれない", async () => {
+    for (const operation of bodyFileOperations) {
+      const missing = path.join(makeTempDir("body-contract-scan-missing-"), "absent.md");
+      const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+      const result = await runAgentdevGhOperation(makeEnv(runner), bodyFileRequest(operation, missing), { cwd: path.dirname(missing) });
+      expect(result.ok, `operation=${operation}`).toBe(false);
+      if (!result.ok) expect(result.failure.kind).toBe("invalid-input");
+      expect(runner.requests.length, `operation=${operation}`).toBe(0);
+    }
+  });
+
+  test("7 操作は BOM 付きの本文ファイルを invalid-input で拒否する", async () => {
+    for (const operation of bodyFileOperations) {
+      const bodyFile = makeBodyFile(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("本文", "utf8")]));
+      const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+      const result = await runAgentdevGhOperation(makeEnv(runner), bodyFileRequest(operation, bodyFile), { cwd: path.dirname(bodyFile) });
+      expect(result.ok, `operation=${operation}`).toBe(false);
+      if (!result.ok) {
+        expect(result.failure.kind).toBe("invalid-input");
+        expect(result.failure.detail).toContain("BOM");
+      }
+      expect(runner.requests.length, `operation=${operation}`).toBe(0);
+    }
+  });
+
+  test("7 操作は不正なバイト列の本文ファイルを invalid-input で拒否する", async () => {
+    for (const operation of bodyFileOperations) {
+      const bodyFile = makeBodyFile(Buffer.from([0x80, 0x81, 0x82]));
+      const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+      const result = await runAgentdevGhOperation(makeEnv(runner), bodyFileRequest(operation, bodyFile), { cwd: path.dirname(bodyFile) });
+      expect(result.ok, `operation=${operation}`).toBe(false);
+      if (!result.ok) {
+        expect(result.failure.kind).toBe("invalid-input");
+        expect(result.failure.detail).toContain("UTF-8");
+      }
+      expect(runner.requests.length, `operation=${operation}`).toBe(0);
+    }
+  });
+});
+
 describe("本文契約: 本文ファイルの読取条件（TS-004 相当）", () => {
   test("不在の本文ファイルは invalid-input で拒否され、runner は呼ばれない", async () => {
     const missing = path.join(makeTempDir("body-contract-missing-"), "absent.md");
@@ -215,6 +315,68 @@ describe("本文契約: パス境界（TS-003 相当）", () => {
     }, { cwd: worktree, closeAcceptanceIo: io });
     expect(result.ok).toBe(true);
     expect(runner.requests.length).toBe(2);
+  });
+
+  test("プロセスのカレントディレクトリを変えても同じ要求の受理と拒否が変わらない（相対パスは作業ツリーのルート基準）", async () => {
+    const originalCwd = process.cwd();
+    const worktree = makeTempDir("body-contract-chdir-wt-");
+    const bodyFile = path.join(worktree, "body.md");
+    fs.writeFileSync(bodyFile, "本文", "utf8");
+    const outsideFile = makeBodyFile("領域外");
+    try {
+      process.chdir(os.tmpdir());
+      const accepted = await runAgentdevGhOperation(makeEnv(issueCreateRunner()), {
+        operation: "issue_create",
+        title: "T",
+        body_file: bodyFile,
+        labels: [],
+      }, { cwd: worktree });
+      expect(accepted.ok, "作業ツリー配下の絶対パスはカレントディレクトリ変化後も受理される").toBe(true);
+      const rejected = await runAgentdevGhOperation(makeEnv(new FakeRunner(async () => ({ ok: true, payload: {} }))), {
+        operation: "issue_create",
+        title: "T",
+        body_file: outsideFile,
+        labels: [],
+      }, { cwd: worktree });
+      expect(rejected.ok, "領域外の絶対パスはカレントディレクトリ変化後も path-unresolvable で拒否される").toBe(false);
+      if (!rejected.ok) expect(rejected.failure.kind).toBe("path-unresolvable");
+      const relative = await runAgentdevGhOperation(makeEnv(issueCreateRunner()), {
+        operation: "issue_create",
+        title: "T",
+        body_file: "body.md",
+        labels: [],
+      }, { cwd: worktree });
+      expect(relative.ok, "相対パスは作業ツリーのルート基準で解決される（カレントディレクトリ基準ではない）").toBe(true);
+    } finally {
+      process.chdir(originalCwd);
+    }
+  });
+
+  test("作業ツリー配下のリンクが領域外へ解決される場合、その配下の本文ファイルは path-unresolvable で拒否され、runner は呼ばれない", async () => {
+    const worktree = makeTempDir("body-contract-escape-wt-");
+    const outside = makeTempDir("body-contract-escape-out-");
+    const outsideBody = path.join(outside, "body.md");
+    fs.writeFileSync(outsideBody, "本文", "utf8");
+    const link = path.join(worktree, "escape");
+    fs.symlinkSync(outside, link, process.platform === "win32" ? "junction" : "dir");
+    try {
+      const runner = new FakeRunner(async () => ({ ok: true, payload: {} }));
+      const result = await runAgentdevGhOperation(makeEnv(runner), {
+        operation: "issue_create",
+        title: "T",
+        body_file: path.join(link, "body.md"),
+        labels: [],
+      }, { cwd: worktree });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.failure.kind).toBe("path-unresolvable");
+      expect(runner.requests.length).toBe(0);
+    } finally {
+      try {
+        fs.unlinkSync(link);
+      } catch {
+        fs.rmdirSync(link);
+      }
+    }
   });
 });
 

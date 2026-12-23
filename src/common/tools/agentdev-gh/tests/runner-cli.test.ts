@@ -107,6 +107,56 @@ describe("CliRunner: 引数組み立ての環境依存隠蔽", () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
+  describe("CliRunner: 本文を扱う 7 操作の起動引数と --input ファイル入力", () => {
+    const sevenOpBody = "本文7op-起動引数に含めない";
+    const sevenOpRequests: [string, GhRunnerRequest][] = [
+      ["issue_create", { operation: "issue_create", args: { title: "T7", body: sevenOpBody, labels: [] } }],
+      ["issue_update", { operation: "issue_update", args: { number: 7, body: sevenOpBody } }],
+      ["pr_create", { operation: "pr_create", args: { title: "P7", body: sevenOpBody, base: "main", head: "feature/x" } }],
+      ["pr_update", { operation: "pr_update", args: { number: 7, body: sevenOpBody } }],
+      ["comment_create", { operation: "comment_create", args: { number: 7, body: sevenOpBody } }],
+      ["comment_update", { operation: "comment_update", args: { commentId: "7", body: sevenOpBody } }],
+      ["release_create", { operation: "release_create", args: { tagName: "v7.0.0", title: "v7.0.0", body: sevenOpBody, prerelease: false } }],
+    ];
+
+    function writeOpStubReply(operation: string): { status: number; stdout: string; stderr: string } {
+      const json = (() => {
+        switch (operation) {
+          case "issue_create": return { number: 42, html_url: "https://example/i/42" };
+          case "issue_update": return { number: 7, title: "T7", body: sevenOpBody, state: "OPEN", state_reason: null, labels: [], updated_at: "2026-10-01T00:00:00Z", html_url: "https://example/i/7" };
+          case "pr_create": return { number: 10, html_url: "https://example/p/10" };
+          case "pr_update": return { number: 10, html_url: "https://example/p/10" };
+          case "comment_create": return { id: 5, html_url: "https://example/c/5" };
+          case "comment_update": return { id: 5, html_url: "https://example/c/5", issue_url: "https://api.github.com/repos/owner/repo/issues/7" };
+          case "release_create": return { id: 7, tag_name: "v7.0.0", name: "v7.0.0", body: sevenOpBody, draft: true, prerelease: false, published_at: null, html_url: "https://example/r/7" };
+          default: throw new Error(`unexpected operation: ${operation}`);
+        }
+      })();
+      return { status: 0, stdout: JSON.stringify(json), stderr: "" };
+    }
+
+    test.each(sevenOpRequests)("%s は起動引数に本文を含めず --input の JSON ファイル入力で渡す", async (_label, request) => {
+      const tempDir = makeTempDir();
+      let writtenInput = "";
+      const { exec, calls } = fakeExec((call) => {
+        const inputFlag = call.args.indexOf("--input");
+        if (inputFlag >= 0) {
+          writtenInput = fs.readFileSync(call.args[inputFlag + 1] as string, "utf8");
+        }
+        return writeOpStubReply(request.operation);
+      });
+      const reply = await run(exec, tempDir, request);
+      expect(reply.ok, `operation=${request.operation}`).toBe(true);
+      const joinedArgs = calls.map((c) => c.args.join("\u0001")).join("\u0002");
+      expect(joinedArgs, `operation=${request.operation}`).not.toContain(sevenOpBody);
+      const inputCalls = calls.filter((c) => c.args.includes("--input"));
+      expect(inputCalls.length, `operation=${request.operation}`).toBeGreaterThan(0);
+      const parsed = JSON.parse(writtenInput) as Record<string, unknown>;
+      expect(parsed.body).toBe(sevenOpBody);
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+  });
+
   test("一時ファイルは BOM なし UTF-8 で、操作後に削除される", async () => {
     const tempDir = makeTempDir();
     let tempFile = "";
