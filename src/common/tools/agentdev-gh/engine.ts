@@ -350,7 +350,7 @@ type FinalizeResult =
  * Tool が送信本文から計算した値を返す。(2) 読取操作（issue_read、pr_read）の
  * 出力先指定時は、読み取った本文の改行を LF に正規化して UTF-8〔BOM なし〕で
  * 当該ファイルへ保存し、成功結果に出力先のパスと出力本文（ファイルの内容そのもの）の
- * sha256 を含め、本文全文を含めない（REQ-011-030）。出力ファイルは Tool が
+ * sha256 を含め、本文全文を含めない。出力ファイルは Tool が
  * 自動削除せず、回収は呼出側の責務である。
  */
 function finalizeSuccess(request: GhToolRequest, success: GhToolSuccess, context: BodyPathContext): FinalizeResult {
