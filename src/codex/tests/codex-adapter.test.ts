@@ -99,9 +99,11 @@ describe("Codex adapter / gh 固定経路の操作契約", () => {
         return stubExecOf(stub)(file, args);
       };
       const surface = createAgentdevGhAdapterSurface(depsOf(exec));
+      const bodyFile = path.join(root, "body.md");
+      fs.writeFileSync(bodyFile, "b", "utf8");
       const outcome = await executeStepOnSurface(surface, root, {
         operation: "issue_create",
-        args: { title: "t", body: "b", labels: [], role: "tracking" },
+        args: { title: "t", body_file: bodyFile, labels: [], role: "tracking" },
       });
       expect(outcome.ok).toBe(false);
       expect(outcome.failure?.kind).toBe("operation-failed");

@@ -57,6 +57,16 @@ function makeIssuesDir(): string {
   return fs.mkdtempSync(path.join(SCRATCH, "issues-"));
 }
 
+function makeBodyFile(content: string): string {
+  const file = path.join(fs.mkdtempSync(path.join(SCRATCH, "body-")), "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  return file;
+}
+
+function bodyFileDeps(bodyFile: string): { cwd: string } {
+  return { cwd: path.dirname(bodyFile) };
+}
+
 function localEnv(issuesDir: string): GhToolEnv {
   const result = buildGhToolEnv(
     { repo: "local/issues" },
@@ -384,20 +394,22 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
   it("採番は role をまたぐ単一空間で既存最大 + 1", async () => {
     const issuesDir = makeIssuesDir();
     const env = localEnv(issuesDir);
+    const case1BodyFile = makeBodyFile("## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n");
     const case1 = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Case",
-      body: "## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n",
+      body_file: case1BodyFile,
       labels: ["feature"],
-    });
+    }, bodyFileDeps(case1BodyFile));
     expect(case1.ok).toBe(true);
+    const tracking2BodyFile = makeBodyFile("b");
     const tracking2 = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "追跡",
-      body: "b",
+      body_file: tracking2BodyFile,
       labels: [],
       role: "tracking",
-    });
+    }, bodyFileDeps(tracking2BodyFile));
     expect(tracking2.ok).toBe(true);
     if (tracking2.ok && case1.ok) {
       expect(tracking2.success.number).toBe(case1.success.number + 1);
@@ -408,13 +420,14 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
   it("同一の Tool 操作契約で追跡Issue操作が完結する（ローカル版）", async () => {
     const issuesDir = makeIssuesDir();
     const env = localEnv(issuesDir);
+    const createdBodyFile = makeBodyFile("## 背景\n\n本文");
     const created = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "論点",
-      body: "## 背景\n\n本文",
+      body_file: createdBodyFile,
       labels: [],
       role: "tracking",
-    });
+    }, bodyFileDeps(createdBodyFile));
     expect(created.ok).toBe(true);
 
     const listed = await runAgentdevGhOperation(env, {
@@ -449,40 +462,44 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
   it("PR 相当情報は role: case のローカルIssueのみが保持対象となる", async () => {
     const issuesDir = makeIssuesDir();
     const env = localEnv(issuesDir);
+    const trackingBodyFile = makeBodyFile("b");
     await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "追跡",
-      body: "b",
+      body_file: trackingBodyFile,
       labels: [],
       role: "tracking",
-    });
+    }, bodyFileDeps(trackingBodyFile));
+    const onlyTrackingBodyFile = makeBodyFile("b");
     const onlyTracking = await runAgentdevGhOperation(env, {
       operation: "pr_create",
       title: "PR",
-      body: "b",
+      body_file: onlyTrackingBodyFile,
       base: "main",
       head: "feature/x",
       number: 1,
-    });
+    }, bodyFileDeps(onlyTrackingBodyFile));
     expect(onlyTracking.ok).toBe(false);
     if (!onlyTracking.ok) {
       expect(onlyTracking.failure.kind).toBe("operation-failed");
     }
 
+    const caseBodyFile = makeBodyFile("## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n");
     await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Case",
-      body: "## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n",
+      body_file: caseBodyFile,
       labels: ["feature"],
-    });
+    }, bodyFileDeps(caseBodyFile));
+    const prBodyFile = makeBodyFile("b");
     const pr = await runAgentdevGhOperation(env, {
       operation: "pr_create",
       title: "PR",
-      body: "b",
+      body_file: prBodyFile,
       base: "main",
       head: "feature/x",
       number: 2,
-    });
+    }, bodyFileDeps(prBodyFile));
     expect(pr.ok).toBe(true);
     if (pr.ok && pr.success.operation === "pr_create") {
       expect(pr.success.number).toBe(2);
@@ -508,20 +525,22 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
     const commitHash = git(["rev-parse", "HEAD"]);
     const issuesDir = path.join(root, ".agentdev", "issues");
     const env = localEnv(issuesDir);
+    const mergeCaseBodyFile = makeBodyFile("## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n");
     await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Case",
-      body: "## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし\n",
+      body_file: mergeCaseBodyFile,
       labels: ["feature"],
-    });
+    }, bodyFileDeps(mergeCaseBodyFile));
+    const mergePrBodyFile = makeBodyFile("本文");
     const pr = await runAgentdevGhOperation(env, {
       operation: "pr_create",
       title: "PR",
-      body: "本文",
+      body_file: mergePrBodyFile,
       base: "main",
       head: "feature/x",
       number: 1,
-    });
+    }, bodyFileDeps(mergePrBodyFile));
     expect(pr.ok).toBe(true);
     const merged = await runAgentdevGhOperation(env, {
       operation: "pr_merge",
@@ -537,29 +556,32 @@ describe("ローカルIssueの role 条件付きスキーマ（単一採番空�
     const read = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
     expect(read.ok).toBe(true);
     if (read.ok && read.success.operation === "issue_read") {
+      const readyBodyFile = makeBodyFile(read.success.body.replace("status: open", "status: ready"));
       await runAgentdevGhOperation(env, {
         operation: "issue_update",
         number: 1,
-        body: read.success.body.replace("status: open", "status: ready"),
-      });
+        body_file: readyBodyFile,
+      }, bodyFileDeps(readyBodyFile));
       const r2 = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
       if (!r2.ok || r2.success.operation !== "issue_read") throw new Error("read failed");
+      const runningBodyFile = makeBodyFile(r2.success.body.replace("status: ready", "status: running"));
       await runAgentdevGhOperation(env, {
         operation: "issue_update",
         number: 1,
-        body: r2.success.body.replace("status: ready", "status: running"),
-      });
+        body_file: runningBodyFile,
+      }, bodyFileDeps(runningBodyFile));
       const r3 = await runAgentdevGhOperation(env, { operation: "issue_read", number: 1 });
       if (!r3.ok || r3.success.operation !== "issue_read") throw new Error("read failed");
       const failing = r3.success.body
         .replace(/\n+$/, "")
         .concat("\n\n## マージ結果（再取り込み）\n\n- 操作: ローカル再取り込み\n- 実行日時: 2026-08-25T00:00:00Z\n- 結果: FAIL\n")
         .replace("status: running", "status: blocked");
+      const failingBodyFile = makeBodyFile(failing);
       const updated = await runAgentdevGhOperation(env, {
         operation: "issue_update",
         number: 1,
-        body: failing,
-      });
+        body_file: failingBodyFile,
+      }, bodyFileDeps(failingBodyFile));
       expect(updated.ok).toBe(true);
       const after = fs.readFileSync(path.join(issuesDir, "issue-0001.md"), "utf8");
       expect(after).toContain("status: blocked");

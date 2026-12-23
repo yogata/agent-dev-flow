@@ -44,6 +44,12 @@ function makeTempDir(prefix: string): string {
   return dir;
 }
 
+function makeBodyFile(content: string): string {
+  const file = path.join(makeTempDir("ts007-body-"), "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  return file;
+}
+
 afterAll(() => {
   for (const dir of createdDirs) {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -58,13 +64,14 @@ async function setupCaseIssue(
   const runner = createCliRunner({ repo: "owner/repo", tempDir: makeTempDir("ts007-tmp-"), exec: stub.exec, closeAcceptanceIo: fixture.io });
   const env = buildGhToolEnv(VALID_CONFIG, { tempDir: () => makeTempDir("ts007-tmp-") }, runner);
   if (!env.ok) throw new Error("env build failed");
+  const bodyFile = makeBodyFile("本文");
   const created = await runAgentdevGhOperation(env.env, {
     operation: "issue_create",
     title: "TS-007 Case Issue",
-    body: "本文",
+    body_file: bodyFile,
     labels: ["feature"],
     role: "case",
-  }, { closeAcceptanceIo: fixture.io });
+  }, { closeAcceptanceIo: fixture.io, cwd: path.dirname(bodyFile) });
   if (!created.ok) throw new Error("case issue create failed");
   const issue = stub.issues.find((i) => i.number === issueNumber);
   if (issue === undefined) throw new Error("case issue not found in stub");
@@ -261,13 +268,14 @@ describe("issue_close の終了前提検証（CliRunner + engine・TS-007）", (
     const runner = createCliRunner({ repo: "owner/repo", tempDir: makeTempDir("ts007-tmp-"), exec: stub.exec });
     const env = buildGhToolEnv(VALID_CONFIG, { tempDir: () => makeTempDir("ts007-tmp-") }, runner);
     if (!env.ok) throw new Error("env build failed");
+    const bodyFile = makeBodyFile("本文");
     const created = await runAgentdevGhOperation(env.env, {
       operation: "issue_create",
       title: "TS-007 追跡Issue",
-      body: "本文",
+      body_file: bodyFile,
       labels: [],
       role: "tracking",
-    }, { closeAcceptanceIo: fixture.io });
+    }, { closeAcceptanceIo: fixture.io, cwd: path.dirname(bodyFile) });
     expect(created.ok).toBe(true);
     const outcome = await closeViaEngine(stub, fixture, 1);
     expect(outcome.ok).toBe(true);

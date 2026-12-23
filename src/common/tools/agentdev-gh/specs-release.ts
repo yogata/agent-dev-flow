@@ -15,6 +15,7 @@ import type { GhToolRequest, GhToolSuccess, ReleaseListItem } from "./contracts.
 import type { GhRunner, GhRunnerRequest } from "./runner.ts";
 import type { OperationSpec, ValidateOutcome } from "./engine.ts";
 import { validateOperationInput } from "./operation-catalog.ts";
+import { verificationSha256 } from "./body-file.ts";
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
@@ -92,7 +93,7 @@ const releaseCreateSpec: OperationSpec = {
         operation: "release_create",
         tagName: record.tagName as string,
         title: record.title as string,
-        body: record.body as string,
+        body_file: record.body_file as string,
         prerelease: record.prerelease as boolean,
       },
     };
@@ -123,11 +124,13 @@ const releaseCreateSpec: OperationSpec = {
     const req = request as Extract<GhToolRequest, { operation: "release_create" }>;
     // 草稿はタグ参照取得（release_read 相当）では取得できないため、
     // 一覧読取（release_list 相当）による読み戻し照合を行う（draft を含む）。
+    // 本文の一致は 7 操作共通の改行正規化後の sha256 照合で行う。
     const release = await readBackDraftByList(runner, req.tagName);
     if (release === null) return false;
     if (str(release.tagName) !== req.tagName) return false;
     if (str(release.title) !== req.title) return false;
-    if (str(release.body) !== req.body) return false;
+    const actualBody = str(release.body);
+    if (actualBody === null || verificationSha256(actualBody) !== verificationSha256(req.body)) return false;
     if (release.draft !== true) return false;
     return release.prerelease === req.prerelease;
   },

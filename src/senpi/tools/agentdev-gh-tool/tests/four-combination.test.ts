@@ -113,6 +113,7 @@ describe("TS-007 終了経路シナリオ（issue_close の終了前提検証・
       (step) => executeStepOnSurface(surface, worktree, step),
       fixture,
       () => stub.issues[0]?.updated_at ?? "2026-10-01T00:00:00Z",
+      worktree,
     );
     assertCaseIssueCloseRoute(outcomes, { githubStub: stub });
     fs.rmSync(worktree, { recursive: true, force: true });
@@ -133,6 +134,7 @@ describe("TS-007 終了経路シナリオ（issue_close の終了前提検証・
       (step) => executeStepOnSurface(surface, worktree, step),
       fixture,
       () => localIssueUpdatedAt(path.join(worktree, ".agentdev", "issues"), 1),
+      worktree,
     );
     assertCaseIssueCloseRoute(outcomes, { localIssuesDir: path.join(worktree, ".agentdev", "issues") });
     fs.rmSync(worktree, { recursive: true, force: true });

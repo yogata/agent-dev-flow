@@ -44,10 +44,21 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
       description: "Comment identifier for comment_update / comment_delete (public type: string).",
     },
     title: { type: "string", description: "Title for issue_create / issue_update / pr_create / pr_update / release_create." },
-    body: {
+    body_file: {
       type: "string",
       description:
-        "Markdown body for write operations (issues, PRs, comments, releases).",
+        "Required for the 7 body-bearing write operations (issue_create, issue_update, pr_create, pr_update, " +
+        "comment_create, comment_update, release_create): path of the UTF-8 (no BOM) text file holding the Markdown " +
+        "body. The body is read by the tool engine and never accepted as a string argument; requests containing a " +
+        "string body field are rejected as unknown fields before any side effect. The path must resolve inside the " +
+        "worktree root of the execution context, or under .agentdev/tmp/ of the main repo root.",
+    },
+    body_out_file: {
+      type: "string",
+      description:
+        "Optional for issue_read and pr_read: output path for the read body. When specified, the body is normalized " +
+        "to LF, saved as UTF-8 (no BOM), and the success result carries the output path and the sha256 of the written " +
+        "content instead of the full body. The file is not auto-deleted by the tool; collection is the caller's duty.",
     },
     labels: {
       type: "array",

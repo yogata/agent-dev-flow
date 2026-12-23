@@ -16,16 +16,7 @@ import type { GhRunner, GhRunnerRequest } from "./runner.ts";
 import type { OperationSpec, ValidateOutcome } from "./engine.ts";
 import { defaultMergeRetryClock, type MergeRetryClock } from "./merge-retry.ts";
 import { validateOperationInput } from "./operation-catalog.ts";
-
-/**
- * pr_create 読戻し照合の body 正規化。改行コード（CRLF→LF）と末尾改行は
- * 物理表現の差異として吸収し、正規化後の論理値で比較する（Design
- * 「対象操作の境界」節の pr_create 読戻し照合条項。head の物理表現正規化と
- * 同一の規律）。
- */
-function normalizeCreateBody(v: string): string {
-  return v.replace(/\r\n/g, "\n").replace(/\n+$/, "");
-}
+import { verificationSha256 } from "./body-file.ts";
 
 function matchesHeadRef(requested: string, actual: string): boolean {
   if (requested.includes(":")) {
@@ -110,14 +101,14 @@ const prCreateSpec: OperationSpec = {
     const request: {
       operation: "pr_create";
       title: string;
-      body: string;
+      body_file: string;
       base: string;
       head: string;
       number?: number;
     } = {
       operation: "pr_create",
       title: record.title as string,
-      body: record.body as string,
+      body_file: record.body_file as string,
       base: record.base as string,
       head: record.head as string,
     };
@@ -151,7 +142,9 @@ const prCreateSpec: OperationSpec = {
     if (pr === null) return false;
     // 読戻し照合: base・head・body の3項目の一致を必須とし、いずれか1項目の
     // 不一致も成功確認を拒否する。head の物理表現（短縮形式 / owner:branch）は
-    // 正規化後の論理値で比較する。runner が取得情報（base・head・createBody）を
+    // 正規化後の論理値で比較する。本文の一致は 7 操作共通の改行正規化後の
+    // sha256 照合で行う（CRLF と末尾改行の物理差異は吸収し、それ以外の差分は
+    // 不一致として検出する）。runner が取得情報（base・head・createBody）を
     // 返さない場合は検証未了として成功を返さない（fail-closed）。
     const base = str(pr.base);
     const head = str(pr.head);
@@ -160,7 +153,7 @@ const prCreateSpec: OperationSpec = {
     return (
       base === req.base &&
       matchesHeadRef(req.head, head) &&
-      normalizeCreateBody(createBody) === normalizeCreateBody(req.body) &&
+      verificationSha256(createBody) === verificationSha256(req.body) &&
       str(pr.title) === req.title &&
       str(pr.state) === "open"
     );
@@ -177,7 +170,13 @@ const prReadSpec: OperationSpec = {
     const declared = validateOperationInput("pr_read", raw);
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
-    return { ok: true, request: { operation: "pr_read", number: prNumber(record.number as number) } };
+    const request: {
+      operation: "pr_read";
+      number: ReturnType<typeof prNumber>;
+      body_out_file?: string;
+    } = { operation: "pr_read", number: prNumber(record.number as number) };
+    if (record.body_out_file !== undefined) request.body_out_file = record.body_out_file as string;
+    return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
     const r = request as Extract<GhToolRequest, { operation: "pr_read" }>;
@@ -360,13 +359,13 @@ const prUpdateSpec: OperationSpec = {
     const declared = validateOperationInput("pr_update", raw);
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
-    if (record.title === undefined && record.body === undefined) {
+    if (record.title === undefined && record.body_file === undefined) {
       return {
         ok: false,
         error: {
           code: "empty-update",
           field: "title",
-          detail: "specify at least one of title, body",
+          detail: "specify at least one of title, body_file",
         },
       };
     }
@@ -377,10 +376,10 @@ const prUpdateSpec: OperationSpec = {
       operation: "pr_update";
       number: ReturnType<typeof prNumber>;
       title?: string;
-      body?: string;
+      body_file?: string;
     };
     if (record.title !== undefined) request.title = record.title as string;
-    if (record.body !== undefined) request.body = record.body as string;
+    if (record.body_file !== undefined) request.body_file = record.body_file as string;
     return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
@@ -404,7 +403,12 @@ const prUpdateSpec: OperationSpec = {
     const pr = await readPr(runner, req.number);
     if (pr === null) return false;
     if (req.title !== undefined && str(pr.title) !== req.title) return false;
-    if (req.body !== undefined && str(pr.body) !== req.body) return false;
+    // 本文の成功確認は 7 操作共通の改行正規化後の sha256 の一致で行う
+    // （body_file 指定の部分更新のみ照合する）。
+    if (req.body !== undefined) {
+      const actualBody = str(pr.body);
+      if (actualBody === null || verificationSha256(actualBody) !== verificationSha256(req.body)) return false;
+    }
     return true;
   },
 };

@@ -12,6 +12,7 @@ implementation:
     - REQ-099-005
     - REQ-114-010
     - REQ-114-016
+    - REQ-134-001
   src/common/tools/agentdev-gh/repo-resolution.ts:
     - REQ-099-005
 verification:

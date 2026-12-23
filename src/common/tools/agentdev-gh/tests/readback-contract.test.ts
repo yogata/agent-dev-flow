@@ -2,7 +2,10 @@
 // GitHub 共通操作の読み戻し照合・構成拒否・末尾改行/長文保全・重複防止の契約テスト。
 //
 
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { parseCloseAcceptanceRecord } from "../close-acceptance.ts";
 import {
   buildGhToolEnv,
@@ -16,6 +19,24 @@ import { deriveCloseReason, TRACKING_ROLE_LABEL } from "../tracking-schema.ts";
 
 const okProber: PathProber = { tempDir: () => "/tmp" };
 const VALID_CONFIG = { repo: "owner/repo" };
+
+// body_file 要求の本文ファイル（一時ディレクトリ。テスト終了後に回収する）。
+// 本文ファイルは「作業ツリー配下」の境界判定を通すため、runAgentdevGhOperation の
+// deps.cwd を本文ファイルのディレクトリへ設定する。
+const bodyDirs: string[] = [];
+function makeBodyFile(content: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "readback-body-"));
+  bodyDirs.push(dir);
+  const file = path.join(dir, "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  return file;
+}
+function bodyFileDeps(bodyFile: string): { cwd: string } {
+  return { cwd: path.dirname(bodyFile) };
+}
+afterAll(() => {
+  for (const dir of bodyDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 function makeRunner(handler: (request: GhRunnerRequest) => Promise<GhRunnerReply>): GhRunner {
   return { run: handler };
@@ -85,12 +106,13 @@ describe("結果不明時の重複防止（retryable: false）", () => {
       // number 欠落で parseSuccess が null を返す（副作用実行後の応答解析不能）
       payload: { url: "https://example/i/1" },
     }));
+    const bodyFile = makeBodyFile("B");
     const result = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "T",
-      body: "B",
+      body_file: bodyFile,
       labels: [],
-    });
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.failure.kind).toBe("operation-failed");
@@ -110,12 +132,13 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         payload: { number: 1, title: "T", body: "wrong-body", state: "open", labels: [], role: "case" },
       };
     });
+    const bodyFile = makeBodyFile("expected-body");
     const res = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "T",
-      body: "expected-body",
+      body_file: bodyFile,
       labels: [],
-    });
+    }, bodyFileDeps(bodyFile));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.failure.kind).toBe("verification-incomplete");
   });
@@ -130,12 +153,13 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         payload: { number: 1, title: "T", body: "B", state: "open", labels: ["other"], role: "case" },
       };
     });
+    const bodyFile = makeBodyFile("B");
     const res = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "T",
-      body: "B",
+      body_file: bodyFile,
       labels: ["bug"],
-    });
+    }, bodyFileDeps(bodyFile));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.failure.kind).toBe("verification-incomplete");
   });
@@ -205,13 +229,14 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         },
       };
     });
+    const bodyFile = makeBodyFile("B");
     const res = await runAgentdevGhOperation(env, {
       operation: "pr_create",
       title: "PR",
-      body: "B",
+      body_file: bodyFile,
       base: "main",
       head: "other-owner:feat/x",
-    });
+    }, bodyFileDeps(bodyFile));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.failure.kind).toBe("verification-incomplete");
   });
@@ -233,13 +258,14 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         },
       };
     });
+    const titleFile = makeBodyFile("body");
     const r1 = await runAgentdevGhOperation(mismatchTitleEnv, {
       operation: "release_create",
       tagName: "v1.0.0",
       title: "expected-title",
-      body: "body",
+      body_file: titleFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(titleFile));
     expect(r1.ok).toBe(false);
 
     const mismatchBodyEnv = makeEnv(async (req) => {
@@ -258,13 +284,14 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         },
       };
     });
+    const bodyFile = makeBodyFile("expected-body");
     const r2 = await runAgentdevGhOperation(mismatchBodyEnv, {
       operation: "release_create",
       tagName: "v1.0.0",
       title: "expected-title",
-      body: "expected-body",
+      body_file: bodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(bodyFile));
     expect(r2.ok).toBe(false);
   });
 
@@ -352,9 +379,9 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
   });
 });
 
-describe("末尾改行・長文・UTF-8 保全", () => {
-  test("issue_create は長文・UTF-8・末尾改行を厳密照合し、末尾改行欠落を拒否する", async () => {
-    const longBody = `${"日本語の長文テスト行。\n".repeat(600)}末尾\n\n`;
+describe("末尾改行・長文・UTF-8 保全（sha256 正規化照合）", () => {
+  test("issue_create は長文・UTF-8 を正規化後の sha256 照合で確認し、末尾改行と CRLF の差異を吸収する", async () => {
+    const longBody = `${"日本語の長文テスト行。\r\n".repeat(600)}末尾\r\n`;
     let storedBody = "";
     const envOk = makeEnv(async (req) => {
       if (req.operation === "issue_create") {
@@ -366,14 +393,16 @@ describe("末尾改行・長文・UTF-8 保全", () => {
         payload: { number: 1, title: "長文", body: storedBody, state: "open", labels: [], role: "case" },
       };
     });
+    const bodyFile = makeBodyFile(longBody);
     const okRes = await runAgentdevGhOperation(envOk, {
       operation: "issue_create",
       title: "長文",
-      body: longBody,
+      body_file: bodyFile,
       labels: [],
-    });
+    }, bodyFileDeps(bodyFile));
     expect(okRes.ok).toBe(true);
 
+    // 読み戻しの末尾の改行と CRLF は物理表現の差異として吸収される（7 操作共通の正規化）。
     const envTrimmed = makeEnv(async (req) => {
       if (req.operation === "issue_create") {
         return { ok: true, payload: { number: 1, url: "https://example/i/1" } };
@@ -383,20 +412,41 @@ describe("末尾改行・長文・UTF-8 保全", () => {
         payload: {
           number: 1,
           title: "長文",
-          body: longBody.replace(/\n+$/, ""),
+          body: longBody.replace(/\r\n/g, "\n").replace(/\n+$/, ""),
           state: "open",
           labels: [],
           role: "case",
         },
       };
     });
+    const trimmedFile = makeBodyFile(longBody);
     const failRes = await runAgentdevGhOperation(envTrimmed, {
       operation: "issue_create",
       title: "長文",
-      body: longBody,
+      body_file: trimmedFile,
       labels: [],
+    }, bodyFileDeps(trimmedFile));
+    expect(failRes.ok).toBe(true);
+  });
+
+  test("issue_create は正規化後に同数の文字置換を sha256 の不一致として検出する", async () => {
+    const env = makeEnv(async (req) => {
+      if (req.operation === "issue_create") {
+        return { ok: true, payload: { number: 1, url: "https://example/i/1" } };
+      }
+      return {
+        ok: true,
+        payload: { number: 1, title: "T", body: "本文Ｂ", state: "open", labels: [], role: "case" },
+      };
     });
-    expect(failRes.ok).toBe(false);
-    if (!failRes.ok) expect(failRes.failure.kind).toBe("verification-incomplete");
+    const bodyFile = makeBodyFile("本文B");
+    const res = await runAgentdevGhOperation(env, {
+      operation: "issue_create",
+      title: "T",
+      body_file: bodyFile,
+      labels: [],
+    }, bodyFileDeps(bodyFile));
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.failure.kind).toBe("verification-incomplete");
   });
 });

@@ -8,12 +8,23 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 
 | 要素 | 内容 | 実装 |
 |---|---|---|
-| 入力 | 操作名、構造化引数（title、body、labels 等） | `contracts.ts`（GhToolRequest） |
-| 出力 | 構造化結果（issue 番号、URL 等） | `contracts.ts`（GhToolSuccess） |
-| 保証 | 操作の結果を検証（読み戻し）してから成功を返す | `engine.ts`（VERIFY） |
+| 入力 | 操作名、構造化引数（title、body_file、labels 等）。本文を扱う 7 操作（issue_create、issue_update、pr_create、pr_update、comment_create、comment_update、release_create）の本文は本文ファイルのパス（`body_file`）でのみ受け取る。文字列の本文引数は公開入力契約に存在せず、これを含む要求は副作用の発生前に invalid-input で拒否される。本文ファイルは UTF-8（BOM なし）のテキストとして厳密に読み取れる場合にのみ受理し、パスは作業ツリーのルート配下またはメイン repo root 配下の `.agentdev/tmp/` に解決できる場合にのみ受理する。issue_read と pr_read は本文の出力先パス（`body_out_file`、任意）を受け取る | `contracts.ts`（GhToolRequest）、`engine.ts`（本文の読み取りとパス境界） |
+| 出力 | 構造化結果（issue 番号、URL 等）。本文を書き込んだ操作の成功結果には、照合に使用した正規化後の本文の sha256 を含める。読み取り操作の出力先指定時は成功結果に本文全文を含めず、出力した本文の sha256 を含める | `contracts.ts`（GhToolSuccess） |
+| 保証 | 操作の結果を検証（読み戻し）してから成功を返す。本文を書き込む操作の成功確認は、送信本文と読み戻し本文を同一の改行正規化（CRLF を LF へ置換し、末尾の改行を除去する）で正規化した後の sha256 の一致で行う | `engine.ts`（VERIFY） |
 | 失敗 | 保存または検証に失敗した場合に成功扱いとしない。エラー種別と再試行可否を返す | `contracts.ts`（GhToolFailure） |
 
-実装詳細（gh オプション、`--body-file`、UTF-8 BOM なし、chcp 初期化、REST API PATCH、一時ファイル運用、シェル呼出）は `runner.ts` の実行境界の内側に隠蔽する。
+入力の例（本文はファイルで渡す。本文を文字列引数へ組み立てない）:
+
+```json
+{
+  "operation": "issue_create",
+  "title": "タイトル",
+  "body_file": ".agentdev/tmp/issue-body.md",
+  "labels": ["bug"]
+}
+```
+
+実装詳細（gh オプション、要求 JSON の `--input` ファイル渡し、UTF-8 BOM なし、chcp 初期化、REST API PATCH、一時ファイル運用、シェル呼出）は `runner.ts` の実行境界の内側に隠蔽する。本文ファイルの読み取りとパスの境界は engine が担い、runner は読み取り済みの本文を受け取る。
 
 ## 対象操作
 

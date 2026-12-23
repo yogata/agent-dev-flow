@@ -184,15 +184,26 @@ export interface StepResult {
  * 呼び出し順序依存の系列として返す。tracking Issue 1 件を起票してから
  * 読取 → 部分更新（role 不変条件）→ コメント CRUD → クローズ → 再オープンの順に
  * 遷移する。commentId の物理形はバックエンドごとに異なるため、commentRef で与える。
+ * 本文は body_file で渡す（本文ファイルは worktree 配下に作る。「作業ツリー配下」の
+ * パス境界を通し、worktree の削除で回収される）。
  */
-export function mainOperationSequence(commentRef: string): OperationStep[] {
+export function mainOperationSequence(commentRef: string, worktree: string): OperationStep[] {
+  const bodyDir = fs.mkdtempSync(path.join(worktree, "four-comb-body-"));
+  const writeFile = (name: string, content: string): string => {
+    const file = path.join(bodyDir, name);
+    fs.writeFileSync(file, content, "utf8");
+    return file;
+  };
+  const issueBody = writeFile("issue-body.md", sequenceBody());
+  const commentCreateBody = writeFile("comment-create.md", "検討経過 1 件目");
+  const commentUpdateBody = writeFile("comment-update.md", "検討経過 更新後");
   return [
-    { operation: "issue_create", args: { title: "統合試験 追跡Issue", body: "TS-003 本文", labels: [], role: "tracking" } },
+    { operation: "issue_create", args: { title: "統合試験 追跡Issue", body_file: issueBody, labels: [], role: "tracking" } },
     { operation: "issue_read", args: { number: 1 } },
     { operation: "issue_update", args: { number: 1, title: "統合試験 追跡Issue 更新後" } },
-    { operation: "comment_create", args: { number: 1, body: "検討経過 1 件目" } },
+    { operation: "comment_create", args: { number: 1, body_file: commentCreateBody } },
     { operation: "comment_list", args: { number: 1 } },
-    { operation: "comment_update", args: { commentId: commentRef, body: "検討経過 更新後" } },
+    { operation: "comment_update", args: { commentId: commentRef, body_file: commentUpdateBody } },
     { operation: "issue_close", args: { number: 1, reason: "completed" } },
     { operation: "issue_reopen", args: { number: 1 } },
     { operation: "comment_delete", args: { commentId: commentRef } },
@@ -313,6 +324,7 @@ export async function runCaseIssueCloseRoute(
   execute: (step: OperationStep) => Promise<StepResult>,
   fixture: CloseAcceptanceFixture,
   currentRevision: () => string,
+  worktree: string,
 ): Promise<CaseCloseRouteOutcome[]> {
   const outcomes: CaseCloseRouteOutcome[] = [];
   const run = async (label: string, step: OperationStep): Promise<StepResult> => {
@@ -325,11 +337,22 @@ export async function runCaseIssueCloseRoute(
     }
     return result;
   };
+  // 本文は body_file で渡す（本文ファイルは worktree 配下に作る。worktree の削除で回収される）。
+  const bodyDir = fs.mkdtempSync(path.join(worktree, "ts007-body-"));
+  const writeBodyFile = (name: string, content: string): string => {
+    const file = path.join(bodyDir, name);
+    fs.writeFileSync(file, content, "utf8");
+    return file;
+  };
+  const caseBodyFile = writeBodyFile(
+    "case-body.md",
+    "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n",
+  );
   const created = await run("起票(case)", {
     operation: "issue_create",
     args: {
       title: "統合試験 Case Issue",
-      body: "## Design確定候補\n\n該当なし\n\n## Findings / Capture候補\n\n### intake\n\n該当なし\n\n### learning\n\n該当なし\n",
+      body_file: caseBodyFile,
       labels: ["feature"],
       role: "case",
     },
@@ -344,7 +367,7 @@ export async function runCaseIssueCloseRoute(
       const b = typeof r.payload?.body === "string" ? r.payload.body : "";
       await execute({
         operation: "issue_update",
-        args: { number: issueNumber, body: b.replace(`status: ${from}`, `status: ${to}`) },
+        args: { number: issueNumber, body_file: writeBodyFile(`status-${to}.md`, b.replace(`status: ${from}`, `status: ${to}`)) },
       });
     }
   }
@@ -430,7 +453,7 @@ export async function runSurfaceSequence(
   commentRef: string,
 ): Promise<StepOutcome[]> {
   const outcomes: StepOutcome[] = [];
-  for (const step of mainOperationSequence(commentRef)) {
+  for (const step of mainOperationSequence(commentRef, worktree)) {
     outcomes.push({ step, result: await executeStepOnSurface(surface, worktree, step) });
   }
   return outcomes;
