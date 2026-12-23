@@ -1494,6 +1494,7 @@ describe("LocalRunner: pr_create 対象識別と読戻し照合3項目（A-7 / A
     const request = {
       operation: "pr_create",
       title: "PR",
+      body_file: "b.md",
       body: "マージ前確認本文",
       base: "main",
       head: "feature/x",
