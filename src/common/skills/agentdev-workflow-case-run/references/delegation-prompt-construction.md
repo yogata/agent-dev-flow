@@ -39,7 +39,7 @@ plan_change: なし（発生時は result に理由を付して報告）
 </worktree>
 
 <Issue body>
-（`agentdev_gh` の issue_read 操作で取得した Issue 本文を埋め込み）
+（`agentdev_gh` の issue_read 操作〔body_out_file 指定〕で取得した本文ファイルの内容を埋め込み）
 </Issue body>
 ```
 

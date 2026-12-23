@@ -66,7 +66,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 - completed-pr の受理: commit hash・PR URL を受領し、PR が durable state に実在することを読み取り専用の確認で確かめてから受理する（手順の正は「Result 契約と3点ゲート」節）。受理後は STEP-S5-1 最終 gate へ進む
 - verify-only closure の受理: PR も carrier commit もない完了は完了経路 `verify` を付した completed-pr として受理し、必須項目は SSoT コメントである（不足判定と受理条件の正は「Result 契約と3点ゲート」節）。検証実行と SSoT コメント記録の手順は [delegation-and-result](references/delegation-and-result.md)「verify-only closure の検証実行と SSoT コメント記録」節を例外手順として使用する
 - blocked / failed: SSoT 記録済みのためエラー処理に従い停止報告する。delegation-unavailable: 実行未試行のため `pending` に戻す
-- 委譲応答の記録反映: 記録契機の判定と記録コメント投稿の手順は [delegation-and-result](references/delegation-and-result.md)「工程記録の取りまとめ反映」節（投稿前検証 `record-comments.ts`〔fail-closed〕、実行は `agentdev_gh` の comment_create / issue_update）
+- 委譲応答の記録反映: 記録契機の判定と記録コメント投稿の手順は [delegation-and-result](references/delegation-and-result.md)「工程記録の取りまとめ反映」節（投稿前検証 `record-comments.ts`〔fail-closed〕、実行は `agentdev_gh` の comment_create / issue_update。本文は body_file で渡し、読み戻し検証は Tool VERIFY に委任し、成功結果の sha256 を本文ファイルから計算した値と機械的に比較する）
 - STEP-S5-1: result が `completed-pr` の場合、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う。手順と違反検出時の停止契約は [delegation-and-result](references/delegation-and-result.md)「STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）」節を正とする
 - 委譲応答が4状態のいずれでも確定しない場合（起動消失・起動失敗・異常終了・応答途絶）は即 failed と確定せず、durable state からの再開点5区分による状態分類へ渡す。手順は [delegation-and-result](references/delegation-and-result.md)「回復系例外手順」各節
 

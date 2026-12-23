@@ -4,9 +4,9 @@ case-revise workflow STEP-5 の実行詳細（SKILL.md「制御平面（STEP 一
 
 ## Case 関連 Issue 本文の更新
 
-- Definition 変更の反映に伴い Case 関連 Issue 本文（Root Case、影響再評価対象の Child Issue）を更新する場合は、Custom Tool `agentdev_gh` の issue_update 操作で投入する
+- Definition 変更の反映に伴い Case 関連 Issue 本文（Root Case、影響再評価対象の Child Issue）を更新する場合は、更新前の本文を Custom Tool `agentdev_gh` の issue_read 操作の本文ファイル出力（body_out_file）で得て、そのファイルを機械的な置換・追記で編集し、編集後の本文ファイルを issue_update 操作の body_file として渡す（`agentdev-issue-management` の Issue 更新手順に従う）
 - 更新時は作成時のテンプレート構造と必須セクションを維持する。Markdown 行構造（LF、セクション間空行、インデント）の byte 単位保持を含む（`agentdev-workflow-templates` のテンプレート構造維持規約、`agentdev-issue-management` の Issue 更新時の前後内容比較に従う）
-- 更新前後の内容比較を行い、必須セクションの欠落を防ぐ。テンプレートの【必須】セクションの完備を確認してから更新する
+- 編集後の本文ファイルと更新前スナップショットの突合を行い、必須セクションの欠落を防ぐ。テンプレートの【必須】セクションの完備を確認してから更新する
 
 ## 最新条件の引き渡しと適用方針報告の確認
 
@@ -17,10 +17,10 @@ case-revise workflow STEP-5 の実行詳細（SKILL.md「制御平面（STEP 一
 
 ## 反映後成果物の読み戻し確認と旧契約抑止
 
-- Case 関連 Issue 本文の更新後、Custom Tool `agentdev_gh` の issue_read 操作で更新後の本文を読み戻し、最新条件の参照先、影響範囲、処置判断、再開条件が反映されていることを確認する。更新の投入と読み戻し確認を同一の操作として扱わず、読み戻しの結果で反映を判定する
+- Case 関連 Issue 本文の更新後、issue_update の成功結果の sha256 を編集後の本文ファイルから同一の正規化を施して計算した値と機械的に比較して反映を確認する。その上で、最新条件の参照先、影響範囲、処置判断、再開条件が反映されていることを確認する。更新の投入と反映確認を同一の操作として扱わない
 - 設計修正PRを作成した場合（未 merge）は、case-ready 引き継ぎ前の受入前確認として `agentdev_gh` の pr_read 等で設計修正PRの差分・head branch 内容を読み戻し、再合意内容が PR へ正しく反映されていることを確認する。すでに merge 済みの既存設計修正PRを再利用した場合、および case-ready による受入 merge 完了後は、canonical Definition（merge 済み main の REQ / Decision / Design）を読み戻して原本文書への反映を確認する（未 merge PR に対する受入後 main の読み戻しは case-ready STEP-2 が担い、引き継ぎ前に完了を要求して循環待ちを発生させない）
 - 重要条件の変更が影響対象へ未反映である間は、当該 Definition を契約条件とする新規実行の dispatch と最終受け入れを開始しない。case-ready 引き継ぎは、最新条件の引き渡し、適用方針報告の確認、および受入前に確認可能な読み戻し確認（更新後 Issue 本文と、PR 作成時は設計修正PRの内容）が完了し、未反映の重要条件がないことを確認した後に行う（受入後の canonical Definition 再取得は case-ready STEP-2 で実施し、case-ready 側の再確定が旧条件に基づかないことを本 STEP と case-ready STEP-2 の分担で担保する）
-- 読み戻し確認で不備を検出した場合は当該更新を反映済みと扱わず、不足分を再試行した後に読み戻しをやり直す
+- 反映確認で不備を検出した場合は当該更新を反映済みと扱わず、更新前スナップショットへの機械的な編集をやり直して（body_file の再実行）確認をやり直す
 
 ## case-ready への引き継ぎ
 

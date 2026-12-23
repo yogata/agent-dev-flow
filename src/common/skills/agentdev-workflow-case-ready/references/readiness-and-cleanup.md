@@ -10,7 +10,7 @@
 ### draft 内部 ID 残存の報告専用呼び出し（QG-2 判定に先立ち実行）
 
 - **実行時点と呼出し**: QG-2 の判定に先立って、機械工程の script `scripts/src/accept_definition_checks.ts` を phase `draft-id-residue-report` で 1 回呼び出す。入力 JSON の契約・終了コード・報告 JSON の構造は scripts README「報告専用呼び出し（phase 値 draft-id-residue-report）」節を参照する（本節で CLI 引数を二重定義しない）
-- **入力の受け渡し**: 必須入力は Issue 本文ファイルのパス（`issueBodyPaths`）のみである。Root Case〔Epic〕本文と子 Issue 本文、Standard Case では Root Case 本文のみを対象とし、`agentdev_gh` の読み取り操作（issue_read）による読み戻し結果を一時ファイルへ書き出してファイル経由で渡す。GitHub I/O・merge・削除・commit 等の副作用を持たない（報告専用）
+- **入力の受け渡し**: 必須入力は Issue 本文ファイルのパス（`issueBodyPaths`）のみである。Root Case〔Epic〕本文と子 Issue 本文、Standard Case では Root Case 本文のみを対象とし、`agentdev_gh` の読み取り操作（issue_read）の body_out_file で Tool に出力させた本文ファイルをファイル経由で渡す。GitHub I/O・merge・削除・commit 等の副作用を持たない（報告専用）
 - **検出結果の取扱い**: 検出 0 件（status pass）は後続の QG-2 判定へ進む。1 件以上（status warn・終了コード 2・要判断）の場合も script の報告だけで合否を確定せず、合否の確定は親エージェントが QG-2 判定で行う。検出を未展開の draft 内部 ID と判別した場合は Issue 本文を修正した上で本呼び出しを再度実行して解消を確認する。正規成果物（REQ 行本文・Design 見出し）の引用と判別した場合はその出典と根拠を QG-2 の記録へ残す。偽陽性に対する許可リストや免除台帳を設けず、親エージェントが QG-2 の記録に取扱いを残す
 - **呼び出し不能時**: script 実行体不在・入力検証拒否（Issue 本文ファイルの指定なし、読取不能・不在のパス）の場合は検出を省略せず停止し、検出 0 件の成功扱いにしない
 
@@ -18,7 +18,7 @@
 
 - **発動条件**: Epic（子 Issue を 1 件以上持つ構成）に限り発動する。子 Issue を持たない Standard Case では委譲を行わず、親エージェントによる QG-2 の直接判定を維持する（Standard Case では本節の委譲手順を実行しない）
 - **実行主体と時点**: 実行主体分類は subagent（読取専用サブエージェント。Issue 本文の作成者とは別の実行体）とし、QG-2 の判定に先立って委譲する。委譲契約と観点は case-ready が組み立て、判定基準は `agentdev-quality-gates`（QG-2 reference）が所有する
-- **委譲の入力（2 点限定）**: (1) 最新の合意済み draft（削除前。合意内容の原本は削除前の draft に限定する）、(2) 作成済み Epic・子 Issue 本文の読み戻し結果（`agentdev_gh` の issue_read による読み戻し結果）。この 2 点以外を委譲入力へ含めない
+- **委譲の入力（2 点限定）**: (1) 最新の合意済み draft（削除前。合意内容の原本は削除前の draft に限定する）、(2) 作成済み Epic・子 Issue 本文の読み戻し結果（`agentdev_gh` の issue_read の body_out_file で出力した本文ファイル）。この 2 点以外を委譲入力へ含めない
 - **委譲先の検証の観点（3 点限定）**: (1) 必須受け入れ義務の欠落・縮小・反転、(2) 対象範囲の勝手な狭め込み、(3) 完了条件の到達可能性・前提矛盾。この 3 観点以外の検証を委譲先へ要求しない
 - **委譲時最小契約（4 key）**:
   - `inputs`: scope は合意内容の原本（最新の合意済み draft〔削除前〕）と作成済み Epic・子 Issue 本文の読み戻し結果の 2 点、constraints は `agentdev-quality-gates` の QG-2 判定基準と上記 3 観点

@@ -25,6 +25,7 @@ implementation:
     - REQ-130-003
     - REQ-130-004
     - REQ-125-016
+    - REQ-134-007
   # backlog-auto 配下の REQ-125-012/013/016 implementation 対応は、references 統合
   # （Issue #4434）により自コンポーネント sidecar
   # （traceability/agentdev-workflow-backlog-auto.yaml）へ単一化した。
@@ -52,6 +53,7 @@ implementation:
     - REQ-127-005
     - REQ-130-004
     - REQ-132-001
+    - REQ-134-007
   src/common/skills/agentdev-issue-management/references/search-zero-and-population.md:
     - REQ-125-013
     - REQ-130-003
@@ -60,9 +62,11 @@ implementation:
     - REQ-125-013
     - REQ-125-016
     - REQ-132-001
+    - REQ-134-007
   src/common/skills/agentdev-issue-management/references/verification-and-history.md:
     - REQ-125-013
     - REQ-125-016
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-revise/references/common-constraints.md:
     - REQ-125-013
     - REQ-125-016
@@ -86,6 +90,7 @@ implementation:
     - REQ-130-003
     - REQ-130-004
     - REQ-125-016
+    - REQ-134-007
   src/common/skills/agentdev-workflow-templates/references/verification-diff-section.md:
     - REQ-125-013
     - REQ-125-016

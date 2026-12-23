@@ -56,6 +56,7 @@ implementation:
     - REQ-094-004
     - REQ-094-005
     - REQ-094-010
+    - REQ-134-007
   docs/knowledge/powershell-console-stdout-crlf-bash-pipe.md:
     - REQ-094-001
     - REQ-094-002

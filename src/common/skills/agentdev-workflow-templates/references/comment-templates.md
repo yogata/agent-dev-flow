@@ -23,4 +23,4 @@
 
 着手・引き渡し・再開を契機とするコメントは生成せず、対応するテンプレート実体は持たない。記録対象の正は `workflows/issue-lifecycle-records` Design「コメント種別と実装語彙」節である。
 
-コメントテンプレートの本文は Read tool で読み込んで変数置換し、Custom Tool `agentdev_gh` の comment_create 操作で投稿する。テンプレートファイル名 `issue_comment_*.md` は用途識別子であり、Tool 操作名を指さない。
+コメントテンプレートの本文は Read tool で読み込んで変数置換し、置換後の本文を UTF-8（BOM なし）の本文ファイルへ保存して、Custom Tool `agentdev_gh` の comment_create 操作の body_file で投稿する。テンプレートファイル名 `issue_comment_*.md` は用途識別子であり、Tool 操作名を指さない。

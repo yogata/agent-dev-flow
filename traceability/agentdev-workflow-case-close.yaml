@@ -33,6 +33,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/references/epic-wave-close.md:
     - REQ-035-001
     - REQ-032-038
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-close/scripts/src/final-acceptance.ts:
     - REQ-032-031
     - REQ-032-032
@@ -96,6 +97,7 @@ implementation:
     - REQ-101-014
     - REQ-100-006
     - REQ-100-007
+    - REQ-134-007
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
   src/common/skills/agentdev-workflow-case-close/references/qg4-and-closing-steps.md:
@@ -156,3 +158,4 @@ verification:
     - REQ-101-014
     - REQ-100-006
     - REQ-100-007
+    - REQ-134-007

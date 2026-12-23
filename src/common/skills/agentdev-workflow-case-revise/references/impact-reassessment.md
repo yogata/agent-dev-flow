@@ -17,7 +17,7 @@ case-revise workflow STEP-4 の実行詳細（SKILL.md「制御平面（STEP 一
 
 ## 判定結果の適用
 
-- 影響があると判定した Issue のみを再評価対象としてマーキングする（Issue 本文への再評価要否マーキング。Custom Tool `agentdev_gh` の issue_update 経由）
+- 影響があると判定した Issue のみを再評価対象としてマーキングする（Issue 本文への再評価要否マーキング。Custom Tool `agentdev_gh` の issue_update 経由。更新手順は `agentdev-issue-management` の Issue 更新手順〔更新前の本文を issue_read の body_out_file で取得し、機械的に編集して body_file へ渡す〕に従う）
 - 影響なしと確認できた完了済み Issue は巻き戻さず、完了状態のまま維持する
 - 影響再評価は実行構造の再設計を行わない（Epic / Wave 構成の再確定は case-ready が行う。case-revise は影響の有無判定とマーキングのみ）
 
