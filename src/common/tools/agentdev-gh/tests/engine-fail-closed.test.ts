@@ -8,8 +8,11 @@
 // （フィールド名特定）と runner 失敗クラスの engine 分類を検証する。
 
 
-import { describe, expect, test } from "bun:test";
-import type { GhToolFailure, GhToolRequest } from "../contracts.ts";
+import { afterAll, describe, expect, test } from "bun:test";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import type { GhToolFailure } from "../contracts.ts";
 import {
   buildGhToolEnv,
   type PathProber,
@@ -21,6 +24,24 @@ const VALID_CONFIG = { repo: "owner/repo" };
 
 const okProber: PathProber = { tempDir: () => "/tmp" };
 const brokenProber: PathProber = { tempDir: () => null };
+
+// body_file 要求の本文ファイル（一時ディレクトリ。テスト終了後に回収する）。
+// 本文ファイルは「作業ツリー配下」の境界判定を通すため、runAgentdevGhOperation の
+// deps.cwd を本文ファイルのディレクトリへ設定する。
+const bodyDirs: string[] = [];
+function makeBodyFile(content: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "engine-fc-body-"));
+  bodyDirs.push(dir);
+  const file = path.join(dir, "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  return file;
+}
+function bodyFileDeps(bodyFile: string): { cwd: string } {
+  return { cwd: path.dirname(bodyFile) };
+}
+afterAll(() => {
+  for (const dir of bodyDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
 
 class FakeRunner implements GhRunner {
   readonly requests: GhRunnerRequest[] = [];
@@ -94,11 +115,12 @@ describe("異常系3: Tool / runner 自体の異常（enforcement-crashed）", (
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("text");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "comment_create",
       number: 5,
-      body: "text",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "enforcement-crashed");
     expect(runner.completed.length).toBe(0);
@@ -175,11 +197,12 @@ describe("外部操作の失敗（operation-failed）と失敗分類の分離", 
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("text");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "comment_update",
       commentId: "999999",
-      body: "text",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "operation-failed");
   });
@@ -205,8 +228,12 @@ describe("外部操作の失敗（operation-failed）と失敗分類の分離", 
 });
 
 describe("異常系4: 必須検証が完了できない（verification-incomplete）", () => {
-  function createRequest(): GhToolRequest {
-    return { operation: "issue_create", title: "T", body: "B", labels: [] };
+  function createRequest(): { raw: unknown; deps: { cwd: string } } {
+    const bodyFile = makeBodyFile("B");
+    return {
+      raw: { operation: "issue_create", title: "T", body_file: bodyFile, labels: [] },
+      deps: bodyFileDeps(bodyFile),
+    };
   }
 
   test("読み戻し（VERIFY）が不一致の場合、成功を返さない", async () => {
@@ -223,7 +250,8 @@ describe("異常系4: 必須検証が完了できない（verification-incomplet
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
-    const result = await runAgentdevGhOperation(env.env, createRequest());
+    const req = createRequest();
+    const result = await runAgentdevGhOperation(env.env, req.raw, req.deps);
     expect(result.ok).toBe(false);
     if (!result.ok) {
       assertFailureKind(result.failure, "verification-incomplete");
@@ -241,7 +269,8 @@ describe("異常系4: 必須検証が完了できない（verification-incomplet
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
-    const result = await runAgentdevGhOperation(env.env, createRequest());
+    const req = createRequest();
+    const result = await runAgentdevGhOperation(env.env, req.raw, req.deps);
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "verification-incomplete");
   });
@@ -256,7 +285,8 @@ describe("異常系4: 必須検証が完了できない（verification-incomplet
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
-    const result = await runAgentdevGhOperation(env.env, createRequest());
+    const req = createRequest();
+    const result = await runAgentdevGhOperation(env.env, req.raw, req.deps);
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "verification-incomplete");
   });
@@ -277,11 +307,12 @@ describe("異常系4: 必須検証が完了できない（verification-incomplet
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("本文");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "comment_create",
       number: 7,
-      body: "本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "verification-incomplete");
   });
@@ -296,7 +327,7 @@ describe("入力解釈と実行の正常系", () => {
     const result = await runAgentdevGhOperation(env.env, {
       operation: "issue_create",
       title: "",
-      body: "B",
+      body_file: "unused-before-validation",
       labels: [],
     });
     expect(result.ok).toBe(false);
@@ -327,12 +358,13 @@ describe("入力解釈と実行の正常系", () => {
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("B");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "issue_create",
       title: "T",
-      body: "B",
+      body_file: bodyFile,
       labels: [],
-    });
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     expect(runner.requests.length).toBe(2);
     expect(runner.requests[0]?.operation).toBe("issue_create");
@@ -360,12 +392,13 @@ describe("入力解釈と実行の正常系", () => {
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("new-body");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "issue_update",
       number: 7,
       title: "new-title",
-      body: "new-body",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) assertFailureKind(result.failure, "verification-incomplete");
     expect(runner.requests[0]?.args).toEqual({
@@ -395,12 +428,13 @@ describe("入力解釈と実行の正常系", () => {
     const env = buildGhToolEnv(VALID_CONFIG, okProber, runner);
     expect(env.ok).toBe(true);
     if (!env.ok) return;
+    const bodyFile = makeBodyFile("new-body");
     const result = await runAgentdevGhOperation(env.env, {
       operation: "issue_update",
       number: 7,
       title: "new-title",
-      body: "new-body",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
   });
 
@@ -452,10 +486,10 @@ describe("操作単位の入力定義（構造化 invalid-input・フィール�
   });
 
   test.each([
-    ["issue_create は title 欠落で invalid-input（missing-field: title）", { operation: "issue_create", body: "B", labels: [] }, "title"],
-    ["issue_create は labels 欠落で invalid-input（missing-field: labels）", { operation: "issue_create", title: "T", body: "B" }, "labels"],
+    ["issue_create は title 欠落で invalid-input（missing-field: title）", { operation: "issue_create", body_file: "unused-before-validation", labels: [] }, "title"],
+    ["issue_create は labels 欠落で invalid-input（missing-field: labels）", { operation: "issue_create", title: "T", body_file: "unused-before-validation" }, "labels"],
     ["issue_read は number 欠落で invalid-input（missing-field: number）", { operation: "issue_read" }, "number"],
-    ["comment_update は commentId 欠落で invalid-input（missing-field: commentId）", { operation: "comment_update", body: "B" }, "commentId"],
+    ["comment_update は commentId 欠落で invalid-input（missing-field: commentId）", { operation: "comment_update", body_file: "unused-before-validation" }, "commentId"],
     ["comment_delete は commentId 欠落で invalid-input（missing-field: commentId）", { operation: "comment_delete" }, "commentId"],
     ["pr_merge は method 欠落で invalid-input（missing-field: method）", { operation: "pr_merge", number: 1 }, "method"],
   ])("%s", async (_label, rawRequest, field) => {
@@ -469,7 +503,7 @@ describe("操作単位の入力定義（構造化 invalid-input・フィール�
   test.each([
     ["issue_update の空更新は empty-update で拒否される", { operation: "issue_update", number: 7 }, "empty-update"],
     ["pr_update の空更新は empty-update で拒否される", { operation: "pr_update", number: 7 }, "empty-update"],
-    ["comment_create の空 body は invalid-field で拒否される", { operation: "comment_create", number: 7, body: "" }, "invalid-field"],
+    ["comment_create の空 body_file は invalid-field で拒否される", { operation: "comment_create", number: 7, body_file: "" }, "invalid-field"],
   ])("%s", async (_label, rawRequest, code) => {
     const r = await invalidInput(rawRequest);
     expect(r.kind).toBe("invalid-input");
@@ -478,7 +512,7 @@ describe("操作単位の入力定義（構造化 invalid-input・フィール�
   });
 
   test.each([
-    ["issue_create の契約外 kind は副作用発生前に unknown-field で拒否される", { operation: "issue_create", title: "T", body: "B", labels: [], kind: "task" }, "kind"],
+    ["issue_create の契約外 kind は副作用発生前に unknown-field で拒否される", { operation: "issue_create", title: "T", body_file: "unused-before-validation", labels: [], kind: "task" }, "kind"],
     ["issue_update の契約外 kind は副作用発生前に unknown-field で拒否される", { operation: "issue_update", number: 7, kind: "task" }, "kind"],
     ["issue_update の契約外 trackingState は副作用発生前に unknown-field で拒否される", { operation: "issue_update", number: 7, trackingState: "on-hold" }, "trackingState"],
     ["issue_list の契約外 kind は副作用発生前に unknown-field で拒否される", { operation: "issue_list", kind: "task" }, "kind"],
@@ -492,7 +526,7 @@ describe("操作単位の入力定義（構造化 invalid-input・フィール�
   });
 
   test("pr_create の契約外 draft フィールドは副作用発生前に unknown-field で拒否され draft が特定される（REQ-011-029）", async () => {
-    const r = await invalidInput({ operation: "pr_create", title: "T", body: "B", base: "main", head: "x", draft: true });
+    const r = await invalidInput({ operation: "pr_create", title: "T", body_file: "unused-before-validation", base: "main", head: "x", draft: true });
     expect(r.kind).toBe("invalid-input");
     expect(r.detail).toContain("unknown-field");
     expect(r.detail).toContain("draft");
@@ -505,7 +539,7 @@ describe("操作単位の入力定義（構造化 invalid-input・フィール�
     ["負数", -3],
     ["非数値", "7"],
   ])("pr_create の対象識別 number が %s の場合は invalid-field で拒否される", async (_label, number) => {
-    const r = await invalidInput({ operation: "pr_create", title: "T", body: "B", base: "main", head: "x", number });
+    const r = await invalidInput({ operation: "pr_create", title: "T", body_file: "unused-before-validation", base: "main", head: "x", number });
     expect(r.kind).toBe("invalid-input");
     expect(r.detail).toContain("invalid-field");
     expect(r.detail).toContain("number");

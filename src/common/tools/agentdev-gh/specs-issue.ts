@@ -28,6 +28,7 @@ import type { GhRunner, GhRunnerRequest } from "./runner.ts";
 import type { InputContractError, OperationDeps, OperationSpec, PreconditionFailure, ValidateOutcome } from "./engine.ts";
 import { verifyCloseAcceptanceForClose } from "./close-acceptance.ts";
 import { validateOperationInput } from "./operation-catalog.ts";
+import { verificationSha256 } from "./body-file.ts";
 import {
   deriveCloseReason,
   deriveRole,
@@ -148,13 +149,13 @@ const issueCreateSpec: OperationSpec = {
     const request: {
       operation: "issue_create";
       title: string;
-      body: string;
+      body_file: string;
       labels: string[];
       role?: "tracking" | "case";
     } = {
       operation: "issue_create",
       title: record.title as string,
-      body: record.body as string,
+      body_file: record.body_file as string,
       labels: [...(record.labels as string[])],
     };
     if (record.role !== undefined) {
@@ -189,10 +190,14 @@ const issueCreateSpec: OperationSpec = {
     if (str(issue.state) !== "open" || str(issue.title) !== req.title) return false;
     const actualBody = str(issue.body);
     if (actualBody === null) return false;
+    // 本文の成功確認は、送信本文と読み戻し本文を同一の改行正規化で正規化した後の
+    // sha256 の一致で行う（7 操作共通の照合規則）。Local 実装（Case ファイル）は
+    // frontmatter 以降の本文を照合する。
+    const expectedSha = verificationSha256(req.body);
     if (created.url.startsWith("https://")) {
-      if (actualBody !== req.body) return false;
+      if (verificationSha256(actualBody) !== expectedSha) return false;
     } else {
-      if (stripFrontmatterIfPresent(actualBody) !== req.body.replace(/\r\n/g, "\n")) return false;
+      if (verificationSha256(stripFrontmatterIfPresent(actualBody)) !== expectedSha) return false;
     }
     const expectedRole = req.role ?? "case";
     if (parseRole(issue.role) !== expectedRole) return false;
@@ -244,7 +249,13 @@ const issueReadSpec: OperationSpec = {
     const declared = validateOperationInput("issue_read", raw);
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
-    return { ok: true, request: { operation: "issue_read", number: issueNumber(record.number as number) } };
+    const request: {
+      operation: "issue_read";
+      number: ReturnType<typeof issueNumber>;
+      body_out_file?: string;
+    } = { operation: "issue_read", number: issueNumber(record.number as number) };
+    if (record.body_out_file !== undefined) request.body_out_file = record.body_out_file as string;
+    return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
     const r = request as Extract<GhToolRequest, { operation: "issue_read" }>;
@@ -282,13 +293,13 @@ const issueUpdateSpec: OperationSpec = {
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
     if (
-      record.title === undefined && record.body === undefined &&
+      record.title === undefined && record.body_file === undefined &&
       record.labels === undefined
     ) {
       return invalidOutcome({
         code: "empty-update",
         field: "title",
-        detail: "specify at least one of title, body, labels",
+        detail: "specify at least one of title, body_file, labels",
       });
     }
     const request = {
@@ -298,11 +309,11 @@ const issueUpdateSpec: OperationSpec = {
       operation: "issue_update";
       number: ReturnType<typeof issueNumber>;
       title?: string;
-      body?: string;
+      body_file?: string;
       labels?: string[];
     };
     if (record.title !== undefined) request.title = record.title as string;
-    if (record.body !== undefined) request.body = record.body as string;
+    if (record.body_file !== undefined) request.body_file = record.body_file as string;
     if (record.labels !== undefined) request.labels = [...(record.labels as string[])];
     return { ok: true, request };
   },
@@ -332,7 +343,12 @@ const issueUpdateSpec: OperationSpec = {
     const issue = await readIssue(runner, req.number);
     if (issue === null) return false;
     if (req.title !== undefined && str(issue.title) !== req.title) return false;
-    if (req.body !== undefined && str(issue.body) !== req.body) return false;
+    // 本文の成功確認は 7 操作共通の改行正規化後の sha256 の一致で行う
+    // （body_file 指定の部分更新のみ照合する）。
+    if (req.body !== undefined) {
+      const actualBody = str(issue.body);
+      if (actualBody === null || verificationSha256(actualBody) !== verificationSha256(req.body)) return false;
+    }
     // 部分更新不変条件: 要求対象外の追跡軸（role）の維持を実行前状態（before）と
     // 一致で照合する。labels 要求に role 物理ラベルを含む場合は role 変更要求として
     // role = tracking の反映を要求する（labels 要求に追跡軸が含まれるため追跡軸は
@@ -625,7 +641,7 @@ const commentCreateSpec: OperationSpec = {
       request: {
         operation: "comment_create",
         number: issueNumber(record.number as number),
-        body: record.body as string,
+        body_file: record.body_file as string,
       },
     };
   },
@@ -645,11 +661,11 @@ const commentCreateSpec: OperationSpec = {
     const req = request as Extract<GhToolRequest, { operation: "comment_create" }>;
     const done = success as Extract<GhToolSuccess, { operation: "comment_create" }>;
     // Comment WRITE は対象コメントの存在・本文で判定する（Issue/PR の open/closed
-    // を成功証拠にしない）。
+    // を成功証拠にしない）。本文の一致は 7 操作共通の改行正規化後の sha256 照合。
     const comments = await listComments(runner, req.number);
     if (comments === null) return false;
     const found = comments.find((c) => c.commentId === done.commentId);
-    return found !== undefined && found.body === req.body;
+    return found !== undefined && verificationSha256(found.body) === verificationSha256(req.body);
   },
 };
 
@@ -690,7 +706,7 @@ const commentUpdateSpec: OperationSpec = {
     const record = raw as Record<string, unknown>;
     return {
       ok: true,
-      request: { operation: "comment_update", commentId: record.commentId as string, body: record.body as string },
+      request: { operation: "comment_update", commentId: record.commentId as string, body_file: record.body_file as string },
     };
   },
   buildRequest(request): GhRunnerRequest {
@@ -715,7 +731,7 @@ const commentUpdateSpec: OperationSpec = {
     const comments = await listComments(runner, number);
     if (comments === null) return false;
     const found = comments.find((c) => c.commentId === req.commentId);
-    return found !== undefined && found.body === req.body;
+    return found !== undefined && verificationSha256(found.body) === verificationSha256(req.body);
   },
 };
 

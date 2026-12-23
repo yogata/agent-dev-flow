@@ -241,7 +241,7 @@ describe("Release 操作の入力契約（公開モード非包含）", () => {
         operation: "release_create",
         tagName: "v1.2.3",
         title: "t",
-        body: "b",
+        body_file: "b.md",
         prerelease: false,
         [extra]: true,
       };
@@ -260,14 +260,16 @@ describe("Release 操作の入力契約（公開モード非包含）", () => {
       operation: "release_create",
       tagName: "v1.2.3-rc.1",
       title: "t",
-      body: "",
+      body_file: "b.md",
       prerelease: true,
     });
     expect(ok.ok).toBe(true);
     for (const invalid of [
-      { operation: "release_create", tagName: "v", title: "t", body: "b", prerelease: "yes" },
-      { operation: "release_create", tagName: "v", title: "t", body: "b" },
-      { operation: "release_create", tagName: "", title: "t", body: "b", prerelease: true },
+      { operation: "release_create", tagName: "v", title: "t", body_file: "b.md", prerelease: "yes" },
+      { operation: "release_create", tagName: "v", title: "t", body_file: "b.md" },
+      { operation: "release_create", tagName: "", title: "t", body_file: "b.md", prerelease: true },
+      { operation: "release_create", tagName: "v", title: "t", body: "b", prerelease: true },
+      { operation: "release_create", tagName: "v", title: "t", body_file: "", prerelease: true },
     ]) {
       expect(spec.validate(invalid).ok).toBe(false);
     }

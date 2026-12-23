@@ -22,10 +22,22 @@ import {
   type GhToolFailureKind,
   type GhToolOperation,
   type GhToolRequest,
+  type GhToolRequestInput,
   type GhToolResult,
   type GhToolSuccess,
   type OperationCatalogEntry,
 } from "./contracts.ts";
+import {
+  readBodyFile,
+  resolveBodyOutFile,
+  verificationSha256,
+  writeBodyOutFile,
+  type BodyPathContext,
+} from "./body-file.ts";
+import {
+  REQUIRED_BODY_FILE_OPERATIONS,
+  PARTIAL_BODY_FILE_OPERATIONS,
+} from "./operation-catalog.ts";
 import { defaultCloseAcceptanceIo, type CloseAcceptanceIo } from "./close-acceptance.ts";
 import { defaultMergeRetryClock, type MergeRetryClock } from "./merge-retry.ts";
 import { isValidRepoSlug } from "./repo-resolution.ts";
@@ -188,9 +200,9 @@ export interface InputContractError {
   readonly detail: string;
 }
 
-/** validate の結果。失敗は構造化エラーとして engine へ返す。 */
+/** validate の結果。失敗は構造化エラーとして engine へ返す。request は公開要求（未解決）。 */
 export type ValidateOutcome =
-  | { readonly ok: true; readonly request: GhToolRequest }
+  | { readonly ok: true; readonly request: GhToolRequestInput }
   | { readonly ok: false; readonly error: InputContractError };
 
 /**
@@ -267,9 +279,118 @@ async function callRunner(
   }
 }
 
+/** 本文の解決結果。失敗は invalid-input または path-unresolvable（副作用の発生前の構造化失敗）。 */
+type BodyPreparation =
+  | { readonly ok: true; readonly request: GhToolRequest }
+  | {
+      readonly ok: false;
+      readonly kind: "invalid-input" | "path-unresolvable";
+      readonly retryable: boolean;
+      readonly detail: string;
+    };
+
+type RequiredBodyFileInput = Extract<GhToolRequestInput, { operation: (typeof REQUIRED_BODY_FILE_OPERATIONS)[number] }>;
+type PartialBodyFileInput = Extract<GhToolRequestInput, { operation: (typeof PARTIAL_BODY_FILE_OPERATIONS)[number] }>;
+
+function isRequiredBodyFileInput(input: GhToolRequestInput): input is RequiredBodyFileInput {
+  return (REQUIRED_BODY_FILE_OPERATIONS as readonly string[]).includes(input.operation);
+}
+
+function isPartialBodyFileInput(input: GhToolRequestInput): input is PartialBodyFileInput {
+  return (PARTIAL_BODY_FILE_OPERATIONS as readonly string[]).includes(input.operation);
+}
+
+/**
+ * 公開要求（未解決）の body_file を解決し、実行要求（解決済み）へ変換する。
+ * 本文を扱う 7 操作が対象で、engine がパス境界判定（path-unresolvable）と
+ * UTF-8〔BOM なし〕の厳密読み取り（invalid-input）を副作用の発生前に行う
+ * （Design「本文のファイル入出力と sha256 照合」節）。runner は読み取り済みの
+ * 本文のみを受け取る。body_file 未指定の部分更新（issue_update、pr_update）は
+ * 本文を書き込まないため解決を経ない。
+ */
+function resolveRequestBody(input: GhToolRequestInput, context: BodyPathContext): BodyPreparation {
+  if (isRequiredBodyFileInput(input)) {
+    const read = readBodyFile(input.body_file, context);
+    if (!read.ok) {
+      return {
+        ok: false,
+        kind: read.failure.kind,
+        retryable: read.failure.retryable,
+        detail: read.failure.detail,
+      };
+    }
+    return { ok: true, request: { ...input, body: read.body } };
+  }
+  if (isPartialBodyFileInput(input)) {
+    if (input.body_file === undefined) {
+      return { ok: true, request: input };
+    }
+    const read = readBodyFile(input.body_file, context);
+    if (!read.ok) {
+      return {
+        ok: false,
+        kind: read.failure.kind,
+        retryable: read.failure.retryable,
+        detail: read.failure.detail,
+      };
+    }
+    return { ok: true, request: { ...input, body: read.body } };
+  }
+  return { ok: true, request: input };
+}
+
+/** 成功結果の仕上げ結果。読取操作の出力先への書込み失敗は operation-failed。 */
+type FinalizeResult =
+  | { readonly ok: true; readonly success: GhToolSuccess }
+  | { readonly ok: false; readonly detail: string };
+
+/**
+ * 成功結果の仕上げ。(1) 本文を書き込んだ操作は、照合に使用した正規化後の本文の
+ * sha256（16 進・小文字）を成功結果へ注入する。期待値の入力は呼出元から受け取らず、
+ * Tool が送信本文から計算した値を返す。(2) 読取操作（issue_read、pr_read）の
+ * 出力先指定時は、読み取った本文の改行を LF に正規化して UTF-8〔BOM なし〕で
+ * 当該ファイルへ保存し、成功結果に出力先のパスと出力本文（ファイルの内容そのもの）の
+ * sha256 を含め、本文全文を含めない（REQ-011-030）。出力ファイルは Tool が
+ * 自動削除せず、回収は呼出側の責務である。
+ */
+function finalizeSuccess(request: GhToolRequest, success: GhToolSuccess, context: BodyPathContext): FinalizeResult {
+  if (success.operation === "issue_read" || success.operation === "pr_read") {
+    const readRequest = request as Extract<GhToolRequest, { operation: "issue_read" | "pr_read" }>;
+    if (readRequest.body_out_file === undefined) {
+      return { ok: true, success };
+    }
+    const resolved = resolveBodyOutFile(readRequest.body_out_file, context);
+    if (!resolved.ok) {
+      return { ok: false, detail: resolved.failure.detail };
+    }
+    const readSuccess = success as Extract<GhToolSuccess, { operation: typeof success.operation }>;
+    const body = readSuccess.body;
+    if (typeof body !== "string") {
+      return { ok: false, detail: "the read operation success does not carry a body to write out" };
+    }
+    const written = writeBodyOutFile(resolved.absolutePath, body);
+    if (!written.ok) {
+      return { ok: false, detail: written.detail };
+    }
+    const { body: _omitted, ...withoutBody } = readSuccess;
+    return {
+      ok: true,
+      success: { ...withoutBody, body_out_file: resolved.absolutePath, bodySha256: written.sha256 },
+    };
+  }
+  if ("body" in request && typeof request.body === "string") {
+    const bodyOperation = request.operation;
+    const writeSuccess = success as Extract<GhToolSuccess, { operation: typeof bodyOperation }>;
+    return { ok: true, success: { ...writeSuccess, bodySha256: verificationSha256(request.body) } };
+  }
+  return { ok: true, success };
+}
+
 /**
  * fail-closed 実行ゲート。全操作がこの順序を通る:
- * preflight（環境構築時）→ 入力解釈 → 前提検証 → 実行 → 読み戻し照合 → 成功。
+ * preflight（環境構築時）→ 入力解釈 → 本文の解決（body_file のパス境界判定と
+ * 厳密読み取り。副作用の発生前に拒否する）→ 前提検証 → 実行 → 読み戻し照合 →
+ * 成功結果の仕上げ（sha256 注入・読取操作の出力書込み）→ 成功。
  * いずれかの段階が失敗すれば成功を返さない。
  */
 export async function executeOperation(
@@ -288,14 +409,23 @@ export async function executeOperation(
         `(${validated.error.code} [${validated.error.field}]: ${validated.error.detail})`,
     );
   }
+  const operationDeps: OperationDeps = {
+    closeAcceptanceIo: deps?.closeAcceptanceIo ?? defaultCloseAcceptanceIo(),
+    ...(deps?.cwd !== undefined ? { cwd: deps.cwd } : {}),
+  };
+  const bodyContext: BodyPathContext = {
+    cwd: operationDeps.cwd ?? process.cwd(),
+    closeAcceptanceIo: operationDeps.closeAcceptanceIo,
+  };
+  const prepared = resolveRequestBody(validated.request, bodyContext);
+  if (!prepared.ok) {
+    return fail(spec.operation, prepared.kind, prepared.retryable, prepared.detail);
+  }
+  const resolvedRequest = prepared.request;
   if (spec.precondition !== undefined) {
-    const operationDeps: OperationDeps = {
-      closeAcceptanceIo: deps?.closeAcceptanceIo ?? defaultCloseAcceptanceIo(),
-      ...(deps?.cwd !== undefined ? { cwd: deps.cwd } : {}),
-    };
     let preconditionFailure: PreconditionFailure | null;
     try {
-      preconditionFailure = await spec.precondition(env.runner, validated.request, operationDeps);
+      preconditionFailure = await spec.precondition(env.runner, resolvedRequest, operationDeps);
     } catch (e) {
       return fail(
         spec.operation,
@@ -313,7 +443,7 @@ export async function executeOperation(
       );
     }
   }
-  const run = await callRunner(env.runner, spec.buildRequest(validated.request));
+  const run = await callRunner(env.runner, spec.buildRequest(resolvedRequest));
   if (!run.ok) {
     return fail(
       spec.operation,
@@ -335,7 +465,7 @@ export async function executeOperation(
   let verified: boolean;
   try {
     const verifyClock = deps?.mergeVerifyClock ?? defaultMergeRetryClock();
-    verified = await spec.verify(env.runner, validated.request, success, run.payload, verifyClock);
+    verified = await spec.verify(env.runner, resolvedRequest, success, run.payload, verifyClock);
   } catch (e) {
     return fail(
       spec.operation,
@@ -352,5 +482,9 @@ export async function executeOperation(
       "verification read-back did not confirm the operation result",
     );
   }
-  return { ok: true, success };
+  const finalized = finalizeSuccess(resolvedRequest, success, bodyContext);
+  if (!finalized.ok) {
+    return fail(spec.operation, "operation-failed", true, finalized.detail);
+  }
+  return { ok: true, success: finalized.success };
 }

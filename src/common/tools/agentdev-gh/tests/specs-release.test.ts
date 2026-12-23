@@ -68,11 +68,13 @@ async function runVerify(readOverrides: Record<string, unknown>[]): Promise<bool
     approvalBasis: "HITL 質問 ID: Q-1、回答の記録参照: Q-1-answer",
   });
   if (!validated.ok) throw new Error("request validation failed");
+  const request = validated.request;
+  if (request.operation !== "release_publish") throw new Error("unexpected operation");
   const runnerReply = publishRunnerReply();
   const success = spec.parseSuccess(runnerReply);
   if (success === null) throw new Error("runner reply does not match the success contract");
   const runner = mockRunner(readOverrides.map((o) => okReply(readReply(o))));
-  return spec.verify(runner, validated.request, success, runnerReply);
+  return spec.verify(runner, request, success, runnerReply);
 }
 
 describe("release_publish verify の読み戻し照合（モック runner 単体）", () => {
@@ -109,6 +111,8 @@ describe("release_publish verify の読み戻し照合（モック runner 単体
       approvalBasis: "HITL 質問 ID: Q-2、回答の記録参照: Q-2-answer",
     });
     if (!validated.ok) throw new Error("request validation failed");
+    const request = validated.request;
+    if (request.operation !== "release_publish") throw new Error("unexpected operation");
     const runnerReply = {
       ...publishRunnerReply(),
       tagName: "v6.0.0-rc.1",
@@ -120,7 +124,7 @@ describe("release_publish verify の読み戻し照合（モック runner 単体
     const runner = mockRunner([
       okReply(readReply({ tagName: "v6.0.0-rc.1", prerelease: true, url: "https://example/r/2" })),
     ]);
-    const verified = await spec.verify(runner, validated.request, success, runnerReply);
+    const verified = await spec.verify(runner, request, success, runnerReply);
     expect(verified).toBe(true);
   });
 });

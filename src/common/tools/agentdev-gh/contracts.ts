@@ -17,6 +17,7 @@
 // いずれかの場合、対象副作用を実行せず成功扱いとしない（fail-closed）。
 
 import {
+  BODY_FILE_OPERATIONS,
   GH_TOOL_OPERATION_DEFINITIONS,
   GH_TOOL_OPERATION_NAMES,
   type OperationKindName,
@@ -144,21 +145,29 @@ export interface GhToolFailure {
   readonly contingency: CapabilityContingency;
 }
 
-/** 操作要求（入力）。構造化引数のみで、環境依存の引数運用規則を含まない。 */
-export type GhToolRequest =
+/**
+ * 公開要求（呼出元の入力。未解決）。Design「対象操作の境界」が所有する20操作の入力。
+ * 本文を扱う 7 操作は body_file（必須・非空文字列）で本文ファイルのパスのみを受け取り、
+ * 文字列の本文フィールドを持たない（Design「本文のファイル入出力と sha256 照合」節）。
+ * issue_read と pr_read は本文の出力先パス（body_out_file、任意）を受け取る。
+ * body（解決済み本文）は engine が body_file のパス境界判定と読み取りに成功した後に
+ * 注入する内部接合であり、公開要求には含めない（文字列の本文を含む要求は
+ * unknown-field として副作用の発生前に拒否される）。
+ */
+export type GhToolRequestInput =
   | {
       readonly operation: "issue_create";
       readonly title: string;
-      readonly body: string;
+      readonly body_file: string;
       readonly labels: readonly string[];
       readonly role?: "tracking" | "case";
     }
-  | { readonly operation: "issue_read"; readonly number: IssueNumber }
+  | { readonly operation: "issue_read"; readonly number: IssueNumber; readonly body_out_file?: string }
   | {
       readonly operation: "issue_update";
       readonly number: IssueNumber;
       readonly title?: string;
-      readonly body?: string;
+      readonly body_file?: string;
       readonly labels?: readonly string[];
     }
   | {
@@ -177,7 +186,7 @@ export type GhToolRequest =
   | {
       readonly operation: "pr_create";
       readonly title: string;
-      readonly body: string;
+      readonly body_file: string;
       readonly base: string;
       readonly head: string;
       /**
@@ -189,7 +198,7 @@ export type GhToolRequest =
        */
       readonly number?: number;
     }
-  | { readonly operation: "pr_read"; readonly number: PrNumber }
+  | { readonly operation: "pr_read"; readonly number: PrNumber; readonly body_out_file?: string }
   | {
       readonly operation: "pr_merge";
       readonly number: PrNumber;
@@ -204,18 +213,18 @@ export type GhToolRequest =
       readonly operation: "pr_update";
       readonly number: PrNumber;
       readonly title?: string;
-      readonly body?: string;
+      readonly body_file?: string;
     }
   | {
       readonly operation: "comment_create";
       readonly number: IssueNumber;
-      readonly body: string;
+      readonly body_file: string;
     }
   | { readonly operation: "comment_list"; readonly number: IssueNumber }
   | {
       readonly operation: "comment_update";
       readonly commentId: string;
-      readonly body: string;
+      readonly body_file: string;
     }
   | { readonly operation: "comment_delete"; readonly commentId: string }
   | {
@@ -227,7 +236,7 @@ export type GhToolRequest =
       readonly operation: "release_create";
       readonly tagName: string;
       readonly title: string;
-      readonly body: string;
+      readonly body_file: string;
       readonly prerelease: boolean;
     }
   | { readonly operation: "release_list" }
@@ -247,18 +256,41 @@ export type GhToolRequest =
       readonly approvalBasis: string;
     };
 
+/**
+ * 実行要求（解決済み）。engine が body_file のパス境界判定（path-unresolvable）と
+ * UTF-8〔BOM なし〕の厳密読み取り（invalid-input）に成功した後の要求。本文を扱う
+ * 操作は body（解決済み本文）を含み、部分更新（issue_update、pr_update）は
+ * body_file 未指定の部分更新のため optional。runner（GhRunnerRequest の組立て）と
+ * spec の buildRequest / verify は解決済み要求のみを受ける
+ * （Design「本文のファイル入出力と sha256 照合」節）。
+ */
+export type GhToolRequest =
+  | Exclude<GhToolRequestInput, { operation: (typeof BODY_FILE_OPERATIONS)[number] }>
+  | (Extract<
+      GhToolRequestInput,
+      { operation: "issue_create" | "pr_create" | "comment_create" | "comment_update" | "release_create" }
+    > & { readonly body: string })
+  | (Extract<GhToolRequestInput, { operation: "issue_update" | "pr_update" }> & { readonly body?: string });
+
 /** 操作成功（出力）。構造化結果（番号、URL 等）のみを公開する。 */
 export type GhToolSuccess =
   | {
       readonly operation: "issue_create";
       readonly number: IssueNumber;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（16 進・小文字）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "issue_read";
       readonly number: IssueNumber;
       readonly title: string;
-      readonly body: string;
+      /** 出力先（body_out_file）指定時は本文全文を含めず、出力した本文の sha256 を返す。 */
+      readonly body?: string;
+      /** 本文の出力先パス（指定時のみ。絶対パス）。 */
+      readonly body_out_file?: string;
+      /** 出力した本文（ファイルの内容そのもの）の sha256（指定時のみ）。 */
+      readonly bodySha256?: string;
       readonly state: "open" | "closed";
       readonly labels: readonly string[];
       readonly role: "tracking" | "case";
@@ -269,6 +301,8 @@ export type GhToolSuccess =
       readonly operation: "issue_update";
       readonly number: IssueNumber;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（body_file 指定時のみ）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "issue_close";
@@ -288,12 +322,19 @@ export type GhToolSuccess =
       readonly operation: "pr_create";
       readonly number: PrNumber;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（16 進・小文字）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "pr_read";
       readonly number: PrNumber;
       readonly title: string;
-      readonly body: string;
+      /** 出力先（body_out_file）指定時は本文全文を含めず、出力した本文の sha256 を返す。 */
+      readonly body?: string;
+      /** 本文の出力先パス（指定時のみ。絶対パス）。 */
+      readonly body_out_file?: string;
+      /** 出力した本文（ファイルの内容そのもの）の sha256（指定時のみ）。 */
+      readonly bodySha256?: string;
       readonly state: "open" | "closed" | "merged";
       readonly mergeable: "MERGEABLE" | "CONFLICTING" | "UNKNOWN";
       /** GitHub Draft 状態の観測値。正規 lifecycle は Draft 状態を使用しない（設計PRの状態契約条項）。 */
@@ -318,11 +359,15 @@ export type GhToolSuccess =
       readonly operation: "pr_update";
       readonly number: PrNumber;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（body_file 指定時のみ）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "comment_create";
       readonly commentId: string;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（16 進・小文字）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "comment_list";
@@ -333,6 +378,8 @@ export type GhToolSuccess =
       readonly operation: "comment_update";
       readonly commentId: string;
       readonly url: string;
+      /** 照合に使用した正規化後の本文の sha256（16 進・小文字）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "comment_delete";
@@ -345,6 +392,8 @@ export type GhToolSuccess =
       readonly url: string;
       readonly draft: true;
       readonly prerelease: boolean;
+      /** 照合に使用した正規化後の本文の sha256（16 進・小文字）。 */
+      readonly bodySha256?: string;
     }
   | {
       readonly operation: "release_list";

@@ -41,6 +41,32 @@ export interface OperationFieldDecl {
   readonly enumValues?: readonly string[];
 }
 
+/** 本文を body_file で受け取る操作名（7 操作。Design「本文のファイル入出力と sha256 照合」節）。 */
+export const BODY_FILE_OPERATIONS = [
+  "issue_create",
+  "issue_update",
+  "pr_create",
+  "pr_update",
+  "comment_create",
+  "comment_update",
+  "release_create",
+] as const;
+
+/** body_file を必須入力として受け取る操作名（7 操作のうち部分更新を除く 5 操作）。 */
+export const REQUIRED_BODY_FILE_OPERATIONS = [
+  "issue_create",
+  "pr_create",
+  "comment_create",
+  "comment_update",
+  "release_create",
+] as const;
+
+/** body_file を任意入力（項目単位部分更新）として受け取る操作名。 */
+export const PARTIAL_BODY_FILE_OPERATIONS = ["issue_update", "pr_update"] as const;
+
+/** 読取操作で本文の出力先パスを受け取る操作名。 */
+export const BODY_OUT_FILE_OPERATIONS = ["issue_read", "pr_read"] as const;
+
 /** 生要求がオブジェクトでない場合に返す構造化エラー（操作群ごとの現行様式を維持）。 */
 export interface NonRecordOutcome {
   readonly field: string;
@@ -83,7 +109,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("title", true, "nonempty-string"),
-      f("body", true, "nonempty-string"),
+      f("body_file", true, "nonempty-string"),
       f("labels", true, "string-array"),
       f("role", false, "enum", ["tracking", "case"]),
     ],
@@ -92,7 +118,10 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
   {
     operation: "issue_read",
     kind: "read-only",
-    fields: [f("number", true, "positive-int")],
+    fields: [
+      f("number", true, "positive-int"),
+      f("body_out_file", false, "nonempty-string"),
+    ],
     nonRecord: nonRecordFor("issue_read", "operation"),
   },
   {
@@ -101,7 +130,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     fields: [
       f("number", true, "positive-int"),
       f("title", false, "nonempty-string"),
-      f("body", false, "nonempty-string"),
+      f("body_file", false, "nonempty-string"),
       f("labels", false, "string-array"),
     ],
     nonRecord: nonRecordFor("issue_update", "operation"),
@@ -121,7 +150,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("title", true, "nonempty-string"),
-      f("body", true, "string"),
+      f("body_file", true, "nonempty-string"),
       f("base", true, "nonempty-string"),
       f("head", true, "nonempty-string"),
       f("number", false, "positive-int"),
@@ -131,7 +160,10 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
   {
     operation: "pr_read",
     kind: "read-only",
-    fields: [f("number", true, "positive-int")],
+    fields: [
+      f("number", true, "positive-int"),
+      f("body_out_file", false, "nonempty-string"),
+    ],
     nonRecord: nonRecordFor("pr_read", "number"),
   },
   {
@@ -162,7 +194,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     fields: [
       f("number", true, "positive-int"),
       f("title", false, "nonempty-string"),
-      f("body", false, "string"),
+      f("body_file", false, "nonempty-string"),
     ],
     nonRecord: nonRecordFor("pr_update", "number"),
   },
@@ -190,7 +222,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("number", true, "positive-int"),
-      f("body", true, "nonempty-string"),
+      f("body_file", true, "nonempty-string"),
     ],
     nonRecord: nonRecordFor("comment_create", "operation"),
   },
@@ -205,7 +237,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("commentId", true, "nonempty-string"),
-      f("body", true, "nonempty-string"),
+      f("body_file", true, "nonempty-string"),
     ],
     nonRecord: nonRecordFor("comment_update", "operation"),
   },
@@ -222,7 +254,7 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     fields: [
       f("tagName", true, "nonempty-string"),
       f("title", true, "nonempty-string"),
-      f("body", true, "string"),
+      f("body_file", true, "nonempty-string"),
       f("prerelease", true, "boolean"),
     ],
     nonRecord: nonRecordFor("release_create", "tagName"),

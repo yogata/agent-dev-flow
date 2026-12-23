@@ -111,32 +111,32 @@ describe("登録形状（OpenCode registry が要求する構造）", () => {
 describe("公開スキーマと実行時 validator の一致性（実行時受理集合 ⊆ 公開スキーマ許容集合）", () => {
   /** 各操作の実行時 validator を通過する代表要求（validator 受理の最小証拠コーパス）。 */
   const VALID_CORPUS: Record<string, unknown>[] = [
-    { operation: "issue_create", title: "T", body: "B", labels: ["bug"] },
-    { operation: "issue_create", title: "T", body: "B", labels: [], role: "tracking" },
+    { operation: "issue_create", title: "T", body_file: "b.md", labels: ["bug"] },
+    { operation: "issue_create", title: "T", body_file: "b.md", labels: [], role: "tracking" },
     { operation: "issue_read", number: 7 },
     { operation: "issue_update", number: 7, title: "T" },
-    { operation: "issue_update", number: 7, body: "B" },
+    { operation: "issue_update", number: 7, body_file: "b.md" },
     { operation: "issue_update", number: 7, labels: ["bug"] },
     { operation: "issue_close", number: 7 },
     { operation: "issue_close", number: 7, reason: "not_planned" },
     { operation: "issue_list" },
     { operation: "issue_list", role: "tracking", state: "open", labels: ["x"], search: "語" },
     { operation: "issue_reopen", number: 7 },
-    { operation: "pr_create", title: "P", body: "B", base: "main", head: "feature/x" },
-    { operation: "pr_create", title: "P", body: "B", base: "main", head: "feature/x", number: 7 },
+    { operation: "pr_create", title: "P", body_file: "b.md", base: "main", head: "feature/x" },
+    { operation: "pr_create", title: "P", body_file: "b.md", base: "main", head: "feature/x", number: 7 },
     { operation: "pr_read", number: 9 },
     { operation: "pr_merge", number: 9, method: "squash" },
     { operation: "pr_changed_files", number: 9 },
     { operation: "pr_mergeable", number: 9 },
     { operation: "pr_update", number: 9, title: "P" },
-    { operation: "pr_update", number: 9, body: "B" },
-    { operation: "pr_update", number: 9, title: "P", body: "B" },
-    { operation: "comment_create", number: 7, body: "本文" },
+    { operation: "pr_update", number: 9, body_file: "b.md" },
+    { operation: "pr_update", number: 9, title: "P", body_file: "b.md" },
+    { operation: "comment_create", number: 7, body_file: "b.md" },
     { operation: "comment_list", number: 7 },
-    { operation: "comment_update", commentId: "101", body: "本文" },
+    { operation: "comment_update", commentId: "101", body_file: "b.md" },
     { operation: "comment_delete", commentId: "101" },
-    { operation: "release_create", tagName: "v1.2.3", title: "t", body: "b", prerelease: false },
-    { operation: "release_create", tagName: "v1.2.3-rc.1", title: "t", body: "b", prerelease: true },
+    { operation: "release_create", tagName: "v1.2.3", title: "t", body_file: "b.md", prerelease: false },
+    { operation: "release_create", tagName: "v1.2.3-rc.1", title: "t", body_file: "b.md", prerelease: true },
     { operation: "release_list" },
     { operation: "release_read", tagName: "v1.2.3" },
     { operation: "release_publish", tagName: "v1.2.3", approvalBasis: "HITL 質問 ID: Q-1、回答の記録参照: Q-1-answer" },
@@ -210,6 +210,9 @@ describe("実行（注入 runner による成功・失敗）", () => {
   });
 
   test("VERIFY 不一致は ok:false（verification-incomplete）を返す", async () => {
+    const worktree = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-verify-"));
+    const bodyFile = path.join(worktree, "body.md");
+    fs.writeFileSync(bodyFile, "B", "utf8");
     const failing = {
       ...deps,
       createRunner: () =>
@@ -222,12 +225,13 @@ describe("実行（注入 runner による成功・失敗）", () => {
     };
     const def = createAgentdevGhToolDefinition(failing);
     const result = await def.execute(
-      { request: { operation: "issue_create", title: "T", body: "B", labels: [] } },
-      makeContext("C:/w"),
+      { request: { operation: "issue_create", title: "T", body_file: bodyFile, labels: [] } },
+      makeContext(worktree),
     );
     const parsed = JSON.parse(result.output) as { ok: boolean; failure: { kind: string } };
     expect(parsed.ok).toBe(false);
     expect(parsed.failure.kind).toBe("verification-incomplete");
+    fs.rmSync(worktree, { recursive: true, force: true });
   });
 
   test("リポジトリ解決不能は config-uninterpretable で fail-closed", async () => {

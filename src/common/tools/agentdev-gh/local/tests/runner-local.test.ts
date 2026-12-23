@@ -13,7 +13,7 @@
 // PR 系操作の role: case 限定、engine 経由の VERIFY 読み戻し。
 
 
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -37,6 +37,22 @@ import type { GhRunnerReply, GhRunnerRequest } from "../../runner.ts";
 function makeIssuesDir(): string {
   return fs.mkdtempSync(path.join(import.meta.dir, "tmp-local-runner-"));
 }
+
+const bodyDirs: string[] = [];
+
+function makeBodyFile(content: string): string {
+  const dir = fs.mkdtempSync(path.join(import.meta.dir, "tmp-local-body-"));
+  const file = path.join(dir, "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  bodyDirs.push(dir);
+  return file;
+}
+
+afterAll(() => {
+  for (const dir of bodyDirs) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 /**
  * 実運用構造（`<repoRoot>/.agentdev/issues/`）の一時 git リポジトリを作成し、
@@ -1197,13 +1213,14 @@ describe("LocalRunner: engine 経由の VERIFY（追跡Issueライフサイク�
     const issuesDir = makeIssuesDir();
     const env = makeEnv(issuesDir);
 
+    const bodyFile = makeBodyFile("## 背景\n\n本文");
     const created = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "様子見の論点",
-      body: "## 背景\n\n本文",
+      body_file: bodyFile,
       labels: [],
       role: "tracking",
-    });
+    }, { cwd: path.dirname(bodyFile) });
     expect(created.ok).toBe(true);
 
     const closed = await runAgentdevGhOperation(env, {
@@ -1248,20 +1265,22 @@ describe("LocalRunner: GitHub 版共通契約 parity（TS-015）", () => {
   test("対象操作の入力・出力構造、状態遷移、成功意味が共通契約を満たす", async () => {
     const issuesDir = makeIssuesDir();
     const env = makeEnv(issuesDir);
+    const issueBodyFile = makeBodyFile("本文");
     const created = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Parity",
-      body: "本文",
+      body_file: issueBodyFile,
       labels: [],
       role: "tracking",
-    });
+    }, { cwd: path.dirname(issueBodyFile) });
     expect(created.ok).toBe(true);
 
+    const commentBodyFile = makeBodyFile("コメント");
     const comment = await runAgentdevGhOperation(env, {
       operation: "comment_create",
       number: 1,
-      body: "コメント",
-    });
+      body_file: commentBodyFile,
+    }, { cwd: path.dirname(commentBodyFile) });
     expect(comment.ok).toBe(true);
     if (!comment.ok || comment.success.operation !== "comment_create") throw new Error("comment_create failed");
     expect(typeof comment.success.commentId).toBe("string");
@@ -1278,11 +1297,12 @@ describe("LocalRunner: GitHub 版共通契約 parity（TS-015）", () => {
     expect(typeof listed.success.comments[0]?.updatedAt).toBe("string");
     expect(typeof listed.success.comments[0]?.url).toBe("string");
 
+    const updatedBodyFile = makeBodyFile("更新コメント");
     const updated = await runAgentdevGhOperation(env, {
       operation: "comment_update",
       commentId: comment.success.commentId,
-      body: "更新コメント",
-    });
+      body_file: updatedBodyFile,
+    }, { cwd: path.dirname(updatedBodyFile) });
     expect(updated.ok).toBe(true);
     const deleted = await runAgentdevGhOperation(env, {
       operation: "comment_delete",
@@ -1315,22 +1335,24 @@ describe("LocalRunner: GitHub 版共通契約 parity（TS-015）", () => {
       expect(listedIssues.success.issues.some((issue) => issue.number === 1)).toBe(true);
     }
 
+    const caseBodyFile = makeBodyFile("## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし");
     const caseCreated = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "Case parity",
-      body: "## Design確定候補\n\n- なし\n\n## Findings / Capture候補\n\n### intake\n\n- なし\n\n### learning\n\n- なし",
+      body_file: caseBodyFile,
       labels: ["feature"],
       role: "case",
-    });
+    }, { cwd: path.dirname(caseBodyFile) });
     expect(caseCreated.ok).toBe(true);
+    const prBodyFile = makeBodyFile("マージ前確認本文");
     const prCreated = await runAgentdevGhOperation(env, {
       operation: "pr_create",
       title: "Parity PR",
-      body: "マージ前確認本文",
+      body_file: prBodyFile,
       base: "main",
       head: "feature/parity",
       number: 2,
-    });
+    }, { cwd: path.dirname(prBodyFile) });
     expect(prCreated.ok).toBe(true);
     const prRead = await runAgentdevGhOperation(env, {
       operation: "pr_read",
@@ -1399,13 +1421,14 @@ describe("LocalRunner: pr_create 対象識別と読戻し照合3項目（A-7 / A
     await setupTwoCases(issuesDir);
     const before1 = readIssueFile(issuesDir, 1);
     const before2 = readIssueFile(issuesDir, 2);
+    const bodyFile = makeBodyFile("本文");
     const result = await runAgentdevGhOperation(makeEnv(issuesDir), {
       operation: "pr_create",
       title: "PR",
-      body: "本文",
+      body_file: bodyFile,
       base: "main",
       head: "feature/x",
-    });
+    }, { cwd: path.dirname(bodyFile) });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.failure.kind).toBe("invalid-input");
@@ -1419,14 +1442,15 @@ describe("LocalRunner: pr_create 対象識別と読戻し照合3項目（A-7 / A
   test("engine 経由: Case B が最新でも対象識別付き pr_create は Case A を対象に VERIFY を通過する（誤対象シナリオ・TS-001）", async () => {
     const issuesDir = makeIssuesDir();
     await setupTwoCases(issuesDir);
+    const bodyFile = makeBodyFile("A へのマージ前確認本文");
     const result = await runAgentdevGhOperation(makeEnv(issuesDir), {
       operation: "pr_create",
       title: "Case A の PR",
-      body: "A へのマージ前確認本文",
+      body_file: bodyFile,
       base: "main",
       head: "feature/a",
       number: 1,
-    });
+    }, { cwd: path.dirname(bodyFile) });
     expect(result.ok).toBe(true);
     expect(readIssueFile(issuesDir, 1)).toContain("### PR title: Case A の PR");
     expect(readIssueFile(issuesDir, 1)).toContain("### PR base: main");
@@ -1511,13 +1535,17 @@ describe("LocalRunner: Release 操作（GitHub 接続専用例外）", () => {
   test("Release 3操作はローカル環境では副作用を実行せず operation-failed を返す", async () => {
     const issuesDir = makeIssuesDir();
     const env = makeEnv(issuesDir);
-    const requests: unknown[] = [
-      { operation: "release_create", tagName: "v1.2.3", title: "t", body: "b", prerelease: false },
-      { operation: "release_list" },
-      { operation: "release_read", tagName: "v1.2.3" },
+    const releaseBodyFile = makeBodyFile("b");
+    const requests: { request: unknown; deps?: { cwd: string } }[] = [
+      {
+        request: { operation: "release_create", tagName: "v1.2.3", title: "t", body_file: releaseBodyFile, prerelease: false },
+        deps: { cwd: path.dirname(releaseBodyFile) },
+      },
+      { request: { operation: "release_list" } },
+      { request: { operation: "release_read", tagName: "v1.2.3" } },
     ];
-    for (const request of requests) {
-      const result = await runAgentdevGhOperation(env, request);
+    for (const { request, deps } of requests) {
+      const result = await runAgentdevGhOperation(env, request, deps);
       expect(result.ok).toBe(false);
       if (!result.ok) {
         expect(result.failure.kind).toBe("operation-failed");
@@ -1547,13 +1575,14 @@ describe("LocalRunner: issue_close の終了前提検証（TS-007・role は fro
 
   async function createCaseIssue(issuesDir: string, fixture: { io: CloseAcceptanceIo }): Promise<GhToolEnv> {
     const { env } = makeCaseEnv(issuesDir, fixture);
+    const bodyFile = makeBodyFile(CASE_REQUIRED_BODY);
     const created = await runAgentdevGhOperation(env, {
       operation: "issue_create",
       title: "TS-007 ローカルCase Issue",
-      body: CASE_REQUIRED_BODY,
+      body_file: bodyFile,
       labels: ["feature"],
       role: "case",
-    }, { closeAcceptanceIo: fixture.io });
+    }, { closeAcceptanceIo: fixture.io, cwd: path.dirname(bodyFile) });
     expect(created.ok).toBe(true);
     const runner = createLocalRunner({ issuesDir, now: () => clock, closeAcceptanceIo: fixture.io });
     await advanceCaseToReview(runner, 1);
@@ -1716,13 +1745,14 @@ describe("LocalRunner: issue_close の終了前提検証（TS-007・role は fro
       trackingRunner,
     );
     if (!trackingEnvResult.ok) throw new Error("env build failed");
+    const trackingBodyFile = makeBodyFile("本文");
     const trackingCreated = await runAgentdevGhOperation(trackingEnvResult.env, {
       operation: "issue_create",
       title: "TS-007 追跡Issue",
-      body: "本文",
+      body_file: trackingBodyFile,
       labels: [],
       role: "tracking",
-    }, { closeAcceptanceIo: trackingFixture.io });
+    }, { closeAcceptanceIo: trackingFixture.io, cwd: path.dirname(trackingBodyFile) });
     expect(trackingCreated.ok).toBe(true);
     const trackingClosed = await runAgentdevGhOperation(trackingEnvResult.env, {
       operation: "issue_close",

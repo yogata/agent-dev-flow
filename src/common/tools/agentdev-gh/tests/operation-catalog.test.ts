@@ -54,7 +54,7 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
   test("必須欠落を missing-field で検出する（宣言順の最初の欠落）", () => {
     const outcome = validateOperationInput("issue_create", {
       operation: "issue_create",
-      body: "B",
+      body_file: "b.md",
       labels: [],
     });
     expect(outcome?.error.code).toBe("missing-field");
@@ -68,18 +68,28 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
     const create = validateOperationInput("comment_create", {
       operation: "comment_create",
       number: 1,
-      body: value,
+      body_file: value,
     });
     expect(create?.error.code).toBe("invalid-field");
-    expect(create?.error.field).toBe("body");
+    expect(create?.error.field).toBe("body_file");
   });
 
-  test("string 型（空文字列許容）は空の body を受理する（pr_create・release_create・pr_update の契約）", () => {
+  test.each([
+    ["pr_create", { operation: "pr_create", title: "T", body_file: "", base: "main", head: "x" }],
+    ["release_create", { operation: "release_create", tagName: "v1.2.3", title: "T", body_file: "", prerelease: false }],
+    ["pr_update", { operation: "pr_update", number: 1, body_file: "" }],
+  ])("%s は空文字列の body_file を invalid-field で拒否する（本文の空許容はファイル内容の水準）", (_label, request) => {
+    const outcome = validateOperationInput(_label, request);
+    expect(outcome?.error.code).toBe("invalid-field");
+    expect(outcome?.error.field).toBe("body_file");
+  });
+
+  test("非空文字列の body_file は受理する（pr_create・release_create・pr_update の契約）", () => {
     expect(
       validateOperationInput("pr_create", {
         operation: "pr_create",
         title: "T",
-        body: "",
+        body_file: "b.md",
         base: "main",
         head: "x",
       }),
@@ -89,7 +99,7 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
         operation: "release_create",
         tagName: "v1.2.3",
         title: "T",
-        body: "",
+        body_file: "b.md",
         prerelease: false,
       }),
     ).toBeNull();
@@ -104,7 +114,7 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
     const outcome = validateOperationInput("pr_create", {
       operation: "pr_create",
       title: "T",
-      body: "B",
+      body_file: "b.md",
       base: "main",
       head: "x",
       number: value,
@@ -117,7 +127,7 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
     const outcome = validateOperationInput("issue_create", {
       operation: "issue_create",
       title: "T",
-      body: "B",
+      body_file: "b.md",
       labels: ["a", 7],
     });
     expect(outcome?.error.code).toBe("invalid-field");
@@ -129,7 +139,7 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
       operation: "release_create",
       tagName: "v",
       title: "t",
-      body: "b",
+      body_file: "b.md",
       prerelease: "yes",
     });
     expect(outcome?.error.code).toBe("invalid-field");

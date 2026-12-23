@@ -40,6 +40,16 @@ afterEach(() => {
   createdTempDirs.clear();
 });
 
+function makeBodyFile(content: string): string {
+  const file = path.join(makeTempDir(), "body.md");
+  fs.writeFileSync(file, content, "utf8");
+  return file;
+}
+
+function bodyFileDeps(bodyFile: string): { cwd: string } {
+  return { cwd: path.dirname(bodyFile) };
+}
+
 function fakeExec(
   handler: (call: ExecCall) => {
     status: number | null;
@@ -1047,11 +1057,12 @@ async function runOp(
   exec: GhExec,
   tempDir: string,
   request: unknown,
+  deps: { cwd?: string } = {},
 ): Promise<ReturnType<typeof runAgentdevGhOperation>> {
   const runner = createCliRunner({ repo: "owner/repo", tempDir, exec });
   const env = buildGhToolEnv({ repo: "owner/repo" }, { tempDir: () => tempDir }, runner);
   if (!env.ok) throw new Error("env build failed");
-  return runAgentdevGhOperation(env.env, request);
+  return runAgentdevGhOperation(env.env, request, deps);
 }
 
 function trackingIssue(overrides: Partial<StubIssue> = {}): StubIssue {
@@ -1107,11 +1118,12 @@ describe("CliRunner + engine: issue_update の追跡軸保持（部分更新不�
   test("(c) body のみ更新で role と通常ラベルが保持される", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({ issues: [trackingIssue()] });
+    const bodyFile = makeBodyFile("更新本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "issue_update",
       number: 8,
-      body: "更新本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     const read = await runOp(stub.exec, tempDir, { operation: "issue_read", number: 8 });
     expect(read.ok).toBe(true);
@@ -1521,11 +1533,12 @@ describe("CliRunner + engine: pr_update と pr_read（TS-010 / TS-011）", () =>
   test("(b) body のみ更新: 未指定の title は保持される", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({ prs: [stubPr()] });
+    const bodyFile = makeBodyFile("新本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "pr_update",
       number: 9,
-      body: "新本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     const read = await runOp(stub.exec, tempDir, { operation: "pr_read", number: 9 });
     expect(read.ok).toBe(true);
@@ -1539,12 +1552,13 @@ describe("CliRunner + engine: pr_update と pr_read（TS-010 / TS-011）", () =>
   test("(c) title と body の両方を更新すると両方が反映される", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({ prs: [stubPr()] });
+    const bodyFile = makeBodyFile("新本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "pr_update",
       number: 9,
       title: "新タイトル",
-      body: "新本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     const read = await runOp(stub.exec, tempDir, { operation: "pr_read", number: 9 });
     expect(read.ok).toBe(true);
@@ -1595,14 +1609,15 @@ describe("CliRunner + engine: pr_create 読戻し照合3項目（base・head・b
   }
 
   async function createPr(exec: GhExec, tempDir: string): Promise<ReturnType<typeof runAgentdevGhOperation>> {
+    const bodyFile = makeBodyFile("PR 本文");
     return runOp(exec, tempDir, {
       operation: "pr_create",
       title: "P",
-      body: "PR 本文",
+      body_file: bodyFile,
       base: "main",
       head: "feature/x",
       number: 7,
-    });
+    }, bodyFileDeps(bodyFile));
   }
 
   test("3項目すべて一致（head は短縮形式送信 → owner:branch 読戻し）で成功する（偽陰性なし）", async () => {
@@ -1616,14 +1631,15 @@ describe("CliRunner + engine: pr_create 読戻し照合3項目（base・head・b
   test("head を owner:branch 完全形式で送信しても正規化で成功する（物理表現の偽陽性なし）", async () => {
     const tempDir = makeTempDir();
     const stub = stubWithTamper(() => {});
+    const bodyFile = makeBodyFile("PR 本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "pr_create",
       title: "P",
-      body: "PR 本文",
+      body_file: bodyFile,
       base: "main",
       head: "owner:feature/x",
       number: 7,
-    });
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
@@ -1749,11 +1765,12 @@ describe("CliRunner + engine: Comment CRUD（TS-012 / TS-014）", () => {
         { number: 7, title: "T", body: "B", state: "closed", state_reason: "completed", labels: [] },
       ],
     });
+    const bodyFile = makeBodyFile("追加コメント");
     const result = await runOp(stub.exec, tempDir, {
       operation: "comment_create",
       number: 7,
-      body: "追加コメント",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     if (result.ok && result.success.operation === "comment_create") {
       expect(result.success.commentId).toBe("1");
@@ -1769,11 +1786,12 @@ describe("CliRunner + engine: Comment CRUD（TS-012 / TS-014）", () => {
         { id: 101, number: 7, body: "元本文", created_at: "2026-09-08T00:00:00Z", updated_at: "2026-09-08T00:00:00Z" },
       ],
     });
+    const bodyFile = makeBodyFile("本文修正");
     const result = await runOp(stub.exec, tempDir, {
       operation: "comment_update",
       commentId: "101",
-      body: "本文修正",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     expect(stub.comments[0]?.body).toBe("本文修正");
     expect(
@@ -1802,18 +1820,20 @@ describe("CliRunner + engine: Comment CRUD（TS-012 / TS-014）", () => {
   test("Comment WRITE 成功後に読み戻し（comment_list）のみ失敗する場合は verification-incomplete", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({ issues: [trackingIssue({ number: 7 })] });
+    const bodyFile = makeBodyFile("本文");
     const created = await runOp(stub.exec, tempDir, {
       operation: "comment_create",
       number: 7,
-      body: "本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(created.ok).toBe(true);
     stub.failCommentsList = true;
+    const secondBodyFile = makeBodyFile("本文2");
     const second = await runOp(stub.exec, tempDir, {
       operation: "comment_create",
       number: 7,
-      body: "本文2",
-    });
+      body_file: secondBodyFile,
+    }, bodyFileDeps(secondBodyFile));
     expect(second.ok).toBe(false);
     if (!second.ok) expect(second.failure.kind).toBe("verification-incomplete");
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -1822,11 +1842,12 @@ describe("CliRunner + engine: Comment CRUD（TS-012 / TS-014）", () => {
   test("存在しない commentId への comment_update は operation-failed（invalid-input とならない）", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const bodyFile = makeBodyFile("本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "comment_update",
       commentId: "999",
-      body: "本文",
-    });
+      body_file: bodyFile,
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.failure.kind).toBe("operation-failed");
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -1871,13 +1892,14 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
   test("release_create は常に draft: true を GitHub API へ投入し読み戻しで draft と prerelease を確認する", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const bodyFile = makeBodyFile("リリースノート本文");
     const result = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v4.0.0-rc.1",
       title: "v4.0.0-rc.1",
-      body: "リリースノート本文",
+      body_file: bodyFile,
       prerelease: true,
-    });
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(true);
     const created = stub.patches.find((p) => p.path === "repos/owner/repo/releases");
     expect(created).toBeDefined();
@@ -1909,13 +1931,14 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
       }
       return r;
     };
+    const bodyFile = makeBodyFile("b");
     const result = await runOp(unwrappedExec, tempDir, {
       operation: "release_create",
       tagName: "v1.2.3",
       title: "t",
-      body: "b",
+      body_file: bodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(bodyFile));
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.failure.kind).toBe("verification-incomplete");
@@ -1981,21 +2004,23 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
   test("同一タグへの release_create 再試行（既存 Release 重複）は operation-failed", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const firstBodyFile = makeBodyFile("b");
     const first = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v1.2.3",
       title: "t",
-      body: "b",
+      body_file: firstBodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(firstBodyFile));
     expect(first.ok).toBe(true);
+    const duplicateBodyFile = makeBodyFile("b");
     const duplicate = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v1.2.3",
       title: "t",
-      body: "b",
+      body_file: duplicateBodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(duplicateBodyFile));
     expect(duplicate.ok).toBe(false);
     if (!duplicate.ok) expect(duplicate.failure.kind).toBe("operation-failed");
     expect(stub.releases).toHaveLength(1);
@@ -2005,13 +2030,14 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
   test("release_publish は draft Release の解除と読み戻し（draft=false・publishedAt）を確認する", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const bodyFile = makeBodyFile("リリースノート");
     const created = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v5.1.5",
       title: "v5.1.5",
-      body: "リリースノート",
+      body_file: bodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(bodyFile));
     expect(created.ok).toBe(true);
     const publish = await runOp(stub.exec, tempDir, {
       operation: "release_publish",
@@ -2065,21 +2091,23 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
   test("release_publish の副作用は対象 Release の draft 解除に限られ、他の Release と RC タグの prerelease は不変", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const rcBodyFile = makeBodyFile("rc 本文");
     const createRc = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v6.0.0-rc.1",
       title: "v6.0.0-rc.1",
-      body: "rc 本文",
+      body_file: rcBodyFile,
       prerelease: true,
-    });
+    }, bodyFileDeps(rcBodyFile));
     expect(createRc.ok).toBe(true);
+    const targetBodyFile = makeBodyFile("対象本文");
     const target = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v5.1.6",
       title: "v5.1.6",
-      body: "対象本文",
+      body_file: targetBodyFile,
       prerelease: false,
-    });
+    }, bodyFileDeps(targetBodyFile));
     expect(target.ok).toBe(true);
     const before = await runOp(stub.exec, tempDir, { operation: "release_list" });
     expect(before.ok).toBe(true);
@@ -2143,13 +2171,14 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
   test("release_publish の対象が RC（prerelease=true）の場合も draft 解除のみで prerelease は維持される", async () => {
     const tempDir = makeTempDir();
     const stub = githubStub({});
+    const rcBodyFile = makeBodyFile("rc 本文");
     const created = await runOp(stub.exec, tempDir, {
       operation: "release_create",
       tagName: "v6.0.0-rc.1",
       title: "v6.0.0-rc.1",
-      body: "rc 本文",
+      body_file: rcBodyFile,
       prerelease: true,
-    });
+    }, bodyFileDeps(rcBodyFile));
     expect(created.ok).toBe(true);
     const publish = await runOp(stub.exec, tempDir, {
       operation: "release_publish",
