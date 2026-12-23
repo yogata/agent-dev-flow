@@ -35,7 +35,7 @@ case-ready workflow の実装本体である。Definition 確定境界として�
 
 | STEP | 名称 | 合否契約 |
 |---|---|---|
-| STEP-1 | 設計PR受入 | 3 検査（忠実性・整合性・品質）の pass と必須受け入れ義務の欠落・縮小・反転非検出、acceptance_gates 前置確認と merge 前 isDraft 確認を merge 条件とし、人間に留保された判断の新規確定が不要な場合に設計PRを自動 merge する。HITL・CI 失敗・Draft 状態・義務逸脱検出は停止 |
+| STEP-1 | 設計PR受入 | 3 検査（忠実性・整合性・品質）の pass と必須受け入れ義務の欠落・縮小・反転非検出、acceptance_gates 前置確認と merge 前 isDraft 確認、設計PRの CI 検査結果の確認（`agentdev_gh` の pr_read。失敗がある場合は統合せず、検査なしは失敗として扱わない）を merge 条件とし、人間に留保された判断の新規確定が不要な場合に設計PRを自動 merge する。HITL・CI 失敗・Draft 状態・義務逸脱検出は停止 |
 | STEP-2 | canonical 再取得 | merge 後に canonical Definition を再取得し、traceability check を機械実行する。missing-design または policy 不正時は case-open へ差し戻し、ready へ遷移させない |
 | STEP-3 | Decision 受理評価 | frontmatter の関連REQ宣言（related_reqs）に含まれ status が proposed の Decision を評価対象とする（特定は正規情報源のみを用い、本文の意味推測で補完しない）。正規契約からの導出で accepted 遷移する（`agentdev-decision-file-manager` へ委譲。重複する状態遷移・承認記録を生成しない）。受理評価の判定結果は Root Case 本文の execution contract（関連 Decision の受理状態）に反映し、再開点の永続状態とする。受理不能または判断情報が不足する場合は proposed 維持で ready 不遷移、0 件は継続 |
 | STEP-4 | execution contract 確定 | Root Case 本文へ確定済み（本節の要点に従う） |
@@ -46,7 +46,7 @@ case-ready workflow の実装本体である。Definition 確定境界として�
 ### STEP 間の依存と分岐
 
 - **実変更なし分岐（STEP-1）**: 設計PR不在時は現行 main を canonical Definition とし、空の設計PRを作成しない
-- **CI 失敗分岐（STEP-1）**: CI / 品質検査失敗時は ready へ遷移せず、既存 PR を保持して停止する（修復後に再実行）
+- **CI 失敗分岐（STEP-1）**: 設計PRの CI 検査結果は `agentdev_gh` の pr_read で確認し、失敗がある場合は ready へ遷移せず、既存 PR を保持して停止する（修復後に再実行）。検査なしは失敗として扱わない
 - **Draft 状態分岐（STEP-1）**: merge 前に pr_read の isDraft を確認し、true は pr_merge を実行せず blocked 停止する。GitHub Draft PR の merge は正規 lifecycle 外であり、draft 解除（ready 化）の自動実行と raw gh WRITE による復旧は存在しない。操作カタログへ draft 解除操作を追加しない
 - **Epic 分岐（STEP-5）**: Standard 確定時は Child Issue を作成しない
 - **冪等分岐（全体）**: 再実行時、merge 済み Definition、既存 Child Issue、既存 Wave / 依存構造、Decision 受理記録を再利用し、不足分だけを処理する

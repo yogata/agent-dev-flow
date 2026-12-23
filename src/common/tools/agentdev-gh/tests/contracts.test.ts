@@ -1,15 +1,15 @@
 //
 // 操作契約の契約テスト。
 //
-// Design custom-tool-contracts.md が所有する対象操作の境界（20操作カタログ）と、
+// Design custom-tool-contracts.md が所有する対象操作の境界（22操作カタログ）と、
 // 操作カタログの契約整合（副作用分類、継続契約）を完全列挙で固定する。
-// 対象外 GitHub 機能（Issue 削除、PR close/reopen、review、inline review comment、
+// 対象外 GitHub 機能（Issue 削除、PR reopen、review、inline review comment、
 // assignee、milestone、Projects、lock/unlock、pin/unpin、Release 公開モード付き作成、
 // Release 更新・削除等）の追加は列挙固定によって検出される。廃止済みの
 // issue_comment（二重モード操作）も禁止対象として固定する。release_publish は
 // カタログ内の正規公開操作であり、禁止対象（forbidden リスト）は
 // release_update・release_delete を固定する。公開モード付き作成（公開相当の
-// 作成要求）はカタログ外の対象外 GitHub 機能として扱われ、20操作完全列挙と
+// 作成要求）はカタログ外の対象外 GitHub 機能として扱われ、22操作完全列挙と
 // release_create の公開相当フィールド拒否テストが非包含を検出する。
 //
 
@@ -35,7 +35,7 @@ import {
 import { AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA } from "../public-schema.ts";
 
 describe("操作カタログ（Design 対象操作との一致）", () => {
-  test("20操作カタログを完全列挙で固定する", () => {
+  test("22操作カタログを完全列挙で固定する", () => {
     expect([...GH_TOOL_OPERATIONS]).toEqual([
       "issue_create",
       "issue_read",
@@ -47,6 +47,8 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
       "pr_changed_files",
       "pr_mergeable",
       "pr_update",
+      "pr_close",
+      "pr_list",
       "issue_list",
       "issue_reopen",
       "comment_create",
@@ -60,7 +62,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     ]);
   });
 
-  test("20操作カタログは Comment 4操作と pr_update と Release 4操作を含む", () => {
+  test("22操作カタログは Comment 4操作と pr_update と Release 4操作を含む", () => {
     const catalog = new Set(GH_TOOL_OPERATIONS);
     for (const op of [
       "comment_create",
@@ -77,11 +79,10 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
-  test("対象外操作（削除・review・管理系 GitHub 機能・廃止済み issue_comment・Release 更新・削除・公開モード付き作成）はカタログへ追加されていない", () => {
+  test("対象外操作（削除・review・管理系 GitHub 機能・廃止済み issue_comment・Release 更新・削除・公開モード付き作成・pr_reopen・pr_update の base 変更）はカタログへ追加されていない", () => {
     const catalog = new Set<string>(GH_TOOL_OPERATIONS);
     const forbidden = [
       "issue_delete",
-      "pr_close",
       "pr_reopen",
       "pr_review",
       "pr_review_comment",
@@ -170,6 +171,14 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     expect(kindOf("comment_delete")).toBe("side-effect");
     expect(kindOf("comment_list")).toBe("read-only");
     expect(kindOf("pr_update")).toBe("side-effect");
+  });
+
+  test("pr_close は side-effect（読み戻し必須の WRITE）、pr_list は read-only、reopen 操作はカタログに存在しない", () => {
+    const entryOf = (op: string) =>
+      GH_TOOL_OPERATION_CATALOG.find((e) => e.operation === op);
+    expect(entryOf("pr_close")?.kind).toBe("side-effect");
+    expect(entryOf("pr_list")?.kind).toBe("read-only");
+    expect(new Set<string>(GH_TOOL_OPERATIONS).has("pr_reopen")).toBe(false);
   });
 
   test("Release 草稿作成は side-effect、Release 一覧読取・読み戻しは read-only、公開は side-effect", () => {

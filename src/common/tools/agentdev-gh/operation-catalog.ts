@@ -99,7 +99,7 @@ const nonRecordFor = (operation: string, field: string): NonRecordOutcome => ({
 });
 
 /**
- * 操作定義の単一原本テーブル（20操作。Design 対象操作の境界の機械可読配置）。
+ * 操作定義の単一原本テーブル（22操作。Design 対象操作の境界の機械可読配置）。
  * 操作の追加・削除・入力契約の変更は本テーブルのみを更新する。
  */
 export const GH_TOOL_OPERATION_DEFINITIONS = [
@@ -197,6 +197,22 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
       f("body_file", false, "nonempty-string"),
     ],
     nonRecord: nonRecordFor("pr_update", "number"),
+  },
+  {
+    operation: "pr_close",
+    kind: "side-effect",
+    fields: [f("number", true, "positive-int")],
+    nonRecord: nonRecordFor("pr_close", "number"),
+  },
+  {
+    operation: "pr_list",
+    kind: "read-only",
+    fields: [
+      f("state", false, "enum", ["open", "closed"]),
+      f("labels", false, "string-array"),
+      f("search", false, "nonempty-string"),
+    ],
+    nonRecord: nonRecordFor("pr_list", "operation"),
   },
   // 追跡Issue操作
   {

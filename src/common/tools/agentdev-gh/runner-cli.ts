@@ -35,6 +35,7 @@ import type {
   GhRunnerReply,
   GhRunnerRequest,
 } from "./runner.ts";
+import type { CiCheckItem } from "./contracts.ts";
 import {
   buildTrackingLabels,
   deriveCloseReason,
@@ -135,6 +136,34 @@ function positiveIssueNumber(v: unknown): number | null {
   return typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
 }
 
+/**
+ * gh pr view の statusCheckRollup 要素（CheckRun / StatusContext）を CI 検査結果の
+ * 正規化へ写像する。GitHub の状態を取りこぼさないため、完了前の検査は保留へ、
+ * 判定不能・未知の結論値は失敗へ写像する（fail-closed。NEUTRAL・SKIPPED は
+ * GitHub の成功扱いに従う）。要素から検査名（name / context）を取得できない
+ * 場合のみ null（runner の構造化失敗）を返す。
+ */
+function normalizeCiCheckEntry(entry: Record<string, unknown>): CiCheckItem | null {
+  const typename = str(entry.__typename);
+  const name = typename === "StatusContext" ? str(entry.context) : str(entry.name);
+  if (name === null) return null;
+  if (typename === "CheckRun") {
+    const status = str(entry.status);
+    if (status !== null && status.toUpperCase() !== "COMPLETED") {
+      return { name, conclusion: "pending" };
+    }
+    const conclusion = (str(entry.conclusion) ?? "").toUpperCase();
+    if (conclusion === "SUCCESS" || conclusion === "NEUTRAL" || conclusion === "SKIPPED") {
+      return { name, conclusion: "success" };
+    }
+    return { name, conclusion: "failure" };
+  }
+  const state = (str(entry.state) ?? "").toUpperCase();
+  if (state === "SUCCESS") return { name, conclusion: "success" };
+  if (state === "EXPECTED" || state === "PENDING") return { name, conclusion: "pending" };
+  return { name, conclusion: "failure" };
+}
+
 /** GitHub 実装の GhRunner。 */
 export class CliRunner implements GhRunner {
   private readonly repo: string;
@@ -179,6 +208,10 @@ export class CliRunner implements GhRunner {
         return this.prMerge(request.args);
       case "pr_update":
         return this.prUpdate(request.args);
+      case "pr_close":
+        return this.prClose(request.args);
+      case "pr_list":
+        return this.prList(request.args);
       case "comment_create":
         return this.commentCreate(request.args);
       case "comment_list":
@@ -503,9 +536,14 @@ export class CliRunner implements GhRunner {
     });
   }
 
-  /** search/issues の q 値。repo と is:issue で対象を限定し、state と label は既存のサーバ側絞り込み写像を qualifier へ写像する（search 推送要件は traceability sidecar を参照）。 */
-  private searchIssuesQuery(search: string, state: string, labels: readonly string[]): string {
-    const parts = [`repo:${this.repo}`, "is:issue"];
+  /** search/issues の q 値。repo と対象種別（is:issue / is:pr）で対象を限定し、state と label は既存のサーバ側絞り込み写像を qualifier へ写像する（search 推送要件は traceability sidecar を参照）。 */
+  private searchIssuesQuery(
+    search: string,
+    state: string,
+    labels: readonly string[],
+    isQualifier: "is:issue" | "is:pr" = "is:issue",
+  ): string {
+    const parts = [`repo:${this.repo}`, isQualifier];
     if (state !== "all") parts.push(`state:${state}`);
     parts.push(search, "in:title");
     for (const label of labels) {
@@ -655,6 +693,7 @@ export class CliRunner implements GhRunner {
   /**
    * `gh pr view --json` を使う読み取り（pr_read / pr_mergeable）。mergeable は時間変動値のため単一読取の正規化結果を返す。isDraft は GitHub Draft 状態の観測値（設計PRの状態契約条項）。
    * base・head・createBody は pr_create の読戻し照合（VERIFY）に必要な取得情報であり、runner 実装が取得する（Design「対象操作の境界」節の pr_create 読戻し照合条項）。head は GitHub の物理表現（短縮形式 / owner:branch）をそのまま返し、正規化は照合側が行う。
+   * statusCheckRollup は pr_read の CI 検査結果（正規化一覧）として返す。集約は spec 側が一覧から決定的に導出する。
    */
   private prView(args: Record<string, unknown>): GhRunnerReply {
     const number = this.requireNumber(args);
@@ -666,7 +705,7 @@ export class CliRunner implements GhRunner {
       "--repo",
       this.repo,
       "--json",
-      "number,title,body,state,mergeable,isDraft,baseRefName,headRefName,headRepositoryOwner,mergeCommit",
+      "number,title,body,state,mergeable,isDraft,baseRefName,headRefName,headRepositoryOwner,mergeCommit,statusCheckRollup",
     ]);
     if (!r.ok) return r;
     if (!isRecord(r.payload)) {
@@ -694,6 +733,21 @@ export class CliRunner implements GhRunner {
     if (base === null || head === null) {
       return this.fail("pr view reply missing baseRefName/headRefName", 0);
     }
+    const rollup = rec.statusCheckRollup;
+    if (!Array.isArray(rollup)) {
+      return this.fail("pr view reply missing statusCheckRollup array", 0);
+    }
+    const checks: CiCheckItem[] = [];
+    for (const entry of rollup) {
+      if (!isRecord(entry)) {
+        return this.fail("statusCheckRollup entry is not an object", 0);
+      }
+      const normalized = normalizeCiCheckEntry(entry);
+      if (normalized === null) {
+        return this.fail("statusCheckRollup entry missing check name/context", 0);
+      }
+      checks.push(normalized);
+    }
     return {
       ok: true,
       payload: {
@@ -706,6 +760,7 @@ export class CliRunner implements GhRunner {
         base,
         head,
         createBody: body,
+        checks,
         ...(mergeCommit !== null && mergeCommit.length > 0 ? { mergeCommit } : {}),
       },
     };
@@ -725,6 +780,88 @@ export class CliRunner implements GhRunner {
       }
       return { ok: true, payload: { number, url } };
     });
+  }
+
+  private prClose(args: Record<string, unknown>): GhRunnerReply {
+    const number = this.requireNumber(args);
+    if (number === null) return this.fail("pr_close requires number", 0, "invalid-input");
+    // 統合せずに閉じる: PATCH は state の変更のみを含み、merge を誘発しない。
+    const body: Record<string, unknown> = { state: "closed" };
+    return this.apiWithInput("PATCH", `repos/${this.repo}/pulls/${number}`, body, (rec) => {
+      const state = normalizePrState(rec.state);
+      if (state !== "closed") {
+        return this.fail("pr close reply is not closed", 0);
+      }
+      return { ok: true, payload: { number, state: "closed" } };
+    });
+  }
+
+  private prList(args: Record<string, unknown>): GhRunnerReply {
+    const state = args.state === "open" || args.state === "closed" ? args.state : null;
+    const labels =
+      Array.isArray(args.labels)
+        ? args.labels.filter((l): l is string => typeof l === "string")
+        : [];
+    const search = typeof args.search === "string" && args.search.length > 0 ? args.search : null;
+
+    // フィルタ可能な軸はサーバ側絞り込みクエリへ推送する（issue_list と同一の規律）。
+    const serverState = state ?? "all";
+    const searchQuery = search === null
+      ? null
+      : this.searchIssuesQuery(search, serverState, labels, "is:pr");
+    let query = searchQuery === null
+      ? `repos/${this.repo}/pulls?state=${serverState}&per_page=${LIST_PER_PAGE}`
+      : `search/issues?q=${encodeURIComponent(searchQuery)}&per_page=${LIST_PER_PAGE}`;
+    if (searchQuery === null && labels.length > 0) {
+      query += `&labels=${labels.map((l) => encodeURIComponent(l)).join(",")}`;
+    }
+
+    const collected: Record<string, unknown>[] = [];
+    for (let page = 1; page <= LIST_MAX_PAGES; page++) {
+      const r = this.apiGetAny(`${query}&page=${page}`, (payload) => {
+        const list = searchQuery === null ? payload : this.searchItemsFrom(payload);
+        if (!Array.isArray(list)) {
+          return this.fail(
+            searchQuery === null ? "pulls list reply is not an array" : "pr search reply has no items array",
+            0,
+          );
+        }
+        return { ok: true, payload: list };
+      });
+      if (!r.ok) return r;
+      const list = r.payload as unknown[];
+      collected.push(...(list.filter((e) => isRecord(e)) as Record<string, unknown>[]));
+      if (list.length < LIST_PER_PAGE) break;
+      if (page === LIST_MAX_PAGES) {
+        return this.fail(
+          `pr_list reached the safety page limit (${LIST_MAX_PAGES} pages of ${LIST_PER_PAGE}); ` +
+            "narrow the filters (state, labels, search) and retry",
+          0,
+          "operation-failed",
+        );
+      }
+    }
+
+    const pullRequests: Record<string, unknown>[] = [];
+    for (const rec of collected) {
+      const number = positiveIssueNumber(rec.number);
+      const title = str(rec.title);
+      const url = str(rec.html_url);
+      if (number === null || title === null || url === null) continue;
+      // GitHub の closed 絞り込みは統合済みを含む物理写像。merged_at を正の
+      // 識別子として正規化し、merged を取りこぼさない。
+      const mergedAt = str(rec.merged_at);
+      const prState = mergedAt !== null ? "merged" : normalizePrState(rec.state);
+      if (prState === null) continue;
+      const entryLabels = this.labelNames(rec) ?? [];
+      pullRequests.push({ number, title, url, state: prState, labels: entryLabels });
+    }
+    pullRequests.sort((a, b) => {
+      const an = a.number as number;
+      const bn = b.number as number;
+      return an - bn;
+    });
+    return { ok: true, payload: { pullRequests } };
   }
 
   private prChangedFiles(args: Record<string, unknown>): GhRunnerReply {

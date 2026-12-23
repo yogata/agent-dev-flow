@@ -9,6 +9,8 @@ implementation:
 verification:
   src/opencode/plugins/agentdev-gh-tool/tests/plugin.test.ts:
     - REQ-011-028
+    - REQ-011-036
+    - REQ-011-037
     - REQ-052-013
     - REQ-114-010
     - REQ-134-001

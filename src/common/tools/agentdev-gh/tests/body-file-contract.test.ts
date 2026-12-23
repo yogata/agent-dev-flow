@@ -484,6 +484,7 @@ describe("本文契約: 読み取り操作の出力先（TS-008 相当）", () =
             state: "open",
             mergeable: "MERGEABLE",
             isDraft: false,
+            checks: [],
           },
         };
       }

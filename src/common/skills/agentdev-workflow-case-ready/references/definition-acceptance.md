@@ -11,7 +11,7 @@
 
 1. **忠実性確認**: req-define での最新合意内容（req_draft の合意済み内容〔agreed_items、operation_units、realization_actions、受入条件〕。case-revise 由来の再合意があれば反映後の内容を照合基準とする）と設計PRの変更内容を突合する。判断方法は閉じた意味評価（事実・判断基準・結果空間〔忠実/非忠実〕を評価前に限定）とし、人間に留保された判断を新規に確定しない
 2. **整合性検査**: REQ / Decision / Design の相互整合と frontmatter 整合を確認する。決定的検証は `agentdev-artifact-validation` の公開検証契約へ委譲する
-3. **品質検査**: 設計PRの CI 結果とリポジトリの品質検査結果を確認する。merge 直前には、branch HEAD（origin/main 取り込み済み）の状態で変更を伴う docs ファイル群の frontmatter `updated` を再実測し、設計PR 差分と一致することを確認してから merge する。再実測を省略した merge を行わず、未 commit 変更が残る working tree での代替実測も行わない。再実測対象範囲の特定手順は `agentdev-workflow-case-open` references `definition-pr-and-idempotency.md`「frontmatter updated 再実測の対象範囲の特定」節に従う
+3. **品質検査**: 設計PRの CI 検査結果を `agentdev_gh` の pr_read で確認する。失敗がある場合は設計PRを統合せず、検査なし（一覧は空、集約は none）は失敗として扱わない。あわせてリポジトリの品質検査結果を確認する。merge 直前には、branch HEAD（origin/main 取り込み済み）の状態で変更を伴う docs ファイル群の frontmatter `updated` を再実測し、設計PR 差分と一致することを確認してから merge する。再実測を省略した merge を行わず、未 commit 変更が残る working tree での代替実測も行わない。再実測対象範囲の特定手順は `agentdev-workflow-case-open` references `definition-pr-and-idempotency.md`「frontmatter updated 再実測の対象範囲の特定」節に従う
 
 ### 必須受け入れ義務の照合と merge 抑止（忠実性確認の必須要素）
 

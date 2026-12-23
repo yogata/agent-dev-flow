@@ -685,6 +685,14 @@ export class LocalRunner implements GhRunner {
     );
   }
 
+  // pr_close と pr_list の Local 実装（Pull Request 単位の閉じと一覧）は後続の
+  // 実行単位が担う。Local 版が実装しない操作要求は成功を返さず構造化失敗で応答する。
+  private prOperationUnsupported(operation: GhToolOperation): GhRunnerReply {
+    return this.fail(
+      `${operation} is not implemented in the local runner yet`,
+    );
+  }
+
   private issuePath(number: number): string {
     return path.join(this.issuesDir, issueFileName(number));
   }
@@ -890,6 +898,9 @@ export class LocalRunner implements GhRunner {
         return this.prMergeable(args);
       case "pr_update":
         return this.prUpdate(args);
+      case "pr_close":
+      case "pr_list":
+        return this.prOperationUnsupported(request.operation);
       case "comment_create":
         return this.commentCreate(args);
       case "comment_list":
@@ -1611,6 +1622,7 @@ export class LocalRunner implements GhRunner {
         state,
         mergeable: this.mergeableOf(target.parsed),
         isDraft: false,
+        checks: [],
         base: readBack.base,
         head: readBack.head,
         createBody: readBack.createBody,
