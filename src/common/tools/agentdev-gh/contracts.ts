@@ -60,14 +60,14 @@ export function prNumber(n: number): PrNumber {
 }
 
 /**
- * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
+ * 操作名。Design「対象操作の境界」が所有する22操作の名称一覧。
  * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
  * 保持しない（一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
  * 本ファイル上部の契約コメントが所有する。
  */
 /**
- * 操作名。Design「対象操作の境界」が所有する20操作の名称一覧。
+ * 操作名。Design「対象操作の境界」が所有する22操作の名称一覧。
  * 原本（operation-catalog.ts の操作定義テーブル）から派生し、独自の列挙を
  * 保持しない（一元化）。操作の意味論（Comment の共通論理リソース扱い、
  * Release 操作の GitHub 接続専用と公開モード非包含等）の正は Design と
@@ -146,7 +146,7 @@ export interface GhToolFailure {
 }
 
 /**
- * 公開要求（呼出元の入力。未解決）。Design「対象操作の境界」が所有する20操作の入力。
+ * 公開要求（呼出元の入力。未解決）。Design「対象操作の境界」が所有する22操作の入力。
  * 本文を扱う 7 操作は body_file（必須・非空文字列）で本文ファイルのパスのみを受け取り、
  * 文字列の本文フィールドを持たない（Design「本文のファイル入出力と sha256 照合」節）。
  * issue_read と pr_read は本文の出力先パス（body_out_file、任意）を受け取る。
@@ -214,6 +214,18 @@ export type GhToolRequestInput =
       readonly number: PrNumber;
       readonly title?: string;
       readonly body_file?: string;
+    }
+  | {
+      /** Pull Request を統合せずに閉じる WRITE。閉じた後の読み戻し（state=closed）で VERIFY する。reopen 操作はカタログに存在しない。 */
+      readonly operation: "pr_close";
+      readonly number: PrNumber;
+    }
+  | {
+      /** Pull Request 一覧（READ）。issue_list と同じ完全一覧・安全上限・絞り込みの規律に従う（ページング指定は公開入力契約に存在しない）。 */
+      readonly operation: "pr_list";
+      readonly state?: "open" | "closed";
+      readonly labels?: readonly string[];
+      readonly search?: string;
     }
   | {
       readonly operation: "comment_create";
@@ -339,6 +351,10 @@ export type GhToolSuccess =
       readonly mergeable: "MERGEABLE" | "CONFLICTING" | "UNKNOWN";
       /** GitHub Draft 状態の観測値。正規 lifecycle は Draft 状態を使用しない（設計PRの状態契約条項）。 */
       readonly isDraft: boolean;
+      /** CI 検査結果（各検査の名前と結論の一覧）。時間変化し得る READ 値であり、連続読取の一致を成功条件としない。 */
+      readonly checks: readonly CiCheckItem[];
+      /** CI 検査結果の集約（成功・失敗・保留・検査なしの別）。検査なしは失敗として扱わない。 */
+      readonly checksSummary: CiCheckSummary;
     }
   | {
       readonly operation: "pr_merge";
@@ -361,6 +377,16 @@ export type GhToolSuccess =
       readonly url: string;
       /** 照合に使用した正規化後の本文の sha256（body_file 指定時のみ）。 */
       readonly bodySha256?: string;
+    }
+  | {
+      /** pr_close の成功。閉じた後の読み戻しで state=closed まで確認済み。統合（merge）は発生しない。 */
+      readonly operation: "pr_close";
+      readonly number: PrNumber;
+      readonly state: "closed";
+    }
+  | {
+      readonly operation: "pr_list";
+      readonly pullRequests: readonly PrListItem[];
     }
   | {
       readonly operation: "comment_create";
@@ -450,6 +476,40 @@ export interface IssueListItem {
   readonly labels: readonly string[];
   readonly role: "tracking" | "case";
   readonly closeReason: "completed" | "not_planned" | null;
+}
+
+/** pr_list の一覧エントリ（issue_list と同じ完全一覧・絞り込みの規律に従う構造化結果）。 */
+export interface PrListItem {
+  readonly number: PrNumber;
+  readonly title: string;
+  readonly url: string;
+  readonly state: "open" | "closed" | "merged";
+  readonly labels: readonly string[];
+}
+
+/**
+ * pr_read の CI 検査結果の1検査（名前と結論）。GitHub backend は GitHub の
+ * 検査結果をこの正規化へ写像し、GitHub の状態を取りこぼさない
+ * （判定不能な状態・未知の値は失敗へ写像する。fail-closed）。
+ */
+export interface CiCheckItem {
+  readonly name: string;
+  readonly conclusion: "success" | "failure" | "pending";
+}
+
+/** CI 検査結果の集約（成功・失敗・保留・検査なしの別）。検査なしは失敗として扱わない。 */
+export type CiCheckSummary = "succeeded" | "failed" | "pending" | "none";
+
+/**
+ * CI 検査結果の一覧から集約を決定的に導出する（単一実装。GitHub 版 runner の
+ * 正規化応答と Local 版の検査なし応答〔一覧は空 → none〕の双方で使用する）。
+ * 優先順: 検査なし（一覧空）→ 失敗を含む → 保留を含む → すべて成功。
+ */
+export function summarizeCiChecks(checks: readonly CiCheckItem[]): CiCheckSummary {
+  if (checks.length === 0) return "none";
+  if (checks.some((c) => c.conclusion === "failure")) return "failed";
+  if (checks.some((c) => c.conclusion === "pending")) return "pending";
+  return "succeeded";
 }
 
 /** release_list の一覧エントリ（版タグと Release の対応確認用の正規化結果）。 */

@@ -49,7 +49,7 @@ describe("登録形状（OpenCode registry が要求する構造）", () => {
     expect(typeof def.execute).toBe("function");
   });
 
-  test("args.request の JSON Schema は20操作を enum で公開する", async () => {
+  test("args.request の JSON Schema は22操作を enum で公開する", async () => {
     const server = createAgentdevGhToolPlugin({
       resolveRepo: () => "owner/repo",
       createRunner: () =>
@@ -60,7 +60,7 @@ describe("登録形状（OpenCode registry が要求する構造）", () => {
       args: { request: { properties: Record<string, { type?: string; enum?: string[] }>; required: string[] } };
     };
     const request = def.args.request;
-    expect(request.properties.operation?.enum).toHaveLength(20);
+    expect(request.properties.operation?.enum).toHaveLength(22);
     expect(request.properties.operation?.enum).toContain("pr_update");
     expect(request.properties.operation?.enum).toContain("comment_create");
     expect(request.properties.operation?.enum).toContain("comment_list");
@@ -131,6 +131,9 @@ describe("公開スキーマと実行時 validator の一致性（実行時受�
     { operation: "pr_update", number: 9, title: "P" },
     { operation: "pr_update", number: 9, body_file: "b.md" },
     { operation: "pr_update", number: 9, title: "P", body_file: "b.md" },
+    { operation: "pr_close", number: 9 },
+    { operation: "pr_list" },
+    { operation: "pr_list", state: "open", labels: ["bug"], search: "語" },
     { operation: "comment_create", number: 7, body_file: "b.md" },
     { operation: "comment_list", number: 7 },
     { operation: "comment_update", commentId: "101", body_file: "b.md" },

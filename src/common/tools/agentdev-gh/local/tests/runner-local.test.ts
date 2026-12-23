@@ -2,6 +2,7 @@
 // ADF-COVERS(verification): REQ-009-015, REQ-099-008, REQ-099-009
 // ADF-COVERS(verification): REQ-111-017, REQ-111-018
 // ADF-COVERS(verification): REQ-047-012
+// ADF-COVERS(verification): REQ-011-038
 // Local 実装（LocalRunner）のテスト。
 //
 // 一時ディレクトリでローカルIssue（.agentdev/issues/issue-{NNNN}.md）の読み書きを
@@ -887,6 +888,31 @@ describe("LocalRunner: 論理 PR 本文（3セクション直列化と PR タイ
     if (read.ok) {
       const payload = read.payload as Record<string, unknown>;
       expect(payload.isDraft).toBe(false);
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("Local backend の pr_read は CI 検査結果を検査なし（一覧は空、集約は none）で返す", async () => {
+    const issuesDir = makeIssuesDir();
+    await setupPrIssue(issuesDir);
+    const read = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+    expect(read.ok).toBe(true);
+    if (read.ok) {
+      const payload = read.payload as Record<string, unknown>;
+      expect(payload.checks).toEqual([]);
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("Local backend は pr_close と pr_list の要求を構造化失敗（operation-failed）で応答する", async () => {
+    const issuesDir = makeIssuesDir();
+    for (const request of [
+      { operation: "pr_close", args: { number: 1 } },
+      { operation: "pr_list", args: {} },
+    ] as GhRunnerRequest[]) {
+      const reply = await run(issuesDir, request);
+      expect(reply.ok).toBe(false);
+      if (!reply.ok) expect(reply.failureClass).toBe("operation-failed");
     }
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });

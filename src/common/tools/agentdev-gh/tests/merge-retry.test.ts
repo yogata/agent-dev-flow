@@ -102,6 +102,7 @@ function prViewFixture(state: string): ExecReply {
       headRefName: "feat",
       headRepositoryOwner: { login: "owner" },
       mergeCommit: { oid: "c1" },
+      statusCheckRollup: [],
     }),
     stderr: "",
   };

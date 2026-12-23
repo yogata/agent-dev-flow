@@ -202,6 +202,7 @@ describe("全書込み・読取操作の読み戻し照合（反例拒否）", (
         state: "open",
         mergeable: "MERGEABLE",
         isDraft: false,
+        checks: [],
       },
     }));
     const res = await runAgentdevGhOperation(env, { operation: "pr_read", number: 10 });

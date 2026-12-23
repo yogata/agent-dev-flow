@@ -64,7 +64,7 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
       type: "array",
       items: { type: "string" },
       description:
-        "Labels accepted by issue_create, issue_update, and issue_list; required for issue_create. Tracking-axis labels are managed by the tool.",
+        "Labels accepted by issue_create, issue_update, issue_list, and pr_list; required for issue_create. Tracking-axis labels are managed by the tool.",
     },
     role: {
       type: "string",
@@ -74,12 +74,12 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
     state: {
       type: "string",
       enum: ["open", "closed"],
-      description: "Open/closed filter for issue_list.",
+      description: "Open/closed filter for issue_list and pr_list.",
     },
     search: {
       type: "string",
       description:
-        "Server-side title search for issue_list; pushed to the GitHub search API (search/issues, in:title, tokenized match — not a substring filter).",
+        "Server-side title search for issue_list and pr_list; pushed to the GitHub search API (search/issues, in:title, tokenized match — not a substring filter).",
     },
     reason: { type: "string", enum: ["completed", "not_planned"], description: "Close reason for issue_close." },
     base: { type: "string", description: "Base branch for pr_create." },

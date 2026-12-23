@@ -9,8 +9,12 @@
 import {
   normalizeHeadRef,
   prNumber,
+  summarizeCiChecks,
+  type CiCheckItem,
+  type CiCheckSummary,
   type GhToolRequest,
   type GhToolSuccess,
+  type PrListItem,
 } from "./contracts.ts";
 import type { GhRunner, GhRunnerRequest } from "./runner.ts";
 import type { OperationSpec, ValidateOutcome } from "./engine.ts";
@@ -44,6 +48,30 @@ function isAcceptedUrl(v: string): boolean {
 
 function parseMergeable(v: unknown): "MERGEABLE" | "CONFLICTING" | "UNKNOWN" | null {
   if (v === "MERGEABLE" || v === "CONFLICTING" || v === "UNKNOWN") return v;
+  return null;
+}
+
+function stringArray(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  return v.every((l) => typeof l === "string") ? [...v] : null;
+}
+
+function parseCiChecks(v: unknown): CiCheckItem[] | null {
+  if (!Array.isArray(v)) return null;
+  const checks: CiCheckItem[] = [];
+  for (const entry of v) {
+    if (!isRecord(entry)) return null;
+    const name = str(entry.name);
+    if (name === null || name.length === 0) return null;
+    const conclusion = entry.conclusion;
+    if (conclusion !== "success" && conclusion !== "failure" && conclusion !== "pending") return null;
+    checks.push({ name, conclusion });
+  }
+  return checks;
+}
+
+function parseCiCheckSummary(v: unknown): CiCheckSummary | null {
+  if (v === "succeeded" || v === "failed" || v === "pending" || v === "none") return v;
   return null;
 }
 
@@ -192,6 +220,13 @@ const prReadSpec: OperationSpec = {
     if (typeof payload.isDraft !== "boolean") return null;
     if (number === null || title === null || state === null || mergeable === null) return null;
     if (body === null) return null;
+    // CI 検査結果: runner の正規化一覧から集約を決定的に導出する
+    // （Local backend の検査なし〔一覧は空〕は集約 none になる）。
+    const checks = parseCiChecks(payload.checks);
+    if (checks === null) return null;
+    const checksSummary = summarizeCiChecks(checks);
+    const replySummary = parseCiCheckSummary(payload.checksSummary);
+    if (replySummary !== null && replySummary !== checksSummary) return null;
     return {
       operation: "pr_read",
       number: prNumber(number),
@@ -200,12 +235,16 @@ const prReadSpec: OperationSpec = {
       state,
       mergeable,
       isDraft: payload.isDraft,
+      checks,
+      checksSummary,
     };
   },
   async verify(runner, request, success) {
     const req = request as Extract<GhToolRequest, { operation: "pr_read" }>;
     const read = success as Extract<GhToolSuccess, { operation: "pr_read" }>;
     if (read.number !== req.number) return false;
+    // CI 検査結果（checks / checksSummary）は時間変化し得る READ 値のため照合しない
+    // （連続読取の一致を成功条件としない。pr_mergeable の時間変動 READ 値扱いと同型）。
     const pr = await readPr(runner, req.number);
     return (
       pr !== null &&
@@ -413,6 +452,110 @@ const prUpdateSpec: OperationSpec = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// pr_close（Pull Request を統合せずに閉じる WRITE。閉じた後の読み戻しで state=closed を確認する）
+// ---------------------------------------------------------------------------
+
+const prCloseSpec: OperationSpec = {
+  operation: "pr_close",
+  validate(raw): ValidateOutcome {
+    const declared = validateOperationInput("pr_close", raw);
+    if (declared !== null) return declared;
+    const record = raw as Record<string, unknown>;
+    return { ok: true, request: { operation: "pr_close", number: prNumber(record.number as number) } };
+  },
+  buildRequest(request): GhRunnerRequest {
+    const r = request as Extract<GhToolRequest, { operation: "pr_close" }>;
+    return { operation: "pr_close", args: { number: r.number } };
+  },
+  parseSuccess(payload): GhToolSuccess | null {
+    if (!isRecord(payload)) return null;
+    const number = positiveInt(payload.number);
+    if (number === null) return null;
+    if (payload.state !== "closed") return null;
+    return { operation: "pr_close", number: prNumber(number), state: "closed" };
+  },
+  async verify(runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "pr_close" }>;
+    const closed = success as Extract<GhToolSuccess, { operation: "pr_close" }>;
+    if (closed.number !== req.number) return false;
+    // 読み戻しを返さない場合（readPr === null）と state が closed でない場合は
+    // 成功を返さない（verification-incomplete）。merge の副作用は存在しない。
+    const pr = await readPr(runner, req.number);
+    return pr !== null && parsePrState(pr.state) === "closed";
+  },
+};
+
+// ---------------------------------------------------------------------------
+// pr_list（Pull Request 一覧。issue_list と同じ完全一覧・安全上限・絞り込みの規律。
+// 応答の自己整合は parse と verify で検証する）
+// ---------------------------------------------------------------------------
+
+const prListSpec: OperationSpec = {
+  operation: "pr_list",
+  validate(raw): ValidateOutcome {
+    const declared = validateOperationInput("pr_list", raw);
+    if (declared !== null) return declared;
+    const record = raw as Record<string, unknown>;
+    const request = { operation: "pr_list" } as {
+      operation: "pr_list";
+      state?: "open" | "closed";
+      labels?: string[];
+      search?: string;
+    };
+    if (record.state !== undefined) request.state = record.state as "open" | "closed";
+    if (record.labels !== undefined) request.labels = [...(record.labels as string[])];
+    if (record.search !== undefined) request.search = record.search as string;
+    return { ok: true, request };
+  },
+  buildRequest(request): GhRunnerRequest {
+    const r = request as Extract<GhToolRequest, { operation: "pr_list" }>;
+    return {
+      operation: "pr_list",
+      args: {
+        state: r.state,
+        labels: r.labels,
+        search: r.search,
+      },
+    };
+  },
+  parseSuccess(payload): GhToolSuccess | null {
+    if (!isRecord(payload) || !Array.isArray(payload.pullRequests)) return null;
+    const pullRequests: PrListItem[] = [];
+    for (const entry of payload.pullRequests) {
+      if (!isRecord(entry)) return null;
+      const number = positiveInt(entry.number);
+      const title = str(entry.title);
+      const url = str(entry.url);
+      const state = parsePrState(entry.state);
+      if (number === null || title === null || url === null || !isAcceptedUrl(url) || state === null) return null;
+      const labels = stringArray(entry.labels);
+      if (labels === null) return null;
+      pullRequests.push({ number: prNumber(number), title, url, state, labels });
+    }
+    return { operation: "pr_list", pullRequests };
+  },
+  async verify(_runner, request, success) {
+    const req = request as Extract<GhToolRequest, { operation: "pr_list" }>;
+    const listed = success as Extract<GhToolSuccess, { operation: "pr_list" }>;
+    const numbers = new Set(listed.pullRequests.map((p) => p.number));
+    if (numbers.size !== listed.pullRequests.length) return false;
+    if (req.state !== undefined) {
+      for (const item of listed.pullRequests) {
+        // GitHub の closed 絞り込みは統合済み（merged）を含む物理写像であり、
+        // 正規化後の state はその差を保持する（merged を取りこぼさない）。
+        if (item.state !== req.state && !(req.state === "closed" && item.state === "merged")) return false;
+      }
+    }
+    if (req.labels !== undefined) {
+      for (const item of listed.pullRequests) {
+        if (!req.labels.every((l) => item.labels.includes(l))) return false;
+      }
+    }
+    return true;
+  },
+};
+
 /** PR 系操作のスペック一覧。 */
 export const PR_OPERATION_SPECS: readonly OperationSpec[] = [
   prCreateSpec,
@@ -421,4 +564,6 @@ export const PR_OPERATION_SPECS: readonly OperationSpec[] = [
   prChangedFilesSpec,
   prMergeableSpec,
   prUpdateSpec,
+  prCloseSpec,
+  prListSpec,
 ];

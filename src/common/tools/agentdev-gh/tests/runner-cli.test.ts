@@ -13,7 +13,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { createCliRunner, type GhExec, type GhSpawnError } from "../runner-cli.ts";
-import { issueNumber } from "../contracts.ts";
+import { issueNumber, prNumber } from "../contracts.ts";
 import { buildGhToolEnv } from "../engine.ts";
 import { runAgentdevGhOperation } from "../index.ts";
 import type { GhRunnerReply, GhRunnerRequest } from "../runner.ts";
@@ -577,6 +577,7 @@ describe("CliRunner: 各操作の API 写像", () => {
         isDraft: false,
         baseRefName: "main",
         headRefName: "feature/x",
+        statusCheckRollup: [],
       }),
       stderr: "",
     }));
@@ -593,6 +594,7 @@ describe("CliRunner: 各操作の API 写像", () => {
         base: "main",
         head: "feature/x",
         createBody: "PR 本文",
+        checks: [],
       });
     }
   });
@@ -609,6 +611,7 @@ describe("CliRunner: 各操作の API 写像", () => {
         isDraft: false,
         baseRefName: "main",
         headRefName: "feature/x",
+        statusCheckRollup: [],
       }),
       stderr: "",
     }));
@@ -709,6 +712,7 @@ describe("CliRunner: 各操作の API 写像", () => {
             isDraft,
             baseRefName: "main",
             headRefName: "feature/x",
+            statusCheckRollup: [],
           }),
           stderr: "",
         };
@@ -803,6 +807,10 @@ interface StubPr {
   base: string;
   /** head branch 参照。GitHub API 準拠の物理表現（短縮形式 branch 名 / fork の owner:branch）。 */
   head: string;
+  /** gh pr view の statusCheckRollup 相当（CI 検査結果の模擬。省略時は検査なし）。 */
+  statusCheckRollup?: Record<string, unknown>[];
+  /** GitHub API 準拠の labels（{ name } 配列の要素名一覧）。 */
+  labels?: string[];
 }
 
 interface StubRelease {
@@ -866,6 +874,18 @@ function releaseJson(release: StubRelease): Record<string, unknown> {
   };
 }
 
+/** GitHub API 準拠の /pulls 一覧要素（state は大文字、merged は merged_at で識別、labels は { name } 配列）。 */
+function prListJson(pr: StubPr): Record<string, unknown> {
+  return {
+    number: pr.number,
+    title: pr.title,
+    state: pr.state === "merged" ? "closed" : pr.state.toUpperCase(),
+    merged_at: pr.state === "merged" ? "2026-10-20T00:00:00Z" : null,
+    labels: (pr.labels ?? []).map((name) => ({ name })),
+    html_url: `https://example/p/${pr.number}`,
+  };
+}
+
 const NOT_FOUND = { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" };
 
 function githubStub(init: {
@@ -894,6 +914,7 @@ function githubStub(init: {
           const n = Number.parseInt(args[2] ?? "", 10);
           const pr = prs.find((p) => p.number === n);
           if (pr === undefined) return NOT_FOUND;
+          requests.push(`pr view ${n}`);
           return {
             status: 0,
             stdout: JSON.stringify({
@@ -905,6 +926,7 @@ function githubStub(init: {
               isDraft: pr.isDraft,
               baseRefName: pr.base,
               headRefName: pr.head,
+              statusCheckRollup: pr.statusCheckRollup ?? [],
             }),
             stderr: "",
           };
@@ -941,15 +963,32 @@ function githubStub(init: {
       }
       if (path === "search/issues" && method === "GET") {
         // search/issues の q 構文を模倣する（tokenized 照合は大文字小文字非区別の語照合で近似）。
+        // is:pr 指定時は PR を対象とし、state は大文字表現へ写像する。
         const q = params.get("q") ?? "";
+        const isPr = /(?:^| )is:pr(?:$| )/.test(q);
         const perPage = Number.parseInt(params.get("per_page") ?? "100", 10);
         const page = Number.parseInt(params.get("page") ?? "1", 10);
         const stateMatch = /(?:^| )state:(\S+)/.exec(q);
         const stateFilter = stateMatch?.[1];
         const labelMatches = [...q.matchAll(/label:(?:"([^"]+)"|(\S+))/g)].map((m) => m[1] ?? m[2] ?? "");
-        const qualifierRe = /(?:^| )(?:repo:\S+|is:issue|in:title|state:\S+|label:(?:"[^"]+"|\S+))(?=$| )/g;
+        const qualifierRe = /(?:^| )(?:repo:\S+|is:issue|is:pr|in:title|state:\S+|label:(?:"[^"]+"|\S+))(?=$| )/g;
         const terms = q.replace(qualifierRe, " ").trim().split(/\s+/).filter((t) => t.length > 0);
-        const filtered = issues.filter((i) => {
+        const candidates: { number: number; title: string; state: string; labels: string[]; html_url: string }[] = isPr
+          ? prs.map((p) => ({
+              number: p.number,
+              title: p.title,
+              state: p.state,
+              labels: p.labels ?? [],
+              html_url: `https://example/p/${p.number}`,
+            }))
+          : issues.map((i) => ({
+              number: i.number,
+              title: i.title,
+              state: i.state,
+              labels: i.labels,
+              html_url: `https://example/i/${i.number}`,
+            }));
+        const filtered = candidates.filter((i) => {
           if (stateFilter !== undefined && stateFilter !== "all" && i.state !== stateFilter) return false;
           if (!labelMatches.every((l) => i.labels.includes(l))) return false;
           return terms.every((t) => i.title.toLowerCase().includes(t.toLowerCase()));
@@ -957,7 +996,13 @@ function githubStub(init: {
         const slice = filtered.slice((page - 1) * perPage, page * perPage);
         return {
           status: 0,
-          stdout: JSON.stringify({ total_count: filtered.length, items: slice.map(issueJson) }),
+          stdout: JSON.stringify({ total_count: filtered.length, items: slice.map((i) => ({
+            number: i.number,
+            title: i.title,
+            state: i.state.toUpperCase(),
+            labels: i.labels.map((name) => ({ name })),
+            html_url: i.html_url,
+          })) }),
           stderr: "",
         };
       }
@@ -1028,11 +1073,32 @@ function githubStub(init: {
         if (pr === undefined) return NOT_FOUND;
         if (typeof inputBody.title === "string") pr.title = inputBody.title;
         if (typeof inputBody.body === "string") pr.body = inputBody.body;
+        if (inputBody.state === "closed") pr.state = "closed";
         return {
           status: 0,
-          stdout: JSON.stringify({ number: n, html_url: `https://example/p/${n}` }),
+          stdout: JSON.stringify({
+            number: n,
+            html_url: `https://example/p/${n}`,
+            state: pr.state.toUpperCase(),
+          }),
           stderr: "",
         };
+      }
+      if (path === "repos/owner/repo/pulls" && method === "GET") {
+        const stateFilter = params.get("state") ?? "all";
+        const labelsFilter = (params.get("labels") ?? "")
+          .split(",")
+          .filter((l) => l.length > 0)
+          .map((l) => decodeURIComponent(l));
+        const perPage = Number.parseInt(params.get("per_page") ?? "100", 10);
+        const page = Number.parseInt(params.get("page") ?? "1", 10);
+        // GitHub API 準拠: closed 絞り込みは統合済み（merged）を含む。
+        let filtered = prs.filter((p) => stateFilter === "all" || (stateFilter === "closed" ? p.state !== "open" : p.state === stateFilter));
+        if (labelsFilter.length > 0) {
+          filtered = filtered.filter((p) => labelsFilter.every((l) => (p.labels ?? []).includes(l)));
+        }
+        const slice = filtered.slice((page - 1) * perPage, page * perPage);
+        return { status: 0, stdout: JSON.stringify(slice.map(prListJson)), stderr: "" };
       }
       if (path === "repos/owner/repo/pulls" && method === "POST") {
         const head = typeof inputBody.head === "string" ? inputBody.head : "";
@@ -1763,6 +1829,7 @@ describe("CliRunner + engine: pr_create 読戻し照合3項目（base・head・b
           isDraft: false,
           baseRefName: "main",
           headRefName: "owner:feature/x",
+          statusCheckRollup: [],
         }),
         stderr: "",
       };
@@ -1796,6 +1863,7 @@ describe("CliRunner + engine: pr_create 読戻し照合3項目（base・head・b
           state: "OPEN",
           mergeable: "MERGEABLE",
           isDraft: false,
+          statusCheckRollup: [],
         }),
         stderr: "",
       };
@@ -2273,6 +2341,222 @@ describe("CliRunner + engine: Release 操作（draft 固定・一覧読取・読
     if (!missingTarget.ok) {
       expect(missingTarget.failure.kind).toBe("operation-failed");
     }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+});
+
+describe("CliRunner + engine: pr_close と pr_list と pr_read の CI 検査結果（22操作カタログ拡充）", () => {
+  test("pr_close は統合せずに閉じ（state=closed の PATCH のみ）読み戻し確認の上成功する", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [{ number: 12, title: "P", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "feature/x" }],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_close", number: 12 });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_close") {
+      expect(res.success.number).toBe(prNumber(12));
+      expect(res.success.state).toBe("closed");
+    }
+    // 副作用の写像: PATCH は state のみを含み、merge を誘発しない。
+    const closePatch = stub.patches.find((p) => p.path === "repos/owner/repo/pulls/12");
+    expect(closePatch).toBeDefined();
+    expect(closePatch?.body).toEqual({ state: "closed" });
+    expect(stub.requests.some((r) => r.includes("pulls/12/merge"))).toBe(false);
+    // 副作用後の読み戻し（gh pr view）が実行されている。
+    expect(stub.requests.filter((r) => r.startsWith("pr view")).length).toBeGreaterThan(0);
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_close の読み戻しで state が closed 以外（PATCH 応答も含む）の場合は成功を返さない", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [{ number: 12, title: "P", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "feature/x" }],
+    });
+    // 偽実装: PATCH を握りつぶして閉じさせない（閉じた後の読み戻しが open を返す反例）。
+    const stubExec: GhExec = (file, args) => {
+      const raw = stub.exec(file, args);
+      const isPatch = args.includes("-X") && args.includes("PATCH") && args.some((a) => typeof a === "string" && a.endsWith("/pulls/12"));
+      if (isPatch) {
+        return { status: 0, stdout: JSON.stringify({ number: 12, html_url: "https://example/p/12", state: "OPEN" }), stderr: "" };
+      }
+      return raw;
+    };
+    const res = await runOp(stubExec, tempDir, { operation: "pr_close", number: 12 });
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.failure.kind).toBe("operation-failed");
+    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_read の statusCheckRollup は検査名と状態と結論の組合せごとに成功・失敗・保留へ正規化し取りこぼさない", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [{
+        number: 3,
+        title: "P",
+        body: "B",
+        state: "open",
+        mergeable: "MERGEABLE",
+        isDraft: false,
+        base: "main",
+        head: "feature/x",
+        statusCheckRollup: [
+          { __typename: "CheckRun", name: "unit", status: "COMPLETED", conclusion: "SUCCESS" },
+          { __typename: "CheckRun", name: "lint", status: "COMPLETED", conclusion: "FAILURE" },
+          { __typename: "CheckRun", name: "deploy", status: "IN_PROGRESS", conclusion: null },
+          { __typename: "CheckRun", name: "build", status: "QUEUED", conclusion: null },
+          { __typename: "CheckRun", name: "skip-step", status: "COMPLETED", conclusion: "SKIPPED" },
+          { __typename: "CheckRun", name: "neutral", status: "COMPLETED", conclusion: "NEUTRAL" },
+          { __typename: "CheckRun", name: "timeout", status: "COMPLETED", conclusion: "TIMED_OUT" },
+          { __typename: "CheckRun", name: "unknown", status: "COMPLETED", conclusion: "FUTURE_CONCLUSION" },
+          { __typename: "StatusContext", context: "ci/travis", state: "SUCCESS" },
+          { __typename: "StatusContext", context: "ci/expected", state: "EXPECTED" },
+          { __typename: "StatusContext", context: "ci/pending", state: "PENDING" },
+          { __typename: "StatusContext", context: "ci/failure", state: "FAILURE" },
+          { __typename: "StatusContext", context: "ci/error", state: "ERROR" },
+          { __typename: "StatusContext", context: "ci/unknown", state: "FUTURE_STATE" },
+        ],
+      }],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_read", number: 3 });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_read") {
+      expect(res.success.checks).toEqual([
+        { name: "unit", conclusion: "success" },
+        { name: "lint", conclusion: "failure" },
+        { name: "deploy", conclusion: "pending" },
+        { name: "build", conclusion: "pending" },
+        { name: "skip-step", conclusion: "success" },
+        { name: "neutral", conclusion: "success" },
+        { name: "timeout", conclusion: "failure" },
+        { name: "unknown", conclusion: "failure" },
+        { name: "ci/travis", conclusion: "success" },
+        { name: "ci/expected", conclusion: "pending" },
+        { name: "ci/pending", conclusion: "pending" },
+        { name: "ci/failure", conclusion: "failure" },
+        { name: "ci/error", conclusion: "failure" },
+        { name: "ci/unknown", conclusion: "failure" },
+      ]);
+      expect(res.success.checksSummary).toBe("failed");
+    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("statusCheckRollup が空の場合は検査なし（一覧は空、集約は none）", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [{ number: 4, title: "P", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "feature/x" }],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_read", number: 4 });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_read") {
+      expect(res.success.checks).toEqual([]);
+      expect(res.success.checksSummary).toBe("none");
+    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_list は複数ページ（150件 = 100 + 50）を完全取得する", async () => {
+    const tempDir = makeTempDir();
+    const prs = Array.from({ length: 150 }, (_, i) => ({
+      number: i + 1,
+      title: `P${i + 1}`,
+      body: "B",
+      state: i === 149 ? ("merged" as const) : ("open" as const),
+      mergeable: "MERGEABLE",
+      isDraft: false,
+      base: "main",
+      head: `feature/${i + 1}`,
+    }));
+    const stub = githubStub({ prs });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_list" });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_list") {
+      expect(res.success.pullRequests.length).toBe(150);
+      expect(res.success.pullRequests[0]?.number).toBe(prNumber(1));
+      expect(res.success.pullRequests[149]?.state).toBe("merged");
+    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_list は安全上限到達時に再試行可能な失敗（operation-failed）を返し途中までの一覧を成功にしない", async () => {
+    const tempDir = makeTempDir();
+    const prs = Array.from({ length: 1000 }, (_, i) => ({
+      number: i + 1,
+      title: `P${i + 1}`,
+      body: "B",
+      state: "open" as const,
+      mergeable: "MERGEABLE",
+      isDraft: false,
+      base: "main",
+      head: `feature/${i + 1}`,
+    }));
+    const stub = githubStub({ prs });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_list" });
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.failure.kind).toBe("operation-failed");
+      expect(res.failure.retryable).toBe(true);
+      expect(res.failure.detail).toContain("safety page limit");
+    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_list は state 絞り込み（closed）をサーバ側へ推送し、統合済みを含む一覧を返す", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [
+        { number: 1, title: "open は除外", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "f/1" },
+        { number: 2, title: "closed", body: "B", state: "closed", mergeable: "UNKNOWN", isDraft: false, base: "main", head: "f/2" },
+        { number: 3, title: "merged", body: "B", state: "merged", mergeable: "UNKNOWN", isDraft: false, base: "main", head: "f/3" },
+      ],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_list", state: "closed" });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_list") {
+      expect(res.success.pullRequests.map((p) => p.number)).toEqual([prNumber(2), prNumber(3)]);
+      expect(res.success.pullRequests.map((p) => p.state)).toEqual(["closed", "merged"]);
+    }
+    const listRequest = stub.requests.find((r) => r.startsWith("GET repos/owner/repo/pulls"));
+    expect(listRequest).toContain("state=closed");
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_list は labels 絞り込みをサーバ側へ推送する", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [
+        { number: 1, title: "no label", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "f/1" },
+        { number: 2, title: "with bug", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "f/2", labels: ["bug"] },
+      ],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_list", labels: ["bug"] });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_list") {
+      expect(res.success.pullRequests.map((p) => p.number)).toEqual([prNumber(2)]);
+    }
+    const listRequest = stub.requests.find((r) => r.startsWith("GET repos/owner/repo/pulls"));
+    expect(decodeURIComponent(listRequest ?? "")).toContain("labels=bug");
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  test("pr_list は search を search/issues へ推送する（is:pr・in:title）", async () => {
+    const tempDir = makeTempDir();
+    const stub = githubStub({
+      prs: [
+        { number: 1, title: "fix CI の検討", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "f/1" },
+        { number: 2, title: "無関係", body: "B", state: "open", mergeable: "MERGEABLE", isDraft: false, base: "main", head: "f/2" },
+      ],
+    });
+    const res = await runOp(stub.exec, tempDir, { operation: "pr_list", search: "CI" });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.success.operation === "pr_list") {
+      expect(res.success.pullRequests.map((p) => p.number)).toEqual([prNumber(1)]);
+    }
+    const searchRequest = stub.requests.find((r) => r.startsWith("GET search/issues"));
+    expect(decodeURIComponent(searchRequest ?? "")).toContain("is:pr");
+    expect(decodeURIComponent(searchRequest ?? "")).toContain("in:title");
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 });
