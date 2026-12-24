@@ -181,6 +181,7 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     expect(declared?.type).toBe("nonempty-string");
     expect("body_out_dir" in AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties).toBe(true);
     expect(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties.body_out_dir.type).toBe("string");
+    expect(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.required).not.toContain("body_out_dir");
     const spec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "comment_list");
     expect(spec).toBeDefined();
     if (spec !== undefined) {

@@ -2695,7 +2695,9 @@ describe("LocalRunner: comment_list の本文ファイル出力（Comment 操作
       await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "本文", labels: [], role: "tracking" } });
       await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "1件目の検討\n複数行" } });
 
-      // コメント本文に CRLF を含める fixture（エントリ本文行のみ CRLF 化し、frontmatter と見出し行は LF のまま）
+      // ローカルIssueファイルのコメント本文行に CRLF を含める fixture（frontmatter と見出し行は LF のまま）。
+      // runner は読み取り時に CRLF を正規化するため、この fixture で観測されるのは runner の読取時正規化であり、
+      // engine の LF 正規化は GitHub 版の契約テスト（読み戻しを模した runner が CRLF を含む本文を返す）でのみ観測される
       const raw = readIssueFile(issuesDir, 1);
       fs.writeFileSync(path.join(issuesDir, "issue-0001.md"), raw.replace("1件目の検討\n複数行", "1件目の検討\r\n複数行"));
 

@@ -620,6 +620,24 @@ describe("本文契約: comment_list の本文ファイル出力（Comment 操�
     expect(fs.readdirSync(cwd).filter((f) => f.endsWith(".md"))).toEqual([]);
   });
 
+  test("出力先への書込みが失敗する場合（出力ファイルと同名のディレクトリ）は operation-failed で成功を返さない", async () => {
+    const cwd = makeTempDir("comment-list-out5-");
+    const outDir = path.join(cwd, "comments");
+    fs.mkdirSync(outDir);
+    fs.mkdirSync(path.join(outDir, "101.md"));
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+      body_out_dir: outDir,
+    }, { cwd });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.kind).toBe("operation-failed");
+    }
+    expect(fs.readdirSync(outDir)).toEqual(["101.md"]);
+    expect(fs.statSync(path.join(outDir, "101.md")).isDirectory()).toBe(true);
+  });
+
   test("OS の一時領域（境界外）の出力先は path-unresolvable で副作用の発生前に拒否される", async () => {
     const cwd = makeTempDir("comment-list-out4-");
     const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
