@@ -32,6 +32,7 @@ implementation:
     - REQ-134-004
     - REQ-134-005
     - REQ-134-006
+    - REQ-134-008
   src/common/tools/agentdev-gh/contracts.ts:
     - REQ-011-022
     - REQ-011-030
@@ -47,12 +48,14 @@ implementation:
     - REQ-134-001
     - REQ-134-005
     - REQ-134-006
+    - REQ-134-008
   src/common/tools/agentdev-gh/operation-catalog.ts:
     - REQ-011-022
     - REQ-011-028
     - REQ-011-036
     - REQ-011-037
     - REQ-134-001
+    - REQ-134-008
   src/common/tools/agentdev-gh/engine.ts:
     - REQ-052-018
     - REQ-011-028
@@ -62,6 +65,7 @@ implementation:
     - REQ-134-003
     - REQ-134-005
     - REQ-134-006
+    - REQ-134-008
   src/common/tools/agentdev-gh/index.ts:
     - REQ-114-010
   src/common/tools/agentdev-gh/runner-cli.ts:
@@ -92,6 +96,7 @@ implementation:
     - REQ-011-025
     - REQ-011-026
     - REQ-134-004
+    - REQ-134-008
   src/common/tools/agentdev-gh/specs-pr.ts:
     - REQ-011-030
     - REQ-083-001
@@ -127,6 +132,7 @@ verification:
     - REQ-134-004
     - REQ-134-005
     - REQ-134-006
+    - REQ-134-008
     - REQ-011-030
   src/common/tools/agentdev-gh/tests/close-acceptance.test.ts:
     - REQ-052-018
@@ -156,6 +162,7 @@ verification:
     - REQ-114-010
     - REQ-114-016
     - REQ-134-001
+    - REQ-134-008
   src/common/tools/agentdev-gh/tests/pr-close-list-ci.test.ts:
     - REQ-011-036
     - REQ-011-037
@@ -164,6 +171,7 @@ verification:
     - REQ-011-022
     - REQ-011-028
     - REQ-134-001
+    - REQ-134-008
   src/common/tools/agentdev-gh/tests/engine-fail-closed.test.ts:
     - REQ-011-023
     - REQ-011-025

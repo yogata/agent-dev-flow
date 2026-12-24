@@ -18,6 +18,7 @@ import * as path from "node:path";
 import {
   GH_TOOL_OPERATION_CATALOG,
   type CapabilityContingency,
+  type CommentSummary,
   type GhToolFailure,
   type GhToolFailureKind,
   type GhToolOperation,
@@ -29,6 +30,7 @@ import {
 } from "./contracts.ts";
 import {
   readBodyFile,
+  resolveBodyOutDir,
   resolveBodyOutFile,
   verificationSha256,
   writeBodyOutFile,
@@ -339,10 +341,14 @@ function resolveRequestBody(input: GhToolRequestInput, context: BodyPathContext)
   return { ok: true, request: input };
 }
 
-/** 成功結果の仕上げ結果。読取操作の出力先への書込み失敗は operation-failed。 */
+/** 成功結果の仕上げ結果。読取操作の出力先への書込み失敗は operation-failed。comment_list の境界外出力先は path-unresolvable。 */
 type FinalizeResult =
   | { readonly ok: true; readonly success: GhToolSuccess }
-  | { readonly ok: false; readonly detail: string };
+  | {
+      readonly ok: false;
+      readonly kind: "operation-failed" | "path-unresolvable";
+      readonly detail: string;
+    };
 
 /**
  * 成功結果の仕上げ。(1) 本文を書き込んだ操作は、照合に使用した正規化後の本文の
@@ -351,7 +357,10 @@ type FinalizeResult =
  * 出力先指定時は、読み取った本文の改行を LF に正規化して UTF-8〔BOM なし〕で
  * 当該ファイルへ保存し、成功結果に出力先のパスと出力本文（ファイルの内容そのもの）の
  * sha256 を含め、本文全文を含めない。出力ファイルは Tool が
- * 自動削除せず、回収は呼出側の責務である。
+ * 自動削除せず、回収は呼出側の責務である。(3) comment_list の出力先ディレクトリ
+ * 指定時は、各コメント本文の改行を LF に正規化して UTF-8〔BOM なし〕で
+ * `{commentId}.md` へ保存し、成功結果の各要素に本文ファイルの絶対パスと出力した
+ * 本文の sha256 を含め、本文全文を含めない。ディレクトリは解決済み（存在確認ずみ）。
  */
 function finalizeSuccess(request: GhToolRequest, success: GhToolSuccess, context: BodyPathContext): FinalizeResult {
   if (success.operation === "issue_read" || success.operation === "pr_read") {
@@ -361,21 +370,57 @@ function finalizeSuccess(request: GhToolRequest, success: GhToolSuccess, context
     }
     const resolved = resolveBodyOutFile(readRequest.body_out_file, context);
     if (!resolved.ok) {
-      return { ok: false, detail: resolved.failure.detail };
+      return { ok: false, kind: "operation-failed", detail: resolved.failure.detail };
     }
     const readSuccess = success as Extract<GhToolSuccess, { operation: typeof success.operation }>;
     const body = readSuccess.body;
     if (typeof body !== "string") {
-      return { ok: false, detail: "the read operation success does not carry a body to write out" };
+      return { ok: false, kind: "operation-failed", detail: "the read operation success does not carry a body to write out" };
     }
     const written = writeBodyOutFile(resolved.absolutePath, body);
     if (!written.ok) {
-      return { ok: false, detail: written.detail };
+      return { ok: false, kind: "operation-failed", detail: written.detail };
     }
     const { body: _omitted, ...withoutBody } = readSuccess;
     return {
       ok: true,
       success: { ...withoutBody, body_out_file: resolved.absolutePath, bodySha256: written.sha256 },
+    };
+  }
+  if (success.operation === "comment_list") {
+    const listRequest = request as Extract<GhToolRequest, { operation: "comment_list" }>;
+    if (listRequest.body_out_dir === undefined) {
+      return { ok: true, success };
+    }
+    const resolved = resolveBodyOutDir(listRequest.body_out_dir, context);
+    if (!resolved.ok) {
+      return { ok: false, kind: resolved.failure.kind, detail: resolved.failure.detail };
+    }
+    const listSuccess = success as Extract<GhToolSuccess, { operation: "comment_list" }>;
+    const comments: CommentSummary[] = [];
+    for (const comment of listSuccess.comments) {
+      if (typeof comment.body !== "string") {
+        return {
+          ok: false,
+          kind: "operation-failed",
+          detail: "the comment_list success does not carry a body to write out",
+        };
+      }
+      const target = path.join(resolved.absolutePath, `${comment.commentId}.md`);
+      const written = writeBodyOutFile(target, comment.body);
+      if (!written.ok) {
+        return { ok: false, kind: "operation-failed", detail: written.detail };
+      }
+      const { body: _omitted, ...withoutBody } = comment;
+      comments.push({
+        ...withoutBody,
+        body_out_file: target,
+        bodySha256: written.sha256,
+      });
+    }
+    return {
+      ok: true,
+      success: { operation: "comment_list", number: listSuccess.number, comments },
     };
   }
   if ("body" in request && typeof request.body === "string") {
@@ -484,7 +529,7 @@ export async function executeOperation(
   }
   const finalized = finalizeSuccess(resolvedRequest, success, bodyContext);
   if (!finalized.ok) {
-    return fail(spec.operation, "operation-failed", true, finalized.detail);
+    return fail(spec.operation, finalized.kind, finalized.kind !== "path-unresolvable", finalized.detail);
   }
   return { ok: true, success: finalized.success };
 }

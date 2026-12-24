@@ -160,6 +160,27 @@ describe("validateOperationInput（共通入力検査の原本実装）", () => 
     expect(validateOperationInput("issue_close", { operation: "issue_close", number: 1 })).toBeNull();
   });
 
+  test("comment_list は body_out_dir を任意入力として受理し、非文字列・空文字列を invalid-field で拒否する", () => {
+    expect(validateOperationInput("comment_list", { operation: "comment_list", number: 1 })).toBeNull();
+    expect(
+      validateOperationInput("comment_list", { operation: "comment_list", number: 1, body_out_dir: ".agentdev/tmp/comments" }),
+    ).toBeNull();
+    const empty = validateOperationInput("comment_list", {
+      operation: "comment_list",
+      number: 1,
+      body_out_dir: "",
+    });
+    expect(empty?.error.code).toBe("invalid-field");
+    expect(empty?.error.field).toBe("body_out_dir");
+    const nonString = validateOperationInput("comment_list", {
+      operation: "comment_list",
+      number: 1,
+      body_out_dir: 7,
+    });
+    expect(nonString?.error.code).toBe("invalid-field");
+    expect(nonString?.error.field).toBe("body_out_dir");
+  });
+
   test.each([
     ["issue 系は operation 欄", "issue_read", "operation"],
     ["pr 系は number 欄", "pr_read", "number"],

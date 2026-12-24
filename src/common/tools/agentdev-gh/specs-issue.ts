@@ -19,7 +19,6 @@
 
 import {
   issueNumber,
-  type CommentSummary,
   type GhToolRequest,
   type GhToolSuccess,
   type IssueListItem,
@@ -597,9 +596,21 @@ const issueReopenSpec: OperationSpec = {
 // Comment 系（Comment は Issue と Pull Request の会話コメントの共通論理リソース）
 // ---------------------------------------------------------------------------
 
-function parseCommentSummaries(raw: unknown): CommentSummary[] | null {
+/**
+ * runner 応答のコメント要素。body を含む（engine が出力先ディレクトリ指定時に
+ * 成功結果の体裁へ変換する。Comment WRITE の VERIFY 読み戻し照合でも使用する）。
+ */
+interface RunnerCommentSummary {
+  readonly commentId: string;
+  readonly body: string;
+  readonly createdAt: string | null;
+  readonly updatedAt: string | null;
+  readonly url: string | null;
+}
+
+function parseCommentSummaries(raw: unknown): RunnerCommentSummary[] | null {
   if (!Array.isArray(raw)) return null;
-  const comments: CommentSummary[] = [];
+  const comments: RunnerCommentSummary[] = [];
   for (const entry of raw) {
     if (!isRecord(entry)) return null;
     const commentId = str(entry.commentId);
@@ -620,7 +631,7 @@ function parseCommentSummaries(raw: unknown): CommentSummary[] | null {
 async function listComments(
   runner: GhRunner,
   number: number,
-): Promise<CommentSummary[] | null> {
+): Promise<RunnerCommentSummary[] | null> {
   const reply = await runner.run({
     operation: "comment_list",
     args: { number },
@@ -675,7 +686,13 @@ const commentListSpec: OperationSpec = {
     const declared = validateOperationInput("comment_list", raw);
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
-    return { ok: true, request: { operation: "comment_list", number: issueNumber(record.number as number) } };
+    const request: {
+      operation: "comment_list";
+      number: ReturnType<typeof issueNumber>;
+      body_out_dir?: string;
+    } = { operation: "comment_list", number: issueNumber(record.number as number) };
+    if (record.body_out_dir !== undefined) request.body_out_dir = record.body_out_dir as string;
+    return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
     const r = request as Extract<GhToolRequest, { operation: "comment_list" }>;

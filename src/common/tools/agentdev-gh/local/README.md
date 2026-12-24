@@ -35,7 +35,7 @@ GitHub 実装の engine 領域（`src/common/tools/agentdev-gh/`）から本デ�
 | `pr_close` | role: case の最後の `## マージ前確認` の PR 状態行を `closed` へ置換（状態行のないセクションへは追加）。merged PR への pr_close は拒否。closed PR への再実行は冪等成功 |
 | `pr_list` | role: case のローカルIssueを走査し、マージ前確認セクションを持つ Issue を 1 Issue 1 件（最後のセクション）で一覧化。PR タイトル行・head 行のないセクションはスキップ。head・base・isDraft（常に false）を取得情報として返す。state 絞り込みの `closed` は merged を含む |
 | `pr_update` | role: case の最後の `## マージ前確認` を対象に、PR タイトル行と本文の3論理セクションを項目単位で更新し、読み戻しで検証 |
-| `comment_create`、`comment_list`、`comment_update`、`comment_delete` | role に応じたコメント相当セクション（tracking: `## 検討経過`、case: `## 作業ログ`）を `c{NN}` 形式で操作。公開 commentId は `issue-{NNNN}-c{NN}`、採番水位は frontmatter の `comment_seq` で管理 |
+| `comment_create`、`comment_list`、`comment_update`、`comment_delete` | role に応じたコメント相当セクション（tracking: `## 検討経過`、case: `## 作業ログ`）を `c{NN}` 形式で操作。公開 commentId は `issue-{NNNN}-c{NN}`、採番水位は frontmatter の `comment_seq` で管理。`comment_list` は本文の出力先ディレクトリ（`body_out_dir`、任意）を受け取り、指定時はコメント 1 件を 1 ファイル（`{commentId}.md`）へ LF 正規化・UTF-8（BOM なし）で保存し、成功結果の各要素に commentId、createdAt、updatedAt、url、本文ファイルの絶対パス、出力した本文の sha256 を含め、本文全文を含めない（ディレクトリは既に存在する場合にのみ受理し、作成しない。出力先を指定しない場合は本文を成功結果に含める） |
 
 出力 URL はローカルIssueファイルの絶対パス（GitHub 実装の Issue/PR URL に代わる一意識別子）。
 

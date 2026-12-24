@@ -173,6 +173,26 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     expect(kindOf("pr_update")).toBe("side-effect");
   });
 
+  test("comment_list の body_out_dir は原本テーブル・公開スキーマ・スペック validator の 3 箇所が同じ任意入力を定義する", () => {
+    const definition = operationDefinition("comment_list");
+    expect(definition).toBeDefined();
+    const declared = definition?.fields.find((f) => f.name === "body_out_dir");
+    expect(declared?.required).toBe(false);
+    expect(declared?.type).toBe("nonempty-string");
+    expect("body_out_dir" in AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties).toBe(true);
+    expect(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties.body_out_dir.type).toBe("string");
+    const spec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "comment_list");
+    expect(spec).toBeDefined();
+    if (spec !== undefined) {
+      expect(spec.validate({ operation: "comment_list", number: 1, body_out_dir: "d" }).ok).toBe(true);
+      const rejected = spec.validate({ operation: "comment_list", number: 1, body_out_dir: "" });
+      expect(rejected.ok).toBe(false);
+      const unknownField = spec.validate({ operation: "comment_list", number: 1, body_out_file: "f.md" });
+      expect(unknownField.ok).toBe(false);
+      if (!unknownField.ok) expect(unknownField.error.code).toBe("unknown-field");
+    }
+  });
+
   test("pr_close は side-effect（読み戻し必須の WRITE）、pr_list は read-only、reopen 操作はカタログに存在しない", () => {
     const entryOf = (op: string) =>
       GH_TOOL_OPERATION_CATALOG.find((e) => e.operation === op);

@@ -43,7 +43,7 @@ Epic Issue 本文内の実行構成表（`| Wave | Issue | 前提 | 状態 |`、
 
 ### 全文置換モデルの明示
 
-- issue_update / comment_update の body_file は、更新後の Issue 本文・コメント全文を表す本文ファイルである
+- issue_update / comment_update の body_file は、更新後の Issue 本文・コメント全文を表す本文ファイルである。issue_update の本文ファイルは issue_read の本文ファイル出力で得たスナップショットから作り、comment_update の本文ファイルは comment_list の本文ファイル出力で得た当該コメントの本文ファイルを機械的に編集して作る（呼出形式は [call-form-and-search-discipline.md](call-form-and-search-discipline.md)「comment_update の本文ファイルの作成」節）。コメント本文を文字列から再構成しない
 - 既存本文のうち保持すべきセクションは、更新前スナップショットの本文ファイルへの機械的な置換・追記で保持する。本文をメッセージ本文や引数文字列として転記・再構成しない
 - 「追記したつもり」の呼び出しが既存セクションを欠く状態で成功応答を返しても、本文の欠落は成功応答では検出されない。欠落検出は次の最小差分手順の突合で行う
 

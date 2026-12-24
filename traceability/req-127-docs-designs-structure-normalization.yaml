@@ -57,6 +57,7 @@ implementation:
   src/common/tools/agentdev-gh/README.md:
     - REQ-127-005
     - REQ-130-004
+    - REQ-134-008
   src/common/tools/agentdev-gh/local/case-schema/rules/frontmatter.yaml:
     - REQ-127-005
   src/common/tools/agentdev-gh/local/case-schema/rules/headings.yaml:

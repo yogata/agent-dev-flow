@@ -55,6 +55,7 @@ implementation:
     - REQ-125-013
     - REQ-132-001
     - REQ-132-002
+    - REQ-134-009
   src/common/skills/agentdev-issue-management/references/issue-body-standard-structure.md:
     - REQ-125-013
   src/common/skills/agentdev-issue-management/references/logical-schema-summary.md:
@@ -71,8 +72,12 @@ verification:
     - REQ-052-015
   src/common/skills/agentdev-issue-management/references/call-form-and-search-discipline.md:
     - REQ-134-007
+    - REQ-134-009
   src/common/skills/agentdev-issue-management/references/update-and-reconcile.md:
     - REQ-134-007
+    - REQ-134-009
+  src/common/skills/agentdev-issue-management/references/comment-discipline.md:
+    - REQ-134-009
   src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
     - REQ-134-007
   src/common/skills/agentdev-issue-management/references/verification-and-history.md:

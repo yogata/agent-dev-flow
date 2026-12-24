@@ -60,6 +60,16 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
         "to LF, saved as UTF-8 (no BOM), and the success result carries the output path and the sha256 of the written " +
         "content instead of the full body. The file is not auto-deleted by the tool; collection is the caller's duty.",
     },
+    body_out_dir: {
+      type: "string",
+      description:
+        "Optional for comment_list: output directory for comment bodies. When specified, each comment is written as " +
+        "{commentId}.md in the directory, normalized to LF and saved as UTF-8 (no BOM), and each success item carries " +
+        "the commentId, createdAt, updatedAt, url, the output file path, and the sha256 of the written content " +
+        "instead of the full body. The directory must already exist (it is never created) and must resolve inside the " +
+        "worktree root of the execution context, or under .agentdev/tmp/ of the main repo root. When omitted, the " +
+        "full body is included in the success result as before.",
+    },
     labels: {
       type: "array",
       items: { type: "string" },

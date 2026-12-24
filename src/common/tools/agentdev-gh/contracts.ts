@@ -232,7 +232,12 @@ export type GhToolRequestInput =
       readonly number: IssueNumber;
       readonly body_file: string;
     }
-  | { readonly operation: "comment_list"; readonly number: IssueNumber }
+  | {
+      readonly operation: "comment_list";
+      readonly number: IssueNumber;
+      /** 出力先ディレクトリ（指定時はコメント 1 件を 1 ファイルへ保存し、成功結果に本文全文を含めない）。 */
+      readonly body_out_dir?: string;
+    }
   | {
       readonly operation: "comment_update";
       readonly commentId: string;
@@ -458,13 +463,22 @@ export type GhToolSuccess =
 /**
  * comment_list の要素。commentId は Comment 論理リソースの識別子で、公開型は
  * 文字列とする（GitHub 実装は数値コメント id を文字列化する）。
+ * body は出力先ディレクトリ（body_out_dir）を指定しない場合にのみ含む。
+ * 出力先ディレクトリを指定した場合の各要素は commentId、createdAt、updatedAt、url、
+ * 本文ファイルの絶対パス（body_out_file、{commentId}.md）、出力した本文の sha256
+ * （bodySha256）を含み、本文全文を含めない。
  */
 export interface CommentSummary {
   readonly commentId: string;
-  readonly body: string;
+  /** 出力先ディレクトリを指定しない場合にのみ含む。 */
+  readonly body?: string;
   readonly createdAt: string | null;
   readonly updatedAt: string | null;
   readonly url: string | null;
+  /** 出力先ディレクトリを指定した場合にのみ含む。本文ファイルの絶対パス。 */
+  readonly body_out_file?: string;
+  /** 出力先ディレクトリを指定した場合にのみ含む。出力した本文の sha256。 */
+  readonly bodySha256?: string;
 }
 
 /** issue_list の一覧エントリ（絞り込み可能な構造化結果）。 */

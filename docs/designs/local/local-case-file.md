@@ -172,7 +172,7 @@ PR 系操作の対象解決（拡張）:
 - コメント相当エントリは安定したコメント識別子を持つ。見出し形式を `### c{NN} {ISO 8601}` とし、commentId の物理表現は `issue-{NNNN}-c{NN}`（公開型は文字列）とする
 - 採番はローカルIssueの frontmatter 項目 `comment_seq`（任意項目。初回コメント書込時に初期化し単調増加）を最高水位標として管理し、削除による欠番は再利用しない。同一Issueへのコメント操作は逐次実行を前提とする（既存の採番前提と同一）
 - role: case では、セクション先頭の無区切り作業ログ本文（見出しのない旧形式領域）がある場合、Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）
-- comment_list は全エントリを commentId、body、createdAt、updatedAt（未更新なら createdAt と同一値）、url（当該ローカルIssueファイルの絶対パス）で返す
+- comment_list は出力先ディレクトリを指定しない場合、全エントリを commentId、body、createdAt、updatedAt（未更新なら createdAt と同一値）、url（当該ローカルIssueファイルの絶対パス）で返す。出力先ディレクトリを指定した場合の入力と成功結果の契約は Comment 操作の本文ファイル入出力の規定に従う
 - comment_update は対象エントリの本文を置換し updated_at を更新する。comment_delete は対象エントリを除去する（git 履歴から復旧可能）
 - 採番なしの旧形式エントリ（`### {ISO 8601 日時}` のみの見出し）は解釈・移行せず Comment 操作を operation-failed で拒否する（移行は `/agentdev/migrate` が単独所有する）
 - コメント書込（新規採番を含む）はファイル全体の原子的書込み（一時ファイル書込み後にリネーム）で行う

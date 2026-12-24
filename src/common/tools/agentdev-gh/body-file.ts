@@ -56,6 +56,12 @@ export type BodyPathFailure = {
   readonly detail: string;
 };
 
+/** comment_list の出力先ディレクトリ解決の構造化失敗（存在確認を含む）。 */
+export type BodyOutDirFailure = {
+  readonly kind: "path-unresolvable" | "operation-failed";
+  readonly detail: string;
+};
+
 function failure(kind: "invalid-input" | "path-unresolvable", detail: string): BodyPathFailure {
   return { kind, retryable: kind === "invalid-input", detail };
 }
@@ -255,6 +261,63 @@ export function resolveBodyOutFile(
   }
   if (!allowed.roots.some((root) => isWithin(targetReal, root))) {
     return { ok: false, failure: boundaryReject(absolute) };
+  }
+  return { ok: true, absolutePath: absolute };
+}
+
+/**
+ * comment_list の出力先ディレクトリ（body_out_dir）の解決。パス境界判定の後、
+ * 存在確認を行う。存在しない場合は operation-failed（ディレクトリを作成しない）、
+ * 存在するがディレクトリでない場合は operation-failed（書込みが成立しない）とする。
+ * 領域外・解決不能は副作用の発生前に path-unresolvable として拒否する。
+ * 戻り値は書込みに使用する絶対パス。
+ */
+export function resolveBodyOutDir(
+  requestedPath: string,
+  context: BodyPathContext,
+): { ok: true; absolutePath: string } | { ok: false; failure: BodyOutDirFailure } {
+  const absolute = path.resolve(context.cwd, requestedPath);
+  const allowed = resolveAllowedRoots(context);
+  if (!allowed.ok) {
+    return { ok: false, failure: { kind: "path-unresolvable", detail: allowed.detail } };
+  }
+  const targetReal = resolveRealPathForBoundary(absolute);
+  if (targetReal === null) {
+    return {
+      ok: false,
+      failure: {
+        kind: "path-unresolvable",
+        detail: `the output directory path could not be resolved as a real path: ${absolute}`,
+      },
+    };
+  }
+  if (!allowed.roots.some((root) => isWithin(targetReal, root))) {
+    return {
+      ok: false,
+      failure: {
+        kind: "path-unresolvable",
+        detail: boundaryReject(absolute).detail,
+      },
+    };
+  }
+  const stat = statTarget(absolute);
+  if (!stat.exists) {
+    return {
+      ok: false,
+      failure: {
+        kind: "operation-failed",
+        detail: `the output directory does not exist: ${absolute}`,
+      },
+    };
+  }
+  if (stat.kind !== "dir") {
+    return {
+      ok: false,
+      failure: {
+        kind: "operation-failed",
+        detail: `the output directory is not a directory: ${absolute}`,
+      },
+    };
   }
   return { ok: true, absolutePath: absolute };
 }
