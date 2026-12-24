@@ -57,7 +57,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 - 委譲 prompt の必須指示一覧（検証義務と検証手段の分離、反例申告、stdout 証跡退避等）は [delegation-and-result](references/delegation-and-result.md)「STEP-S4 委譲 prompt の必須指示一覧」をテンプレートとして使用する
 - run-gate.ts run の呼出し形態: 委譲内および当該実行の検証コマンドは `run-gate.ts` 経由で実行する（`run --label <ラベル> [--case <Case番号>] [--revision <HEAD SHA>] [--timeout-sec <秒>] -- <検証コマンド...>`。生ログ退避・一行サマリ・reclaim の契約は「検証結果の表示（生ログ抑止）」節を正とする）
 - 兄弟変更集合の交差検査の発火条件: commit・push の直前に、同一 Wave 内で並列実行中の兄弟 Issue が存在する場合のみ実施し、単独実行時はスキップする（手順は [delegation-and-result](references/delegation-and-result.md)「並列兄弟 branch 実差分交差確認」節）
-- durable なチャネルでの結果受領: 委譲 result と検証証跡は durable なチャネル（PR 本文、Issue コメント、run-gate の meta 退避ファイル）で受領し、一時 session 通信（子 task 応答）を受領経路としない。委譲起動直前・直後に JST の壁時計タイムスタンプを記録する
+- 結果受領と恒久証跡の区別: 委譲 result と検証証跡は PR 本文、Issue コメント、run-gate の一行サマリと meta 退避ファイルで受領し、一時 session 通信（子 task 応答）を受領経路としない。run-gate の一行サマリと meta 退避ファイルは実行中の親子間の受け渡し（工程間引継ぎ資材）であり、恒久証跡は PR 本文と Issue コメントへ記録する（終了コードと標準出力・標準エラーの要点を含む）。委譲起動直前・直後に JST の壁時計タイムスタンプを記録する
 - 一時資材（検証用 remote、clone、退避ログ等）の作成・利用・回収義務を委譲 prompt へ渡し、STEP-S5 で片付け結果・残件を確認する
 
 ### STEP-S5: result 受理（通常経路）

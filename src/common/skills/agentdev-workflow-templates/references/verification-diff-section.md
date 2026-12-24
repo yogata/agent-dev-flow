@@ -46,7 +46,7 @@ PR 本文テンプレートに、検証の構造化記録を行う「検証差�
 
 ## 検証証跡の必須要素
 
-件数突合系の gate は、種類ごとに実行する。各実行の `stdout` と `stderr` を分けて保存し、検証差分には終了コード、checker の版、検査範囲、実行環境を記録する。checker 固有の追加要件は durable-state-and-recovery Design「ADF 実行識別情報の記録契約」節に従う。
+件数突合系の gate は、種類ごとに実行する。検証差分には `stdout` と `stderr` の要点、終了コード、checker の版、検査範囲、実行環境を記録する。checker 固有の追加要件は durable-state-and-recovery Design「ADF 実行識別情報の記録契約」節に従う。
 
 ## 共存と所有境界
 
