@@ -12,6 +12,7 @@ implementation:
     - REQ-125-016
     - REQ-125-013
     - REQ-132-001
+    - REQ-118-010
   # Wave-2 unit #4308 (implementation)
   src/common/skills/agentdev-workflow-case-run/scripts/run-gate.ts:
     - REQ-125-001
@@ -63,6 +64,8 @@ implementation:
     - REQ-125-016
     - REQ-132-001
     - REQ-134-007
+    - REQ-118-010
+    - REQ-018-008
   src/common/skills/agentdev-issue-management/references/verification-and-history.md:
     - REQ-125-013
     - REQ-125-016
@@ -94,6 +97,7 @@ implementation:
   src/common/skills/agentdev-workflow-templates/references/verification-diff-section.md:
     - REQ-125-013
     - REQ-125-016
+    - REQ-007-015
   # Wave-2 unit #4305
   src/common/skills/agentdev-adversarial-review/SKILL.md:
     - REQ-125-013

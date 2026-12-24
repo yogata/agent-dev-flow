@@ -20,9 +20,17 @@ implementation:
     - REQ-030-022
     - REQ-030-023
     - REQ-032-029
+    - REQ-032-050
+    - REQ-118-001
+    - REQ-118-008
+    - REQ-118-010
+    - REQ-118-011
     - REQ-124-009
     - REQ-125-023
     - REQ-125-024
+  docs/knowledge/temp-file-debug-residue-cleanup-criteria.md:
+    - REQ-118-010
+    - REQ-118-011
   src/common/skills/agentdev-git-worktree/references/git-common-procedures.md:
     - REQ-032-029
     - REQ-102-002
@@ -48,3 +56,6 @@ verification:
     - REQ-018-005
     - REQ-018-008
     - REQ-018-009
+    - REQ-118-010
+    - REQ-118-011
+    - REQ-032-050

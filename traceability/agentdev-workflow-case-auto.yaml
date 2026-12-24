@@ -98,6 +98,10 @@ implementation:
     - REQ-125-012
     - REQ-125-016
     - REQ-034-031
+    - REQ-118-001
+    - REQ-118-008
+    - REQ-118-011
+    - REQ-032-050
   src/common/skills/agentdev-workflow-case-auto/scripts/src/preparation.ts:
     - REQ-034-049
     - REQ-034-050

@@ -17,6 +17,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/references/issue-resolution-and-qg4.md:
     - REQ-021-027
     - REQ-032-027
+    - REQ-118-010
     - REQ-032-031
     - REQ-032-032
     - REQ-032-033
@@ -33,6 +34,7 @@ implementation:
   src/common/skills/agentdev-workflow-case-close/references/epic-wave-close.md:
     - REQ-035-001
     - REQ-032-038
+    - REQ-032-050
     - REQ-134-007
   src/common/skills/agentdev-workflow-case-close/scripts/src/final-acceptance.ts:
     - REQ-032-031
@@ -47,6 +49,8 @@ implementation:
     - REQ-032-048
   src/common/skills/agentdev-workflow-case-close/scripts/README.md:
     - REQ-009-053
+    - REQ-018-008
+    - REQ-118-010
   src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:
     - REQ-029-014
     - REQ-029-015
@@ -75,9 +79,12 @@ implementation:
     - REQ-032-042
     - REQ-108-020
     - REQ-118-008
+    - REQ-118-010
+    - REQ-118-011
     - REQ-032-044
     - REQ-032-047
     - REQ-032-048
+    - REQ-032-050
     - REQ-125-001
     - REQ-125-004
     - REQ-125-006
@@ -100,6 +107,11 @@ implementation:
     - REQ-134-007
   src/common/skills/agentdev-workflow-case-close/references/close-acceptance-evidence.md:
     - REQ-125-004
+    - REQ-118-001
+    - REQ-118-008
+    - REQ-118-011
+    - REQ-032-044
+    - REQ-032-050
   src/common/skills/agentdev-workflow-case-close/references/qg4-and-closing-steps.md:
     - REQ-125-013
     - REQ-125-023
@@ -107,6 +119,8 @@ verification:
   src/common/skills/agentdev-workflow-case-close/scripts/tests/reclamation-readback.test.ts:
     - REQ-118-005
     - REQ-118-009
+    - REQ-118-011
+    - REQ-032-050
   src/common/skills/agentdev-workflow-case-close/scripts/tests/verification-evidence-record.test.ts:
     - REQ-118-007
   src/common/skills/agentdev-workflow-case-close/scripts/tests/close-validate-input.test.ts:
@@ -129,9 +143,11 @@ verification:
     - REQ-118-003
     - REQ-118-005
     - REQ-118-009
+    - REQ-118-011
     - REQ-032-043
     - REQ-032-044
     - REQ-032-046
+    - REQ-032-050
     - REQ-126-006
   src/common/skills/agentdev-workflow-case-close/scripts/tests/final-acceptance.test.ts:
     - REQ-032-031

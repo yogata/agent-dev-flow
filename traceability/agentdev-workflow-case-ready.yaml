@@ -1,6 +1,7 @@
 component: agentdev-workflow-case-ready
 implementation:
   src/common/skills/agentdev-workflow-case-ready/SKILL.md:
+    - REQ-118-010
     - REQ-017-001
     - REQ-017-002
     - REQ-017-004
