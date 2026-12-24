@@ -19,10 +19,10 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 | STEP-6 | worktree・ブランチ削除、同期・Capture・永続化・一時ファイル回収後に報告 | 本文 STEP-6 節 |
 | STEP-E1〜E6 | Epic 実行構成表から現在 Wave を処理（最終 gate を含む）。最終 Wave なら終了、それ以外は残 Wave を通知 | [references/epic-wave-close.md](references/epic-wave-close.md) |
 
-- **PR なし**: verify-only closure の QG-4 合否は agentdev-quality-gates に従い、case-run の SSoT コメントを判定根拠として評価する。コメント・検証結果が欠ける場合は完了しない。docs_chore は既存 commit で評価する。
+- **PR なし**: verify-only closure の QG-4 合否は agentdev-quality-gates に従い、case-run の SSoT コメントを判定根拠として評価する。検証証拠のコメントが複数ある場合は作成日時が最も新しいものを参照する。コメント・検証結果が欠ける場合は完了しない。docs_chore は既存 commit で評価する。
 - **配布依存境界**: STEP-3-1 と STEP-E4-1 の双方で `check_distribution_boundary.ts` の同一 detector をマージ前に実行する。違反はマージ停止、Wave では当該子 Issue を `blocked` とする。
 - **試験義務**: 試験義務の完了阻止条件は QG-4 の合否判断（agentdev-quality-gates に従う）で判定する。full integrity suite は機械受理される形で実行し、選択範囲では対象・結果・除外根拠を記録する。
-- **終了判定**: 契約状態記録の残存、一時資材の回収、終了判定記録の扱いは [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) を適用する。当該実行の `.agentdev/tmp/` と（Wave では）Wave の一時成果物の残存がないことを終了条件にする。
+- **終了判定**: 契約状態記録の残存、一時資材の回収、終了判定記録の扱いは [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) を適用する。`.agentdev/tmp/` の一時ファイルは回収の対象を削除し、削除できなかったものと対象外のものを完了報告の未処理事項として一覧で含め、一時ファイルの残存と削除失敗（終了判定記録の回収失敗を含む）を完了扱いの拒否の理由にしない。（Wave では）Wave スコープの一時成果物（ドメイン状態）の残留がないことを終了条件にする。
 - **QG-4 独立再検査と実作業委譲**: 完了阻止条件、検査不能時の扱い、判断主体の保持は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を参照。
 
 ### 再開と書込み境界
@@ -48,11 +48,11 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 
 ### STEP-6: クリーンアップ・同期・Capture・永続化
 
-- worktree・ローカルブランチは `agentdev-git-worktree` の手順で削除する。**remove 前退避ファイル掃除**: remove 前に `.agentdev/tmp/` 配下の退避ファイルと依存整備物を列挙・削除する（手順は `agentdev-git-worktree` references `worktree-operations.md`「remove 前退避ファイル掃除」節）。明示パス指定、tmp/ 以外のドメイン状態は対象外、`--force` 不使用、削除失敗時は停止、リモート削除は GitHub 委譲。
+- worktree・ローカルブランチは `agentdev-git-worktree` の手順で削除する。**remove 前退避ファイル掃除**: remove 前に確定済みの設計の回収の対象（3 種類: 作業ツリーのルートがメイン repo root と異なる場合の作業ツリーの `.agentdev/tmp/` 配下の資材と依存整備物、メイン repo root の `.agentdev/tmp/` 配下の当該 Case の Issue 番号に基づく名前のディレクトリ、終了判定記録）を列挙・削除する（手順は `agentdev-git-worktree` references `worktree-operations.md`「remove 前退避ファイル掃除」節）。明示パス指定、tmp/ 以外のドメイン状態は対象外、`--force` 不使用、worktree remove と branch 削除の失敗時は停止、リモート削除は GitHub 委譲。削除できなかった一時ファイルは未処理事項として完了報告の一覧へ含める。
 - `git pull --ff-only` 直前に `agentdev-git-worktree` references `git-common-procedures.md` の「PR merge 前重複ファイルチェック」と「git 同期リスク事前検出」を再実行する。重複検出時は構造化エラーで停止。親Epic 更新は `agentdev-epic-tracker` に従い、全子Issue CLOSED の場合のみ自動クローズ。
 - Capture 回収は PR 本文 `## Findings / Capture候補` のみを入力に intake / learning を分離する。学び検知は `agentdev-workflow-learning-promote` スキルに従いエージェント自律で行い、ユーザーに問わない。verify-only closure では capture 回収は N/A。
 - `.agentdev/` 配下を commit/push する（learning と intake を同一 commit、明示パスでステージ）。コミットメッセージは `agentdev-workflow-lifecycle` の「コミットメッセージ規約」節に従い、コマンド名と Issue 番号の `#` 近接を避ける。
-- 当該実行で `.agentdev/tmp/` に作成した一時ファイルの残存を確認する。完了報告は結果状態別 template（`.opencode/commands/agentdev/templates/case-close/` 配下。push 失敗時は standard を使用しない）を選択し、GitHub 完了・`.agentdev` 永続化・ブランチ削除の各状態を分離して報告する。資源回収は実在の読み戻しで判断し、retained と回収失敗を区別して reclaimed と混同しない。
+- 当該実行で `.agentdev/tmp/` に作成した一時ファイルは回収の対象を削除し、削除できなかったものと対象外のものを完了報告の未処理事項として一覧で含める（一覧のパスは Issue/PR の本文とコメントへ転記しない）。完了報告は結果状態別 template（`.opencode/commands/agentdev/templates/case-close/` 配下。push 失敗時は standard を使用しない）を選択し、GitHub 完了・`.agentdev` 永続化・ブランチ削除の各状態を分離して報告する。資源回収は実在の読み戻しで判断し、retained と回収失敗を区別して reclaimed と混同しない。
 
 ## 不可逆な安全境界
 
@@ -83,4 +83,4 @@ QG-4 と完了記録は case-run の Issue 記録と PR 本文に照らして重
 
 ## 局所読取と checkpoint 引き継ぎ
 
-大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。正規状態を権威とし、checkpoint を第二の原本にしない。例外手順は [Issue 解決と QG-4](references/issue-resolution-and-qg4.md) を参照。
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する（`<case>` は当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリ）。正規状態を権威とし、checkpoint を第二の原本にしない。例外手順は [Issue 解決と QG-4](references/issue-resolution-and-qg4.md) を参照。

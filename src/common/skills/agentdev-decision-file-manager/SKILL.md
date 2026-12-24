@@ -144,7 +144,7 @@ Decisionテンプレート: @.opencode/skills/`agentdev-decision-file-manager`/t
 
 ## 局所読取と checkpoint 引き継ぎ
 
-大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する。正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。
+大型の設計・決定文書と一時証跡は見出し・行番号で検索し、範囲指定で必要な箇所だけを参照する。長大な工程の境界では `.agentdev/tmp/<case>/checkpoint.md` に引き継ぎ情報を 2〜3 KB 以内で保存する（`<case>` は当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリ）。正規状態を権威とし、checkpoint を第二の原本にしない。完了済み作業を重複させず未完了部分から再開する。
 
 ## See Also
 

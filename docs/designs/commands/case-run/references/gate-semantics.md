@@ -13,7 +13,7 @@ updated: "2026-12-24"
 
 - 前置 gate 群（委譲の STEP-S3 相当、子Issue ごとの Epic Wave 委譲にも同一契約で適用）: worktree precondition gate、QG-3 前置 staleness check、docs/** 変更時の targeted docs guard、配布依存境界 事前 gate を適用する
 - 配布依存境界の最終変更経路 gate（S5-1）: result が `completed-pr` の場合、クリーンアップに進む前に、実装後の実際の worktree HEAD に対して最終 gate を行う（実行担当サブエージェントが追加した変更も含めて検査する）。本 gate は src 側（原本）と `.opencode` 側（投影）の双方反映検証を要求する
-- tmp 残存確認: 正常終了を前提として、当該実行で `.agentdev/tmp/` に作成した一時ファイルが残存していないことをクリーンアップ工程で確認する。workflow 側で生成した `.agentdev/tmp/` 一時ファイルは当該実行内で削除し、Custom Tool 由来の一時ファイルは Tool が操作ごとに自動削除する
+- tmp 残存確認: 正常終了を前提として、一時資材を 3 区分で扱う。実行内一時資材（workflow 側で当該実行内に生成した一時ファイル）は当該実行内で削除する。工程間引継ぎ資材は case-close の一時ファイルの回収の対象に従って回収する。Tool の読取操作が出力した本文ファイルと呼出側が body_file に渡すファイルは呼出側が回収する
 
 #### 並列兄弟 branch 実差分交差確認（commit・push 前置）
 

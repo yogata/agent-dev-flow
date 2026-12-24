@@ -70,7 +70,7 @@ Epic Issue 本文内の実行構成表（`| Wave | Issue | 前提 | 状態 |`、
 
 ### 反映手順（読み戻し突合 → 不足分再試行 → 重複防止）
 
-1. **反映計画の作成**: 反映対象を操作単位（issue-body、issue-comment、epic-table）へ分解し、各操作に操作単位の冪等キー（対象・種別・反映内容から決定的に導出される識別子）を付した反映計画を、実行時作業領域配下（worktree root 相対 `.agentdev/tmp/`）の JSON ファイルへ保存する。キー生成は `scripts/lib/reconcile.ts` の `reflectKey` が所有する
+1. **反映計画の作成**: 反映対象を操作単位（issue-body、issue-comment、epic-table）へ分解し、各操作に操作単位の冪等キー（対象・種別・反映内容から決定的に導出される識別子）を付した反映計画を、実行時作業領域配下の JSON ファイルへ保存する（作業ツリーのルートがメイン repo root と一致する構成では、メイン repo root の `.agentdev/tmp/` 配下の当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリ配下、通常の worktree 構成では worktree root 相対 `.agentdev/tmp/` 配下）。キー生成は `scripts/lib/reconcile.ts` の `reflectKey` が所有する
 2. **個別書込み**: 反映計画の各操作を `agentdev_gh` 正規経路で直列に実行する。ある操作が失敗しても他の独立操作の遂行を打ち切らず、各操作の成否を記録する。Epic 本文テーブルの書込みは per-Epic の単一書き手の直列化単位に従う（「Epic Issue 実行構成表の子状態更新」節の単一書き手制約）
 3. **読み戻し**: 全対象の本文・コメント・Epic 本文を読み戻す。コメントには操作単位の識別署名（`<!-- adf-reflect:キー -->`）が埋め込まれており、署名の有無で反映済み・未反映・重複を判定する。本文・Epic 本文は反映予定全文との突合で判定する
 4. **突合（決定的実装）**: 反映計画と読み戻し結果を reflect-reconcile CLI へ渡して突合する。未反映（pending）・重複（duplicates）・回復記録が結果に含まれる。

@@ -89,7 +89,7 @@ git 作業状態・対象ファイル群の整合・滞留キュー・GitHub 状
 | commit 対象外 | 検査入力は commit に含めない。git 管理対象の追跡ファイルとして置かない |
 | 検査後削除 | 検査完了後に入力ファイルを削除する（一時ファイルの残留を残さない） |
 
-置き場所の具体候補は `.agentdev/integrity/reports/` である。project root 内の実行時作業領域（git 管理対象外・.gitignore 除外領域）であり、上記4方針（workspace 外 temp 禁止、project root 内限定、commit 対象外、検査後削除）を満たす。検査入力 JSON は commit に含まれず、検査完了後に入力ファイルを削除する（削除の実施を検証記録へ残す）。
+置き場所の具体候補は `.agentdev/tmp/` 配下（worktree root 相対）とする。実行をまたぐ場合は、メイン repo root の `.agentdev/tmp/` 配下の当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリとする。いずれも project root 内の実行時作業領域（git 管理対象外・.gitignore 除外領域）であり、上記4方針（workspace 外 temp 禁止、project root 内限定、commit 対象外、検査後削除）を満たす。検査入力 JSON は commit に含まれず、検査完了後に入力ファイルを削除する（削除の実施を検証記録へ残す）。
 
 ## 検証専用経路（導入時整合検査の機械工程前提検証）
 
