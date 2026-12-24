@@ -45,7 +45,7 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 - 判断変更: 合意変更を記録するとき。影響しない作業を一律停止しない
 - 完了（検証証拠のみ）: 完了判定は case-close が担当し、case-run は完了判定を行わない。verify-only closure では検証証拠種別の記録コメントを残す
 - 実行証拠報告は照合入力に限定: 実行担当の実行証拠報告は受入側（case-close）の照合対象であり、受入評価の母集団の正ではない。
-- 反映手順: テンプレートは `agentdev-workflow-templates` 選定、投稿前検証は [scripts/record-comments.ts](../scripts/record-comments.ts)（fail-closed）、実行は `agentdev_gh` の comment_create / issue_update（本文は body_file で渡す。読み戻し検証〔正規化後の本文の sha256 照合〕は Tool VERIFY に委任し、成功結果の sha256 を本文ファイルから計算した値と機械的に比較する）。
+- 反映手順: テンプレートは `agentdev-workflow-templates` 選定、投稿前検証は [scripts/record-comments.ts](../scripts/record-comments.ts)（fail-closed）、実行は `agentdev_gh` の comment_create / comment_update / issue_update（コメントは記録単位ごとに 1 件の新規投稿とし、同じ記録単位の訂正はそのコメントの comment_update で行う。使い分けの規律は `agentdev-issue-management` の Comment 利用規律。本文は body_file で渡す。読み戻し検証〔正規化後の本文の sha256 照合〕は Tool VERIFY に委任し、成功結果の sha256 を本文ファイルから計算した値と機械的に比較する）。
 
 ### STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）
 
