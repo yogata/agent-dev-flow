@@ -40,6 +40,18 @@ export interface ForbiddenTransitionRule {
   readonly reason: string;
 }
 
+/** headings.yaml pr_state_line から実行時に消費する PR 状態行の様式。 */
+export interface LocalPrStateLineSchema {
+  /** PR 状態行の行頭プレフィックス（例: `### PR state: `）。 */
+  readonly prefix: string;
+  /** 許容値（open / closed）。 */
+  readonly values: readonly string[];
+  /** pr_create が記録する初期値。 */
+  readonly createValue: string;
+  /** pr_close が置換する閉値。 */
+  readonly closedValue: string;
+}
+
 export interface LocalCaseSchema {
   /** frontmatter.yaml の機械可読定義（必須フィールド、id パターン、role 値域、forbidden フィールド等）。 */
   readonly frontmatter: LocalFrontmatterSchema;
@@ -63,6 +75,8 @@ export interface LocalCaseSchema {
   readonly commentSections: Readonly<Record<"tracking" | "case", string>>;
   /** case_headings の number → 見出しマップ。 */
   readonly caseHeadingsByNumber: Readonly<Record<number, string>>;
+  /** PR 状態行の様式（pr_state_line。Pull Request 状態の正）。 */
+  readonly prStateLine: LocalPrStateLineSchema;
 }
 
 function readYamlLines(rulesDir: string, file: string): string[] {
@@ -269,14 +283,18 @@ function parseLabelsYaml(lines: string[]): Pick<LocalCaseSchema, "caseLabelValue
 
 function parseHeadingsYaml(lines: string[]): Pick<
   LocalCaseSchema,
-  "requiredHeadings" | "commentSections" | "caseHeadingsByNumber"
+  "requiredHeadings" | "commentSections" | "caseHeadingsByNumber" | "prStateLine"
 > {
   const sections = splitTopLevelSections(lines);
   const byName = new Map(sections.map((s) => [s.name, s] as const));
   const conditional = byName.get("role_conditional_headings");
   const caseHeadings = byName.get("case_headings");
+  const prStateLineSection = byName.get("pr_state_line");
   if (!conditional) {
     throw new Error("local case-schema headings.yaml missing role_conditional_headings section");
+  }
+  if (!prStateLineSection) {
+    throw new Error("local case-schema headings.yaml missing pr_state_line section");
   }
   const requiredHeadings = {
     tracking: requiredListUnderSubKey(conditional, "tracking"),
@@ -305,7 +323,55 @@ function parseHeadingsYaml(lines: string[]): Pick<
       }
     }
   }
-  return { requiredHeadings, commentSections, caseHeadingsByNumber };
+  const prStateLinePrefix = scalarAt(prStateLineSection, "prefix");
+  const prStateLineCreate = scalarAt(prStateLineSection, "create_value");
+  const prStateLineClosed = scalarAt(prStateLineSection, "closed_value");
+  const prStateLineValues = inlineArrayAt(prStateLineSection, "values");
+  if (prStateLinePrefix === "" || prStateLineValues.length === 0) {
+    throw new Error("local case-schema headings.yaml pr_state_line requires prefix and values");
+  }
+  if (!prStateLineValues.includes(prStateLineCreate) || !prStateLineValues.includes(prStateLineClosed)) {
+    throw new Error("local case-schema headings.yaml pr_state_line create_value/closed_value must be in values");
+  }
+  return {
+    requiredHeadings,
+    commentSections,
+    caseHeadingsByNumber,
+    prStateLine: {
+      prefix: prStateLinePrefix,
+      values: prStateLineValues,
+      createValue: prStateLineCreate,
+      closedValue: prStateLineClosed,
+    },
+  };
+}
+
+/** 引用符のみを除去する（前後の空白は様式値〔prefix の末尾スペース等〕として保持する）。 */
+function stripQuotesOnly(v: string): string {
+  return v.replace(/^["']|["']$/g, "");
+}
+
+/** セクション直下の 4 スペースインデントのスカラー値（末尾コメント除去・引用符のみ除去）。 */
+function scalarAt(section: Section, field: string): string {
+  for (const line of section.lines) {
+    const m = new RegExp(`^\\s{2}${field}:\\s*(.+)$`).exec(line);
+    if (m) return stripQuotesOnly((m[1] as string).replace(/\s+#.*$/, ""));
+  }
+  return "";
+}
+
+/** セクション直下の 2 スペースインデントの行内配列値（`values: [a, b]` 形式）。 */
+function inlineArrayAt(section: Section, field: string): string[] {
+  for (const line of section.lines) {
+    const m = new RegExp(`^\\s{2}${field}:\\s*\\[(.+)\\]\\s*$`).exec(line);
+    if (m) {
+      return (m[1] as string)
+        .split(",")
+        .map((v) => stripQuotes(v.trim()))
+        .filter((v) => v.length > 0);
+    }
+  }
+  return [];
 }
 
 function scalarUnderSubKeyAt(section: Section, subKey: string, field: string): string {

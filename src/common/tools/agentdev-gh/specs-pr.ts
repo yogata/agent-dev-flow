@@ -531,7 +531,20 @@ const prListSpec: OperationSpec = {
       if (number === null || title === null || url === null || !isAcceptedUrl(url) || state === null) return null;
       const labels = stringArray(entry.labels);
       if (labels === null) return null;
-      pullRequests.push({ number: prNumber(number), title, url, state, labels });
+      // head・base・isDraft は Local 実装の pr_list 要素の観測値（任意。指定時のみ転記し、
+      // GitHub 実装の要素は設定しない）。
+      const head = str(entry.head);
+      const base = str(entry.base);
+      pullRequests.push({
+        number: prNumber(number),
+        title,
+        url,
+        state,
+        labels,
+        ...(head !== null ? { head } : {}),
+        ...(base !== null ? { base } : {}),
+        ...(entry.isDraft === true || entry.isDraft === false ? { isDraft: entry.isDraft } : {}),
+      });
     }
     return { operation: "pr_list", pullRequests };
   },

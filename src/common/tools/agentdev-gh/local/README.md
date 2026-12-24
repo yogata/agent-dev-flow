@@ -2,8 +2,7 @@
 
 Custom Tool `agentdev_gh` の Local 実現。同一の操作契約
 （`src/common/tools/agentdev-gh/contracts.ts` の22操作。Release 操作4操作は GitHub 接続専用で
-Local 版は構造化失敗。pr_close と pr_list の Local 実装は後続の実行単位が担い、
-要求された場合は構造化失敗で応答する）を、GitHub Issue/PR の代わりに
+Local 版は構造化失敗）を、GitHub Issue/PR の代わりに
 ローカルIssue（`.agentdev/issues/issue-{NNNN}.md`、単一採番空間、role 条件付きスキーマ）の
 読み書きへ読み替える `GhRunner` 実現（`runner-local.ts`）を提供する。
 
@@ -28,11 +27,13 @@ GitHub 実装の engine 領域（`src/common/tools/agentdev-gh/`）から本デ�
 | `issue_close` | tracking: `status: closed`（両 reason 共通）。case: `status: closed`（`not_planned` は `cancelled`）+ `closed_at` 更新 |
 | `issue_list` | `.agentdev/issues/` のスキャンと role/kind/trackingState/state/labels/search による絞り込み |
 | `issue_reopen` | tracking の `closed` → `in-discussion` + `closed_at` クリア。case は終端状態からの遷移なしとして拒否 |
-| `pr_create` | 対象識別（`number` 指定）で解決した role: case ローカルIssueへ `## マージ前確認` セクション追記（`### PR title: {title}` + `### PR base: {base}` + `### PR head: {head}` + 本文）。対象識別を欠く要求は副作用発生前に invalid-input で拒否（最新Case推測の解決は廃止） |
-| `pr_read` | 最後の `## マージ前確認` から title を抽出し、body として論理 PR 本文（`## マージ前確認` / `## Design確定候補` / `## Findings / Capture候補` の3セクションの定義順直列化。`### PR base:` / `### PR head:` の物理行は論理本文から除外）を返す。pr_create の読戻し照合用に base・head・createBody（作成時本文の読戻し値）を取得情報として返す。state は `## マージ結果` 記録済み → `merged`、それ以外は status から写像。CI 検査結果は検査なし（一覧は空、集約は none）を返す |
-| `pr_merge` | `## マージ結果` へ記録（操作、コミットハッシュ、実行日時、結果）。関連コミットのローカル Git 実在を確認（VERIFY）してから記録する。取り込みの実行主体はローカル版 case-close（GitHub PR 取り込みは実行しない）。失敗・未完了の場合は呼出側（case-close）が status を `blocked` へ更新し `## 残課題` へ理由を記録する |
+| `pr_create` | 対象識別（`number` 指定）で解決した role: case ローカルIssueへ `## マージ前確認` セクション追記（`### PR title: {title}` + `### PR base: {base}` + `### PR head: {head}` + PR 状態行 `### PR state: open` + 本文）。対象識別を欠く要求は副作用発生前に invalid-input で拒否（最新Case推測の解決は廃止） |
+| `pr_read` | 最後の `## マージ前確認` から title を抽出し、body として論理 PR 本文（`## マージ前確認` / `## Design確定候補` / `## Findings / Capture候補` の3セクションの定義順直列化。`### PR base:` / `### PR head:` / PR 状態行の物理行は論理本文から除外）を返す。pr_create の読戻し照合用に base・head・createBody（作成時本文の読戻し値）を取得情報として返す。state は PR 状態行 `closed` → `closed`、PR head 行に紐づく PASS の `## マージ結果` 記録済み → `merged`、それ以外 → `open`。CI 検査結果は検査なし（一覧は空、集約は none）を返す |
+| `pr_merge` | 対象セクションの PR head 行から取り込み元ブランチを取得し、`## マージ結果` へ記録（操作、取り込み元ブランチ、コミットハッシュ、実行日時、結果）。マージ結果は PR head 行を鍵として PR 単位に紐づき、同一 PR への PASS 再記録は拒否する。関連コミットのローカル Git 実在を確認（VERIFY）してから記録する。PR head 行のないセクションへの pr_merge は拒否。取り込みの実行主体はローカル版 case-close（GitHub PR 取り込みは実行しない）。失敗・未完了の場合は呼出側（case-close）が status を `blocked` へ更新し `## 残課題` へ理由を記録する |
 | `pr_changed_files` | 空配列（ローカルに変更ファイル一覧は不存在。Git worktree の実状態が正） |
-| `pr_mergeable` | `status: active` かつ `## マージ結果` 未記録（マージ前確認セクションあり）→ `MERGEABLE`、それ以外 → `UNKNOWN` |
+| `pr_mergeable` | PR 状態行 `open` かつ PASS の `## マージ結果` 未記録 → `MERGEABLE`、それ以外 → `UNKNOWN`（`CONFLICTING` は返さない）。status は判定基準に含まれない。セクションまたは PR 状態行が解釈できない場合は構造化失敗 |
+| `pr_close` | role: case の最後の `## マージ前確認` の PR 状態行を `closed` へ置換（状態行のないセクションへは追加）。merged PR への pr_close は拒否。closed PR への再実行は冪等成功 |
+| `pr_list` | role: case のローカルIssueを走査し、マージ前確認セクションを持つ Issue を 1 Issue 1 件（最後のセクション）で一覧化。PR タイトル行・head 行のないセクションはスキップ。head・base・isDraft（常に false）を取得情報として返す。state 絞り込みの `closed` は merged を含む |
 | `pr_update` | role: case の最後の `## マージ前確認` を対象に、PR タイトル行と本文の3論理セクションを項目単位で更新し、読み戻しで検証 |
 | `comment_create`、`comment_list`、`comment_update`、`comment_delete` | role に応じたコメント相当セクション（tracking: `## 検討経過`、case: `## 作業ログ`）を `c{NN}` 形式で操作。公開 commentId は `issue-{NNNN}-c{NN}`、採番水位は frontmatter の `comment_seq` で管理 |
 

@@ -15,8 +15,16 @@ implementation:
     - REQ-011-034
     - REQ-011-035
     - REQ-047-012
+    - REQ-011-036
+    - REQ-011-037
+    - REQ-011-038
+    - REQ-011-039
+    - REQ-011-040
+    - REQ-134-001
+    - REQ-134-004
   src/common/tools/agentdev-gh/local/local-schema-loader.ts:
     - REQ-047-012
+    - REQ-011-039
   src/common/tools/agentdev-gh/body-file.ts:
     - REQ-134-001
     - REQ-134-002
