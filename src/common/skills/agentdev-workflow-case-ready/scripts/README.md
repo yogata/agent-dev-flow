@@ -39,7 +39,7 @@ QG-2 の判定に先立つ報告専用の呼び出し。検出の合否確定は
 | commit 対象外 | 検査入力は commit に含めない。git 管理対象の追跡ファイルとして置かない |
 | 検査後削除 | 検査完了後に入力ファイルを削除する |
 
-置き場所の具体候補は `.agentdev/integrity/reports/` である（project root 内の git 管理対象外領域）。
+置き場所の具体候補は `.agentdev/tmp/` 配下（worktree root 相対）とする。実行をまたぐ場合は、メイン repo root の `.agentdev/tmp/` 配下の当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリとする。
 
 ## 実行方法
 

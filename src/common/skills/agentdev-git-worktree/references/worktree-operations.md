@@ -63,10 +63,13 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 
 ### 退避ファイルの統一配置（.agentdev/tmp/）
 
-(b) 証跡性退避ファイル（checker stdout / stderr 分離退避等の検証証跡）は `.agentdev/tmp/`（worktree root 相対。workspace 外へ出力しない）へ配置する。(c) 恒久証跡（恒久保持が要求される検証レポート）は `.agentdev/integrity/reports/`（後始末対象外）へ配置する。
+一時資材は確定済みの設計「一時資材の 3 層と一時ファイルの回収」節の 3 層（実行内一時資材、工程間引継ぎ資材、恒久証跡）に従って配置する。層は資材の役割で判定し、拡張子、置かれた場所、git 追跡の有無では判定しない。
 
-- (b) の退避対象は証跡に限定し、ドメイン状態（tmp/ 以外）を含めない。main root 実体から `--root` 指定で実行する checker の退避は main root 配下の `.agentdev/tmp/` を用いる
-- (a) 検査専用本文ファイルはリポジトリ外の一時領域に作成し検査後に即時削除。(b) は検証完了後 worktree remove 前に削除する（削除手順は case-close SKILL.md STEP-6 の「remove 前退避ファイル掃除」を参照する）
+- 実行内で使い終わる一時ファイル（検査入力の一時複製、検査専用の本文ファイル等。Tool の読取操作が出力する本文ファイルを除く）は、リポジトリ外の一時領域に作成できる
+- 実行をまたいで参照する退避ファイル（checker stdout / stderr 分離退避等の検証証跡の素材、本文候補のファイル）は `.agentdev/tmp/`（worktree root 相対。workspace 外へ出力しない）に作成する。作業ツリーをまたぐ場合は、メイン repo root の `.agentdev/tmp/` 配下の、当該 Case の Issue 番号に基づく名前のディレクトリ（後述の「remove 前退避ファイル掃除」の回収の対象になる名前）に作成する。main root 実体から `--root` 指定で実行する checker の退避は main root 配下の `.agentdev/tmp/` を用いる
+- 作業ツリー内で Tool が入出力するファイル（呼出側が body_file に渡す本文ファイル、Tool の読取操作が出力する本文ファイル）は、作業ツリーの `.agentdev/tmp/` 配下に置く
+- 恒久証跡は Issue/PR の本文とコメント（Local 版はローカルIssue）に記録する。`.agentdev/integrity/reports/` に保存する検証レポートは docs-check の非永続のローカル出力であり、恒久証跡に含めない。Case の終了時に削除対象とせず、参照が終わった時点で任意に削除できる
+- 退避対象は証跡に限定し、ドメイン状態（tmp/ 以外）を含めない。実行内一時資材は当該実行の終了までに回収する。実行をまたいで参照する退避ファイルは worktree remove 前に回収する（削除手順は case-close SKILL.md STEP-6 の「remove 前退避ファイル掃除」を参照する）
 
 ## 削除手順（クリーンアップ・ブランチ削除）
 
@@ -76,7 +79,13 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 
 ### remove 前退避ファイル掃除
 
-`git worktree remove` の実行前に、worktree 内の退避ファイル（`.agentdev/tmp/` 配下の checker stdout / stderr 分離退避、検査入力 JSON 等の一時ファイル）と依存整備物（`node_modules`・`vendor/` 等の gitignore 対象の整備実体）を列挙し削除する（明示パス指定。junction は node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない）。
+`git worktree remove` の実行前に、確定済みの設計「一時資材の 3 層と一時ファイルの回収」節の回収の対象（3 種類）を列挙し削除する（明示パス指定。junction は node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない）:
+
+- 作業ツリーのルートがメイン repo root と異なる場合の、作業ツリーの `.agentdev/tmp/` 配下の資材と依存整備物（`node_modules`・`vendor/` 等の gitignore 対象の整備実体）。作業ツリーのルートがメイン repo root と同じ場合は対象としない
+- メイン repo root の `.agentdev/tmp/` 配下で、ディレクトリ名が当該 Case の Issue 番号に基づく名前（`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか）のディレクトリ。Epic の番号を名前に持つディレクトリの寿命は Epic の終了までであり、中間 Wave では削除しない
+- 終了判定記録（`.agentdev/close-acceptance/issue-{NNNN}.json`）
+
+対象の判別は番号の完全一致または区切り文字 `-` による前方一致で行い、大文字小文字を区別する（番号 4480 は 44800 に一致しない）。該当しない資材は削除せず、観測された残存として完了報告へ含める。対象の一時ファイルは削除を試み、削除できなかったものは未処理事項として完了報告の一覧へ含め、一時ファイルの残存と削除失敗を完了扱いの拒否の理由にしない（一覧のパスは Issue/PR の本文とコメントへ転記しない）。削除直前に具体対象の同一性・範囲を確認する。
 
 1. `ls .agentdev/tmp/`（worktree root 相対）で列挙し件数を記録する
 2. 列挙した退避ファイルを削除する（ドメイン状態は対象外）
