@@ -17,8 +17,10 @@
 
 
 import { afterAll, describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import {
   createLocalRunner,
@@ -2675,6 +2677,115 @@ describe("LocalRunner: 採番上限・破損拒否・comment_seq保全・構造�
       writeRawFile(issuesDir, "issue-0001.md", rawTrackingIssue(1, { comment_seq: -1 }));
       expect((await run(issuesDir, { operation: "issue_read", args: { number: 1 } })).ok).toBe(false);
       expect((await run(issuesDir, { operation: "issue_list", args: {} })).ok).toBe(false);
+    } finally {
+      fs.rmSync(issuesDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("LocalRunner: comment_list の本文ファイル出力（Comment 操作の本文ファイル入出力）", () => {
+  function sha256HexOf(text: string): string {
+    return createHash("sha256").update(text, "utf8").digest("hex");
+  }
+
+  test("comment_list の出力先ディレクトリ指定時はローカルIssueのコメント本文を {commentId}.md へ LF 正規化・UTF-8（BOM なし）で保存し、成功結果から本文全文を除去する", async () => {
+    const issuesDir = makeIssuesDir();
+    const outDir = path.join(issuesDir, "comments-out");
+    try {
+      await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "本文", labels: [], role: "tracking" } });
+      await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "1件目の検討\n複数行" } });
+
+      // ローカルIssueファイルのコメント本文行に CRLF を含める fixture（frontmatter と見出し行は LF のまま）。
+      // runner は読み取り時に CRLF を正規化するため、この fixture で観測されるのは runner の読取時正規化であり、
+      // engine の LF 正規化は GitHub 版の契約テスト（読み戻しを模した runner が CRLF を含む本文を返す）でのみ観測される
+      const raw = readIssueFile(issuesDir, 1);
+      fs.writeFileSync(path.join(issuesDir, "issue-0001.md"), raw.replace("1件目の検討\n複数行", "1件目の検討\r\n複数行"));
+
+      fs.mkdirSync(outDir);
+      const env = makeEnv(issuesDir);
+      const result = await runAgentdevGhOperation(env, {
+        operation: "comment_list",
+        number: 1,
+        body_out_dir: outDir,
+      }, { cwd: issuesDir });
+      expect(result.ok).toBe(true);
+      if (result.ok && result.success.operation === "comment_list") {
+        const comment = result.success.comments[0];
+        expect(comment?.commentId).toBe("issue-0001-c01");
+        expect(comment?.body).toBeUndefined();
+        expect(comment?.body_out_file).toBe(path.join(outDir, "issue-0001-c01.md"));
+        expect(comment?.bodySha256).toBe(sha256HexOf("1件目の検討\n複数行"));
+        expect(comment?.createdAt).toBe(comment?.updatedAt);
+        expect(String(comment?.url)).toContain("issue-0001.md");
+      }
+      expect(fs.readdirSync(outDir)).toEqual(["issue-0001-c01.md"]);
+      const writtenFile = path.join(outDir, "issue-0001-c01.md");
+      expect(fs.readFileSync(writtenFile, "utf8")).toBe("1件目の検討\n複数行");
+      expect(fs.readFileSync(writtenFile)[0]).not.toBe(0xef);
+    } finally {
+      fs.rmSync(issuesDir, { recursive: true, force: true });
+    }
+  });
+
+  test("comment_list は出力先ディレクトリを指定しない場合、本文全文を成功結果に含める（現行どおり）", async () => {
+    const issuesDir = makeIssuesDir();
+    try {
+      await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "本文", labels: [], role: "tracking" } });
+      await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "コメント" } });
+      const env = makeEnv(issuesDir);
+      const result = await runAgentdevGhOperation(env, {
+        operation: "comment_list",
+        number: 1,
+      }, { cwd: issuesDir });
+      expect(result.ok).toBe(true);
+      if (result.ok && result.success.operation === "comment_list") {
+        const comment = result.success.comments[0];
+        expect(comment?.body).toBe("コメント");
+        expect(comment?.body_out_file).toBeUndefined();
+        expect(comment?.bodySha256).toBeUndefined();
+      }
+    } finally {
+      fs.rmSync(issuesDir, { recursive: true, force: true });
+    }
+  });
+
+  test("comment_list は存在しない出力先ディレクトリを operation-failed で拒否し、ディレクトリを作成しない", async () => {
+    const issuesDir = makeIssuesDir();
+    try {
+      await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "本文", labels: [], role: "tracking" } });
+      await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "コメント" } });
+      const outDir = path.join(issuesDir, "absent");
+      const env = makeEnv(issuesDir);
+      const result = await runAgentdevGhOperation(env, {
+        operation: "comment_list",
+        number: 1,
+        body_out_dir: outDir,
+      }, { cwd: issuesDir });
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.failure.kind).toBe("operation-failed");
+        expect(result.failure.detail).toContain("does not exist");
+      }
+      expect(fs.existsSync(outDir)).toBe(false);
+    } finally {
+      fs.rmSync(issuesDir, { recursive: true, force: true });
+    }
+  });
+
+  test("comment_list は OS の一時領域（境界外）の出力先を path-unresolvable で副作用の発生前に拒否する", async () => {
+    const issuesDir = makeIssuesDir();
+    try {
+      await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "本文", labels: [], role: "tracking" } });
+      await run(issuesDir, { operation: "comment_create", args: { number: 1, body: "コメント" } });
+      const env = makeEnv(issuesDir);
+      const result = await runAgentdevGhOperation(env, {
+        operation: "comment_list",
+        number: 1,
+        body_out_dir: os.tmpdir(),
+      }, { cwd: issuesDir });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.failure.kind).toBe("path-unresolvable");
+      expect(fs.existsSync(path.join(os.tmpdir(), "issue-0001-c01.md"))).toBe(false);
     } finally {
       fs.rmSync(issuesDir, { recursive: true, force: true });
     }

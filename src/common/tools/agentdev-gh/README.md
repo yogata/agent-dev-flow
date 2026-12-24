@@ -8,7 +8,7 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 
 | 要素 | 内容 | 実装 |
 |---|---|---|
-| 入力 | 操作名、構造化引数（title、body_file、labels 等）。本文を扱う 7 操作（issue_create、issue_update、pr_create、pr_update、comment_create、comment_update、release_create）の本文は本文ファイルのパス（`body_file`）でのみ受け取る。文字列の本文引数は公開入力契約に存在せず、これを含む要求は副作用の発生前に invalid-input で拒否される。本文ファイルは UTF-8（BOM なし）のテキストとして厳密に読み取れる場合にのみ受理し、パスは作業ツリーのルート配下またはメイン repo root 配下の `.agentdev/tmp/` に解決できる場合にのみ受理する。issue_read と pr_read は本文の出力先パス（`body_out_file`、任意）を受け取る | `contracts.ts`（GhToolRequest）、`engine.ts`（本文の読み取りとパス境界） |
+| 入力 | 操作名、構造化引数（title、body_file、labels 等）。本文を扱う 7 操作（issue_create、issue_update、pr_create、pr_update、comment_create、comment_update、release_create）の本文は本文ファイルのパス（`body_file`）でのみ受け取る。文字列の本文引数は公開入力契約に存在せず、これを含む要求は副作用の発生前に invalid-input で拒否される。本文ファイルは UTF-8（BOM なし）のテキストとして厳密に読み取れる場合にのみ受理し、パスは作業ツリーのルート配下またはメイン repo root 配下の `.agentdev/tmp/` に解決できる場合にのみ受理する。issue_read と pr_read は本文の出力先パス（`body_out_file`、任意）を受け取る。comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意）を受け取る | `contracts.ts`（GhToolRequest）、`engine.ts`（本文の読み取りとパス境界） |
 | 出力 | 構造化結果（issue 番号、URL 等）。本文を書き込んだ操作の成功結果には、照合に使用した正規化後の本文の sha256 を含める。読み取り操作の出力先指定時は成功結果に本文全文を含めず、出力した本文の sha256 を含める | `contracts.ts`（GhToolSuccess） |
 | 保証 | 操作の結果を検証（読み戻し）してから成功を返す。本文を書き込む操作の成功確認は、送信本文と読み戻し本文を同一の改行正規化（CRLF を LF へ置換し、末尾の改行を除去する）で正規化した後の sha256 の一致で行う | `engine.ts`（VERIFY） |
 | 失敗 | 保存または検証に失敗した場合に成功扱いとしない。エラー種別と再試行可否を返す | `contracts.ts`（GhToolFailure） |
@@ -32,6 +32,18 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 基本操作 `issue_create`、`issue_read`、`issue_update`、`issue_close`、`pr_create`、`pr_read`、`pr_merge`、`pr_changed_files`、`pr_mergeable`、`pr_update`、`pr_close`（Pull Request を統合せずに閉じる WRITE。閉じた後の読み戻しで state=closed を確認する）、`pr_list`（Pull Request 一覧の READ。issue_list と同じ完全一覧・安全上限・絞り込みの規律）、追跡Issue操作 `issue_list`、`issue_reopen`、Comment 操作 `comment_create`、`comment_list`、`comment_update`、`comment_delete`、Release 操作（GitHub 接続専用）`release_create`（草稿作成。公開モードは入力契約に存在しない）、`release_list`、`release_read`、`release_publish`（承認根拠必須の公開〔draft 解除のみ〕。タイトル・本文・prerelease は不変）。
 Comment は Issue と Pull Request の会話コメントを同一の論理リソースとして扱い、commentId（公開型は文字列）で対象識別する。
 コメントの追加と読取は Comment 操作（comment_create、comment_list）を利用する。
+
+comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意）を受け取る。指定時はコメント 1 件を 1 ファイル（`{commentId}.md`）へ、改行を LF に正規化して UTF-8（BOM なし）で保存し、成功結果の各要素に commentId、createdAt、updatedAt、url、本文ファイルの絶対パス、出力した本文の sha256 を含め、本文全文を含めない。出力先ディレクトリは既に存在する場合にのみ受理し（作成しない）、パスの境界は body_file と同一である。出力先を指定しない場合は本文を成功結果に含める。
+
+入力の例（comment_list の本文ファイル出力。コメント本文のファイル編集に使う）:
+
+```json
+{
+  "operation": "comment_list",
+  "number": 7,
+  "body_out_dir": ".agentdev/tmp/issue-comments"
+}
+```
 
 追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は issue-tracking Design が所有する。
 

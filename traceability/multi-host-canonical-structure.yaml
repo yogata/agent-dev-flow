@@ -24,6 +24,7 @@ implementation:
     - REQ-009-016
     - REQ-009-020
     - REQ-111-017
+    - REQ-134-008
   src/common/tools/agentdev-gh/gh-adapter.ts:
     - REQ-099-023
     - REQ-099-035

@@ -522,3 +522,132 @@ describe("本文契約: 読み取り操作の出力先（TS-008 相当）", () =
     expect(fs.readFileSync(outFile, "utf8")).toBe("PR 本文\n2行目\n");
   });
 });
+
+describe("本文契約: comment_list の本文ファイル出力（Comment 操作の本文ファイル入出力）", () => {
+  function commentListRunner(): FakeRunner {
+    return new FakeRunner(async (request) => {
+      if (request.operation === "comment_list") {
+        return {
+          ok: true,
+          payload: {
+            number: 7,
+            comments: [
+              {
+                commentId: "101",
+                body: "本文A\r\n2行目\r\n",
+                createdAt: "2026-12-24T00:00:00Z",
+                updatedAt: "2026-12-24T01:00:00Z",
+                url: "https://example/c/101",
+              },
+              {
+                commentId: "102",
+                body: "コメントB",
+                createdAt: "2026-12-24T02:00:00Z",
+                updatedAt: null,
+                url: null,
+              },
+            ],
+          },
+        };
+      }
+      return { ok: false, error: "unexpected op", exitCode: 1, failureClass: "operation-failed" };
+    });
+  }
+
+  test("出力先ディレクトリ指定時はコメント 1 件を 1 ファイルへ LF 正規化・UTF-8（BOM なし）で保存し、成功結果から本文全文を除去する", async () => {
+    const cwd = makeTempDir("comment-list-out-");
+    const outDir = path.join(cwd, "comments");
+    fs.mkdirSync(outDir);
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+      body_out_dir: outDir,
+    }, { cwd });
+    expect(result.ok).toBe(true);
+    if (result.ok && result.success.operation === "comment_list") {
+      const comments = result.success.comments;
+      expect(comments.length).toBe(2);
+      const first = comments[0];
+      expect(first?.commentId).toBe("101");
+      expect(first?.body).toBeUndefined();
+      expect(first?.body_out_file).toBe(path.join(outDir, "101.md"));
+      expect(first?.bodySha256).toBe(sha256HexOf("本文A\n2行目\n"));
+      expect(first?.createdAt).toBe("2026-12-24T00:00:00Z");
+      expect(first?.updatedAt).toBe("2026-12-24T01:00:00Z");
+      expect(first?.url).toBe("https://example/c/101");
+      const second = comments[1];
+      expect(second?.commentId).toBe("102");
+      expect(second?.body_out_file).toBe(path.join(outDir, "102.md"));
+      expect(second?.bodySha256).toBe(sha256HexOf("コメントB"));
+      expect(second?.url).toBeNull();
+    }
+    expect(fs.readdirSync(outDir).sort()).toEqual(["101.md", "102.md"]);
+    const firstFile = path.join(outDir, "101.md");
+    expect(fs.readFileSync(firstFile, "utf8")).toBe("本文A\n2行目\n");
+    expect(fs.readFileSync(firstFile)[0]).not.toBe(0xef);
+    expect(fs.readFileSync(path.join(outDir, "102.md"), "utf8")).toBe("コメントB");
+  });
+
+  test("出力先ディレクトリを指定しない場合は本文全文を成功結果に含める（現行どおり）", async () => {
+    const cwd = makeTempDir("comment-list-out2-");
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+    }, { cwd });
+    expect(result.ok).toBe(true);
+    if (result.ok && result.success.operation === "comment_list") {
+      expect(result.success.comments[0]?.body).toBe("本文A\r\n2行目\r\n");
+      expect(result.success.comments[0]?.body_out_file).toBeUndefined();
+      expect(result.success.comments[0]?.bodySha256).toBeUndefined();
+    }
+    expect(fs.readdirSync(cwd).filter((f) => f.endsWith(".md"))).toEqual([]);
+  });
+
+  test("存在しない出力先ディレクトリは operation-failed で拒否され、ディレクトリを作成しない", async () => {
+    const cwd = makeTempDir("comment-list-out3-");
+    const outDir = path.join(cwd, "absent");
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+      body_out_dir: outDir,
+    }, { cwd });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.kind).toBe("operation-failed");
+      expect(result.failure.detail).toContain("does not exist");
+    }
+    expect(fs.existsSync(outDir)).toBe(false);
+    expect(fs.readdirSync(cwd).filter((f) => f.endsWith(".md"))).toEqual([]);
+  });
+
+  test("出力先への書込みが失敗する場合（出力ファイルと同名のディレクトリ）は operation-failed で成功を返さない", async () => {
+    const cwd = makeTempDir("comment-list-out5-");
+    const outDir = path.join(cwd, "comments");
+    fs.mkdirSync(outDir);
+    fs.mkdirSync(path.join(outDir, "101.md"));
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+      body_out_dir: outDir,
+    }, { cwd });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.failure.kind).toBe("operation-failed");
+    }
+    expect(fs.readdirSync(outDir)).toEqual(["101.md"]);
+    expect(fs.statSync(path.join(outDir, "101.md")).isDirectory()).toBe(true);
+  });
+
+  test("OS の一時領域（境界外）の出力先は path-unresolvable で副作用の発生前に拒否される", async () => {
+    const cwd = makeTempDir("comment-list-out4-");
+    const result = await runAgentdevGhOperation(makeEnv(commentListRunner()), {
+      operation: "comment_list",
+      number: 7,
+      body_out_dir: os.tmpdir(),
+    }, { cwd });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.failure.kind).toBe("path-unresolvable");
+    expect(fs.existsSync(path.join(os.tmpdir(), "101.md"))).toBe(false);
+    expect(fs.existsSync(path.join(os.tmpdir(), "102.md"))).toBe(false);
+  });
+});

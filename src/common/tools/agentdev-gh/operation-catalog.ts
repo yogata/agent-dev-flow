@@ -245,7 +245,10 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
   {
     operation: "comment_list",
     kind: "read-only",
-    fields: [f("number", true, "positive-int")],
+    fields: [
+      f("number", true, "positive-int"),
+      f("body_out_dir", false, "nonempty-string"),
+    ],
     nonRecord: nonRecordFor("comment_list", "operation"),
   },
   {
