@@ -58,6 +58,8 @@ implementation:
     - REQ-132-001
     - REQ-132-002
     - REQ-134-007
+  src/common/skills/agentdev-workflow-templates/references/record-comments-and-criteria.md:
+    - REQ-101-021
 verification:
   src/common/skills/agentdev-workflow-templates/templates/pr_desc.md:
     - REQ-007-015
@@ -75,3 +77,5 @@ verification:
     - REQ-101-004
     - REQ-101-015
     - REQ-101-016
+  src/common/skills/agentdev-workflow-templates/references/record-comments-and-criteria.md:
+    - REQ-101-021
