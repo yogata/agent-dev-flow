@@ -1,6 +1,6 @@
 ---
-id: 2026-12-25-case-close-4502-reclaim-dependency-artifacts-after-verification
-created_at: 2026-12-25T08:31:00+09:00
+id: 2026-12-24-case-close-4502-reclaim-dependency-artifacts-after-verification
+created_at: 2026-12-24T23:32:00+09:00
 source: case-close capture (Issue #4502〔Epic #4500 Wave 1〕の case-close。PR #4505 本文の Findings / Capture候補 の learning から回収)
 status: inbox
 ---
@@ -18,7 +18,7 @@ status: inbox
 - **再発条件**: worktree で bun install を実行した後、回収せずに全量整合性検査を実行するとき
 - **予防策候補**: 検証手順に回収ステップを組み込む。回収対象の明示パス（node_modules・bun.lock）を手順に列挙する
 - **想定反映先**: `repo-agentdev-integrity` スキル、`agentdev-git-worktree`（worktree 構造的制約）。実現先の選定は learning-promote の判断に委ねる
-- **関連**: Issue #4502、PR #4505、既存 entry 2026-12-24-case-close-4490-worktree-bun-install-node-modules-reclaim-before-push、2026-12-25-case-close-4502-copy-projection-side-bun-install-for-ir016
+- **関連**: Issue #4502、PR #4505、既存 entry 2026-12-24-case-close-4490-worktree-bun-install-node-modules-reclaim-before-push、2026-12-24-case-close-4502-copy-projection-side-bun-install-for-ir016
 - **タグ**: `#case-run` `#worktree` `#bun-install` `#IR-016` `#回収`
 
 ---

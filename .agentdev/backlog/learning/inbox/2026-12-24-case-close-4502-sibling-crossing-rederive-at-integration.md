@@ -1,6 +1,6 @@
 ---
-id: 2026-12-25-case-close-4502-sibling-crossing-rederive-at-integration
-created_at: 2026-12-25T08:31:00+09:00
+id: 2026-12-24-case-close-4502-sibling-crossing-rederive-at-integration
+created_at: 2026-12-24T23:33:00+09:00
 source: case-close capture (Issue #4502〔Epic #4500 Wave 1〕の case-close。PR #4505 本文の Findings / Capture候補 の learning から回収)
 status: inbox
 ---

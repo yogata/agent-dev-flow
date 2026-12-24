@@ -1,6 +1,6 @@
 ---
-id: 2026-12-25-case-close-4502-design-verification-evidence-elements-missing-stdout-stderr
-created_at: 2026-12-25T08:30:00+09:00
+id: 2026-12-24-case-close-4502-design-verification-evidence-elements-missing-stdout-stderr
+created_at: 2026-12-24T23:32:00+09:00
 source: case-close capture (Issue #4502〔Epic #4500 Wave 1〕の case-close。PR #4505 本文の Findings / Capture候補 の intake から回収)
 status: unreviewed
 ---

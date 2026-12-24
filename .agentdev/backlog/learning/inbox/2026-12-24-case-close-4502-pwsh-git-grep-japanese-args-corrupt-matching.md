@@ -1,11 +1,11 @@
 ---
-id: 2026-12-25-case-close-4502-pwsh-git-grep-japanese-args-corrupt-matching
-created_at: 2026-12-25T08:32:00+09:00
+id: 2026-12-24-case-close-4502-pwsh-git-grep-japanese-args-corrupt-matching
+created_at: 2026-12-24T23:33:00+09:00
 source: case-close capture (Issue #4502〔Epic #4500 Wave 1〕の case-close。case-close 実行中の実観測)
 status: inbox
 ---
 
-## 2026-12-25: 日本語検索語を含む git grep は node 経由で実行する（pwsh パイプ経由の引数で過小計測する）
+## 2026-12-24: 日本語検索語を含む git grep は node 経由で実行する（pwsh パイプ経由の引数で過小計測する）
 
 - **問題事象**: pwsh（bash tool 経由の PowerShell 7）から `git grep -e '日本語語' -- ':(glob)...'` を実行すると、日本語検索語と pathspec glob magic が正しく git へ渡らず、完了条件の grep 再測定が過小になる（実測: cc2 は 40 行 / 26 ファイル〔正 83 行 / 40 ファイル〕、cc3 は 7 件〔正 22 件〕）。node の execFileSync（引数を配列で直接渡す）で同一検索を再実行すると証拠コメント・PR 本文の実測と完全一致した。また `| Measure-Object -Line` のパイプ計数も不正確だった
 - **発生局面**: case-close STEP-2（QG-4 の機械検査再実行。完了条件 1〜5 の git grep）

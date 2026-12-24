@@ -1,6 +1,6 @@
 ---
-id: 2026-12-25-case-close-4502-empty-check-findings-proves-structure-only
-created_at: 2026-12-25T08:31:00+09:00
+id: 2026-12-24-case-close-4502-empty-check-findings-proves-structure-only
+created_at: 2026-12-24T23:33:00+09:00
 source: case-close capture (Issue #4502〔Epic #4500 Wave 1〕の case-close。PR #4505 本文の Findings / Capture候補 の learning から回収)
 status: inbox
 ---
@@ -18,7 +18,7 @@ status: inbox
 - **再発条件**: checker の findings 空のみを検証方法とする完了条件を書くとき
 - **予防策候補**: req-define のチェックボックス品質基準に「検証方法が意味命題を証明する証拠種別を特定していること」を追加する候補
 - **想定反映先**: `agentdev-workflow-req-define`（要件分析の公開知識節）。実現先の選定は learning-promote の判断に委ねる
-- **関連**: Epic #4500、Issue #4502、intake item 2026-12-25-case-close-4502-self-referential-verification-declarations-no-durable-check
+- **関連**: Epic #4500、Issue #4502、intake item 2026-12-24-case-close-4502-self-referential-verification-declarations-no-durable-check
 - **タグ**: `#req-define` `#QG-4` `#検証証拠`
 
 ---
