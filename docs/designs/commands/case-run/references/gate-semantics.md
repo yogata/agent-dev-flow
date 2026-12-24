@@ -2,7 +2,7 @@
 title: case-run gate 意味論（前置 gate と最終 gate）
 status: accepted
 created: "2026-11-19"
-updated: "2026-12-15"
+updated: "2026-12-24"
 ---
 
 <!-- 親: docs/designs/commands/case-run.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -60,7 +60,7 @@ maintenance case を含む）では、変更がなく、配布物変更時に発
    機能する形式）と結果（3検査の new_delta 0・新規違反 0 件、実行した検証の pass/fail 件数）、
    および実行する検証と実行しない検証の範囲とその根拠を Issue コメントに記録する。
    verify-only closure では PR が存在しないため
-   PR 本文を記録先に使わない
+   PR 本文を記録先に使わず、一時資材（退避ファイル等）の退避先・保存先のパスを記録に含めない
 5. チャネル分離: SSoT コメントは検証証跡チャネルであり、capture（intake/learning 候補）
    チャネルではない。REQ-031-014 の capture 引き継ぎ経路（PR 本文限定）は変更しない。
    検証中に発見した本筋外の検出事項は既存の intake 起票経路で扱う

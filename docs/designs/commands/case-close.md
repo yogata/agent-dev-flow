@@ -2,7 +2,7 @@
 title: case-close Design
 status: accepted
 created: 2026-06-21
-updated: "2026-12-03"
+updated: "2026-12-24"
 ---
 
 <!-- ADF-COVERS(implementation): REQ-021-018, REQ-021-019, REQ-021-022, REQ-021-025 -->
@@ -24,6 +24,7 @@ updated: "2026-12-03"
 <!-- ADF-COVERS(design): REQ-030-032 -->
 <!-- ADF-COVERS(design): REQ-032-047, REQ-032-048（QG-4 最終受け入れの検証義務に基づく試験範囲選択と最終受け入れ判定の design 実体） -->
 <!-- ADF-COVERS(design): REQ-032-049（統合・クローズ工程の実作業委譲と判断主体保持） -->
+<!-- ADF-COVERS(design): REQ-032-050（一時ファイルの残存確認と回収の対象の削除、削除できなかったものの未処理事項としての一覧報告） -->
 <!-- ADF-COVERS(design): REQ-125-001 -->
 <!-- ADF-COVERS(verification): REQ-125-008（Epic 横断最終検証義務 TS-007 の照合を QG-4 独立再検査と Epic Wave クローズ手続きで実施する design 実体） -->
 
