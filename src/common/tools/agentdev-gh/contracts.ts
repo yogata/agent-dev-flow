@@ -485,6 +485,16 @@ export interface PrListItem {
   readonly url: string;
   readonly state: "open" | "closed" | "merged";
   readonly labels: readonly string[];
+  /**
+   * Pull Request を識別する head（Local 実装は対象セクションの PR head 行の値）。
+   * GitHub 実装は設定しない（Pull Request を head ブランチで特定するため、
+   * 一覧要素に head・base・Draft 状態の観測値は不要）。
+   */
+  readonly head?: string;
+  /** Pull Request の base（Local 実装は対象セクションの PR base 行の値）。 */
+  readonly base?: string;
+  /** GitHub Draft 状態の観測値（Local 実装は false 固定）。GitHub 実装は設定しない。 */
+  readonly isDraft?: boolean;
 }
 
 /**

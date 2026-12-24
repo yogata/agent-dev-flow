@@ -3,6 +3,8 @@
 // ADF-COVERS(verification): REQ-111-017, REQ-111-018
 // ADF-COVERS(verification): REQ-047-012
 // ADF-COVERS(verification): REQ-011-038
+// ADF-COVERS(verification): REQ-011-036, REQ-011-037, REQ-011-039, REQ-011-040
+// ADF-COVERS(verification): REQ-134-001, REQ-134-004
 // Local 実装（LocalRunner）のテスト。
 //
 // 一時ディレクトリでローカルIssue（.agentdev/issues/issue-{NNNN}.md）の読み書きを
@@ -23,9 +25,10 @@ import {
   validateLocalIssue,
   type LocalIssueFrontmatter,
 } from "../runner-local.ts";
+import { loadLocalCaseSchema } from "../local-schema-loader.ts";
 import { buildGhToolEnv, type GhToolEnv } from "../../engine.ts";
 import { AGENTDEV_GH_OPERATION_SPECS, runAgentdevGhOperation } from "../../index.ts";
-import { prNumber } from "../../contracts.ts";
+import { prNumber, issueNumber } from "../../contracts.ts";
 import type { CloseAcceptanceIo } from "../../close-acceptance.ts";
 import {
   localIssueUpdatedAt,
@@ -904,19 +907,6 @@ describe("LocalRunner: 論理 PR 本文（3セクション直列化と PR タイ
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 
-  test("Local backend は pr_close と pr_list の要求を構造化失敗（operation-failed）で応答する", async () => {
-    const issuesDir = makeIssuesDir();
-    for (const request of [
-      { operation: "pr_close", args: { number: 1 } },
-      { operation: "pr_list", args: {} },
-    ] as GhRunnerRequest[]) {
-      const reply = await run(issuesDir, request);
-      expect(reply.ok).toBe(false);
-      if (!reply.ok) expect(reply.failureClass).toBe("operation-failed");
-    }
-    fs.rmSync(issuesDir, { recursive: true, force: true });
-  });
-
   test("(a) title のみ / (b) body のみ / (c) 両方の pr_update が pr_read で round-trip 保持する（TS-010 Local 分）", async () => {
     const issuesDir = makeIssuesDir();
     await setupPrIssue(issuesDir);
@@ -1145,16 +1135,17 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 
-  test("pr_merge はマージ結果セクションへ記録する（REQ-009-033 の記録経路・commitHash VERIFY 含む）", async () => {
+  test("pr_merge は対象セクションの PR head 行から取り込み元ブランチを取得してマージ結果セクションへ記録する（commitHash VERIFY 含む）", async () => {
     const { root, issuesDir, commitHash } = makeGitIssuesDir();
     await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
     await run(issuesDir, {
       operation: "pr_create",
       args: { title: "PR", body: "本文", base: "main", head: "feature/x", number: 1 },
     });
+    // 呼出元の申告では取り込み元ブランチを決めない（Design の記録方針）。入力は number・method・commitHash のみ。
     const merged = await run(issuesDir, {
       operation: "pr_merge",
-      args: { number: 1, method: "squash", commitHash, base: "main", head: "feature/x" },
+      args: { number: 1, method: "squash", commitHash },
     });
     expect(merged.ok).toBe(true);
     if (merged.ok) {
@@ -1164,14 +1155,37 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
     expect(raw).toContain("## マージ結果");
     expect(raw).toContain("結果: PASS");
     expect(raw).toContain(`コミットハッシュ: ${commitHash}`);
-    expect(raw).toContain("取り込み先ブランチ: main");
     expect(raw).toContain("取り込み元ブランチ: feature/x");
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test("pr_merge は PR head 行のないセクションへの実行を拒否し、ローカルIssueファイルを変更しない", async () => {
+    const { root, issuesDir, commitHash } = makeGitIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+    // PR タイトル行のみのマージ前確認セクションを手書きで用意する（pr_create 未実行相当）。
+    const read = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+    const raw = String((read.ok ? read.payload as Record<string, unknown> : {}).body);
+    const withSection = `${raw.replace(/\n+$/, "")}\n\n## マージ前確認\n\n### PR title: 手書きセクション\n\n本文\n`;
+    const updated = await run(issuesDir, { operation: "issue_update", args: { number: 1, body: withSection } });
+    expect(updated.ok).toBe(true);
+    const before = readIssueFile(issuesDir, 1);
+    const reply = await run(issuesDir, { operation: "pr_merge", args: { number: 1, commitHash } });
+    expect(reply.ok).toBe(false);
+    if (!reply.ok) {
+      expect(reply.failureClass).toBe("operation-failed");
+      expect(reply.error).toContain("PR head line");
+    }
+    expect(readIssueFile(issuesDir, 1)).toBe(before);
     fs.rmSync(root, { recursive: true, force: true });
   });
 
   test("pr_merge は commitHash 欠落を invalid-input で拒否する", async () => {
     const { root, issuesDir } = makeGitIssuesDir();
     await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+    await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: "本文", base: "main", head: "feature/x", number: 1 },
+    });
     const reply = await run(issuesDir, { operation: "pr_merge", args: { number: 1, method: "squash" } });
     expect(reply.ok).toBe(false);
     if (!reply.ok) {
@@ -1185,6 +1199,10 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
   test("pr_merge は実在しないコミットハッシュを拒否し、ローカルIssueファイルを変更しない（fail-closed）", async () => {
     const { root, issuesDir } = makeGitIssuesDir();
     await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+    await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: "本文", base: "main", head: "feature/x", number: 1 },
+    });
     const before = readIssueFile(issuesDir, 1);
     const reply = await run(issuesDir, {
       operation: "pr_merge",
@@ -1199,7 +1217,7 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  test("pr_merge は二重記録を拒否する（実在コミット入力でも操作を拒否する）", async () => {
+  test("pr_merge は結果 PASS が既に記録された Pull Request の再統合を拒否する（同一 Issue の他 PR のマージ結果は影響しない）", async () => {
     const { root, issuesDir, commitHash } = makeGitIssuesDir();
     await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
     await run(issuesDir, {
@@ -1213,7 +1231,7 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
     expect(second.ok).toBe(false);
     if (!second.ok) {
       expect(second.failureClass).toBe("operation-failed");
-      expect(second.error).toContain("already has a merge result");
+      expect(second.error).toContain("already has a PASS merge result");
     }
     expect(readIssueFile(issuesDir, 1)).toBe(before);
     fs.rmSync(root, { recursive: true, force: true });
@@ -1230,6 +1248,574 @@ describe("LocalRunner: PR 系操作の role: case 限定", () => {
     const after = readIssueFile(issuesDir, 1);
     expect(after).toContain("status: open");
     expect(after).toContain("結果: FAIL");
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+});
+
+describe("LocalRunner: Pull Request 単位のマージ結果と状態・pr_close・pr_list", () => {
+  const SCHEMA = loadLocalCaseSchema(path.join(import.meta.dir, "..", "case-schema", "rules"));
+
+  function caseBody(): string {
+    return [
+      "## Design確定候補",
+      "",
+      "- なし",
+      "",
+      "## Findings / Capture候補",
+      "",
+      "### intake",
+      "",
+      "- なし",
+      "",
+      "### learning",
+      "",
+      "- なし",
+    ].join("\n");
+  }
+
+  test("pr_create は PR 状態行 open を記録し、その様式は case-schema の機械可読定義に一致し論理 PR 本文から除外される", async () => {
+    // PR 状態行の様式は case-schema headings.yaml pr_state_line の機械可読定義が所有する。
+    expect(SCHEMA.prStateLine.prefix).toBe("### PR state: ");
+    expect(SCHEMA.prStateLine.values).toEqual(["open", "closed"]);
+    expect(SCHEMA.prStateLine.createValue).toBe("open");
+    expect(SCHEMA.prStateLine.closedValue).toBe("closed");
+
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+    await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: "マージ前確認本文", base: "main", head: "feature/x", number: 1 },
+    });
+    // pr_create は open を記録する。
+    const raw = readIssueFile(issuesDir, 1);
+    expect(raw).toContain(`${SCHEMA.prStateLine.prefix}open`);
+    const read = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+    expect(read.ok).toBe(true);
+    if (read.ok) {
+      const payload = read.payload as Record<string, unknown>;
+      expect(payload.state).toBe("open");
+      // PR 状態行は論理 PR 本文に含まれない（PR base / PR head 行と同じ物理メタ行）。
+      const body = String(payload.body);
+      expect(body).not.toContain("### PR state:");
+      expect(body).not.toContain("### PR base:");
+      expect(body).not.toContain("### PR head:");
+    }
+    // PR 状態行のないセクションは open とみなされる。
+    const issuesDir2 = makeIssuesDir();
+    await run(issuesDir2, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+    const rd = await run(issuesDir2, { operation: "issue_read", args: { number: 1 } });
+    const raw2 = String((rd.ok ? rd.payload as Record<string, unknown> : {}).body);
+    const withSection = `${raw2.replace(/\n+$/, "")}\n\n## マージ前確認\n\n### PR title: 手書きPR\n\n本文\n`;
+    const upd = await run(issuesDir2, { operation: "issue_update", args: { number: 1, body: withSection } });
+    expect(upd.ok).toBe(true);
+    const readNoState = await run(issuesDir2, { operation: "pr_read", args: { number: 1 } });
+    expect(readNoState.ok).toBe(true);
+    if (readNoState.ok) {
+      expect((readNoState.payload as Record<string, unknown>).state).toBe("open");
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+    fs.rmSync(issuesDir2, { recursive: true, force: true });
+  });
+
+  test("設計PRと実装PRの 2 セクションでマージ結果は PR 単位に紐づき、state・mergeable・pr_close・pr_list が判定される", async () => {
+    const { root, issuesDir, commitHash } = makeGitIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+    await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "設計PR", body: "設計確認本文", base: "main", head: "feature/design", number: 1 },
+    });
+
+    // (1) 1 つ目の Pull Request の pr_merge。
+    // Local 版の case-ready が pr_merge に渡す入力と同一形（number・method・commitHash のみ）で、
+    // 対象セクションの PR head 行から取り込み元ブランチが取得できることを確認する。
+    const merge1 = await run(issuesDir, { operation: "pr_merge", args: { number: 1, method: "merge", commitHash } });
+    expect(merge1.ok).toBe(true);
+    const raw1 = readIssueFile(issuesDir, 1);
+    expect(raw1).toContain("取り込み元ブランチ: feature/design");
+
+    // (4) 1 つ目を対象とする pr_read と pr_mergeable と再統合。
+    // pr_read / pr_mergeable の対象解決は Design どおり最後のマージ前確認セクションであり、
+    // 公開入力契約にはセクション選択の引数が存在しないため、1 つ目を対象とする観測は
+    // セクションが 1 つだけのこの時点で行う（合格条件・反例条件の観測はすべて保持する）。
+    const read1 = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+    expect(read1.ok).toBe(true);
+    if (read1.ok) {
+      const p = read1.payload as Record<string, unknown>;
+      expect(p.state).toBe("merged");
+      expect(p.mergeable).toBe("UNKNOWN");
+    }
+    const mergeable1 = await run(issuesDir, { operation: "pr_mergeable", args: { number: 1 } });
+    expect(mergeable1.ok).toBe(true);
+    if (mergeable1.ok) {
+      expect((mergeable1.payload as Record<string, unknown>).mergeable).toBe("UNKNOWN");
+    }
+    const remMerge = await run(issuesDir, { operation: "pr_merge", args: { number: 1, commitHash } });
+    expect(remMerge.ok).toBe(false);
+    if (!remMerge.ok) expect(remMerge.error).toContain("already has a PASS merge result");
+
+    // (2) 2 つ目の Pull Request の pr_create（成功確認が成功する。PR 状態行 open を記録）。
+    const create2 = await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "実装PR", body: "実装確認本文", base: "main", head: "feature/impl", number: 1 },
+    });
+    expect(create2.ok).toBe(true);
+    expect(readIssueFile(issuesDir, 1)).toContain("### PR state: open");
+
+    // (3) 2 つ目を対象とする pr_read と pr_mergeable。1 つ目のマージ結果は影響しない。
+    const read2 = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+    expect(read2.ok).toBe(true);
+    if (read2.ok) {
+      const p = read2.payload as Record<string, unknown>;
+      expect(p.state).toBe("open");
+      expect(p.mergeable).toBe("MERGEABLE");
+    }
+    const mergeable2 = await run(issuesDir, { operation: "pr_mergeable", args: { number: 1 } });
+    expect(mergeable2.ok).toBe(true);
+    if (mergeable2.ok) {
+      expect((mergeable2.payload as Record<string, unknown>).mergeable).toBe("MERGEABLE");
+    }
+
+    // (5) 2 つ目の Pull Request の pr_merge、続けて 2 つ目を対象とする pr_mergeable と pr_close。
+    const git2 = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--allow-empty", "-m", "second"], { cwd: root, encoding: "utf8" });
+    expect(git2.status).toBe(0);
+    const commitHash2 = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout?.trim() ?? "";
+    expect(commitHash2.length).toBe(40);
+    const merge2 = await run(issuesDir, { operation: "pr_merge", args: { number: 1, method: "squash", commitHash: commitHash2 } });
+    expect(merge2.ok).toBe(true);
+    const rawAfterMerge2 = readIssueFile(issuesDir, 1);
+    expect(rawAfterMerge2).toContain("取り込み元ブランチ: feature/impl");
+    const mergeableAfter = await run(issuesDir, { operation: "pr_mergeable", args: { number: 1 } });
+    expect(mergeableAfter.ok).toBe(true);
+    if (mergeableAfter.ok) {
+      expect((mergeableAfter.payload as Record<string, unknown>).mergeable).toBe("UNKNOWN");
+    }
+    const closeMerged = await run(issuesDir, { operation: "pr_close", args: { number: 1 } });
+    expect(closeMerged.ok).toBe(false);
+    if (!closeMerged.ok) {
+      expect(closeMerged.failureClass).toBe("operation-failed");
+      expect(closeMerged.error).toContain("merged pull request");
+    }
+
+    // (6) pr_list は Issue ごとに 1 件を返す（最後のセクション = 2 つ目は merged）。
+    const listed = await run(issuesDir, { operation: "pr_list", args: {} });
+    expect(listed.ok).toBe(true);
+    if (listed.ok) {
+      const prs = (listed.payload as { pullRequests: { number: number; state: string; head?: string; base?: string; isDraft?: boolean }[] }).pullRequests;
+      expect(prs).toHaveLength(1);
+      expect(prs[0]?.number).toBe(1);
+      expect(prs[0]?.state).toBe("merged");
+      expect(prs[0]?.head).toBe("feature/impl");
+      expect(prs[0]?.base).toBe("main");
+      expect(prs[0]?.isDraft).toBe(false);
+    }
+    // closed 絞り込みは merged を含む。
+    const closedOnly = await run(issuesDir, { operation: "pr_list", args: { state: "closed" } });
+    expect(closedOnly.ok).toBe(true);
+    if (closedOnly.ok) {
+      const prs = (closedOnly.payload as { pullRequests: { number: number }[] }).pullRequests;
+      expect(prs.map((p) => p.number)).toEqual([1]);
+    }
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test("PR 状態行と PR base・head 行のないセクションは status 非依存で open/MERGEABLE と判定され、pr_close は PR 状態行を追加する", async () => {
+    for (const status of ["open", "ready"] as const) {
+      const issuesDir = makeIssuesDir();
+      await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+      const rd = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+      const raw = String((rd.ok ? rd.payload as Record<string, unknown> : {}).body);
+      const withSection = `${raw.replace(`status: open`, `status: ${status}`).replace(/\n+$/, "")}\n\n## マージ前確認\n\n### PR title: 手書きPR\n\n本文\n`;
+      const upd = await run(issuesDir, { operation: "issue_update", args: { number: 1, body: withSection } });
+      expect(upd.ok).toBe(true);
+      expect(readIssueFile(issuesDir, 1)).toContain(`status: ${status}`);
+      expect(readIssueFile(issuesDir, 1)).not.toContain("### PR state:");
+
+      // (7) pr_read と pr_mergeable。Issue の status は state・mergeable の判定条件に含まれない。
+      const prRead = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+      expect(prRead.ok).toBe(true);
+      if (prRead.ok) {
+        const p = prRead.payload as Record<string, unknown>;
+        expect(p.state).toBe("open");
+        expect(p.mergeable).toBe("MERGEABLE");
+      }
+      const prMergeable = await run(issuesDir, { operation: "pr_mergeable", args: { number: 1 } });
+      expect(prMergeable.ok).toBe(true);
+      if (prMergeable.ok) {
+        expect((prMergeable.payload as Record<string, unknown>).mergeable).toBe("MERGEABLE");
+      }
+
+      // (8) pr_close は PR 状態行のないセクションへ closed の PR 状態行を追加する。
+      const prClose = await run(issuesDir, { operation: "pr_close", args: { number: 1 } });
+      expect(prClose.ok).toBe(true);
+      const rawAfter = readIssueFile(issuesDir, 1);
+      expect(rawAfter).toContain("### PR state: closed");
+      expect(rawAfter).toContain(`status: ${status}`);
+
+      // (9) pr_read の state は closed。
+      const prReadAfter = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+      expect(prReadAfter.ok).toBe(true);
+      if (prReadAfter.ok) {
+        expect((prReadAfter.payload as Record<string, unknown>).state).toBe("closed");
+      }
+      // マージ前確認セクションのない pr_close と pr_mergeable は operation-failed。
+      const issuesDir2 = makeIssuesDir();
+      await run(issuesDir2, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+      for (const request of [
+        { operation: "pr_close", args: { number: 1 } },
+        { operation: "pr_mergeable", args: { number: 1 } },
+      ] as GhRunnerRequest[]) {
+        const reply = await run(issuesDir2, request);
+        expect(reply.ok).toBe(false);
+        if (!reply.ok) expect(reply.failureClass).toBe("operation-failed");
+      }
+      fs.rmSync(issuesDir, { recursive: true, force: true });
+      fs.rmSync(issuesDir2, { recursive: true, force: true });
+    }
+  });
+
+  test("pr_list はマージ前確認セクションを持つ Issue ごとに 1 件を返し、state・labels・search で絞り込む", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case A", body: caseBody(), labels: ["feature"], role: "case" } });
+    await run(issuesDir, { operation: "pr_create", args: { title: "PR A", body: "本文A", base: "main", head: "feature/a", number: 1 } });
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case B", body: caseBody(), labels: ["docs"], role: "case" } });
+    await run(issuesDir, { operation: "pr_create", args: { title: "PR B", body: "本文B", base: "develop", head: "feature/b", number: 2 } });
+    await run(issuesDir, { operation: "pr_close", args: { number: 2 } });
+    // マージ前確認セクションを持たない role: case と role: tracking は一覧の対象外。
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case C", body: caseBody(), labels: [], role: "case" } });
+    await run(issuesDir, { operation: "issue_create", args: { title: "Track", body: "本文", labels: [], role: "tracking" } });
+
+    const listed = await run(issuesDir, { operation: "pr_list", args: {} });
+    expect(listed.ok).toBe(true);
+    if (listed.ok) {
+      const prs = (listed.payload as { pullRequests: { number: number; state: string; head?: string; base?: string; isDraft?: boolean; labels: string[]; title: string }[] }).pullRequests;
+      expect(prs).toHaveLength(2);
+      expect(prs.find((p) => p.number === 1)?.state).toBe("open");
+      expect(prs.find((p) => p.number === 1)?.head).toBe("feature/a");
+      expect(prs.find((p) => p.number === 1)?.base).toBe("main");
+      expect(prs.find((p) => p.number === 1)?.isDraft).toBe(false);
+      expect(prs.find((p) => p.number === 1)?.labels).toEqual(["feature"]);
+      expect(prs.find((p) => p.number === 2)?.state).toBe("closed");
+      expect(prs.find((p) => p.number === 2)?.base).toBe("develop");
+    }
+    const openOnly = await run(issuesDir, { operation: "pr_list", args: { state: "open" } });
+    expect(openOnly.ok).toBe(true);
+    if (openOnly.ok) {
+      const prs = (openOnly.payload as { pullRequests: { number: number }[] }).pullRequests;
+      expect(prs.map((p) => p.number)).toEqual([1]);
+    }
+    const closedOnly = await run(issuesDir, { operation: "pr_list", args: { state: "closed" } });
+    expect(closedOnly.ok).toBe(true);
+    if (closedOnly.ok) {
+      const prs = (closedOnly.payload as { pullRequests: { number: number }[] }).pullRequests;
+      expect(prs.map((p) => p.number)).toEqual([2]);
+    }
+    const labelFiltered = await run(issuesDir, { operation: "pr_list", args: { labels: ["docs"] } });
+    expect(labelFiltered.ok).toBe(true);
+    if (labelFiltered.ok) {
+      const prs = (labelFiltered.payload as { pullRequests: { number: number }[] }).pullRequests;
+      expect(prs.map((p) => p.number)).toEqual([2]);
+    }
+    const searchFiltered = await run(issuesDir, { operation: "pr_list", args: { search: "PR A" } });
+    expect(searchFiltered.ok).toBe(true);
+    if (searchFiltered.ok) {
+      const prs = (searchFiltered.payload as { pullRequests: { number: number; title: string }[] }).pullRequests;
+      expect(prs.map((p) => p.number)).toEqual([1]);
+      expect(prs[0]?.title).toBe("PR A");
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("取り込み元ブランチを記録しないマージ結果はどの Pull Request にも紐づかない", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+    await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: "本文", base: "main", head: "feature/x", number: 1 },
+    });
+    // 取り込み元ブランチ行のない既存のマージ結果を手書きで用意する（補填しない）。
+    const rd = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+    const raw = String((rd.ok ? rd.payload as Record<string, unknown> : {}).body);
+    const withOrphan = `${raw.replace(/\n+$/, "")}\n\n## マージ結果\n\n- 操作: ローカル取り込み\n- コミットハッシュ: abc\n- 実行日時: 2026-08-25T00:00:00Z\n- 結果: PASS\n`;
+    const upd = await run(issuesDir, { operation: "issue_update", args: { number: 1, body: withOrphan } });
+    expect(upd.ok).toBe(true);
+    const read = await run(issuesDir, { operation: "pr_read", args: { number: 1 } });
+    expect(read.ok).toBe(true);
+    if (read.ok) {
+      const p = read.payload as Record<string, unknown>;
+      // 対象 PR に紐づく PASS マージ結果がないため state は open、mergeable は MERGEABLE。
+      expect(p.state).toBe("open");
+      expect(p.mergeable).toBe("MERGEABLE");
+      expect(p.mergeCommit).toBeUndefined();
+    }
+    const prMergeable = await run(issuesDir, { operation: "pr_mergeable", args: { number: 1 } });
+    expect(prMergeable.ok).toBe(true);
+    if (prMergeable.ok) {
+      expect((prMergeable.payload as Record<string, unknown>).mergeable).toBe("MERGEABLE");
+    }
+    // 紐づかないマージ結果は再統合の拒否にも用いないため、pr_merge は成功する。
+    const { root: gitRoot, issuesDir: gitIssuesDir, commitHash } = makeGitIssuesDir();
+    await run(gitIssuesDir, { operation: "issue_create", args: { title: "Case", body: caseBody(), labels: [], role: "case" } });
+    await run(gitIssuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: "本文", base: "main", head: "feature/x", number: 1 },
+    });
+    const rd2 = await run(gitIssuesDir, { operation: "issue_read", args: { number: 1 } });
+    const raw2 = String((rd2.ok ? rd2.payload as Record<string, unknown> : {}).body);
+    const withOrphan2 = `${raw2.replace(/\n+$/, "")}\n\n## マージ結果\n\n- 操作: ローカル取り込み\n- コミットハッシュ: abc\n- 実行日時: 2026-08-25T00:00:00Z\n- 結果: PASS\n`;
+    await run(gitIssuesDir, { operation: "issue_update", args: { number: 1, body: withOrphan2 } });
+    const remerge = await run(gitIssuesDir, { operation: "pr_merge", args: { number: 1, commitHash } });
+    expect(remerge.ok).toBe(true);
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+    fs.rmSync(gitRoot, { recursive: true, force: true });
+  });
+});
+
+describe("LocalRunner: body_file 受理・文字列本文拒否・6 操作の sha256 成功確認（TS-002・TS-005・TS-006 Local 分）", () => {
+  function stringBodyRequest(operation: string, number: number, commentId: string): Record<string, unknown> {
+    if (operation === "issue_create") {
+      return { operation, title: "T", body: "文字列本文", labels: [], role: "tracking" };
+    }
+    if (operation === "issue_update") {
+      return { operation, number, body: "文字列本文" };
+    }
+    if (operation === "pr_create") {
+      return { operation, title: "P", body: "文字列本文", base: "main", head: "feature/x", number };
+    }
+    if (operation === "pr_update") {
+      return { operation, number, body: "文字列本文" };
+    }
+    if (operation === "comment_create") {
+      return { operation, number, body: "文字列本文" };
+    }
+    return { operation, commentId, body: "文字列本文" };
+  }
+
+  const SIX_OPERATIONS = [
+    "issue_create",
+    "issue_update",
+    "pr_create",
+    "pr_update",
+    "comment_create",
+    "comment_update",
+  ] as const;
+
+  test("6 操作は Local 版 runner を経由する接続経路で body_file を含む要求が受理され、文字列の本文を含む要求が副作用発生前に拒否される", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "tracking本文", labels: [], role: "tracking" } });
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+
+    const bodyFile = makeBodyFile("本文（body_file から読み取り済みの本文）");
+    const env = makeEnv(issuesDir);
+    const cwd = path.dirname(bodyFile);
+
+    // 1. issue_create（body_file 受理）
+    const r1 = await runAgentdevGhOperation(env, { operation: "issue_create", title: "新規", body_file: bodyFile, labels: [], role: "tracking" }, { cwd });
+    expect(r1.ok).toBe(true);
+    // 2. issue_update（body_file 受理。Issue 全文を送る）
+    const rd1 = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+    expect(rd1.ok).toBe(true);
+    const full1 = String((rd1.ok ? rd1.payload as Record<string, unknown> : {}).body);
+    const fullFile = makeBodyFile(full1);
+    const r2 = await runAgentdevGhOperation(env, { operation: "issue_update", number: 1, body_file: fullFile }, { cwd: path.dirname(fullFile) });
+    expect(r2.ok).toBe(true);
+    // 3. pr_create（body_file 受理）
+    const r3 = await runAgentdevGhOperation(env, { operation: "pr_create", title: "PR", body_file: bodyFile, base: "main", head: "feature/x", number: 2 }, { cwd });
+    expect(r3.ok).toBe(true);
+    // 4. pr_update（body_file 受理。論理 PR 本文は pr_read の round-trip 値〔PR タイトル行を含む〕）
+    const readBefore = await run(issuesDir, { operation: "pr_read", args: { number: 2 } });
+    expect(readBefore.ok).toBe(true);
+    const logical = String((readBefore.ok ? readBefore.payload as Record<string, unknown> : {}).body);
+    const logicalFile = makeBodyFile(logical);
+    const r4 = await runAgentdevGhOperation(env, { operation: "pr_update", number: 2, body_file: logicalFile }, { cwd: path.dirname(logicalFile) });
+    expect(r4.ok).toBe(true);
+    // 5. comment_create（body_file 受理）
+    const r5 = await runAgentdevGhOperation(env, { operation: "comment_create", number: 2, body_file: bodyFile }, { cwd });
+    expect(r5.ok).toBe(true);
+    const commentId = String((r5.ok ? r5.success as unknown as Record<string, unknown> : {}).commentId);
+    // 6. comment_update（body_file 受理）
+    const r6 = await runAgentdevGhOperation(env, { operation: "comment_update", commentId, body_file: bodyFile }, { cwd });
+    expect(r6.ok).toBe(true);
+
+    // 文字列の本文を含む要求は公開入力契約に存在せず、副作用発生前に invalid-input で拒否される。
+    for (const op of SIX_OPERATIONS) {
+      const result = await runAgentdevGhOperation(env, stringBodyRequest(op, 2, commentId), { cwd });
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.failure.kind).toBe("invalid-input");
+        expect(result.failure.detail).toContain("body");
+      }
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  const FOUR_COMBINATIONS = [
+    { id: "lf-noeol", body: "本文1行目\n\n本文2行目" },
+    { id: "lf-eol", body: "本文1行目\n\n本文2行目\n" },
+    { id: "crlf-noeol", body: "本文1行目\r\n\r\n本文2行目" },
+    { id: "crlf-eol", body: "本文1行目\r\n\r\n本文2行目\r\n" },
+  ];
+
+  test("6 操作のそれぞれで LF・CRLF・末尾改行あり・なしの全組合せの本文ファイルで成功し、正規化後の sha256 が一致する", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "tracking本文", labels: [], role: "tracking" } });
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+
+    let trackingNumber = 2;
+    for (const combo of FOUR_COMBINATIONS) {
+      const env = makeEnv(issuesDir);
+      const bodyFile = makeBodyFile(combo.body);
+      const cwd = path.dirname(bodyFile);
+
+      // 1. issue_create
+      const r1 = await runAgentdevGhOperation(env, { operation: "issue_create", title: `T-${combo.id}`, body_file: bodyFile, labels: [], role: "tracking" }, { cwd });
+      expect(r1.ok).toBe(true);
+
+      // 2. issue_update（Issue 全文を同組合せの改行形で送る）
+      const rd = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+      expect(rd.ok).toBe(true);
+      const full = String((rd.ok ? rd.payload as Record<string, unknown> : {}).body);
+      const eol = combo.body.includes("\r\n") ? "\r\n" : "\n";
+      const normalizedFull = full.replace(/\r\n/g, "\n");
+      const fullToSend = (combo.body.endsWith("\n") ? normalizedFull : normalizedFull.replace(/\n+$/, "")).replace(/\n/g, eol);
+      const fullFile = makeBodyFile(fullToSend);
+      const r2 = await runAgentdevGhOperation(env, { operation: "issue_update", number: 1, body_file: fullFile }, { cwd: path.dirname(fullFile) });
+      expect(r2.ok).toBe(true);
+
+      // 3. pr_create
+      const r3 = await runAgentdevGhOperation(env, { operation: "pr_create", title: `P-${combo.id}`, body_file: bodyFile, base: "main", head: `feature/${combo.id}`, number: 2 }, { cwd });
+      expect(r3.ok).toBe(true);
+
+      // 4. pr_update（論理 PR 本文は pr_read の round-trip 値を同組合せの改行形で送る）
+      const readPrBefore = await run(issuesDir, { operation: "pr_read", args: { number: 2 } });
+      expect(readPrBefore.ok).toBe(true);
+      const logicalLf = String((readPrBefore.ok ? readPrBefore.payload as Record<string, unknown> : {}).body);
+      const logical = logicalLf.replace(/\n/g, eol);
+      const logicalFile = makeBodyFile(logical);
+      const r4 = await runAgentdevGhOperation(env, { operation: "pr_update", number: 2, body_file: logicalFile }, { cwd: path.dirname(logicalFile) });
+      expect(r4.ok).toBe(true);
+
+      // 5. comment_create
+      const r5 = await runAgentdevGhOperation(env, { operation: "comment_create", number: 2, body_file: bodyFile }, { cwd });
+      expect(r5.ok).toBe(true);
+
+      // 6. comment_update（comment_create で作成した最新コメントを同組合せの本文で更新）
+      const commentList = await run(issuesDir, { operation: "comment_list", args: { number: 2 } });
+      expect(commentList.ok).toBe(true);
+      const comments = (commentList.ok ? commentList.payload as unknown as { comments: { commentId: string }[] } : { comments: [] }).comments;
+      const lastCommentId = comments[comments.length - 1]?.commentId;
+      expect(lastCommentId).toBeTruthy();
+      const r6 = await runAgentdevGhOperation(env, { operation: "comment_update", commentId: lastCommentId as string, body_file: bodyFile }, { cwd });
+      expect(r6.ok).toBe(true);
+
+      trackingNumber += 1;
+      expect((r1.ok ? r1.success as unknown as Record<string, unknown> : {}).number).toBe(trackingNumber);
+    }
+    fs.rmSync(issuesDir, { recursive: true, force: true });
+  });
+
+  test("読み戻し本文が送信本文と異なる場合（同一長の 1 文字置換・空行の欠落）は成功が返らない", async () => {
+    const issuesDir = makeIssuesDir();
+    await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "tracking本文", labels: [], role: "tracking" } });
+    await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
+    const runner = createLocalRunner({ issuesDir });
+    const SENT = "本文1行目\n\n本文2行目";
+
+    // issue_create: 対象 Issue を作成後、本文を改変して verify が false になる。
+    const createRun = await run(issuesDir, { operation: "issue_create", args: { title: "改変対象", body: SENT, labels: [], role: "tracking" } });
+    expect(createRun.ok).toBe(true);
+    const issueCreateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "issue_create");
+    expect(issueCreateSpec).toBeDefined();
+    const createRequest = { operation: "issue_create", title: "改変対象", body_file: "b.md", body: SENT, labels: [], role: "tracking" } as const;
+    const createSuccess = { operation: "issue_create", number: issueNumber(3), url: "/x/issue-0003.md" } as const;
+    const createPayload = createRun.ok ? createRun.payload : null;
+    // 改変なし: 成功。
+    expect(await issueCreateSpec!.verify(runner, createRequest, createSuccess, createPayload)).toBe(true);
+    // 同一長の 1 文字置換: 不一致。
+    const tampered1 = readIssueFile(issuesDir, 3).replace("本文2行目", "本文2目行");
+    fs.writeFileSync(path.join(issuesDir, "issue-0003.md"), tampered1, "utf8");
+    expect(await issueCreateSpec!.verify(runner, createRequest, createSuccess, createPayload)).toBe(false);
+    // 空行の欠落: 不一致。
+    const tampered2 = tampered1.replace("本文1行目\n\n本文2行目", "本文1行目\n本文2行目");
+    fs.writeFileSync(path.join(issuesDir, "issue-0003.md"), tampered2, "utf8");
+    expect(await issueCreateSpec!.verify(runner, createRequest, createSuccess, createPayload)).toBe(false);
+
+    // issue_update: 全文更新後、本文を改変して verify が false になる。
+    const rd = await run(issuesDir, { operation: "issue_read", args: { number: 1 } });
+    const full = String((rd.ok ? rd.payload as Record<string, unknown> : {}).body);
+    const updateRun = await run(issuesDir, { operation: "issue_update", args: { number: 1, body: full } });
+    expect(updateRun.ok).toBe(true);
+    const updatePayload = updateRun.ok ? updateRun.payload : null;
+    const issueUpdateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "issue_update");
+    expect(issueUpdateSpec).toBeDefined();
+    const updateRequest = { operation: "issue_update", number: issueNumber(1), body_file: "b.md", body: full } as const;
+    const updateSuccess = { operation: "issue_update", number: issueNumber(1), url: "/x/issue-0001.md" } as const;
+    expect(await issueUpdateSpec!.verify(runner, updateRequest, updateSuccess, updatePayload)).toBe(true);
+    const tampered3 = readIssueFile(issuesDir, 1).replace("tracking本文", "tracking別文");
+    fs.writeFileSync(path.join(issuesDir, "issue-0001.md"), tampered3, "utf8");
+    expect(await issueUpdateSpec!.verify(runner, updateRequest, updateSuccess, updatePayload)).toBe(false);
+
+    // pr_create: 作成後、マージ前確認本文を改変して verify が false になる。
+    // （本文はコメント系と衝突しない専用の文字列。改変対象の 1 文字はマージ前確認
+    // セクション内でのみ出現する。）
+    const PR_SENT = "PR送信本文1行目\n\nPR送信本文2行目";
+    const prCreateRun = await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "PR", body: PR_SENT, base: "main", head: "feature/x", number: 2 },
+    });
+    expect(prCreateRun.ok).toBe(true);
+    const prCreateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "pr_create");
+    expect(prCreateSpec).toBeDefined();
+    const prCreateRequest = { operation: "pr_create", title: "PR", body_file: "b.md", body: PR_SENT, base: "main", head: "feature/x", number: prNumber(2) } as const;
+    const prCreateSuccess = { operation: "pr_create", number: prNumber(2), url: "/x/issue-0002.md" } as const;
+    const prCreatePayload = prCreateRun.ok ? prCreateRun.payload : null;
+    expect(await prCreateSpec!.verify(runner, prCreateRequest, prCreateSuccess, prCreatePayload)).toBe(true);
+    const tampered4 = readIssueFile(issuesDir, 2).replace("PR送信本文2行目", "PR送信本文2目行");
+    expect(tampered4).not.toBe(readIssueFile(issuesDir, 2));
+    fs.writeFileSync(path.join(issuesDir, "issue-0002.md"), tampered4, "utf8");
+    expect(await prCreateSpec!.verify(runner, prCreateRequest, prCreateSuccess, prCreatePayload)).toBe(false);
+
+    // pr_update: 論理 PR 本文（pr_read の round-trip 値）更新後、本文を改変して verify が false になる。
+    const prReadBack = await run(issuesDir, { operation: "pr_read", args: { number: 2 } });
+    expect(prReadBack.ok).toBe(true);
+    const logical = String((prReadBack.ok ? prReadBack.payload as Record<string, unknown> : {}).body);
+    const updatePrRun = await run(issuesDir, { operation: "pr_update", args: { number: 2, body: logical } });
+    expect(updatePrRun.ok).toBe(true);
+    const prUpdateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "pr_update");
+    expect(prUpdateSpec).toBeDefined();
+    const prUpdateRequest = { operation: "pr_update", number: prNumber(2), body_file: "b.md", body: logical } as const;
+    const prUpdateSuccess = { operation: "pr_update", number: prNumber(2), url: "/x/issue-0002.md" } as const;
+    const prUpdatePayload = updatePrRun.ok ? updatePrRun.payload : null;
+    expect(await prUpdateSpec!.verify(runner, prUpdateRequest, prUpdateSuccess, prUpdatePayload)).toBe(true);
+    const tampered5 = readIssueFile(issuesDir, 2).replace("PR送信本文1行目", "PR送信本文1目行");
+    expect(tampered5).not.toBe(readIssueFile(issuesDir, 2));
+    fs.writeFileSync(path.join(issuesDir, "issue-0002.md"), tampered5, "utf8");
+    expect(await prUpdateSpec!.verify(runner, prUpdateRequest, prUpdateSuccess, prUpdatePayload)).toBe(false);
+
+    // comment_create: 作成後、コメント本文を改変して verify が false になる。
+    const commentCreateRun = await run(issuesDir, { operation: "comment_create", args: { number: 2, body: SENT } });
+    expect(commentCreateRun.ok).toBe(true);
+    const commentCreateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "comment_create");
+    expect(commentCreateSpec).toBeDefined();
+    const commentCreateRequest = { operation: "comment_create", number: issueNumber(2), body_file: "b.md", body: SENT } as const;
+    const commentCreateSuccess = { operation: "comment_create", commentId: "issue-0002-c01", url: "/x/issue-0002.md" } as const;
+    const commentCreatePayload = commentCreateRun.ok ? commentCreateRun.payload : null;
+    expect(await commentCreateSpec!.verify(runner, commentCreateRequest, commentCreateSuccess, commentCreatePayload)).toBe(true);
+    const tampered6 = readIssueFile(issuesDir, 2).replace("本文2行目", "本文2目行");
+    fs.writeFileSync(path.join(issuesDir, "issue-0002.md"), tampered6, "utf8");
+    expect(await commentCreateSpec!.verify(runner, commentCreateRequest, commentCreateSuccess, commentCreatePayload)).toBe(false);
+
+    // comment_update: 更新後、コメント本文を改変して verify が false になる。
+    const commentUpdateRun = await run(issuesDir, { operation: "comment_update", args: { commentId: "issue-0002-c01", body: SENT } });
+    expect(commentUpdateRun.ok).toBe(true);
+    const commentUpdateSpec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === "comment_update");
+    expect(commentUpdateSpec).toBeDefined();
+    const commentUpdateRequest = { operation: "comment_update", commentId: "issue-0002-c01", body_file: "b.md", body: SENT } as const;
+    const commentUpdateSuccess = { operation: "comment_update", commentId: "issue-0002-c01", url: "/x/issue-0002.md" } as const;
+    expect(await commentUpdateSpec!.verify(runner, commentUpdateRequest, commentUpdateSuccess, commentUpdateRun.ok ? commentUpdateRun.payload : null)).toBe(true);
+    const tampered7 = readIssueFile(issuesDir, 2).replace("本文2行目", "本文2目行");
+    fs.writeFileSync(path.join(issuesDir, "issue-0002.md"), tampered7, "utf8");
+    expect(await commentUpdateSpec!.verify(runner, commentUpdateRequest, commentUpdateSuccess, commentUpdateRun.ok ? commentUpdateRun.payload : null)).toBe(false);
+
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 });
@@ -1504,6 +2090,7 @@ describe("LocalRunner: pr_create 対象識別と読戻し照合3項目（A-7 / A
       expect(body).toContain("マージ前確認本文");
       expect(body).not.toContain("### PR base:");
       expect(body).not.toContain("### PR head:");
+      expect(body).not.toContain("### PR state:");
     }
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });

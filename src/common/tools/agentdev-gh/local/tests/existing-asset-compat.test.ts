@@ -5,9 +5,11 @@
 // 追加変換なしでの読み書き、採番空間の維持、状態写像（tracking 6 状態の
 // 導出と GitHub 三段写像）が単一の Local 実装（両ホスト接続の共通原本）で
 // 成立することを検証する。スキーマ違反資産は変換で直さず読み取りを拒否する
-// （fail-closed 維持の確認）。
+// （fail-closed 維持の確認）。PR 状態行を持たない既存のローカルIssueは、
+// PR 状態行のないセクションは open とみなす規定によって引き続き読み書きできる。
 
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
@@ -18,6 +20,23 @@ import type { GhRunnerRequest } from "../../runner.ts";
 
 function makeIssuesDir(): string {
   return fs.mkdtempSync(path.join(import.meta.dir, "tmp-ts004-assets-"));
+}
+
+/**
+ * 実運用構造（`<repoRoot>/.agentdev/issues/`）の一時 git リポジトリを作成し、
+ * init commit を 1 件作成してそのハッシュを返す（pr_merge のコミット実在 VERIFY 用）。
+ */
+function makeGitIssuesDir(): { root: string; issuesDir: string; commitHash: string } {
+  const root = fs.mkdtempSync(path.join(import.meta.dir, "tmp-ts004-git-"));
+  fs.mkdirSync(path.join(root, ".agentdev", "issues"), { recursive: true });
+  const git = (args: string[]): string => {
+    const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr}`);
+    return typeof r.stdout === "string" ? r.stdout.trim() : "";
+  };
+  git(["init"]);
+  git(["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--allow-empty", "-m", "init"]);
+  return { root, issuesDir: path.join(root, ".agentdev", "issues"), commitHash: git(["rev-parse", "HEAD"]) };
 }
 
 function fmText(overrides: Partial<LocalIssueFrontmatter>): string {
@@ -107,8 +126,8 @@ describe("TS-004 既存資産の読み書き（追加変換なし）", () => {
     fs.rmSync(issuesDir, { recursive: true, force: true });
   });
 
-  test("現行スキーマの case 資産は PR 系状態写像（status: review → MERGEABLE）を維持する", async () => {
-    const issuesDir = makeIssuesDir();
+  test("PR base・head 行を持ち PR 状態行を持たない既存 case 資産は open/MERGEABLE と判定され、pr_read・pr_mergeable・pr_merge・pr_create が引き続き成功する", async () => {
+    const { root, issuesDir, commitHash } = makeGitIssuesDir();
     const original = [
       fmText({ id: "issue-0012", title: "既存Case", role: "case", status: "review", labels: ["feature"] }),
       "",
@@ -139,26 +158,84 @@ describe("TS-004 既存資産の読み書き（追加変換なし）", () => {
       "## マージ前確認",
       "",
       "### PR title: 既存Case の確認",
+      "### PR base: main",
+      "### PR head: feature/legacy",
       "",
       "PR 本文",
       "",
     ].join("\n");
     writeIssue(issuesDir, 12, original);
-    const mergeable = await run(issuesDir, { operation: "pr_mergeable", args: { number: 12 } });
-    expect(mergeable.ok).toBe(true);
-    if (mergeable.ok) {
-      const p = mergeable.payload as Record<string, unknown>;
-      expect(p.mergeable).toBe("MERGEABLE");
-    }
+    // pr_read: PR 状態行のないセクションは open とみなす。status（review）は判定条件に含まれない。
     const prRead = await run(issuesDir, { operation: "pr_read", args: { number: 12 } });
     expect(prRead.ok).toBe(true);
     if (prRead.ok) {
       const p = prRead.payload as Record<string, unknown>;
       expect(p.title).toBe("既存Case の確認");
+      expect(p.state).toBe("open");
+      expect(p.mergeable).toBe("MERGEABLE");
       expect(String(p.body)).toContain("## マージ前確認");
       expect(String(p.body)).toContain("## Findings / Capture候補");
+      expect(String(p.body)).not.toContain("### PR base:");
+      expect(String(p.body)).not.toContain("### PR head:");
     }
-    fs.rmSync(issuesDir, { recursive: true, force: true });
+    // pr_mergeable: MERGEABLE。
+    const mergeable = await run(issuesDir, { operation: "pr_mergeable", args: { number: 12 } });
+    expect(mergeable.ok).toBe(true);
+    if (mergeable.ok) {
+      expect((mergeable.payload as Record<string, unknown>).mergeable).toBe("MERGEABLE");
+    }
+    // pr_merge: PR head 行から取り込み元ブランチを取得して成功する。
+    const merged = await run(issuesDir, { operation: "pr_merge", args: { number: 12, commitHash } });
+    expect(merged.ok).toBe(true);
+    const rawAfterMerge = fs.readFileSync(path.join(issuesDir, "issue-0012.md"), "utf8");
+    expect(rawAfterMerge).toContain("取り込み元ブランチ: feature/legacy");
+    // pr_create: PR 状態行 open 付きの新しいセクション追記が成功する。
+    const created = await run(issuesDir, {
+      operation: "pr_create",
+      args: { title: "新PR", body: "新本文", base: "main", head: "feature/new", number: 12 },
+    });
+    expect(created.ok).toBe(true);
+    const rawAfterCreate = fs.readFileSync(path.join(issuesDir, "issue-0012.md"), "utf8");
+    expect(rawAfterCreate).toContain("### PR state: open");
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test("PR head 行のないセクションを持つ既存資産への pr_merge は拒否される", async () => {
+    const { root, issuesDir, commitHash } = makeGitIssuesDir();
+    const original = [
+      fmText({ id: "issue-0013", title: "手書きCase", role: "case", status: "review", labels: ["feature"] }),
+      "",
+      "## Design確定候補",
+      "",
+      "該当なし",
+      "",
+      "## Findings / Capture候補",
+      "",
+      "### intake",
+      "",
+      "該当なし",
+      "",
+      "### learning",
+      "",
+      "該当なし",
+      "",
+      "## マージ前確認",
+      "",
+      "### PR title: 手書きセクション",
+      "",
+      "PR 本文",
+      "",
+    ].join("\n");
+    writeIssue(issuesDir, 13, original);
+    const before = fs.readFileSync(path.join(issuesDir, "issue-0013.md"), "utf8");
+    const merged = await run(issuesDir, { operation: "pr_merge", args: { number: 13, commitHash } });
+    expect(merged.ok).toBe(false);
+    if (!merged.ok) {
+      expect(merged.failureClass).toBe("operation-failed");
+      expect(merged.error).toContain("PR head line");
+    }
+    expect(fs.readFileSync(path.join(issuesDir, "issue-0013.md"), "utf8")).toBe(before);
+    fs.rmSync(root, { recursive: true, force: true });
   });
 });
 

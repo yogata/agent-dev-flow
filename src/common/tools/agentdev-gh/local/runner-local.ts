@@ -113,6 +113,12 @@ const CASE_LABEL_VALUES = SCHEMA.caseLabelValues;
 const PR_TITLE_PREFIX = "### PR title: ";
 const PR_BASE_PREFIX = "### PR base: ";
 const PR_HEAD_PREFIX = "### PR head: ";
+// PR 状態行の様式（prefix・値域・記録値）は case-schema headings.yaml pr_state_line の
+// 機械可読定義を正として消費する。
+const PR_STATE_PREFIX = SCHEMA.prStateLine.prefix;
+const PR_STATE_VALUES = SCHEMA.prStateLine.values;
+const PR_STATE_CREATE_VALUE = SCHEMA.prStateLine.createValue;
+const PR_STATE_CLOSED_VALUE = SCHEMA.prStateLine.closedValue;
 
 const COMMENT_ENTRY_HEADING_RE = /^### c(\d{2,}) (\S+)(?: \(updated (\S+)\))?$/;
 // 採番なし見出し（`### {語}`、現行形式の `### c{NN} {ISO 8601}` とは一致しない）。
@@ -685,14 +691,6 @@ export class LocalRunner implements GhRunner {
     );
   }
 
-  // pr_close と pr_list の Local 実装（Pull Request 単位の閉じと一覧）は後続の
-  // 実行単位が担う。Local 版が実装しない操作要求は成功を返さず構造化失敗で応答する。
-  private prOperationUnsupported(operation: GhToolOperation): GhRunnerReply {
-    return this.fail(
-      `${operation} is not implemented in the local runner yet`,
-    );
-  }
-
   private issuePath(number: number): string {
     return path.join(this.issuesDir, issueFileName(number));
   }
@@ -847,12 +845,130 @@ export class LocalRunner implements GhRunner {
     };
   }
 
-  private hasMergeResult(parsed: ParsedIssue): boolean {
-    return sectionSpans(parsed.raw.split("\n"), HEADING_MERGE_RESULT).length > 0;
+  /**
+   * 対象セクションの PR 状態行を解析する（Pull Request 状態の正）。
+   * state は状態行の値、状態行のないセクションは open とみなす（lineIdx は null）。
+   * invalidValue は prefix に一致した行の値が case-schema 値域外である場合のその値
+   * （様式不正。呼出側は operation-failed で拒否する）。
+   */
+  private prStateOf(lines: readonly string[], span: SectionSpan): {
+    state: "open" | "closed";
+    lineIdx: number | null;
+    invalidValue: string | null;
+  } {
+    const inFence = computeFenceMask(lines);
+    let state: "open" | "closed" = "open";
+    let lineIdx: number | null = null;
+    let invalidValue: string | null = null;
+    for (let i = span.start + 1; i < span.end; i++) {
+      if (inFence[i]) continue;
+      const line = lines[i] ?? "";
+      if (!line.startsWith(PR_STATE_PREFIX)) continue;
+      const value = line.slice(PR_STATE_PREFIX.length).trim();
+      if (PR_STATE_VALUES.includes(value)) {
+        state = value === "closed" ? "closed" : "open";
+        lineIdx = i;
+        invalidValue = null;
+      } else {
+        invalidValue = value;
+      }
+    }
+    return { state, lineIdx, invalidValue };
   }
 
-  private mergeableOf(parsed: ParsedIssue): "MERGEABLE" | "CONFLICTING" | "UNKNOWN" {
-    return parsed.fm.status === "review" ? "MERGEABLE" : "UNKNOWN";
+  /** 最後の マージ前確認 セクション内の PR head 行の値（Pull Request を識別する）。 */
+  private prHeadOfLines(lines: readonly string[]): string | null {
+    const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+    if (span === null) return null;
+    const inFence = computeFenceMask(lines);
+    for (let i = span.start + 1; i < span.end; i++) {
+      if (inFence[i]) continue;
+      const line = lines[i] ?? "";
+      if (line.startsWith(PR_HEAD_PREFIX)) {
+        const value = line.slice(PR_HEAD_PREFIX.length).trim();
+        if (value.length > 0) return value;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 本文内の全 マージ結果 セクションを解析する。マージ結果は取り込み元ブランチ
+   * （PR head）によって統合した Pull Request に紐づく。取り込み元ブランチを
+   * 記録しないマージ結果（head は null）はどの Pull Request にも紐づかない
+   * （補填しない）。
+   */
+  private mergeResultsOf(lines: readonly string[]): {
+    head: string | null;
+    commitHash: string | null;
+    pass: boolean;
+  }[] {
+    const inFence = computeFenceMask(lines);
+    const results: { head: string | null; commitHash: string | null; pass: boolean }[] = [];
+    for (const span of sectionSpans(lines, HEADING_MERGE_RESULT)) {
+      let head: string | null = null;
+      let commitHash: string | null = null;
+      let pass = false;
+      for (let i = span.start + 1; i < span.end; i++) {
+        if (inFence[i]) continue;
+        const line = lines[i] ?? "";
+        if (line.startsWith("- 取り込み元ブランチ: ")) {
+          const value = line.slice("- 取り込み元ブランチ: ".length).trim();
+          if (value.length > 0) head = value;
+          continue;
+        }
+        if (line.startsWith("- コミットハッシュ: ")) {
+          const value = line.slice("- コミットハッシュ: ".length).trim();
+          if (value.length > 0) commitHash = value;
+          continue;
+        }
+        if (line.trim() === "- 結果: PASS") pass = true;
+      }
+      results.push({ head, commitHash, pass });
+    }
+    return results;
+  }
+
+  /**
+   * 対象 Pull Request（PR head）に紐づく結果 PASS のマージ結果。
+   * 同一の Pull Request について結果 PASS のマージ結果は高々 1 つである。
+   * 対象セクションの PR head 行がない場合（head が null）、紐づくマージ結果は存在しない。
+   */
+  private linkedPassMergeResult(
+    lines: readonly string[],
+    head: string | null,
+  ): { commitHash: string | null } | null {
+    if (head === null) return null;
+    for (const result of this.mergeResultsOf(lines)) {
+      if (result.pass && result.head === head) return { commitHash: result.commitHash };
+    }
+    return null;
+  }
+
+  /**
+   * pr_read の state: PR 状態が closed なら closed、そうでなければ
+   * 対象の Pull Request に紐づく結果 PASS のマージ結果があれば merged、なければ open。
+   * Issue の status は判定条件に含めない。
+   */
+  private prStateValueOf(
+    lines: readonly string[],
+    span: SectionSpan,
+  ): "open" | "closed" | "merged" {
+    const prState = this.prStateOf(lines, span);
+    if (prState.state === "closed") return "closed";
+    const linked = this.linkedPassMergeResult(lines, this.prHeadOfLines(lines));
+    return linked !== null ? "merged" : "open";
+  }
+
+  /**
+   * pr_mergeable の値: PR 状態が open で対象の Pull Request に紐づく結果 PASS の
+   * マージ結果がなければ MERGEABLE、そうでなければ UNKNOWN。CONFLICTING は返さない。
+   * Issue の status は判定条件に含めない。
+   */
+  private mergeableOf(lines: readonly string[], span: SectionSpan): "MERGEABLE" | "UNKNOWN" {
+    const prState = this.prStateOf(lines, span);
+    const linked = this.linkedPassMergeResult(lines, this.prHeadOfLines(lines));
+    return prState.state === "open" && linked === null ? "MERGEABLE" : "UNKNOWN";
   }
 
   /** PR タイトル行の正統一: 最後の マージ前確認 セクション内の PR タイトル行のみを正とする。 */
@@ -899,8 +1015,9 @@ export class LocalRunner implements GhRunner {
       case "pr_update":
         return this.prUpdate(args);
       case "pr_close":
+        return this.prClose(args);
       case "pr_list":
-        return this.prOperationUnsupported(request.operation);
+        return this.prList(args);
       case "comment_create":
         return this.commentCreate(args);
       case "comment_list":
@@ -1490,6 +1607,7 @@ export class LocalRunner implements GhRunner {
       `${PR_TITLE_PREFIX}${title}`,
       `${PR_BASE_PREFIX}${base}`,
       `${PR_HEAD_PREFIX}${head}`,
+      `${PR_STATE_PREFIX}${PR_STATE_CREATE_VALUE}`,
       "",
       toLf(body).replace(/\n+$/, ""),
       "",
@@ -1498,9 +1616,13 @@ export class LocalRunner implements GhRunner {
     return { ok: true, payload: { number, url: this.issuePath(number) } };
   }
 
-  /** PR base / PR head 行（物理表現）を論理 PR 本文から除外する。 */
+  /** PR base / PR head / PR state 行（物理表現）を論理 PR 本文から除外する。 */
   private isPrPhysicalMetaLine(line: string): boolean {
-    return line.startsWith(PR_BASE_PREFIX) || line.startsWith(PR_HEAD_PREFIX);
+    return (
+      line.startsWith(PR_BASE_PREFIX) ||
+      line.startsWith(PR_HEAD_PREFIX) ||
+      line.startsWith(PR_STATE_PREFIX)
+    );
   }
 
   /** 論理 PR 本文: 3セクション（マージ前確認 / Design確定候補 / Findings / Capture候補）の定義順直列化。 */
@@ -1520,7 +1642,7 @@ export class LocalRunner implements GhRunner {
   /**
    * マージ前確認セクションの物理行から pr_create 読戻し照合の取得情報
    * （base・head・createBody）を抽出する。createBody は PR タイトル行と
-   * PR base / PR head 行の後の本文部分（pr_create が書込んだ作成時送信値の
+   * PR base / PR head / PR state 行の後の本文部分（pr_create が書込んだ作成時送信値の
    * 読戻し値）。タイトル行が存在しない場合は null（呼出側で失敗扱い）。
    */
   private mergeCheckReadBack(lines: readonly string[]): {
@@ -1552,6 +1674,7 @@ export class LocalRunner implements GhRunner {
         head = line.slice(PR_HEAD_PREFIX.length).trim();
         continue;
       }
+      if (line.startsWith(PR_STATE_PREFIX)) continue;
       bodyLines.push(line);
     }
     while (bodyLines.length > 0 && bodyLines[0] === "") bodyLines.shift();
@@ -1588,31 +1711,25 @@ export class LocalRunner implements GhRunner {
     const target = this.requireCaseIssue(number);
     if (!("parsed" in target)) return target;
     const lines = target.parsed.raw.split("\n");
+    const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+    if (span === null) {
+      return this.fail(
+        `local issue has no '${HEADING_MERGE_CHECK}' section: ${issueFileName(number)}`,
+      );
+    }
     const title = this.prTitleOfLines(lines);
     if (title === null) {
       return this.fail(
-        `local issue has no '${HEADING_MERGE_CHECK}' section with a PR title line: ${issueFileName(number)}`,
+        `local issue has no PR title line in '${HEADING_MERGE_CHECK}': ${issueFileName(number)}`,
       );
     }
-    const state = this.hasMergeResult(target.parsed)
-      ? "merged"
-      : this.issueState("case", target.parsed.fm.status);
-    if (state === null) {
-      return this.fail(`unknown issue status: ${target.parsed.fm.status}`);
+    const prState = this.prStateOf(lines, span);
+    if (prState.invalidValue !== null) {
+      return this.fail(`invalid PR state line value: ${prState.invalidValue} in ${issueFileName(number)}`);
     }
     const readBack = this.mergeCheckReadBack(lines);
-    const mergeSpan = lastSectionSpan(lines, HEADING_MERGE_RESULT);
-    let mergeCommit: string | null = null;
-    if (mergeSpan !== null) {
-      for (const line of sectionContentLines(lines, mergeSpan)) {
-        const prefix = "- コミットハッシュ: ";
-        if (line.startsWith(prefix)) {
-          const val = line.slice(prefix.length).trim();
-          if (val.length > 0) mergeCommit = val;
-          break;
-        }
-      }
-    }
+    const state = this.prStateValueOf(lines, span);
+    const linked = this.linkedPassMergeResult(lines, this.prHeadOfLines(lines));
     return {
       ok: true,
       payload: {
@@ -1620,13 +1737,13 @@ export class LocalRunner implements GhRunner {
         title: title.title,
         body: this.serializePrBody(lines),
         state,
-        mergeable: this.mergeableOf(target.parsed),
+        mergeable: this.mergeableOf(lines, span),
         isDraft: false,
         checks: [],
         base: readBack.base,
         head: readBack.head,
         createBody: readBack.createBody,
-        ...(mergeCommit !== null ? { mergeCommit } : {}),
+        ...(linked !== null && linked.commitHash !== null ? { mergeCommit: linked.commitHash } : {}),
       },
     };
   }
@@ -1705,8 +1822,26 @@ export class LocalRunner implements GhRunner {
     if (number === null) return this.fail("pr_merge requires number");
     const target = this.requireCaseIssue(number);
     if (!("parsed" in target)) return target;
-    if (this.hasMergeResult(target.parsed)) {
-      return this.fail(`local issue already has a merge result: ${issueFileName(number)}`);
+    const lines = target.parsed.raw.split("\n");
+    const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+    if (span === null) {
+      return this.fail(`local issue has no '${HEADING_MERGE_CHECK}' section: ${issueFileName(number)}`);
+    }
+    // 取り込み元ブランチは対象セクションの PR head 行から取得し、呼出元の申告では
+    // 決めない（PR head 行のないセクションへの pr_merge は拒否する）。
+    const head = this.prHeadOfLines(lines);
+    if (head === null) {
+      return this.fail(
+        `pr_merge requires a PR head line in the target '${HEADING_MERGE_CHECK}' section: ${issueFileName(number)}`,
+      );
+    }
+    // 同一の Pull Request について結果 PASS のマージ結果は高々 1 つ。結果 PASS が
+    // 既に記録された Pull Request への pr_merge は拒否する。同一 Issue に紐づく他の
+    // Pull Request のマージ結果は拒否理由にしない。
+    if (this.linkedPassMergeResult(lines, head) !== null) {
+      return this.fail(
+        `this pull request (head: ${head}) already has a PASS merge result: ${issueFileName(number)}`,
+      );
     }
     const commitHash = typeof args.commitHash === "string" && args.commitHash.length > 0 ? args.commitHash : null;
     if (commitHash === null) {
@@ -1717,8 +1852,6 @@ export class LocalRunner implements GhRunner {
     const notVerified = this.verifyCommitExists(commitHash);
     if (notVerified !== null) return notVerified;
     const method = typeof args.method === "string" ? args.method : "merge";
-    const base = typeof args.base === "string" && args.base.length > 0 ? args.base : null;
-    const head = typeof args.head === "string" && args.head.length > 0 ? args.head : null;
     const timestamp = isoNow(this.now);
     const record = [
       "",
@@ -1726,8 +1859,7 @@ export class LocalRunner implements GhRunner {
       "",
       `- 操作: ローカル取り込み（merge 方式: ${method}）`,
       `- コミットハッシュ: ${commitHash}`,
-      ...(base !== null ? [`- 取り込み先ブランチ: ${base}`] : []),
-      ...(head !== null ? [`- 取り込み元ブランチ: ${head}`] : []),
+      `- 取り込み元ブランチ: ${head}`,
       `- 実行日時: ${timestamp}`,
       `- 結果: PASS`,
       "",
@@ -1750,7 +1882,124 @@ export class LocalRunner implements GhRunner {
     if (number === null) return this.fail("pr_mergeable requires number");
     const target = this.requireCaseIssue(number);
     if (!("parsed" in target)) return target;
-    return { ok: true, payload: { number, mergeable: this.mergeableOf(target.parsed) } };
+    const lines = target.parsed.raw.split("\n");
+    const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+    if (span === null) {
+      return this.fail(`local issue has no '${HEADING_MERGE_CHECK}' section: ${issueFileName(number)}`);
+    }
+    const prState = this.prStateOf(lines, span);
+    if (prState.invalidValue !== null) {
+      return this.fail(`invalid PR state line value: ${prState.invalidValue} in ${issueFileName(number)}`);
+    }
+    return { ok: true, payload: { number, mergeable: this.mergeableOf(lines, span) } };
+  }
+
+  /**
+   * pr_close: Pull Request を統合せずに閉じる WRITE。PR 状態行を closed へ置換
+   * （ない場合はセクションへ追加）した後、読み戻し検証付き書込み（writeIssue）で
+   * 反映を確認してから成功を返す。state が merged の Pull Request への pr_close は
+   * 拒否する。Issue の status は判定条件に含めない。
+   */
+  private prClose(args: Record<string, unknown>): GhRunnerReply {
+    const number = this.requireNumber(args);
+    if (number === null) return this.fail("pr_close requires number", 0, "invalid-input");
+    const target = this.requireCaseIssue(number);
+    if (!("parsed" in target)) return target;
+    const lines = target.parsed.raw.split("\n");
+    const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+    if (span === null) {
+      return this.fail(`local issue has no '${HEADING_MERGE_CHECK}' section: ${issueFileName(number)}`);
+    }
+    const prState = this.prStateOf(lines, span);
+    if (prState.invalidValue !== null) {
+      return this.fail(`invalid PR state line value: ${prState.invalidValue} in ${issueFileName(number)}`);
+    }
+    const head = this.prHeadOfLines(lines);
+    if (prState.state !== "closed" && this.linkedPassMergeResult(lines, head) !== null) {
+      return this.fail(
+        `pr_close rejects a merged pull request (head: ${head}): ${issueFileName(number)}`,
+      );
+    }
+    if (prState.lineIdx !== null) {
+      lines[prState.lineIdx] = `${PR_STATE_PREFIX}${PR_STATE_CLOSED_VALUE}`;
+    } else {
+      // PR 状態行のないセクションへは closed の PR 状態行を追加する。
+      // 挿入位置は PR title / base / head の物理メタ行群の直後（見出し直下の本文前置きを避ける）。
+      const inFence = computeFenceMask(lines);
+      let insertAt = span.start;
+      for (let i = span.start + 1; i < span.end; i++) {
+        if (inFence[i]) continue;
+        const line = lines[i] ?? "";
+        if (
+          line.startsWith(PR_TITLE_PREFIX) ||
+          line.startsWith(PR_BASE_PREFIX) ||
+          line.startsWith(PR_HEAD_PREFIX)
+        ) {
+          insertAt = i;
+        }
+      }
+      lines.splice(insertAt + 1, 0, `${PR_STATE_PREFIX}${PR_STATE_CLOSED_VALUE}`);
+    }
+    this.writeIssue(number, this.reassemble(target.parsed, target.parsed.fm, lines));
+    return { ok: true, payload: { number, state: "closed" } };
+  }
+
+  /**
+   * pr_list: マージ前確認セクションを持つ role: case のローカルIssueを走査し、
+   * Issue ごとに最後のセクションから number・title・state・head・base・isDraft を
+   * 1 件ずつ返す（完全一覧・絞り込みは issue_list と同一の規律）。
+   * PR タイトル行・PR head 行のないセクションは pr_create 済みの Pull Request の
+   * 実体ではないため一覧の対象から除外する（GitHub 版 runner の title 取得不能
+   * レコード除外と同一規律）。
+   */
+  private prList(args: Record<string, unknown>): GhRunnerReply {
+    const state = args.state === "open" || args.state === "closed" ? args.state : null;
+    const labels = Array.isArray(args.labels)
+      ? args.labels.filter((l): l is string => typeof l === "string")
+      : [];
+    const search = typeof args.search === "string" && args.search.length > 0 ? args.search : null;
+    fs.mkdirSync(this.issuesDir, { recursive: true });
+    const pullRequests: Record<string, unknown>[] = [];
+    const entries = fs.readdirSync(this.issuesDir).sort();
+    for (const entry of entries) {
+      if (!this.isManagedCandidateFile(entry)) continue;
+      const n = parseIssueNumber(entry);
+      if (n === null) {
+        return this.fail(`invalid managed local issue file name: ${entry}`);
+      }
+      const res = this.readIssueResult(n);
+      if (!res.ok) return this.fail(res.error);
+      if (res.parsed.fm.role !== "case") continue;
+      const lines = res.parsed.raw.split("\n");
+      const span = lastSectionSpan(lines, HEADING_MERGE_CHECK);
+      if (span === null) continue;
+      const title = this.prTitleOfLines(lines);
+      const readBack = this.mergeCheckReadBack(lines);
+      if (title === null || readBack.head === null) continue;
+      const prState = this.prStateOf(lines, span);
+      if (prState.invalidValue !== null) {
+        return this.fail(`invalid PR state line value: ${prState.invalidValue} in ${entry}`);
+      }
+      const prStateValue = this.prStateValueOf(lines, span);
+      if (state !== null) {
+        // GitHub の closed 絞り込みは統合済み（merged）を含む物理写像。
+        if (state === "open" && prStateValue !== "open") continue;
+        if (state === "closed" && prStateValue !== "closed" && prStateValue !== "merged") continue;
+      }
+      if (labels.length > 0 && !labels.every((l) => res.parsed.fm.labels.includes(l))) continue;
+      if (search !== null && !title.title.includes(search)) continue;
+      pullRequests.push({
+        number: n,
+        title: title.title,
+        url: this.issuePath(n),
+        state: prStateValue,
+        labels: res.parsed.fm.labels,
+        head: readBack.head,
+        ...(readBack.base !== null ? { base: readBack.base } : {}),
+        isDraft: false,
+      });
+    }
+    return { ok: true, payload: { pullRequests } };
   }
 }
 

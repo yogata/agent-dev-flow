@@ -115,7 +115,18 @@ case_headings:
     required: false
     role: "上記以外のセクションは必要に応じて追加可能"
 
+# PR 状態行（マージ前確認セクション内の Pull Request 状態の正）
+# 様式の正は本定義が所有する（docs/designs/local/local-case-file.md「PR 系操作の対象解決」節）。
+# pr_create は値 open を記録し、pr_close は closed へ置換する。PR 状態行のないセクションは
+# open とみなす。PR 状態行は PR base 行・PR head 行と同じく論理 PR 本文から除外する。
+pr_state_line:
+  prefix: "### PR state: "
+  values: [open, closed]
+  create_value: open
+  closed_value: closed
+  excluded_from_logical_body: true
+
 # PR 系操作の対象（role: case のみ）
 pr_operation_target:
   role: case
-  note: "pr_create、pr_read、pr_merge、pr_changed_files、pr_mergeable の対象は role: case のローカルIssueに限る"
+  note: "pr_create、pr_read、pr_merge、pr_changed_files、pr_mergeable、pr_update、pr_close、pr_list の対象は role: case のローカルIssueに限る"
