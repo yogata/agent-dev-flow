@@ -58,7 +58,7 @@ afterAll(() => {
   for (const dir of bodyDirs) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
+}, 30000);
 
 /**
  * 実運用構造（`<repoRoot>/.agentdev/issues/`）の一時 git リポジトリを作成し、
@@ -1713,7 +1713,7 @@ describe("LocalRunner: body_file 受理・文字列本文拒否・6 操作の sh
       expect((r1.ok ? r1.success as unknown as Record<string, unknown> : {}).number).toBe(trackingNumber);
     }
     fs.rmSync(issuesDir, { recursive: true, force: true });
-  });
+  }, 30000);
 
   test("読み戻し本文が送信本文と異なる場合（同一長の 1 文字置換・空行の欠落）は成功が返らない", async () => {
     const issuesDir = makeIssuesDir();

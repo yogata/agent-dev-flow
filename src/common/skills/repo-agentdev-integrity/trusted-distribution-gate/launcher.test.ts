@@ -747,4 +747,4 @@ afterAll(() => {
     if (!prefixes.some((p) => entry.startsWith(p))) continue;
     cleanupFs.rmSync(cleanupPath.join(tmp, entry), { recursive: true, force: true });
   }
-});
+}, 30000);

@@ -81,6 +81,7 @@ verification:
     - REQ-007-015
     - REQ-032-048
     - REQ-060-007
+    - REQ-060-008
   src/common/skills/agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md:
     - REQ-061-054
     - REQ-061-056

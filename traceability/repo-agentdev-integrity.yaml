@@ -61,6 +61,11 @@ implementation:
     - REQ-123-002
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_diff_and_policy.test.ts:
     - REQ-123-002
+    - REQ-060-008
+  src/common/skills/repo-agentdev-integrity/scripts/tests/local_package_typecheck.test.ts:
+    - REQ-060-008
+  src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/launcher.test.ts:
+    - REQ-060-008
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_workflow.test.ts:
     - REQ-123-002
     - REQ-127-005

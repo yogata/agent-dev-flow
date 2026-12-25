@@ -1,5 +1,7 @@
 component: agentdev-gh
 implementation:
+  src/common/tools/agentdev-gh/local/tests/runner-local.test.ts:
+    - REQ-060-008
   src/common/tools/agentdev-gh/local/runner-local.ts:
     - REQ-011-024
     - REQ-011-025

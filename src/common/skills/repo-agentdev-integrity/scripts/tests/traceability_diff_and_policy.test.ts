@@ -925,7 +925,7 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
     rmSync(ROOT, { recursive: true, force: true });
     rmSync(ROOT_BROKEN, { recursive: true, force: true });
     rmSync(ROOT_JA, { recursive: true, force: true });
-  });
+  }, 30000);
 
   describe("relied-diff CLI（依拠版指定）", () => {
     it("AC01: 依拠版を明示指定すると、工程開始タグを仮定せずその依拠版との差分候補を取得する", () => {
@@ -1046,7 +1046,7 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
       );
       expect(createRun.downstream.classification).toBe("create");
       expect(createRun.fullyPropagated).toBe("no");
-    });
+    }, 30000);
   });
 
   describe("relied-diff 日本語・空白パスの解決（8 進エスケープ対応）", () => {

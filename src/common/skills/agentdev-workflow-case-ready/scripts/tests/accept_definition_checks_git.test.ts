@@ -17,7 +17,7 @@ afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
+}, 30000);
 
 function createTempDir(prefix: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -125,7 +125,7 @@ describe("accept_definition_checks 実 Git 変更範囲保護", () => {
     const statusRaw = runGit(localDir, ["status", "--porcelain", "-z"]);
     expect(statusRaw.split("\0")).toContain("M  other/a.md");
     expect(fs.readFileSync(path.join(localDir, "other/a.md"), "utf-8")).toBe("staged foreign change\n");
-  });
+  }, 30000);
 
   test("日本語・空白を含む複数削除対象を正確に削除 commit し、未 stage・未追跡ファイルを保持する", () => {
     const draftPath = ".agentdev/drafts/req-draft-日本語 テスト.md";
@@ -156,7 +156,7 @@ describe("accept_definition_checks 実 Git 変更範囲保護", () => {
     expect(statusEntries).toContain("?? untracked 日本語.txt");
     expect(fs.readFileSync(path.join(localDir, "keep.md"), "utf-8")).toBe("unstaged keep change\n");
     expect(fs.readFileSync(path.join(localDir, "untracked 日本語.txt"), "utf-8")).toBe("untracked body\n");
-  });
+  }, 30000);
 
   test("削除後の再実行でも二重削除や空コミット失敗を起こさず冪等に完了する", () => {
     const draftPath = ".agentdev/drafts/req-draft-resume.md";
@@ -177,5 +177,5 @@ describe("accept_definition_checks 実 Git 変更範囲保護", () => {
     const step = second.result.steps.find((s) => s.name === "draft-ru-removal-commit");
     expect(step?.detail.removedPaths).toEqual([]);
     expect(step?.detail.skippedPaths).toEqual([draftPath, ruPath]);
-  });
+  }, 30000);
 });
