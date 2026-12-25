@@ -2,7 +2,7 @@
 title: ローカル検証ゲート Design
 status: accepted
 created: 2026-11-18
-updated: "2026-12-15"
+updated: "2026-12-26"
 ---
 
 

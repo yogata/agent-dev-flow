@@ -2,7 +2,7 @@
 title: "IR-059: distribution-reference-boundary"
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-26"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-059.ts, src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/check_distribution_boundary.ts]
 verification_path: [src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/check_distribution_boundary.test.ts, src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/distribution-boundary.test.ts]

@@ -2,7 +2,7 @@
 title: 実行プロファイルと Workflow ツールマトリックス
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-26"
 ---
 
 # 実行プロファイルと Workflow ツールマトリックス
