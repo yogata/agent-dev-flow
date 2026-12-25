@@ -106,6 +106,9 @@ function parseCliArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === undefined) {
+      break;
+    }
     if (!arg.startsWith("--")) {
       positionals.push(arg);
       continue;
