@@ -1,16 +1,16 @@
 ---
-title: bun test の件数計上と出力解釈の落とし穴（CI=true・afterAll・unhandled error・分割実行 stderr・copy 投影）
+title: bun test の件数計上と出力解釈の落とし穴（CI・afterAll・unhandled error・分割実行 stderr・copy 投影）
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
-# bun test の件数計上と出力解釈の落とし穴（CI=true・afterAll・unhandled error・分割実行 stderr・copy 投影）
+# bun test の件数計上と出力解釈の落とし穴（CI・afterAll・unhandled error・分割実行 stderr・copy 投影）
 
 ## 知識内容
 
 bun test の実行結果を解釈する際、実装の欠陥ではない環境・ランタイム由来の挙動が件数差や出力差として現れる。誤判定を避けるため、次の挙動を判別観点として扱う。
 
-1. **CI=true での明細省略**: CI=true 環境下では bun test が個別の失敗明細を出さずサマリーのみを出力する。明細が取得できないのは環境差であり、失敗の隠蔽ではない。
+1. **CI の設定と失敗明細の出力**: bun 1.3.6 の実測（非 TTY・リダイレクト出力で、失敗を含む fixture 試験を単独実行）では、CI を設定しない場合と CI=true の場合の stderr の失敗明細（(fail) の行、error: の明細、Expected/Received）に差がなかった。失敗明細が取得できない場合は CI の設定ではなく、出力設定や reporter の指定等の別の要因を判別する。
 2. **afterAll hook タイムアウトの +1 計上**: bun 1.3.6 では afterAll hook のタイムアウトが (unnamed) としてテスト件数へ +1 計上される。件数突合で +1 の差が出た場合は hook タイムアウト由来か判別する。
 3. **unhandled error 後続除外**: unhandled error 発生時、当該ファイルの以後のテストが Ran 件数から除外される。件数減は fail ではなく実行打ち切りとして判別する。
 4. **分割実行の期待された stderr**: bun test 分割 2 の stderr に出る git fatal 出力はテストが意図的に引き起こす期待出力であり、失敗ではない。
@@ -31,7 +31,7 @@ bun test の実行結果を解釈する際、実装の欠陥ではない環境�
 
 ## 根拠
 
-- learning entry `2026-11-30-bun-test-ci-true-summary-only`: CI=true 環境下で bun test が個別失敗明細を出さずサマリーのみになる観測。
+- 2026-12-25 の実測（bun 1.3.6、非 TTY・リダイレクト出力で、CI を設定しない場合と CI=true の場合の stderr を比較）では、失敗明細に差がなかった。
 - learning entry `2026-12-19-case-close-4476-bun-afterall-hook-timeout-unnamed-count`（Case #4476）: bun 1.3.6 で afterAll hook タイムアウトが (unnamed) として +1 計上される観測。
 - learning entry `2026-11-30-bun-test-unhandled-error-skips-remaining-tests`: unhandled error 発生時に当該ファイルの以後のテストが Ran 件数から除外される観測。
 - learning entry `2026-12-01-buntest-split2-stderr-git-fatal-expected`: bun test 分割 2 の stderr の git fatal 出力がテストの意図的な期待出力であるという判定の観測。
