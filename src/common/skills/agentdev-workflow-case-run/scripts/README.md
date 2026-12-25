@@ -20,7 +20,7 @@ scripts/
 - 入口: `run --label <ラベル> [--scratch <dir>] [--case <id>] [--revision <sha>] [--scope <text>] [--timeout-sec <秒>] -- <コマンド...>`、`reclaim --meta <meta.json パス>`
 - 出力: 子プロセスの stdout/stderr は scratch の `stdout.log` / `stderr.log` へ退避し、run-gate 自身の stdout へは一行サマリ `[run-gate] label=… exit=… result=pass|fail stdout=<n>B stderr=<n>B meta=<path>` のみを出力する。生ログはコンソールへ出力しない
 - 終了コード: 子プロセスの終了コードをそのまま透過する（シグナル終了は 1、起動失敗・用法エラーは 2）。`--timeout-sec` 超過時は子を停止して 1
-- meta: `meta.json` に label・command・exitCode・signal・targetRevision・scope・scratchDir・stdoutPath・stderrPath・startedAt・finishedAt・durationMs・reclaimed を記録する。`reclaim` でサマリ取り損ねた中断済み run の結果行を復元する
+- meta: `meta.json` に label・command・exitCode・signal・targetRevision・scope・scratchDir・stdoutPath・stderrPath・startedAt・finishedAt・durationMs・reclaimed を記録する。`reclaim` でサマリ取り損ねた中断済み run の結果行を復元する。退避ログの参照は meta.json の `stdoutPath` と `stderrPath` が示すパスで行い、ログファイル名からの推測で特定しない
 - テスト: `tests/run-gate.test.ts`（bun test）
 
 ## 機械工程 script の入力検証専用入口仕様

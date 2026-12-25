@@ -18,11 +18,12 @@ Windows では PowerShell 7（pwsh）が必要である。検査は候補 Git OI
 ### 配布依存境界 checker
 
 ```
-bun run check_distribution_boundary.ts [--profile P] [--json] [repoRoot]
+bun run check_distribution_boundary.ts --root <path> [--profile P] [--json]
 ```
 
+- `--root` は検査対象 root の必須指定である。指定がない場合、値が空文字列の場合、定義していないフラグ（`--help` を含む）を含む場合、位置引数を含む場合は、検査を実行せず終了コード 2 で停止する。標準 API が受理する `--root=<path>` 等の形式は公開仕様として保証しない
 - `--profile` の値域は `source` | `link`（配布集合の収集ラベルへの写像は checker CLI 冒頭の契約コメントと配布依存境界 Design「projection の分離」節を出典とする）。release projection は本 gate が候補 Git OID から直接検査し、producer は配布アーカイブを生成・管理しないため archive 系 profile は存在しない
-- 最終 gate の実行は `check_distribution_boundary --profile source 等` の形で行う（出典: 配布依存境界 Design「最終 gate の契約」節）
+- 最終 gate の実行は `check_distribution_boundary --root <worktree root> --profile source 等` の形で行う（出典: 配布依存境界 Design「最終 gate の契約」節）
 
 ### Stage A trust-root gate
 

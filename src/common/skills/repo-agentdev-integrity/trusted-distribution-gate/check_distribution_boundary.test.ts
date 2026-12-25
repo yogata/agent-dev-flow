@@ -786,3 +786,129 @@ describe("link projection exclusion on canonical real paths (3-projection-common
     }
   });
 });
+
+describe("check_distribution_boundary CLI argument contract (child-process)", () => {
+  const CLI_SCRIPT = path.join(import.meta.dir, "check_distribution_boundary.ts");
+  const CLI_CLEAN_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-cli-clean",
+  );
+  const CLI_EMPTY_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-cli-empty",
+  );
+  const CLI_ALL_EXCLUDED_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-cli-all-excluded",
+  );
+
+  beforeAll(() => {
+    fs.mkdirSync(
+      path.join(CLI_CLEAN_ROOT, "src", "common", "skills", "agentdev-cli-fixture"),
+      { recursive: true },
+    );
+    fs.writeFileSync(
+      path.join(CLI_CLEAN_ROOT, "src", "common", "skills", "agentdev-cli-fixture", "SKILL.md"),
+      "# cli fixture\nNo concrete refs here.\nPattern docs/designs/** is fine.\n",
+      "utf-8",
+    );
+    fs.mkdirSync(CLI_EMPTY_ROOT, { recursive: true });
+    fs.mkdirSync(
+      path.join(CLI_ALL_EXCLUDED_ROOT, "src", "common", "skills", "agentdev-cli-fixture", "tests"),
+      { recursive: true },
+    );
+    fs.writeFileSync(
+      path.join(CLI_ALL_EXCLUDED_ROOT, "src", "common", "skills", "agentdev-cli-fixture", "tests", "stimulus.md"),
+      "detection stimulus only: ADR-0123\n",
+      "utf-8",
+    );
+  });
+
+  afterAll(() => {
+    fs.rmSync(CLI_CLEAN_ROOT, { recursive: true, force: true });
+    fs.rmSync(CLI_EMPTY_ROOT, { recursive: true, force: true });
+    fs.rmSync(CLI_ALL_EXCLUDED_ROOT, { recursive: true, force: true });
+  });
+
+  function runCli(args: string[]): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+    const proc = Bun.spawn(["bun", "run", CLI_SCRIPT, ...args], {
+      cwd: process.cwd(),
+      stdout: "pipe",
+      stderr: "pipe",
+      stdin: "ignore",
+    });
+    return (async () => {
+      const stdout = await new Response(proc.stdout).text();
+      const stderr = await new Response(proc.stderr).text();
+      const exitCode = await proc.exited;
+      return { exitCode, stdout, stderr };
+    })();
+  }
+
+  test("no arguments: exits 2 before any scan", async () => {
+    const r = await runCli([]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("--root");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("--root <path> scans the given root and exits 0", async () => {
+    const r = await runCli(["--root", CLI_CLEAN_ROOT]);
+    expect(r.exitCode).toBe(0);
+    expect(r.stdout).toContain("ok: true");
+    expect(r.stdout).toContain(CLI_CLEAN_ROOT);
+    expect(r.stderr).toBe("");
+  }, 30000);
+
+  test("--root= (empty value): exits 2 without scanning", async () => {
+    const r = await runCli(["--root="]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("--root");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("--root followed by an empty string: exits 2 without scanning", async () => {
+    const r = await runCli(["--root", ""]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("--root");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("positional argument instead of --root: exits 2 without scanning", async () => {
+    const r = await runCli([CLI_CLEAN_ROOT]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("Unexpected argument");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("unknown flag (--help): exits 2 without scanning", async () => {
+    const r = await runCli(["--help"]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("Unknown option");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("--profile with an invalid value: exits 2", async () => {
+    const r = await runCli(["--root", CLI_CLEAN_ROOT, "--profile", "bogus"]);
+    expect(r.exitCode).toBe(2);
+    expect(r.stderr).toContain("--profile must be source|link (got 'bogus')");
+    expect(r.stdout).toBe("");
+  }, 30000);
+
+  test("zero-targets empty projection: exits 1 with adapter-failure zero-targets", async () => {
+    const r = await runCli(["--root", CLI_EMPTY_ROOT]);
+    expect(r.exitCode).toBe(1);
+    expect(r.stdout).toContain("[adapter-failure]");
+    expect(r.stdout).toContain("matched=zero-targets:source");
+    expect(r.stderr).toContain("zero-targets pre-warning");
+    expect(r.stderr).toContain("--root <path>");
+  }, 30000);
+
+  test("zero-targets all excluded: exits 1 with unclassified-entry [zero-targets]", async () => {
+    const r = await runCli(["--root", CLI_ALL_EXCLUDED_ROOT]);
+    expect(r.exitCode).toBe(1);
+    expect(r.stdout).toContain("[unclassified-entry]");
+    expect(r.stdout).toContain("matched=[zero-targets:source]");
+    expect(r.stdout).not.toContain("[adapter-failure]");
+  }, 30000);
+});

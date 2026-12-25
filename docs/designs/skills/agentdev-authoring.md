@@ -47,7 +47,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 - 検証エンジンの識別子分類規則（プレースホルダ形式は具象 ID として検出しない）は変えない前提の運用規律である
 - ADF-COVERS 対応宣言は docs 配下の正規成果物に配置し、配布物の本体には書かない
 - 配布物の本文と references に `docs/designs/**` の内部パスを固定知識として直接記述しない。project docs の参照は skill extension に集約し、その配置と読込契約は project extensions の Design が正規所有する
-- 具象 ID の実例が不可欠な場合は、PR 作成の前に配布依存境界の検査（check_distribution_boundary.ts の --profile source）を実行し、新規違反 0 件を確認する
+- 具象 ID の実例が不可欠な場合は、PR 作成の前に配布依存境界の検査（check_distribution_boundary.ts の --root <パス> と --profile source）を実行し、新規違反 0 件を確認する
 - 公開対象版の release projection に含まれるファイルにも同じ制約を適用する。whole-line 形式の対応宣言コメントは配布依存境界の検査の既存の除外（IR-059）の対象であり、release projection 内での宣言配置を制限しない
 - 操作の廃止を伴う Case で test strategy に全文検索の対象を定義する際は、repo-local の実体（`.opencode/skills/` 配下の checker やテスト）を検査対象に含めるか否かを明示的に判断する
 - 配布物を変更する場合は配布依存境界の検査を変更のたびに実行する

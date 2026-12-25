@@ -3,15 +3,23 @@
 //
 // Split out of check_distribution_boundary.ts so the orchestrator stays
 // under the 250 pure-LOC ceiling. Preserves the documented CLI contract:
-//   bun run check_distribution_boundary.ts [--profile P] [--json] [repoRoot]
+//   bun run check_distribution_boundary.ts --root <path> [--profile P] [--json]
 //   exit codes: 0 ok, 1 violation, 2 error. baseline / exemption 運用は撤廃済みで
 //   あり、検出違反は免除せず対象側の直接修正で解消する。
+//
+// Arguments are parsed with node:util parseArgs (strict default): an unknown
+// flag (--help included), a positional argument, or a missing option value
+// stops before any scan with exit code 2. --root <path> is mandatory and
+// must be a non-empty path (no cwd fallback); --profile must be source|link.
+// The --root=<path> form and repeated options are accepted by the standard
+// API but are not part of the published CLI contract.
 //
 // Profile values map to the collection labels the adapter can scan from
 // the working tree: source / link. The release projection is inspected by
 // the trusted gate from the candidate Git OID (the producer generates no
 // archive), so there is no archive / archive-installed profile.
 
+import { parseArgs } from "node:util";
 import type { Projection } from "./distribution-boundary.ts";
 import { checkDistributionRules } from "./distribution-boundary-rules.ts";
 import { checkDistributionBoundary } from "./check_distribution_boundary.ts";
@@ -29,31 +37,38 @@ function normalizeProfileToProjection(profile: string): Projection | null {
 
 export function runCli(): void {
   const args = process.argv.slice(2);
-  // Strip `--flag value` pairs before computing positional args so that a
-  // profile value is not mistaken for a path.
-  const STRIP_VALUE_FLAGS = new Set([
-    "--profile",
-  ]);
-  const positional: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    if (STRIP_VALUE_FLAGS.has(args[i]!)) {
-      i++;
-      continue;
-    }
-    if (args[i]!.startsWith("--")) continue;
-    positional.push(args[i]!);
-  }
-  const repoRoot = positional[0] || process.cwd();
-  const json = args.includes("--json");
-
+  let root: string | undefined;
   let profile = "source";
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--profile" && i + 1 < args.length) {
-      const next = args[i + 1];
-      if (next !== undefined) profile = next;
-      i++;
-    }
+  let json = false;
+  try {
+    const parsed = parseArgs({
+      args,
+      options: {
+        root: { type: "string" },
+        profile: { type: "string" },
+        json: { type: "boolean" },
+      },
+    });
+    root = parsed.values.root;
+    if (parsed.values.profile !== undefined) profile = parsed.values.profile;
+    if (parsed.values.json === true) json = true;
+  } catch (err) {
+    process.stderr.write(
+      `error: ${err instanceof Error ? err.message : err}\n`,
+    );
+    process.exit(2);
   }
+  if (root === undefined) {
+    process.stderr.write("error: --root <path> is required\n");
+    process.exit(2);
+  }
+  if (root === "") {
+    process.stderr.write(
+      `error: --root <path> must be a non-empty path (got '')\n`,
+    );
+    process.exit(2);
+  }
+  const repoRoot = root;
   const projection = normalizeProfileToProjection(profile);
   if (projection === null) {
     process.stderr.write(
