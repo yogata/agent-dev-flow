@@ -1,20 +1,19 @@
 # ローカルIssue labels スキーマ（role 条件付き）
 #
-# 原本: docs/designs/local/local-case-file.md「role: tracking の条件付きスキーマ」「labels 値域（role: case）」
-# 要件: REQ-009-029
+# 原本: ローカル case-file Design「role: tracking の条件付きスキーマ」「labels 値域（role: case）」
 #
 # role ごとの labels 値域を定義する。role: tracking の labels 値域は値域定義を持たない
 # （原則空配列・通常ラベルの任意付与可）。role: tracking の kind 値の意味論の正は
 # issue-tracking Design が所有する。
-# 本ファイルは docs/designs/local/local-case-file.md と矛盾してはならない。
+# 本ファイルはローカル case-file Design と矛盾してはならない。
 #
-# 実行時消費（REQ-047-012、G-007 解消）: runner-local.ts が本ファイルの
+# 実行時消費（スキーマ定義の yaml 単一所有と runtime 読込化）: runner-local.ts が本ファイルの
 # case_label_enum を runtime 読込で消費する（local-schema-loader.ts）。
 # labels 値域変更は runner-local.ts へ自動反映される。
 
 schema_version: "2.0"
 target: ".agentdev/issues/issue-{NNNN}.md の labels フィールド"
-canonical_spec: "docs/designs/local/local-case-file.md"
+canonical_spec: "ローカル case-file Design"
 
 # role 条件付き labels 値域
 role_conditional_labels:

@@ -1,22 +1,21 @@
 # ローカルIssue 本文見出しスキーマ（role 条件付き）
 #
-# 原本: docs/designs/local/local-case-file.md「本文構成（role: case）」「コメント読み替えの role 分岐」
-# 要件: REQ-009-030
+# 原本: ローカル case-file Design「本文構成（role: case）」「コメント読み替えの role 分岐」
 #
 # role ごとの本文セクション見出しを定義する。role: tracking の本文標準構造
 # （件名、背景、影響、関連成果物、選択肢、判断材料、不足情報、保留理由と再評価条件、
 # 解決結論、反映先と反映状態、関連 Case Issue 参照）の正は issue-tracking
 # Design が所有する。
-# 本ファイルは docs/designs/local/local-case-file.md と矛盾してはならない。
+# 本ファイルはローカル case-file Design と矛盾してはならない。
 #
-# 実行時消費（REQ-047-012、G-007 解消）: runner-local.ts が本ファイルの
+# 実行時消費（スキーマ定義の yaml 単一所有と runtime 読込化）: runner-local.ts が本ファイルの
 # role_conditional_headings（required / comment_section）と case_headings の
 # number → 見出し対応を runtime 読込で消費する（local-schema-loader.ts）。
 # 見出し変更は runner-local.ts のセクション操作へ自動反映される。
 
 schema_version: "2.0"
 target: ".agentdev/issues/issue-{NNNN}.md の本文見出し"
-canonical_spec: "docs/designs/local/local-case-file.md"
+canonical_spec: "ローカル case-file Design"
 
 role_conditional_headings:
   tracking:
@@ -50,7 +49,7 @@ case_comment_entries:
   prelude_migration: "見出しのない無区切り作業ログ本文は Comment 操作を operation-failed で拒否する（移行は /agentdev/migrate が単独所有する）"
 
 # role: case の本文セクション一覧
-# 本文構成の正は docs/designs/local/local-case-file.md「本文構成（role: case）」。
+# 本文構成の正はローカル case-file Design「本文構成（role: case）」。
 # 実現方針・結果は条件付き（非常設。該当時のみ章を設ける）。
 case_headings:
   - number: 1
@@ -116,7 +115,7 @@ case_headings:
     role: "上記以外のセクションは必要に応じて追加可能"
 
 # PR 状態行（マージ前確認セクション内の Pull Request 状態の正）
-# 様式の正は本定義が所有する（docs/designs/local/local-case-file.md「PR 系操作の対象解決」節）。
+# 様式の正は本定義が所有する（ローカル case-file Design「PR 系操作の対象解決」節）。
 # pr_create は値 open を記録し、pr_close は closed へ置換する。PR 状態行のないセクションは
 # open とみなす。PR 状態行は PR base 行・PR head 行と同じく論理 PR 本文から除外する。
 pr_state_line:

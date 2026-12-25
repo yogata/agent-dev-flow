@@ -1,6 +1,6 @@
 # ローカルIssue スキーマ定義
 
-> **原本**: `docs/designs/local/local-case-file.md`（意味仕様の原本）。本ファイルは運用参照資料であり、Design と矛盾してはならない。
+> **原本**: ローカル case-file Design（意味仕様の原本）。本ファイルは運用参照資料であり、Design と矛盾してはならない。
 > **機械可読定義**: `case-schema/rules/*.yaml`（frontmatter、status、labels、headings）。
 
 ## 目的
@@ -94,9 +94,9 @@ Comment 操作4種（comment_create、comment_list、comment_update、comment_de
 
 ## 関連項目
 
-- `docs/designs/local/local-case-file.md`: 意味仕様の原本 Design
+- ローカル case-file Design: 意味仕様の原本
 - `rules/frontmatter.yaml`: YAML 前書きスキーマの機械可読定義
 - `rules/status.yaml`: role 条件付き status 値域と状態遷移の機械可読定義
 - `rules/labels.yaml`: role 条件付き labels 値域の機械可読定義
 - `rules/headings.yaml`: role 条件付き見出し一覧の機械可読定義
-- `docs/designs/skills/agentdev-issue-management/references/issue-tracking.md`: role、kind、状態の意味論の正
+- issue-tracking Design（agentdev-issue-management skill の reference）: role、kind、状態の意味論の正

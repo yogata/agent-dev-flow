@@ -1,14 +1,13 @@
 # ローカルIssue YAML 前書きスキーマ
 #
-# 原本: docs/designs/local/local-case-file.md「共通メタデータ（YAML 前書き）」
-# 要件: REQ-009-026, REQ-009-027
+# 原本: ローカル case-file Design「共通メタデータ（YAML 前書き）」
 #
 # ローカルIssue (.agentdev/issues/issue-{NNNN}.md) の YAML 前書きに含める
 # フィールドの型・必須/任意・値域を定義する。status と labels は role ごとの
 # 値域を持つ（role 条件付きスキーマ）。
-# 本ファイルは docs/designs/local/local-case-file.md と矛盾してはならない。
+# 本ファイルはローカル case-file Design と矛盾してはならない。
 #
-# 実行時消費（REQ-047-012、G-007 解消）: runner-local.ts が本ファイルの
+# 実行時消費（スキーマ定義の yaml 単一所有と runtime 読込化）: runner-local.ts が本ファイルの
 # 必須フィールド（required: true）、フィールド型、fields.id.pattern、
 # fields.role.enum、forbidden_fields、fields.comment_seq.minimum を
 # runtime 読込で消費する（local-schema-loader.ts）。フィールドの追加・削除・
@@ -18,7 +17,7 @@
 
 schema_version: "2.0"
 target: ".agentdev/issues/issue-{NNNN}.md の YAML 前書き"
-canonical_spec: "docs/designs/local/local-case-file.md"
+canonical_spec: "ローカル case-file Design"
 
 # 必須フィールド（共通メタデータ）
 fields:
@@ -110,7 +109,7 @@ forbidden_fields:
   - name: base_branch
     reason: "ブランチ情報は role: case の ## マージ結果 セクションに記録する"
 
-# closed_at の値条件（Design local-case-file.md「closed_at の値条件」）
+# closed_at の値条件（ローカル case-file Design「closed_at の値条件」）
 closed_at_rules:
   - "role: tracking は status: closed の場合のみクローズ日時を ISO 8601 形式で記録する"
   - "role: case は status: closed（クローズ）または cancelled（キャンセル）の場合のみ値を持つ"

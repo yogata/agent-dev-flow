@@ -6,14 +6,12 @@
     consumer 向け導入系スクリプトの共通定義（既定リポジトリ URL・ブランチ定数、cwd 安全化、
     チェックアウト未検出時の案内文言）を単一定義として所有する。
     公開入口（scripts/install.ps1）から dot-source され、二重管理を解消する。本モジュール単体では
-    実行しない。単体実行を前提としない内部処理であるため scripts/ 直下には配置しない（REQ-050-009）。
-    利用者可視挙動の変更を伴わない内部再構成である（DEC-016）。
+    実行しない。単体実行を前提としない内部処理であるため scripts/ 直下には配置しない。
+    利用者可視挙動の変更を伴わない内部再構成である。
 
     スクリプトを `./scripts/` として導入先リポジトリに置く場合は本ファイルも
     同一チェックアウトからコピーすること（スクリプト群の版不一致防止）。
 #>
-
-# ADF-COVERS(implementation): REQ-050-009
 
 #Requires -Version 7.0
 
@@ -29,7 +27,7 @@ function Assert-ValidConsumerCwd {
     #>
     $cwd = $PWD.Path
 
-    # 1. .agentdev-plugin/ 配下（チェックアウト配置先、REQ-009-041）
+    # 1. .agentdev-plugin/ 配下（チェックアウト配置先）
     if ($cwd -match '[\\/]\.agentdev-plugin([\\/]|$)') {
         Write-Host "現在のフォルダ: $cwd。このフォルダは agent-dev-flow のチェックアウト配置先です。1つ上のフォルダへ移動してください。AgentDevFlow をインストールしたいリポジトリの一番上のフォルダ（.git がある場所）で実行してください。"
         exit 1
@@ -59,7 +57,7 @@ function Show-ConsumerCheckoutGuidance {
     <#
     .SYNOPSIS
         チェックアウト未検出時の案内。provisioning（clone、fetch、reset）も network access も
-        代行実行しない（AG-001/REQ-009-046、DEC-016）。チェックアウトの取得は利用者の責務。
+        代行実行しない。チェックアウトの取得は利用者の責務。
 
     .PARAMETER PluginDir
         チェックアウト配置先ディレクトリ名。
@@ -82,7 +80,7 @@ function Show-ConsumerCheckoutGuidance {
     $repoWebUrl = $ConsumerRepoUrl -replace '\.git$', ''
     Write-Host "[ERROR] 利用可能なチェックアウトが見つかりません。usable checkout 判定（$PluginDir/src/common/ の存在）に失敗しました。"
     Write-Host ''
-    Write-Host 'このスクリプトは provisioning（clone、fetch、reset）と network access を行いません（REQ-009-046、DEC-016）。'
+    Write-Host 'このスクリプトは provisioning（clone、fetch、reset）と network access を行いません。チェックアウトの取得は利用者の責務です。'
     Write-Host '以下のいずれかで agent-dev-flow のチェックアウトを用意してから再実行してください。'
     Write-Host ''
     Write-Host '方法1: git clone でチェックアウトを用意する'

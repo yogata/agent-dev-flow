@@ -1,11 +1,11 @@
-// agentdev-gh Custom Tool の Local 実現（GhRunner、REQ-011-006 / DEC-004）。
+// agentdev-gh Custom Tool の Local 実現（GhRunner。GitHub 版と同一の操作契約をローカルIssueの読み書きへ読み替える）。
 //
 // 同一の操作契約（contracts.ts の16操作）を、GitHub Issue/PR の代わりに
 // ローカルIssue（`.agentdev/issues/issue-{NNNN}.md`、単一採番空間）の
 // 読み書きへ読み替える。Workflow は GitHub 実装（runner-cli.ts）と本実装の
 // 差を認識しない。
 //
-// 読み替え規則（原本: docs/designs/local/local-case-file.md、操作用定義: case-schema/）:
+// 読み替え規則（意味仕様の原本: ローカル case-file Design、操作用定義: case-schema/）:
 //   - Issue 番号 = ローカルIssue番号（4 桁ゼロ埋め、欠番再利用なし、role ごとに採番を分けない）
 //   - frontmatter = 共通メタデータ（id/title/role/status/created_at/updated_at/closed_at/labels/comment_seq）
 //   - role: tracking は追跡Issue 6状態、role: case は Case 実行 6状態（role 条件付きスキーマ）
@@ -23,7 +23,7 @@
 //     operation-failed で拒否する（移行は /agentdev/migrate が単独所有する）
 //   - コメント書込はファイル全体の原子的書込み（一時ファイル書込み後にリネーム）で行う
 //   - 出力 URL = ローカルIssueファイルの絶対パス（GitHub 実装の URL に代わる一意識別子）
-//   - 本文の内容Routing（テンプレート展開等）は本 Tool の責務外（REQ-011-020）
+//   - 本文の内容Routing（テンプレート展開等）は本 Tool の責務外（呼出し側の責務）
 //
 // 物理写像（role/状態と frontmatter/ラベルの対応）の機械適用は
 // Tool 本体の tracking-schema.ts が所有する写像表に従う。
@@ -55,7 +55,7 @@ const FRONTMATTER_DELIMITER = "---";
 const MAX_ISSUE_NUMBER = 9999;
 const ISO_8601_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-// case-schema rules yaml の実行時消費（REQ-047-012、G-007 解消）。
+// case-schema rules yaml の実行時消費（スキーマ定義の yaml 単一所有と runtime 読込化）。
 // frontmatter 必須フィールド・id パターン・role 値域・forbidden フィールド・
 // comment_seq 最小値、status 値域・labels 値域・終端状態・本文見出しの実行時強制箇所は
 // case-schema/rules/{frontmatter,status,labels,headings}.yaml を runtime 読込で消費する。
