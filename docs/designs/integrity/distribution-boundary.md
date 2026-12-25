@@ -2,7 +2,7 @@
 title: "配布依存境界"
 status: accepted
 created: "2026-08-11"
-updated: "2026-12-20"
+updated: "2026-12-25"
 ---
 <!-- ADF-COVERS(implementation): REQ-002-027 -->
 <!-- ADF-COVERS(implementation): REQ-009-045 -->
@@ -139,6 +139,8 @@ repo-local Plugin の自己ホスト投影対称性検査を機械検査契約�
 登録）を作成時の予防観点として実行担当サブエージェントへ引き渡す。最終 gate
 （check_distribution_boundary --profile source 等）は事後検知として両立し、予防観点の引き渡しは
 検知機構の代替にも検知機構の変更にもしない（REQ-031-032）。
+
+最終 gate の checker（check_distribution_boundary）の CLI は、検査対象 root を `--root <パス>` で明示指定することを必須とする。`--root` の指定がない場合、`--root` の値が空文字列の場合、定義していないフラグを含む場合、位置引数を含む場合は検査を実行せず終了コード 2 で停止する。位置引数による root 指定と、カレントディレクトリへの黙示的な解決を持たない。公開仕様は `--root <パス>`、`--profile <値>`、`--json` とし、標準 API が受理する `--root=<パス>` 等の形式は公開仕様として保証しない。検査対象が 0 件に解決された場合（zero-targets）は検査を実施していない無効実行であり、合格とも違反検出とも扱わない。検査対象の projection が 0 件の場合は adapter-failure として終了コード 1 で報告し、failures の matched に `zero-targets:<projection>` を示す。除外規則で全件が除かれた場合は unclassified の検出（category は unclassified-entry）として報告し、matched に `[zero-targets:<projection>]` を示す。呼出し側は matched の `zero-targets:` の部分一致で両形式を無効実行として判別し、root と対象を確認して再実行する。引数の形式は checker CLI 冒頭の契約コメントと trusted-distribution-gate の README が出典である。
 
 ## 公開前検査
 
