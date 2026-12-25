@@ -2,7 +2,7 @@
 title: "IR-059: distribution-reference-boundary"
 status: accepted
 created: 2026-08-20
-updated: "2026-11-18"
+updated: "2026-12-26"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-059.ts, src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/check_distribution_boundary.ts]
 verification_path: [src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/check_distribution_boundary.test.ts, src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/distribution-boundary.test.ts]
@@ -35,6 +35,9 @@ verification_path: [src/common/skills/repo-agentdev-integrity/trusted-distributi
 - 具体ID: `ADR-NNNN`、`REQ-NNNN`、`REQ-NNNN-NNN`
 - 具体パス: `docs/decisions/`、`docs/requirements/`、`docs/designs/`配下の具体ファイル
 - 固定URL: 特定owner/repositoryを含むGitHub blob、raw URL
+
+- 検査対象の母集団: 配布依存境界 Design「配布テキスト成果物の対象モデル」節の領域表が定める。Field 表 affected_artifacts の「配布対象テキスト成果物全般」は領域表の原本の領域を読む。checker の source profile は原本の領域 (src/common/commands/agentdev/、src/common/skills/ の agentdev-*、src/common/tools/ の agentdev-*、src/common/guards/、src/opencode/plugins/ の agentdev-*、src/senpi/、src/codex/、src/antigravity/、公開入口の scripts/install.ps1 と scripts/consumer/ 配下の実行依存 3 ファイルと src/common/VERSION) を列挙し、全ての原本領域で tests/ 配下を検査対象外とする
+- 検査を正当に実行できない条件 (検査対象の projection が 0 件、junction の参照先が原本の領域に含まれない配置、参照先が存在しないか読めない junction、走査中に読めないディレクトリ、原本の領域の欠落) は adapter-failure として違反と区別して報告する (配布依存境界 Design「最終 gate の契約」節)
 
 ## exemption
 

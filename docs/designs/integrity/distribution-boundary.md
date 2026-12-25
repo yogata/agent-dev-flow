@@ -2,7 +2,7 @@
 title: "配布依存境界"
 status: accepted
 created: "2026-08-11"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 <!-- ADF-COVERS(implementation): REQ-002-027 -->
 <!-- ADF-COVERS(implementation): REQ-009-045 -->
@@ -40,9 +40,29 @@ distribution は consumer 環境へ配布されるテキスト成果物の集合
 境界は Markdown 本文に限定しない（REQ-029-002）。
 配布対象のテキスト成果物（command 定義、skill 定義、template、script ソース、附属するテキスト形式の設定や README）すべてへ適用する。
 テキストと判定可能な成果物とバイナリと判定される成果物を決定的に区別し、判定不能なエントリは unclassified として gate-not-passed 扱いとする。
-検査対象の除外領域: 共通原本側 tests/ 配下（検出刺激用のサンプル文字列を含むテスト。Issue #2480）と、tools/<name>/local/ 配下（通常版の同期・インストールの配布対象から除外された Local 実装領域。REQ-009-016）は配布テキスト成果物の対象外とする。
-この除外は配布依存境界検査の走査対象からの除外（3 projection 共通）であり、manifest の監査期待対象（tests を含み、manifest 側は除外しない）には影響しない。除外判定は候補ツリーの共通原本パス（src/common 基準の path segment 一致）で行い、link 投影では .opencode 写像の前の段階で適用する。
+
+配布物の判定基準: 配布物は、導入の公開入口 (installer の公開入口と、その実行時の依存として到達できるテキスト) と、いずれかの導入形態とエージェントの選択で入口として配置される配布単位と、入口から実行時の依存として到達できるテキストである。配布単位と公開入口の内部は tests/ 配下を除き、すべて検査対象に含める。tests/ 配下は、刺激文字列や fixture として配布依存の記述を意図的に持つため、全ての原本領域で同じ規則により検査対象外とする。領域表に現れない領域（`docs/` 配下など）のファイルは、いずれの導入形態でも配置されず、公開入口も配布単位も読まないため、配布物でない。
+
+領域表: 原本の領域、導入形態別の配置先、検査対象の別は次のとおりとする。
+
+| 原本の領域 | 導入形態別の配置先 | 検査対象 |
+|---|---|---|
+| 公開入口（`scripts/install.ps1` と、その実行依存 `scripts/consumer/common.ps1`、`install-sync-common.ps1`、`distribution-exclusion.ps1`、`src/common/VERSION`） | 配置されない（チェックアウト済みのプラグインリポジトリから導入先で実行される。`src/common/VERSION` は公開入口が実行時に読む配布版マーカーである） | 対象 |
+| 共通 command（`src/common/commands/agentdev/`） | OpenCode を選択したとき `.opencode/commands/agentdev/`。Senpi、Codex、Antigravity を選択したとき `.agents/agentdev/common/commands/agentdev/` | 対象 |
+| 共通 skill（`src/common/skills/agentdev-*/`） | 選択集合が空でないときは常に `.agents/skills/agentdev-*/` | 対象 |
+| 共通 tool（`src/common/tools/agentdev-*/`。Local 実装 `tools/<name>/local/` を含む） | OpenCode を選択したとき `.opencode/tools/agentdev-*/`。Senpi、Codex、Antigravity を選択したとき `.agents/agentdev/common/tools/agentdev-*/`。Local 実装はローカル版の接続先（REQ-009-016） | 対象 |
+| guard（`src/common/guards/`） | OpenCode と Senpi の書き込みガードの plugin が import して到達する。Senpi、Codex、Antigravity を選択したときは全体接続により `.agents/agentdev/common/guards/` にも存在する | 対象 |
+| OpenCode 接続の plugin 原本（`src/opencode/plugins/agentdev-*/`） | OpenCode を選択したとき `.opencode/plugins/agentdev-*/` | 対象（repo-local plugin は consumer 配布投影の走査対象と監査期待対象から除外） |
+| Senpi 接続、Codex 接続、Antigravity 接続（`src/senpi/`、`src/codex/`、`src/antigravity/`） | 各ホストを選択したときに `.agents/agentdev/<ホスト>/` | 対象 |
+| 上記に列挙しない `src/common/` 配下の領域（repo-local skill、`src/common/README.md` など） | 入口として配置されず、公開入口も入口も import も読み取りもしない（`src/common/VERSION` は公開入口が実行時に読むため、公開入口の実行依存である）。Senpi、Codex、Antigravity を選択したときは全体接続（`.agents/agentdev/common/`）により導入先に物理的に存在する | 対象外 |
+
 repo-local plugin 原本（除外基準カノンにより consumer 配布全経路から除外される plugin）は、source projection の原本検査対象には含めたまま、consumer 配布投影（link）の走査対象と監査期待対象から除外する。この除外リストは監査期待の独立性予約（I-004）どおり検査側が独立に保持し、除外基準カノンから導出しない。
+
+`.opencode/plugins/` 直下の depth-1 の plugin loader shim は installer が生成する実ファイルであり、原本に対応するファイルを持たないため、領域表の「`.opencode/plugins/agentdev-*/`」には含めない。link profile はこれを走査しない。shim の本文は生成元である公開入口（`scripts/consumer/install-sync-common.ps1`）の検査で被覆する。
+
+検査対象の除外（全ての原本領域の tests/ 配下、repo-local plugin の consumer 配布投影）は配布依存境界検査の走査対象からの除外（3 projection 共通）であり、manifest の監査期待対象（tests を含み、manifest 側は除外しない）には影響しない。除外判定は候補ツリーの原本パス（領域表の原本の領域基準の path segment 一致）で行い、link 投影では配置写像の前の段階で適用する。
+
+3 つの実装の規則: installer の配置列挙、checker の走査列挙、公開前検査の監査期待値（manifest）は、それぞれが領域表の検査対象の領域をすべて含む。公開入口の行は、checker の走査列挙と manifest が含む（installer は配置しない）。3 つは互いを import せず、領域表との一致は領域単位の突合試験（`scripts/self/release/` 配下）で確かめる。試験は領域表の行を本節の表から読み、転記はしない。表が読めない場合は試験を不合格とする。
 
 ## 配布物本文の記述規則
 
@@ -65,9 +85,11 @@ distribution purity check は、distribution-bound artifact 内の producer 側�
 
 相互参照パス解決可能性検査: 配布物本文内の相互参照パスについて配布レイアウトでの実在解決を検証エンジンの IR ルールとして検査する。検出対象は配布テキスト成果物本文中の backtick 内パス参照（`/` を含み、`{}`、`<…>`、`*` を含まないもの）と Markdown リンク（skill・command・reference 間の原本参照）とする。解決は参照元ファイルの配置位置からの相対解決を第一の解決順、参照元が属する配布単位のルートからの解決を第二の解決順（skill は skill のルート、command 領域とホスト接続領域はそれぞれの領域のルート）、配布先の投影ルートからの解決を第三の解決順（共有スキル入口投影 `.agents/skills/`、接続投影 `.agents/agentdev/`、`.opencode/commands/agentdev/`、`.opencode/tools/agentdev-*/`、`.opencode/plugins/` を配布先の対応する原本の位置へ写像する。自己ホスト copy 投影 `.opencode/skills/repo-*` は `src/common/skills/repo-*` へ写像する（repo-local skill の copy 投影は現行の配置であり、DEC-065 決定3 の copy 投影契約に従う。旧配置の `.opencode/skills/agentdev-*` と `.senpi/skills/agentdev-*` は配置対象外のため写像しない）とし、解決先が 1 つなら合格、0 なら未解決、2 つ以上なら曖昧として違反とする。文脈による緩和は新規の解決規則では用いない。先頭要素が `.agentdev/`、`traceability/` であるパスは利用プロジェクト側の実行時パスとして候補外とする。Markdown リンクは backtick 運用の違反信号とはせず、backtick パスと同じ解決規則で解決先の実在を検査する。原本領域の案内（先頭要素が src/、docs/ であるパス記述）は原本位置の案内記述として解決対象外とし、配布レイアウト内に解決される参照のみを検査する。既存ルールが `.opencode/` 先頭のパスを共通原本の位置へ写像する扱いは、原本位置の案内として残し、新規の解決順には含めない。Design 名・節名、Skill 名、Skill 内文書（SKILL.md・references/*.md）の文書名・節名、Script ファイル名による参照は、所有者表現（Design 名、Skill 名、文書名）で絞った候補集合の中で、実在する文書・ATX 見出し（「第N節」の表現を含む）・Skill ディレクトリ・ファイルの 1 つに解決することを検査し、太字のラベルとリスト項目を節としない。節名は見出しから分類用の装飾（先頭の「公開知識節：」等のラベル、末尾の括弧書き）を除いた名前とし、節名または見出し全体との完全一致を認める。Script の公開操作の実在は検査対象外とする。所有者表現の文法と索引に載せる表記はルール文書が定める。採用根拠は、backtick パス運用の正規化により参照形式が確定し機械検出の入力が安定したこと、配布先での参照破損は consumer 側でしか顕在化しないため公開前の機械検査が唯一の検出経路となることである。checker 実装単位は本節の解決規則に従う。
 
+規則の適用例 (導入時整合検査の機械工程 script 前提検査): installer の導入時整合検査 (check) が機械工程 script へ与える検査入力の REQ 行 ID は、機械工程 script の入力書式契約 (REQ 行 ID の書式) を満たす値の例であり、producer の要件を参照しない。検証専用経路はこの値を引数の書式の照合にのみ用い (定義PR準備の検証専用経路は、入力内の REQ 行 ID の指定同士の一致確認にも用いる)。横断依存検査は宣言された対象要件行を共有領域ファイルの本文に現れる要件行 ID と比較して警告として報告する。いずれも値を要件の実在や配布先の採番へ解決しないため、producer 内部成果物への具体参照への依存 (REQ-029-003) にも、producer 側の採番・構成の前提の埋め込み (REQ-029-014) にも当たらない。本節の規則をこの例へ適用すると次になる。(1) 値は対応関係でも参照でもないため sidecar へ移す対象ではなく、本節の本文・コメントへの concrete ID 非記載の規則 (REQ-029-010。例外なし) に従い、実行時に組み立てる。(2) 組み立てにはサンプル値の書式を書いた template 式を用いる。式が producer 内部へ解決しないことは、利用先が値を要件へ解決しないことによる。検査の例外と個別承認例外は設けない。(3) 具体的な参照を隠す式には当たらない。隠す対象となる具体参照が存在しないためである。
+
 ## 候補抽出から決定までのパイプライン
 
-走査契約: checker の走査判定は isDirectory() に加えて isSymbolicLink() を併用し、link profile (.opencode/** 配下) の junction (directory symlink) をディレクトリとして走査対象に含める。走査の意味論は次の3点である。(1) junction 経由の走査は link projection の検査であり、参照先 source projection (src 側原本) との重複検出は link profile / source profile の区別表示により回避する。(2) junction 参照先の配布対象外ファイル (テスト・開発用 scripts 等) は link projection の検査対象外とする。(3) 循環参照防止のため走査済み実パスの追跡を行う。
+走査契約: checker の走査判定は isDirectory() に加えて isSymbolicLink() を併用し、link profile (`.opencode/**`、`.agents/**` 配下) の junction (directory symlink) をディレクトリとして走査対象に含める。走査の意味論は次のとおりである。(1) junction 経由の走査は link projection の検査であり、参照先 source projection (src 側原本) との重複検出は link profile / source profile の区別表示により回避する。(2) junction 参照先の配布対象外ファイル (テスト・開発用 scripts 等) は link projection の検査対象外とする。(3) 循環参照防止のため走査済み実パスの追跡を行う。(4) source profile の列挙範囲は「配布テキスト成果物の対象モデル」節の領域表の原本の領域 (src/common/commands/agentdev/、src/common/skills/ の agentdev-*、src/common/tools/ の agentdev-*、src/common/guards/、src/opencode/plugins/ の agentdev-*、src/senpi/、src/codex/、src/antigravity/、公開入口の scripts/install.ps1 と scripts/consumer/ 配下の実行依存 3 ファイルと src/common/VERSION) とする。(5) link profile の列挙範囲は同節の領域表の配置先のうち本体リポジトリに存在するもの (.opencode/commands/agentdev/、.agents/skills/ の agentdev-*、.opencode/tools/ の agentdev-*、.opencode/plugins/ の agentdev-*、.agents/agentdev/common/ 配下の commands/agentdev、skills の agentdev-*、tools の agentdev-*、guards、.agents/agentdev/senpi/、.agents/agentdev/codex/、.agents/agentdev/antigravity/) とする。link profile は本体リポジトリの root を指定する場合に限る。導入先では junction の参照先は導入先の root の内側に解決されるが、その root 基準の相対パスが原本の領域に一致しないため checker の除外の判定が働かない。選択ごとの配置の検証は installer の check、dry-run、apply と検証エンジンの installed profile が担う。link profile で配置先の junction がない配置は走査しない。checker は選択を知らず、link profile の合格は配置の完全性を主張しない。(6) `--root` の指定と走査で得た実パスは、同じ規則で正規化してから比較する。両辺を実絶対パスへ解決し (junction を解決する)、区切りを統一する。大文字小文字の正規表記は解決によって揃うことを前提とせず、Windows では全ての成分の大文字小文字を区別せずに比較し、POSIX では区別する。root の表記 (絶対パス、任意の成分の大文字小文字の違い、末尾の区切り、相対パス、区切り文字) によって検査対象と結果が変わらない。junction の参照先が原本の領域に含まれるかの判定にも同じ比較を使う。(7) junction の参照先の実パスが root 直下の原本の領域に含まれない配置 (判定単位は link profile が列挙する配置先である領域表の配置先ごとの実パスとする。全体接続 (`.agents/agentdev/common/` の `src/common/` への junction) は、その配下の列挙対象の実パスで判定し、接続単位そのものは out-of-area-junction としない)、参照先が存在しないか読めない junction、走査中に読めないディレクトリ、source profile で領域表の検査対象の行の原本の領域にファイルがない場合は、検査を正当に実行できない条件として adapter-failure として報告する (「最終 gate の契約」節)。
 
 検出パイプラインは次の 4 段階で構成する。
 各段階で副作用を発生させない。
@@ -112,8 +134,8 @@ clean として通過させない（DEC-014 決定5）。
 
 次の 3 projection を分離して検査する。
 
-- source projection: 共通原本 src/common/（commands/skills/tools/guards）とホスト接続領域の plugin 原本 src/opencode/plugins/ など原本領域。
-- link projection: 通常の consumer リンクインストールで展開される配置先。
+- source projection: 共通原本 src/common/（commands/skills/tools/guards）とホスト接続領域の原本 src/opencode/plugins/、src/senpi/、src/codex/、src/antigravity/、および公開入口（scripts/install.ps1 とその実行依存）。列挙範囲は「配布テキスト成果物の対象モデル」節の領域表に従う。
+- link projection: 本体リポジトリのジャンクション配置先（.opencode/** 配下と .agents/** 配下の入口投影・接続投影）。列挙範囲は「配布テキスト成果物の対象モデル」節の領域表に従う。導入先の配置は checker の link profile の対象外とする。導入先の配置は原本と同じ内容を参照するため内容は source projection で被覆され、配置の検証は installer の check、dry-run、apply と検証エンジンの installed profile が担う（DEC-014 決定6）。
 - release projection: 公開対象版（公開する tag/commit）の Git tree を一時領域へ具体化した投影。内容は `git archive` と等価であり、producer は ZIP 等の配布アーカイブを生成・管理しない。
 
 いずれかの projection で違反が残存する場合、全体を通過扱いにしない。
@@ -142,13 +164,15 @@ repo-local Plugin の自己ホスト投影対称性検査を機械検査契約�
 
 最終 gate の checker（check_distribution_boundary）の CLI は、検査対象 root を `--root <パス>` で明示指定することを必須とする。`--root` の指定がない場合、`--root` の値が空文字列の場合、定義していないフラグを含む場合、位置引数を含む場合は検査を実行せず終了コード 2 で停止する。位置引数による root 指定と、カレントディレクトリへの黙示的な解決を持たない。公開仕様は `--root <パス>`、`--profile <値>`、`--json` とし、標準 API が受理する `--root=<パス>` 等の形式は公開仕様として保証しない。検査対象が 0 件に解決された場合（zero-targets）は検査を実施していない無効実行であり、合格とも違反検出とも扱わない。検査対象の projection が 0 件の場合は adapter-failure として終了コード 1 で報告し、failures の matched に `zero-targets:<projection>` を示す。除外規則で全件が除かれた場合は unclassified の検出（category は unclassified-entry）として報告し、matched に `[zero-targets:<projection>]` を示す。呼出し側は matched の `zero-targets:` の部分一致で両形式を無効実行として判別し、root と対象を確認して再実行する。引数の形式は checker CLI 冒頭の契約コメントと trusted-distribution-gate の README が出典である。
 
+adapter-failure の対象は、検査対象の projection が 0 件の場合 (`zero-targets:<projection>`) に加え、junction の参照先の実パスが root 直下の原本の領域に含まれない配置 (`out-of-area-junction:<配置パス>`。判定単位は link profile が列挙する配置先である領域表の配置先ごとの実パスとする。全体接続 (`.agents/agentdev/common/` の `src/common/` への junction) は、その配下の列挙対象の実パスで判定し、接続単位そのものは out-of-area-junction としない)、参照先が存在しないか読めない junction (`broken-junction:<配置パス>`)、走査中に読めないディレクトリ (`unreadable-directory:<パス>`)、source profile で領域表の検査対象の行の原本の領域にファイルがない場合 (`missing-original-area:<領域>`) とする。いずれも検査を正当に実行できていない無効実行であり、終了コード 1 で報告し、違反 (concrete-id 等) と区別する。呼出し側は matched のこれらの接頭辞で無効実行を判別し、root と配置を確認して再実行する。link profile で配置先の junction がない配置は走査しない。checker は選択を知らないため、junction の不在を欠落とは扱わず、adapter-failure とはしない。link profile の合格は配置の完全性を主張しない。完全性は installer の check、dry-run、apply と検証エンジンの installed profile が担う。junction の参照先の実パスを解決できないが読める配置は、配置先のパスをそのまま走査し、除外を適用しない。`--root` の指定と走査で得た実パスは同じ規則で正規化して比較する。両辺を実絶対パスへ解決し (junction を解決する)、区切りを統一する。大文字小文字の正規表記は解決によって揃うことを前提とせず、Windows では全ての成分の大文字小文字を区別せずに比較し、POSIX では区別する。root の表記 (絶対パス、任意の成分の大文字小文字の違い、末尾の区切り、相対パス、区切り文字) によって検査対象と結果が変わらない。subst ドライブやネットワークドライブでは参照先の実パスの表記が root と食い違う場合がある。その場合は検査対象から黙って外れるのではなく out-of-area-junction として拒否され、誤合格とはならない。この性質は比較関数の単体試験で固定し、subst ドライブとネットワークドライブでの実行は測定対象外とする。
+
 ## 公開前検査
 
 公開対象版は公開前に検査する。
 検査対象は release projection とする（「projection の分離」節）。producer は ZIP 等の配布アーカイブを生成・管理しない。GitHub が自動生成する source archive は producer が生成・管理しない成果物であり、検査対象外とする。
 違反が残存する場合は公開に進まず、公開を伴う成功経路を残さない（DEC-014 決定7、REQ-009-045）。
 
-検査は Release 草稿（release_create）の作成後、公開（release_publish）の前に実行し、検査の不合格と検査エラーのいずれも公開を妨げる（fail-closed）。検査の判定条件は信頼済み候補側（trusted-distribution-gate）と統一し、長行、ADF-COVERS 宣言、blob URL、除外後 0 件の通過拒否、tests/・Local 名による免除なしを共通の判定条件とする。検査対象集合を実配布集合と照合し、欠落、余分な配置、内容不一致を個別に検出する。候補 tree のスクリプトを実行せずに検証する既存の境界を維持する（REQ-099-042）。
+検査は Release 草稿（release_create）の作成後、公開（release_publish）の前に実行し、検査の不合格と検査エラーのいずれも公開を妨げる（fail-closed）。検査の判定条件は信頼済み候補側（trusted-distribution-gate）と統一し、長行、ADF-COVERS 宣言、blob URL、除外後 0 件の通過拒否を共通の判定条件とする。母集団からの除外は、全ての原本領域の tests/ 配下と、「配布テキスト成果物の対象モデル」節が定める repo-local plugin の consumer 配布投影（link）である。除外後の残りの検査対象には、Local 名などを理由とする免除を設けない。検査対象集合を実配布集合と照合し、欠落、余分な配置、内容不一致を個別に検出する。監査期待値（manifest）の対象は、領域表の検査対象の領域と公開入口（bootstrap）である。候補 tree のスクリプトを実行せずに検証する既存の境界を維持する（REQ-099-042）。
 
 ## 安定実装契約
 
@@ -156,7 +180,8 @@ repo-local Plugin の自己ホスト投影対称性検査を機械検査契約�
 Epic 実装はこれに従う。
 関数署名、実装コード、内部データ表現は実装詳細として本節に含めない。
 
-- 共有 module: 副作用なし（side-effect-free）の canonical detector module は repo-agentdev-integrity 配下が所有する。想定モジュールパスは `.opencode/skills/repo-agentdev-integrity/scripts/lib/distribution-boundary.ts`。既存の checker はこの共有 module への adapter となる。
+- 共有 module: 副作用なし（side-effect-free）の canonical detector module は repo-agentdev-integrity 配下が所有する。モジュールパスは `trusted-distribution-gate/distribution-boundary.ts`（src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/distribution-boundary.ts）。既存の checker はこの共有 module への adapter となる。
+- 配布 manifest の対象: 公開前検査の監査期待値（manifest）の対象は「配布テキスト成果物の対象モデル」節の領域表の検査対象の領域をすべて含み、公開入口（bootstrap）と、公開入口が実行時に読む配布版マーカー（`src/common/VERSION`）を含む（REQ-050-011）。source の対象の prefix と source から link への配置写像は同じ変更単位で更新する。写像のない runtime path は manifest の構築が失敗する。installer の配置列挙、checker の走査列挙、manifest は互いを import せず、領域表との一致は領域単位の突合試験（`scripts/self/release/` 配下）で確かめる。
 - 旧名称・旧パス（distribution-boundary-guard、`.opencode/plugins/distribution-boundary-guard.ts`）の残存は IR-055（runtime-unresolved-reference）の検出対象であり、 旧パス対照表（obsolete-vocabulary-map.yaml、削除済み）への登録運用は撤廃済みである。並存禁止は IR-055 の検出と case-close の最終検証で担保する。
 - 公開前検査の呼び出し点: release 経路が Release 草稿（release_create）作成後、公開操作（release_publish）の前に、公開対象版の Git OID 指定で `scripts/self/release/trusted-distribution-gate.ps1` を実行し、release projection を検証する。検査が失敗した場合は公開に進まない。
 - trust root / protected path と配布 manifest の対象パス: スクリプトパスを契約として保持する検証処理・テストは新構造（scripts/install.ps1、scripts/self-sync.ps1、scripts/consumer/ 配下、scripts/self/ 配下）へ追従させる。trust root / protected path は新しい信頼対象パスを保護し、移動後の旧パスのみを保護する状態にしない。公開入口の実行依存集合（scripts/consumer/common.ps1 等）が配布 manifest 対象に完全に含まれることを検証対象とする。

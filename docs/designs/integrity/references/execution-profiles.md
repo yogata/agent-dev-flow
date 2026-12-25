@@ -2,7 +2,7 @@
 title: 実行プロファイルと Workflow ツールマトリックス
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-26"
 ---
 
 # 実行プロファイルと Workflow ツールマトリックス
@@ -55,8 +55,9 @@ bun run 検証エンジン cli.ts（旧 check_integrity.ts は rules レジス�
 
 原本（`src/common/` と各ホスト接続領域（`src/opencode/`、`src/senpi/`、`src/codex/`、`src/antigravity/`）、docs、repo-local checker/tests）を直接検査する。各ホスト接続領域は選択対象となるエージェントの原本であり、欠落している場合は NG にする。
 
-- `.opencode/commands/agentdev/`、`.opencode/skills/agentdev-*` が存在しないことを NG にしない（worktree 等）
+- `.opencode/commands/agentdev/`、`.agents/skills/agentdev-*` が存在しないことを NG にしない（worktree 等）
 - 原本ディレクトリや必須ファイルが欠落している場合は NG
+- 配布依存境界検査（check_distribution_boundary）の source profile の列挙範囲は、配布依存境界 Design「配布テキスト成果物の対象モデル」節の領域表の原本の領域とする。全ての原本領域で tests/ 配下を検査対象外とする。junction の参照先が原本の領域に含まれない配置、参照先が存在しないか読めない junction、走査中に読めないディレクトリ、原本の領域の欠落は adapter-failure として報告する
 - source/projection 一致検査、IR-058（distribution-untracked-skill）、broken-junction、junction-scan-coverage は対象外。report へ `ProfileScope` info として明示する
 - runtime 参照検査は原本を直接対象とし、配置先からの fallback によって欠落を隠さない（`resolvePathWithFallback` は source profile 既定の挙動を保つ）
 
