@@ -49,7 +49,7 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 
 ### STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）
 
-STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当の追加変更を含む）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、.opencode 側（投影）は同スクリプトに `--profile link` を指定して `.opencode/` 投影を検査する。source / link いずれかの profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
+STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当の追加変更を含む）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --root <worktree root> --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、.opencode 側（投影）は同スクリプトに `--root <worktree root> --profile link` を指定して `.opencode/` 投影を検査する。source / link いずれかの profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
 checker 実行記録の欠落検出: 本 gate の合格判定では、PR 本文の品質メトリクス表「checker 実行記録（配布依存境界）」必須行に src 側・.opencode 側の実行結果が記録されていることを確認する。
 違反検出時の停止契約（adapter result `blocked` とは区別）: 違反検出時は PR 本文の `## Findings / Capture候補` セクションに `### distribution-boundary` 小見出しで記録し、STEP-S6 へ進まず case-run を停止する。adapter result は `completed-pr` のまま変更せず `blocked` へ上書きしない。停止理由は「配布依存境界 最終 gate 違反（PR 本文記録済み）」と報告し、SSoT は PR 本文とする。
 L2 タイムスタンプ受け渡し: result 状態にかかわらず、STEP-S3・STEP-S4 で計測した L2 タイムスタンプを result に含める。
@@ -123,5 +123,5 @@ stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orche
 
 ## 関連 Capability Skill とガードレール
 
-- `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）。integrity checker skill（repo 固有）: check_distribution_boundary.ts（--profile source / --profile link）
+- `agentdev-quality-gates`: QG-4 bun test フル suite 正規形（機械受理基準）。integrity checker skill（repo 固有）: check_distribution_boundary.ts（`--root` 必須指定、`--profile source` / `--profile link`）
 - 不変条件（単一 Issue のみ処理、委譲1件の実装実行委譲。blocked/failed の SSoT は Issue コメント、completed の SSoT は PR 本文。verify-only closure では検証証跡は SSoT コメントへ記録し carrier commit を作成しない）

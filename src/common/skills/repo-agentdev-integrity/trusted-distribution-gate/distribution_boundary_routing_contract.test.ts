@@ -78,6 +78,7 @@ const CASE_CLOSE_SKILL = resolveWorkflowPath(
 
 const DETECTOR_ENTRYPOINT = "check_distribution_boundary.ts";
 const PROFILE_TOKEN = "--profile source";
+const ROOT_TOKEN = "--root";
 
 interface SectionExtractionResult {
   section: string;
@@ -162,6 +163,10 @@ describe("distribution-boundary final gate routing contract", () => {
     it(`section contains profile token: ${PROFILE_TOKEN}`, () => {
       expect(step31.section).toContain(PROFILE_TOKEN);
     });
+
+    it(`section contains mandatory root token: ${ROOT_TOKEN}`, () => {
+      expect(step31.section).toContain(ROOT_TOKEN);
+    });
   });
 
   describe("Epic Wave route (E4-1) references the same detector with profile token", () => {
@@ -194,6 +199,10 @@ describe("distribution-boundary final gate routing contract", () => {
 
     it("E4-1 references exclusion from merge sequence", () => {
       expect(e41.section).toContain("E4-2");
+    });
+
+    it("E4-1 delegates the exact run command to STEP-3-1 (root token comes from there)", () => {
+      expect(e41.section).toContain("STEP-3-1");
     });
   });
 
@@ -235,6 +244,10 @@ describe("distribution-boundary final gate routing contract", () => {
 
     it(`section contains profile token: ${PROFILE_TOKEN}`, () => {
       expect(step71.section).toContain(PROFILE_TOKEN);
+    });
+
+    it(`section contains mandatory root token: ${ROOT_TOKEN}`, () => {
+      expect(step71.section).toContain(ROOT_TOKEN);
     });
 
     it("section contains result-state token: completed-pr", () => {

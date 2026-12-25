@@ -146,7 +146,7 @@ export function checkDistributionBoundary(
   if (listing.textFiles.length === 0 && listing.unknownFiles.length === 0) {
     warnings.push(
       `zero-targets pre-warning: scan targets resolved to 0 files for projection '${projection}' ` +
-        `— the scan did not run (invalid execution). Verify the inspected root (--root) and ` +
+        `— the scan did not run (invalid execution). Verify the root given via --root <path> and ` +
         `the junction propagation state of the execution environment before adopting the result.`,
     );
     failures.push({

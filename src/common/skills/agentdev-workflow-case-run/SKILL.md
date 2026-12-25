@@ -44,7 +44,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 - STEP-S3-2 worktree precondition gate: worktree 内判定ヘルパーで worktree+ブランチの作成済みと worktree 内在住を検証し、失敗時は起動せず停止報告
 - STEP-S3-3 QG-3 前置 staleness check: `agentdev-quality-gates` に従い現行存在確認と件数再計測を実行
 - STEP-S3-4 targeted docs guard: docs/** 変更を含む場合に委譲前に実行。
-- STEP-S3-5 配布依存境界の事前委譲 gate: `src/common/{commands,skills}/**` 変更を含む場合に必須実行。反映経路の確認（「投影の編集境界（4点）」節を満たすこと）と base ベースライン取得（check_distribution_boundary.ts --profile source --json）を行い、ベースラインを委譲プロンプトへ引き渡す。
+- STEP-S3-5 配布依存境界の事前委譲 gate: `src/common/{commands,skills}/**` 変更を含む場合に必須実行。反映経路の確認（「投影の編集境界（4点）」節を満たすこと）と base ベースライン取得（check_distribution_boundary.ts --root <worktree root> --profile source --json）を行い、ベースラインを委譲プロンプトへ引き渡す。
 - stdout 証跡を要する checker は `spawnSync` で status/stdout を分離取得し UTF-8 明示で退避する（`>` リダイレクトや変数格納を使わない）。
 
 ### STEP-S4: 実行担当サブエージェント委譲（通常経路）
