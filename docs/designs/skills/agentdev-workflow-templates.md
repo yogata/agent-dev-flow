@@ -2,7 +2,7 @@
 title: `agentdev-workflow-templates` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-12-03
+updated: 2026-12-25
 ---
 <!-- ADF-COVERS(implementation): REQ-007-002, REQ-007-003, REQ-007-005, REQ-017-003 -->
 <!-- ADF-COVERS(implementation): REQ-048-001, REQ-048-002, REQ-048-008, REQ-048-016, REQ-014-016 -->
@@ -86,6 +86,10 @@ epic テンプレートは完了条件の評価対象が子 Issue の結果で�
 
 - 構造変更（command、skill、template の構造様式変更）を伴う PR の完了条件には、当該構造を固定する契約テストの期待値更新を明示的に含める
 - 期待値は構造不変条件で表し、プロンプト本文の文言断片は埋め込まない（agentdev-authoring Design「テスト対象」）
+
+### 工程の順序を完了条件に含める場合の条件の選び方
+
+工程の順序（依存整備の後に検証を実行すること、事前 gate の後に本実装を着手すること等）を完了条件に含める場合は、順序が保証する対象を特定し、その対象が成立していることを検証する条件として記述する。順序自体の実施をあとから確認するための台帳、承認記録、新規の状態は作らない。順序の条件を数値や日時で表せない場合は、順序の前段で成立しているべき成果状態を検証する条件へ置き換える。
 
 ## execution contract セクション（Issue template 拡張）
 

@@ -2,7 +2,7 @@
 title: checker 実行契約と検出基盤規則
 status: accepted
 created: 2026-08-15
-updated: "2026-12-15"
+updated: "2026-12-25"
 ---
 <!-- ADF-COVERS(design): REQ-010-009 -->
 <!-- ADF-COVERS(implementation): REQ-002-035 -->
@@ -11,7 +11,7 @@ updated: "2026-12-15"
 <!-- ADF-COVERS(design): REQ-018-004 -->
 <!-- ADF-COVERS(design): REQ-010-084 -->
 <!-- ADF-COVERS(implementation): REQ-060-006 -->
-<!-- ADF-COVERS(design): REQ-007-016, REQ-060-001, REQ-060-002, REQ-060-003, REQ-060-007 -->
+<!-- ADF-COVERS(design): REQ-007-016, REQ-060-001, REQ-060-002, REQ-060-003, REQ-060-007, REQ-060-008 -->
 <!-- ADF-COVERS(design): REQ-010-078, REQ-010-079, REQ-010-082 -->
 <!-- ADF-COVERS(implementation): REQ-010-078, REQ-010-079 -->
 <!-- ADF-COVERS(design): REQ-047-011 -->
@@ -35,6 +35,7 @@ updated: "2026-12-15"
 - 共通 CLI 契約（--help、--json、--dry-run、exit code 0/1/2、stdout 機械可読出力）に従う
 - CLI 用分割スクリプト（`*_cli.ts` 等）は直接起動時にも検査を実行する top-level エントリポイントを持つことを標準とする。export-only のスクリプトは直接起動で無出力・exit 0 の無検証成功を生むため採用しない。check_distribution_boundary_cli.ts の正規起動経路は check_distribution_boundary.ts 経由（bun run、exit 0/1/2）であることを明示する
 - integrity 規則を機械検査する checker（検証エンジン cli.ts、専用検査器、lint 系検査を含む）の出力は、適用した規則の識別子（IR ID）を必ず含める。出力から当該規則文書（rules/IR-NNN-*.md）へ機械的に対応できることを checker 実行契約の一部とする（B3-1、REQ-047-011）
+- CLI 引数の silent skip 禁止: check_distribution_boundary_cli.ts の CLI 引数解析で、定義していないフラグと位置引数を検出した場合は黙って無視せず検査エラー（終了コード 2）で停止する。検査対象 root を `--root <パス>` で必須指定とし、省略時や値が空文字列の場合にカレントディレクトリへ黙って解決しない（配布依存境界 Design「最終 gate の契約」）。公開仕様は `--root <パス>`、`--profile <値>`、`--json` とし、標準 API が受理する形式をその事実だけで公開仕様へ加えない（references/cli-standard-api.md）。checker が結果へ示す引数の説明は、CLI が実際に受理する引数と一致させる。この規定の適用は check_distribution_boundary_cli.ts に限定し、共通 CLI 契約（cli_utils.ts）を使う checker の受理・拒否挙動は references/cli-standard-api.md の現行の仕様のままとする
 
 ## パターンマッチ・網羅検査設計の標準規約
 
@@ -105,9 +106,7 @@ docs/designs/** のDesign frontmatterは `title` / `status` / `created` / `updat
 
 checker 系スクリプトは bun 前提で記述されており、node 実行系（node --experimental-strip-types 等）での実行は
 require is not defined で失敗する。安定実行経路は bun run を使用する（Case #3252 実績）。
-spawnSync 型テストの固定 timeout は検査対象規模の増加で超過し得るため、
-実測分布に基づく値（30〜60秒）を設定し、main と PR head の同条件比較実行を
-環境起因切り分けの標準手順とする。
+子プロセスを起動する試験（spawnSync 型テスト）の timeout の指針は、bun test 実行形態契約（references/bun-test-execution.md）「タイムアウト値」節が所有する。
 
 ## See Also
 
