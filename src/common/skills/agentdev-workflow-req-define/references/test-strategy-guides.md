@@ -98,7 +98,7 @@ pass_criteria が「存在」「変更」を検証する場合、対象に応じ
 
 ### 共通 pass_criteria と正規所有
 
-複数 REQ にまたがる共通 pass_criteria リスク、REQ 個別期待値推奨、変更対象外 REQ 検証の正しい表現、存在確認の使用条件の運用基準は test strategy 記述ガイドライン（`agentdev-workflow-templates` が正規所有）に従う。
+複数 REQ にまたがる共通 pass_criteria リスク、REQ 個別期待値推奨、変更対象外 REQ 検証の正しい表現、存在確認の使用条件、工程の順序を完了条件に含める場合の条件の選び方の運用基準は test strategy 記述ガイドライン（`agentdev-workflow-templates` が正規所有）に従う。
 本節は意味的等価許容、存在確認と diff 確認の使い分けに限定する。
 
 ## 数値閾値策定ガイド

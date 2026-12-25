@@ -52,7 +52,7 @@ function main(): void {
   }
   const raw = readFileSync(path);
   const core = validateCheckpoint(raw);
-  const result: CheckpointValidation = { ok: core.ok, path, ...core };
+  const result: CheckpointValidation = { path, ...core };
   console.log(JSON.stringify(result, null, 2));
   process.exit(result.ok ? 0 : 1);
 }

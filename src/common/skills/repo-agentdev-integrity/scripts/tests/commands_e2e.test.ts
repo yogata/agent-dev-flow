@@ -452,18 +452,7 @@ describe("TS-008: 不存在 command 参照検出", () => {
     const readmePath = path.join(CMD_DIR, "README.md");
     if (!fs.existsSync(readmePath)) return;
     const readme = fs.readFileSync(readmePath, "utf-8");
-    // 「廃止コマンドの移行案内」セクションは旧コマンド表記の案内自体が目的のため、
-    // 不存在 command 参照検査の対象から除外する。
-    const migrationStart = readme.indexOf("## 廃止コマンドの移行案内");
-    let readmeForScan = readme;
-    if (migrationStart !== -1) {
-      const nextHeading = readme.indexOf("\n## ", migrationStart + 1);
-      readmeForScan =
-        nextHeading === -1
-          ? readme.slice(0, migrationStart)
-          : readme.slice(0, migrationStart) + readme.slice(nextHeading);
-    }
-    const readmeFindings = detectNonExistentCommandRefs(readmeForScan, validCommands, {
+    const readmeFindings = detectNonExistentCommandRefs(readme, validCommands, {
       skillRefAllowList: skillRefs,
     });
     expect(readmeFindings).toEqual([]);
