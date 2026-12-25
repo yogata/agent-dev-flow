@@ -57,8 +57,32 @@ describe("実 Git の兄弟 worktree 観測", () => {
     git(siblingB, ["add", "."]);
     git(siblingB, ["commit", "-m", "b commits"]);
   });
-  afterAll(() => {
-    if (fixtureRoot) fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  afterAll(async () => {
+    if (!fixtureRoot) return;
+    // Windows の共有違反（EBUSY、ENOTEMPTY）は、git の子プロセスや走査が
+    // fixture 配下のハンドルを一時的に保持しているだけで再試行で解消する。
+    // 上限付きの再試行を行い、上限に達した場合は失敗させる（黙って残さない）。
+    const maxAttempts = 5;
+    const retryDelayMs = 250;
+    let lastError: unknown = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        fs.rmSync(fixtureRoot, { recursive: true, force: true });
+        fixtureRoot = "";
+        return;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException | undefined)?.code;
+        if (code !== "EBUSY" && code !== "ENOTEMPTY") throw error;
+        lastError = error;
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+        }
+      }
+    }
+    throw new Error(
+      `fixture cleanup failed after ${maxAttempts} attempts (Windows shared violation): ${fixtureRoot}`,
+      { cause: lastError },
+    );
   });
 
   test("committed deletion/rename and staged/untracked changes intersect", () => {

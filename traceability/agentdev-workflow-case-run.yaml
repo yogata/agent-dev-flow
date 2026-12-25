@@ -1,5 +1,7 @@
 component: agentdev-workflow-case-run
 implementation:
+  src/common/skills/agentdev-workflow-case-run/scripts/tests/run-gate.test.ts:
+    - REQ-060-008
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-003-030
     - REQ-007-014

@@ -105,6 +105,7 @@ test -x "$OPENCODE_BODY" && echo exists
 | shim 実行で本体が起動せず失敗する | opencode 本体パス不一致。`OPENCODE_BODY` が実在しないパスを指している | `test -x "$OPENCODE_BODY"` で本体の実在を確認し、実体のパスに調整する（bun のグローバル導入先は `bun pm bin -g` で確認できる） |
 | `ocenv: failed to enumerate HKCU\Environment` が出力され終了コード 1 | HKCU\Environment の列挙失敗（fail-closed 動作。対象コマンドは実行されていない）。powershell.exe が見つからない場合・キーが開けない場合・powershell.exe が異常終了した場合を含む | powershell.exe が実行可能か（PATH に含まれるか）、レジストリ読取権限があるかを確認する |
 | `ocenv: skipping entry with invalid variable name` / `ocenv: skipping malformed enumeration entry` が出力される | レジストリ側の一部エントリが不正（変数名として無効、列挙データの符号化不整合）。当該エントリは供給されず、正常なエントリの供給と実行先の起動は継続する | 対象の変数名が英数字と `_` で始まり英数字と `_` のみで構成されているか、レジストリの値を確認する |
+| ocenv や bridge shim の起動が bash 由来のエラーで失敗する（`bun test ./scripts/self/supervisor-bridge/ocenv.test.ts` では複数の試験が一斉に失敗する。前提条件を判定する試験では、解決した bash と正規整備手段を示す正式な skip として表示される） | PATH 上の bash の解決先が MSYS 互換でない bash.exe（`C:\Windows\System32` 配下の WSL 起動用のもの）になっている。WSL 起動用の bash.exe は Git Bash / MSYS2 向けのスクリプトを実行できない | `where.exe bash` で解決先を確認し、Git Bash / MSYS2 の bash.exe が最初に解決されるよう PATH を調整する（Git Bash では `Git\usr\bin` を指す）。調整は利用者側の PATH 設定で行い、本ブリッジの道具側の変更は不要 |
 
 ### 再確認トリガ
 

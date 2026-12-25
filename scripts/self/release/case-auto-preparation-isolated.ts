@@ -20,7 +20,7 @@ writeFileSync(join(repo, "base.txt"), "base\n");
 git(repo, "add", "base.txt");
 git(repo, "commit", "-m", "Base");
 const base = git(repo, "rev-parse", "HEAD");
-const paths = ["src/codex/mapping.txt", "src/antigravity/mapping.txt"];
+const paths = ["src/codex/mapping.txt", "src/antigravity/mapping.txt", "src/senpi/mapping.txt"];
 const preparations = paths.map((path, i) => ({
   id: "2/" + (i + 1), issue: "2", baseSha: base, definitionConfirmed: true,
   independentOfUnmergedChanges: true, contractReflectionConfirmed: true,

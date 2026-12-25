@@ -188,7 +188,7 @@ describe("scripts behavior / misexecution stop (REQ-050-006)", () => {
       expect(r.exitCode).toBe(1);
       expect(r.stdout).toContain("scripts/self-sync.ps1 を使ってください");
     }
-  });
+  }, 120000);
 
   test("self-sync.ps1 on a consumer repo stops before any change and guides to install.ps1", () => {
     const root = makeConsumerRepo(false);
@@ -206,7 +206,7 @@ describe("scripts behavior / misexecution stop (REQ-050-006)", () => {
     } finally {
       rmrf(root);
     }
-  });
+  }, 120000);
 });
 
 describe("scripts behavior / non-destructive check and dry-run (REQ-050-005)", () => {

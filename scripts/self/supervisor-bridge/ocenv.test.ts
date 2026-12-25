@@ -6,13 +6,41 @@
  */
 import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const DIR = import.meta.dir;
 const OCENV = path.join(DIR, "ocenv");
 const SHIM = path.join(DIR, "opencode");
+
+// 環境前提条件: PATH 上の bash の解決先が MSYS 互換であること（橋のガイドの前提。
+// Git Bash / MSYS2 環境を想定）。判定は PATH 上の bash の解決先のパスで行い、
+// MSYS 互換でない bash.exe（C:\Windows\System32 配下の WSL 起動用のもの）は
+// 試験のために起動しない。前提を満たさない場合は bun:test の正式な skip として
+// 表示し、解決した bash と正規整備手段を示す（無条件の恒常 skip ではない）。
+function resolveBashOnPath(): string | null {
+  const name = process.platform === "win32" ? "bash.exe" : "bash";
+  for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
+    if (dir === "") continue;
+    const candidate = path.join(dir, name);
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  }
+  return null;
+}
+
+const bashResolvedPath = resolveBashOnPath();
+const system32BashPrefix = path.join(
+  process.env.SystemRoot ?? "C:\\Windows", "System32",
+).toLowerCase() + path.sep;
+const bashResolvedIsWslLauncher = bashResolvedPath !== null &&
+  process.platform === "win32" &&
+  bashResolvedPath.toLowerCase().startsWith(system32BashPrefix);
+const bashPreconditionOk = bashResolvedPath !== null && !bashResolvedIsWslLauncher;
+const ocenvSuite = bashPreconditionOk ? describe : describe.skip;
+const bashSkipNote = bashPreconditionOk ? "" : bashResolvedPath === null
+  ? "（skip: PATH 上に bash が解決されない。正規整備手段: docs/guides/supervisor-credential-bridge.md の前提どおり Git Bash / MSYS2 環境を整備すること）"
+  : `（skip: PATH 上の bash の解決先 ${bashResolvedPath} は MSYS 互換でない（WSL 起動用）。正規整備手段: docs/guides/supervisor-credential-bridge.md の前提どおり Git Bash / MSYS2 を PATH で先に解決される位置へ導入すること）`;
 
 const FAKE_DIR = mkdtempSync(path.join(tmpdir(), "ocenv-fake-"));
 afterAll(() => {
@@ -53,7 +81,7 @@ function dumpArgs(names: string[]): string[] {
   return ["bash", "-c", `for n in ${names.map((n) => `'${n}'`).join(" ")}; do printf '%s|%s|\\n' "$n" "\${!n}"; done`];
 }
 
-describe("ocenv 値保全（合成値・実 shim 経路）", () => {
+ocenvSuite(`ocenv 値保全（合成値・実 shim 経路）${bashSkipNote}`, () => {
   test("通常の合成値を未設定変数へ供給する", () => {
     const r = runOcenv(dumpArgs(["ADF_T4268_PLAIN"]), { entries: ["ADF_T4268_PLAIN=plain-value"] });
     expect(r.status).toBe(0);
@@ -139,7 +167,7 @@ describe("ocenv 値保全（合成値・実 shim 経路）", () => {
   });
 });
 
-describe("引数と終了値の引渡し", () => {
+ocenvSuite(`引数と終了値の引渡し${bashSkipNote}`, () => {
   test("空白・等号を含む引数と実行先の終了値がそのまま渡る", () => {
     const r = runOcenv(["bash", "-c", 'printf \'%s|\' "$1" "$2"; exit 23', "--", "a b", "x=y"], {
       entries: ["ADF_T4268_PLAIN=v"],
@@ -160,7 +188,7 @@ describe("引数と終了値の引渡し", () => {
   });
 });
 
-describe("opencode bridge shim（実 shim 経路）", () => {
+ocenvSuite(`opencode bridge shim（実 shim 経路）${bashSkipNote}`, () => {
   test("shim が ocenv 経由で本体を起動し、合成値の供給と引数・終了値が渡る", () => {
     const body = path.join(DIR, "test-fixture-body.sh");
     const r = spawnSync("bash", [SHIM, "arg one", "x=y"], {

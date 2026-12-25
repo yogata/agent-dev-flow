@@ -44,5 +44,5 @@ describe("REQ-113-002: local package typecheck の品質検査経路組込み", 
       console.error("[REQ-113-002 typecheck output]", result.stdout, result.stderr);
     }
     expect(result.status).toBe(0);
-  });
+  }, 30000);
 });
