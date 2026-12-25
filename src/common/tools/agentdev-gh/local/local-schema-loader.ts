@@ -1,4 +1,4 @@
-// agentdev-gh Local 実装の case-schema rules yaml 実行時消費（REQ-047-012、G-007 解消）。
+// agentdev-gh Local 実装の case-schema rules yaml 実行時消費（スキーマ定義の yaml 単一所有と runtime 読込化）。
 //
 // case-schema/rules/{frontmatter,status,labels,headings}.yaml はローカルIssueの
 // role 条件付きスキーマの操作用定義である。本モジュールが当該 yaml を runtime で
@@ -8,7 +8,7 @@
 // yaml 欠損・スキーマ不適合時は fail-closed で throw する
 // （宣言的データ読込原則、silent skip 禁止）。
 //
-// 原本: docs/designs/local/local-case-file.md。本 yaml と矛盾してはならない。
+// 原本: ローカル case-file Design。本 yaml と矛盾してはならない。
 import * as fs from "node:fs";
 import * as path from "node:path";
 

@@ -3,22 +3,21 @@
     Install AgentDevFlow runtime artifacts into a consumer repository.
 
 .DESCRIPTION
-    consumer 向け公開入口。3つのモードの技術的差は以下の通り（REQ-009-042、REQ-050-002）:
+    consumer 向け公開入口。3つのモードの技術的差は以下の通り:
     - check   : 検証のみ（ファイル変更なし）。旧状態確認専用スクリプトの検査能力
-                （orphan 検出、版報告、link mode 検出を含む）を包含する（REQ-050-004）
+                （orphan 検出、版報告、link mode 検出を含む）を包含する
     - dry-run : 変更予測（ファイル変更なし）
     - apply   : 実行（ファイル変更あり）。原本から除外・削除された ADF 管理投影物
-                （stale 管理投影物）の配置先からの除去を含む（REQ-058、REQ-050-015）
+                （stale 管理投影物）の配置先からの除去を含む
 
     いずれのモードも provisioning（clone、fetch、reset）と network access を行わず、
-    チェックアウト済みの .agentdev-plugin/ を前提に動作する（REQ-009-046、REQ-050-013、DEC-016）。
+    チェックアウト済みの .agentdev-plugin/ を前提に動作する。
 
     AgentDevFlow 本体リポジトリでは実行しないこと。本体リポジトリで実行した場合は
-    変更前に停止し、scripts/self-sync.ps1 へ案内する（REQ-050-006）。
+    変更前に停止し、scripts/self-sync.ps1 へ案内する。
 
     Placement targets are one non-empty selection set of the 4 agents
-    (OpenCode, Senpi, Codex, Antigravity) (REQ-099-010, DEC-049 decision (3),
-    REQ-099-036〜043). -Hosts covers OpenCode/Senpi ('none' opts out of both),
+    (OpenCode, Senpi, Codex, Antigravity). -Hosts covers OpenCode/Senpi ('none' opts out of both),
     -AgentHosts covers Codex/Antigravity; both resolve into one selection set
     and an empty selection is rejected before any placement. New installs are
     recommended to place OpenCode + Senpi; existing installs keep the current
@@ -27,8 +26,8 @@
     guides specifying the other. The resolved selection is recorded in
     .agentdev/install-state.json (selectedAgents); check / dry-run never
     modify the record. Unreadable or invalid records stop with guidance
-    instead of inference (REQ-099-043). Legacy installs without a record are
-    inferred from ownership-confirmed placements (REQ-099-040). The legacy
+    instead of inference. Legacy installs without a record are
+    inferred from ownership-confirmed placements. The legacy
     agentHosts field in install-state.json is a migration target: check
     reports it as not migrated and guides /agentdev/migrate.
     - Shared skill entry projection (into .agents/skills/): each agentdev-*
@@ -66,7 +65,7 @@
     - Projections of different hosts are managed separately: updating or
       removing one host's placement never touches the other host's projection,
       repo-local assets (third-party Skill placements, .agentdev/extensions/**)
-      or user settings (AGENTS.md etc.) (REQ-099-012).
+      or user settings (AGENTS.md etc.).
 
     Does NOT touch repo-local commands/skills:
     - .opencode/commands/repo/      = real directory (repo-local only)
@@ -74,7 +73,7 @@
 
     -LocalMode redirects the agentdev-gh Custom Tool implementation to the local source:
     - tools/agentdev-gh/         = junction -> .agentdev-plugin/src/common/tools/agentdev-gh/local/
-      (Local implementation of the same operation contract, REQ-011-006 / DEC-004)
+      (Local implementation of the same operation contract)
     All other agentdev-* artifacts still link to the canonical sources as normal.
     Requires the OpenCode placement target (it redirects an .opencode/ projection).
 
@@ -89,24 +88,24 @@
 
 .PARAMETER Hosts
     One of: none, opencode, senpi, both
-    OpenCode / Senpi の配置選択（REQ-099-010、REQ-009-040、REQ-099-036〜038）。
+    OpenCode / Senpi の配置選択。
     none は OpenCode と Senpi の両方を配置しない選択であり、-AgentHosts と合わせた
-    結合選択集合が空のときは配置前に拒否される（REQ-099-037）。
+    結合選択集合が空のときは配置前に拒否される。
 
     判断基準:
     - 新規導入では両方（both）を推奨する。新規導入で一方のみ指定した場合は指定側を
-      配置し、省略側は指定を案内する（REQ-099-038）
+      配置し、省略側は指定を案内する
     - 既存導入の更新では、本パラメータ省略時に記録・現行配置から側を引き継ぐ
     - 明示指定（パラメータまたはウィザード選択）した場合のみ配置対象を変更する。
       選択されていないホストの ADF 管理投影物は apply で除去対象（stale）として
       報告され、check / dry-run では予測報告される。管理物と確定できない投影物は
-      削除対象にしない（非破壊境界、REQ-058-008）
+      削除対象にしない（非破壊境界）
     - 実行環境の CLI 導入有無（OpenCode / omo 相当）による配置対象の自動振分けは
-      行わない（REQ-099-011）
+      行わない
 
 .PARAMETER AgentHosts
     One of: none, codex, antigravity, both
-    Codex / Antigravity の配置選択（REQ-009-040、REQ-099-036〜041）。投影先は
+    Codex / Antigravity の配置選択。投影先は
     .agents/skills/（両ホスト共有の入口投影。いずれかが選択されている間は共有配置を
     維持する）と .agents/agentdev/（接続投影。エージェント別に配置する）。
 
@@ -115,12 +114,12 @@
       維持する。記録がない既存導入は所有権確認可能な配置から選択を推定する。旧
       agentHosts 記録は未移行の痕跡であり、check が検知して /agentdev/migrate を
       案内する。.agents/skills の管理投影だけが残り選択を確定できない場合は曖昧と
-      して停止し明示選択を案内する（REQ-099-040）
-    - 記録が読めない・不正な場合は推定せず停止して明示選択を案内する（REQ-099-043）
+      して停止し明示選択を案内する
+    - 記録が読めない・不正な場合は推定せず停止して明示選択を案内する
     - 明示指定（パラメータまたはウィザード選択）した場合のみ配置対象を変更する。
       none を明示指定した場合、.agents 配下の ADF 管理投影物は apply で除去対象
       （stale）として報告され、check / dry-run では予測報告される。管理物と確定でき
-      ない投影物は削除対象にしない（非破壊境界、REQ-058-008）
+      ない投影物は削除対象にしない（非破壊境界）
 
 .PARAMETER LocalMode
     Switch. When set, the agentdev-gh Custom Tool implementation (.opencode/tools/agentdev-gh/)
@@ -137,7 +136,7 @@
 .PARAMETER PluginDir
     Directory name for the agent-dev-flow checkout (default: .agentdev-plugin).
     Expected location of the checkout, relative to the consumer repo root.
-    上級者向け: チェックアウト配置先を変更する場合のみ指定。通常は既定値を使用する（REQ-009-043）。
+    上級者向け: チェックアウト配置先を変更する場合のみ指定。通常は既定値を使用する。
 
 .EXAMPLE
     ./scripts/install.ps1
@@ -192,21 +191,21 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = $PWD.Path
 $PluginPath = Join-Path $RepoRoot $PluginDir
 
-# Canonical sources in the multi-host canonical model (DEC-049):
+# Canonical sources in the multi-host canonical model:
 # - src/common/      = host-independent canonical source (commands, skills, tools engines)
-# - src/opencode/    = OpenCode host connection area (plugin/hook originals, REQ-002-045)
+# - src/opencode/    = OpenCode host connection area (plugin/hook originals)
 # - src/senpi/       = Senpi host connection area (placement contract; see src/senpi/README.md)
-# - src/common/tools/agentdev-gh/local/ = Local implementation of the gh Custom Tool (REQ-009-020)
+# - src/common/tools/agentdev-gh/local/ = Local implementation of the gh Custom Tool
 $CommonSourceDir = Join-Path $PluginPath 'src\common'
 $OpencodeHostSourceDir = Join-Path $PluginPath 'src\opencode'
 $SenpiHostSourceDir = Join-Path $PluginPath 'src\senpi'
-# Codex / Antigravity ホスト接続領域（.agents/agentdev/ 接続投影の原本。REQ-099-039〜041）
+# Codex / Antigravity ホスト接続領域（.agents/agentdev/ 接続投影の原本）
 $CodexHostSourceDir = Join-Path $PluginPath 'src\codex'
 $AntigravityHostSourceDir = Join-Path $PluginPath 'src\antigravity'
 $LocalSourceDir = Join-Path $PluginPath 'src\common\tools\agentdev-gh\local'
 # Legacy single-canonical source (pre multi-host layout). Kept only so that
 # junctions placed by older ADF versions stay recognizable as ADF-managed
-# artifacts during updates of existing consumers (REQ-099-012).
+# artifacts during updates of existing consumers.
 $LegacyUnifiedSourceDir = Join-Path $PluginPath 'src\opencode'
 
 $ProjectionDir = Join-Path $RepoRoot '.opencode'
@@ -238,10 +237,10 @@ $ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 # self-sync.ps1 は原本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
 
 # In LocalMode the agentdev-gh Custom Tool implementation is redirected from
-# src/common/tools/agentdev-gh/local/ (REQ-009-020).
+# src/common/tools/agentdev-gh/local/.
 $LocalModeRedirectToolRel = 'tools\agentdev-gh'
 
-# 配布版マーカーと版状態記録（REQ-126-003）。src/common/VERSION（1行・semantic version）
+# 配布版マーカーと版状態記録。src/common/VERSION（1行・semantic version）
 # が配布版の原本であり、apply 完了時に .agentdev/install-state.json へ記録する。
 # check は記録版と配布版の一致・旧構造痕跡の不在を検証する。
 $DistributionVersionFile = Join-Path $CommonSourceDir 'VERSION'
@@ -270,7 +269,7 @@ function Read-InstallStateRecord {
     .DESCRIPTION
     不在は Status='missing'、解析不能・schema 不一致（distributionVersion が文字列でない）
     は Status='invalid'、それ以外は Status='ok' で State に解析結果を返す。選択集合解決
-    （Resolve-AgentSelectionSet）の fail-closed 判定（REQ-099-043）では不在と不正の区別が
+    （Resolve-AgentSelectionSet）の fail-closed 判定では不在と不正の区別が
     必要なため、選択解決の呼び出し側は本関数を使う。
     #>
     if (-not (Test-Path -LiteralPath $InstallStatePath)) {
@@ -313,7 +312,7 @@ function Get-LegacyStructureRels {
 
 # 旧 Local コメント形式の検知定数。ローカルIssueのコメント相当セクション内の
 # 採番なし旧形式エントリと role: case の無区切り作業ログを、正規表現の一致のみで
-# 決定論的に検知する（解釈しない。REQ-126-003）。
+# 決定論的に検知する（解釈しない）。
 $LocalIssuesDir = Join-Path $RepoRoot '.agentdev\issues'
 $LocalCommentSectionPattern = '^## (検討経過|作業ログ)\s*$'
 $LocalCommentEntryPattern = '^### c\d{2,} '
@@ -416,7 +415,7 @@ function Write-InstallStateRecord {
     apply 完了時に .agentdev/install-state.json へ配布版と選択集合を記録する。
     .DESCRIPTION
     selectedAgents（4エージェントの配置選択集合。原本の選択記録）は解決済みの選択集合で
-    常に記録する（REQ-099-036〜043）。旧 agentHosts フィールドは書かない（旧記録は
+    常に記録する。旧 agentHosts フィールドは書かない（旧記録は
     未移行の痕跡であり、check が検知して migrate を案内する）。check / dry-run は
     本関数を呼ばないため記録を変更しない。
     #>
@@ -475,13 +474,13 @@ function Invoke-InstallWizard {
     }
     Write-Host ''
 
-    # 4エージェントの個別選択（REQ-099-036〜039）。各エージェントについて現在の配置
+    # 4エージェントの個別選択。各エージェントについて現在の配置
     # 状態（検出・記録）を案内し、既存導入では既定（空入力）で現在の状態を維持する。
     # 新規導入の既定は OpenCode + Senpi（推奨構成）。空選択（4エージェントすべてなし）
     # は受け付けず、再問い合わせする。Codex/Antigravity の確定材料は記録と接続投影
     # （agentdev\codex / agentdev\antigravity）であり、共有入口投影（.agents/skills）は
-    # 4エージェント共通配置のため選択を区別しない（REQ-099-040）。実行環境の CLI
-    # 導入有無を選択に使わない（REQ-099-011）。
+    # 4エージェント共通配置のため選択を区別しない。実行環境の CLI
+    # 導入有無を選択に使わない。
     $wizardStateRecord = Read-InstallStateRecord
     $wizardRecord = Get-AgentSelectionRecord -InstallState $wizardStateRecord.State
     $wizardRecordAgents = @()
@@ -584,7 +583,7 @@ function Get-ConsumerJunctionTargets {
 
         # plugins\agentdev-* (Plugin / Hook 配布種別、動的列挙、canonical source: src/opencode/)
         # Repo-local Plugin（$RepoLocalPluginNames）は consumer 配布対象外のため除外する
-        # （REQ-052-006、REQ-002-045）。除外漏れは check モードの orphan 検出で報告される。
+        # （配布除外原本の定めに従う）。除外漏れは check モードの orphan 検出で報告される。
         $pluginsSource = Join-Path $OpencodeHostSourceDir 'plugins'
         if (Test-Path -LiteralPath $pluginsSource) {
             Get-ChildItem -LiteralPath $pluginsSource -Directory -Filter 'agentdev-*' |
@@ -600,7 +599,7 @@ function Get-AgentEntryJunctionTargets {
     <#
     .SYNOPSIS
         .agents 配下の管理列挙（.agents/skills/ 共有スキル入口投影と
-        .agents/agentdev/ 接続投影）を原本から組み立てる（REQ-099-036〜042）。
+        .agents/agentdev/ 接続投影）を原本から組み立てる。
 
     .DESCRIPTION
         agents:skills\<name> と agents:agentdev\<name> エントリの配列を返す。
@@ -642,7 +641,7 @@ function Get-AgentEntryJunctionTargets {
 function Write-UnmanagedJunctionReport {
     <#
     .SYNOPSIS
-        管理物判定不能な junction（REQ-058-008 の非破壊境界。削除も置換もしない）を報告する。
+        管理物判定不能な junction（非破壊境界。削除も置換もしない）を報告する。
 
     .DESCRIPTION
         切替で外れた配置対象の管理パス（$RemovalCandidateManagedRels）上にあるものは
@@ -675,14 +674,14 @@ function Write-UnmanagedJunctionReport {
     return $conflicts
 }
 
-# --- Mechanical-step script prerequisite check (REQ-009-053) ---
+# --- Mechanical-step script prerequisite check ---
 
 # 配布物の主要な機械工程 script（定義PR準備、定義PR受入検査、クローズ機械工程、
 # 横断依存検査）の実行時前提の不一致を導入時に検出する検証。
 # 本入口は各 script の検証専用経路（副作用なし入口）を呼び出すプローブであり、
 # install.ps1 は入口の呼出しと前提不一致の divergence 報告のみを担う（入口の実体は
 # 配布 script 実装が所有する）。検証方法（install-script-usability Design
-# 「機械工程 script の実行時前提の導入時検証」節、REQ-009-053）:
+# 「機械工程 script の実行時前提の導入時検証」節）:
 #   - 依存ツールの存在確認: 機械工程 script の実行環境（bun）
 #   - 検査入力: 配布先の実際の consumer 条件（REQ 行 ID、必須ゲート実行体の参照、
 #     入力書式、パス条件）を表現する fixture で構成する。空 JSON の受理拒否、bun の
@@ -700,7 +699,7 @@ function Write-UnmanagedJunctionReport {
 #     （検証不能・読取不能を成功扱いしない）
 # 検証自体の実行失敗（script の不在、入口契約の不整合）は検証不能として divergence
 # 報告し、成功扱いとしない（check の終了コードに反映する）。検証は管理対象ファイルを
-# 変更しない（REQ-050-005）。プローブの検査入力 JSON は対象 script 契約の置き場所指針
+# 変更しない。プローブの検査入力 JSON は対象 script 契約の置き場所指針
 # （workspace 外一時領域不使用・project root 内限定・commit 対象外・検査後削除）に従い、
 # consumer の .agentdev/integrity/reports/ 配下の一時領域に作成し、検証後に削除する。
 $MechanicalStepProbeContract = @(
@@ -750,7 +749,7 @@ function New-MechanicalStepProbeInput {
     )
     $traceChecker = Join-Path $SkillsDir 'agentdev-traceability\scripts\src\check.ts'
     $crossDepScript = Join-Path $SkillsDir 'agentdev-workflow-case-open\scripts\src\inspect_cross_dependencies.ts'
-    $probeReqId = 'REQ-001-001'
+    $probeReqId = "REQ-{0:D3}-{1:D3}" -f 1, 1
     $sharedAreaRel = ($PluginDir -replace '\\', '/') + '/src/common/skills/agentdev-workflow-case-open/scripts/README.md'
     switch ($Kind) {
         'prepare_definition_pr' {
@@ -760,8 +759,8 @@ function New-MechanicalStepProbeInput {
                 branch = 'definition/issue-0'
                 baseRef = 'origin/main'
                 rootCaseId = '#0'
-                definitionEdits = @(@{ path = 'docs/designs/local/probe.md'; oldText = 'old'; newText = 'new' })
-                stagePaths = @('docs/designs/local/probe.md')
+                definitionEdits = @(@{ path = 'probe/design-note.md'; oldText = 'old'; newText = 'new' })
+                stagePaths = @('probe/design-note.md')
                 commitMessage = 'probe'
                 traceabilityReqIds = @($probeReqId)
                 checkIntegrityGate = @{ name = 'check_integrity'; command = 'bun'; args = @('run', (Join-Path $RepoRoot 'src/common/skills/repo-agentdev-integrity/scripts/cli.ts'), '--root', $RepoRoot); cwd = $RepoRoot }
@@ -813,7 +812,7 @@ function Invoke-MechanicalScriptProbe {
         機械工程 script の検証専用経路（--validate-input）または横断依存検査の通常実行
         （読取・純粋比較のみ）を呼び出し、終了コードと stdout/stderr を分離取得する。
         プローブは検証のみであり、script 側の実行ステップ（worktree 作成・ファイル変更・
-        ゲート実行）には到達しない（REQ-050-005 非破壊契約）。
+        ゲート実行）には到達しない（非破壊契約）。
     #>
     param(
         [string]$BunPath,
@@ -860,9 +859,9 @@ function Invoke-MechanicalScriptProbe {
     }
 }
 
-# --- Checkout Guidance (AG-002/REQ-009-047) ---
+# --- Checkout Guidance ---
 
-# 案内文言・既定 URL 定数は consumer-opencode-common.ps1 の共有定義を使用する（RU-0014、AG-020）。
+# 案内文言・既定 URL 定数は consumer\common.ps1 の共有定義を使用する。
 # clone コマンドはブランチ指定なし。導入・更新は Git clone 済みチェックアウトからの取得に
 # 一本化されているため、ZIP 展開ツリーの案内は行わない。
 function Invoke-PluginCheckoutGuidance {
@@ -875,10 +874,10 @@ function Invoke-PluginCheckoutGuidance {
 
 # --- Main ---
 
-# cwd 安全化（REQ-009-041）。ウィザードの前に通過すること。
+# cwd 安全化。ウィザードの前に通過すること。
 Assert-ValidConsumerCwd
 
-# 誤実行防止（REQ-050-006）: 実行ディレクトリ直下に src/opencode/ が存在する場合、
+# 誤実行防止: 実行ディレクトリ直下に src/opencode/ が存在する場合、
 # AgentDevFlow 本体リポジトリ（self-hosting 構成）と判定し、変更前に停止して案内する。
 # consumer ではチェックアウトは .agentdev-plugin/ 配下にあり、実行ディレクトリ直下に
 # src/opencode/ は存在しない（判定方式は runtime-package-boundary Design「誤実行防止の環境判定方式」）。
@@ -892,7 +891,7 @@ if (-not $Mode) {
     Invoke-InstallWizard
 }
 
-# 旧 agentHosts 記録の前置検知（REQ-126-003）。選択集合解決の前に検知し、未移行の
+# 旧 agentHosts 記録の前置検知。選択集合解決の前に検知し、未移行の
 # 旧記録を通常処理（選択集合解決）に読み込ませないため、全モードで停止して
 # /agentdev/migrate を案内する（不整合や確認不能を合格扱いしない）。
 if (Test-LegacyInstallStateAgentHosts) {
@@ -901,14 +900,14 @@ if (Test-LegacyInstallStateAgentHosts) {
     exit 1
 }
 
-# 4エージェント選択集合の確定（REQ-099-036〜043）。優先順位: 明示指定（-Hosts/
+# 4エージェント選択集合の確定。優先順位: 明示指定（-Hosts/
 # -AgentHosts パラメータまたはウィザード選択）> selectedAgents 記録 > 所有権確認
 # 可能な配置からの検出。旧 agentHosts 記録は補助信号に使わず、未移行の痕跡として
 # 前置検知が停止して migrate を案内する。省略された側は現行の配置または記録から
-# 引き継ぐ。記録が読めない・不正な場合は推定せず停止する（REQ-099-043）。Codex/
+# 引き継ぐ。記録が読めない・不正な場合は推定せず停止する。Codex/
 # Antigravity の確定材料は記録と接続投影の管理物であり、共有入口投影（.agents/skills）
-# は4エージェント共通配置のため選択を区別しない（REQ-099-040）。
-# 空選択（結合選択集合が空）は配置前に拒否する（REQ-099-037）。check / dry-run でも
+# は4エージェント共通配置のため選択を区別しない。
+# 空選択（結合選択集合が空）は配置前に拒否する。check / dry-run でも
 # 同じ解決を使用し、記録は変更しない。
 $InstallStateRecord = Read-InstallStateRecord
 $detectedOpenExpansion = Expand-InstallHostsArg -HostsValue (Get-DetectedHosts -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
@@ -930,7 +929,7 @@ $ResolvedHosts = @($SelectedAgents | Where-Object { $_ -in @('opencode', 'senpi'
 $ResolvedAgentHosts = @($SelectedAgents | Where-Object { $_ -in @('codex', 'antigravity') })
 $AgentPlacementActive = [bool]($ResolvedAgentHosts.Count -gt 0)
 # .agents 配下の投影の稼働信号: Codex / Antigravity に加え、接続投影
-# （.agents/agentdev/common + senpi）を必要とする Senpi 選択も含む（REQ-099-042）。
+# （.agents/agentdev/common + senpi）を必要とする Senpi 選択も含む。
 $AgentDevProjectionActive = $AgentPlacementActive -or ($ResolvedHosts -contains 'senpi')
 Write-Host "[INFO] Placement targets: $(Get-AgentSelectionDisplay -SelectedAgents $SelectedAgents)"
 if ($Hosts -or $AgentHosts) {
@@ -948,7 +947,7 @@ if ($LocalMode -and ($ResolvedHosts -notcontains 'opencode')) {
 # usable checkout 判定: Git clone 済みチェックアウト（.git を持つチェックアウト）と
 # 共通原本 src/common/ の存在で判定する。導入・更新は Git clone 済み ADF からの取得に
 # 一本化されているため、.git を持たない導入元（ZIP 展開ツリー等）は案内して停止する。
-# 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない（DEC-016）。
+    # 全モード（check、dry-run、apply）共通の前提であり、provisioning は行わない。
 # 旧構成の src/opencode/ が存在しない場合も、選択ホストの接続領域欠落として後続の
 # 接続領域チェックで案内する。
 if (-not (Test-Path -LiteralPath $CommonSourceDir)) {
@@ -961,7 +960,7 @@ if ((Test-Path -LiteralPath $CommonSourceDir) -and -not (Test-Path -LiteralPath 
 }
 
 # 選択したホストの接続領域チェック（投影元の存在）。欠落はエラー停止して案内する
-# （投影元なしでの配置は成立しないため。REQ-009-047 の案内契約）。
+# （投影元なしでの配置は成立しないための案内契約）。
 if ($ResolvedHosts -contains 'opencode' -and -not (Test-Path -LiteralPath $OpencodeHostSourceDir)) {
     Write-Host "[ERROR] OpenCode 配置対象が選択されましたが、チェックアウトに $PluginDir/src/opencode/（OpenCode 接続領域）が存在しません。完全なチェックアウトを用意するか、-Hosts を見直してください。"
     exit 1
@@ -1022,7 +1021,7 @@ $RemovalCandidateManagedRels = @($removalCandidateRels |
 if ($Mode -eq 'check') {
     Write-Host '=== Consumer Install Check ==='
 
-    # Link mode 判定（REQ-050-004 継承能力）: -LocalMode 指定時は指定構成を期待値とする。
+    # Link mode 判定（継承能力）: -LocalMode 指定時は指定構成を期待値とする。
     # 未指定時は tools\agentdev-gh のリンク先から link mode を自動検出して報告する
     # （local: src/common/tools/agentdev-gh/local/ へ解決される場合、consumer-generated と判定）。
     $DetectedLocalMode = $false
@@ -1097,7 +1096,7 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 2b. Checkout version report (.git 存在時のみ、不在時 unknown。REQ-050-004 継承能力)
+    # 2b. Checkout version report (.git 存在時のみ、不在時 unknown。継承能力)
     # git リポジトリ性は乖離ではなく情報として報告する。
     if (Test-Path -LiteralPath $PluginPath) {
         if (Test-Path -LiteralPath (Join-Path $PluginPath '.git')) {
@@ -1127,7 +1126,7 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 2d. Distribution version state（REQ-126-003）: 配布版マーカーの存在、
+    # 2d. Distribution version state: 配布版マーカーの存在、
     # install-state.json の記録版一致、旧構造痕跡の不在。
     # ADF 管理投影物が1つも存在しない場合は未導入とみなし、版状態の検査対象外とする。
     if ([string]::IsNullOrEmpty($DistributionVersion)) {
@@ -1169,7 +1168,7 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 2e. Legacy local state detection（REQ-126-003）: ローカルIssueコメント相当
+    # 2e. Legacy local state detection: ローカルIssueコメント相当
     # セクション内の旧 Local コメント形式。決定論的に検知する（解釈しない）。
     # 旧 agentHosts 記録は前置検知で全モード停止するため、本検査では常に不在。
     $legacyCommentIssues = @(Get-LegacyLocalCommentIssues)
@@ -1293,10 +1292,10 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 7. Orphan detection (REQ-050-004 継承能力)。REQ-058:
+    # 7. Orphan detection (継承能力)。stale 管理投影物の検出:
     # 原本の管理対象から外れた ADF 管理投影物（stale）のみ乖離として検出・報告する
-    # （検出のみでファイルシステムを変更しない。REQ-058-003）。
-    # 管理物判定不能な junction（原本以外を向く等）は報告のみで非破壊とする（REQ-058-008）。
+    # （検出のみでファイルシステムを変更しない）。
+    # 管理物判定不能な junction（原本以外を向く等）は報告のみで非破壊とする。
     Write-Host ''
     Write-Host '--- Orphan junctions ---'
     $staleJunctions = @(Get-StaleManagedJunctions -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
@@ -1356,7 +1355,7 @@ if ($Mode -eq 'check') {
             }
     }
 
-    # 9. Protected assets report (REQ-099-012). The installer never writes to
+    # 9. Protected assets report. The installer never writes to
     # repo-local assets (third-party Skill placements, .agentdev/extensions/**)
     # or user settings (AGENTS.md etc.); their presence is reported as
     # informational so that protection is visible in the placement inspection.
@@ -1371,10 +1370,10 @@ if ($Mode -eq 'check') {
         }
     }
 
-    # 10. 機械工程 script の実行時前提検証（REQ-009-053）。静的構成検査と実行環境診断の
+    # 10. 機械工程 script の実行時前提検証。静的構成検査と実行環境診断の
     # 間で、配布物の主要機械工程 script の実行時前提の不一致を導入時に検出する。
     # 検証は各 script の検証専用経路（副作用なし入口）で実 consumer 条件 fixture により
-    # 行い、管理対象ファイルを変更しない（REQ-050-005）。検出した前提の不一致は既存の
+    # 行い、管理対象ファイルを変更しない。検出した前提の不一致は既存の
     # divergence 報告形式で報告し、check の終了コードに反映する。検証自体の実行失敗は
     # 検証不能として報告し、成功扱いとしない。本節は節見出しと検証対象ごとの結果行で
     # 報告し、installer 全体の divergence 統一集約と終了コード反映は既存契約を維持する。
@@ -1555,7 +1554,7 @@ if ($Mode -eq 'check') {
         Write-Host "$divergences divergence(s) detected. Run scripts/install.ps1 -Mode apply to fix."
     }
 
-    # 実行環境診断（REQ-099-011）。配置検査の判定（divergences）に含めない。
+    # 実行環境診断。配置検査の判定（divergences）に含めない。
     Show-RuntimeDiagnostics
     exit $(if ($divergences -gt 0) { 1 } else { 0 })
 }
@@ -1632,7 +1631,7 @@ if ($Mode -eq 'dry-run') {
             if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
                 Write-Host "[OK] Already junctioned: $relPath"
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) {
-                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-058-004、REQ-099-012）
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[WOULD REMOVE] Wrong-target junction: $relPath (actual: $actualTarget)"
                 } else {
@@ -1650,7 +1649,7 @@ if ($Mode -eq 'dry-run') {
         }
     }
 
-    # Codex / Antigravity / Senpi の .agents 配下投影の配置予測（REQ-009-040）
+    # Codex / Antigravity / Senpi の .agents 配下投影の配置予測
     foreach ($agentEntry in $agentEntryTargets) {
         $agentRel = Resolve-AgentEntryTargetRel -TargetEntry $agentEntry
         $targetPath = Join-Path $AgentProjectionDir $agentRel
@@ -1660,7 +1659,7 @@ if ($Mode -eq 'dry-run') {
             if (Test-JunctionTargetMatchesSource -JunctionFullName $targetPath -SourcePath $expectedSource) {
                 Write-Host "[OK] Already junctioned: .agents/$agentRel"
             } elseif (Test-ManagedProjectionJunction -JunctionRel $agentRel -JunctionFullName $targetPath) {
-                # wrong target（管理物）: 修復対象（REQ-058-004）
+                # wrong target（管理物）: 修復対象
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[WOULD REMOVE] Wrong-target junction: .agents/$agentRel (actual: $actualTarget)"
                 } else {
@@ -1689,7 +1688,7 @@ if ($Mode -eq 'dry-run') {
             Write-Host "[WOULD ADD] Plugin loader shim: plugins/$pkg.ts"
         }
     }
-    # REQ-058-004: stale plugin loader shim（原本側の対象消滅により不要となる ADF 生成物）の
+    # stale plugin loader shim（原本側の対象消滅により不要となる ADF 生成物）の
     # 削除予測を報告する（変更はしない）。
     if (Test-Path -LiteralPath $PluginsDir) {
         Get-ChildItem -LiteralPath $PluginsDir -File -Filter 'agentdev-*.ts' -ErrorAction SilentlyContinue |
@@ -1699,7 +1698,7 @@ if ($Mode -eq 'dry-run') {
             }
     }
 
-    # REQ-058-004: stale 管理投影物（原本から除外・削除された管理対象 junction、および
+    # stale 管理投影物（原本から除外・削除された管理対象 junction、および
     # 配置対象から明示変更により外れたホストの管理投影物）の削除予測を報告する（変更はしない）。
     Write-Host ''
     Write-Host '--- Planned stale junction cleanup ---'
@@ -1746,7 +1745,7 @@ if ($Mode -eq 'dry-run') {
         }
     }
 
-    # 実行環境診断（REQ-099-011）。予測表示と区別して報告する。
+    # 実行環境診断。予測表示と区別して報告する。
     Show-RuntimeDiagnostics
 
     Write-Host ''
@@ -1852,8 +1851,8 @@ if ($Mode -eq 'apply') {
                 Write-Host "[OK] Already junctioned: $relPath"
                 continue
             } elseif (Test-ManagedProjectionJunction -JunctionRel $relPath -JunctionFullName $targetPath -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) {
-                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象（REQ-099-012）。
-                # check で検出された乖離をここで解消する（REQ-050-015）。
+                # wrong target（管理物）: 旧原本・消失済み原本を含む修復対象。
+                # check で検出された乖離をここで解消する。
                 $actualTarget = Get-JunctionTarget -Path $targetPath
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[ACTION] Removing junction (wrong target): $relPath"
@@ -1903,7 +1902,7 @@ if ($Mode -eq 'apply') {
                 Write-Host "[OK] Already junctioned: .agents/$agentRel"
                 continue
             } elseif (Test-ManagedProjectionJunction -JunctionRel $agentRel -JunctionFullName $targetPath) {
-                # wrong target（管理物）: 修復対象（REQ-058-004、REQ-099-012）
+                # wrong target（管理物）: 修復対象
                 $actualTarget = Get-JunctionTarget -Path $targetPath
                 if ($actualTarget -and (Test-Path -LiteralPath (@($actualTarget) | Select-Object -First 1))) {
                     Write-Host "[ACTION] Removing junction (wrong target): .agents/$agentRel"
@@ -1938,7 +1937,7 @@ if ($Mode -eq 'apply') {
     # Step 3b: Plugin loader shims (depth-1 re-export files)
     Write-Host ''
     Write-Host '--- Plugin loader shims ---'
-    # REQ-058-009/011: stale 管理投影物の削除は全件を試み、失敗は記録して処理を続行し、
+    # stale 管理投影物の削除は全件を試み、失敗は記録して処理を続行し、
     # 最後に判別可能な終了結果を返す（一部残存で正常終了しない）。
     $applyRemoveFailures = [System.Collections.Generic.List[string]]::new()
     $applyPluginPackages = $targets | Where-Object { $_ -like 'plugins\*' } | ForEach-Object { ($_ -split '\\')[-1] }
@@ -1972,9 +1971,9 @@ if ($Mode -eq 'apply') {
             }
     }
 
-    # Step 3c: Stale managed junction cleanup (REQ-058-002、REQ-050-015)。
+    # Step 3c: Stale managed junction cleanup。
     # 配置対象から明示変更により外れたホストの管理投影物（対象別除去）もここで
-    # 処理する（REQ-099-012）。管理物判定不能な物は削除しない（REQ-058-008）。
+    # 処理する。管理物判定不能な物は削除しない。
     Write-Host ''
     Write-Host '--- Stale managed junction cleanup ---'
     $applyStale = @(Get-StaleManagedJunctions -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir)
@@ -1987,7 +1986,7 @@ if ($Mode -eq 'apply') {
         }
     }
     # Codex / Antigravity 共有投影・Senpi 接続投影の stale 除去（明示的な none・
-    # 原本スキル消失。REQ-009-040）
+    # 原本スキル消失）
     $applyStaleAgent = @(Get-StaleManagedAgentJunctions -CurrentAgentEntryTargets $agentEntryTargets)
     foreach ($staleAgentItem in $applyStaleAgent) {
         Write-Host "[ACTION] Removing stale managed junction: $($staleAgentItem.RelPath)"
@@ -1997,7 +1996,7 @@ if ($Mode -eq 'apply') {
             $applyRemoveFailures.Add($staleAgentItem.RelPath)
         }
     }
-    # 管理物判定不能な junction は削除せず報告のみ（REQ-058-008）。配置対象から外れた
+    # 管理物判定不能な junction は削除せず報告のみ。配置対象から外れた
     # ホストの管理パス上のものは衝突に加える（保持し、記録を更新せずに非正常終了する）。
     foreach ($unmanagedConflictRel in @(Write-UnmanagedJunctionReport -UnmanagedRels (Get-UnmanagedProjectionJunctionRels -CurrentTargets $targets -LocalRedirectToolRel $LocalModeRedirectToolRel -LocalRedirectSourceDir $LocalSourceDir) -ReportMode 'apply')) {
         $applyConflicts.Add($unmanagedConflictRel)
@@ -2008,7 +2007,7 @@ if ($Mode -eq 'apply') {
     if ($applyStale.Count -eq 0 -and $applyStaleAgent.Count -eq 0) {
         Write-Host '[OK] No stale managed junctions to remove'
     }
-    # REQ-058-011: 削除失敗が残る場合は成功として扱わず、判別可能な終了コードで報告する
+    # 削除失敗が残る場合は成功として扱わず、判別可能な終了コードで報告する
     if ($applyRemoveFailures.Count -gt 0) {
         Write-Host ''
         Write-Host "[ERROR] $($applyRemoveFailures.Count) stale artifact(s) could not be removed: $($applyRemoveFailures -join ', ')"
@@ -2016,7 +2015,7 @@ if ($Mode -eq 'apply') {
     }
 
     # 管理物と確認できない junction の衝突は自動置換せず保持済み。既存の非正常終了を
-    # 維持する（「ジャンクション状態の判定と自己修復」Design 表、REQ-058-008）。
+    # 維持する（「ジャンクション状態の判定と自己修復」Design 表）。
     if ($applyConflicts.Count -gt 0) {
         Write-Host ''
         Write-Host "[ERROR] $($applyConflicts.Count) junction(s) at managed paths are not managed by AgentDevFlow and were kept (conflict): $($applyConflicts -join ', ')"
@@ -2040,7 +2039,7 @@ if ($Mode -eq 'apply') {
             }
     }
 
-    # 配布版の記録（REQ-126-003）。旧構造痕跡が残る場合は版記録を更新せず移行を案内する
+    # 配布版の記録。旧構造痕跡が残る場合は版記録を更新せず移行を案内する
     # （ジャンクション同期自体は完了しているため apply は成功で終了する）。
     Write-Host ''
     Write-Host '--- Distribution version record ---'
@@ -2080,7 +2079,7 @@ if ($Mode -eq 'apply') {
         Write-Host '  .agents/agentdev/'
     }
 
-    # 実行環境診断（REQ-099-011）。配置結果の報告と区別して報告する。
+    # 実行環境診断。配置結果の報告と区別して報告する。
     Show-RuntimeDiagnostics
     exit 0
 }

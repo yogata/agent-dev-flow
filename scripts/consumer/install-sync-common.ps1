@@ -15,9 +15,9 @@
     同じ結果を返すことを1箇所で管理する。
 
     公開入口2本から dot-source され、単体実行を前提としない内部処理であるため
-    scripts/ 直下には配置しない（REQ-050-009）。consumer へ scripts/ を
+    scripts/ 直下には配置しない。consumer へ scripts/ を
     同一チェックアウトからコピーする場合は本ファイルも含めること
-    （scripts/install.ps1 の実行依存集合、REQ-050-011）。
+    （scripts/install.ps1 の実行依存集合）。
 
     スコープ契約: 本モジュールの関数は dot-source 元スクリプトのスコープ変数
     （$ProjectionDir、$SenpiProjectionDir、$ProjectionParentRels、
@@ -114,8 +114,7 @@ function Resolve-AgentEntryTargetRel {
 function Test-ManagedSenpiJunction {
     <#
     .SYNOPSIS
-        .senpi\ 配下の junction が ADF 管理投影物（Senpi 投影）であることを確定する
-        （REQ-058-001、REQ-058-008）。
+        .senpi\ 配下の junction が ADF 管理投影物（Senpi 投影）であることを確定する。
 
     .DESCRIPTION
         判定対象は2系統の Senpi 投影で、呼び出し形式（パラメータ）で区別する。
@@ -124,7 +123,7 @@ function Test-ManagedSenpiJunction {
         原本は src/common/skills/<名前>）。
         リンク先が、当該形式に対応する原本パスに一致する場合のみ管理物とみなす。
         原本以外を向く junction やリンク先を確定できない junction は管理物判定不能
-        として扱い、自動削除の対象にしない非破壊境界である（REQ-058-008）。
+        として扱い、自動削除の対象にしない非破壊境界である。
     #>
     param([string]$JunctionName, [string]$SenpiRel, [string]$JunctionFullName)
     $targetObj = Get-JunctionTarget -Path $JunctionFullName
@@ -192,7 +191,7 @@ function Test-HasSenpiManagedProjection {
 function Get-DetectedHosts {
     <#
     .SYNOPSIS
-        現在の配置対象を配置先の状態から検出する（REQ-099-010）。
+        現在の配置対象を配置先の状態から検出する。
         管理物と確定できる ADF 管理投影物が存在するホストのみ検出対象とし、
         利用者が自前で配置した無関係な junction を誤検出しない。
 
@@ -226,11 +225,11 @@ function Get-DetectedHosts {
 function Resolve-TargetHosts {
     <#
     .SYNOPSIS
-        配置対象ホストを確定する（REQ-099-010、DEC-049 決定(3)）。
+        配置対象ホストを確定する。
         明示指定（-Hosts パラメータまたはウィザード選択）を最優先し、未指定時は
         現在の配置対象を検出して維持する。検出不能（新規）は入口固有の既定
         （-FallbackHosts: consumer 入口は both（新規導入の推奨）、self-hosting 入口は
-        opencode のみ（first-class reference harness、DEC-049 決定(2)））を返す。
+        opencode のみ（first-class reference harness））を返す。
 
     .PARAMETER ExplicitHosts
         明示指定された配置対象（-Hosts パラメータ値。未指定は空）。
@@ -361,7 +360,7 @@ function Resolve-AgentSelectionSet {
     <#
     .SYNOPSIS
         4エージェント（OpenCode/Senpi/Codex/Antigravity）の配置選択集合を単一定義で
-        確定する（REQ-099-036〜043）。
+        確定する。
 
     .DESCRIPTION
         優先順位: 明示指定 > selectedAgents 記録 > 所有権確認可能な配置からの検出。
@@ -369,8 +368,7 @@ function Resolve-AgentSelectionSet {
         配置へ進まない。空選択（結合集合が空）は配置前に拒否する。
 
         - StateInvalid スイッチ（記録ファイルが読めない）または selectedAgents
-          フィールドが不正な記録のとき、省略側があるなら停止する
-          （REQ-099-040）。両側明示なら記録を放棄して明示値で確定する。
+          フィールドが不正な記録のとき、省略側があるなら停止する。両側明示なら記録を放棄して明示値で確定する。
         - Codex/Antigravity 側の確定材料は selectedAgents 記録、
           接続投影（agentdev\codex / agentdev\antigravity）の管理物である。入口投影
           （.agents\skills）は4エージェントの共有配置であり選択を区別しないため、
@@ -500,7 +498,7 @@ function Get-DetectedAgentDevSelection {
     <#
     .SYNOPSIS
         .agents\agentdev 配下の所有権確認可能な junction から Codex/Antigravity の
-        配置検出を行う（記録のない既存導入の選択推定用。REQ-099-040）。
+        配置検出を行う（記録のない既存導入の選択推定用）。
 
     .DESCRIPTION
         agentdev\codex / agentdev\antigravity の管理物と確定できる junction が存在する
@@ -550,7 +548,7 @@ function Get-TargetSourcePath {
         src/common/skills/<name>, and the self-host connection area
         (senpi:\<rel>) to src/senpi/<rel>. consumer 入口の LocalMode 指定時のみ、
         tools\agentdev-gh は src/common/tools/agentdev-gh/local/ へ
-        リダイレクトされる（REQ-009-020）。
+        リダイレクトされる。
 
     .PARAMETER LocalRedirectToolRel
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
@@ -590,16 +588,16 @@ function Test-ManagedProjectionJunction {
     <#
     .SYNOPSIS
         配置先の junction が ADF 管理投影物（本スクリプト系が配置した物）であることを
-        確定する（REQ-058-001、REQ-058-008）。
+        確定する。
 
     .DESCRIPTION
         確定基準: リンク先が、当該 junction の相対パスに対応する原本パス候補
         （現行原本: src/common/ または src/opencode/plugins/、旧単一原本:
         src/opencode/<相対パス>、または LocalMode リダイレクト先 tools\agentdev-gh のみ）
         に一致する場合のみ管理物とみなす。旧単一原本候補は、旧構成で配置された既存
-        consumer の管理投影物を確定し、更新時に安全に扱うために残す（REQ-099-012）。
+        consumer の管理投影物を確定し、更新時に安全に扱うために残す。
         原本以外を向く junction やリンク先を確定できない junction は管理物判定不能と
-        して扱い、自動削除の対象にしない非破壊境界である（REQ-058-008）。
+        して扱い、自動削除の対象にしない非破壊境界である。
 
     .PARAMETER LocalRedirectToolRel
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定。
@@ -628,7 +626,7 @@ function Test-ManagedProjectionJunction {
         $expectedSources += (Join-Path $CommonSourceDir $JunctionRel)
     }
     if (-not $isAgentDevRel) {
-        # 旧単一原本候補（旧構成 consumer の管理物確定用。REQ-099-012 更新互換）。
+        # 旧単一原本候補（旧構成 consumer の管理物確定用。更新互換）。
         # 旧単一原本の実パスは OpenCode 接続領域と同一である（consumer 入口が
         # $LegacyUnifiedSourceDir として定義する経路と同一）。未定義の呼び出し元
         # （self-hosting 入口）では OpenCode 接続領域を候補に使う（候補集合は不変）。
@@ -661,8 +659,7 @@ function Test-ManagedProjectionJunction {
 function Get-StaleManagedJunctions {
     <#
     .SYNOPSIS
-        ADF 管理投影物のうち原本の管理対象列挙から外れたもの（stale、削除対象）を返す
-        （REQ-058-001、REQ-058-002）。
+        ADF 管理投影物のうち原本の管理対象列挙から外れたもの（stale、削除対象）を返す。
 
     .DESCRIPTION
         返却要素は RelPath（管理列挙の相対パス表現）と FullName（絶対パス）を持つ。
@@ -670,8 +667,8 @@ function Get-StaleManagedJunctions {
         管理物と確定できるものだけを返す。対象範囲は OpenCode 投影（.opencode/ の
         commands/skills/tools/plugins 配下）と Senpi 投影（自己ホスト接続領域投影
         .senpi\ 直下・Senpi 入口投影 .senpi\skills\ 直下の両方）であり、
-        配置対象から外れたホストの管理投影物も stale として扱う（REQ-099-012 の
-        対象別除去）。管理物判定不能な junction は返さない（REQ-058-008 の非破壊境界）。
+        配置対象から外れたホストの管理投影物も stale として扱う（配置対象ごとの除去）。
+        管理物判定不能な junction は返さない（非破壊境界）。
 
     .PARAMETER LocalRedirectToolRel
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
@@ -732,7 +729,7 @@ function Get-StaleManagedAgentJunctions {
     <#
     .SYNOPSIS
         Codex / Antigravity 共有投影（.agents\skills 配下）のうち原本の管理対象列挙
-        から外れたもの（stale、削除対象）を返す（REQ-058-002）。
+        から外れたもの（stale、削除対象）を返す。
 
     .DESCRIPTION
         返却要素は RelPath（agents:skills\<name>）と FullName（絶対パス）を持つ。
@@ -741,7 +738,7 @@ function Get-StaleManagedAgentJunctions {
         （配置対象から外れた新ホストの管理投影物の対象別除去）。原本から削除された
         スキルの junction も stale として返す。省略解決（保守）で配置が維持される
         場合は呼び出し側が現行の管理列挙を渡すため stale にならない。管理物判定
-        不能な junction は返さない（REQ-058-008 の非破壊境界）。
+        不能な junction は返さない（非破壊境界）。
 
     .PARAMETER CurrentAgentEntryTargets
         現行の .agents 管理列挙（agents:skills\<name> エントリ。非アクティブ時は空）。
@@ -782,7 +779,7 @@ function Get-UnmanagedProjectionJunctionRels {
     <#
     .SYNOPSIS
         配置先の junction のうち、原本の管理対象列挙にも stale 管理投影物にも該当しない
-        （管理物判定不能な）ものの相対パス一覧を返す（REQ-058-008）。
+        （管理物判定不能な）ものの相対パス一覧を返す。
 
     .PARAMETER LocalRedirectToolRel
         LocalMode リダイレクト対象の管理列挙相対パス（consumer 入口のみ指定）。
@@ -839,8 +836,7 @@ function Get-UnmanagedAgentProjectionJunctionRels {
     <#
     .SYNOPSIS
         .agents\skills 配下の junction のうち、現行の管理対象列挙にも stale 管理投影物
-        にも該当しない（管理物判定不能な）ものの agents: エントリ一覧を返す
-        （REQ-058-008）。
+        にも該当しない（管理物判定不能な）ものの agents: エントリ一覧を返す。
 
     .PARAMETER CurrentAgentEntryTargets
         現行の .agents 管理列挙（agents:skills\<name> エントリ。非アクティブ時は空）。
@@ -892,12 +888,12 @@ function New-PluginLoaderShimContent {
     )
 }
 
-# --- Runtime diagnostics (REQ-099-011) ---
+# --- Runtime diagnostics ---
 
 function Show-RuntimeDiagnostics {
     <#
     .SYNOPSIS
-        実行環境診断（CLI 導入有無の確認）を配置検査と区別して報告する（REQ-099-011）。
+        実行環境診断（CLI 導入有無の確認）を配置検査と区別して報告する。
 
     .DESCRIPTION
         配置検査（junction・投影・乖離の検査）と実行環境診断を別セクションで報告する。
@@ -919,7 +915,7 @@ function Show-RuntimeDiagnostics {
         }
     }
     Write-Host '[INFO] Runtime diagnostics never select or change placement targets (host placement is user-selected or inherited from the current placement).'
-    Write-Host '[INFO] This script does not report verified host/CLI compatibility claims; verified combinations are maintained in the guides (REQ-099-018).'
+    Write-Host '[INFO] This script does not report verified host/CLI compatibility claims; verified combinations are maintained in the guides.'
 }
 
 function Get-AgentEntryTargets {
@@ -935,7 +931,7 @@ function Get-AgentEntryTargets {
     $agentPlacementActive = $SelectedAgentHosts.Count -gt 0
     $targets = [System.Collections.Generic.List[string]]::new()
     # 入口投影（agents:skills\<name>）は選択が空でない限り配置する共通配置であり、
-    # 選択外のホストからも参照できることを許容する（REQ-099-039）。
+    # 選択外のホストからも参照できることを許容する。
     $skillsSource = Join-Path $CommonSourceDir 'skills'
     if (Test-Path -LiteralPath $skillsSource) {
         Get-ChildItem -LiteralPath $skillsSource -Directory -Filter 'agentdev-*' |
