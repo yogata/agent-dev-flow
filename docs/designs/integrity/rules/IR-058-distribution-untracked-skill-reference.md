@@ -44,7 +44,7 @@ per-skill exemption は本規定では新設しない（個別特例の正規経
 |------|----------|
 | include | `src/common/commands/agentdev/**/*.md`、`src/common/skills/**/*.md` |
 | projection source | `.opencode/skills/<name>/`（projection-only 抽出の対象） |
-| token 検査（REQ-010-090 拡張） | 配布対象 Markdown（`DISTRIBUTION_MD_GLOBS`: `src/common/{commands,skills,tools,guards}/**/*.md`、`src/{opencode,senpi,codex,antigravity}/**/*.md`。tests と `agentdev-gh/local` を除く） |
+| token 検査（REQ-010-090 拡張） | 配布対象 Markdown（`DISTRIBUTION_MD_GLOBS`: `src/common/{commands,skills,tools,guards}/**/*.md`、`src/{opencode,senpi,codex,antigravity}/**/*.md`。tests を除く） |
 
 ## exemption（検出対象外）
 

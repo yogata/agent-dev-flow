@@ -29,6 +29,8 @@ agent-dev-flow ソースリポジトリ専用のローカル検証ゲートの�
   （Step 1 は実リポジトリ自身を検査するため無効化しない）。
 - いずれかの失敗は非ゼロ終了で push を物理ブロックする。
 
+worktree 環境の前提: Step 1 の検査対象は REPO_ROOT (worktree の場合は worktree の root) の原本ツリーである。入口投影 (`.agents/skills/` 配下のジャンクション) は worktree へ伝播しないため、入口投影を要する検査は worktree では skip する。配布依存境界検査の link profile は pre-push の検査対象外である。link profile の結果は、作業ツリーで実行した場合は無効実行として記録し、Case の merge 後に main の root を `--root` に指定して実行したものだけを証拠として採る。配布依存境界検査の link profile について、worktree や一時領域へジャンクション投影を作成して実行した結果を正規手順として採用しない。この限定は link profile と pre-push についてのものである。QG-4 の参照文書が定める一時領域へのジャンクション投影構成の fallback は `.opencode/skills/*` のジャンクションを前提とする別の検査の手順であり、link profile には適用しないが、fallback が対象とする他の検査の手順は変えない。
+
 ## セットアップ（scripts/setup-hooks.ts）
 
 git rev-parse --git-common-dir と --show-toplevel で通常クローンと worktree の双方に対応する。

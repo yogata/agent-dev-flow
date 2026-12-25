@@ -37,32 +37,33 @@ updated: "2026-12-06"
 | `consumer-local` | プロジェクトローカルカスタマイズ専用 |
 | `consumer-generated` | link mode による AgentDevFlow 実行時位置（`tools/agentdev-gh/` のみ Local 実装へ接続） |
 
-種別判定: `src/common/`・`src/opencode/` 存在かつ `.opencode/` ジャンクションなら `self-hosting`、`.opencode/commands/agentdev/` か `.opencode/skills/agentdev-*/` が存在（link 含む）なら `consumer-with-agentdev`、`.opencode/tools/agentdev-gh/` が `src/common/tools/agentdev-gh/local/` への link なら `consumer-generated`、`.opencode/` があり `agentdev` 名前空間を含まないなら `consumer-local`、いずれでもなければ N/A。
+種別判定: `src/common/`・`src/opencode/` 存在かつ `.opencode/` ジャンクションなら `self-hosting`、`.opencode/commands/agentdev/` か `.agents/skills/agentdev-*/` が存在（link 含む）なら `consumer-with-agentdev`、`.opencode/tools/agentdev-gh/` が `src/common/tools/agentdev-gh/local/` への link なら `consumer-generated`、`.opencode/` があり `agentdev` 名前空間を含まないなら `consumer-local`、いずれでもなければ N/A。
 
 ## リポジトリ種別別 `.opencode/` 意味と配布パッケージ構造
 
 ### 本体リポジトリ（self-hosting）
 
-```
-.opencode/                       → real directory (not junction)
-  commands/agentdev/             → junction → src/common/commands/agentdev/
-  skills/agentdev-*/             → junction → src/common/skills/agentdev-*/ (per skill)
-  tools/agentdev-*/              → junction → src/common/tools/agentdev-*/ (per tool)
-  plugins/agentdev-*/            → junction → src/opencode/plugins/agentdev-*/ (per plugin)
-src/common/                      → 共通原本（commands、skills、tools engine、guards）
-src/opencode/                    → OpenCode 接続領域（plugin/hook 原本、ホスト固有接続）
-```
+| 配置先 | 種別 | 参照先 |
+|--------|------|--------|
+| `.opencode/` | real directory (not junction) | - |
+| `.opencode/commands/agentdev/` | junction | `src/common/commands/agentdev/` |
+| `.opencode/tools/agentdev-*/` | junction (per tool) | `src/common/tools/agentdev-*/` |
+| `.opencode/plugins/agentdev-*/` | junction (per plugin) | `src/opencode/plugins/agentdev-*/` |
+| `.agents/` | real directory (not junction) | - |
+| `.agents/skills/agentdev-*/` | junction (per skill) | `src/common/skills/agentdev-*/` |
+| `.agents/agentdev/common/` | junction | `src/common/` |
+| `.agents/agentdev/{senpi,codex,antigravity}/` | junction (選択したホストのみ) | `src/{senpi,codex,antigravity}/` |
 
-- 原本編集は `src/common/` と `src/opencode/` で実施。`scripts/self-sync.ps1` が各対象を個別ジャンクション管理（`agentdev-*` グロブ動的列挙）
+- 原本は `src/common/`（共通原本。commands、skills、tools engine、guards）と、`src/opencode/`（OpenCode 接続領域。plugin/hook 原本、ホスト固有接続）、`src/senpi/`、`src/codex/`、`src/antigravity/`（各ホストの接続領域。ホスト固有接続の原本）である。原本編集はこれらの領域で実施する。`scripts/self-sync.ps1` が各対象を個別ジャンクション管理（`agentdev-*` グロブ動的列挙。`.agents/skills/agentdev-*` と `.agents/agentdev/{common,senpi,codex,antigravity}` を管理対象に含む)
 - **scripts/ 配下の配布境界**: 配布対象は `*.ts`、`lib/*.ts`、`tests/*.test.ts`、`package.json`、`tsconfig.json`、`bun.lock`、`.gitignore`、`README.md`。除外は `node_modules/`（consumer 側で再生成）。テスト一時フィクスチャ生成先は `os.tmpdir()`
 
 ### Consumer 種別（導入済み・ローカル・ローカル版 link mode）
 
 | 種別 | `.opencode/` 構成 | 備考 |
 |------|------------------|------|
-| `consumer-with-agentdev` | `commands/agentdev/`、`skills/agentdev-*/` は symlink/junction、`{local}` 配下は直接管理 | symlink/junction 推奨。`.agentdev/` が存在 |
+| `consumer-with-agentdev` | `commands/agentdev/` は symlink/junction、配布 skill は `.agents/skills/agentdev-*/` へ symlink/junction、`{local}` 配下は直接管理 | symlink/junction 推奨。`.agentdev/` が存在 |
 | `consumer-local` | `commands/{local}/`、`skills/{local}-*/` のみ | `agentdev` 以外の名前空間（REQ-009-008）。検出時は docs-check（IR-016）が NG 報告 |
-| `consumer-generated` | `commands/agentdev/`・`skills/agentdev-*/` は `src/common/` 配下へ link、`tools/agentdev-gh/` のみ `.../local/` へ link | Plugin ローダーシムは投影成果物として生成し apply が欠落・誤解決を検知して再生成。`commands/`・`skills/`・ひな形は git 管理対象外（REQ-009-008、REQ-009-016）。`.agentdev/issues/` はローカルIssue（REQ-009-026） |
+| `consumer-generated` | `commands/agentdev/` と配布 skill（`.agents/skills/agentdev-*/`）は `src/common/` 配下へ link、`tools/agentdev-gh/` のみ `.../local/` へ link | Plugin ローダーシムは投影成果物として生成し apply が欠落・誤解決を検知して再生成。`commands/`・`skills/`・ひな形は git 管理対象外（REQ-009-008、REQ-009-016）。`.agentdev/issues/` はローカルIssue（REQ-009-026） |
 
 ## プロジェクトローカル命名規則（Project-Local Naming Rules）
 
