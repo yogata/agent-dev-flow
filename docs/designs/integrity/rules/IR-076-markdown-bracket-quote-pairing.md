@@ -2,7 +2,7 @@
 title: "IR-076: markdown-bracket-quote-pairing"
 status: accepted
 created: 2026-12-20
-updated: "2026-12-20"
+updated: "2026-12-26"
 detection_method_class: machine-check
 implementation_path: [src/common/skills/repo-agentdev-integrity/rules/ir-076.ts, src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts]
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts
@@ -16,13 +16,13 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | description | 配布対象 Markdown の本文段落・表セル・見出しについて、括弧と引用符の開き・閉じの対応を検証する。コードブロック内部は対象外とする |
 | severity | strict |
 | category | document-drift |
-| detection_method | `checkBracketPairing`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-076.ts` から呼び出し）。対照単位は段落（空行区切りで結合）・表セル・見出しの独立単位。開き（`（` `(` `「` `『` `【` 等）と閉じをスタックで対照し、閉じのない開き・開きのない閉じ・対応不一致を検出する |
+| detection_method | `checkBracketPairing`（`src/common/skills/repo-agentdev-integrity/rules/distribution-md-core.ts`、`rules/ir-076.ts` から呼び出し）。対照単位は段落（空行区切りで結合）・表セル・見出しの独立単位。開き（`（` `(` `「` `『` `【` 等）と閉じをスタックで対照し、閉じのない開き・開きのない閉じ・対応不一致を検出する。表セルの分割はエスケープ付きパイプ（`\|`）をセル境界としないため、パイプを含む括弧は分割後のセル本文で対照する |
 | affected_artifacts | [src/common/{commands,skills,tools,guards}/**/*.md, src/{opencode,senpi,codex,antigravity}/**/*.md] |
 | related_req | [REQ-010-088] |
 | related_design | [../integrity-rule-catalog.md, ../distribution-boundary.md] |
 | gate_level | full-audit |
-| false_positive_risk | 低。コードブロック内部・箇条書き英字マーカー（`a)` 等）・Issue 参照 `(Refs #N)` 形式（`#` 直後の `)` は対照対象から除外）は対象外。表と見出しは行単位の独立対照のため、複数行跨ぎの誤検出は発生しない |
-| regression_test | `scripts/rules/rules.test.ts` describe `IR-076: markdown-bracket-quote-pairing（REQ-010-088）`。正常系（対応する括弧・英字箇条書き・Issue 参照）・違反系（閉じのない開き・対応不一致）・境界系（表セルと見出しの独立対照）・許容系（コードブロック内）・再現系（全角括弧 + `(Refs #N)` + 箇条書きの複合行）を同一ケースで保持 |
+| false_positive_risk | 低。コードブロック内部・箇条書き英字マーカー（`a)` 等）・Issue 参照 `(Refs #N)` 形式（`#` 直後の `)` は対照対象から除外）は対象外。表と見出しは行単位の独立対照のため、複数行跨ぎの誤検出は発生しない。表セル内のエスケープ付きパイプ（`\|`）はセル境界として扱わないため、パイプを含む括弧を誤検出しない |
+| regression_test | `scripts/rules/rules.test.ts` describe `IR-076: markdown-bracket-quote-pairing（REQ-010-088）`。正常系（対応する括弧・英字箇条書き・Issue 参照）・違反系（閉じのない開き・対応不一致）・境界系（表セルと見出しの独立対照）・許容系（コードブロック内、表セル内のエスケープ付きパイプを含む括弧〔全角・ASCII〕。対照としてエスケープなしの同形入力が違反となることを固定する）・再現系（全角括弧 + `(Refs #N)` + 箇条書きの複合行）を同一ケースで保持 |
 | finding_route | intake |
 | triage_action | 対応する閉じ括弧・閉じ引用符を追記するか、過剰な開き括弧を削除する。例示としての意図的な片側表記はコードブロックへ移動する |
 | last_verified | 2026-12-20 |

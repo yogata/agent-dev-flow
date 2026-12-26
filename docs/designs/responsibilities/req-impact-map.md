@@ -2,7 +2,7 @@
 title: REQ 影響マップ
 status: accepted
 created: 2026-08-20
-updated: "2026-12-15"
+updated: "2026-12-26"
 ---
 
 # REQ 影響マップ
@@ -25,13 +25,14 @@ updated: "2026-12-15"
 | REQ | タイトル | 影響する Rule IDs |
 |-----|---------|------------------|
 | [REQ-001](../../requirements/REQ-001.md) | 文書体系と持続可能な基準構造 | IR-001, IR-024, IR-044 |
-| [REQ-002](../../requirements/REQ-002.md) | 配布成果物の責務境界 | IR-056, IR-058 |
+| [REQ-002](../../requirements/REQ-002.md) | 配布成果物の責務境界 | IR-016, IR-056, IR-058 |
 | [REQ-010](../../requirements/REQ-010.md) | 自己監査コマンド（docs-check） | IR-001, IR-002, IR-007, IR-024, IR-044, IR-058, IR-062, IR-063, IR-064, IR-067, IR-068, IR-070, IR-076, IR-077, IR-078 |
 | [REQ-011](../../requirements/REQ-011.md) | I/O境界と外部連携手段 | IR-053 |
 | [REQ-018](../../requirements/REQ-018.md) | worktree 構造的制約とテスト fallback | IR-068 |
 | [REQ-029](../../requirements/REQ-029.md) | 配布依存境界 | IR-055, IR-059 |
 | [REQ-036](../../requirements/REQ-036.md) | 検出と診断コマンド群（inspect 系） | IR-008, IR-013 |
 | [REQ-051](../../requirements/REQ-051.md) | ガードレール識別体系と機械検査の再編 | IR-063, IR-071 |
+| [REQ-129](../../requirements/REQ-129.md) | 索引類自動生成機構とその生成物の完全除去 | IR-016 |
 
 ## 要件行影響（Requirement-Line Impact）
 
