@@ -10,16 +10,23 @@ import type {
 } from "../engine/types.ts";
 import { loadProjectionManifest } from "./projection-manifest.ts";
 
-function listFilesRecursive(ctx: IntegrityContext, relDir: string): string[] {
+function listFilesRecursive(
+  ctx: IntegrityContext,
+  relDir: string,
+  unmanaged: ReadonlySet<string> | null,
+): string[] {
   const out: string[] = [];
   for (const name of ctx.listDir(relDir)) {
     const child = `${relDir}/${name}`;
     if (ctx.readRaw(child) !== null) {
+      // 管理外 (未追跡かつ ignore 規則に合致) のパスは両側とも比較対象外。
+      // 判定不能 (unmanaged === null) の場合は除外せず全件を比較する。
+      if (unmanaged !== null && unmanaged.has(child)) continue;
       out.push(child);
       continue;
     }
     if (ctx.listDir(child).length > 0) {
-      out.push(...listFilesRecursive(ctx, child));
+      out.push(...listFilesRecursive(ctx, child, unmanaged));
     }
   }
   return out;
@@ -35,8 +42,10 @@ export function compareCopyProjection(
   projectionDir: string,
 ): RuleViolation[] {
   const violations: RuleViolation[] = [];
-  const canonicalFiles = listFilesRecursive(ctx, canonicalDir);
-  const projectionFiles = listFilesRecursive(ctx, projectionDir);
+  // 管理外の問い合わせは原本と copy 投影で 1 回にまとめる (文脈側でキャッシュされる)。
+  const unmanaged = ctx.listUnmanagedPaths();
+  const canonicalFiles = listFilesRecursive(ctx, canonicalDir, unmanaged);
+  const projectionFiles = listFilesRecursive(ctx, projectionDir, unmanaged);
   const canonicalRelSet = new Set(
     canonicalFiles
       .map((f) => f.slice(canonicalDir.length + 1))
@@ -91,7 +100,7 @@ export const ir016: IntegrityRule = {
   title: "Source/projection 整合性",
   description:
     "skill-projection-manifest の copy 投影登録（repo-agentdev-integrity）について、src 側原本と .opencode 投影のファイル集合・内容一致を検査する。",
-  relatedReqs: ["REQ-002-048", "REQ-002-049", "REQ-002-050", "REQ-002-051", "REQ-002-052"],
+  relatedReqs: ["REQ-002-020", "REQ-129-004"],
   targetGlobs: [
     "src/common/skills/repo-agentdev-integrity/**",
     ".opencode/skills/repo-agentdev-integrity/**",

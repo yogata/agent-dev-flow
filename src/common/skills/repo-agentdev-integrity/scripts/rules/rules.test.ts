@@ -36,6 +36,7 @@ class MemoryContext implements IntegrityContext {
   #byPath: Map<string, ParsedFile>;
   #dirs: Set<string>;
   #raw: Map<string, string>;
+  #unmanagedPaths: ReadonlySet<string> | null;
 
   constructor(
     readonly repoRoot: string,
@@ -43,6 +44,7 @@ class MemoryContext implements IntegrityContext {
     readonly changedFiles: readonly string[] = [],
     dirs: readonly string[] = [],
     rawFiles: Record<string, string> = {},
+    unmanagedPaths: ReadonlySet<string> | null = new Set<string>(),
   ) {
     this.#byPath = new Map(
       Object.entries(files).map(([p, content]) => [p, parseParsedFile(p, content)]),
@@ -52,6 +54,7 @@ class MemoryContext implements IntegrityContext {
     for (const [p, content] of Object.entries(files)) {
       this.#raw.set(p, content);
     }
+    this.#unmanagedPaths = unmanagedPaths;
   }
 
   get files(): readonly ParsedFile[] {
@@ -124,6 +127,10 @@ class MemoryContext implements IntegrityContext {
     }
     return [...out];
   }
+
+  listUnmanagedPaths(): ReadonlySet<string> | null {
+    return this.#unmanagedPaths;
+  }
 }
 
 const REQ_MD_OK = `---
@@ -172,6 +179,95 @@ describe("IR-016: source/projection 整合性", () => {
       [],
     );
     expect(ir016.check(ctx)).toEqual([]);
+  });
+
+  test("許容例: 片側のみの node_modules 配下の管理外ファイルは違反 0", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestWithCopy,
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        "src/common/skills/repo-sample/node_modules/lib/index.js": "m\n",
+      },
+      [],
+      [],
+      {},
+      new Set(["src/common/skills/repo-sample/node_modules/lib/index.js"]),
+    );
+    expect(ir016.check(ctx)).toEqual([]);
+  });
+
+  test("許容例: 片側のみの ignore 対象 bun.lock (管理外) は違反 0", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestWithCopy,
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/bun.lock": "lock\n",
+      },
+      [],
+      [],
+      {},
+      new Set([".opencode/skills/repo-sample/bun.lock"]),
+    );
+    expect(ir016.check(ctx)).toEqual([]);
+  });
+
+  test("境界例: 追跡対象の bun.lock の内容が両側で異なる場合は違反", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestWithCopy,
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        "src/common/skills/repo-sample/bun.lock": "lock v1\n",
+        ".opencode/skills/repo-sample/bun.lock": "lock v2\n",
+      },
+      [],
+    );
+    const violations = ir016.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("bun.lock differs between canonical and projection");
+  });
+
+  test("境界例: 未追跡で ignore 規則に合致しないファイルが片側のみの場合は違反", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestWithCopy,
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        "src/common/skills/repo-sample/rules/new-rule.ts": "export const c = 1;\n",
+      },
+      [],
+      [],
+      {},
+      new Set<string>(),
+    );
+    const violations = ir016.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("new-rule.ts exists in source (canonical) but missing from copy projection");
+  });
+
+  test("判定不能の例: 管理外判定が不能な文脈では全件を比較し片側のみの node_modules も違反", () => {
+    const ctx = new MemoryContext(
+      "/repo",
+      {
+        ".opencode/skills/repo-agentdev-integrity/data/skill-projection-manifest.yaml": manifestWithCopy,
+        "src/common/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        ".opencode/skills/repo-sample/engine/types.ts": "export const a = 1;\n",
+        "src/common/skills/repo-sample/node_modules/lib/index.js": "m\n",
+      },
+      [],
+      [],
+      {},
+      null,
+    );
+    const violations = ir016.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("node_modules/lib/index.js exists in source (canonical) but missing from copy projection");
   });
 });
 
@@ -730,6 +826,30 @@ describe("IR-076: markdown-bracket-quote-pairing（REQ-010-088）", () => {
       [note]: "本文は正常（対応済み）。\n\n```\nコード内（未閉じ\n```\n",
     });
     expect(ir076.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 表セル内の escaped な ASCII 縦棒を含む括弧は検出しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "| 手順 | 記法 | 備考 |\n|---|---|---|\n| 1 | [x \\| y](p.md) 形式 | セル内参照 |\n",
+    });
+    expect(ir076.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 表セル内の全角の縦棒を含む括弧は検出しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "| 手順 | 記法 | 備考 |\n|---|---|---|\n| 1 | [x｜y](p.md) 形式 | セル内参照 |\n",
+    });
+    expect(ir076.check(ctx)).toEqual([]);
+  });
+
+  test("対照系: escape のない ASCII 縦棒はセルを分断し不対応の括弧を検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "| 手順 | 記法 | 備考 |\n|---|---|---|\n| 1 | [x | y](p.md) 形式 | セル内参照 |\n",
+    });
+    const violations = ir076.check(ctx);
+    expect(violations.length).toBe(2);
+    expect(violations.some((v) => v.message.includes("閉じのない開き '['"))).toBe(true);
+    expect(violations.some((v) => v.message.includes("開きのない閉じ ']'"))).toBe(true);
   });
 
   test("再現系: 複合行（全角括弧 + (Refs #N) + 箇条書き）の誤検出なし", () => {

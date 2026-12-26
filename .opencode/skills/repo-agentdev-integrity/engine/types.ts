@@ -88,6 +88,13 @@ export interface IntegrityContext {
    * ディレクトリ不在は空配列。投影領域（.opencode/ 等）の列挙もこれ経由で行う。
    */
   listDir(relPath: string): string[];
+  /**
+   * git 管理外（未追跡かつ ignore 規則に合致）の repo ルート相対パス集合。
+   * 判定は git 自身の除外解決に委ね、repo root を cwd として 1 回問い合わせ、
+   * 結果をキャッシュする。判定不能（git 起動不可、git 作業ツリーでない等）は
+   * null を返す。null の場合、呼出し側は除外を行わず全件を扱う。
+   */
+  listUnmanagedPaths(): ReadonlySet<string> | null;
   /** --changed 用の変更ファイル一覧（空配列 = 全量実行）。 */
   readonly changedFiles: readonly string[];
 }

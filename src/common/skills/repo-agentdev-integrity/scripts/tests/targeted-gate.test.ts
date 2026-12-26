@@ -67,6 +67,7 @@ function fakeContext(files: readonly ParsedFile[]): IntegrityContext {
     readRaw: () => null,
     getFilesByGlob: (pattern) => files.filter((f) => globToRegExp(pattern).test(f.path)),
     listDir: () => [],
+    listUnmanagedPaths: () => new Set<string>(),
     changedFiles: files.map((f) => f.path),
   };
 }
