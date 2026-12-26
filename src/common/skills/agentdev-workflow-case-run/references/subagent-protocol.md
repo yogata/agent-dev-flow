@@ -31,7 +31,8 @@ driver 起動プロンプトには以下を明記する:
 
 - **構造化文脈（10意味）の直列化**: 委譲プロンプトの入力内に構造化文脈を直列化して含める。形式は `delegation-prompt-construction.md`「構造化文脈の直列化（委譲時）」に従う。
 - **参照先の目的判別**: 配布物参照の読み取り先は実行目的（正規原本確認、実行時投影確認、双方整合確認）で判別する（ポリシーは `agentdev-workflow-lifecycle` references `reference-resolution.md`「参照先解決ポリシー」）。
-- **worktree 内のジャンクション投影は空**: ジャンクション未伝播のため `.opencode/skills/agentdev-*`、`.opencode/commands/agentdev/` が存在しない（`.opencode/` が空であるのはジャンクション投影に限る。copy 投影 `.opencode/skills/repo-*` は実ディレクトリとして伝播する）。
+- **worktree 内のジャンクション投影は空**: ジャンクション未伝播のため、配布依存境界 Design「配布テキスト成果物の対象モデル」節の領域表の導入形態別の配置先（ジャンクション投影）は worktree 内に存在しない（`.opencode/` が空であるのはジャンクション投影に限る。copy 投影 `.opencode/skills/repo-*` は実ディレクトリとして伝播する）。
+- **link profile は worktree では無効実行**: ジャンクション投影の欠如により、worktree の root を指定した配布依存境界検査の link profile は検査対象 0 件の無効実行になる。worktree で実行した結果を合格判定に使わず、link profile の証拠は Case の merge 後に main の root を指定した実行だけから採る。
 - **投影の編集境界（4点）**: SKILL.md「投影の編集境界（4点）」節を正として、すべての投影を直接編集せず、ジャンクション投影は自己ホスト開発でも編集せず `src/` 配下のみを編集し、copy 投影は原本を変更する Case が同一変更内で写し取り、merge 後の main での同期は逸脱の修復用とする。
 - **同期スクリプト非依存**: `self-sync.ps1`、`install.ps1` を worktree 内で実行してジャンクションを再作成しない。
 - **並列起動時の対象帰属**: 本プロンプトは対象単位の委譲である。
@@ -43,7 +44,7 @@ driver 起動プロンプトの末尾に以下を埋め込む:
 ```
 ## 環境制約（Windows + ジャンクション）
 
-- 本 worktree のジャンクション投影（.opencode/skills/agentdev-*、.opencode/commands/agentdev/）は空です（ジャンクション未伝播）。
+- 本 worktree のジャンクション投影は空です（ジャンクション未伝播）。ジャンクション投影の配置先の列挙は、配布依存境界 Design「配布テキスト成果物の対象モデル」節の領域表を参照してください。
 - source（`src/common/` 配下と `src/opencode/`、`src/senpi/` 配下）を編集してください。ジャンクション投影は自己ホスト開発でも編集しません。
 - copy 投影（.opencode/skills/repo-*）は、原本を変更する Case だけが原本と同一内容を同じ変更内で写し取ります。投影を独自には編集しません。
 - 参照先の読み取りは実行目的（正規原本確認、実行時投影確認、双方整合確認）に応じて判別してください。

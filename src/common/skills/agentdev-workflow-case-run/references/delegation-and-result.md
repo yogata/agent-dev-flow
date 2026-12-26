@@ -21,6 +21,7 @@ SKILL.md の STEP-S4（「制御平面（STEP 一覧）」節）の委譲に含�
 - 委譲の引き渡し: Issue番号、worktree root（相対パス指定）、ブランチ名、PR base（main。rebase・同期基準も main を参照）
 - 実行担当が直接 PR 作成を行い、commit hash・PR URL を委譲 result として返却する（PR URL フォールバック検索は使用しない）
 - 実装方針の形成、adversarial-review 呼出、結果反映は委譲内で実施する。
+- 配布物を変更する委譲では、配布対象外と判定する場合に配布依存境界 Design「配布テキスト成果物の対象モデル」節の領域表で、変更対象のファイルが属する原本の領域と導入形態別の配置先を確認するよう指示する。変更対象が領域表の検査対象の領域に属するとき配布対象とし、対象外と記載された領域と領域表に現れない領域のファイルは配布対象外とする
 
 ### 並列兄弟 branch 実差分交差確認（commit・push 前置）
 
@@ -49,8 +50,9 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 
 ### STEP-S5-1: 配布依存境界の最終変更経路 gate（実装後）
 
-STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当の追加変更を含む）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --root <worktree root> --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、.opencode 側（投影）は同スクリプトに `--root <worktree root> --profile link` を指定して `.opencode/` 投影を検査する。source / link いずれかの profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
-checker 実行記録の欠落検出: 本 gate の合格判定では、PR 本文の品質メトリクス表「checker 実行記録（配布依存境界）」必須行に src 側・.opencode 側の実行結果が記録されていることを確認する。
+STEP-S5-1: result が `completed-pr` の場合、STEP-S6 に進む前に、実装後の実際の worktree HEAD に対して配布依存境界の最終 gate を行う（実装担当の追加変更を含む）。src 側（原本）は `bun run <integrity-skill-root>/trusted-distribution-gate/check_distribution_boundary.ts --root <worktree root> --profile source --json` で現在の worktree（実装後 HEAD）の配布物原本ツリーを検査し、source profile で違反または検査エラーが残存する場合、最終 gate 全体を通過扱いにしない（投影分離原則）。
+link profile は worktree の root では検証できない（ジャンクションが作業ツリーへ伝播しないため）。worktree で実行した link profile の結果は無効実行として記録し、合格判定に使わない。link profile の結果は Case の merge 後に main の root を `--root` に指定して実行したものだけを証拠として採り、記録には root、実行時点の main の commit、実行時刻を含める。ジャンクション投影の再作成は行わない。checker の実行前に配置の実在構成を実測し、adapter-failure（検査対象 0 件を含む）は環境の条件であって Case の違反ではないとして記録し、clean 扱いにしない。root と配置を確認して再実行する。
+checker 実行記録の欠落検出: 本 gate の合格判定では、PR 本文の品質メトリクス表「checker 実行記録（配布依存境界）」必須行に src 側（source profile、worktree HEAD で実行）の実行結果が記録されていることを確認する。.opencode 側（link profile）は Case の merge 後に main の root で親が採取するため、その旨の記録をもって src 側の記録と区別する。
 違反検出時の停止契約（adapter result `blocked` とは区別）: 違反検出時は PR 本文の `## Findings / Capture候補` セクションに `### distribution-boundary` 小見出しで記録し、STEP-S6 へ進まず case-run を停止する。adapter result は `completed-pr` のまま変更せず `blocked` へ上書きしない。停止理由は「配布依存境界 最終 gate 違反（PR 本文記録済み）」と報告し、SSoT は PR 本文とする。
 L2 タイムスタンプ受け渡し: result 状態にかかわらず、STEP-S3・STEP-S4 で計測した L2 タイムスタンプを result に含める。
 
