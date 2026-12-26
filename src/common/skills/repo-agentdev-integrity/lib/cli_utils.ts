@@ -400,7 +400,7 @@ export function info(
  * REQ-047-011: checker 出力への IR ID 包含。
  * 検査関数の戻り値（CheckResult 群）へ、適用した integrity 規則の識別子（IR ID 群）を
  * 一括付与する。既に ir_ids を持つ結果は既存値を優先し、付与対象 IR ID は
- * rules/IR-NNN-*.md の rule_id と一致していなければならない（IR-074 機械検査対象）。
+ * rules/IR-NNN-*.md の rule_id と一致していなければならない。
  * irIds が空配列の場合は結果をそのまま返す（IR 非対応検査の出力形式を変更しない）。
  */
 export function annotateIrIds(

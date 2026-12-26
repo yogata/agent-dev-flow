@@ -4,6 +4,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { execFileSync } from "node:child_process";
 import { parseMinimalYaml } from "../lib/minimal-yaml.ts";
 import type { IntegrityContext, ParsedFile } from "./types.ts";
 
@@ -93,10 +94,16 @@ export function parseParsedFile(relPath: string, rawContent: string): ParsedFile
   };
 }
 
-function shouldSkipDir(relDir: string, name: string): boolean {
+function shouldSkipDir(relPath: string, name: string): boolean {
   if (SKIP_DIR_NAMES.has(name)) return true;
   if (name.startsWith(".")) return true;
-  return SKIP_DIR_PREFIXES.some((p) => relDir === p || relDir.startsWith(`${p}/`));
+  // 除外接頭辞 (末尾の区切りを除く) とディレクトリ自身の相対パスが一致するか、
+  // その配下にあるかで判定する。接頭辞一致はディレクトリ境界を越えない
+  // (.agentdev/integrity は除外するが .agentdev/integrityx は除外しない)。
+  return SKIP_DIR_PREFIXES.some((p) => {
+    const dir = p.endsWith("/") ? p.slice(0, -1) : p;
+    return relPath === dir || relPath.startsWith(`${dir}/`);
+  });
 }
 
 function isScannableFile(name: string): boolean {
@@ -125,7 +132,7 @@ function collectDir(
     const absPath = path.join(absDir, entry.name);
     const relPath = [relDir, entry.name].join("/");
     if (entry.isDirectory()) {
-      if (shouldSkipDir(relDir, entry.name)) continue;
+      if (shouldSkipDir(relPath, entry.name)) continue;
       collectDir(repoRoot, absPath, relPath, acc);
       continue;
     }
@@ -163,9 +170,29 @@ export function globToRegExp(pattern: string): RegExp {
   return new RegExp(`^${out}$`);
 }
 
+/**
+ * git 管理外（未追跡かつ ignore 規則に合致）の repo ルート相対パス集合を
+ * git 自身の除外解決で取得する。問い合わせは repo root を cwd として行い、
+ * 起動時の cwd に依存しない。判定不能（git 起動不可、git 作業ツリーでない等）は
+ * null を返す。
+ */
+function resolveUnmanagedPaths(repoRoot: string): ReadonlySet<string> | null {
+  try {
+    const out = execFileSync(
+      "git",
+      ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"],
+      { cwd: repoRoot, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 },
+    );
+    return new Set(out.split("\0").filter((file) => file.length > 0));
+  } catch {
+    return null;
+  }
+}
+
 class IntegrityContextImpl implements IntegrityContext {
   #byPath: Map<string, ParsedFile>;
   #existsCache: Map<string, boolean>;
+  #unmanagedPaths: ReadonlySet<string> | null | undefined;
 
   constructor(
     readonly repoRoot: string,
@@ -174,6 +201,7 @@ class IntegrityContextImpl implements IntegrityContext {
   ) {
     this.#byPath = new Map(files.map((f) => [f.path, f]));
     this.#existsCache = new Map();
+    this.#unmanagedPaths = undefined;
   }
 
   readFile(relPath: string): ParsedFile | null {
@@ -212,6 +240,11 @@ class IntegrityContextImpl implements IntegrityContext {
     } catch {
       return [];
     }
+  }
+
+  listUnmanagedPaths(): ReadonlySet<string> | null {
+    this.#unmanagedPaths ??= resolveUnmanagedPaths(this.repoRoot);
+    return this.#unmanagedPaths;
   }
 }
 
