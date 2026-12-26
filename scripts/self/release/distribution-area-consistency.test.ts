@@ -16,6 +16,13 @@
 // populations: no filesystem walk, no function execution, no derivation
 // of file lists from any of the three.
 //
+// Each coverage rule matches the record unit of the observed enumeration
+// (installer: a placement record in the installer's record space; checker:
+// quoted string literals of its enumeration tables; manifest: elements of
+// its expectation arrays). A description that merely contains the area's
+// word never satisfies a row on its own — this detection strength is fixed
+// by the synthetic-text test inside this file.
+//
 // Public-entry rows are compared against the checker's scan enumeration
 // and the manifest only (the installer places nothing for that row).
 //
@@ -254,18 +261,6 @@ function leafCore(core: string): string {
   return core.split("/").slice(-1)[0]!;
 }
 
-/** Every contiguous run of the area's segments, joined by slashes. */
-function subsequenceJoins(core: string): string[] {
-  const segs = core.split("/");
-  const out: string[] = [];
-  for (let i = 0; i < segs.length; i++) {
-    for (let j = i + 1; j <= segs.length; j++) {
-      out.push(segs.slice(i, j).join("/"));
-    }
-  }
-  return out;
-}
-
 function covers(areaCore: string, declaredCore: string): boolean {
   return (
     areaCore === declaredCore ||
@@ -328,23 +323,42 @@ beforeAll(() => {
 // Coverage judgments
 // ---------------------------------------------------------------------------
 
-function checkerCoversArea(d: PathRef): boolean {
+function checkerHasQuotedRecord(text: string, record: string): boolean {
+  return text.includes(`"${record}"`);
+}
+
+/** The checker's enumeration records are the quoted string literals of its
+ * enumeration tables (area paths, link placement paths, accepted-entry
+ * parents and prefixes). A quoted-record unit keeps a bare description that
+ * merely contains the same path text from satisfying a row. */
+function checkerCoversAreaIn(text: string, d: PathRef): boolean {
   if (d.wildcardLeaf) {
-    return checkerCodeText.includes(parentOf(d.core)) && checkerCodeText.includes(leafCore(d.core));
+    return (
+      checkerHasQuotedRecord(text, parentOf(d.core)) &&
+      checkerHasQuotedRecord(text, leafCore(d.core))
+    );
   }
-  return checkerCodeText.includes(d.core);
+  return checkerHasQuotedRecord(text, d.core);
+}
+
+function checkerCoversArea(d: PathRef): boolean {
+  return checkerCoversAreaIn(checkerCodeText, d);
 }
 
 function checkerCoversPlacement(p: PathRef): boolean {
-  if (p.wildcardLeaf) {
-    return checkerCodeText.includes(parentOf(p.core)) && checkerCodeText.includes(leafCore(p.core));
-  }
-  return checkerCodeText.includes(p.core);
+  return checkerCoversAreaIn(checkerCodeText, p);
+}
+
+/** The manifest's audit expectations are already read as array-literal
+ * elements; coverage is a segment-boundary prefix relation, so unrelated
+ * descriptions containing the area's word cannot satisfy a row. */
+function manifestCoversAreaIn(prefixes: readonly string[], d: PathRef): boolean {
+  return prefixes.some((p) => covers(d.core, p.replace(/\/+$/, "")));
 }
 
 function manifestCoversArea(row: AreaRow, d: PathRef): boolean {
   if (row.isPublicEntry) return manifestBootstrapPaths.includes(d.core);
-  return manifestRuntimePrefixes.some((p) => covers(d.core, p.replace(/\/+$/, "")));
+  return manifestCoversAreaIn(manifestRuntimePrefixes, d);
 }
 
 function manifestCoversPlacement(row: AreaRow, d: PathRef): boolean {
@@ -355,24 +369,45 @@ function manifestCoversPlacement(row: AreaRow, d: PathRef): boolean {
   });
 }
 
-function installerCoversArea(d: PathRef): boolean {
-  const present = subsequenceJoins(d.core).some((n) => installEnumText.includes(n));
-  if (d.wildcardLeaf) {
-    return present && installEnumText.includes(`${leafCore(d.core)}*`);
+/** The installer records consumer-root-relative placement targets, not
+ * table placements: the leading `.` segment (the consumer root) is not part
+ * of the installer's record space. */
+function stripConsumerRoot(core: string): string {
+  return core.replace(/^\.(?:opencode|agents)\//, "");
+}
+
+/** The installer places src/common subtrees under the whole-tree connection
+ * whose single enumeration record is `agents:agentdev/common`; it never
+ * enumerates those subtrees individually. */
+const WHOLE_TREE_CONNECTION_RECORD = "agents:agentdev/common";
+
+/** The installer's enumeration record units: the whole-tree connection
+ * record, the host connection records (`agents:agentdev/<host>`), static
+ * target records (the full joined target path), and dynamic accepted-entry
+ * records (the parent-joined target plus the accepted leaf pattern). */
+function installerCoversPlacementIn(text: string, p: PathRef): boolean {
+  if (p.core.startsWith(".agents/agentdev/common/")) {
+    return text.includes(WHOLE_TREE_CONNECTION_RECORD);
   }
-  if (present) return true;
-  // src/common subtrees are placed as a whole-tree connection.
-  const segs = d.core.split("/");
-  return segs.length >= 2 && segs[0] === "src" && segs[1] === "common" &&
-    installEnumText.includes("agents:agentdev/common");
+  if (p.wildcardLeaf) {
+    const parentJoined = stripConsumerRoot(parentOf(p.core)) + "/";
+    return text.includes(parentJoined) && text.includes(`${leafCore(p.core)}*`);
+  }
+  const hostConnection = /^\.agents\/agentdev\/([^/]+)$/.exec(p.core);
+  if (hostConnection !== null) {
+    return text.includes(`agents:agentdev/${hostConnection[1]}`);
+  }
+  return text.includes(stripConsumerRoot(p.core));
 }
 
 function installerCoversPlacement(p: PathRef): boolean {
-  const present = subsequenceJoins(p.core).some((n) => installEnumText.includes(n));
-  if (p.wildcardLeaf) {
-    return present && installEnumText.includes(`${leafCore(p.core)}*`);
-  }
-  return present;
+  return installerCoversPlacementIn(installEnumText, p);
+}
+
+/** The installer records placements, not original areas: a row's area is
+ * covered when every placement the row declares has an enumeration record. */
+function installerCoversRow(text: string, row: AreaRow): boolean {
+  return row.placements.every((p) => installerCoversPlacementIn(text, p));
 }
 
 // ---------------------------------------------------------------------------
@@ -425,12 +460,11 @@ describe("distribution area consistency / area table (installer / checker / mani
 
   test("installer の配置列挙が検査対象の各行の領域を含む (公開入口の行は配置しないため比較しない)", () => {
     for (const row of areaRows.filter((r) => r.isTarget && !r.isPublicEntry)) {
-      for (const d of row.originals) {
-        expectTrue(
-          installerCoversArea(d),
-          `installer の配置列挙が行「${row.label}」の原本領域 (${d.core}) を含まない。${DESIGN_HINT}`,
-        );
-      }
+      const areaCores = row.originals.map((d) => d.core).join(", ");
+      expectTrue(
+        installerCoversRow(installEnumText, row),
+        `installer の配置列挙が行「${row.label}」の領域 (${areaCores}) に対応する配置列挙の記録を含まない。${DESIGN_HINT}`,
+      );
     }
   });
 
@@ -485,6 +519,53 @@ describe("distribution area consistency / area table (installer / checker / mani
       !installEnumText.includes("distribution-boundary-fs.ts") &&
         !installEnumText.includes("manifest.ts"),
       `installer の配置列挙が他の実装のモジュールを参照している。${DESIGN_HINT}`,
+    );
+  });
+
+  test("無関係の記述に領域の語があるだけの合成テキストでは含むと判定されない (3 実装の一致規則の検出力)", () => {
+    // Synthetic area names, not real rows of the Design table: the fake area
+    // is absent from every enumeration while unrelated descriptions still
+    // contain the area's word.
+    const fakeArea: PathRef = { core: "src/fake-host-x", wildcardLeaf: false };
+    const fakePlacement: PathRef = {
+      core: ".agents/agentdev/fake-host-x",
+      wildcardLeaf: false,
+    };
+
+    const installFakeText = [
+      "if ($SelectedHosts -contains 'fake-host-x') { Write-Host 'fake-host-x' }",
+      "agents:agentdev/common",
+    ].join("\n");
+    expectTrue(
+      !installerCoversPlacementIn(installFakeText, fakePlacement),
+      `installer の一致規則が、領域の語を含む無関係の記述を配置記録と誤判定した。${DESIGN_HINT}`,
+    );
+    expectTrue(
+      installerCoversPlacementIn("$targets.Add('agents:agentdev/fake-host-x')", fakePlacement),
+      `installer の一致規則が、配置記録の結合記述を検出できない。${DESIGN_HINT}`,
+    );
+
+    const checkerFakeText = [
+      'const UNRELATED = "src/fake-host-x-note";',
+      'const AREA_ID = "fake-host-x";',
+    ].join("\n");
+    expectTrue(
+      !checkerCoversAreaIn(checkerFakeText, fakeArea),
+      `checker の一致規則が、領域の語を含む無関係の記述を走査列挙の記述と誤判定した。${DESIGN_HINT}`,
+    );
+    expectTrue(
+      checkerCoversAreaIn('const CONNECTION_DIRS = ["src/fake-host-x"];', fakeArea),
+      `checker の一致規則が、走査列挙の記述を検出できない。${DESIGN_HINT}`,
+    );
+
+    const manifestFakePrefixes = ["src/fake-host-x-note/"];
+    expectTrue(
+      !manifestCoversAreaIn(manifestFakePrefixes, fakeArea),
+      `manifest の一致規則が、領域の語を含む無関係の要素を監査期待値と誤判定した。${DESIGN_HINT}`,
+    );
+    expectTrue(
+      manifestCoversAreaIn(["src/fake-host-x/"], fakeArea),
+      `manifest の一致規則が、監査期待値の要素を検出できない。${DESIGN_HINT}`,
     );
   });
 
