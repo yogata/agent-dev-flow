@@ -566,11 +566,11 @@ describe("launcher / TS-002-d distribution-set audit", () => {
     });
     const manifests = {
       source: { projection: "source" as const, entries: [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
-      link: { projection: "link" as const, entries: [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
+      link: { projection: "link" as const, entries: [mk(".agents/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
     };
     const scanned = {
       "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64)), mk("src/common/tools/agentdev-x/extra.ts", "c".repeat(64))],
-      "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "b".repeat(64))],
+      "link": [mk(".agents/skills/agentdev-x/SKILL.md", "b".repeat(64))],
     };
     const audit = auditDistributionSet(manifests, scanned);
     expect(audit).not.toBeNull();
@@ -583,7 +583,7 @@ describe("launcher / TS-002-d distribution-set audit", () => {
       manifests,
       {
         "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))],
-        "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))],
+        "link": [mk(".agents/skills/agentdev-x/SKILL.md", "a".repeat(64))],
       },
     );
     expect(cleanAudit).toBeNull();
