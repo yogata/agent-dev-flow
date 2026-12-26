@@ -18,6 +18,7 @@ status: inbox
 - **再発条件**: 終了判定記録の作成後に Issue へコメントを投稿してから issue_close を実行するとき。
 - **予防策候補**: agentdev-workflow-case-close の SKILL.md と references/close-acceptance-evidence.md の手順に「コメントの投稿も revision を進めるため、完了記録コメントの投稿後に機械工程を実行する」ことを明記する。
 - **手順の順序からの逸脱 (親の記録)**: SKILL.md は issue_close の前に `close_mechanical_steps.ts` の `isCloseOperationPermitted` の確認を求める。この判定は CLI の出力に含まれず、報告 JSON を引数にした関数の評価で得る。#4523 と #4522 では close 前に明示的に評価せず、close 後の 2026-12-26 12:39 JST に保存した報告に対して評価して permitted true を確認した (両 Issue の完了記録コメントに追記した)。判定が出力に含まれないため確認を忘れる余地がある。CLI の --json 出力に isCloseOperationPermitted の結果を含めることを検討する。
+- **適用確認 (Root Case #4518、2026-12-26)**: Root Case #4518 の case-close では、最終本文の書き込み → 完了記録コメントの投稿 → 本文の再読取 → 機械工程 → 書き込みを挟まず close、の順序を最初から適用した。`isCloseOperationPermitted` は機械工程の報告の出力直後に評価して permitted true を確認し、close まで Issue への書き込みを挟まなかった。機械工程の失敗 2 回は入力の組み立ての誤りであり (learning `2026-12-26-case-close-4518-verify-generated-mechanical-input-before-heavy-run`)、失敗のたびに本記録へ追記してから本文を再読取し、対象版を更新して再実行した。機械工程の結果と close は完了記録コメントの投稿後に生じるため、コメントは close 後に最終更新が 1 回必要になる。
 - **想定反映先**: `agentdev-workflow-case-close` skill の SKILL.md、references/close-acceptance-evidence.md、scripts/src/close_mechanical_steps.ts
 - **関連**: なし
 - **タグ**: `#case-close` `#issue_close` `#revision` `#close-acceptance`
