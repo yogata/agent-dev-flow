@@ -37,7 +37,7 @@ commit 前の current branch 確認: main への永続化を含む commit 直前
 
 前置確認: checker 起動前に `ls .opencode/skills/` で worktree 内の `.opencode/` 実在構成を確認。
 
-junction 系 skill scripts を用いる skip 不可の読取系 check は、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行し検査対象だけを worktree へ向ける（worktree 内からの直接実行は junction 未伝播で Module not found）。
+junction 系 skill scripts を用いる skip 不可の読取系 check は、main root 実体から `--root <worktree root>` 指定（必要に応じ `--files` 併用）で実行し検査対象だけを worktree へ向ける。worktree 内からの直接実行ができない成因には、`.agents/skills/` 等 junction の未伝播に加えて、`node_modules` の未伝播による依存の未伝播があり、いずれかまたは両方で Module not found 等の依存解決失敗が発生する（依存の未伝播の詳細と worktree 側での依存整備は [worktree-bun-test-environment.md](worktree-bun-test-environment.md) を参照）。検査対象を `--root` で向けられない script（作業ツリーを `--input` で受け取って作業ツリーへ書き込む機械工程 script など）は、worktree 側で依存を整備してから worktree 内で起動する。
 
 1. host repo root を cwd として `bun <path>` 形式で起動する
 2. 検査対象の worktree root を `--root` で指定する（絶対パス推奨）
@@ -79,9 +79,10 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 
 ### remove 前退避ファイル掃除
 
-`git worktree remove` の実行前に、確定済みの設計「一時資材の 3 層と一時ファイルの回収」節の回収の対象（3 種類）を列挙し削除する（明示パス指定。junction は node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない）:
+`git worktree remove` の実行前に、確定済みの設計「一時資材の 3 層と一時ファイルの回収」節の回収の対象（3 種類）を列挙し削除する（明示パス指定。削除の手段は、junction のエントリは node fs.rmdirSync でエントリのみ削除し参照先 `node_modules` は破壊しない、git 管理外のディレクトリの実体の再帰削除は node fs.rmSync（recursive）で行う）:
 
-- 作業ツリーのルートがメイン repo root と異なる場合の、作業ツリーの `.agentdev/tmp/` 配下の資材と依存整備物（`node_modules`・`vendor/` 等の gitignore 対象の整備実体）。作業ツリーのルートがメイン repo root と同じ場合は対象としない
+- 作業ツリーのルートがメイン repo root と異なる場合の、作業ツリーの `.agentdev/tmp/` 配下の資材。作業ツリーのルートがメイン repo root と同じ場合は対象としない
+- 依存整備の結果生じた git 管理外の整備実体と junction のエントリ。整備の記録（環境ラベル）に基づき、整備したすべてのディレクトリ（原本側と copy 投影側の双方を整備した場合は双方）について、`bun install` で作成した `node_modules` の実体、ignore 対象の `bun.lock`、main 側の `node_modules` への junction のエントリを掃除の対象とする。追跡済みの `bun.lock` は削除対象にしない
 - メイン repo root の `.agentdev/tmp/` 配下で、ディレクトリ名が当該 Case の Issue 番号に基づく名前（`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか）のディレクトリ。Epic の番号を名前に持つディレクトリの寿命は Epic の終了までであり、中間 Wave では削除しない
 - 終了判定記録（`.agentdev/close-acceptance/issue-{NNNN}.json`）
 
@@ -95,6 +96,8 @@ gh 書込み guard のブロック事例と標準検証構成: 読取のみを�
 git worktree remove ".worktrees/{N}-{type}"
 ```
 
+remove が終了コード 0 で完了した後は、作業ツリーのディレクトリが存在しないことを確認する。終了コード 0 の後に残存するのは gitignore 対象のパスに作られた junction のエントリとその親ディレクトリである（junction の参照先は生存している）。残存の掃除は、junction のエントリを再帰なしで削除してから（node fs.rmdirSync）ディレクトリを削除する（node fs.rmSync、recursive）。junction を通じて参照先を再帰削除しない。この手順は remove が終了コード 0 で完了した場合にだけ適用し、0 以外で終わった場合は適用せず、現行の失敗経路（「掃除してから再試行」、Permission denied 時の待機と再試行、全経路失敗後のフォールバック）に従う。
+
 - 削除セッションの `workdir` が削除対象を指す場合はリポジトリルートへ変更してから削除する。解放不能な他セッションがある場合は物理削除を断念し、`git worktree list` 消滅とローカルブランチ削除で削除完了を判定する
 - Permission denied 時のみ待機を挟みリトライする（リトライ前に追跡済みファイルの変更があれば `git checkout .` で復元）。上限到達時は警告して停止
 
@@ -105,6 +108,6 @@ git branch -d "{type}/issue-{N}"
 
 `prune` は無効な worktree 管理情報のみを削除する。全経路失敗後のフォールバックは [worktree-remove-fallbacks.md](worktree-remove-fallbacks.md)。
 
-squash merge 後の条件付き `-D` 許可: PR が `state: MERGED` かつ squash merge 済みの判定済みが条件。単一コミット構成は `git cherry origin/main {branch}` 出力が空で済みと判定、複数コミット構成は `git log --oneline origin/main..{branch}` の範囲限定確認と `git diff origin/main {branch}` が空の双方で判定。不満足時は `-D` 実行せず警告して停止。
+squash merge 後の条件付き `-D` 許可: PR が `state: MERGED` かつ squash merge 済みの判定済みが条件。単一コミット構成は `git cherry origin/main {branch}` の出力に `+` で始まる行がないことで判定する。行頭が `-` の行は upstream に同等コミットがあることを表すため統合済みとして扱う（squash merge 済みの単一コミットは `-` 行として現れるため、出力が空であることは要求しない）。複数コミット構成は `git log --oneline origin/main..{branch}` の範囲限定確認と `git diff origin/main {branch}` が空の双方で判定。不満足時は `-D` 実行せず警告して停止。
 
 

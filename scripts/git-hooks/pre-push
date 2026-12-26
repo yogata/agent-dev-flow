@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# ADF-COVERS(implementation): REQ-122-009, REQ-122-015
 # pre-push — 既存の正規決定論的チェッカーを呼ぶだけの薄いラッパー（agent-dev-flow 専用・配布物外）。
 # フック側に独自のしきい値判定・ファイルサイズ計算・非同期キューの滞留監視ロジックは持たない。
 # REPO_ROOT は git rev-parse --show-toplevel 起点（worktree 環境対応）。

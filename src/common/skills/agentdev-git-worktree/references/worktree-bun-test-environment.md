@@ -2,7 +2,8 @@
 
 ## bun test 実行の環境前提
 
-worktree は独立した working tree のため gitignore 対象の `node_modules` は未伝播である。bun test・tsc 型検証の実行前に依存整備を前置する（未実施時は依存解決失敗で fail）。
+worktree は独立した working tree のため gitignore 対象の `node_modules` は未伝播である。bun test・tsc 型検証に加え、worktree から起動する script が runtime の依存（package.json の `dependencies`）を宣言する package に届く場合（作業ツリーを `--input` で受け取って作業ツリーへ書き込む機械工程 script を含む）も、実行前に依存整備を前置する（未実施時は依存解決失敗で fail）。
+成因: 依存は import した module の位置から順に上位の `node_modules` を探索して解決され（`bun run --cwd` の `.bin` 解析と同じ）、worktree へは `node_modules` が伝播しないためである。整備の対象は、起動する script が import または子プロセスで到達する module のうち、`dependencies` を宣言する package に属するものが解決する package の `node_modules` である。`devDependencies` だけの package は script の起動には不要であり（bun は TypeScript を型検査なしで実行する）、bun test や tsc 型検証の規則は次の対象ディレクトリ集合のとおり別に定める。
 フル suite の実行形態（3 cwd 分割・`./` prefix・環境ラベル）の正規形は `agentdev-quality-gates`（QG-4 正規形）が所有する。
 
 - **対象ディレクトリ集合**: Project Extensions の scripts ディレクトリ（source 側ツリー配下）と整合性検査 skill の scripts ディレクトリ（配置先配下の worktree 実体。`typescript`・`@types/bun`・`@types/node` の依存解決）の両方。片方のみの整備では未整備側が依存解決失敗で fail する
@@ -15,7 +16,7 @@ worktree は独立した working tree のため gitignore 対象の `node_module
 1. main 側の当該 scripts ディレクトリ配下の `node_modules` への junction を worktree 側に作成する（検証後に junction エントリのみ削除し参照先 `node_modules` は破壊しない）
 2. worktree の当該 skill ディレクトリで `bun install` を実行する
 
-junction 作成は node fs.symlinkSync（junction 型、target・dest とも絶対パス指定、main root で実行）、削除は node fs.rmdirSync（junction エントリのみ）で行う。
+junction 作成は node fs.symlinkSync（junction 型、target・dest とも絶対パス指定、main root で実行）、削除は node fs.rmdirSync（junction エントリのみ）で行う。git 管理外の整備実体（`bun install` で作成した `node_modules` の実体など）の再帰削除は node fs.rmSync（recursive）で行う。
 
 処理系差の注意:
 
