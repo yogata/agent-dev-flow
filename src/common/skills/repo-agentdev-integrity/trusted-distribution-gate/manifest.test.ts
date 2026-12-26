@@ -16,6 +16,8 @@ import {
   isRequiredRuntimePath,
   isRequiredBootstrapPath,
   classifySourceSubset,
+  mapRuntimeToLinkPath,
+  RUNTIME_PREFIXES,
   type ManifestEntryInput,
 } from "./manifest.ts";
 import { manifestEntryEquals, diffManifests } from "./manifest-diff.ts";
@@ -33,14 +35,20 @@ describe("manifest / isRequiredRuntimePath", () => {
     expect(isRequiredRuntimePath("src/common/skills/agentdev-foo/SKILL.md")).toBe(true);
     expect(isRequiredRuntimePath("src/common/skills/agentdev-bar/references/x.md")).toBe(true);
   });
-  test("accepts skills/japanese-tech-writing/**", () => {
-    expect(isRequiredRuntimePath("src/common/skills/japanese-tech-writing/SKILL.md")).toBe(true);
+  test("rejects the repo-local skill area under skills/", () => {
+    expect(isRequiredRuntimePath("src/common/skills/repo-agentdev-integrity/SKILL.md")).toBe(false);
   });
   test("accepts tools/agentdev-*/** and plugins/agentdev-*/** (REQ-052 distribution kinds)", () => {
     expect(isRequiredRuntimePath("src/common/tools/agentdev-gh/index.ts")).toBe(true);
     expect(isRequiredRuntimePath("src/common/tools/agentdev-gh/tests/engine-fail-closed.test.ts")).toBe(true);
     expect(isRequiredRuntimePath("src/opencode/plugins/agentdev-gh-write-guard/plugin.ts")).toBe(true);
     expect(isRequiredRuntimePath("src/opencode/plugins/agentdev-gh-write-guard/lib/guard-config.ts")).toBe(true);
+  });
+  test("accepts the guard area and the host connection areas", () => {
+    expect(isRequiredRuntimePath("src/common/guards/gh-write/guard.ts")).toBe(true);
+    expect(isRequiredRuntimePath("src/senpi/skill-discovery/discovery.ts")).toBe(true);
+    expect(isRequiredRuntimePath("src/codex/commands/agentdev/req-define.md")).toBe(true);
+    expect(isRequiredRuntimePath("src/antigravity/skills/agentdev-x/SKILL.md")).toBe(true);
   });
   test("rejects unrelated commands", () => {
     expect(isRequiredRuntimePath("src/opencode/commands/repo/x.md")).toBe(false);
@@ -64,11 +72,12 @@ describe("manifest / isRequiredRuntimePath", () => {
 });
 
 describe("manifest / isRequiredBootstrapPath", () => {
-  test("accepts the public entry and its runtime dependency modules (REQ-050-011)", () => {
+  test("accepts the public entry, its runtime dependency modules, and the version marker", () => {
     expect(isRequiredBootstrapPath("scripts/install.ps1")).toBe(true);
     expect(isRequiredBootstrapPath("scripts/consumer/common.ps1")).toBe(true);
     expect(isRequiredBootstrapPath("scripts/consumer/install-sync-common.ps1")).toBe(true);
     expect(isRequiredBootstrapPath("scripts/consumer/distribution-exclusion.ps1")).toBe(true);
+    expect(isRequiredBootstrapPath("src/common/VERSION")).toBe(true);
   });
   test("rejects unrelated scripts", () => {
     expect(isRequiredBootstrapPath("scripts/self/release/trusted-distribution-gate.ps1")).toBe(false);
@@ -77,15 +86,20 @@ describe("manifest / isRequiredBootstrapPath", () => {
 });
 
 describe("manifest / classifySourceSubset", () => {
-  test("runtime for src/opencode/** paths", () => {
+  test("runtime for area-table original area paths", () => {
     expect(classifySourceSubset("src/common/commands/agentdev/x.md")).toBe("runtime");
     expect(classifySourceSubset("src/common/skills/agentdev-foo/SKILL.md")).toBe("runtime");
+    expect(classifySourceSubset("src/common/guards/gh-write/guard.ts")).toBe("runtime");
+    expect(classifySourceSubset("src/senpi/x.ts")).toBe("runtime");
+    expect(classifySourceSubset("src/codex/x.md")).toBe("runtime");
+    expect(classifySourceSubset("src/antigravity/x.md")).toBe("runtime");
   });
-  test("bootstrap for the public entry and its dependency modules", () => {
+  test("bootstrap for the public entry, its dependency modules, and the version marker", () => {
     expect(classifySourceSubset("scripts/install.ps1")).toBe("bootstrap");
     expect(classifySourceSubset("scripts/consumer/common.ps1")).toBe("bootstrap");
     expect(classifySourceSubset("scripts/consumer/install-sync-common.ps1")).toBe("bootstrap");
     expect(classifySourceSubset("scripts/consumer/distribution-exclusion.ps1")).toBe("bootstrap");
+    expect(classifySourceSubset("src/common/VERSION")).toBe("bootstrap");
   });
   test("null for unrelated paths", () => {
     expect(classifySourceSubset("docs/specs/foo.md")).toBeNull();
@@ -99,11 +113,15 @@ describe("manifest / buildSourceManifest", () => {
     const inputs: ManifestEntryInput[] = [
       entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
       entry("src/common/skills/agentdev-foo/SKILL.md", "b".repeat(64), 20),
-      entry("src/common/skills/japanese-tech-writing/SKILL.md", "c".repeat(64), 30),
+      entry("src/common/guards/gh-write/guard.ts", "2".repeat(64), 35),
+      entry("src/senpi/skill-discovery/discovery.ts", "3".repeat(64), 36),
+      entry("src/codex/commands/agentdev/req-define.md", "4".repeat(64), 37),
+      entry("src/antigravity/skills/agentdev-x/SKILL.md", "5".repeat(64), 38),
       entry("scripts/install.ps1", "d".repeat(64), 40),
       entry("scripts/consumer/common.ps1", "e".repeat(64), 50),
       entry("scripts/consumer/install-sync-common.ps1", "0".repeat(64), 55),
       entry("scripts/consumer/distribution-exclusion.ps1", "1".repeat(64), 56),
+      entry("src/common/VERSION", "6".repeat(64), 57),
       entry("README.md", "f".repeat(64), 60),
     ];
     const m = buildSourceManifest(inputs);
@@ -113,9 +131,13 @@ describe("manifest / buildSourceManifest", () => {
       "scripts/consumer/distribution-exclusion.ps1",
       "scripts/consumer/install-sync-common.ps1",
       "scripts/install.ps1",
+      "src/antigravity/skills/agentdev-x/SKILL.md",
+      "src/codex/commands/agentdev/req-define.md",
+      "src/common/VERSION",
       "src/common/commands/agentdev/case-run.md",
+      "src/common/guards/gh-write/guard.ts",
       "src/common/skills/agentdev-foo/SKILL.md",
-      "src/common/skills/japanese-tech-writing/SKILL.md",
+      "src/senpi/skill-discovery/discovery.ts",
     ]);
   });
 
@@ -124,14 +146,14 @@ describe("manifest / buildSourceManifest", () => {
   });
 
   // 空経路の fail-closed（loadAndClassify の blobs が空で届いた場合）:
-  // runtime エントリのみで必須 bootstrap スクリプトが欠ける候補ツリーは
-  // "missing required bootstrap script" で拒否され、空の source manifest
+  // runtime エントリのみで必須 bootstrap パスが欠ける候補ツリーは
+  // "missing required bootstrap path" で拒否され、空の source manifest
   // が黙って成立する経路を残さない。
-  test("rejects when required bootstrap scripts are missing (empty-path guard)", () => {
+  test("rejects when required bootstrap paths are missing (empty-path guard)", () => {
     const runtimeOnly: ManifestEntryInput[] = [
       entry("src/common/skills/agentdev-foo/SKILL.md", "a".repeat(64), 20),
     ];
-    expect(() => buildSourceManifest(runtimeOnly)).toThrow(/missing required bootstrap script/);
+    expect(() => buildSourceManifest(runtimeOnly)).toThrow(/missing required bootstrap path/);
   });
 
   test("rejects invalid sha256", () => {
@@ -143,20 +165,26 @@ describe("manifest / buildSourceManifest", () => {
 });
 
 describe("manifest / buildLinkManifest", () => {
-  test("maps source runtime entries to .opencode/** with identical digests", () => {
+  test("maps source runtime entries to the area-table placements with identical digests", () => {
     const runtime = [
       entry("src/common/commands/agentdev/case-run.md", "a".repeat(64), 10),
       entry("src/common/skills/agentdev-foo/SKILL.md", "b".repeat(64), 20),
-      entry("src/common/skills/japanese-tech-writing/SKILL.md", "c".repeat(64), 30),
       entry("src/common/tools/agentdev-gh/index.ts", "0".repeat(64), 15),
+      entry("src/common/guards/gh-write/guard.ts", "2".repeat(64), 16),
       entry("src/opencode/plugins/agentdev-gh-write-guard/plugin.ts", "1".repeat(64), 25),
+      entry("src/senpi/skill-discovery/discovery.ts", "3".repeat(64), 26),
+      entry("src/codex/commands/agentdev/req-define.md", "4".repeat(64), 27),
+      entry("src/antigravity/skills/agentdev-x/SKILL.md", "5".repeat(64), 28),
     ];
     const m = buildLinkManifest(runtime);
     expect(m.entries.map((e) => e.path).sort()).toEqual([
+      ".agents/agentdev/antigravity/skills/agentdev-x/SKILL.md",
+      ".agents/agentdev/codex/commands/agentdev/req-define.md",
+      ".agents/agentdev/common/guards/gh-write/guard.ts",
+      ".agents/agentdev/senpi/skill-discovery/discovery.ts",
+      ".agents/skills/agentdev-foo/SKILL.md",
       ".opencode/commands/agentdev/case-run.md",
       ".opencode/plugins/agentdev-gh-write-guard/plugin.ts",
-      ".opencode/skills/agentdev-foo/SKILL.md",
-      ".opencode/skills/japanese-tech-writing/SKILL.md",
       ".opencode/tools/agentdev-gh/index.ts",
     ]);
     // Identical digests required.
@@ -167,11 +195,48 @@ describe("manifest / buildLinkManifest", () => {
   });
 
   // 空経路の fail-closed: bootstrap エントリのみで runtime が空の候補ツリーは
-  // source manifest としては成立するが、link（runtime の .opencode 写像）が
+  // source manifest としては成立するが、link（runtime の配置写像）が
   // "zero target entries" で拒否され、空の link manifest が黙って成立する
   // 経路を残さない。
   test("rejects zero target entries (runtime-empty candidate tree)", () => {
     expect(() => buildLinkManifest([])).toThrow(/zero target entries/);
+  });
+});
+
+describe("manifest / placement mapping coverage (source prefix per mapping)", () => {
+  test("every runtime prefix maps to a placement path", () => {
+    const samples: readonly [string, string][] = [
+      ["src/common/commands/agentdev/x.md", ".opencode/commands/agentdev/x.md"],
+      ["src/common/skills/agentdev-foo/SKILL.md", ".agents/skills/agentdev-foo/SKILL.md"],
+      ["src/common/tools/agentdev-gh/index.ts", ".opencode/tools/agentdev-gh/index.ts"],
+      ["src/common/guards/gh-write/guard.ts", ".agents/agentdev/common/guards/gh-write/guard.ts"],
+      ["src/opencode/plugins/agentdev-gh-write-guard/plugin.ts", ".opencode/plugins/agentdev-gh-write-guard/plugin.ts"],
+      ["src/senpi/discovery.ts", ".agents/agentdev/senpi/discovery.ts"],
+      ["src/codex/req-define.md", ".agents/agentdev/codex/req-define.md"],
+      ["src/antigravity/x.md", ".agents/agentdev/antigravity/x.md"],
+    ];
+    for (const [runtimePath, expected] of samples) {
+      expect(mapRuntimeToLinkPath(runtimePath)).toBe(expected);
+    }
+  });
+
+  test("each exported source runtime prefix resolves through the placement mapping (drift guard)", () => {
+    expect(RUNTIME_PREFIXES.length).toBeGreaterThan(0);
+    for (const prefix of RUNTIME_PREFIXES) {
+      const sample = prefix.endsWith("/") ? `${prefix}sample-entry.md` : `${prefix}sample/skill.md`;
+      expect(() => mapRuntimeToLinkPath(sample)).not.toThrow();
+    }
+  });
+
+  test("a runtime path with no placement mapping fails the manifest build (never maps silently)", () => {
+    expect(() => mapRuntimeToLinkPath("scripts/install.ps1")).toThrow(/not a runtime path/);
+    expect(() => buildLinkManifest([entry("scripts/install.ps1", "a".repeat(64), 1)])).toThrow(/not a runtime path/);
+    expect(() => mapRuntimeToLinkPath("src/common/README.md")).toThrow(/not a runtime path/);
+  });
+
+  test("bootstrap paths are excluded from the link projection", () => {
+    expect(isRequiredRuntimePath("src/common/VERSION")).toBe(false);
+    expect(classifySourceSubset("src/common/VERSION")).toBe("bootstrap");
   });
 });
 

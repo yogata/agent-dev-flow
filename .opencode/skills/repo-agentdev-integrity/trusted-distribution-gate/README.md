@@ -22,6 +22,7 @@ bun run check_distribution_boundary.ts --root <path> [--profile P] [--json]
 ```
 
 - `--root` は検査対象 root の必須指定である。指定がない場合、値が空文字列の場合、定義していないフラグ（`--help` を含む）を含む場合、位置引数を含む場合は、検査を実行せず終了コード 2 で停止する。標準 API が受理する `--root=<path>` 等の形式は公開仕様として保証しない
+- `--root` の指定と走査で得た実パスは同じ規則で正規化して比較する（出典: 配布依存境界 Design「最終 gate の契約」節）。両辺を実絶対パスへ解決し（junction を解決する）、区切りを統一し、Windows では全ての成分の大文字小文字を区別せず比較し、POSIX では区別する。root の表記（絶対パス、任意の成分の大文字小文字の違い、末尾の区切り、相対パス、区切り文字）によって検査対象と結果が変わらない
 - `--profile` の値域は `source` | `link`（配布集合の収集ラベルへの写像は checker CLI 冒頭の契約コメントと配布依存境界 Design「projection の分離」節を出典とする）。release projection は本 gate が候補 Git OID から直接検査し、producer は配布アーカイブを生成・管理しないため archive 系 profile は存在しない
 - 最終 gate の実行は `check_distribution_boundary --root <worktree root> --profile source 等` の形で行う（出典: 配布依存境界 Design「最終 gate の契約」節）
 
@@ -35,7 +36,15 @@ pipeline 実行の前提（main root・Windows）: 検証は本体リポジト�
 
 ### 配布依存境界 checker の終了コード
 
-`exit 0` は合格、`exit 1` は違反検出、`exit 2` は検査エラー（検査不能）である。検査エラーを合格として扱わない（出典: [check_distribution_boundary_cli.ts](check_distribution_boundary_cli.ts) 冒頭契約コメント「exit codes: 0 ok, 1 violation, 2 error」）。
+配布依存境界 Design「最終 gate の契約」節を出典とする。
+
+| 終了コード | 意味 |
+|---|---|
+| 0 | 合格 |
+| 1 | 違反検出、または無効実行（adapter-failure: `out-of-area-junction:` / `broken-junction:` / `unreadable-directory:` / `missing-original-area:` / `zero-targets:`。検査を正当に実行できていない無効実行であり、違反と区別して報告される。呼出し側は matched の接頭辞で無効実行を判別し、root と配置を確認して再実行する） |
+| 2 | 引数の契約違反と rules の起動失敗に限る |
+
+検査エラーを合格として扱わない。`zero-targets:` は検査対象が 0 件に解決された場合の無効実行であり、合格とも違反検出とも扱わない。除外規則で全件が除かれた場合は unclassified の検出（category は `unclassified-entry`、matched は `[zero-targets:<projection>`）として報告される。呼出し側は matched の `zero-targets:` の部分一致で両形式を無効実行として判別する。
 
 ### Stage A trust-root gate の終了コード
 

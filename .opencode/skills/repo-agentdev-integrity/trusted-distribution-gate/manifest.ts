@@ -3,22 +3,24 @@
 // Two canonical projections per the distribution boundary Design
 // "projection の分離" (source / link / release):
 //
-//   source           — every tracked regular file under
-//                      src/common/commands/agentdev/**,
-//                      src/common/skills/agentdev-*/**,
-//                      src/common/skills/japanese-tech-writing/**,
-//                      src/common/tools/agentdev-*/**,
-//                      src/opencode/plugins/agentdev-/**
+//   source           — every tracked regular file under the audit
+//                      expectation prefixes below, i.e. the area-table
+//                      original areas (配布依存境界 Design「配布テキスト成果物
+//                      の対象モデル」節: 共通 command、共通 skill (agentdev-*)、
+//                      共通 tool、guard、OpenCode 接続 plugin、ホスト接続領域
+//                      src/senpi・src/codex・src/antigravity)
 //                      (including tests, fixtures, README, package.json,
 //                      tsconfig, lockfiles, and metadata — none excluded)
 //                      PLUS the trusted consumer bootstrap entry
-//                      scripts/install.ps1 and its runtime dependency
-//                      module scripts/consumer/common.ps1 (REQ-050-011:
-//                      the public entry and its execution dependency set
-//                      must be fully represented in the manifest).
+//                      scripts/install.ps1, its runtime dependency modules
+//                      under scripts/consumer/, and the distribution version
+//                      marker src/common/VERSION (the public entry and its
+//                      execution dependency set must be fully represented
+//                      in the manifest).
 //
-//   link             — deterministic .opencode/** mapping of source-runtime
-//                      with identical blob digests.
+//   link             — deterministic placement mapping of source-runtime
+//                      onto the area table's placement paths with identical
+//                      blob digests.
 //
 // The release projection is the publicized tag/commit Git tree; the trusted
 // gate inspects it directly from the candidate OID. The producer generates
@@ -61,23 +63,29 @@ export interface ManifestEntryInput {
 //   - what must be protected against tampering (protected-paths.ts)
 // ---------------------------------------------------------------------------
 
-const RUNTIME_PREFIXES: readonly string[] = [
+export const RUNTIME_PREFIXES: readonly string[] = [
   "src/common/commands/agentdev/",
   "src/common/skills/agentdev-",
-  "src/common/skills/japanese-tech-writing/",
   "src/common/tools/agentdev-",
+  "src/common/guards/",
   "src/opencode/plugins/agentdev-",
+  "src/senpi/",
+  "src/codex/",
+  "src/antigravity/",
 ];
 
 const BOOTSTRAP_PATHS: readonly string[] = [
   "scripts/install.ps1",
   "scripts/consumer/common.ps1",
   // Runtime dependency modules of the checkout consumer entry
-  // (REQ-050-011: the entry's execution dependency set must be fully
-  // represented). Independently maintained audit expectation - the shared
+  // (the entry's execution dependency set must be fully represented).
+  // Independently maintained audit expectation - the shared
   // judgment module and the distribution exclusion canon.
   "scripts/consumer/install-sync-common.ps1",
   "scripts/consumer/distribution-exclusion.ps1",
+  // Distribution version marker the public entry reads at runtime
+  // (part of the entry's execution dependency set).
+  "src/common/VERSION",
 ];
 
 export function isRequiredRuntimePath(path: string): boolean {
@@ -149,10 +157,10 @@ function dedupeAndSort(
 }
 
 /**
- * Build the canonical `source` projection. Source includes runtime
- * (src/opencode/**) AND bootstrap artifacts (scripts/install.ps1 plus its
- * runtime dependency scripts/consumer/common.ps1, REQ-050-011). Both are
- * producer-authored text shipped to the consumer.
+ * Build the canonical `source` projection. Source includes runtime (the
+ * area-table original areas) AND bootstrap artifacts (scripts/install.ps1,
+ * its runtime dependency scripts, and src/common/VERSION).
+ * Both are producer-authored text shipped to the consumer.
  */
 export function buildSourceManifest(
   inputs: readonly ManifestEntryInput[],
@@ -165,7 +173,7 @@ export function buildSourceManifest(
   }
   for (const required of BOOTSTRAP_PATHS) {
     if (!filtered.some((f) => f.path === required)) {
-      throw new ManifestError("source", `missing required bootstrap script: ${required}`);
+      throw new ManifestError("source", `missing required bootstrap path: ${required}`);
     }
   }
   for (const e of filtered) assertValidEntry(e, "source");
@@ -173,17 +181,27 @@ export function buildSourceManifest(
   return { projection: "source", entries };
 }
 
-// Canonical runtime sources map to their .opencode/** link paths by dropping
-// the canonical root segment: src/common/{commands,skills,tools} and
-// src/opencode/plugins project 1:1 under .opencode/ (DEC-049 layout).
-// The mapping below is the audit side's independently maintained 配置写像
-// (placement mapping) expectation: it is not derived from any installer
-// enumeration and the installers must not derive their enumeration from it.
+// Canonical runtime sources map to their area-table placement paths by
+// dropping the canonical root segment: the audit-side 配置写像 (placement
+// mapping) of the current placements — 共通 command to
+// .opencode/commands/agentdev/, 共通 tool to .opencode/tools/, OpenCode
+// 接続 plugin to .opencode/plugins/, 共通 skill to .agents/skills/, guard
+// to .agents/agentdev/common/guards/, and each host connection area to
+// .agents/agentdev/<host>/ (配布依存境界 Design「配布テキスト成果物の対象
+// モデル」節の配置先)。The mapping below is the audit side's independently
+// maintained placement-mapping expectation: it is not derived from any
+// installer enumeration and the installers must not derive their
+// enumeration from it. Prefix order matters: longer canonical roots first
+// so a guards / host path never falls through to a generic prefix.
 const RUNTIME_LINK_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ["src/common/commands/agentdev/", ".opencode/commands/agentdev/"],
-  ["src/common/skills/", ".opencode/skills/"],
+  ["src/common/skills/", ".agents/skills/"],
   ["src/common/tools/", ".opencode/tools/"],
+  ["src/common/guards/", ".agents/agentdev/common/guards/"],
   ["src/opencode/plugins/", ".opencode/plugins/"],
+  ["src/senpi/", ".agents/agentdev/senpi/"],
+  ["src/codex/", ".agents/agentdev/codex/"],
+  ["src/antigravity/", ".agents/agentdev/antigravity/"],
 ];
 
 /**
