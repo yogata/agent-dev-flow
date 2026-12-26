@@ -17,8 +17,8 @@
 // of file lists from any of the three.
 //
 // Each coverage rule matches the record unit of the observed enumeration
-// (installer: a placement record in the installer's record space; checker:
-// quoted string literals of its enumeration tables; manifest: elements of
+// (installer: a `$targets.Add` placement record line; checker: quoted
+// string literals of its enumeration tables; manifest: elements of
 // its expectation arrays). A description that merely contains the area's
 // word never satisfies a row on its own — this detection strength is fixed
 // by the synthetic-text test inside this file.
@@ -279,6 +279,7 @@ function expectTrue(actual: boolean, message: string): void {
 
 let areaRows: AreaRow[];
 let installEnumText: string;
+let installRecordText: string;
 let checkerCodeText: string;
 let manifestRuntimePrefixes: string[];
 let manifestBootstrapPaths: string[];
@@ -298,6 +299,12 @@ beforeAll(() => {
     return body;
   });
   installEnumText = normalizeSlashes(stripPs1Comments(bodies.join("\n")));
+  installRecordText = normalizeSlashes(
+    stripPs1Comments(bodies.join("\n"))
+      .split("\n")
+      .filter((l) => l.includes("$targets.Add"))
+      .join("\n"),
+  );
 
   checkerCodeText = stripTsComments(read(CHECKER_FS_REL));
 
@@ -381,33 +388,37 @@ function stripConsumerRoot(core: string): string {
  * enumerates those subtrees individually. */
 const WHOLE_TREE_CONNECTION_RECORD = "agents:agentdev/common";
 
-/** The installer's enumeration record units: the whole-tree connection
- * record, the host connection records (`agents:agentdev/<host>`), static
- * target records (the full joined target path), and dynamic accepted-entry
- * records (the parent-joined target plus the accepted leaf pattern). */
-function installerCoversPlacementIn(text: string, p: PathRef): boolean {
+/** The installer's enumeration record units, judged on the `$targets.Add`
+ * record lines (records) with the full function bodies (full) for the
+ * accepted-leaf filter: the whole-tree connection record, the host
+ * connection records (`agents:agentdev/<host>`), static target records (the
+ * full joined target path), and dynamic accepted-entry records (the
+ * parent-joined target plus the accepted leaf filter pattern). Source-path
+ * descriptions like `Join-Path ... 'commands\agentdev'` are not placement
+ * records and never satisfy a row on their own. */
+function installerCoversPlacementIn(records: string, full: string, p: PathRef): boolean {
   if (p.core.startsWith(".agents/agentdev/common/")) {
-    return text.includes(WHOLE_TREE_CONNECTION_RECORD);
+    return records.includes(WHOLE_TREE_CONNECTION_RECORD);
   }
   if (p.wildcardLeaf) {
     const parentJoined = stripConsumerRoot(parentOf(p.core)) + "/";
-    return text.includes(parentJoined) && text.includes(`${leafCore(p.core)}*`);
+    return records.includes(parentJoined) && full.includes(`'${leafCore(p.core)}*'`);
   }
   const hostConnection = /^\.agents\/agentdev\/([^/]+)$/.exec(p.core);
   if (hostConnection !== null) {
-    return text.includes(`agents:agentdev/${hostConnection[1]}`);
+    return records.includes(`agents:agentdev/${hostConnection[1]}`);
   }
-  return text.includes(stripConsumerRoot(p.core));
+  return records.includes(stripConsumerRoot(p.core));
 }
 
 function installerCoversPlacement(p: PathRef): boolean {
-  return installerCoversPlacementIn(installEnumText, p);
+  return installerCoversPlacementIn(installRecordText, installEnumText, p);
 }
 
 /** The installer records placements, not original areas: a row's area is
  * covered when every placement the row declares has an enumeration record. */
-function installerCoversRow(text: string, row: AreaRow): boolean {
-  return row.placements.every((p) => installerCoversPlacementIn(text, p));
+function installerCoversRow(records: string, full: string, row: AreaRow): boolean {
+  return row.placements.every((p) => installerCoversPlacementIn(records, full, p));
 }
 
 // ---------------------------------------------------------------------------
@@ -462,7 +473,7 @@ describe("distribution area consistency / area table (installer / checker / mani
     for (const row of areaRows.filter((r) => r.isTarget && !r.isPublicEntry)) {
       const areaCores = row.originals.map((d) => d.core).join(", ");
       expectTrue(
-        installerCoversRow(installEnumText, row),
+        installerCoversRow(installRecordText, installEnumText, row),
         `installer の配置列挙が行「${row.label}」の領域 (${areaCores}) に対応する配置列挙の記録を含まない。${DESIGN_HINT}`,
       );
     }
@@ -532,16 +543,24 @@ describe("distribution area consistency / area table (installer / checker / mani
       wildcardLeaf: false,
     };
 
-    const installFakeText = [
+    const installFakeRecords = [
       "if ($SelectedHosts -contains 'fake-host-x') { Write-Host 'fake-host-x' }",
+    ].join("\n");
+    const installFakeFull = [
+      "if ($SelectedHosts -contains 'fake-host-x') { Write-Host 'fake-host-x' }",
+      "$cmdSource = Join-Path $CommonSourceDir 'fake-host-x'",
       "agents:agentdev/common",
     ].join("\n");
     expectTrue(
-      !installerCoversPlacementIn(installFakeText, fakePlacement),
+      !installerCoversPlacementIn(installFakeRecords, installFakeFull, fakePlacement),
       `installer の一致規則が、領域の語を含む無関係の記述を配置記録と誤判定した。${DESIGN_HINT}`,
     );
     expectTrue(
-      installerCoversPlacementIn("$targets.Add('agents:agentdev/fake-host-x')", fakePlacement),
+      installerCoversPlacementIn(
+        "$targets.Add('agents:agentdev/fake-host-x')",
+        "$targets.Add('agents:agentdev/fake-host-x')",
+        fakePlacement,
+      ),
       `installer の一致規則が、配置記録の結合記述を検出できない。${DESIGN_HINT}`,
     );
 
