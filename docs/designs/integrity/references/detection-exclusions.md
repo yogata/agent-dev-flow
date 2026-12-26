@@ -2,7 +2,7 @@
 title: 検出対象除外
 status: accepted
 created: "2026-12-03"
-updated: "2026-12-15"
+updated: "2026-12-26"
 ---
 
 # 検出対象除外
@@ -30,4 +30,5 @@ updated: "2026-12-15"
 - 走査対象外の例外: inline declaration（producer-only artifact の ADF-COVERS 宣言行）の走査対象拡張子は現行の `.md`、`.ts` を維持する。
 - 完全性判定の根拠: inline declaration は producer-only serialization であり、対応関係の完全性判定は sidecar を正規情報源として行うため、inline 走査の拡張子制限が完全性判定を制限しない
 - 宣言配置規約（対象外拡張子ファイルの対応宣言）: inline 宣言の走査対象は拡張子 .md / .ts の producer-only artifact のみであり（現行の走査対象方針を維持）、対象外拡張子のファイル（.ps1 等のスクリプト）の implementation / design 対応は top-level traceability/ 配下の sidecar へ宣言する。対象外拡張子ファイル内の ADF-COVERS 形式コメントは正規の対応宣言として扱わず、新規に配置しない。既存の対象外拡張子ファイル内の同形式コメントは sidecar 宣言への集約後に撤去する
-IR-067 の docs/reports 免除と同一の位置づけであり
+- 検証エンジン自身の実行時出力: `.agentdev/integrity/` 配下（全量整合性検査など検証エンジンが書き出す非永続の検証レポート。git 管理対象外）は走査対象から除外する。検査対象アーティファクトと検査の出力を分離し、前回の実行結果が次回の走査対象に混入しないようにするためである
+- 依存整備の副産物（copy 投影と原本の一致検査）: copy 投影と原本のファイル集合・内容の比較から、依存整備の副産物として生じる git 管理外のパス（`node_modules/` 配下、ignore 対象の `bun.lock` など）を除外する。ここで除外する git 管理外とは未追跡であり ignore の規則に合致するパスを指す。ignore の規則に合致していても追跡済みのファイルと、未追跡で ignore の規則に合致しないファイルは比較対象に含める。管理外の判定は git 自身の除外解決に従い、checker は独自の名前リストを追加しない。判定できない場合は除外せず全件を比較する
