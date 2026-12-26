@@ -210,7 +210,7 @@ function listPublicMarkdownFiles(repoRoot: string): string[] {
     }
     for (const ent of top) {
       if (!ent.isDirectory()) continue;
-      if (!ent.name.startsWith("agentdev-") && ent.name !== "japanese-tech-writing") {
+      if (!ent.name.startsWith("agentdev-")) {
         continue;
       }
       const subStack: string[] = [path.join(skillsParent, ent.name)];

@@ -54,9 +54,9 @@ function buildProjectionFiles(
   if (projection === "source") {
     for (const b of input.blobs) {
       if (b.subset !== "runtime" && b.subset !== "bootstrap") continue;
-      // 検査対象の除外領域 (Design 検査対象の除外領域): 共通原本側
-      // tests/ 配下と tools/<name>/local/ 配下は配布テキスト成果物の
-      // 検査対象外。manifest には含まれたまま (scan target only)。
+      // 検査対象の除外 (配布依存境界 Design「配布テキスト成果物の対象モデル」
+      // 節): 全ての原本領域で tests/ 配下を検査対象外とする。manifest には
+      // 含まれたまま (scan target only)。
       if (!isBoundaryScanTarget(b.entry.path)) continue;
       if (b.text !== null) out.push({ filePath: b.entry.path, projection, text: b.text });
     }

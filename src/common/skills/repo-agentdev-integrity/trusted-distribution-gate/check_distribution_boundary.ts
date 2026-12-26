@@ -18,13 +18,17 @@
 // Detection behaviour (patterns, template allowance, producer-metadata
 // enforcement) is owned by the shared detector. This adapter translates
 // gate Detection records into the BoundaryFailure shape, applies the
-// Design-owned scan-target scope (src/common tests/ and tools/<name>/local/
-// exclusions, before any .opencode/** mapping), and fails closed on
-// unknown extensions, invalid UTF-8 / NUL, an empty producer pin, and a
+// Design-owned scan-target scope (tests/ arrangements under every original
+// area are excluded, on canonical-tree paths before any placement mapping),
+// reports the enumeration adapter-failure records of the collection layer
+// (out-of-area-junction / broken-junction / unreadable-directory, plus the
+// source-only missing-original-area rows), and fails closed on unknown
+// extensions, invalid UTF-8 / NUL, an empty producer pin, and a
 // post-exclusion zero-target listing.
 //
 // Exit codes: 0 ok, 1 violation, 2 error.
 
+import * as path from "path";
 import {
   DEFAULT_DETECTOR_CONFIG,
   type DetectorConfig,
@@ -99,26 +103,39 @@ export function checkDistributionBoundary(
     return { ok: false, failures, stats, warnings };
   }
 
-  const listing = collectTargets(repoRoot, projection);
+  // The root is resolved to an absolute path at the adapter boundary (a
+  // relative --root resolves against the caller's cwd, per the Design root
+  // normalization rule) so every later comparison — exclusion basis,
+  // junction area membership, relative-path derivation — runs on absolute
+  // paths and no root notation changes the result.
+  const rootAbs = path.resolve(repoRoot);
+  const listing = collectTargets(rootAbs, projection);
+
+  // Enumeration adapter-failures (Design「最終 gate の契約」節): conditions
+  // that invalidate the scan are reported distinctly from violations and
+  // can never be dropped by a later short-circuit.
+  for (const f of listing.enumerationFailures) {
+    failures.push(f);
+  }
 
   // Exclusion is the Design-owned scan-target scope (boundary-scan-scope)
   // and applies to EVERY projection (Design「配布テキスト成果物の対象モデル」:
   // 除外は 3 projection 共通). The decision runs on canonical-tree paths:
-  // in the link projection (.opencode/**) the exclusion resolves each
-  // enumerated entry to its canonical real path (junction resolution via
-  // safeRealpath) BEFORE the .opencode mapping, so junction-referenced
-  // canonical tests/ and tools/<name>/local/ areas are out of scope there
-  // too (走査契約: junction 参照先の配布対象外ファイルは link projection の
-  // 検査対象外). Placed copies without a canonical tests counterpart (real
-  // copies placed under a tests-named arrangement) carry no exemption and
-  // stay detected; entries whose realpath cannot be resolved fall back to
-  // the placed path, which cannot match a canonical-tree prefix, and are
-  // never excluded (fail-closed). The unfiltered listing still fails closed
-  // below when it is empty (missing/unreachable projection).
+  // in the link projection the exclusion resolves each enumerated entry to
+  // its canonical real path (junction resolution via safeRealpath) BEFORE
+  // the placement mapping, so junction-referenced canonical tests/ areas
+  // are out of scope there too (走査契約: junction 参照先の配布対象外
+  // ファイルは link projection の検査対象外). Placed copies without a
+  // canonical tests counterpart (real copies placed under a tests-named
+  // arrangement) carry no exemption and stay detected; entries whose
+  // realpath cannot be resolved fall back to the placed path, which cannot
+  // match a canonical-tree prefix, and are never excluded (fail-closed).
+  // The unfiltered listing still fails closed below when it is empty
+  // (missing/unreachable projection).
   const exclusionBasis = (file: string): string =>
     projection === "source"
-      ? normalizeFileForBaseline(file, repoRoot)
-      : normalizeFileForBaseline(safeRealpath(file), repoRoot);
+      ? normalizeFileForBaseline(file, rootAbs)
+      : normalizeFileForBaseline(safeRealpath(file), rootAbs);
   const scanTextFiles = listing.textFiles.filter((file) =>
     isBoundaryScanTarget(exclusionBasis(file)),
   );
@@ -151,12 +168,31 @@ export function checkDistributionBoundary(
     );
     failures.push({
       category: "adapter-failure",
-      file: repoRoot,
+      file: rootAbs,
       line: 0,
       snippet: `zero scan targets found for projection '${projection}'`,
       matched: `zero-targets:${projection}`,
     });
     return { ok: false, failures, stats, warnings };
+  }
+
+  // Source profile only: a non-empty tree whose area-table row has no file
+  // at all in its original area invalidates the scan for that row (Design
+  // adapter-failure iv: missing-original-area:<領域>). Judged on the
+  // unfiltered per-row counts, so a row whose only files are excluded
+  // tests/ stimuli still counts as present.
+  if (projection === "source") {
+    for (const [area, count] of Object.entries(listing.areaFileCounts)) {
+      if (count === 0) {
+        failures.push({
+          category: "adapter-failure",
+          file: rootAbs,
+          line: 0,
+          snippet: `area-table row '${area}' has no file in its original area`,
+          matched: `missing-original-area:${area}`,
+        });
+      }
+    }
   }
 
   const texts: string[] = [];

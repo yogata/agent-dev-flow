@@ -7,6 +7,7 @@
  */
 
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
+import { execFileSync } from "child_process";
 import {
   checkDistributionBoundary,
 } from "./check_distribution_boundary.ts";
@@ -234,7 +235,7 @@ describe("checkDistributionBoundary", () => {
     expect(report.stats.fixed_url_hits).toBeGreaterThan(0);
   });
 
-  test("canonical-tree tests/ stay exempt in source; placed tests-named violations are detected in link (no name loophole)", () => {
+  test("canonical-tree tests/ stay exempt in source; real-copy placements are out-of-area in link (no name loophole)", () => {
     const sourceReport = checkDistributionBoundary(TMP_ROOT, "source");
     const sourceTestsHits = sourceReport.failures.filter((f) =>
       f.file.replace(/\\/g, "/").includes("/tests/"),
@@ -244,20 +245,30 @@ describe("checkDistributionBoundary", () => {
     expect(sourceTestsHits).toEqual([]);
 
     const linkReport = checkDistributionBoundary(TMP_ROOT, "link");
-    const linkTestsHits = linkReport.failures.filter((f) =>
-      f.file.replace(/\\/g, "/").includes("/tests/"),
+    const linkTestsHits = linkReport.failures.filter(
+      (f) => f.category !== "adapter-failure" &&
+        f.file.replace(/\\/g, "/").includes("/tests/"),
     );
-    // Placed copies under tests-named arrangements carry no exemption.
-    expect(linkTestsHits.length).toBe(1);
-    expect(linkTestsHits[0]!.matched).toBe("ADR-0456");
+    // The link projection enumerates junction placements only; the placed
+    // real copy under .opencode/plugins is out-of-area (adapter-failure)
+    // and never scanned, so no placed tests-named violation enters.
+    expect(linkTestsHits).toEqual([]);
+    expect(
+      linkReport.failures.some(
+        (f) => f.category === "adapter-failure" &&
+          f.matched.startsWith("out-of-area-junction:.opencode/plugins/agentdev-foo"),
+      ),
+    ).toBe(true);
   });
 
-  test("excludes tools/<name>/local/ producer-internal area from violation scanning (REQ-009-016)", () => {
+  test("scans the tools/<name>/local/ area (producer metadata there is in scope)", () => {
     const report = checkDistributionBoundary(TMP_ROOT);
-    const localHits = report.failures.filter((f) =>
-      f.file.replace(/\\/g, "/").includes("tools/agentdev-gh/local/"),
+    const localMeta = report.failures.filter(
+      (f) => f.category === "producer-metadata" &&
+        f.file.replace(/\\/g, "/").includes("tools/agentdev-gh/local/"),
     );
-    expect(localHits.length).toBe(0);
+    expect(localMeta.length).toBe(1);
+    expect(localMeta[0]!.matched).toBe("ADF-COVERS");
   });
 });
 
@@ -283,10 +294,14 @@ describe("TS-002-b judgment parity: checker adapter vs trusted gate on the same 
     expect(gateSource).toBeDefined();
     const key = (category: string, file: string, line: number, matched: string): string =>
       `${category}|${file.replace(/\\/g, "/")}|${line}|${matched}`;
+    // Parity covers detector judgments; enumeration adapter-failures
+    // (missing area rows in this synthetic tree) are checker-side only.
     const gateKeys = [...gateSource!.failures, ...gateSource!.errors]
+      .filter((d) => d.category !== "adapter-failure")
       .map((d) => key(d.category, d.file, d.line, d.matched))
       .sort();
     const checkerKeys = report.failures
+      .filter((f) => f.category !== "adapter-failure")
       .map((f) => key(f.category, rel(f.file), f.line, f.matched))
       .sort();
     expect(checkerKeys).toEqual(gateKeys);
@@ -387,8 +402,9 @@ describe("producer-side traceability metadata detection (DEC-030 decision 5)", (
       ...DEFAULT_DETECTOR_CONFIG,
       producer_metadata_enforcement: "report",
     });
-    // inline + sidecar + policy fixtures are all detected by the marker signal.
-    expect(report.stats.producer_metadata_hits).toBe(3);
+    // inline + sidecar + policy fixtures and the local/ runner fixture are
+    // all detected by the marker signal (local/ is in scope now).
+    expect(report.stats.producer_metadata_hits).toBe(4);
     const metaFailures = report.failures.filter(
       (f) => f.category === "producer-metadata",
     );
@@ -403,7 +419,7 @@ describe("producer-side traceability metadata detection (DEC-030 decision 5)", (
     const meta = report.failures.filter(
       (f) => f.category === "producer-metadata",
     );
-    expect(meta.length).toBe(3);
+    expect(meta.length).toBe(4);
     expect(meta.length).toBe(report.stats.producer_metadata_hits);
     expect(report.ok).toBe(false);
     const inlineHit = meta.find((f) =>
@@ -683,9 +699,9 @@ describe("checkDistributionBoundary: host connection areas of the source project
 describe("link projection exclusion on canonical real paths (3-projection-common scope)", () => {
   // Canonical fixture: a skill with a tests/ arrangement carrying detection
   // stimulus, and a tool with a local/ area carrying producer metadata.
-  // The link placement is a junction to these canonical dirs, so the
+  // The link placements are junctions to these canonical dirs, so the
   // exclusion must resolve the placed entries back to their canonical real
-  // paths BEFORE the .opencode mapping (Design: the exclusion is common to
+  // paths BEFORE the placement mapping (Design: the exclusion is common to
   // every projection; junction-referenced out-of-scope files are out of
   // scope for the link projection too).
   function makeCanonicalRepo(): string {
@@ -705,13 +721,13 @@ describe("link projection exclusion on canonical real paths (3-projection-common
       "// ADF-COVERS(implementation): REQ-009-016\n",
       "utf-8",
     );
-    fs.mkdirSync(path.join(root, ".opencode", "skills"), { recursive: true });
+    fs.mkdirSync(path.join(root, ".agents", "skills"), { recursive: true });
     fs.mkdirSync(path.join(root, ".opencode", "tools"), { recursive: true });
     return root;
   }
 
   function createJunction(root: string, target: string, linkName: string): boolean {
-    const linkPath = path.join(root, ".opencode", linkName);
+    const linkPath = path.join(root, ...linkName.split("/"));
     try {
       const kind = process.platform === "win32" ? "junction" : "dir";
       fs.symlinkSync(target, linkPath, kind);
@@ -726,17 +742,17 @@ describe("link projection exclusion on canonical real paths (3-projection-common
       createJunction(
         root,
         path.join(root, "src", "common", "skills", "agentdev-ljx"),
-        path.join("skills", "agentdev-ljx"),
+        ".agents/skills/agentdev-ljx",
       ) &&
       createJunction(
         root,
         path.join(root, "src", "common", "tools", "agentdev-ljt"),
-        path.join("tools", "agentdev-ljt"),
+        ".opencode/tools/agentdev-ljt",
       )
     );
   }
 
-  test("junction-referenced canonical tests/ and tools/<name>/local/ stay out of scope in the link projection", () => {
+  test("junction-referenced canonical tests/ stay out of scope; local/ is scanned in the link projection", () => {
     const root = makeCanonicalRepo();
     try {
       if (!createCanonicalJunctions(root)) {
@@ -747,40 +763,41 @@ describe("link projection exclusion on canonical real paths (3-projection-common
       const scanFailures = linkReport.failures.filter(
         (f) => f.category !== "adapter-failure",
       );
-      expect(scanFailures).toEqual([]);
+      // The tests/ stimulus is excluded via the canonical real path; the
+      // local/ runner producer metadata and its concrete ID are in scope
+      // and detected.
+      expect([...scanFailures.map((f) => f.category)].sort()).toEqual(["concrete-id", "producer-metadata"]);
       expect(linkReport.failures.some((f) => f.matched === "ADR-0789")).toBe(false);
-      expect(linkReport.failures.some((f) => f.category === "producer-metadata")).toBe(false);
+      expect(
+        linkReport.failures.some(
+          (f) => f.category === "producer-metadata" &&
+            f.file.replace(/\\/g, "/").includes("agentdev-ljt/local/"),
+        ),
+      ).toBe(true);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
 
-  test("real copies under tests-named / local-named placements stay detected in the link projection", () => {
+  test("a violation in a junctioned placement is detected via the canonical path", () => {
     const root = makeCanonicalRepo();
     try {
-      const copyTests = path.join(root, ".opencode", "skills", "agentdev-ljcopy", "tests");
-      fs.mkdirSync(copyTests, { recursive: true });
+      if (!createCanonicalJunctions(root)) {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+      const bad = path.join(root, "src", "common", "skills", "agentdev-ljx", "references");
+      fs.mkdirSync(bad, { recursive: true });
       fs.writeFileSync(
-        path.join(copyTests, "placed-violation.md"),
-        "# placed\nBad: ADR-0901 in a real tests-named copy.\n",
-        "utf-8",
-      );
-      const copyLocal = path.join(root, ".opencode", "tools", "agentdev-ljtcopy", "local");
-      fs.mkdirSync(copyLocal, { recursive: true });
-      fs.writeFileSync(
-        path.join(copyLocal, "placed-local.md"),
-        "<!-- ADF-COVERS(implementation): REQ-009-016 -->\n",
+        path.join(bad, "bad.md"),
+        "# bad\nBad: ADR-0901 through the junction.\n",
         "utf-8",
       );
 
       const linkReport = checkDistributionBoundary(root, "link");
-      expect(linkReport.failures.some((f) => f.matched === "ADR-0901")).toBe(true);
-      expect(
-        linkReport.failures.some(
-          (f) => f.category === "producer-metadata" &&
-            f.file.replace(/\\/g, "/").includes("agentdev-ljtcopy/local/"),
-        ),
-      ).toBe(true);
+      const hit = linkReport.failures.find((f) => f.matched === "ADR-0901");
+      expect(hit).toBeDefined();
+      expect(hit!.file.replace(/\\/g, "/")).toContain(".agents/skills/agentdev-ljx/");
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -802,6 +819,12 @@ describe("check_distribution_boundary CLI argument contract (child-process)", ()
     ".worktrees-tmp-test-distribution-boundary-cli-all-excluded",
   );
 
+  function writeCli(rel: string, content: string): void {
+    const full = path.join(CLI_CLEAN_ROOT, ...rel.split("/"));
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, "utf-8");
+  }
+
   beforeAll(() => {
     fs.mkdirSync(
       path.join(CLI_CLEAN_ROOT, "src", "common", "skills", "agentdev-cli-fixture"),
@@ -812,6 +835,20 @@ describe("check_distribution_boundary CLI argument contract (child-process)", ()
       "# cli fixture\nNo concrete refs here.\nPattern docs/designs/** is fine.\n",
       "utf-8",
     );
+    // Every area-table row must be present for a clean source run (exit 0):
+    // a missing row is a missing-original-area invalid run.
+    writeCli("src/common/commands/agentdev/case-run.md", "# case-run\nNo concrete refs here.\n");
+    writeCli("src/common/tools/agentdev-cli-tool/engine.ts", "export const engine = 1;\n");
+    writeCli("src/common/guards/gh-write/guard.ts", "export const guard = 1;\n");
+    writeCli("src/opencode/plugins/agentdev-cli-plugin/plugin.ts", "export const plugin = 1;\n");
+    writeCli("src/senpi/discovery.ts", "export const discovery = 1;\n");
+    writeCli("src/codex/entry.ts", "export const entry = 1;\n");
+    writeCli("src/antigravity/entry.ts", "export const entry = 1;\n");
+    writeCli("scripts/install.ps1", "# install\n");
+    writeCli("scripts/consumer/common.ps1", "# common\n");
+    writeCli("scripts/consumer/install-sync-common.ps1", "# shared\n");
+    writeCli("scripts/consumer/distribution-exclusion.ps1", "# canon\n");
+    writeCli("src/common/VERSION", "1.0.0\n");
     fs.mkdirSync(CLI_EMPTY_ROOT, { recursive: true });
     fs.mkdirSync(
       path.join(CLI_ALL_EXCLUDED_ROOT, "src", "common", "skills", "agentdev-cli-fixture", "tests"),
@@ -904,11 +941,291 @@ describe("check_distribution_boundary CLI argument contract (child-process)", ()
     expect(r.stderr).toContain("--root <path>");
   }, 30000);
 
-  test("zero-targets all excluded: exits 1 with unclassified-entry [zero-targets]", async () => {
+  test("zero-targets all excluded: unclassified-entry [zero-targets] with missing-original-area rows, exits 1", async () => {
     const r = await runCli(["--root", CLI_ALL_EXCLUDED_ROOT]);
     expect(r.exitCode).toBe(1);
+    // The post-exclusion zero-target rule reports unclassified-entry.
     expect(r.stdout).toContain("[unclassified-entry]");
     expect(r.stdout).toContain("matched=[zero-targets:source]");
-    expect(r.stdout).not.toContain("[adapter-failure]");
+    // The synthetic tree also lacks every other area-table row: each is a
+    // missing-original-area invalid run, distinct from violations.
+    expect(r.stdout).toContain("matched=missing-original-area:commands");
+    expect(r.stdout).toContain("matched=missing-original-area:guards");
+    expect(r.stdout).toContain("matched=missing-original-area:antigravity");
   }, 30000);
+
+  test("a relative --root (cwd = the root) yields the same result as the absolute form", async () => {
+    const abs = await runCli(["--root", CLI_CLEAN_ROOT, "--json"]);
+    expect(abs.exitCode).toBe(0);
+    const rel = await (async () => {
+      const proc = Bun.spawn(["bun", "run", CLI_SCRIPT, "--root", ".", "--json"], {
+        cwd: CLI_CLEAN_ROOT,
+        stdout: "pipe",
+        stderr: "pipe",
+        stdin: "ignore",
+      });
+      const stdout = await new Response(proc.stdout).text();
+      const stderr = await new Response(proc.stderr).text();
+      const exitCode = await proc.exited;
+      return { exitCode, stdout, stderr };
+    })();
+    expect(rel.exitCode).toBe(0);
+    const absPayload = JSON.parse(abs.stdout) as { stats: { scanned_files: number }; failures: unknown[] };
+    const relPayload = JSON.parse(rel.stdout) as { stats: { scanned_files: number }; failures: unknown[] };
+    expect(relPayload.stats.scanned_files).toBe(absPayload.stats.scanned_files);
+    expect(relPayload.failures).toEqual(absPayload.failures);
+    expect(rel.stderr).toBe("");
+  }, 30000);
+});
+
+describe("--root form independence (Design root normalization rule)", () => {
+  // (1) normalized absolute, (2) lowercase drive, (3) trailing separator,
+  // (5) backslashes, (6) mixed-case component, (7) all lowercase. The
+  // relative form (4) is covered by the spawned-CLI test above.
+  const FORM_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-root-forms",
+  );
+
+  function writeForm(rel: string, content: string): void {
+    const full = path.join(FORM_ROOT, ...rel.split("/"));
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, "utf-8");
+  }
+
+  beforeAll(() => {
+    writeForm("src/common/commands/agentdev/case-run.md", "# case-run\nNo concrete refs here.\n");
+    writeForm("src/common/skills/agentdev-form/SKILL.md", "# form\nNo concrete refs here.\n");
+    writeForm("src/common/tools/agentdev-form-tool/engine.ts", "export const engine = 1;\n");
+    writeForm("src/common/guards/gh-write/guard.ts", "export const guard = 1;\n");
+    writeForm("src/opencode/plugins/agentdev-form-plugin/plugin.ts", "export const plugin = 1;\n");
+    writeForm("src/senpi/discovery.ts", "export const discovery = 1;\n");
+    writeForm("src/codex/entry.ts", "export const entry = 1;\n");
+    writeForm("src/antigravity/entry.ts", "export const entry = 1;\n");
+    writeForm("scripts/install.ps1", "# install\n");
+    writeForm("scripts/consumer/common.ps1", "# common\n");
+    writeForm("scripts/consumer/install-sync-common.ps1", "# shared\n");
+    writeForm("scripts/consumer/distribution-exclusion.ps1", "# canon\n");
+    writeForm("src/common/VERSION", "1.0.0\n");
+  });
+
+  afterAll(() => {
+    fs.rmSync(FORM_ROOT, { recursive: true, force: true });
+  });
+
+  function relScanTargets(root: string): Set<string> {
+    const report = checkDistributionBoundary(root, "source");
+    expect(report.failures).toEqual([]);
+    const listing = collectTargets(root, "source");
+    return new Set(
+      listing.textFiles.map((f) => normalizeFileForBaseline(f, root)),
+    );
+  }
+
+  test("all absolute root forms yield the same exit code, scan-target set, and failures", () => {
+    const reference = relScanTargets(FORM_ROOT);
+    expect(reference.size).toBeGreaterThan(0);
+    const lowerDrive = FORM_ROOT.charAt(0).toLowerCase() + FORM_ROOT.slice(1);
+    const trailing = FORM_ROOT + path.sep;
+    const backslash = FORM_ROOT.replace(/\//g, "\\");
+    const mixedComponent = FORM_ROOT.replace(
+      path.basename(FORM_ROOT),
+      path.basename(FORM_ROOT).toUpperCase(),
+    );
+    const allLower = FORM_ROOT.toLowerCase();
+    for (const form of [lowerDrive, trailing, backslash, mixedComponent, allLower]) {
+      const targets = relScanTargets(form);
+      expect([...targets].sort()).toEqual([...reference].sort());
+    }
+  });
+});
+
+describe("adapter-failure conditions are distinct from violations", () => {
+  const AF_ROOT = path.join(
+    process.cwd(),
+    ".worktrees-tmp-test-distribution-boundary-adapter-failure",
+  );
+
+  function writeAf(rel: string, content: string): void {
+    const full = path.join(AF_ROOT, ...rel.split("/"));
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, "utf-8");
+  }
+
+  function makeJunction(linkPath: string, target: string): boolean {
+    try {
+      const kind = process.platform === "win32" ? "junction" : "dir";
+      fs.symlinkSync(target, linkPath, kind);
+      // lstat does not follow the link: a dangling junction (broken-junction
+      // fixture) still counts as created.
+      fs.lstatSync(linkPath);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // A complete original tree (every area-table row present) so the only
+  // adapter-failures under assertion are the ones each test plants.
+  beforeAll(() => {
+    fs.rmSync(AF_ROOT, { recursive: true, force: true });
+    writeAf("src/common/commands/agentdev/case-run.md", "# case-run\nNo concrete refs here.\n");
+    writeAf("src/common/skills/agentdev-af/SKILL.md", "# af\nNo concrete refs here.\n");
+    writeAf("src/common/tools/agentdev-af-tool/engine.ts", "export const engine = 1;\n");
+    writeAf("src/common/guards/gh-write/guard.ts", "export const guard = 1;\n");
+    writeAf("src/opencode/plugins/agentdev-af-plugin/plugin.ts", "export const plugin = 1;\n");
+    writeAf("src/senpi/discovery.ts", "export const discovery = 1;\n");
+    writeAf("src/codex/entry.ts", "export const entry = 1;\n");
+    writeAf("src/antigravity/entry.ts", "export const entry = 1;\n");
+    writeAf("scripts/install.ps1", "# install\n");
+    writeAf("scripts/consumer/common.ps1", "# common\n");
+    writeAf("scripts/consumer/install-sync-common.ps1", "# shared\n");
+    writeAf("scripts/consumer/distribution-exclusion.ps1", "# canon\n");
+    writeAf("src/common/VERSION", "1.0.0\n");
+    fs.mkdirSync(path.join(AF_ROOT, ".agents", "skills"), { recursive: true });
+    fs.mkdirSync(path.join(AF_ROOT, ".opencode"), { recursive: true });
+    fs.mkdirSync(path.join(AF_ROOT, ".agents", "agentdev"), { recursive: true });
+  });
+
+  afterAll(() => {
+    fs.rmSync(AF_ROOT, { recursive: true, force: true });
+  });
+
+  test("(a) a junction resolving outside the root is an out-of-area-junction adapter-failure", () => {
+    const outside = path.join(AF_ROOT, "..", ".tmp-adapter-failure-outside-area");
+    fs.mkdirSync(outside, { recursive: true });
+    fs.writeFileSync(path.join(outside, "stray.md"), "ADR-7001 outside root\n", "utf-8");
+    try {
+      if (!makeJunction(path.join(AF_ROOT, ".agents", "skills", "agentdev-af-out"), outside)) {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+      const report = checkDistributionBoundary(AF_ROOT, "link");
+      expect(report.ok).toBe(false);
+      const hit = report.failures.find((f) =>
+        f.matched.startsWith("out-of-area-junction:.agents/skills/agentdev-af-out"),
+      );
+      expect(hit).toBeDefined();
+      expect(hit!.category).toBe("adapter-failure");
+      expect(report.failures.some((f) => f.matched === "ADR-7001")).toBe(false);
+    } finally {
+      fs.rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  test("(a') a junction resolving to a non-area path inside the root is an out-of-area-junction adapter-failure", () => {
+    const inside = path.join(AF_ROOT, "scratch-area");
+    fs.mkdirSync(inside, { recursive: true });
+    fs.writeFileSync(path.join(inside, "stray.md"), "ADR-7002 inside root, outside areas\n", "utf-8");
+    if (!makeJunction(path.join(AF_ROOT, ".agents", "skills", "agentdev-af-scratch"), inside)) {
+      console.log("skipping: junction / symlink unavailable on this environment");
+      return;
+    }
+    const report = checkDistributionBoundary(AF_ROOT, "link");
+    const hit = report.failures.find((f) =>
+      f.matched.startsWith("out-of-area-junction:.agents/skills/agentdev-af-scratch"),
+    );
+    expect(hit).toBeDefined();
+    expect(hit!.category).toBe("adapter-failure");
+    expect(report.failures.some((f) => f.matched === "ADR-7002")).toBe(false);
+  });
+
+  test("(a'') a whole-connection child resolving into an original area is scanned, not rejected", () => {
+    if (!makeJunction(path.join(AF_ROOT, ".agents", "agentdev", "common"), path.join(AF_ROOT, "src", "common"))) {
+      console.log("skipping: junction / symlink unavailable on this environment");
+      return;
+    }
+    const report = checkDistributionBoundary(AF_ROOT, "link");
+    expect(
+      report.failures.some((f) => f.matched.includes("out-of-area-junction:.agents/agentdev/common")),
+    ).toBe(false);
+    const listing = collectTargets(AF_ROOT, "link").textFiles.map((f) => f.replace(/\\/g, "/"));
+    expect(listing.some((f) => f.endsWith(".agents/agentdev/common/skills/agentdev-af/SKILL.md"))).toBe(true);
+    expect(listing.some((f) => f.endsWith(".agents/agentdev/common/guards/gh-write/guard.ts"))).toBe(true);
+  });
+
+  test("(e) a junction with a missing target is a broken-junction adapter-failure", () => {
+    if (!makeJunction(
+      path.join(AF_ROOT, ".agents", "skills", "agentdev-af-broken"),
+      path.join(AF_ROOT, "src", "common", "skills", "agentdev-af-missing"),
+    )) {
+      console.log("skipping: junction / symlink unavailable on this environment");
+      return;
+    }
+    const report = checkDistributionBoundary(AF_ROOT, "link");
+    expect(report.ok).toBe(false);
+    const hit = report.failures.find((f) =>
+      f.matched.startsWith("broken-junction:.agents/skills/agentdev-af-broken"),
+    );
+    expect(hit).toBeDefined();
+    expect(hit!.category).toBe("adapter-failure");
+  });
+
+  test("(c) a pruned original area is a missing-original-area adapter-failure while the other rows still scan", () => {
+    const guards = path.join(AF_ROOT, "src", "common", "guards");
+    const backup = guards + "-hidden";
+    fs.renameSync(guards, backup);
+    try {
+      const report = checkDistributionBoundary(AF_ROOT, "source");
+      expect(report.ok).toBe(false);
+      const hit = report.failures.find((f) => f.matched === "missing-original-area:guards");
+      expect(hit).toBeDefined();
+      expect(hit!.category).toBe("adapter-failure");
+      // Other rows still scan: the clean command body yields no violation.
+      expect(report.failures.some((f) => f.category === "concrete-id")).toBe(false);
+    } finally {
+      fs.renameSync(backup, guards);
+    }
+  });
+
+  test("(b) an unreadable directory is an unreadable-directory adapter-failure (simulated fs failure)", () => {
+    if (process.platform !== "win32") {
+      console.log("skipping: icacls-based unreadable-directory simulation is Windows-only");
+      return;
+    }
+    if (!makeJunction(
+      path.join(AF_ROOT, ".agents", "skills", "agentdev-af-locked"),
+      path.join(AF_ROOT, "src", "common", "skills", "agentdev-af"),
+    )) {
+      console.log("skipping: junction / symlink unavailable on this environment");
+      return;
+    }
+    const locked = path.join(AF_ROOT, "src", "common", "skills", "agentdev-af", "locked-dir");
+    fs.mkdirSync(locked, { recursive: true });
+    fs.writeFileSync(path.join(locked, "inner.md"), "# inner\n", "utf-8");
+    let denied = false;
+    try {
+      execFileSync("icacls", [locked, "/deny", "*S-1-1-0:(RD)"], { stdio: "ignore" });
+      try {
+        fs.readdirSync(locked);
+      } catch {
+        denied = true;
+      }
+    } catch {
+      console.log("skipping: icacls unavailable on this environment");
+    }
+    if (!denied) {
+      try {
+        execFileSync("icacls", [locked, "/remove:d", "*S-1-1-0"], { stdio: "ignore" });
+      } catch {
+        // best effort cleanup
+      }
+      console.log("skipping: the environment does not honor the read-data deny ACE");
+      return;
+    }
+    try {
+      const report = checkDistributionBoundary(AF_ROOT, "link");
+      const hit = report.failures.find((f) => f.matched.startsWith("unreadable-directory:"));
+      expect(hit).toBeDefined();
+      expect(hit!.category).toBe("adapter-failure");
+      expect(report.failures.some((f) => f.category === "concrete-id" && f.file.includes("locked-dir"))).toBe(false);
+    } finally {
+      try {
+        execFileSync("icacls", [locked, "/remove:d", "*S-1-1-0"], { stdio: "ignore" });
+      } catch {
+        // best effort cleanup
+      }
+      fs.rmSync(locked, { recursive: true, force: true });
+    }
+  }, 60000);
 });

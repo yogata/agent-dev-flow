@@ -21,7 +21,10 @@ export const DISTRIBUTION_MD_GLOBS = [
 
 const HOSTS = ["opencode", "senpi", "codex", "antigravity"] as const;
 
-/** 配布対象 Markdown（tests と agentdev-gh/local を除く）を収集する。 */
+/**
+ * 配布対象 Markdown（全ての原本領域で tests/ 配下のみを検査対象外とする。
+ * 配布依存境界 Design「配布テキスト成果物の対象モデル」節の除外契約）を収集する。
+ */
 export function collectDistributionMdFiles(ctx: IntegrityContext): ParsedFile[] {
   const seen = new Set<string>();
   const out: ParsedFile[] = [];
@@ -30,7 +33,6 @@ export function collectDistributionMdFiles(ctx: IntegrityContext): ParsedFile[] 
       if (seen.has(file.path)) continue;
       seen.add(file.path);
       if (file.path.includes("/tests/")) continue;
-      if (file.path.startsWith("src/common/tools/agentdev-gh/local/")) continue;
       out.push(file);
     }
   }

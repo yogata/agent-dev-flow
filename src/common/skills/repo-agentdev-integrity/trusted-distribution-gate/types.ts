@@ -94,8 +94,10 @@ export const PROJECTIONS: readonly Projection[] = [
  * subsets that feed `link`.
  */
 export type SourceSubset =
-  | "runtime" // src/opencode/{commands/agentdev,skills/agentdev-*,skills/japanese-tech-writing}/**
-  | "bootstrap"; // scripts/install.ps1, scripts/consumer/common.ps1
+  | "runtime" // area-table original areas: commands/agentdev, skills/agentdev-*,
+  // tools/agentdev-*, guards, plugins/agentdev-*, src/senpi, src/codex,
+  // src/antigravity
+  | "bootstrap"; // scripts/install.ps1, scripts/consumer/ dependency scripts, src/common/VERSION
 
 /** Single manifest entry: tracked path + blob digest. */
 export interface ManifestEntry {

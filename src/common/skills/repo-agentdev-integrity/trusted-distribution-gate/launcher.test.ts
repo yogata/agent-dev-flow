@@ -47,7 +47,7 @@ describe("launcher / runLauncher happy path", () => {
       expect(result.manifests["source"].entries.length).toBeGreaterThan(0);
       expect(result.manifests["link"].entries.length).toBeGreaterThan(0);
       expect(result.manifests["link"].entries.length).toBe(
-        result.manifests["source"].entries.length - 4,
+        result.manifests["source"].entries.length - 5,
       );
     } finally {
       disposeRepo(repo);
@@ -566,11 +566,11 @@ describe("launcher / TS-002-d distribution-set audit", () => {
     });
     const manifests = {
       source: { projection: "source" as const, entries: [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
-      link: { projection: "link" as const, entries: [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
+      link: { projection: "link" as const, entries: [mk(".agents/skills/agentdev-x/SKILL.md", "a".repeat(64))] },
     };
     const scanned = {
       "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64)), mk("src/common/tools/agentdev-x/extra.ts", "c".repeat(64))],
-      "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "b".repeat(64))],
+      "link": [mk(".agents/skills/agentdev-x/SKILL.md", "b".repeat(64))],
     };
     const audit = auditDistributionSet(manifests, scanned);
     expect(audit).not.toBeNull();
@@ -583,7 +583,7 @@ describe("launcher / TS-002-d distribution-set audit", () => {
       manifests,
       {
         "source": [mk("src/common/skills/agentdev-x/SKILL.md", "a".repeat(64))],
-        "link": [mk(".opencode/skills/agentdev-x/SKILL.md", "a".repeat(64))],
+        "link": [mk(".agents/skills/agentdev-x/SKILL.md", "a".repeat(64))],
       },
     );
     expect(cleanAudit).toBeNull();
@@ -602,7 +602,7 @@ describe("launcher / canonical projection labels and counts", () => {
       for (const label of ["link", "source"] as const) {
         expect(result.manifests[label].projection).toBe(label);
       }
-      expect(result.manifests["source"].entries.length).toBe(7);
+      expect(result.manifests["source"].entries.length).toBe(8);
       expect(result.manifests["link"].entries.length).toBe(3);
       expect(result.boundary_results.length).toBe(2);
       for (const r of result.boundary_results) {
@@ -640,11 +640,12 @@ function makePreBootstrapRepo(): string {
   }
   writeFix(repo, "src/common/commands/agentdev/case-run.md", "# case-run\n");
   writeFix(repo, "src/common/skills/agentdev-foo/SKILL.md", "# foo\n");
-  writeFix(repo, "src/common/skills/japanese-tech-writing/SKILL.md", "# jtw\n");
+  writeFix(repo, "src/common/skills/agentdev-bar/SKILL.md", "# bar\n");
   writeFix(repo, "scripts/install.ps1", "# install\n");
   writeFix(repo, "scripts/consumer/common.ps1", "# check\n");
   writeFix(repo, "scripts/consumer/install-sync-common.ps1", "# shared\n");
   writeFix(repo, "scripts/consumer/distribution-exclusion.ps1", "# canon\n");
+  writeFix(repo, "src/common/VERSION", "1.0.0\n");
   execFileSync("git", ["add", "-A"], { cwd: repo });
   execFileSync("git", ["commit", "-q", "-m", "pre-bootstrap"], { cwd: repo });
   return repo;

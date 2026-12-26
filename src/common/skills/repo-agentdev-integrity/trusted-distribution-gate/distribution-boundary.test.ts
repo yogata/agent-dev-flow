@@ -45,8 +45,12 @@ import { isProducerOwnedUrl } from "./distribution-boundary-detector.ts";
 import { decideProjection, type ClassifyFileInput } from "./boundary-gate.ts";
 import {
   isBoundaryScanTarget,
+  sameNormalizedPath,
+  resolvesIntoOriginalArea,
+  toRepoRelativePath,
 } from "./boundary-scan-scope.ts";
 import { runBoundaryDetector } from "./boundary-runner.ts";
+import type { ArtifactListing } from "./distribution-boundary-fs.ts";
 import type { LoadedBlob } from "./blob-loader.ts";
 
 describe("classifyLine - concrete-id detection", () => {
@@ -1513,11 +1517,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
   const os = require("os") as typeof import("os");
   const path = require("path") as typeof import("path");
   const { collectTargets } = require("./distribution-boundary-fs.ts") as {
-    collectTargets: (root: string, projection: Projection) => {
-      textFiles: readonly string[];
-      binaryFiles: readonly string[];
-      unknownFiles: readonly string[];
-    };
+    collectTargets: (root: string, projection: Projection) => ArtifactListing;
   };
 
   function makeTempRepo(): string {
@@ -1534,14 +1534,14 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
       "# guide\n",
       "utf-8",
     );
-    const linkParent = path.join(root, ".opencode", "skills");
+    const linkParent = path.join(root, ".agents", "skills");
     fs.mkdirSync(linkParent, { recursive: true });
     return root;
   }
 
   function createSkillJunction(root: string, linkName: string): boolean {
     const target = path.join(root, "src", "common", "skills", "agentdev-demo");
-    const linkPath = path.join(root, ".opencode", "skills", linkName);
+    const linkPath = path.join(root, ".agents", "skills", linkName);
     try {
       const kind = process.platform === "win32" ? "junction" : "dir";
       fs.symlinkSync(target, linkPath, kind);
@@ -1562,12 +1562,12 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
       const normalized = listing.textFiles.map((f) => f.replace(/\\/g, "/"));
       expect(
         normalized.some((f) =>
-          f.endsWith(".opencode/skills/agentdev-demo/SKILL.md"),
+          f.endsWith(".agents/skills/agentdev-demo/SKILL.md"),
         ),
       ).toBe(true);
       expect(
         normalized.some((f) =>
-          f.endsWith(".opencode/skills/agentdev-demo/references/guide.md"),
+          f.endsWith(".agents/skills/agentdev-demo/references/guide.md"),
         ),
       ).toBe(true);
       // Link projection must not leak the junction target's real (src) path.
@@ -1580,7 +1580,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
   test("cycle via symlink back to an ancestor terminates without looping", () => {
     const root = makeTempRepo();
     try {
-      const linkParent = path.join(root, ".opencode", "skills");
+      const linkParent = path.join(root, ".agents", "skills");
       // Loop: junction whose target is an ancestor of itself.
       try {
         const kind = process.platform === "win32" ? "junction" : "dir";
@@ -1608,7 +1608,7 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
       const link = collectTargets(root, "link").textFiles
         .map((f) => f.replace(/\\/g, "/"));
       expect(src.some((f) => f.endsWith("src/common/skills/agentdev-demo/SKILL.md"))).toBe(true);
-      expect(link.some((f) => f.endsWith(".opencode/skills/agentdev-demo/SKILL.md"))).toBe(true);
+      expect(link.some((f) => f.endsWith(".agents/skills/agentdev-demo/SKILL.md"))).toBe(true);
       // Profile distinction: path prefixes differ while logical content matches.
       expect(src.length).toBe(link.length);
     } finally {
@@ -1623,14 +1623,6 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
         console.log("skipping: junction / symlink unavailable on this environment");
         return;
       }
-      const agentParent = path.join(root, ".agents", "skills");
-      fs.mkdirSync(agentParent, { recursive: true });
-      const kind = process.platform === "win32" ? "junction" : "dir";
-      fs.symlinkSync(
-        path.join(root, "src", "common", "skills", "agentdev-demo"),
-        path.join(agentParent, "agentdev-demo"),
-        kind,
-      );
 
       for (const projection of ["link"] as const) {
         const listing = collectTargets(root, projection).textFiles
@@ -1653,83 +1645,171 @@ describe("distribution-boundary-fs junction / symlink traversal (REQ-029-006)", 
     }
   });
 
-  test("installed projections enumerate the Senpi projection and installed connection copies (REQ-099-042)", () => {
+  test("installed projections enumerate the host connection placements (.agents/agentdev/<host>/)", () => {
     const root = makeTempRepo();
     try {
-      const senpiEntryDir = path.join(root, ".senpi", "skills", "agentdev-demo-entry");
-      fs.mkdirSync(senpiEntryDir, { recursive: true });
-      fs.writeFileSync(path.join(senpiEntryDir, "SKILL.md"), "---\nname: demo\n---\n", "utf-8");
-      const senpiConnDir = path.join(root, ".agents", "agentdev", "senpi", "skill-discovery");
-      fs.mkdirSync(senpiConnDir, { recursive: true });
-      fs.writeFileSync(path.join(senpiConnDir, "senpi-skill-discovery.ts"), "export {};\n", "utf-8");
-      const connDir = path.join(root, ".agents", "agentdev", "codex", "commands", "agentdev");
-      fs.mkdirSync(connDir, { recursive: true });
-      fs.writeFileSync(path.join(connDir, "req-define.md"), "# req-define\n", "utf-8");
+      const senpiSrc = path.join(root, "src", "senpi", "skill-discovery");
+      fs.mkdirSync(senpiSrc, { recursive: true });
+      fs.writeFileSync(path.join(senpiSrc, "senpi-skill-discovery.ts"), "export {};\n", "utf-8");
+      const codexCmd = path.join(root, "src", "codex", "commands", "agentdev");
+      fs.mkdirSync(codexCmd, { recursive: true });
+      fs.writeFileSync(path.join(codexCmd, "req-define.md"), "# req-define\n", "utf-8");
 
-      for (const projection of ["link"] as const) {
-        const listing = collectTargets(root, projection).textFiles
-          .map((f) => f.replace(/\\/g, "/"));
-        expect(
-          listing.some((f) => f.endsWith(".senpi/skills/agentdev-demo-entry/SKILL.md")),
-        ).toBe(true);
-        expect(
-          listing.some((f) =>
-            f.endsWith(".agents/agentdev/senpi/skill-discovery/senpi-skill-discovery.ts"),
-          ),
-        ).toBe(true);
-        expect(
-          listing.some((f) => f.endsWith(".agents/agentdev/codex/commands/agentdev/req-define.md")),
-        ).toBe(true);
+      const placements: Array<[string, string]> = [
+        [path.join(root, ".agents", "agentdev", "senpi"), path.join(root, "src", "senpi")],
+        [path.join(root, ".agents", "agentdev", "codex"), path.join(root, "src", "codex")],
+      ];
+      try {
+        const kind = process.platform === "win32" ? "junction" : "dir";
+        for (const [linkPath, target] of placements) {
+          fs.mkdirSync(path.dirname(linkPath), { recursive: true });
+          fs.symlinkSync(target, linkPath, kind);
+        }
+      } catch {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
       }
-      for (const projection of ["source"] as const) {
-        const listing = collectTargets(root, projection).textFiles
-          .map((f) => f.replace(/\\/g, "/"));
+
+      const link = collectTargets(root, "link");
+      const listing = link.textFiles.map((f) => f.replace(/\\/g, "/"));
+      expect(
+        listing.some((f) =>
+          f.endsWith(".agents/agentdev/senpi/skill-discovery/senpi-skill-discovery.ts"),
+        ),
+      ).toBe(true);
+      expect(
+        listing.some((f) => f.endsWith(".agents/agentdev/codex/commands/agentdev/req-define.md")),
+      ).toBe(true);
+      // An absent placement is skipped silently: the checker does not know
+      // the host selection and the link profile claims no completeness.
+      expect(
+        link.enumerationFailures.some((f) => f.matched.startsWith("missing-original-area:")),
+      ).toBe(false);
+      for (const source of [collectTargets(root, "source")]) {
+        const srcListing = source.textFiles.map((f) => f.replace(/\\/g, "/"));
         expect(
-          listing.some((f) => f.includes("/.senpi/") || f.includes("/.agents/agentdev/")),
+          srcListing.some((f) => f.includes("/.agents/") || f.includes("/.senpi/")),
         ).toBe(false);
+        expect(srcListing.some((f) => f.endsWith("src/senpi/skill-discovery/senpi-skill-discovery.ts"))).toBe(true);
+        expect(srcListing.some((f) => f.endsWith("src/codex/commands/agentdev/req-define.md"))).toBe(true);
       }
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
 
-  test("installed common copy is enumerated by the source distribution collection, not as a whole area", () => {
+  test("a placement junction resolving outside the original areas is an adapter-failure, not a scan target", () => {
     const root = makeTempRepo();
     try {
-      const commonCopy = path.join(root, ".agents", "agentdev", "common");
-      const write = (rel: string, text: string) => {
-        const file = path.join(commonCopy, ...rel.split("/"));
+      if (!createSkillJunction(root, "agentdev-demo")) {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+      const outside = path.join(root, "outside-original-area");
+      fs.mkdirSync(outside, { recursive: true });
+      fs.writeFileSync(path.join(outside, "stray.md"), "ADR-9001 out of area\n", "utf-8");
+      const linkPath = path.join(root, ".agents", "skills", "agentdev-outside");
+      try {
+        const kind = process.platform === "win32" ? "junction" : "dir";
+        fs.symlinkSync(outside, linkPath, kind);
+      } catch {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+
+      const link = collectTargets(root, "link");
+      const listing = link.textFiles.map((f) => f.replace(/\\/g, "/"));
+      // The out-of-area placement is not scanned.
+      expect(listing.some((f) => f.includes("agentdev-outside"))).toBe(false);
+      const failure = link.enumerationFailures.find((f) =>
+        f.matched.startsWith("out-of-area-junction:"),
+      );
+      expect(failure).toBeDefined();
+      expect(failure!.matched).toContain("out-of-area-junction:.agents/skills/agentdev-outside");
+      expect(failure!.category).toBe("adapter-failure");
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("a placement junction with a missing target is a broken-junction adapter-failure", () => {
+    const root = makeTempRepo();
+    try {
+      const linkPath = path.join(root, ".agents", "skills", "agentdev-broken");
+      fs.mkdirSync(path.dirname(linkPath), { recursive: true });
+      try {
+        const kind = process.platform === "win32" ? "junction" : "dir";
+        fs.symlinkSync(path.join(root, "src", "common", "skills", "agentdev-missing"), linkPath, kind);
+      } catch {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
+
+      const link = collectTargets(root, "link");
+      const failure = link.enumerationFailures.find((f) =>
+        f.matched.startsWith("broken-junction:"),
+      );
+      expect(failure).toBeDefined();
+      expect(failure!.matched).toContain("broken-junction:.agents/skills/agentdev-broken");
+      expect(failure!.category).toBe("adapter-failure");
+      // The broken placement contributed no scan targets.
+      expect(link.textFiles.some((f) => f.includes("agentdev-broken"))).toBe(false);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test("the whole-tree connection is judged per enumerated placement, and real copies without a junction are out-of-area", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "dist-boundary-fs-common-"));
+    try {
+      // Original tree under src/common (whole-tree connection target).
+      const writeSrc = (rel: string, text: string) => {
+        const file = path.join(root, "src", "common", ...rel.split("/"));
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, text, "utf-8");
       };
-      write("README.md", "# common\nREQ-001 producer metadata\n");
-      write("VERSION", "1.0.0\n");
-      write("guards/gh-write/guard.ts", "export {};\n");
-      write("skills/repo-local-skill/SKILL.md", "# repo-local\nREQ-001 producer metadata\n");
-      write("skills/agentdev-demo/references/guide.md", "# guide\n");
-      write("commands/agentdev/req-define.md", "# req-define\n");
-      write("commands/agentdev-other/other.md", "# other\nREQ-001 producer metadata\n");
-      write("tools/agentdev-demo-tool/engine.ts", "export {};\n");
-      write("tools/repo-local-tool/engine.ts", "export {};\nREQ-001 producer metadata\n");
+      writeSrc("README.md", "# common\n");
+      writeSrc("VERSION", "1.0.0\n");
+      writeSrc("guards/gh-write/guard.ts", "export {};\n");
+      writeSrc("skills/agentdev-demo/references/guide.md", "# guide\n");
+      writeSrc("commands/agentdev/req-define.md", "# req-define\n");
+      writeSrc("commands/agentdev-other/other.md", "# other\n");
+      writeSrc("tools/agentdev-demo-tool/engine.ts", "export {};\n");
+      writeSrc("tools/repo-local-tool/engine.ts", "export {};\n");
+
+      const commonJunction = path.join(root, ".agents", "agentdev", "common");
+      fs.mkdirSync(path.dirname(commonJunction), { recursive: true });
+      try {
+        const kind = process.platform === "win32" ? "junction" : "dir";
+        fs.symlinkSync(path.join(root, "src", "common"), commonJunction, kind);
+      } catch {
+        console.log("skipping: junction / symlink unavailable on this environment");
+        return;
+      }
 
       const listing = collectTargets(root, "link").textFiles.map((f) => f.replace(/\\/g, "/"));
       const inCommonCopy = listing.filter((f) => f.includes("/.agents/agentdev/common/"));
       expect(inCommonCopy.some((f) => f.endsWith("/common/skills/agentdev-demo/references/guide.md"))).toBe(true);
       expect(inCommonCopy.some((f) => f.endsWith("/common/commands/agentdev/req-define.md"))).toBe(true);
       expect(inCommonCopy.some((f) => f.endsWith("/common/tools/agentdev-demo-tool/engine.ts"))).toBe(true);
-      expect(inCommonCopy.length).toBe(3);
+      expect(inCommonCopy.some((f) => f.endsWith("/common/guards/gh-write/guard.ts"))).toBe(true);
+      // Repo-local names under the parents and non-area files are not
+      // enumerated (agentdev-* only; README/VERSION are not placements).
+      expect(inCommonCopy.length).toBe(4);
 
-      const texts = collectTargets(root, "link").textFiles.map((f) => fs.readFileSync(f, "utf-8"));
-      const gate = decideProjection(
-        collectTargets(root, "link").textFiles.map((filePath, i) => ({
-          filePath,
-          text: texts[i] ?? "",
-          projection: "link" as const,
-        })),
-        "link",
-        DEFAULT_DETECTOR_CONFIG,
+      // A real copy without a junction resolves to itself, outside the
+      // original areas: rejected as out-of-area-junction (走査せず).
+      const realCopy = path.join(root, ".agents", "skills", "agentdev-realcopy");
+      fs.mkdirSync(path.join(realCopy, "references"), { recursive: true });
+      fs.writeFileSync(path.join(realCopy, "SKILL.md"), "# real copy\n", "utf-8");
+      const link2 = collectTargets(root, "link");
+      const failure = link2.enumerationFailures.find((f) =>
+        f.matched.startsWith("out-of-area-junction:.agents/skills/agentdev-realcopy"),
       );
-      expect(gate.gate.pass).toBe(true);
+      expect(failure).toBeDefined();
+      expect(
+        link2.textFiles.some((f) => f.replace(/\\/g, "/").includes("agentdev-realcopy")),
+      ).toBe(false);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -1936,15 +2016,62 @@ describe("shared gate (decideProjection)", () => {
 });
 
 describe("trusted gate scan scope", () => {
-  test("canonical-tree tests/ are exempt in every projection collection", () => {
+  test("canonical-tree tests/ are exempt in every original area; no other region is exempt", () => {
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/scripts/tests/foo.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/tests/foo.test.ts")).toBe(false);
-    expect(isBoundaryScanTarget("src/common/tools/agentdev-gh/local/runner-local.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/common/tools/agentdev-gh/local/runner-local.ts")).toBe(true);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/SKILL.md")).toBe(true);
     expect(isBoundaryScanTarget("scripts/install.ps1")).toBe(true);
     expect(isBoundaryScanTarget("src/common/skills/agentdev-x/retests/foo.md")).toBe(true);
     expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-gh-tool/tests/cli.test.ts")).toBe(false);
     expect(isBoundaryScanTarget("src/opencode/plugins/agentdev-gh-tool/tool.ts")).toBe(true);
+    expect(isBoundaryScanTarget("src/common/guards/gh-write/guard.ts")).toBe(true);
+    expect(isBoundaryScanTarget("src/senpi/skill-discovery/discovery.ts")).toBe(true);
+    expect(isBoundaryScanTarget("src/senpi/skill-discovery/tests/discovery.test.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/codex/tests/stimulus.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/antigravity/tests/stimulus.ts")).toBe(false);
+    expect(isBoundaryScanTarget("src/common/tests/stimulus.ts")).toBe(false);
+  });
+});
+
+describe("path comparison normalization (Design root normalization rule)", () => {
+  test("root and real path forms differing only in casing / separators / trailing separators compare equal", () => {
+    expect(sameNormalizedPath("C:\\Repo", "c:/repo")).toBe(true);
+    expect(sameNormalizedPath("C:\\Repo\\", "c:/repo")).toBe(true);
+    expect(sameNormalizedPath("C:\\Repo\\src\\x.md", "c:/repo/src/x.md")).toBe(true);
+    expect(sameNormalizedPath("C:\\Repo\\src\\x.md", "c:/repo/./src/../src/x.md")).toBe(true);
+    if (process.platform === "win32") {
+      expect(sameNormalizedPath("C:\\REPO\\SRC\\x.md", "c:\\repo\\src\\x.md")).toBe(true);
+    }
+  });
+
+  test("different drives or roots never compare equal (subst-like mismatch is out of area)", () => {
+    expect(sameNormalizedPath("X:\\Repo", "C:\\Repo")).toBe(false);
+    expect(sameNormalizedPath("C:\\RepoA", "C:\\RepoB")).toBe(false);
+  });
+
+  test("junction area membership: root X:\\Repo against C:\\Repo\\src\\... resolves out of area", () => {
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\common\\skills\\agentdev-x\\SKILL.md", "X:\\Repo")).toBe(false);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\common\\skills\\agentdev-x\\SKILL.md", "C:\\Repo")).toBe(true);
+    expect(resolvesIntoOriginalArea("c:\\repo\\src\\common\\skills\\agentdev-x\\SKILL.md", "C:\\Repo")).toBe(true);
+  });
+
+  test("area membership follows the area-table original areas only", () => {
+    const root = "C:\\Repo";
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\common\\guards\\gh-write\\guard.ts", root)).toBe(true);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\senpi\\discovery.ts", root)).toBe(true);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\codex\\commands\\agentdev\\x.md", root)).toBe(true);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\antigravity\\x.md", root)).toBe(true);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\common\\skills\\agentdev-x\\tests\\t.ts", root)).toBe(true);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\src\\common\\skills\\repo-local\\SKILL.md", root)).toBe(false);
+    expect(resolvesIntoOriginalArea("C:\\Repo\\.agents\\skills\\agentdev-x\\SKILL.md", root)).toBe(false);
+    expect(resolvesIntoOriginalArea("C:\\Elsewhere\\src\\common\\skills\\agentdev-x\\SKILL.md", root)).toBe(false);
+  });
+
+  test("toRepoRelativePath preserves original casing of the remainder", () => {
+    expect(toRepoRelativePath("C:\\Repo\\src\\Common\\x.md", "c:/repo")).toBe("src/Common/x.md");
+    expect(toRepoRelativePath("C:\\Repo", "c:/repo")).toBe("");
+    expect(toRepoRelativePath("D:\\Other\\x.md", "c:/repo")).toBe("D:/Other/x.md");
   });
 });
 
@@ -1958,7 +2085,7 @@ describe("trusted gate runner routing", () => {
     };
   }
 
-  test("excluded regions produce no detections; scan targets are detected per projection", () => {
+  test("tests/ stay excluded; local/ and every runtime area are scan targets per projection", () => {
     const blobs: readonly LoadedBlob[] = [
       sharedBlob("runtime", "src/common/skills/agentdev-x/SKILL.md", "See ADR-0135 for the decision."),
       sharedBlob("runtime", "src/common/skills/agentdev-x/scripts/tests/stimulus.test.ts", "See ADR-0136 stimulus."),
@@ -1970,7 +2097,6 @@ describe("trusted gate runner routing", () => {
     for (const r of run.results) {
       for (const d of [...r.failures, ...r.errors]) {
         expect(d.file).not.toContain("/tests/");
-        expect(d.file).not.toMatch(/tools\/agentdev-gh\/local\//);
       }
     }
     const byProjection = new Map(run.results.map((r) => [r.projection, r]));
@@ -1978,9 +2104,13 @@ describe("trusted gate runner routing", () => {
     expect(source?.failures.map((d) => d.file).sort()).toEqual([
       "scripts/install.ps1",
       "src/common/skills/agentdev-x/SKILL.md",
+      "src/common/tools/agentdev-gh/local/runner-local.ts",
     ]);
     const link = byProjection.get("link");
-    expect(link?.failures.map((d) => d.file)).toEqual([".opencode/skills/agentdev-x/SKILL.md"]);
+    expect(link?.failures.map((d) => d.file).sort()).toEqual([
+      ".agents/skills/agentdev-x/SKILL.md",
+      ".opencode/tools/agentdev-gh/local/runner-local.ts",
+    ]);
     expect(run.scanned["source"].map((e) => e.path).sort()).toEqual([
       "scripts/install.ps1",
       "src/common/skills/agentdev-x/SKILL.md",
@@ -1988,8 +2118,8 @@ describe("trusted gate runner routing", () => {
       "src/common/tools/agentdev-gh/local/runner-local.ts",
     ]);
     expect(run.scanned["link"].map((e) => e.path).sort()).toEqual([
-      ".opencode/skills/agentdev-x/SKILL.md",
-      ".opencode/skills/agentdev-x/scripts/tests/stimulus.test.ts",
+      ".agents/skills/agentdev-x/SKILL.md",
+      ".agents/skills/agentdev-x/scripts/tests/stimulus.test.ts",
       ".opencode/tools/agentdev-gh/local/runner-local.ts",
     ]);
   });

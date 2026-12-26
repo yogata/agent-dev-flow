@@ -4,8 +4,14 @@
 // Split out of check_distribution_boundary.ts so the orchestrator stays
 // under the 250 pure-LOC ceiling. Preserves the documented CLI contract:
 //   bun run check_distribution_boundary.ts --root <path> [--profile P] [--json]
-//   exit codes: 0 ok, 1 violation, 2 error. baseline / exemption 運用は撤廃済みで
-//   あり、検出違反は免除せず対象側の直接修正で解消する。
+// Exit codes per the distribution boundary Design「最終 gate の契約」節:
+//   0 ok; 1 violation or invalid execution (adapter-failure:
+//   out-of-area-junction / broken-junction / unreadable-directory /
+//   missing-original-area / zero-targets — reported distinctly from
+//   violations, callers verify root and placements and re-run);
+//   2 argument-contract violations and rules startup failure only.
+// baseline / exemption 運用は撤廃済みであり、検出違反は免除せず対象側の
+// 直接修正で解消する。
 //
 // Arguments are parsed with node:util parseArgs (strict default): an unknown
 // flag (--help included), a positional argument, or a missing option value

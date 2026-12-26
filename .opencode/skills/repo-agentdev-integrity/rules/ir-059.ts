@@ -25,6 +25,10 @@ export const ir059: IntegrityRule = {
     "src/common/skills/**",
     "src/common/tools/**",
     "src/common/guards/**",
+    "src/opencode/**",
+    "src/senpi/**",
+    "src/codex/**",
+    "src/antigravity/**",
     "docs/**",
     "README.md",
   ],
@@ -38,8 +42,9 @@ export const ir059: IntegrityRule = {
       filePath: failure.file,
       line: failure.line || undefined,
       message: `[${failure.category}] ${failure.snippet} (matched: ${failure.matched})`,
-      remediationHint:
-        "distribution artifacts must not carry concrete producer-side identifiers/paths/URLs (REQ-029)",
+      remediationHint: failure.category === "adapter-failure"
+        ? "invalid execution: the scan could not legitimately process this target; verify the root given via --root <path>, the junction placements and the artifact condition, then re-run"
+        : "distribution artifacts must not carry concrete producer-side identifiers/paths/URLs (REQ-029)",
     }));
   },
 };

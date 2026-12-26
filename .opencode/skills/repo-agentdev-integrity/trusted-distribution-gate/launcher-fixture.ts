@@ -94,11 +94,12 @@ export function makeFixtureRepo(): string {
 
   writeFix(repo, "src/common/commands/agentdev/case-run.md", "# case-run\n");
   writeFix(repo, "src/common/skills/agentdev-foo/SKILL.md", "# foo skill\n");
-  writeFix(repo, "src/common/skills/japanese-tech-writing/SKILL.md", "# jtw\n");
+  writeFix(repo, "src/common/skills/agentdev-bar/SKILL.md", "# bar skill\n");
   writeFix(repo, "scripts/install.ps1", "# install\n");
   writeFix(repo, "scripts/consumer/common.ps1", "# common\n");
   writeFix(repo, "scripts/consumer/install-sync-common.ps1", "# shared\n");
   writeFix(repo, "scripts/consumer/distribution-exclusion.ps1", "# canon\n");
+  writeFix(repo, "src/common/VERSION", "1.0.0\n");
 
   // Trust-root modules: auto-discover to match production exactly.
   for (const f of listTrustRootModules()) {
