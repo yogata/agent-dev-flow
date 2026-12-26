@@ -1314,7 +1314,6 @@ verification:
   - REQ-125-021
   # REQ-125(022): 任意維持 — 恒続的な検証手段の宣言なし。Delta-Only の昇格フィルタの棄却基準の規定であり、機械検査・終了コード・検証エンジンによる強制を伴わない方針のため、検証は learning・intake 昇格経路の対象ファイルに対する文面確認（grep）の一回限り実行に依存する。配布物の文言を期待値とする恒続テストは文面 pin 禁止方針により設けない（REQ-125-020、021 と同じ区分）
   - REQ-125-022
-  # REQ-126(001): 任意維持 — 恒続的な検証手段の宣言なし（現行 corpus 実測）。資料区分 S: 意味判断・事例別証拠の領域で恒続的な機械検証の対象でない
   # REQ-125(002、004、009): 任意維持 — 対応していた prose-pin テストを廃止（DEC-080 決定1: 文面 pin 禁止）し恒続的な検証手段の宣言なし（現行 corpus 実測）。資料区分 S: 意味判断・事例別証拠の領域で恒続的な機械検証の対象でない
   - REQ-125-002
   - REQ-125-004
@@ -1337,6 +1336,7 @@ verification:
   - REQ-125-030
   # REQ-125(011): 任意維持 — 恒続的な検証手段の宣言なし（索引類自動生成機構の廃止により手動の検証宣言を失う。残存する検証関係は導出のみで必須行の充足根拠とならないため、機構廃止と同一の Definition 変更として登録）
   - REQ-125-011
+  # REQ-126(001): 任意維持 — 恒続的な検証手段の宣言なし（現行 corpus 実測）。資料区分 S: 意味判断・事例別証拠の領域で恒続的な機械検証の対象でない
   - REQ-126-001
   # REQ-126(002): 任意維持 — 恒続的な検証手段の宣言なし（現行 corpus 実測）。資料区分 D: 既存検証の再利用候補があるが恒続的な検証手段の宣言は未付与（対応付与は後続要求の切り出し領域）
   - REQ-126-002
@@ -1361,36 +1361,36 @@ verification:
   # 導出除外で露出した行の任意登録（導出された検証対応を検証対応必須行の充足根拠から除外する
   # 変更 [REQ-012-061] の結果の措置）。検証関係は導出対象の repository-local 試験のみで、
   # 範囲外に宣言できる検証手段は実在しない（inline ADF-COVERS(verification) 宣言なし、
-  # 範囲外の試験・checker の REQ 行参照は fixture または規範の引用のみ。2026-12-01 実測）。
+  # 範囲外の試験・checker の REQ 行参照は fixture または規範の引用のみ。2026-12-26 実測）。
   # 導出と重複する手動宣言は置かない（導出×手動の重複矛盾検出 [REQ-012-061]）。
   # 各行の導出元は repository-local tests（scripts/tests/・scripts/rules/・trusted-distribution-gate/ 配下）の下記の試験。
   # REQ-002(020): 任意維持 — 導出元 rules.test.ts（scripts/rules/）
   - REQ-002-020
-  # REQ-010(082): 任意維持 — 導出元 cli_utils・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts
+  # REQ-010(082): 任意維持 — 導出元 case_run_scripts_typecheck・cli_utils・local_package_typecheck・skill_scripts_typecheck・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts
   - REQ-010-082
-  # REQ-012(053): 任意維持 — 導出元 traceability_core・rules の各 test.ts
+  # REQ-012(053): 任意維持 — 導出元 req-id-roundtrip・traceability_core・rules の各 test.ts
   - REQ-012-053
   # REQ-012(054): 任意維持 — 導出元 req-id-roundtrip・stage_gate_verification_classification・tim_declarations_contract・traceability_core・traceability_diff_and_policy・traceability_workflow の各 test.ts
   - REQ-012-054
-  # REQ-012(055): 任意維持 — 導出元 traceability_core・traceability_diff_and_policy の各 test.ts
+  # REQ-012(055): 任意維持 — 導出元 stage_gate_verification_classification・traceability_core・traceability_diff_and_policy の各 test.ts
   - REQ-012-055
   # REQ-012(056): 任意維持 — 導出元 req-id-roundtrip・stage_gate_verification_classification・traceability_core・traceability_diff_and_policy・traceability_policy_content・traceability_workflow の各 test.ts
   - REQ-012-056
   # REQ-012(060): 任意維持 — 導出元 traceability_core.test.ts
   - REQ-012-060
-  # REQ-012(061): 任意維持 — 導出元 stage_gate_verification_classification・traceability_core・traceability_diff_and_policy・traceability_policy_content・traceability_workflow の各 test.ts
+  # REQ-012(061): 任意維持 — 導出元 stage_gate_verification_classification・traceability_core・traceability_diff_and_policy・traceability_workflow の各 test.ts
   - REQ-012-061
   # REQ-021(031、032): 任意維持 — 導出元 req-id-roundtrip・stage_gate_verification_classification・traceability_core・traceability_diff_and_policy・traceability_policy_content・traceability_workflow の各 test.ts
   - REQ-021-031
   - REQ-021-032
-  # REQ-044(001、003): 任意維持 — 導出元 cli_utils・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts
+  # REQ-044(001、003): 任意維持 — 導出元 case_run_scripts_typecheck・cli_utils・local_package_typecheck・skill_external_imports・skill_scripts_typecheck・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts（skill_external_imports は 001 のみ）
   - REQ-044-001
   - REQ-044-003
   # REQ-047(009): 任意維持 — 導出元 check_distribution_boundary.test.ts（trusted-distribution-gate/）
   - REQ-047-009
-  # REQ-047(010): 任意維持 — 導出元 minimal_yaml_drift.test.ts・check_distribution_boundary.test.ts（trusted-distribution-gate/）
+  # REQ-047(010): 任意維持 — 導出元 minimal_yaml_drift.test.ts（scripts/tests/）・check_distribution_boundary.test.ts（trusted-distribution-gate/）
   - REQ-047-010
-  # REQ-047(011): 任意維持 — 導出元 cli_utils・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts
+  # REQ-047(011): 任意維持 — 導出元 case_run_scripts_typecheck・cli_utils・local_package_typecheck・skill_scripts_typecheck・tim_declarations_contract・traceability_diff_and_policy・traceability_workflow の各 test.ts
   - REQ-047-011
   # REQ-106(001〜011): 任意維持 — 導出元 traceability_diff_and_policy.test.ts（relied-diff.ts の import 関係）
   - REQ-106-001
@@ -1404,7 +1404,7 @@ verification:
   - REQ-106-009
   - REQ-106-010
   - REQ-106-011
-  # REQ-107(001〜008): 任意維持 — 導出元 traceability_core.test.ts（全 8 行）、stage_gate_verification_classification・traceability_diff_and_policy・traceability_workflow の各 test.ts（004〜007）
+  # REQ-107(001〜008): 任意維持 — 導出元 traceability_core.test.ts（全 8 行）、req-id-roundtrip.test.ts（003）、stage_gate_verification_classification・traceability_diff_and_policy・traceability_workflow の各 test.ts（004〜007）
   - REQ-107-001
   - REQ-107-002
   - REQ-107-003
