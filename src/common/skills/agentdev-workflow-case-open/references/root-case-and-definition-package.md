@@ -101,7 +101,7 @@ REQ 行変更（新規行の追加・移管・廃止等）を伴う場合、対�
 
 #### 手順 4: 意味変更行の design 対応事前確認
 
-対象要件行のうち既存行の意味変更を含む場合、`agentdev-traceability` の coverage --req による当該行の design 対応有無の事前確認を実施する。design 対応が欠落する意味変更行を検出した場合は、当該行の design 対応を artifact_actions（artifact: design）へ組込んだ上で合意を完了する。事前確認を省略した Case は case-ready の lifecycle gate completeness（fail-closed）で停止し得る（missing-design 既知債務の範囲で発生余地がある）。本手順は手順 3 の missing-design 0 件ゲートが増分ベース〔新規行のみ〕であることへの予防手順として位置づける。
+対象要件行のうち既存行の意味変更を含む場合、`agentdev-traceability` の coverage --req による当該行の design 対応有無の事前確認を実施する。design 対応が欠落する意味変更行を検出した場合は、当該行の design 対応を artifact_actions（artifact: design）へ組込んだ上で合意を完了する。事前確認を省略した Case は case-ready の lifecycle gate completeness（fail-closed）で停止し得る（missing-design 既知債務の範囲で発生余地がある）。本手順は手順 3 の missing-design 0 件ゲートが増分ベース〔新規行のみ〕であることへの予防手順として位置づける。要求文書への ADF-COVERS 宣言コメント行のみの追加・修正は既存 REQ 行の意味変更に含めず、本手順の design 対応事前確認を発動しない。
 
 #### 手順 4.5: traceability 実行手順（coverage/check の役割分担と参照追随の網羅検索）
 
