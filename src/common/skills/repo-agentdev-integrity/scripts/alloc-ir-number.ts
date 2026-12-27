@@ -32,11 +32,25 @@ interface GitResult {
   ok: boolean;
   stdout: string;
   stderr: string;
+  /** git 起動失敗・出力バッファ超過等、stderr が空のまま失敗する場合の説明。 */
+  error: string | null;
 }
 
 function git(args: string[], cwd: string): GitResult {
-  const r = spawnSync("git", args, { cwd: resolvableCwd(cwd), encoding: "utf-8" });
-  return { ok: r.status === 0, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
+  const r = spawnSync("git", args, {
+    cwd: resolvableCwd(cwd),
+    encoding: "utf-8",
+    // `git log --all --name-only` の出力は履歴規模に依存して大きくなるため、
+    // 既定の 1MB では実リポジトリで ENOBUFS になる。上限超過は履歴取得失敗として
+    // 停止し、推測で採番しない。
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  return {
+    ok: r.status === 0,
+    stdout: r.stdout ?? "",
+    stderr: r.stderr ?? "",
+    error: r.error ? String(r.error) : null,
+  };
 }
 
 /** git 実行用の cwd を解決する（対象が存在しない・ディレクトリでない場合は最も近い既存のディレクトリ）。 */
@@ -65,7 +79,9 @@ function assertGitHistoryUsable(dir: string): void {
   }
   const shallow = git(["rev-parse", "--is-shallow-repository"], dir);
   if (!shallow.ok) {
-    throw new AllocationBlockedError(`採番停止: Git の状態を確認できない: ${shallow.stderr.trim()}`);
+    throw new AllocationBlockedError(
+      `採番停止: Git の状態を確認できない: ${[shallow.error, shallow.stderr.trim()].filter(Boolean).join(" ")}`,
+    );
   }
   if (shallow.stdout.trim() === "true") {
     throw new AllocationBlockedError(
@@ -110,7 +126,9 @@ function listMarkdownFilesStrict(dir: string): string[] {
 function historyIssuedNumbers(dir: string): Set<string> {
   const log = git(["log", "--all", "--format=", "--name-only", "--no-renames"], dir);
   if (!log.ok) {
-    throw new AllocationBlockedError(`採番停止: Git 履歴を取得できない（履歴を取得してから再実行すること）: ${log.stderr.trim()}`);
+    throw new AllocationBlockedError(
+      `採番停止: Git 履歴を取得できない（履歴を取得してから再実行すること）: ${[log.error, log.stderr.trim()].filter(Boolean).join(" ")}`,
+    );
   }
   const numbers = new Set<string>();
   for (const line of log.stdout.split("\n")) {
