@@ -91,6 +91,62 @@ git 作業状態・対象ファイル群の整合・滞留キュー・GitHub 状
 
 置き場所の具体候補は `.agentdev/tmp/` 配下（worktree root 相対）とする。実行をまたぐ場合は、メイン repo root の `.agentdev/tmp/` 配下の当該 Case の Issue 番号に基づく名前〔`N`、`N-` で始まる名前、`case-N`、`case-N-` で始まる名前のいずれか〕のディレクトリとする。いずれも project root 内の実行時作業領域（git 管理対象外・.gitignore 除外領域）であり、上記4方針（workspace 外 temp 禁止、project root 内限定、commit 対象外、検査後削除）を満たす。検査入力 JSON は commit に含まれず、検査完了後に入力ファイルを削除する（削除の実施を検証記録へ残す）。
 
+## 定義PR準備機械工程（prepare_definition_pr.ts）の通常実行
+
+### 通常実行の step 順序と実行前提
+
+機械工程は 1 script 呼び出しで次の順序の step を実行する。
+
+1. gate availability 検査（ゲート実行体の存在確認。worktree 操作より先行する）
+2. worktree 作成・再利用（既存 worktree が期待 branch 上にある場合は再利用する）
+3. Definition 編集の適用
+4. 明示パス指定 stage・commit
+5. check_integrity（検証エンジン cli.ts の全量実行。`--root` 指定。`--changed` は指定しない）
+6. traceability check
+
+worktree の前置作成は前提としない（script が作成または再利用する）。gate availability 検査が worktree 作成より先行するため、gate 実行体のパス（`command` と script 引数のパス）は worktree に依存しない絶対パスで指定する。実行体の解決は gate spec の `cwd` 基準で行われるため、`cwd` には実在するディレクトリの絶対パスを指定する（通常実行では worktree root の絶対パス）。
+
+check_integrity の全量実行はディスク状態を読むため、実行前に commit 後の worktree の追跡ファイルが clean であることを確認する。clean でない場合は残存変更を明示パス指定 stage の対象に含めるか取り除いてから script を再実行する（この確認は呼出側の手順が担い、script は clean 検査を持たない）。
+
+### gate spec 組立例（通常実行）
+
+実行体はメインリポジトリの main root の実体の絶対パス、`--root` には worktree root の絶対パスを指定する（worktree の junction 非伝播・依存パッケージ非伝播の制約に合わせる）。check_integrity は `--root` 指定の全量実行とし、`--changed` を含めない。traceability-check の `--req` は判定対象 REQ 行 ID のカンマ連結で指定し、入力 JSON の `traceabilityReqIds` と同一集合とする（対象 REQ 行 0 件の案件では `--req` を含めない全体を対象とする実行を指定する）。
+
+```json
+{
+  "checkIntegrityGate": {
+    "name": "check_integrity",
+    "command": "bun",
+    "args": [
+      "<メインリポジトリの main root の実体の絶対パス>/src/common/skills/repo-agentdev-integrity/scripts/cli.ts",
+      "--root",
+      "<worktree root の絶対パス>"
+    ],
+    "cwd": "<worktree root の絶対パス>",
+    "timeoutMs": 600000
+  },
+  "traceabilityGate": {
+    "name": "traceability-check",
+    "command": "bun",
+    "args": [
+      "<メインリポジトリの main root の実体の絶対パス>/src/common/skills/agentdev-traceability/scripts/src/check.ts",
+      "--root",
+      "<worktree root の絶対パス>",
+      "--req",
+      "<要件行IDのカンマ連結>"
+    ],
+    "cwd": "<worktree root の絶対パス>",
+    "timeoutMs": 600000
+  }
+}
+```
+
+`--req` の値は個別カンマ列挙のみを受理し、範囲構文は対応しない（既知 gate 引数契約の事前検査で拒否される）。
+
+### 報告 JSON の退避規律
+
+報告 JSON（実行結果・差分・警告・提案本文の4要素）は stdout へ出力する。呼出側は報告 JSON を実行時作業領域へリダイレクトして退避する。退避先の置き場所指針は検査入力 JSON と同じであり（前節「検査入力 JSON の置き場所指針」）、実行をまたぐ場合はメイン repo root の `.agentdev/tmp/` 配下の当該 Case のディレクトリである。退避先のパスは検証証跡に含めない。検証記録には、steps と warnings の要点を Root Case 本文明細または PR 本文へ記載する。
+
 ## 検証専用経路（導入時整合検査の機械工程前提検証）
 
 機械工程 script の実行時前提を副作用なしで検証する入口を次のとおり定める。

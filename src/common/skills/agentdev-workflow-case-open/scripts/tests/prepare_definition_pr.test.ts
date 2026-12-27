@@ -10,10 +10,8 @@ import {
   buildKnownTraceabilityCheckSpec,
   buildKnownWorkflowIntegrityGateSpec,
   decideExitCode,
-  extractFreshnessTargets,
   preValidateGateSpec,
   runPrepareDefinitionPr,
-  runMeasurementDateConvergence,
   validateInput,
   type CommandResult,
   type DefinitionEdit,
@@ -256,17 +254,16 @@ describe("入力検証（newText の行構造の事前確認）", () => {
     return { path: "docs/req-index/REQ-TARGET.md", oldText, newText };
   }
 
-  test("行区切りが欠落した newText（複数行の旧文が同一行に連結される編集）を拒否する", () => {
-    // oldText 末尾に行末改行を含まない前提で組み立てられた行区切り欠落入力
+  test("行数が減る置換形状の編集（複数行の旧文をより少ない行数へ置き換える編集）を受領する", () => {
+    // oldText を接頭辞として保持しない置換形状の編集は行数の増減を不合格とせず、
+    // 適用後の受入検査（verbatim 包含突合）で検証する。行区切りが欠落し単一行へ
+    // 連結された置換形状も置換として受領し、その検出は受入検査に委ねる。
+    const fewerLines = input({
+      definitionEdits: [editWith(MULTI_LINE_OLD, "| REQ-NNNN-NNN | 新文（統合） |")],
+    });
+    expect(() => validateInput(fewerLines as unknown as Record<string, unknown>)).not.toThrow();
     const joined = input({ definitionEdits: [editWith(MULTI_LINE_OLD, "| REQ-NNNN-NNN | 新文1 || REQ-NNNN-NNM | 新文2 |")] });
-    expect(() => validateInput(joined as unknown as Record<string, unknown>))
-      .toThrow(/fails the line structure pre-check/);
-  });
-
-  test("行区切り欠落入力は oldText 末尾に行末改行があっても拒否される（改行有無非依存）", () => {
-    const joined = input({ definitionEdits: [editWith(`${MULTI_LINE_OLD}\n`, "| REQ-NNNN-NNN | 新文1 || REQ-NNNN-NNM | 新文2 |")] });
-    expect(() => validateInput(joined as unknown as Record<string, unknown>))
-      .toThrow(/fails the line structure pre-check/);
+    expect(() => validateInput(joined as unknown as Record<string, unknown>)).not.toThrow();
   });
 
   test("行構造が保全された編集（同数行の置換・行の追加）を受領する", () => {
@@ -289,6 +286,14 @@ describe("入力検証（newText の行構造の事前確認）", () => {
     // oldText を接頭辞として保持しつつ、追加内容が新規行から始まらない連結組立
     const concatenated = input({
       definitionEdits: [editWith(MULTI_LINE_OLD, `${MULTI_LINE_OLD}| REQ-NNNN-NNK | 追加行 |`)],
+    });
+    expect(() => validateInput(concatenated as unknown as Record<string, unknown>))
+      .toThrow(/fails the line structure pre-check/);
+  });
+
+  test("追加行が oldText の末尾行に連結された編集は、oldText 末尾に行末改行があっても拒否される（改行有無非依存）", () => {
+    const concatenated = input({
+      definitionEdits: [editWith(`${MULTI_LINE_OLD}\n`, `${MULTI_LINE_OLD}| REQ-NNNN-NNK | 追加行 |`)],
     });
     expect(() => validateInput(concatenated as unknown as Record<string, unknown>))
       .toThrow(/fails the line structure pre-check/);
@@ -677,129 +682,5 @@ describe("既知検査入力の事前検証と固定生成（不正入力は検�
     expect(evidence.stdout).toBe("report");
     expect(evidence.targetRevision).toBe("abc123");
     expect(evidence.executedCommand.timeoutMs).toBe(60000);
-  });
-});
-
-describe("extractFreshnessTargets（REQ ファイル名のみ報告形式の捕捉・後方互換）", () => {
-  // fixture は check_integrity 報告の実行形式（markdown NG 行・対象パス括弧・route 付与）を再現する。
-  // 括弧内パスは配布エンジンの docs 具体パス排除契約に従い repo 相対パスで表現する（抽出対象は
-  // 括弧内パスであり、REQ 配置知識をエンジン側が保持しない構造）。
-  const reqOnlyNgLine = "- **[NG]** req-updated-freshness: frontmatter updated (2026-10-01) does not match the last content-change commit date (2026-11-07) for REQ-105.md: REQ 変更時に frontmatter updated を変更日へ進行させる（patterns.md REQ frontmatter 規約） (src/common/requirements/REQ-105.md) → route: intake";
-  const prefixedNgLine = "- **[NG]** req-updated-freshness: frontmatter updated (2026-10-01) does not match the last content-change commit date (2026-11-07) for src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md: Design 変更時に frontmatter updated を変更日へ進行させる（patterns.md Design frontmatter 形式） (src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md) → route: intake";
-  const otherCheckNgLine = "- **[NG]** skill-description-length: description exceeds the limit (src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md) → route: intake";
-
-  test("REQ ファイル名のみ報告形式（for REQ-NNN.md:）を括弧内 repo 相対パスとして捕捉する", () => {
-    expect(extractFreshnessTargets(reqOnlyNgLine)).toEqual(["src/common/requirements/REQ-105.md"]);
-  });
-
-  test("プレフィックス付き報告形式（後方互換）を括弧内 repo 相対パスとして捕捉する", () => {
-    expect(extractFreshnessTargets(prefixedNgLine)).toEqual(["src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md"]);
-  });
-
-  test("両形式の混在報告を重複なく捕捉する", () => {
-    expect(extractFreshnessTargets([prefixedNgLine, reqOnlyNgLine, reqOnlyNgLine].join("\n"))).toEqual([
-      "src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md",
-      "src/common/requirements/REQ-105.md",
-    ]);
-  });
-
-  test("req-updated-freshness 以外の NG 報告行を補正対象に含めない", () => {
-    expect(extractFreshnessTargets([otherCheckNgLine, reqOnlyNgLine].join("\n"))).toEqual([
-      "src/common/requirements/REQ-105.md",
-    ]);
-  });
-});
-
-describe("runMeasurementDateConvergence（補正適用と差分検査 fail-closed）", () => {
-  function convergenceRunner(files: Record<string, string>): MechanicalRunner & { written: Record<string, string>; calls: { command: string; args: readonly string[] }[] } {
-    // path.resolve は OS 正規化（Windows ではバックスラッシュ区切り）を返すため、files 辞書の
-    // キー突合はフォワードスラッシュへ統一して行う。
-    const normalize = (p: string) => p.replaceAll("\\", "/");
-    const written: Record<string, string> = {};
-    const calls: { command: string; args: readonly string[] }[] = [];
-    return {
-      run(spec) {
-        calls.push({ command: spec.command, args: spec.args });
-        return { exitCode: 0, stdout: "", stderr: "" };
-      },
-      readTextFile(absolutePath) {
-        return files[normalize(absolutePath)] ?? "";
-      },
-      writeTextFile(absolutePath, content) {
-        written[normalize(absolutePath)] = content;
-      },
-      exists(absolutePath) {
-        return files[normalize(absolutePath)] !== undefined;
-      },
-      written,
-      calls,
-    };
-  }
-
-  function commitDateToday(): string {
-    const today = new Date();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-  }
-
-  const convergenceCheckStdout = "- **[NG]** req-updated-freshness: frontmatter updated (2026-10-01) does not match the last content-change commit date (2026-11-07) for REQ-105.md: REQ 変更時に frontmatter updated を変更日へ進行させる（patterns.md REQ frontmatter 規約） (src/common/requirements/REQ-105.md) → route: intake";
-  const worktreeCwd = "C:/repo/.worktrees/10-definition";
-  const reqTargetRel = "src/common/requirements/REQ-105.md";
-
-  test("REQ ファイル名のみ報告形式を捕捉した freshness 補正が対象ファイルの frontmatter updated を commit date へ進める", () => {
-    const targetFile = `${worktreeCwd}/${reqTargetRel}`;
-    const runner = convergenceRunner({ [targetFile]: "---\ntitle: t\nupdated: \"2026-10-01\"\n---\n\n本文\n" });
-    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, convergenceCheckStdout);
-    const step = steps.find((s) => s.name === "measurement-convergence" && s.status === "pass");
-    expect(step).toBeDefined();
-    expect(step?.detail.frontmatterUpdatedTargets).toEqual([reqTargetRel]);
-    expect(runner.written[targetFile]).toContain(`updated: "${commitDateToday()}"`);
-    expect(runner.written[targetFile]).not.toContain('updated: "2026-10-01"');
-  });
-
-  test("NG 報告対象が補正適用対象から漏れた場合（file-missing）に fail step と warning を出力する（fail-closed 差分検査）", () => {
-    const runner = convergenceRunner({});
-    const { steps, warnings } = runMeasurementDateConvergence(runner, worktreeCwd, convergenceCheckStdout);
-    const step = steps.find((s) => s.name === "measurement-convergence");
-    expect(step?.status).toBe("fail");
-    expect(step?.detail.unresolvedTargets).toEqual([
-      { target: reqTargetRel, reason: "file-missing" },
-    ]);
-    expect(warnings.some((w) => w.includes("fail-closed difference check"))).toBe(true);
-    expect(Object.keys(runner.written)).toHaveLength(0);
-  });
-
-  test("frontmatter updated が見つからない対象を未解決として検出する（fail-closed 差分検査）", () => {
-    const targetFile = `${worktreeCwd}/${reqTargetRel}`;
-    const runner = convergenceRunner({ [targetFile]: "# 本文のみ（frontmatter 不在）\n" });
-    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, convergenceCheckStdout);
-    const step = steps.find((s) => s.name === "measurement-convergence");
-    expect(step?.status).toBe("fail");
-    expect(step?.detail.unresolvedTargets).toEqual([
-      { target: reqTargetRel, reason: "frontmatter-updated-not-found" },
-    ]);
-  });
-
-  test("updated が既に commit date と一致する対象を収束済みとして記録し fail にしない", () => {
-    const targetFile = `${worktreeCwd}/${reqTargetRel}`;
-    const runner = convergenceRunner({ [targetFile]: `---\nupdated: "${commitDateToday()}"\n---\n\n本文\n` });
-    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, convergenceCheckStdout);
-    const step = steps.find((s) => s.name === "measurement-convergence");
-    expect(step?.status).toBe("pass");
-    expect(step?.detail.alreadyConvergedTargets).toEqual([reqTargetRel]);
-    expect(step?.detail.frontmatterUpdatedTargets).toEqual([]);
-    expect(Object.keys(runner.written)).toHaveLength(0);
-  });
-
-  // checker 実出力突合: check_integrity 報告の req-updated-freshness 以外の NG 行は
-  // 収束 trigger の対象外である。削除済みの索引生成系規則に依存しない surviving 規則
-  // （skill description 長の検査）の報告行で実出力構造を再現する。
-  const otherRuleNgLine = "- **[NG]** skill-description-length: description exceeds the unit limit (src/common/skills/agentdev-workflow-phase-tasks-create/SKILL.md) → route: intake";
-
-  test("req-updated-freshness 以外の整合性検査の NG 報告では収束 step を生成しない", () => {
-    const runner = convergenceRunner({});
-    const { steps } = runMeasurementDateConvergence(runner, worktreeCwd, otherRuleNgLine);
-    expect(steps).toHaveLength(0);
-    expect(Object.keys(runner.written)).toHaveLength(0);
   });
 });
