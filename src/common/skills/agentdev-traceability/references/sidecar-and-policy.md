@@ -44,6 +44,13 @@ sidecar へ対応宣言（artifact パス × role × 要件行 ID）を追加す
 2. 既存 sidecar 一覧（`traceability/*.yaml` の `component` キー）を確認し、当該 component の sidecar の有無と、対象 artifact パスが既に他 component の sidecar へ宣言されていないかを確認する。確認時は component 単位だけでなく、既存登録との突合を artifact パス × role の組み合わせ単位で行う。同一論理関係（同一 artifact パス × role × 要件行 ID）が既に登録済みの場合は追加せず、登録済み側の整合を確認する
 3. 同一論理関係が既存 sidecar と矛盾する配置になる場合は宣言を追加せず、所属を訂正してから追加する
 
+所属訂正を伴う宣言の移管は、既存 sidecar との矛盾配置の解消を次の順序で実行する。
+
+1. **矛盾配置の事前突合**: 移管対象の論理関係（artifact パス × role × 要件行 ID）を既存 sidecar 全体と突合し、誤配置側と移管先（正しい所属側）を特定する
+2. **誤配置側からの除去**: 誤配置側の sidecar から該当宣言を除去する
+3. **移管先への追加**: 正しい所属側へ宣言を追加する。移管先が producer 側成果物の場合は inline declaration 優先規則に従い、sidecar 側の重複を解消する。consumer 配布物の対応は所有 sidecar へ移管する
+4. **check 再実行と解消確認**: `check` を再実行し、`duplicate-inconsistencies` の検出が解消されたことを確認する
+
 事前確認を省略して producer 本体の実装を隣接層の sidecar へ宣言すると、check（`duplicate-inconsistencies`）の検出後に所属訂正と check 再実行の手戻りが発生する。検出機構（`duplicate-inconsistencies`）は事後検知として機能しており、本確認ステップは作成時の予防であり、検出機構の代替にも変更にもしない。
 
 ## 同一 artifact × role を跨ぐ宣言の集約規則

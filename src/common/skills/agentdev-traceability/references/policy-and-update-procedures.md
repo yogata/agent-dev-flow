@@ -25,7 +25,7 @@ implementation:
 
 - トップレベルキーは verification・design・implementation の3軸のみとする。各軸は default と optional を持ち、軸配下の未知のキーは schema 違反（`policy-invalid`）とする。design・implementation 軸は省略可能であり、省略時は区分登録なし（対応必須）の現行動作として扱う
 - 各軸とも required が既定であり、optional へ明示登録された現行要件行のみ対応欠落の missing 計上から除外される。未登録の要件行は全軸で対応必須として扱う（未指定 = required）
-- 対応を任意とするには、policy への明示登録のみが手段である。区分機構の用途は旧要件行（区分の根拠となる棚卸し時点で既に存在した行）の区分明示であり、新規行を本機構へ登録しない
+- 対応を任意とするには、policy への明示登録のみが手段である。区分機構の用途は design 軸と implementation 軸の旧要件行（区分の根拠となる棚卸し時点で既に存在した行）の区分明示であり、この 2 軸では新規行を本機構へ登録しない。verification 軸の新規行の任意登録（要件追加時の判断）は区分機構の用途ではなく、この説明が禁止する対象でもない
 - 旧行の区分登録は policy.yaml への明示登録で行う。区分登録・解除は当該要件行の変更と同一の Definition 変更として扱い、単独の無関連変更として適用しない。区分登録は根拠記録（区分の棚卸し根拠）とともに policy.yaml のコメント等へ保持する
 - 区分機構は lifecycle gate completeness の判定対象 scope を除外しない（scope の限定方法は既存の `--req` による）
 - policy.yaml が存在しない場合、全現行要件行を全軸とも対応必須として扱う（安全側既定。実行時エラーで停止しない）
@@ -54,8 +54,7 @@ implementation:
 
 ### 要件行の廃止・要件の退避
 
-1. 要件行が現行要件テーブルから退避すると、その要件行 ID への参照は `unknown-req-refs` の検出対象になり得る
-2. sidecar と inline declaration から該当要件行 ID の列挙を整理し、後継要件行がある場合は後継へ対応付け替える
+REQ 行の廃止・移管時の参照確認の網羅範囲の正は、req-define workflow の「REQ 行廃止・移管時の参照残存確認」gate である。網羅範囲の要約: 文書ルート配下、repository top-level `traceability/` 配下の sidecar、extensions yaml の ADF-COVERS 宣言を含む網羅範囲とする。履歴記録領域は参照残存の検出対象から除外する（歴史記録は是正対象外）。
 
 ### sidecar と inline declaration の関係の管理
 

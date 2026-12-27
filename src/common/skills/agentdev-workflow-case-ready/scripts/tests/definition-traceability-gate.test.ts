@@ -96,6 +96,10 @@ describe("case-ready Definition readiness traceability consumption", () => {
       { check: "missing-implementation", reqIds: [TARGET_REQ_ID] },
       { check: "missing-verification", reqIds: [TARGET_REQ_ID] },
     ]);
+    // 対象行の各検査種別が deferredObligations の報告 detail に含まれることを
+    // 項目単位で明示的に回帰固定する（報告からの欠落を不合格とする）。
+    expect(traceabilityStep?.detail.deferredObligations).toContainEqual({ check: "missing-implementation", reqIds: [TARGET_REQ_ID] });
+    expect(traceabilityStep?.detail.deferredObligations).toContainEqual({ check: "missing-verification", reqIds: [TARGET_REQ_ID] });
     expect(result.result.exitCategory).toBe("needs-judgment");
   });
 

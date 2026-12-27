@@ -101,3 +101,5 @@ verification:
     - REQ-052-007
   src/common/skills/repo-agentdev-integrity/scripts/tests/runner-rule-selection.test.ts:
     - REQ-010-087
+  src/common/skills/repo-agentdev-integrity/scripts/tests/requirement_rows_ignore_declaration_comment_lines.test.ts:
+    - REQ-021-034
