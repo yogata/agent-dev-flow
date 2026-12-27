@@ -7,7 +7,6 @@ import * as path from "node:path";
 import { wholeScopeTraceabilityReport } from "./traceability-report-fixture";
 import {
   decideExitCode,
-  runMeasurementDateConvergence,
   runPrepareDefinitionPr,
   type CommandSpec,
   type GateCommandSpec,
@@ -219,30 +218,5 @@ describe("prepare_definition_pr 実 Git 変更範囲保護", () => {
 
     const statusRaw = runGit(worktreeAbs, ["status", "--porcelain", "-z"]);
     expect(statusRaw.split("\0")).toContain("M  other/日本語 ファイル.md");
-  });
-
-  test("measurement-convergence step でも事前 stage 済み無関係ファイルを混入させない", () => {
-    const targetRel = "src/common/requirements/TARGET.md";
-    const repoDir = initRepoWithFiles({
-      [targetRel]: "---\ntitle: t\nupdated: \"2025-01-01\"\n---\n\n本文\n",
-      "foreign.md": "initial\n",
-    });
-
-    fs.writeFileSync(path.join(repoDir, "foreign.md"), "staged foreign\n", "utf-8");
-    runGit(repoDir, ["add", "--", "foreign.md"]);
-
-    const runner = createRealGitRunner(() => null);
-    const checkStdout = `- **[NG]** req-updated-freshness: frontmatter updated (2025-01-01) does not match (2026-11-28) for TARGET.md: desc (${targetRel}) → route: intake`;
-    const { steps, warnings } = runMeasurementDateConvergence(runner, repoDir, checkStdout);
-
-    expect(warnings).toEqual([]);
-    expect(steps.some((s) => s.status === "fail")).toBe(false);
-
-    const committedFilesRaw = runGit(repoDir, ["diff-tree", "--no-commit-id", "--name-only", "-z", "-r", "HEAD"]);
-    const committedFiles = committedFilesRaw.split("\0").filter((p) => p.length > 0);
-    expect(committedFiles).toEqual([targetRel]);
-
-    const statusRaw = runGit(repoDir, ["status", "--porcelain", "-z"]);
-    expect(statusRaw.split("\0")).toContain("M  foreign.md");
   });
 });

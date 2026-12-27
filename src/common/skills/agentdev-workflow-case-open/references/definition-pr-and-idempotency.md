@@ -30,9 +30,9 @@ STEP-4 の最初の docs 編集・PR 本文作成・GitHub 書込みに先立っ
 
 #### 機械工程の script 呼び出し（prepare_definition_pr）
 
-STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、明示パス指定 stage・commit、`検証エンジン cli.ts（--changed）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（--changed）`、traceability check）は commit 済み HEAD に対して実行する。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約は本スキル配下 scripts/README.md が所有する。
+STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ 行編集、明示パス指定 stage・commit、`検証エンジン cli.ts（全量実行。--root 指定）`、traceability check まで）は、工程別 script 1 回の呼び出しで実行する。後段 2 検査（`検証エンジン cli.ts（全量実行。--root 指定）`、traceability check）は commit 済み HEAD に対して実行する。commit 済み HEAD の gate 指定は全量実行（`--root` 指定）とし、staging と未 commit 変更を対象とする差分実行（`--changed`）を指定しない。全量実行はディスク状態を読むため、check_integrity の実行前に commit 後の worktree の追跡ファイルが clean であることを確認し、clean でない場合は残存変更を明示パス指定 stage の対象に含めるか取り除いてから script を再実行する（この確認は本手順が担い、script に clean 検査は追加しない）。実装は本スキル配下の `scripts/src/prepare_definition_pr.ts` であり、入力 JSON・報告 JSON・step の詳細契約（gate spec 組立例を含む）は本スキル配下 scripts/README.md が所有する。
 
-1. 入力 JSON を組みて script を 1 回呼び出す: `bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json>`。入力 JSON には worktree root、Definition branch 名、base ref、Root Case 識別子、Definition 編集内容（対象パス・旧文・新文の完全一致一意指定）、品質ゲート実行仕様（省略は入力検証で拒否される）、判定対象 REQ 集合（traceabilityReqIds。traceability check の gate 実行範囲 `--req` 指定と同一集合とする）、明示パス指定 stage 対象、commit message を含める。不合格の編集を含む入力は script が fail-closed に拒否する（この前置検証は後述の verbatim 包含突合を代替しない）
+1. 入力 JSON を組みて script を 1 回呼び出す: `bun .agents/skills/agentdev-workflow-case-open/scripts/src/prepare_definition_pr.ts --input <input.json>`。入力 JSON には worktree root、Definition branch 名、base ref、Root Case 識別子、Definition 編集内容（対象パス・旧文・新文の完全一致一意指定）、品質ゲート実行仕様（省略は入力検証で拒否される）、判定対象 REQ 集合（traceabilityReqIds。traceability check の gate 実行範囲 `--req` 指定と同一集合とする）、明示パス指定 stage 対象、commit message を含める。行構造の事前確認（入力検証の一部）の適用範囲は、newText が oldText を接頭辞として保持する行追加系の編集であり、追加内容が oldText の末尾行に連結される編集を含む入力は script が fail-closed に拒否する。oldText を接頭辞として保持しない置換形状の編集は行数の増減を不合格とせず、適用後の受入検査で検証する（この前置検証は後述の verbatim 包含突合を代替しない）
 2. 報告 JSON（実行結果・差分・警告・提案する Issue/PR 本文）を解釈する。終了コードは成功 0、要判断 2、失敗 1。空の結果や既定値で成功扱いにしない
 3. 提案本文と報告内容の意味レビューはモデルが担当する。警告の重要度評価、実変更判定の確定、PR 作成の可否判断はモデルが行う
 4. 冪等再実行: 再実行時は編集旧文の不在（適用済み）を失敗として報告するため、再実行前に報告 JSON と git 状態から適用済みの工程を確認し、不足分のみを入力 JSON に含める。worktree が clean の再実行では後段の check_integrity・traceability check・提案本文生成は実行されないため、適用済みを報告 JSON と git 状態で確認した上で、commit 済み HEAD への後段ゲートを main root 実体からの --root 指定で代替実行し、証拠を検証記録へ保存する
@@ -52,11 +52,11 @@ STEP-4 の機械工程（専用 worktree 作成、Definition branch 作成、REQ
   - **case-ready readiness との接続**: 後続段階での本結果の消費（ready 条件、missing-implementation / missing-verification の ready 拒否条件への不含有無）は case-ready 側の契約が所有する。この gate consumption は checker の検査内容・status・policy を変更せず、工程別の結果消費のみを定める。
 
   対象行外の既存債務（corpus 全体の missing-implementation 等）が他の既存経路で gate fail を生じた場合の対照救済は、従来の契約に従う。対照救済は worktree HEAD と main HEAD の両方で check を実行し、findings が完全一致・差分 0 件であることを機械証明して本変更起因の検出悪化 0 件を根拠づけ、PR 作成可と判断する手順である（新規対象行をこの救済へ読み替えない）。証拠は PR 本文へ残す。
-- **計測日収束**: 計測日のずれを内容変更として扱わない。収束（frontmatter updated の commit author date 追随と明示パス指定の補正 commit）は script 内 step（`prepare_definition_pr.ts` の `measurement-convergence` step）として機械化済みであり、手動 contingency は本 step が fail した場合の救済経路として維持する
+- **計測日収束**: 計測日のずれを内容変更として扱わない。収束（frontmatter `updated` の commit author date 追随と明示パス指定の補正 commit）は script 内 step には依存せず、手動の補正経路として実行する。ずれが判明した場合は、該当ファイルの frontmatter `updated` を commit author date へ追随させ、明示パス指定の補正 commit で救済する（追随を内容変更として扱わない）。merge 直前の frontmatter `updated` の再実測（case-ready 側の品質検査手順）と再実測対象範囲の特定手順は維持する（「frontmatter updated 再実測の対象範囲の特定」節参照）
 
 #### artifact_actions 適用後の verbatim 包含突合（受入検査）
 
-- **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
+- **artifact_actions 適用後の verbatim 包含突合**: script の正常終了後、PR 作成前に、当該 Case の合意済み `artifact_actions` のうち適用済みと扱う全 action の `content` を突合する。追記・置換の各 edit について適用後ファイルを読み、合意済み content の各段落・各行が逐語的に含まれることを機械的検索で確認する。照合方法は、複数行の content は各行を行全体一致で照合し、単一行の content は逐語的包含で照合する（複数行が 1 行へ連結された置換形状は行全体一致の照合で欠落として検出される）。節見出しだけが存在して本文段落が欠落している場合や、置換によって既存記述が黙示的に欠落している場合は不成立とする。不成立時は PR を作成せず停止する（fail-closed）。欠落を再適用する場合は DefinitionEdit の旧文完全一致契約に従う。突合成立後の PR 本文の検証記録には、適用後成果物への突合結果を根拠として記載する。適用予定内容だけを適用済みの証拠として記録しない
 
 #### worktree 実行時の junction 伝播状態確認（機械工程の前置）
 

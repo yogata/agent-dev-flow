@@ -164,35 +164,16 @@ export function runValidateInputOnly(
 }
 
 /**
- * 末尾の行末改行 1 個を正規化して論理行配列化する。oldText・newText 末尾の
- * 行末改行の有無に検証結果が依存しないようにするための正規化である。
- */
-function toLogicalLines(text: string): readonly string[] {
-  const lines = text.split("\n");
-  if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
-  return lines;
-}
-
-/**
  * DefinitionEdit の行構造事前確認（入力 JSON 組立後・適用前の機械検証）。
- * newText は oldText の行区切りを保全し、行の追加のみを許す。次の2規則を
- * oldText 末尾の行末改行の有無に依存しない方法で検証する:
- * - 行数下限: newText の行数が oldText の行数を下回る編集（行の削除・統合による
- *   行区切りの欠落）を拒否する
- * - 連結検出: newText が oldText（末尾の行末改行 1 個を除いた接頭辞）を保持し
- *   追加内容が空でない場合、追加内容は行頭から始まる（"\n" 直後である）ことを
- *   要求する。追加行が oldText の末尾行に連結された編集（行区切り
- *   欠落の組立形状）を拒否する
- * 当該確認は適用後の受入検査（artifact_actions の verbatim 包含突合）を代替しない。
+ * 連結検出のみを担い、適用範囲は newText が oldText（末尾の行末改行 1 個を除いた
+ * 接頭辞）を保持する行追加系の編集である。追加内容が空でない場合、追加内容は
+ * 行頭から始まる（"\n" 直後である）ことを oldText 末尾の行末改行の有無に依存しない
+ * 方法で要求し、追加行が oldText の末尾行に連結された編集（行区切り欠落の
+ * 組立形状）を拒否する。oldText を接頭辞として保持しない置換形状の編集は
+ * 行数の増減を不合格とせず、適用後の受入検査（artifact_actions の verbatim
+ * 包含突合）で検証する。当該確認は適用後の受入検査を代替しない。
  */
 function validateEditLineStructure(edit: DefinitionEdit): void {
-  const oldLines = toLogicalLines(edit.oldText);
-  const newLines = toLogicalLines(edit.newText);
-  if (newLines.length < oldLines.length) {
-    fail(
-      `definition edit fails the line structure pre-check (newText must preserve the line separation of oldText and may only add lines): ${edit.path} (oldText: ${oldLines.length} lines, newText: ${newLines.length} lines)`,
-    );
-  }
   const oldPrefix = edit.oldText.endsWith("\n") ? edit.oldText.slice(0, -1) : edit.oldText;
   if (oldPrefix.length > 0 && edit.newText.startsWith(oldPrefix) && edit.newText.length > oldPrefix.length) {
     const appended = edit.newText.slice(oldPrefix.length);
@@ -406,127 +387,6 @@ function parseGitStatusPorcelainPaths(stdout: string): string[] {
     .filter((p) => p.length > 0);
 }
 
-/**
- * frontmatter updated 収束補正。check_integrity 報告から req-updated-freshness NG
- * （frontmatter updated が commit author date と不一致の対象ファイル）を検出し、
- * frontmatter updated を commit author date へ追随させる編集適用と明示パス指定の
- * 補正 commit を script 内で完結させる。trigger 条件が満たされない場合は補正 step
- * を生成しない（既存の一巡実行の挙動を変えない）。
- */
-export function runMeasurementDateConvergence(
-  runner: MechanicalRunner,
-  worktreeCwd: string,
-  checkStdout: string,
-): { steps: StepRecord[]; warnings: string[] } {
-  const steps: StepRecord[] = [];
-  const warnings: string[] = [];
-
-  const freshnessTargets = extractFreshnessTargets(checkStdout);
-  if (freshnessTargets.length === 0) {
-    return { steps, warnings };
-  }
-
-  const today = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const commitDate = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-
-  const touchedPaths: string[] = [];
-  const alreadyConvergedTargets: string[] = [];
-  const unresolvedTargets: { target: string; reason: string }[] = [];
-  if (freshnessTargets.length > 0) {
-    for (const rel of freshnessTargets) {
-      const abs = path.resolve(worktreeCwd, rel);
-      if (!runner.exists(abs)) {
-        unresolvedTargets.push({ target: rel, reason: "file-missing" });
-        continue;
-      }
-      const content = runner.readTextFile(abs);
-      const m = content.match(/^updated: ?"?([0-9]{4}-[0-9]{2}-[0-9]{2})"?/m);
-      if (m === null || m[1] === undefined) {
-        unresolvedTargets.push({ target: rel, reason: "frontmatter-updated-not-found" });
-        continue;
-      }
-      if (m[1] === commitDate) {
-        alreadyConvergedTargets.push(rel);
-        continue;
-      }
-      const replaced = m[0].replace(m[1], commitDate);
-      runner.writeTextFile(abs, content.replace(m[0], replaced));
-      touchedPaths.push(rel);
-    }
-    steps.push({
-      name: "measurement-convergence",
-      status: unresolvedTargets.length > 0 ? "fail" : "pass",
-      detail: {
-        trigger: "req-updated-freshness",
-        frontmatterUpdatedTargets: touchedPaths,
-        alreadyConvergedTargets,
-        unresolvedTargets,
-        commitDate,
-      },
-    });
-    if (unresolvedTargets.length > 0) {
-      warnings.push(
-        `measurement convergence left NG-reported targets unapplied (fail-closed difference check): ${unresolvedTargets.map((u) => `${u.target} (${u.reason})`).join(", ")}`,
-      );
-    }
-  }
-  if (touchedPaths.length > 0) {
-    const normalizedTouched = touchedPaths.map(normalizeRepoPath);
-    const add = runner.run({ command: "git", args: ["add", "--", ...normalizedTouched], cwd: worktreeCwd });
-    if (add.exitCode !== 0) {
-      steps.push({
-        name: "measurement-convergence",
-        status: "fail",
-        detail: { stage: "stage-failed", stderr: add.stderr.trim().slice(-400) },
-      });
-      warnings.push("measurement convergence staging failed");
-      return { steps, warnings };
-    }
-    const message = `chore(definition): 計測日収束と frontmatter updated 追随の補正（measurement-convergence step）`;
-    const commit = runner.run({
-      command: "git",
-      args: ["commit", "--only", "-m", message, "--", ...normalizedTouched],
-      cwd: worktreeCwd,
-    });
-    if (commit.exitCode !== 0) {
-      steps.push({
-        name: "measurement-convergence",
-        status: "fail",
-        detail: { stage: "commit-failed", stderr: commit.stderr.trim().slice(-400) },
-      });
-      warnings.push("measurement convergence commit failed");
-      return { steps, warnings };
-    }
-    steps.push({
-      name: "measurement-convergence",
-      status: "pass",
-      detail: { stage: "converged", stagedPaths: touchedPaths, commitMessage: message },
-    });
-  }
-
-  return { steps, warnings };
-}
-
-/**
- * check_integrity 報告から req-updated-freshness NG の対象ファイル（repo root 相対）を
- * 抽出する。報告行「- **[NG]** req-updated-freshness: ... for <target>: ... (<repo-relative-path>) → route:」
- * の対象パス括弧を機械解釈し、REQ ファイル名のみ報告（「for REQ-NNN.md:」形式）とプレフィックス
- * 付き報告の双方を括弧内の repo root 相対パスとして一律捕捉する。req-updated-freshness 以外の
- * 報告行と clean な対象は補正対象に含めない（過剰適用にならない）。
- */
-export function extractFreshnessTargets(checkStdout: string): readonly string[] {
-  const targets: string[] = [];
-  const lineRe = /- \*\*\[NG\]\*\* req-updated-freshness: .*\(((?:docs|src|scripts)[^\s:)]*\.md)\) → route:/;
-  for (const line of checkStdout.split("\n")) {
-    const m = lineRe.exec(line);
-    if (m !== null && m[1] !== undefined && !targets.includes(m[1])) {
-      targets.push(m[1]);
-    }
-  }
-  return targets;
-}
-
 /** 機械工程を実行し、報告 JSON を返す（省略なし。失敗時は途中結果とともに fail を返す）。 */
 export function runPrepareDefinitionPr(
   input: PrepareDefinitionPrInput,
@@ -700,16 +560,6 @@ export function runPrepareDefinitionPr(
           ...buildGateEvidence(input.checkIntegrityGate, check, head),
         },
       });
-
-      // frontmatter updated 収束補正。check_integrity 報告の req-updated-freshness NG
-      // を trigger 条件として検出し、frontmatter updated の commit author date 追随を
-      // 明示パス指定の補正 commit で script 内完結させる。既存 contingency 手順の
-      // 機械化であり、追随を内容変更として扱わない。
-      const convergence = runMeasurementDateConvergence(runner, worktreeCwd, check.stdout);
-      if (convergence.steps.length > 0) {
-        steps.push(...convergence.steps);
-        warnings.push(...convergence.warnings);
-      }
 
       if (check.exitCode !== 0) {
         warnings.push("check_integrity failed");
