@@ -2,10 +2,10 @@
 title: case-ready Design
 status: accepted
 created: 2026-09-14
-updated: "2026-12-23"
+updated: "2026-12-27"
 ---
 
-<!-- ADF-COVERS(design): REQ-021-024 -->
+<!-- ADF-COVERS(design): REQ-021-024, REQ-021-033 -->
 <!-- ADF-COVERS(design): REQ-108-016, REQ-108-017 -->
 <!-- ADF-COVERS(design): REQ-012-031（保存実体節が Definition 保存時点での設計根拠対応の未成立は保存を阻害しないことの design 対応） -->
 <!-- ADF-COVERS(design): REQ-004-061 -->
