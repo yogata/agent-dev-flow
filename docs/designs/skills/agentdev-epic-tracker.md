@@ -2,7 +2,7 @@
 title: `agentdev-epic-tracker` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-11-18
+updated: 2026-12-27
 ---
 <!-- ADF-COVERS(implementation): REQ-035-003, REQ-035-004 -->
 <!-- ADF-COVERS(design): REQ-035-001, REQ-035-019, REQ-035-020 -->
@@ -16,7 +16,7 @@ updated: 2026-11-18
 ## 適用対象
 
 - case-close（`completed` / `blocked` / `failed` 更新、Epic 自動クローズ判定）
-- case-auto（取りまとめ反映の書き込み、Wave 反復制御時の実行構成表読取）
+- case-auto（取りまとめ反映の書き込み、再試行の pending 戻し（repairReady 確認後・再 dispatch 前）、Wave 反復制御時の実行構成表読取）
 - case-open（Epic Issue 本文実行構成表初期生成）
 
 ## 提供する判断、操作
