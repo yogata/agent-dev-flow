@@ -2,7 +2,7 @@
 title: 採番管理 Design
 status: accepted
 created: 2026-07-19
-updated: 2026-12-19
+updated: 2026-12-27
 ---
 <!-- ADF-COVERS(implementation): REQ-001-008, REQ-001-009, REQ-001-013, REQ-001-042 -->
 <!-- ADF-COVERS(implementation): REQ-004-003 -->
@@ -44,8 +44,10 @@ AgentDevFlow 配布物が前提する採番の不変条件を宣言し、各所�
 
 新規識別子は、採番対象集合の最大番号に 1 を加えた値とする。採番対象集合は、当該種別（REQ、Decision、IR。三種別に同一の規則を適用する）の現行実定義が持つ番号と、到達可能な Git 履歴（`git log --all` 相当）で使用されたことのある番号の和集合とする。reflog は採番対象集合の構築に用いない。採番対象集合の確定と最大番号の計算は決定的であり、同一のリポジトリ状態からは常に同一の採番結果を得る。到達可能な Git 履歴を取得できない環境（shallow clone 等）では、履歴上の使用済み番号が確定できないため、採番を確定せずに停止する。推測による番号の発行を行わない。
 
-採番の判断は人間または LLM が行わず、`agentdev-req-file-manager/scripts/`（REQ、複合 ID）と `agentdev-decision-file-manager/scripts/`（Decision）が提供する決定的スクリプト（`alloc-req-number.ts`、`alloc-decision-number.ts`、`alloc-composite-id.ts`）が機械的に確定する（design-principles.md 第5節）。
+採番の判断は人間または LLM が行わず、`agentdev-req-file-manager/scripts/`（REQ、複合 ID）と `agentdev-decision-file-manager/scripts/`（Decision）と `repo-agentdev-integrity/scripts/`（IR）が提供する決定的スクリプト（`alloc-req-number.ts`、`alloc-decision-number.ts`、`alloc-composite-id.ts`、`alloc-ir-number.ts`）が機械的に確定する（design-principles.md 第5節）。
 Definition 系保存工程（case-open の Definition Package 編成時における proposed Decision の採番・作成、case-ready / case-revise における Definition 保存・Design 保存）は当該スクリプトを bash 経由で呼び出す。case-ready の Decision 受理評価（accepted 遷移）は採番・作成と区別される。
+
+IR の採番は、REQ と Decision の既存スクリプトと同一の「現行実体と到達可能 Git 履歴の和集合の最大値+1」規則で機械的に確定する。IR ファイルは frontmatter の id を持たないためファイル名ベースで採番対象集合を構築する（IR のファイル名形式 IR-{NNN}-{slug}.md の slug 部に対応した正規表現を用いる）。IR は Consumer 配布対象外のため、採番スクリプトは配布スキルには置かず `repo-agentdev-integrity/scripts/` に置く。IR ファイルの新規作成時（自己ホスト開発環境）に当該スクリプトを bash 経由で呼び出す。
 
 分割・付け替えに伴う採番のみの付け替えでは、ユーザー裁定による番号指定を例外として許容する。例外採番は REQ 本文の該当行にユーザー裁定の記録を伴う。決定的採番スクリプトによる新規採番は既定経路であり続ける。
 
@@ -85,7 +87,7 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 
 | 主張 | 正規所有者 | 参照方向 |
 |------|-----------|----------|
-| REQ/Decision/IR の採番規則 | 本 Design | 各 SKILL（`agentdev-req-file-manager`、`agentdev-decision-file-manager`）は本 Design を参照 |
+| REQ/Decision/IR の採番規則 | 本 Design | 各 SKILL（`agentdev-req-file-manager`、`agentdev-decision-file-manager`、`repo-agentdev-integrity`）は本 Design を参照 |
 | 決定的採番スクリプトの I/O 契約 | `agentdev-req-file-manager` SKILL（Scripts セクション） | 本 Design は概要のみ言及、実装詳細は参照しない |
 | 索引類の記載と実体の整合 | 本 Design（手動更新の宣言） | 各索引は新規採番、廃止、是正の都度実体と一致させる |
 
@@ -94,6 +96,7 @@ REQ、Decision、IR を廃止した場合、当該識別子は再利用しない
 - 関連 REQ: REQ-001（文書・REQ 管理基準）、REQ-004（要件定義・保存）
 - 関連 Design: `docs/designs/foundations/patterns.md`（文書フォーマット規約）
 - 関連 SKILL: `agentdev-req-file-manager`、`agentdev-decision-file-manager`
+- 関連 SKILL（IR 採番）: `repo-agentdev-integrity`（`scripts/` の `alloc-ir-number.ts`。IR は Consumer 配布対象外のため配布スキルには置かない）
 
 ## 現行 Decision の識別子と配置
 
