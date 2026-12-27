@@ -21,6 +21,7 @@ implementation:
     - REQ-017-023
     - REQ-017-024
     - REQ-017-025
+    - REQ-021-033
     - REQ-035-012
     - REQ-035-013
     - REQ-035-014
@@ -154,6 +155,8 @@ verification:
     - REQ-061-052
     - REQ-061-053
     - REQ-061-055
+  src/common/skills/agentdev-workflow-case-ready/scripts/tests/definition-traceability-gate.test.ts:
+    - REQ-021-033
   src/common/skills/agentdev-workflow-case-ready/references/readiness-and-cleanup.md:
     - REQ-061-034
     - REQ-061-035
