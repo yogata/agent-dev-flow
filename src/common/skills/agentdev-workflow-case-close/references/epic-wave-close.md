@@ -52,7 +52,7 @@ QG-4 観点8 のスコープ切替（中間 Wave vs 最終 Wave）でチェッ�
 ## 対象外・禁止事項
 
 - `pending`/ `ready`/ `blocked`/ `failed` 状態の子Issue は対象外、`blocked`/ `failed` を `completed` に上書きしない（べき等性）
-- Epic 自動クローズは全子Issue CLOSED の場合のみ。実行構成表の更新は case-close 単一書き手（case-run は読み取りのみ、case-auto は直接書込まない）
+- Epic 自動クローズは全子Issue CLOSED の場合のみ。実行構成表の更新は case-close 単一書き手（case-run は読み取りのみ、case-auto は再試行の pending 戻し〔repairReady 確認後・再 dispatch 前〕を除き直接書込まない）
 - `agentdev-epic-tracker` 準拠。詳細判定基準・再読込 VERIFY・未達項目残存時の停止条件は同 skill を正とする
 
 ## 関連 Capability Skill

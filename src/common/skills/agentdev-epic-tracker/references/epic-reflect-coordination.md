@@ -18,14 +18,16 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 ## 書き込み経路の全体像
 
-Epic Issue 本文への書き込みは2系統であり、同一の per-Epic 排他制御の下で直列化される。
+Epic Issue 本文への書き込みは3系統であり、同一の per-Epic 排他制御の下で直列化される。
 
 | 経路 | 書き手 | 対象 | タイミング |
 |---|---|---|---|
 | closing 書き込み | case-close(#epic) | 実行構成表の子状態列（`pending` → `completed`/ `blocked`/ `failed`）、完了条件チェックボックス | PR マージ後の Epic Wave クローズ |
 | 取りまとめ反映 | case-auto 等の進行スキル | 実行構成表の子状態列（状態反映） | 記録契機（停止、判断変更、検証証拠）ごと |
+| 再試行の pending 戻し | case-auto | 実行構成表の子状態列（`failed`/ `blocked` → `pending`） | 再投入判断（repairReady の確認）の後、再 dispatch の前 |
 
 着手・引き渡し・再開は反映契機ではない。取りまとめ反映は記録契機ごとに工程終了を待たずに行う。短い複数の変化は1回の反映へまとめてよいが、停止の通知を遅らせない。内部の全手順・全ツール実行・思考・定期投稿を反映契機に追加しない。
+再試行の pending 戻しは反映契機ではなく、再投入判断に続く case-auto の操作である（再開を反映契機としない）。書込みは取りまとめ反映と同じ per-Epic の排他制御・局所直列化の下で、最新取得から reset（`resetChildToPending`、CLI は `reflect.ts reset`）、更新、読み戻し VERIFY の順で行う。completed は pending へ戻さない。終端子状態の行を上書きしない取りまとめ反映と直列化できる根拠は、`agentdev-workflow-case-close` references `epic-wave-close.md` の E5（終端子状態の行を上書きしない取りまとめ反映との直列化）である。
 
 ## 記録契機別の反映内容
 
@@ -41,9 +43,9 @@ Epic Issue 本文への書き込みは2系統であり、同一の per-Epic 排�
 
 ## 直列化手順
 
-closing 書き込みと取りまとめ反映は、Epic Issue 本文単位（per-Epic）の同一排他制御で局所直列化する。Epic が異なる書き込みは並列でよい。独立した子 Issue の作業を全体で直列化しない。
+closing 書き込み、取りまとめ反映、再試行の pending 戻しは、Epic Issue 本文単位（per-Epic）の同一排他制御で局所直列化する。Epic が異なる書き込みは並列でよい。独立した子 Issue の作業を全体で直列化しない。
 
-1. 直列化 gate を取得する（同一 Epic への他の書き込み〔closing または取りまとめ〕が実行中の場合は完了を待つ）
+1. 直列化 gate を取得する（同一 Epic への他の書き込み〔closing、取りまとめ、再試行の pending 戻し〕が実行中の場合は完了を待つ）
 2. `agentdev_gh` の issue_read 操作で最新の Epic 本文を取得する
 3. マージ関数で部分更新を適用する
 4. `agentdev_gh` の issue_update 操作で Epic 本文を更新する
@@ -51,7 +53,7 @@ closing 書き込みと取りまとめ反映は、Epic Issue 本文単位（per-
 6. 直列化 gate を解放する
 
 - lock / queue の実装方式は指定しない。同一プロセス内は `createEpicWriteGate`（scripts/lib/epic-reflect.ts）を共有し、プロセス間は gate 取得の協調と再読込ループで同等の排他を実現する
-- 子 Issue の実行（case-auto stage 3 のインライン case-run）と Wave 反復制御としての case-auto は Epic Issue 本文へ書き込まない
+- 子 Issue の実行（case-auto stage 3 のインライン case-run）と Wave 反復制御としての case-auto は、再試行の pending 戻しを除き Epic Issue 本文へ書き込まない
 
 ## 最新取得→マージ→更新の規律
 
@@ -76,7 +78,8 @@ lost update（後続更新による先行更新の上書き消去）を防ぐ規
 - `blocked` と `failed` は未完了状態であり、継続条件の成立と旧実行の終了確認のうえ `pending` へ戻せる（`resetChildToPending`、CLI は `reflect.ts reset`）
 - `completed` は終端であり pending へ戻さない（completed 戻し禁止）。戻し要求は端末状態確認で拒否する
 - 戻し後の再実行は新規の実行として扱い、旧実行の記録（記録コメント）を消さない
-- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う
+- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）は別途確定する
+- pending 戻しの書込みの実行主体は case-auto であり、実行時点は再投入判断（repairReady の確認）の後、再 dispatch の前である。書込みは取りまとめ反映と同じ per-Epic の排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う。再試行の pending 戻しは反映契機ではなく再投入判断に続く操作である（再開を反映契機としない）。直列化の根拠は `agentdev-workflow-case-close` references `epic-wave-close.md` の E5（終端子状態の行を上書きしない取りまとめ反映との直列化）である
 
 ## 全体条件評価
 
@@ -112,7 +115,7 @@ bun run scripts/src/reflect.ts overall \
 ## per-Epic 単一書き手の排他制御と直列化
 
 
-closing 書き込み（case-close）と取りまとめ反映の書き込みは、Epic Issue 本文単位の同一排他制御の下で局所直列化される。
+closing 書き込み（case-close）、取りまとめ反映の書き込み、再試行の pending 戻し（case-auto）は、Epic Issue 本文単位の同一排他制御の下で局所直列化される。
 
 - 直列化の単位は Epic Issue 本文単位（per-Epic）。Epic が異なれば並列でよい
 - 直列化区間の内部で「最新取得 → マージ → 更新」を行い、区間の外で読んだ本文を書き戻さない（lost update 防止）

@@ -7,7 +7,7 @@
 
 Epic Issue 本文内の実行構成表（`| Wave | Issue | 前提 | 状態 |`、子状態4値）を更新する場合、更新前後でテーブル構造と子状態値の整合性を保つ。
 
-**単一書き手制約**: 子状態更新は per-Epic の単一書き手の排他制御の下で行う。書き手は closing 書き込み（case-close(#epic)）と取りまとめによる記録契機別反映の 2 系統で同一の直列化の下で書き込む（詳細は `agentdev-epic-tracker` の references/epic-reflect-coordination.md）。case-run は読み取りのみ、case-auto は Wave 反復制御としては書き込まない
+**単一書き手制約**: 子状態更新は per-Epic の単一書き手の排他制御の下で行う。書き手は closing 書き込み（case-close(#epic)）、取りまとめによる記録契機別反映、再試行の pending 戻し（case-auto、repairReady 確認後・再 dispatch 前）の 3 系統で同一の直列化の下で書き込む（詳細は `agentdev-epic-tracker` の references/epic-reflect-coordination.md）。case-run は読み取りのみ、case-auto は Wave 反復制御としては再試行の pending 戻しを除き書き込まない
 
 1. Epic Issue の現状本文を `agentdev_gh` の issue_read 操作（本文の出力先パス body_out_file を指定）で取得し、実行構成表の行数、列数、子状態値を記録する（更新前スナップショット）。
 

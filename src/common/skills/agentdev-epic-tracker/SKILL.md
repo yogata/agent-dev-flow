@@ -9,7 +9,7 @@ description: Updates the parent Epic execution table under a per-Epic write gate
 Epic 本文への書き込みは実行構成の状態反映と全体条件評価の更新に限定される。停止理由・再開条件・判断変更・検証証拠を Epic 本文の隠しブロック等の第二の恒常的状態台帳へ複製しない（記録コメントが正）。
 実行構成は Epic 本文に一つだけ存在し、Wave 状態・状態別件数を本文へ保存しない。進行状況は正規状態と開始・終了日時で表現する（workflows/issue-lifecycle-records Design による）。
 
-- **参照元**: `case-close`（completed/ blocked/ failed 更新、closing 書き込み）。`case-auto` 等の進行スキル（記録契機に応じた取りまとめ反映の書き込み）。`case-run` は Epic Issue 本文を読み取るのみで書き込まない
+- **参照元**: `case-close`（completed/ blocked/ failed 更新、closing 書き込み）。`case-auto` 等の進行スキル（記録契機に応じた取りまとめ反映の書き込み、再試行の pending 戻し（repairReady 確認後・再 dispatch 前））。`case-run` は Epic Issue 本文を読み取るのみで書き込まない
 - **`⏭スキップ` は採用しない**。前提未達の Issue は `pending` のまま選択対象外となる。Wave status は保存せず、Wave 内 Issue 状態から導出する
 - **決定的エンジン**: `scripts/lib/`（実行構成表解析・状態反映・直列化 gate・再試行 pending 戻し・全体条件評価）、`scripts/src/reflect.ts`（CLI 入口）
 
@@ -27,7 +27,7 @@ Epic 本文への書き込みは実行構成の状態反映と全体条件評価
 
 ## 常に守る不変条件
 
-- **per-Epic 単一書き手**: Epic Issue 本文の書き込みは per-Epic の単一書き手として排他制御される。書き手は closing 書き込み（case-close(#epic)）と工程記録の取りまとめによる記録契機別反映の書き込みの2系統であり、同一の排他制御・局所直列化の下で直列化される。子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は書き込まない
+- **per-Epic 単一書き手**: Epic Issue 本文の書き込みは per-Epic の単一書き手として排他制御される。書き手は closing 書き込み（case-close(#epic)）と工程記録の取りまとめによる記録契機別反映の書き込みの2系統であり、同一の排他制御・局所直列化の下で直列化される。再試行の pending 戻し（`resetChildToPending`、CLI は `reflect.ts reset`）は例外であり、実行主体は case-auto で、同じ排他制御・局所直列化の下で直列化される3系統目の書き込みである。子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は再試行の pending 戻しを除き書き込まない
 - **永続状態に書き込む子状態値**: 実行構成表に書き込む子状態値は `pending`/ `completed`/ `blocked`/ `failed` のみ。`ready`/ `running` は runtime 実行状態であり、実行構成表には書き込まれない
 - **べき等性**: 既に `completed`/ `blocked`/ `failed` の実行構成表行は更新対象外（スキップ）。closing 書き込みも取りまとめ書き込みも確定済み終端子状態を上書きしない
 - **一括更新順序**: 複数子Issueの一括更新時は子Issue番号の昇順
@@ -49,7 +49,8 @@ Epic 本文への書き込みは実行構成表の子状態列のみである。
 
 - `blocked` と `failed` は未完了状態であり、継続条件の成立と旧実行の終了確認のうえ `pending` へ戻せる（`resetChildToPending`、CLI は `reflect.ts reset`）
 - `completed` は終端であり pending へ戻さない（completed 戻し禁止）
-- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う
+- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）は別途確定する
+- pending 戻しの書込みの実行主体は case-auto であり、実行時点は再投入判断（repairReady の確認）の後、再 dispatch の前である。書込みは取りまとめ反映と同じ per-Epic の排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う。詳細は [epic-reflect-coordination.md](references/epic-reflect-coordination.md) を参照
 
 ## per-Epic 単一書き手の排他制御と直列化
 

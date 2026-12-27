@@ -96,7 +96,7 @@ Epic本文の実行構成表は1形式のみである。
 
 ## PR merge 前後のEpic状態遷移
 
-Epic Issue 本文（永続状態）の書き込みは closing 書き込み（case-close(#epic)）と取りまとめ反映の 2 系統で per-Epic 排他制御の下で直列化される（references/epic-reflect-coordination.md）。
+Epic Issue 本文（永続状態）の書き込みは closing 書き込み（case-close(#epic)）、取りまとめ反映、再試行の pending 戻しの 3 系統で per-Epic 排他制御の下で直列化される（references/epic-reflect-coordination.md）。
 `ready`/ `running` は runtime 実行状態であり、Epic Issue 本文には書き込まれない。
 
 **子 Issue 実行中（case-auto stage 3 のインライン case-run。merge前、Epic Issue 本文不変）**:
@@ -157,7 +157,7 @@ Epic Issue 本文の書き込みは case-close(#epic) と取りまとめ反映�
 **conflict予防**:
 1. **per-Epic 単一書き手の維持**:
    - Wave 完了時に case-close(#epic) が一括更新（子Issue番号昇順）
-   - 子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は Epic Issue 本文に書き込まない
+   - 子 Issue の実行（case-auto stage 3 のインライン case-run）、Wave 反復制御としての case-auto は再試行の pending 戻しを除き Epic Issue 本文に書き込まない（再試行の pending 戻しの実行主体は case-auto、時点は repairReady 確認後・再 dispatch 前）
 
 2. **更新順序の制御**:
    - 子Issue番号の昇順で更新
