@@ -11,6 +11,19 @@ pre-merge の `scripts/src/close_mechanical_steps.ts` で `contract-state-residu
 - 帰属不能は人間確認を求める。`contractStateCheck.humanConfirmedPaths` には検出と同じ観測形（ディレクトリ接頭辞またはファイルパス）と確認根拠を渡す。確認なしに進めない。
 - `isCloseOperationPermitted` が終了を許可するまで Issue 終了・Epic 終了・Wave クローズを行わない。
 
+## squash merge 後確認（6 項目）
+
+squash merge の後に次の 6 項目を単一の確認手順として確認し、結果を検証記録へ残す。確認項目は既存の終了判定項目を一括確認するためのものであり、完了条件を追加しない。Epic Wave クローズ（E4-2 のマージ並列シーケンス）と単一 Issue クローズ（STEP-4 / STEP-5）の両経路で同じ手順を適用する。
+
+1. 親 Epic の実行構成表の状態が対象子 Issue の確定結果と一致すること
+2. マージ後の main HEAD の tree が対象 PR の squash 結果と一致すること（merge commit hash の記録と突合）
+3. 差分集合がマージ対象 PR の差分と main の差分で一致すること（対象外ファイルの混入がないこと）
+4. auto-close が発動していないこと（PR タイトルと commit message の auto-close キーワードと Issue 番号の非近接）
+5. 作業ブランチが削除されていること（削除状態の判定の前提は機械工程の script 呼び出し契約に従う）
+6. host 作業ツリーが main の最新へ同期していること（pull --ff-only 後の重複チェックを含む）
+
+5 項目の削除状態の判定では、機械工程の終了判定が参照する branchGone の前提に従う。main worktree close の場合は branchGone を前提とせず（null）、それ以外の構成では作業ブランチの残存を要判断の警告として報告する。残存の報告がある場合は、ブランチ削除が意図した状態かを判断してから終了操作へ進む。
+
 ## 検証用資材の後片付け
 
 PR・Issue・SSoT コメントから片付けの実施結果、根拠、未処理事項を取得し、申告だけで受理しない。対象の同一性、範囲（共有物・リンク先を含む）、常備環境の利用終了条件を証拠で確認し、引継ぎは受け手・対象・状態・残る処置を確認する。

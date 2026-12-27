@@ -1951,11 +1951,11 @@ export function runCloseMechanicalSteps(
       });
     }
 
-    const integrityResults: Record<string, { exitCode: number; stdout: string }> = {};
+    const integrityResults: Record<string, { exitCode: number; stdout: string; stderr: string }> = {};
     const gateResults: IntegrityGateResult[] = [];
     for (const gate of input.integrityGates ?? []) {
       const result = runSpec(runner, gate);
-      integrityResults[gate.name] = { exitCode: result.exitCode, stdout: result.stdout };
+      integrityResults[gate.name] = { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr };
       gateResults.push({ name: gate.name, exitCode: result.exitCode });
     }
     // 分類記録の検証は終了コードの変換ではなく独立の判定層。機械受理基準を満たす
