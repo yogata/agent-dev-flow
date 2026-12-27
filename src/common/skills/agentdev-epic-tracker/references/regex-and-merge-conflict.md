@@ -148,7 +148,7 @@ case-close(#epic) が実行結果として失敗を確定した場合のみ `fai
 
 ## Epic本文のconflictリスク
 
-Epic Issue 本文の書き込みは case-close(#epic) と取りまとめ反映の2系統であり、per-Epic 排他制御の下で局所直列化される。残るConflictリスクは手動編集との競合のみ:
+Epic Issue 本文の書き込みは case-close(#epic) と取りまとめ反映、再試行の pending 戻しの3系統であり、per-Epic 排他制御の下で局所直列化される。残るConflictリスクは手動編集との競合のみ:
 
 **conflictリスク**:
 - 書き込み系統の Epic 本文更新と手動編集の競合
