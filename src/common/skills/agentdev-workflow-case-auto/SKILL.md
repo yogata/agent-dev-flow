@@ -49,7 +49,7 @@ Issue 番号・URL、要件doc・明示パス、セッション指定を解決�
 - クリーンアップ検証ゲート（ドラフト・RU・設計系 worktree とブランチ残存 0 件・未追跡残存検査）を stage 2 収束後・stage 3 開始前に実行し、残存検出時は fail-closed で停止する。ゲート実行が承認を自動追加しない。
 - 依存充足（`isDependencySatisfied`）、投入計画（`planSlotAdmissions`）、Wave 収束（`isWaveConverged`）、子完了と親横断義務の分離（`canCompleteChild` / `canCloseEpic`）、dispatch 入口での旧実行契約抑止（`canDispatchNewExecution`）、HITL スキップ可能キュー（`enqueueSkippable`／`drainSkippableQueue`）は `scripts/src/wave-gate.ts`・`scripts/src/slot_queue.ts`・`scripts/src/hitl_queue.ts` の決定的関数で行い、判定ロジックを新規作成しない。再開点観測は `scripts/src/real-state.ts`（`classifyResumePoint`）、実変更交差検出は `scripts/src/sibling-changes.ts`（`detectSiblingIntersections`）で行う。
 - 並列起動不能時は同期逐次実行へ切替えず、直列化で完了を装わず停止する。stage 1・2・4 の委譲は background で起動し、委譲の完了を次の起動の前提にしない。委譲には contract が許す identifier と durable state のみを渡し、OU 本文を切り出さない。case-run のインライン実行では `agentdev-workflow-case-run` スキルを正規情報源として読み込む。
-- 共有 active Issue task 枠は横断単一所有し、空き枠補充は依存を満たす Issue を Wave 横断で必ず行う。再開時は既存 active task を計上し二重起動と上限超過を防ぎ、完了済み Issue を未完了に戻さず、修復確認済み対象のみ再投入する。stage 3 の段階派遣は同一対象ごとに single-flight とし、子 Issue 新規作成前に重複検知を前置し、二重派遣検知時は先行結果を破棄せず残存側へ集約する。
+- 共有 active Issue task 枠は横断単一所有し、空き枠補充は依存を満たす Issue を Wave 横断で必ず行う。再開時は既存 active task を計上し二重起動と上限超過を防ぎ、完了済み Issue を未完了に戻さず、修復確認済み対象のみ再投入する。再投入（再 dispatch）の前には、再試行の pending 戻しを `agentdev-epic-tracker` の取りまとめ反映と同じ per-Epic 排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う（repairReady 確認後・再 dispatch 前）。stage 3 の段階派遣は同一対象ごとに single-flight とし、子 Issue 新規作成前に重複検知を前置し、二重派遣検知時は先行結果を破棄せず残存側へ集約する。
 - 先行作業の投入・取り込み: 後続 Issue の独立範囲を検出したら `scripts/src/preparation.ts` を `plan` で起動し、返った 1 件だけを背景委譲する。正式担当は依存充足後に `verify` へ実測 receipt を渡し、`reusable` の場合のみ正式ブランチへ適用する。引数観測は Script 側の型定義が正。
 - HITL question のスキップ可能キューは、回答を要しない限りキューへ投入し、既定の安全側の挙動で進行して stage 境界または完了報告で一括提示する。義務投影不完全・検証不能の申告は停止伝播として扱う。stage 1 の収束条件には全対象確立後の横断依存検査（draft の artifact_actions と未クローズ Case 群の比較）を含め、警告は case-ready 進行前に提示する。
 
@@ -126,7 +126,7 @@ infra-transient（ツール基盤故障）の判定条件と回復経路、execu
 - パス参照は記述された通りに解釈し、source path を実行時パスに読み替えない。親の直接実行は単一ファイルの限定的確認か軽量状態確認に限定し、横断読込・広域検索・複数ファイル修正・マージ後検証は委譲する（必須委譲を省略しない）。
 - 生ログ読戻し抑止: 子セッションの生ログや探索サブエージェントの生の本文を読み戻さず、自ら収集もしない。検証結果は `[run-gate]` 一行サマリと退避先参照（meta・stdout・stderr パス）で判定し、生ログを読み戻さない。
 - 環境制約時の直接書込みフォールバックは発動条件を環境制約に限定して許容し、委譲記録に発動理由と親実施の事実を記録する。Custom Tool 境界と git 操作ガードレールを置き換えない。
-- case-auto は独自の操作単位ステータス追跡を持たず、Epic Issue 本文実行構成表は読み取りのみ（書込みは case-close 単一書き手）。取りまとめ反映のみ `agentdev-epic-tracker` を使う。取りまとめ反映は closing 書込みと同一の per-Epic 排他制御・局所直列化の下で行う。必須依存で結合した execution_unit 群は順次、必須依存のない群は並列で処理する。subagent 委譲 prompt には MUST NOT DO セクションを必須とする。
+- case-auto は独自の操作単位ステータス追跡を持たず、Epic Issue 本文実行構成表は再試行の pending 戻しを除き読み取りのみ（書込みは case-close 単一書き手）。取りまとめ反映のみ `agentdev-epic-tracker` を使う。取りまとめ反映は closing 書込みと同一の per-Epic 排他制御・局所直列化の下で行う。再試行の pending 戻し（CLI は `reflect.ts reset`）は例外であり、実行主体は case-auto、時点は再投入判断（repairReady の確認）の後・再 dispatch の前で、`agentdev-epic-tracker` の取りまとめ反映と同じ per-Epic 排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う。必須依存で結合した execution_unit 群は順次、必須依存のない群は並列で処理する。subagent 委譲 prompt には MUST NOT DO セクションを必須とする。
 
 ## reference 条件分岐表
 
