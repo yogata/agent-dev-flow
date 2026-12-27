@@ -2,7 +2,7 @@
 title: クローズ手順の詳細（Epic Wave クローズ・チェックボックス最終評価・単一 Issue クローズ・最終検証）
 status: accepted
 created: "2026-11-19"
-updated: "2026-12-24"
+updated: "2026-12-27"
 ---
 
 <!-- 親: docs/designs/commands/case-close.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -19,6 +19,19 @@ updated: "2026-12-24"
   - 直列集約: squash merge、main pull&hash確認、Epic 実行構成の状態更新、.agentdev永続化commit&push、ローカル branch/worktree 最終削除
   - rebase による機械的コンフリクト解消は停止条件外（REQ-032-010）。解消不能時は case-auto へエスカレーション（REQ-032-011）
 - Epic 実行構成の状態更新（per-Epic の単一書き手による排他制御（DEC-039、REQ-035-001））。状態列は4値のみ（`pending` → `completed` 等）。PR 番号・URL は状態列に付記せず、子 Issue の結果と PR 自体から取得する
+
+#### squash merge 後確認（6 項目）
+
+squash merge の後に次の 6 項目を単一の確認手順として確認し、結果を検証記録へ残す。確認項目は既存の終了判定項目を一括確認するためのものであり、完了条件を追加しない。
+
+1. 親 Epic の実行構成表の状態が対象子 Issue の確定結果と一致すること
+2. マージ後の main HEAD の tree が対象 PR の squash 結果と一致すること（merge commit hash の記録と突合）
+3. 差分集合がマージ対象 PR の差分と main の差分で一致すること（対象外ファイルの混入がないこと）
+4. auto-close が発動していないこと（PR タイトルと commit message の auto-close キーワードと Issue 番号の非近接）
+5. 作業ブランチが削除されていること（削除状態の判定の前提は機械工程の script 呼び出し契約に従う）
+6. host 作業ツリーが main の最新へ同期していること（pull --ff-only 後の重複チェックを含む）
+
+単一 Issue クローズ（従来フロー）でも squash merge を実行した場合は同じ手順を適用する。
 
 ### Epic Issue 完了条件チェックボックス最終評価・更新
 
@@ -70,6 +83,8 @@ Epic Issue 本文の `## 完了条件` セクションを読み込み、全完�
 - 学びの検知、抽出（`agentdev-workflow-learning-promote`、ユーザーに学び有無を問わない（エージェント自律）、Capture 回収（PR 本文から intake/learning を分離））
 - ドメイン状態永続化（`.agentdev/` 配下を commit/push（learning と intake を同一 commit））
 - 完了報告（結果状態の分離報告（GitHub側、`.agentdev`、ローカルブランチ削除））
+
+squash merge を実行した場合は「Epic Wave クローズ」節の squash merge 後確認（6 項目）を同じ手順で適用する。
 
 ### 最終検証の実行（検証義務に基づく試験範囲選択）と tmp 残存確認
 
