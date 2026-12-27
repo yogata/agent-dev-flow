@@ -140,7 +140,7 @@ case-run 本体は単一 Issue で実行担当サブエージェントを委譲�
 ### 実行担当サブエージェントの責務
 
 1. **Issue 読込と context 再確認**: Issue 本文・受け入れ基準を読み込み、Decision/ REQ/ Design/ docs/ repository context を再確認して矛盾を排除する。
-2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査し、Decision 対応の欠落は検出対象に含めない。tsconfig*.json 変更検出時は意図した変更とコンパイラのメタデータ書き戻しの区別を警告として確認する（自動破棄しない）。
+2. **実装、検証、PR 作成**: 実行 command に従い evidence-backed に実装し、品質ゲートを通して Custom Tool `agentdev_gh` の pr_create で PR を作成する。PR 作成前に `agentdev-traceability` の check で対象要件を9検出項目（`malformed-declarations`、`unknown-roles`、`unknown-req-refs`、`invalid-artifact-paths`、`missing-design`、`missing-implementation`、`missing-verification`、`policy-invalid`、`duplicate-inconsistencies`）で検査し、Decision 対応の欠落は検出対象に含めない。check の結果（9検出項目別の件数と不合格時の対応）は PR 本文の検証差分へ記録する。tsconfig*.json 変更検出時は意図した変更とコンパイラのメタデータ書き戻しの区別を警告として確認する（自動破棄しない）。
 3. **blocker 処理と result 返却**: 回答可能な blocker は実行 command 内で再評価でき、result 契約に従い case-run へ返却する
 
 実行担当サブエージェントのファイル検索・内容検索・ディレクトリ列挙は実行基盤の内蔵ツールを使用し、bash 内蔵コマンドを標準手順としない（bash が本来必要な処理と fail-open 代替探索は対象外）。
