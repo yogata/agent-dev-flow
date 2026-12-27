@@ -21,7 +21,7 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 
 - **PR なし**: verify-only closure の QG-4 合否は agentdev-quality-gates に従い、case-run の SSoT コメントを判定根拠として評価する。検証証拠のコメントが複数ある場合は作成日時が最も新しいものを参照する。コメント・検証結果が欠ける場合は完了しない。docs_chore は既存 commit で評価する。
 - **配布依存境界**: STEP-3-1 と STEP-E4-1 の双方で `check_distribution_boundary.ts` の同一 detector をマージ前に実行する。違反はマージ停止、Wave では当該子 Issue を `blocked` とする。
-- **試験義務**: 試験義務の完了阻止条件は QG-4 の合否判断（agentdev-quality-gates に従う）で判定する。full integrity suite は機械受理される形で実行し、選択範囲では対象・結果・除外根拠を記録する。
+- **試験義務**: 試験義務の完了阻止条件は QG-4 の合否判断（agentdev-quality-gates に従う）で判定する。full integrity suite は機械受理される形で実行し、選択範囲では対象・結果・除外根拠を記録する。実施手順の注意（bun の件数差 +1 の判別〔afterAll hook タイムアウトの計上〕、typecheck の正規形と対象 package の導出、ID 除去残存確認の語形クラス）は `agentdev-quality-gates` references `qg-4-final-acceptance.md` を参照する。
 - **終了判定**: 契約状態記録の残存、一時資材の回収、終了判定記録の扱いは [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) を適用する。`.agentdev/tmp/` の一時ファイルは回収の対象を削除し、削除できなかったものと対象外のものを完了報告の未処理事項として一覧で含め、一時ファイルの残存と削除失敗（終了判定記録の回収失敗を含む）を完了扱いの拒否の理由にしない。（Wave では）Wave スコープの一時成果物（ドメイン状態）の残留がないことを終了条件にする。
 - **QG-4 独立再検査と実作業委譲**: 完了阻止条件、検査不能時の扱い、判断主体の保持は [qg4-and-closing-steps.md](references/qg4-and-closing-steps.md) を参照。
 
@@ -29,14 +29,14 @@ case-auto の内部段階として単一 Issue または Epic Issue と PR 番�
 
 未完了 STEP は Issue 本文・正規記録・PR・HEAD・worktree・Capture ファイルから復元する。マージ済み PR を再マージせず、確定済み判定を再実行しない。終了は取り込みコミット・Issue 状態・記録反映・資源回収の読み戻しを前置し、closed や resolved のみを受入証拠にせず、retained・reclamation-failed を reclaimed と報告しない。停止報告には Root Case 指定の再開入口を残し、Local の残件は `## 残課題` に記録する。
 
-機械工程は `scripts/src/close_mechanical_steps.ts` の pre-merge / post-merge を利用し、観点評価と意味判断はモデルが行う。Issue 更新と PR マージ・Issue 終了は Custom Tool `agentdev_gh` を用いる。定型状態確認は case-open 配下の単一実装（collect_status_summary.ts）を利用し複製実装を持たない。
+機械工程は `scripts/src/close_mechanical_steps.ts` の pre-merge / post-merge を利用し、観点評価と意味判断はモデルが行う。post-merge 報告の終了判定では、main worktree close の場合は branchGone を前提とせず（null）、それ以外の構成では作業ブランチの残存を要判断の警告として扱う。Issue 更新と PR マージ・Issue 終了は Custom Tool `agentdev_gh` を用いる。定型状態確認は case-open 配下の単一実装（collect_status_summary.ts）を利用し複製実装を持たない。
 
 ### STEP-4: main への squash merge
 
 - mergeable UNKNOWN ポーリングとマージ前のローカル状態検査は機械工程 `scripts/src/close_mechanical_steps.ts`（phase: pre-merge）で実行し、報告 JSON の意味レビューと pr_merge 本体は `agentdev_gh` 経由でモデルが担当する。可否判定は mergeStateStatus（CLEAN）基準。
 - squash merge 先は main。base が main でない PR は構造化エラーで停止する。
 - マージ前に PR タイトルを Conventional Commits 形式 + (Refs #N) へ issue_update で変更し、branch HEAD の commit message の auto-close キーワード近接も常時確認する（意図しない Issue クローズ回避）。
-- main へ pr_merge（squash）を実行し HEAD commit hash を記録する。merge 後は main HEAD 上で重複行実検査を前置し、CLEAN 判定単独で取り込みを受理しない。`--delete-branch` は使用しない。
+- main へ pr_merge（squash）を実行し HEAD commit hash を記録する。merge 後は main HEAD 上で重複行実検査を前置し、CLEAN 判定単独で取り込みを受理しない。merge 後の確認は「squash merge 後確認（6 項目）」を単一の確認手順として [終了前の機械検査と後片付け](references/close-acceptance-evidence.md) の手順で適用する。`--delete-branch` は使用しない。
 - コンフリクト時は `agentdev-git-worktree` references `git-common-procedures.md` の「コンフリクト解消 rebase パス」で Level 1（実装変更なし）のみ行い、残存時は case-auto へエスカレーション停止する。
 - ローカル版では取り込み実在確認後に pr_merge へ commitHash 渡しで記録し、実在確認不能時は Local Issue を `blocked` 更新する。
 

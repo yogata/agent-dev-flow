@@ -89,6 +89,7 @@ function fakeRunner(overrides: {
   issueBody?: string;
   epicBody?: string;
   integrityExitCodes?: Record<string, number>;
+  integrityStderrs?: Record<string, string>;
   previousAcceptanceRecord?: string;
   acceptanceRecordIssueNumber?: number;
   missingPaths?: readonly string[];
@@ -161,6 +162,9 @@ function fakeRunner(overrides: {
       }
       for (const [gateName, exitCode] of Object.entries(overrides.integrityExitCodes ?? {})) {
         if (spec.args.includes(gateName)) result.exitCode = exitCode;
+      }
+      for (const [gateName, stderr] of Object.entries(overrides.integrityStderrs ?? {})) {
+        if (spec.args.includes(gateName)) result.stderr = stderr;
       }
       return result;
     },
@@ -406,6 +410,27 @@ describe("件数突合 gate の報告保持", () => {
     const integrity = report.result.steps.find((step) => step.name === "full-integrity-suite");
     expect(integrity?.detail).toMatchObject({
       check_integrity: { exitCode: 0, stdout: "" },
+    });
+  });
+
+  test("stderr に失敗明細を出力する gate の終了コード・stdout・stderr を機械工程レポートに含める", () => {
+    const report = runCloseMechanicalSteps(
+      preMergeInput(),
+      fakeRunner({
+        integrityExitCodes: { check_integrity: 1 },
+        integrityStderrs: {
+          check_integrity: "1 fail / 2 pass: (fail) 件数サマリーが stderr 側に出力される",
+        },
+      }),
+    );
+    const integrity = report.result.steps.find((step) => step.name === "full-integrity-suite");
+    expect(integrity?.detail).toMatchObject({
+      check_integrity: {
+        exitCode: 1,
+        stdout: "",
+        stderr: "1 fail / 2 pass: (fail) 件数サマリーが stderr 側に出力される",
+      },
+      check_changed_docs: { exitCode: 0, stdout: "", stderr: "" },
     });
   });
 });
@@ -680,10 +705,11 @@ describe("full integrity suite の機械受理基準（記録実体の検証と�
     expect(step?.status).toBe("pass");
     // 検証ランナーの非ゼロ終了コードは成功へ変換されず、受理由件8の記録として保持される。
     expect(
-      (step?.detail as Record<string, { exitCode: number; stdout: string }>).check_integrity,
+      (step?.detail as Record<string, { exitCode: number; stdout: string; stderr: string }>).check_integrity,
     ).toEqual({
       exitCode: 1,
       stdout: "",
+      stderr: "",
     });
     const diff = report.diff.integrityMachineAcceptance as {
       accepted: boolean;
