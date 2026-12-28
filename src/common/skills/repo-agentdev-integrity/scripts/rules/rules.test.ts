@@ -1,6 +1,6 @@
 // scripts/rules/rules.test.ts — 残存ルールの正常系・異常系をインメモリ IntegrityContext で検証する。
 // 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md「テスト構成」。
-// 保持3能力の回帰テスト（REQ-117-006 sidecar 重複キー・REQ-010-084 未追跡・REQ-010-083
+// 保持3能力の回帰テスト（REQ-010-091 sidecar 重複キー・REQ-010-084 未追跡・REQ-010-083
 // known-corruption-literal）を含む。
 
 import { describe, expect, test } from "bun:test";
@@ -759,7 +759,7 @@ describe("保持能力の回帰: known-corruption-literal（REQ-010-083）", () 
   });
 });
 
-describe("保持能力の回帰: sidecar 重複キー検出（REQ-117-006）", () => {
+describe("保持能力の回帰: sidecar 重複キー検出（REQ-010-091）", () => {
   const validSidecar =
     "component: test-component\nimplementation:\n  src/example/impl.ts:\n  - REQ-001-001\n";
   const duplicateSidecar =

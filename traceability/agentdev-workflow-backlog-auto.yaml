@@ -117,4 +117,3 @@ verification:
     - REQ-125-031
   src/common/skills/agentdev-workflow-backlog-auto/tests/ru-numbering-history.test.ts:
     - REQ-039-007
-    - REQ-117-009

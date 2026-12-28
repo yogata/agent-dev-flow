@@ -7,7 +7,6 @@ design:
     - REQ-004-074
 implementation:
   src/common/skills/agentdev-req-file-manager/scripts/src/alloc-req-number.ts:
-    - REQ-117-002
     - REQ-001-013
     - REQ-132-001
   src/common/skills/agentdev-req-file-manager/scripts/lib/issued-ids.ts:

@@ -32,7 +32,7 @@ function makeTempDir(): string {
 }
 
 // テスト後クリーンアップ: 作成した一時ディレクトリを毎テスト後に除去し
-// tmp-runner-cli-* 残骸の再生成を防止する（REQ-117-004）。
+// tmp-runner-cli-* 残骸の再生成を防止する。
 afterEach(() => {
   for (const dir of createdTempDirs) {
     fs.rmSync(dir, { recursive: true, force: true });

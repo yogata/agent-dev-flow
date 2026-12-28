@@ -2,7 +2,7 @@
 // 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md「保持する検査能力」。
 //  - 未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084、DEC-065 決定2）
 //  - 既知混入形の異言語文字混入検出（REQ-010-083）
-// sidecar 重複キー検出（REQ-117-006）は実装が
+// sidecar 重複キー検出（REQ-010-091）は実装が
 // src/common/skills/agentdev-traceability/scripts/lib/sidecar.ts に存在するため、
 // 本モジュールは回帰テスト経由での保持のみを担う。
 

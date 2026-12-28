@@ -5,8 +5,8 @@
 // 隣接工程間対応（links）、sidecar 読込と種別非依存走査、sidecar 重複キー異常系、
 // 対応宣言導出機構、棚卸し（inventory）、証拠再利用（reuse）を検証する。
 //
-// REQ-117-006 が依存する sidecar 重複キー異常系は、下記
-// 「REQ-117-006: sidecar 重複キーの機械検出」セクションに観点を明示して維持する
+// REQ-010-091 が依存する sidecar 重複キー異常系は、下記
+// 「REQ-010-091: sidecar 重複キーの機械検出」セクションに観点を明示して維持する
 // （RA-002・CR-006）。
 
 import { afterAll, beforeAll, describe, expect, it, test } from "bun:test";
@@ -714,13 +714,13 @@ describe("sidecar 読込と種別非依存走査", () => {
   });
 });
 
-describe("REQ-117-006: sidecar 重複キーの機械検出（重複キー異常系の維持観点）", () => {
-  // traceability sidecar 重複キー検出の回帰テスト（REQ-117-006・AG-006 (a)）。
+describe("REQ-010-091: sidecar 重複キーの機械検出（重複キー異常系の維持観点）", () => {
+  // traceability sidecar 重複キー検出の回帰テスト（REQ-010-091・AG-006 (a)）。
   //
   // Bun.YAML の last-wins 解釈では重複キーの shadow 義務が黙って失われるため、
   // parse 前の raw parse（行ベース走査）で重複キーを issues として検出できることを
   // 検証する。PR #3819 相当の重複が再発時に検出されることを目標とする。
-  // REQ-117-006 の達成状態維持のため、本セクションは統合後も欠落させてはならない。
+  // REQ-010-091 の達成状態維持のため、本セクションは統合後も欠落させてはならない。
 
   const validSidecar = `component: test-component
 implementation:

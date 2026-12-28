@@ -442,7 +442,7 @@ describe("本文進行状況・結果セクションの構築と適用", () => {
     expect(next.trimEnd().endsWith("- 終了日時: N/A")).toBe(true);
   });
 
-  test("applySection は置換・追記両分岐で見出し直前に空行 1 行を保証する（REQ-117-013 回帰）", () => {
+  test("applySection は置換・追記両分岐で見出し直前に空行 1 行を保証する（回帰）", () => {
     const section = buildProgressSection({
       canonicalState: "running",
       startDate: "2026-10-04 05:25 JST",

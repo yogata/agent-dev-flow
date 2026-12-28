@@ -1,7 +1,7 @@
 ---
 title: Windows 環境の bash・Windows バイナリ間パス形式解釈差と checker --root 指定破損
 created: 2026-10-03
-updated: 2026-11-15
+updated: 2026-12-28
 ---
 
 # Windows 環境の bash・Windows バイナリ間パス形式解釈差と checker --root 指定破損
@@ -35,7 +35,7 @@ bash から Windows バイナリへパスを渡す実行全般で、次の変異
 
 - worktree 操作手順の `--root` パス形式規約（`src/common/skills/agentdev-git-worktree/references/worktree-operations.md`「main root 実体 + --root 指定による読取系 checker 実行手順」の手順 3）
 - REQ-012-058（traceability 標準機能の運用手順は、Windows 実行環境でのパス引数形式制約の注意を含めて配布 skill の運用文書が保持する）
-- checker 実行契約（docs/designs/integrity/checker-execution-contracts.md L196-198）のパス引数の絶対パス構成標準
+- パス引数の絶対パス構成前置規律（`src/common/skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md`「パス引数の絶対パス構成前置規律」）
 - bash・Windows バイナリ間のパス形式解釈差 4 変異の Case 観測（#3967 cygpath なし TEMP・#3972 退避リダイレクト相対パス・#3988 bun install --cwd 相対パス ENOENT・#4054 backslash 形 cwd での bun run モジュール解決失敗。backlog-review 2026-11-15 で追記）
 
 ## 関連知識
