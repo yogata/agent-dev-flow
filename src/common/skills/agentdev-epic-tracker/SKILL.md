@@ -49,7 +49,7 @@ Epic 本文への書き込みは実行構成表の子状態列のみである。
 
 - `blocked` と `failed` は未完了状態であり、継続条件の成立と旧実行の終了確認のうえ `pending` へ戻せる（`resetChildToPending`、CLI は `reflect.ts reset`）
 - `completed` は終端であり pending へ戻さない（completed 戻し禁止）
-- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）は別途確定する
+- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）の正は case-auto Design の「再試行（pending 戻し）の条件」節であり、本スキルは複製しない。対象は PR 未 merge の子 Issue に限られ、merge 済み PR を持つ子 Issue の merge 後確認不合格は再試行の対象外である
 - pending 戻しの書込みの実行主体は case-auto であり、実行時点は再投入判断（repairReady の確認）の後、再 dispatch の前である。書込みは取りまとめ反映と同じ per-Epic の排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う。詳細は [epic-reflect-coordination.md](references/epic-reflect-coordination.md) を参照
 
 ## per-Epic 単一書き手の排他制御と直列化

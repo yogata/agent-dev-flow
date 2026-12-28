@@ -22,7 +22,7 @@ Epic Issue 本文への書き込みは3系統であり、同一の per-Epic 排�
 
 | 経路 | 書き手 | 対象 | タイミング |
 |---|---|---|---|
-| closing 書き込み | case-close(#epic) | 実行構成表の子状態列（`pending` → `completed`/ `blocked`/ `failed`）、完了条件チェックボックス | PR マージ後の Epic Wave クローズ |
+| closing 書き込み | case-close(#epic)、および case-auto stage 3 の統合処理（case-close 相当） | 実行構成表の子状態列（`pending` → `completed`/ `blocked`/ `failed`）、完了条件チェックボックス | PR マージ後の Epic Wave クローズ、および Wave 収束時の stage 3 内部統合処理 |
 | 取りまとめ反映 | case-auto 等の進行スキル | 実行構成表の子状態列（状態反映） | 記録契機（停止、判断変更、検証証拠）ごと |
 | 再試行の pending 戻し | case-auto | 実行構成表の子状態列（`failed`/ `blocked` → `pending`） | 再投入判断（repairReady の確認）の後、再 dispatch の前 |
 
@@ -78,7 +78,7 @@ lost update（後続更新による先行更新の上書き消去）を防ぐ規
 - `blocked` と `failed` は未完了状態であり、継続条件の成立と旧実行の終了確認のうえ `pending` へ戻せる（`resetChildToPending`、CLI は `reflect.ts reset`）
 - `completed` は終端であり pending へ戻さない（completed 戻し禁止）。戻し要求は端末状態確認で拒否する
 - 戻し後の再実行は新規の実行として扱い、旧実行の記録（記録コメント）を消さない
-- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）は別途確定する
+- 継続条件の成立・旧実行の終了確認の判断は意味判断であり、実行側 workflow が行う。本エンジンは決定的な状態書込みのみを担う。判断基準（再試行の条件）の正は case-auto Design の「再試行（pending 戻し）の条件」節であり、本スキルは複製しない。対象は PR 未 merge の子 Issue に限られ、merge 済み PR を持つ子 Issue の merge 後確認不合格は再試行の対象外である
 - pending 戻しの書込みの実行主体は case-auto であり、実行時点は再投入判断（repairReady の確認）の後、再 dispatch の前である。書込みは取りまとめ反映と同じ per-Epic の排他制御・局所直列化の下で、最新取得から reset、更新、読み戻し VERIFY の順で行う。再試行の pending 戻しは反映契機ではなく再投入判断に続く操作である（再開を反映契機としない）。直列化の根拠は `agentdev-workflow-case-close` references `epic-wave-close.md` の E5（終端子状態の行を上書きしない取りまとめ反映との直列化）である
 
 ## 全体条件評価
