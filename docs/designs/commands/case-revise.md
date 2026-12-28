@@ -2,7 +2,7 @@
 title: case-revise Design
 status: accepted
 created: 2026-09-14
-updated: "2026-11-04"
+updated: "2026-12-28"
 ---
 
 <!-- ADF-COVERS(design): REQ-062-006, REQ-101-017, REQ-101-018, REQ-101-019 -->
@@ -27,6 +27,10 @@ case-revise の公開契約を定義する。case-revise は req-define で再�
 - 実変更判定: canonical Definition との差分比較で実変更の有無を判定する。実変更がなければ Definition の修正を反映する PR を作成せず case-ready へ移行する（空の PR を作らない）
 - 影響再評価: Definition 変更の影響がある Issue のみを再評価対象とする。影響なしと確認できた完了済み Issue は維持する
 - 再確定の委譲: execution contract / execution structure の再確定は case-ready が行う（case-revise 完了後は case-ready を経由）
+
+### 検証スコープポリシー追随工程（REQ-021-028）
+
+Definition 変更にトレーサビリティポリシー（`traceability/policy.yaml`）への登録・更新が伴う場合、当該登録を Definition 変更の作業項目として設計修正PR に含める（REQ-021-028: 同一 Definition 変更として扱う）。ポリシー編集は設計修正PR 経由以外の適用経路を取らず、artifact_actions の保存対象として表現しない。追随工程は case-open Design references `definition-package.md`「検証スコープポリシー追随工程」と同一とする。
 
 ## 停止条件
 

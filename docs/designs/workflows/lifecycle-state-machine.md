@@ -2,7 +2,7 @@
 title: ADF ライフサイクル状態機械（二層状態モデル・階層合成・内部 lifecycle 対応）
 status: accepted
 created: 2026-09-19
-updated: 2026-11-18
+updated: 2026-12-28
 ---
 <!-- ADF-COVERS(implementation): REQ-008-003, REQ-008-008, REQ-008-036, REQ-008-037 -->
 <!-- ADF-COVERS(implementation): REQ-005-001, REQ-005-025, REQ-005-026, REQ-005-027, REQ-005-028, REQ-035-004, REQ-035-005 -->
@@ -55,10 +55,10 @@ Case 実行は、処理単位ごとの状態機械と射影の組合せとして
 | command | 内部状態遷移 |
 |---|---|
 | case-open | Case established/defining（Root Case 確立、Definition Package 生成、設計PR作成） |
-| case-ready | defining -> ready（Definition 受入・merge、execution contract 確定、ready 遷移、draft 削除） |
+| case-ready | defining -> ready（初回入口。Definition 受入・merge、execution contract 確定、ready 遷移、draft 削除）。case-revise からの再入では ready 遷移を行わず、Root Case の正規状態を維持する |
 | case-run | ready -> running（実行委譲、result 受領） |
 | case-close | running -> closing -> closed（QG-4、PR マージ、チェックボックス確定、クローズ） |
-| case-revise | 定義変更ループの再入口（設計修正PR -> case-ready 相当への復帰） |
+| case-revise | 定義変更ループの再入口（設計修正PR -> case-ready 相当への復帰）。再入時に Root Case の正規状態を ready へ戻さない（running を維持する。blocked から再入した場合は running へ遷移する）。再入口の判別は Root 状態ではなく canonical Definition の差分で行う |
 
 公開 UX の中心経路は `req-define → case-auto` と `backlog-auto → req-define → case-auto` である（DEC-055）。
 

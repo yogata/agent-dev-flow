@@ -2,7 +2,7 @@
 title: artifact_actions 生成とフィールド形式
 status: accepted
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2026-12-28"
 ---
 
 <!-- 親: docs/designs/commands/req-define.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -11,7 +11,7 @@ updated: "2026-11-19"
 
 ## artifact_actions 生成
 
-req-define は新規 REQ CREATE の要件doc生成において、当該要件行の検証対応を任意とする場合に traceability/policy.yaml への登録判断を要件展開に含める。登録が必要な場合は当該登録を Definition 保存の作業項目として case-open へ引き継ぎ (REQ-021-028: 同一 Definition 変更として扱う)、不要な場合はその根拠を draft に記録する。
+req-define は新規 REQ CREATE の要件doc生成において、当該要件行の検証対応を任意とする場合に traceability/policy.yaml への登録判断を要件展開に含める。登録が必要な場合は当該登録を Definition 保存の作業項目として case-open（新規 Case）または case-revise（既存 Case の再合意済み Definition 変更）へ引き継ぎ (REQ-021-028: 同一 Definition 変更として扱う。REQ 行の変更を伴わない登録単体〔既存要件行の検証対応を任意とする登録など〕も Definition 変更として扱い、作業 PR に単独の変更として載せない。実行中に登録要否が判明した場合は req-define での再合意を経由する)、不要な場合はその根拠を draft に記録する。
 
 req-define は `artifact_actions` の producer である。
 要件doc生成の artifact_actions 生成で要件展開の結果を `draft-data` の `artifact_actions` へ出力する。

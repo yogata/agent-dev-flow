@@ -2,7 +2,7 @@
 title: case-auto Design
 status: accepted
 created: 2026-06-21
-updated: "2026-12-27"
+updated: "2026-12-28"
 ---
 <!-- ADF-COVERS(design): REQ-125-012 -->
 <!-- ADF-COVERS(implementation): REQ-015-012 -->
@@ -97,6 +97,19 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 ### 環境制約時の親オーケストレータ直接書込みフォールバック（REQ-003-031）
 
 詳細は references/delegation-fallback.md を参照（遅延読み込み）。
+
+### 再試行（pending 戻し）の条件（REQ-035-004）
+
+子 Issue の再試行（`blocked` / `failed` から `pending` への戻し）は、次の条件がすべて成立した対象に限り、repairReady 確認後・再 dispatch 前に agentdev-epic-tracker の取りまとめ反映として行う。戻し後の再実行は新規の実行として扱う。
+
+- 継続条件の成立: 停止の記録コメントに記載された再開条件（依存先子 Issue の完了、合意変更の反映と読み戻し確認、修復 PR の merge、利用者判断の提供など）が、正規情報源（Epic 実行構成表、子 Issue の記録コメント、PR、main HEAD）の照合で確認できること。blocked / failed の依存先は依存充足とみなさない（REQ-035-020）。人間に留保された判断の新規確定を要する場合は req-define での再合意を経由する（REQ-006-114）
+- 旧実行の終了の確認: 当該子 task が終了していること。実行生存中・観測不能の対象は戻さない（再開点決定 `classifyResumePoint` の分類に従う）。未コミット変更の帰属不明が残る対象は戻さない
+- 対象は PR 未 merge の子 Issue に限る。merge 済み PR を持つ子 Issue の merge 後確認不合格は再試行の対象外とし、case-close の再開経路で扱う（`docs/designs/commands/case-close/references/close-procedures.md`「squash merge 後確認不合格時の扱い」）。PR を持たない失敗（verify-only closure の QG-4 不合格を含む）は同一の条件で扱い、戻し後は再 dispatch から case-close を再び経由させる
+- `completed` は `pending` へ戻さない（completed 戻し禁止）。旧実行の記録コメントは削除・改変せず、試行履歴管理を追加しない
+- 上記は子単位の条件である。合意変更の下流成果物への反映と読み戻し確認（`contractReflectionConfirmed`）は stage 3 全体の dispatch ゲートであり、再試行対象ごとの条件には含めない
+
+条件の判断は意味判断であり、手順は Workflow Skill（`agentdev-workflow-case-auto`）が所有する。本 Design は条件を定め、手順は複製しない。
+
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、入出力契約と確認境界の実行時契約は Workflow Skill（`agentdev-workflow-case-auto`）が所有する。command 定義（`src/common/commands/agentdev/case-auto.md`）は入口・引数・委譲宣言の実行時投影である（DEC-076）。
@@ -123,7 +136,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 - Issue 階層決定ロジックの独自保持（case-open に委譲）
 - case-open / case-ready から後工程への状態引き継ぎ時のフィルタリング、再評価（保存結果をそのまま渡す）
 - 子Issue 選択ロジック、子Issue 単位の並列起動の外部委譲（Wave 実行制御は case-auto stage 3 の orchestration が単一所有し、case-run は単一 Issue 実行に専念する。case-close(#epic) 相当の統合処理は Wave 反復を進行させる stage 3 内部処理として case-auto が扱う）
-- Epic Issue 本文の書き込み（case-close の単一書き手責務、v2:ADR-0125、case-auto は読み取るのみ、`POL-epic-tracking-single-writer`）
+- Epic Issue 本文の書き込み（case-close の単一書き手責務、v2:ADR-0125、case-auto は読み取るのみ、`POL-epic-tracking-single-writer`。再試行の pending 戻し〔repairReady 確認後・再 dispatch 前〕を除く）
 - 操作単位本文の抽出、変換、REQ 操作解釈（REQ-034-010）
 - case-ready 完了後の draft SSoT 扱い（case-ready 完了後は Issue と Epic が SSoT）
 - OU 間依存のみでの Epic Issue 化（REQ-034-011）
