@@ -108,7 +108,6 @@ implementation:
     - REQ-101-015
     - REQ-101-016
     - REQ-101-020
-    - REQ-117-013
 verification:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
     - REQ-101-006
@@ -118,7 +117,6 @@ verification:
     - REQ-101-015
     - REQ-101-016
     - REQ-101-020
-    - REQ-117-013
   src/common/skills/agentdev-workflow-case-run/SKILL.md:
     - REQ-003-030
     - REQ-110-033

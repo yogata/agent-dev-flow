@@ -38,7 +38,7 @@ agent-dev-flow リポジトリ（self-hosting repo）の artifact 整合性検�
 | `trusted-distribution-gate/` | 配布境界検証モジュール群（IR-059 検出本体・archive 検証・boundary pipeline/gate） |
 | `data/` | `skill-projection-manifest.yaml`（IR-068 検出データ・copy 投影登録）、`distribution-targets.yaml`（配布境界 gate データ） |
 
-ルールの検出仕様は `docs/designs/integrity/integrity-rule-catalog.md` と `rules/IR-NNN-*.md` が正である（本 SKILL.md は実行入口の説明に留まり、検出仕様の二重管理を行わない）。IR レジストリ外のエンジン内蔵検査（未追跡ファイル検出 REQ-010-084、既知混入形の異言語文字混入検出 REQ-010-083、sidecar 重複キー検出 REQ-117-006）も実行対象に含む。
+ルールの検出仕様は `docs/designs/integrity/integrity-rule-catalog.md` と `rules/IR-NNN-*.md` が正である（本 SKILL.md は実行入口の説明に留まり、検出仕様の二重管理を行わない）。IR レジストリ外のエンジン内蔵検査（未追跡ファイル検出 REQ-010-084、既知混入形の異言語文字混入検出 REQ-010-083、sidecar 重複キー検出 REQ-010-091）も実行対象に含む。
 
 ## 実行規約
 

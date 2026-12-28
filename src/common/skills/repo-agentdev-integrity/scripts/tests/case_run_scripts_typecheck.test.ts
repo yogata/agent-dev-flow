@@ -1,5 +1,5 @@
 //
-// case-run scripts 配下の typecheck 組込み検査（REQ-117-007・REQ-115 後続実装）。
+// case-run scripts 配下の typecheck 組込み検査（REQ-115 後続実装）。
 //
 // 本体リポジトリの品質検査経路（integrity suite・bun test 分割①）から case-run
 // scripts 配下の typecheck（tsc --noEmit）を実行し、緑（exit 0）を機械検証する。
@@ -36,14 +36,14 @@ const skipNote = typecheckDepsReady
   ? ""
   : "（skip: case-run scripts の依存 typescript・@types/bun が未解決。正規整備手段: bun install --cwd src/common/skills/agentdev-workflow-case-run/scripts）";
 
-describe("REQ-117-007: case-run scripts typecheck gate 組込み", () => {
+describe("case-run scripts typecheck gate 組込み", () => {
   it_typecheck(`case-run scripts 配下の tsc --noEmit が緑であること${skipNote}`, () => {
     const result = spawnSync("bun", ["run", "typecheck"], {
       cwd: caseRunScriptsDir,
       encoding: "utf8",
     });
     if (result.status !== 0) {
-      console.error("[REQ-117-007 typecheck output]", result.stdout, result.stderr);
+      console.error("[case-run scripts typecheck output]", result.stdout, result.stderr);
     }
     expect(result.status).toBe(0);
   });
