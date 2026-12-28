@@ -2,14 +2,13 @@
 title: 実行時パッケージ境界
 status: accepted
 created: 2026-08-20
-updated: "2026-12-26"
+updated: "2026-12-28"
 ---
-<!-- ADF-COVERS(implementation): REQ-002-007, REQ-002-008, REQ-002-011, REQ-002-019, REQ-002-027（REQ-002-020 は distribution-boundary 側へ移管〔REQ-123-003〕） -->
-<!-- ADF-COVERS(implementation): REQ-113-001, REQ-113-002（tsconfig 参照共有と typecheck 組込みの実装対応） -->
+<!-- ADF-COVERS(implementation): REQ-002-007, REQ-002-008, REQ-002-011, REQ-002-019, REQ-002-027（REQ-002-020 は distribution-boundary 側へ移管） -->
 <!-- ADF-COVERS(implementation): REQ-009-002, REQ-009-003, REQ-009-006, REQ-009-007, REQ-009-008, REQ-009-009, REQ-009-010, REQ-009-011, REQ-009-012, REQ-009-013, REQ-009-014, REQ-009-015, REQ-009-016, REQ-009-017, REQ-009-018, REQ-009-019, REQ-009-020, REQ-009-021, REQ-009-022, REQ-009-023, REQ-009-024, REQ-009-025, REQ-009-035, REQ-009-036, REQ-009-037, REQ-009-038, REQ-009-039, REQ-009-046, REQ-009-049 -->
 <!-- ADF-COVERS(implementation): REQ-044-004 -->
 <!-- ADF-COVERS(implementation): REQ-011-006 -->
-<!-- ADF-COVERS(implementation): REQ-050-001, REQ-050-004, REQ-050-007, REQ-050-008, REQ-050-010, REQ-050-013（REQ-050-002/003/005/015 はジャンクション判定の install-script-usability へ移管に伴い同 Design 側へ移動〔REQ-123-003〕） -->
+<!-- ADF-COVERS(implementation): REQ-050-001, REQ-050-004, REQ-050-007, REQ-050-008, REQ-050-010, REQ-050-013（REQ-050-002/003/005/015 はジャンクション判定の install-script-usability へ移管に伴い同 Design 側へ移動） -->
 <!-- ADF-COVERS(implementation): REQ-052-007（scripts/install.ps1 の宣言を docs 正規配置先へ移管） -->
 <!-- ADF-COVERS(implementation): REQ-112-001, REQ-112-002, REQ-112-003（local ツール package の tsconfig 参照共有と typecheck 検査契約節が implementation 実体） -->
 <!-- 注: install/self-sync 各 ps1（scripts/）は走査対象拡張子外のため、導入器実装行の宣言は本 Design（正規仕様所有者）へ配置。実装実体は scripts/install.ps1、scripts/self-sync.ps1（内部処理は scripts/consumer/、scripts/self/ 配下） -->
@@ -18,9 +17,7 @@ updated: "2026-12-26"
 <!-- ADF-COVERS(design): REQ-050-009 -->
 <!-- ADF-COVERS(design): REQ-091-001, REQ-091-002, REQ-091-003, REQ-091-004, REQ-091-005 -->
 <!-- ADF-COVERS(design): REQ-112-001, REQ-112-002, REQ-112-003（local ツール package の tsconfig 参照共有と typecheck 検査契約節が design 実体） -->
-<!-- ADF-COVERS(design): REQ-113-001, REQ-113-002（local ツール package の tsconfig 参照共有と typecheck 検査契約節が design 実体） -->
 <!-- ADF-COVERS(design): REQ-050-014（scripts 公開入口と内部配置節の旧公開入口3本現役導線禁止条項が design 実体） -->
-<!-- ADF-COVERS(implementation): REQ-123-003（REQ-123-003 のスリム化編集の実装実体。ハブ化と重複排除・移管済み必須仕様の削除。REQ-123.md 冒頭 inline ADF-COVERS(design) 宣言と REQ-116 型 covers 宣言構成） -->
 
 # 実行時パッケージ境界
 
@@ -104,13 +101,13 @@ Symlink 制約: Windows ジャンクション `mklink /J`（管理者権限不�
 - 内部配置: consumer 専用処理は `scripts/consumer/`、配布・検証処理は `scripts/self/release/`、保守処理は `scripts/self/maintenance/`。release 生成・信頼境界検証・保守処理・単体実行しない内部共通処理を scripts/ 直下に配置しない
 - 旧公開入口3本を現役導線として残さず旧入口名を利用者へ実行させる記述を現行文書群へ残さない（REQ-050-014 が所有）
 - supervisor-bridge の原本は `scripts/self/supervisor-bridge/` 配下（credential 供給ブリッジ。手順と失敗署名は docs/guides/ と docs/knowledge/ が所有）。REQ-050-009 の内部配置列挙に本配置を含む
-- 誤実行防止の環境判定は install-script-usability「誤実行防止（リポジトリ種別判定）の案内メッセージ」正規所有（REQ-050-006・移管 REQ-123-003）
+- 誤実行防止の環境判定は install-script-usability「誤実行防止（リポジトリ種別判定）の案内メッセージ」正規所有（REQ-050-006・移管）
 
 ## Tools / Plugins の配布・投影
 
 Custom Tool（原本: src/common/tools/）と Plugin / Hook（原本: src/opencode/plugins/）を正規配布種別として扱い（REQ-052）、原本と実行時投影は Command / Skill と同一の source・projection 原則に従う（配備形態の正は DEC-049）。公開入口は REQ-050-001 の3本とし、Tool / Plugin の追加で新たな公開入口を作らない（REQ-050-001、REQ-052-008）。
 
-repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契約は `../integrity/distribution-boundary.md`「repo-local Plugin の配布除外と自己ホスト投影」節が正規所有する（移管 REQ-123-003）。
+repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契約は `../integrity/distribution-boundary.md`「repo-local Plugin の配布除外と自己ホスト投影」節が正規所有する（移管）。
 
 ## link mode 接続手順技術詳細
 
@@ -123,11 +120,11 @@ repo-local Plugin（REQ-002-045）の配布除外と自己ホスト投影の契�
 
 ### ジャンクション状態の判定と自己修復
 
-ジャンクション対象の状態分類（正常 / wrong target〔管理物・確認不能〕/ ジャンクション以外）、モード別挙動（apply の自己修復・check 報告・dry-run 予測表示）、原本解決条件（`Get-TargetSourcePath`）、修復可否判定（`Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction`）、収束条件の契約は [install-script-usability.md](install-script-usability.md)「ジャンクション状態の判定と自己修復」節が正規所有する（移管 REQ-123-003。REQ-050-002/003/005/015、REQ-058-001/004/005/006/008/012）。
+ジャンクション対象の状態分類（正常 / wrong target〔管理物・確認不能〕/ ジャンクション以外）、モード別挙動（apply の自己修復・check 報告・dry-run 予測表示）、原本解決条件（`Get-TargetSourcePath`）、修復可否判定（`Test-ManagedProjectionJunction`・`Test-ManagedSenpiJunction`）、収束条件の契約は [install-script-usability.md](install-script-usability.md)「ジャンクション状態の判定と自己修復」節が正規所有する（移管。REQ-050-002/003/005/015、REQ-058-001/004/005/006/008/012）。
 
 ## 配布物依存スキルの src 昇格（REQ-002-001/002、v2:ADR-0134）
 
-昇格基準・昇格手順・現行の境界は `../integrity/distribution-boundary.md`「配布物依存スキルの src 昇格」節が正規所有する（移管 REQ-123-003）。昇格判定は「配布物が当該スキルを参照するか否か」で機械的に行い、IR-058 が `git ls-files` 突合とテキスト参照走査で検出する。
+昇格基準・昇格手順・現行の境界は `../integrity/distribution-boundary.md`「配布物依存スキルの src 昇格」節が正規所有する（移管）。昇格判定は「配布物が当該スキルを参照するか否か」で機械的に行い、IR-058 が `git ls-files` 突合とテキスト参照走査で検出する。
 
 ## v4 adapter 境界への接続
 

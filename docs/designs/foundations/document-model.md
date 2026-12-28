@@ -2,7 +2,7 @@
 title: 文書モデル
 status: accepted
 created: 2026-08-20
-updated: "2026-12-15"
+updated: "2026-12-28"
 ---
 <!-- ADF-COVERS(design): REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-001-007, REQ-001-020, REQ-001-035, REQ-001-038, REQ-001-039, REQ-001-040, REQ-056-001 -->
@@ -14,7 +14,6 @@ updated: "2026-12-15"
 <!-- ADF-COVERS(implementation): REQ-059-006 -->
 <!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003, REQ-128-004, REQ-128-005 -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003 -->
 # 文書モデル
 
 ## 目的

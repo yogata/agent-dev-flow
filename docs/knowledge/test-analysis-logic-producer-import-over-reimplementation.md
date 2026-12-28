@@ -1,7 +1,7 @@
 ---
 title: テストの解析ロジック再実装は producer 正規解析 import へ一本化する
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-28
 ---
 
 # テストの解析ロジック再実装は producer 正規解析 import へ一本化する
@@ -25,11 +25,11 @@ updated: 2026-11-21
 
 - src 側テスト・scripts 配下試験の解析契約検証構成。
 - fixture 進行テスト構成自体の変更（既存パターンの破壊）と producer 側解析実装の変更は対象外。
-- tim_declarations_contract.test.ts は REQ-123-002 契約（8,192 バイト以下・最小構成）を維持する前提での運用改善である。
+- tim_declarations_contract.test.ts は TIM 契約（8,192 バイト以下・最小構成）を維持する前提での運用改善である。
 
 ## 根拠
 
-- REQ-123-002（Case #4170・PR #4174）の tim 圧縮（28 → 5 ケース・22,165 → 4,443 バイト）で、tim_declarations_contract.test.ts が TIM 契約検知のため宣言パーサ（正規表現）をローカル再実装していたことが判明。実行時にローカル再実装パーサを廃止し producer 側 parseDeclarations へ一本化し、TIM 契約検知に必須の 5 ケースのみ残存した。
+- （Case #4170・PR #4174）の tim 圧縮（28 → 5 ケース・22,165 → 4,443 バイト）で、tim_declarations_contract.test.ts が TIM 契約検知のため宣言パーサ（正規表現）をローカル再実装していたことが判明。実行時にローカル再実装パーサを廃止し producer 側 parseDeclarations へ一本化し、TIM 契約検知に必須の 5 ケースのみ残存した。
 - b46ab1938 で試験も src 側単一原本へ統合済み。本知識は実害解消後の再発防止規約としての整備である。
 
 ## 関連知識

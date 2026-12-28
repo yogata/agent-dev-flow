@@ -2,7 +2,7 @@
 title: "配布依存境界"
 status: accepted
 created: "2026-08-11"
-updated: "2026-12-26"
+updated: "2026-12-28"
 ---
 <!-- ADF-COVERS(implementation): REQ-002-027 -->
 <!-- ADF-COVERS(implementation): REQ-009-045 -->
@@ -12,7 +12,6 @@ updated: "2026-12-26"
 <!-- ADF-COVERS(design): REQ-031-032 -->
 <!-- ADF-COVERS(design): REQ-009-009, REQ-009-045, REQ-050-010 -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003（REQ-123-003 のスリム化編集の実装実体。ハブ化と重複排除・移管済み必須仕様の削除。REQ-123.md 冒頭 inline ADF-COVERS(design) 宣言と REQ-116 型 covers 宣言構成） -->
 # 配布依存境界 Design
 
 > **正規所有宣言**: 本 Design は REQ-029 が宣言する意味境界を検証するための意味モデル、分類、検出パイプライン、projection 契約、gate 契約に加え、ユーザーが確定した安定実装契約を一括して正規所有する。
@@ -142,7 +141,7 @@ clean として通過させない（DEC-014 決定5）。
 
 trust root / manifest の検証は projection スコープで実施し、projection を区別して扱う（REQ-050-012）。
 
-### 自己ホスト投影対称性検査の機械検査契約（runtime-package-boundary.md から移管〔REQ-123-003〕）
+### 自己ホスト投影対称性検査の機械検査契約（runtime-package-boundary.md から移管）
 
 repo-local Plugin の自己ホスト投影対称性検査を機械検査契約として所有する。
 - 検査対象: 原本（src/opencode/plugins/ 配下の repo-local Plugin 投影対象構造）と自己ホスト投影（.opencode/plugins/ 配下）の対称性（投影欠落・余剰・shim 内容不一致）
@@ -189,7 +188,7 @@ Epic 実装はこれに従う。
 
 ## 配布物依存スキルの src 昇格（REQ-002-001/002、v2:ADR-0134）
 
-本節は runtime-package-boundary.md から移管した（REQ-123-003）。
+本節は runtime-package-boundary.md から移管した。
 `.opencode/skills/` 配下は既定で git 管理対象外である。配布物が依存するスキルは `src/common/skills/` へ昇格し、配布物の自己完結性（self-contained）を維持する（v2:ADR-0134）。
 
 ### 昇格基準
@@ -208,7 +207,7 @@ Epic 実装はこれに従う。
 | `agentdev-*` 配下全件 | 配布物依存 | `src/common/skills/` 配下、`agentdev-*` グロブで自動 junction |
 | `repo-agentdev-integrity` | repo-local 専用 | `/repo/docs-check` 実行スキル。REQ-001 の `repo-*` carve-out 対象。cli.ts の原本は `src/common/skills/repo-agentdev-integrity/` 配下、`.opencode/skills/` 側は copy 投影として git 管理（DEC-065 決定3、REQ-002-020 の限定例外。IR-016 copy 投影整合、IR-068 copy_projections 登録突合で検査）。checker を呼び出す command は DEC-006 により repo-local command（`docs-check` 等）へ正規化済み |
 
-## repo-local Plugin の配布除外と自己ホスト投影（runtime-package-boundary.md から移管〔REQ-123-003〕）
+## repo-local Plugin の配布除外と自己ホスト投影（runtime-package-boundary.md から移管）
 
 本節は runtime-package-boundary.md「Tools / Plugins の配布・投影」の repo-local Plugin 契約（REQ-002-045）を引き継ぐ。runtime-package-boundary.md は Custom Tool・Plugin / Hook を正規配布種別として扱う種別宣言（REQ-052）と公開入口を REQ-050-001 の定める4本に限定する規則（REQ-050-001、REQ-052-008）を維持する。
 

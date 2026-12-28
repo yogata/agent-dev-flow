@@ -2,7 +2,7 @@
 title: 文書種別責務・配置基準
 status: accepted
 created: 2026-06-23
-updated: "2026-12-06"
+updated: "2026-12-28"
 ---
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-056-003 -->
 <!-- ADF-COVERS(implementation): REQ-094-003, REQ-094-005 -->
@@ -15,7 +15,6 @@ updated: "2026-12-06"
 <!-- ADF-COVERS(design): REQ-001-003, REQ-001-014, REQ-001-015, REQ-001-069 -->
 <!-- ADF-COVERS(design): REQ-105-011, REQ-105-012, REQ-105-013（成果物の意味境界の運用面と工程別正式確定の運用面設計対応。「成果物の意味境界の運用面と工程別正式確定」節の増分対応） -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003 -->
 <!-- ADF-COVERS(implementation): REQ-128-001, REQ-128-002, REQ-128-003（references 配下 1 文書の統合先・文書種別の関心分担の参照への縮約・宣言行整理の実装対応） -->
 # 文書種別責務、配置基準
 

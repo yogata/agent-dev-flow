@@ -1,7 +1,7 @@
 ---
 title: Windows の Node.js Dirent 種別判定は junction を symlink として報告しない
 created: 2026-11-21
-updated: 2026-12-15
+updated: 2026-12-28
 ---
 
 # Windows の Node.js Dirent 種別判定は junction を symlink として報告しない
@@ -31,7 +31,7 @@ Dirent ベースの列挙で「対象 0 件」を正常系として扱う実装�
 
 ## 根拠
 
-- Epic #4167（REQ-123 構造スリム化）Wave-4（Case #4172・PR #4176）で、junction 復元スクリプトの Dirent ベース実装が実在 55 件を 0 件と誤判定。PowerShell `Get-Item` の `LinkType -eq 'Junction'` による再判定で 55 件を正しく検出・復元した（成果物変更なし）。
+- Epic #4167（構造スリム化）Wave-4（Case #4172・PR #4176）で、junction 復元スクリプトの Dirent ベース実装が実在 55 件を 0 件と誤判定。PowerShell `Get-Item` の `LinkType -eq 'Junction'` による再判定で 55 件を正しく検出・復元した（成果物変更なし）。
 - 既存の worktree-operations.md と docs/knowledge/ に Dirent / isSymbolicLink / LinkType の該当記述なし（grep 実測・2026-11-21 時点）。`Dirent.isSymbolicLink()` の挙動は Node 版数・プラットフォーム依存であり、将来の版数で変わり得る。
 
 ## 関連知識
