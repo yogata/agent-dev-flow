@@ -2,9 +2,9 @@
 title: 検証エンジン プラグインアーキテクチャ Design
 status: accepted
 created: 2026-11-18
-updated: "2026-12-15"
+updated: "2026-12-28"
 ---
-<!-- ADF-COVERS(design): REQ-010-071, REQ-010-083（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
+<!-- ADF-COVERS(design): REQ-010-071, REQ-010-083, REQ-010-091（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
 <!-- ADF-COVERS(design): REQ-010-087 -->
 
 # 検証エンジン プラグインアーキテクチャ Design
@@ -58,7 +58,7 @@ cli.ts --emit-intake は severity: warning の RuleViolation を
 ## 保持する検査能力
 
 旧構造から以下の検査能力を新構造へ移行して保持する: sidecar malformed-declarations 重複キー検出
-（REQ-117-006）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
+（REQ-010-091）、未追跡かつ gitignore 管理対象外ファイル検出（REQ-010-084）、既知混入形の異言語文字混入
 検出（REQ-010-083）、残存23ルールの全検出内容。
 
 ## テスト構成

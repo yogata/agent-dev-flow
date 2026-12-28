@@ -86,6 +86,7 @@ verification:
     - REQ-010-084
   src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts:
     - REQ-117-006
+    - REQ-010-091
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/text-binary.test.ts:
     - REQ-123-001
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/launcher.test.ts:
