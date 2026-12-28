@@ -20,7 +20,7 @@ export const ir063: IntegrityRule = {
   title: "common-policy-identifier-invariant",
   description:
     "共通ポリシー意味識別子（POL-）の未定義参照・registry 外定義・重複定義と廃止済み Gxx 表記の配布物残存を検出する。",
-  relatedReqs: ["REQ-051-005", "REQ-051-006", "REQ-010-064", "REQ-010-068"],
+  relatedReqs: ["REQ-010-064", "REQ-010-068"],
   targetGlobs: [
     "src/common/commands/agentdev/**/*.md",
     "src/common/skills/**/*.md",
@@ -38,7 +38,7 @@ export const ir063: IntegrityRule = {
           ruleId: "IR-063",
           severity: "error",
           filePath: POLICY_REGISTRY_REL_PATH,
-          message: `Common policy identifier registry missing: ${POLICY_REGISTRY_REL_PATH} not found (REQ-051-005, IR-063)`,
+          message: `Common policy identifier registry missing: ${POLICY_REGISTRY_REL_PATH} not found (REQ-010-064, REQ-010-068, IR-063)`,
           remediationHint: "registry file exists at src/common/skills/agentdev-authoring/references/",
         });
       }
@@ -56,7 +56,7 @@ export const ir063: IntegrityRule = {
           severity: "error",
           filePath: POLICY_REGISTRY_REL_PATH,
           line: idx + 1,
-          message: `Duplicate common policy identifier definition: ${id} is defined more than once (REQ-051-005, IR-063)`,
+          message: `Duplicate common policy identifier definition: ${id} is defined more than once (REQ-010-064, REQ-010-068, IR-063)`,
           remediationHint: `${id} is defined exactly once in the registry`,
         });
         return;
@@ -90,7 +90,7 @@ export const ir063: IntegrityRule = {
             severity: "error",
             filePath: targetPath,
             line: idx + 1,
-            message: `Common policy identifier defined outside the registry: ${defMatch[1]} must be defined only in the registry (REQ-051-005, IR-063)`,
+            message: `Common policy identifier defined outside the registry: ${defMatch[1]} must be defined only in the registry (REQ-010-064, REQ-010-068, IR-063)`,
             remediationHint: `${defMatch[1]} is defined in common-policy-identifiers.md only`,
           });
         }
@@ -106,7 +106,7 @@ export const ir063: IntegrityRule = {
             severity: "error",
             filePath: targetPath,
             line: idx + 1,
-            message: `Undefined common policy identifier reference: ${id} is not defined in the registry (REQ-051-005, IR-063)`,
+            message: `Undefined common policy identifier reference: ${id} is not defined in the registry (REQ-010-064, REQ-010-068, IR-063)`,
             remediationHint: `${id} is defined in common-policy-identifiers.md`,
           });
         }
@@ -122,7 +122,7 @@ export const ir063: IntegrityRule = {
             severity: "error",
             filePath: targetPath,
             line: idx + 1,
-            message: `Residual abolished guardrail number: ${id} remains in distribution (Gxx numbering was abolished, REQ-051-005, IR-063)`,
+            message: `Residual abolished guardrail number: ${id} remains in distribution (Gxx numbering was abolished, REQ-010-064, REQ-010-068, IR-063)`,
             remediationHint: "guardrail descriptions use plain text or common policy identifiers (POL-)",
           });
         }
