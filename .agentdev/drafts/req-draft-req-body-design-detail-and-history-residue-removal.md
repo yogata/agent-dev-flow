@@ -1,7 +1,7 @@
 ---
 draft_type: req_draft
 topic_slug: req-body-design-detail-and-history-residue-removal
-status: draft
+status: saved
 created_at: 2026-12-29T04:21:19+09:00
 source_rus: [RU-0362]
 ---
@@ -10,10 +10,9 @@ source_rus: [RU-0362]
 # draft-data
 
 ```yaml
-# RU-0362（REQ 本文の設計詳細・履歴残留の一括除去）の要件ドラフト下書き。
-# status は draft（利用者判断 Q1〜Q5 が未解決のため saved へ進まない）。回答で変わり得る項目は AG-005（Q3）、
-# AG-007（Q1-1）、AG-010（Q1-2）、AG-012（Q2）、AG-014（Q5）、AG-015（Q1-3）で、対応する ACT・RA を stop_reasons に記載する。
-# それ以外の合意項目は既存規則（REQ-001-014/046/067/068、REQ-002、classification-boundary、req-writing-criteria、
+# RU-0362（REQ 本文の設計詳細・履歴残留の一括除去）の要件ドラフト。
+# status は saved（利用者判断 Q1〜Q5 の回答を反映して確定。合意項目 16 件・REQ 編集 38 件・実行単位 11 件）。
+# 各項目は既存規則（REQ-001-014/046/067/068、REQ-002、classification-boundary、req-writing-criteria、
 # AGENTS.md 最上位制約 9）と Design の現行の所有内容から一意に定まる行編集である。
 # 本ドラフトは RU の切り出しを行わず、配布物の振る舞いを変える改善を要件としないため agentdev_handoff は該当しない。
 work_type: docs_chore
@@ -26,71 +25,15 @@ summary: >-
   REQ 行に残留した Design 所有の設計詳細（数値・フィールド名・工程番号・検出ロジック・テストファイル名・CLI フラグ）、作業履歴と経緯記述、
   作成バッチラベル、消費済み作業単位ラベル、IR 番号の層跨ぎ参照を除去し、Design が既に所有する内容への参照または状態の表現へ置き換える。
   REQ-048 の非標準節「実行観測手順（リポジトリ側）」を取り除き三区分へ復帰させる。REQ-009-044 は安定契約（公開入口）として維持する。
-  行 ID の削除・追加はなく、Design・Decision の新規記述は行わない。安定契約例外候補（Q1）、REQ-021-031 の縮小（Q2）、
-  REQ-048 残差の移設先（Q3）、REQ-118 目的節の履歴叙述の取扱い（Q4）、REQ-111 対象外の作業単位ラベルの言い換え（Q5）を利用者判断待ちとして保持する。
+  行 ID の削除・追加はなく、Design・Decision の新規記述は行わない。REQ-048 残差の 2 点（比較の規律、REQ-048-007 との近似関係）は集計スクリプトのヘッダーコメントへ注記し（RA-001、case-run で実施）、新しい文書は作らない。
+  REQ-118 目的節の履歴叙述と REQ-118-009 の撤去作業指示は本 RU の対象外とし、後続の inspect 診断へ申し送ぐ。
 
 auto_gate:
-  auto_ready: false
-  unresolved_questions:
-    - |-
-      Q1 安定契約例外候補（RU-0362「要件化の方向」が壁打ちでの判断を求める ISP REQ-10・REQ-20・REQ-25）。推奨のとおりでよいか。1-2 と 1-3 は規則上の帰結が推奨肢と同じため、確認のみ求める。
-      1-1 REQ-009-044「運用スクリプト（scripts/install.ps1、scripts/self-sync.ps1）は #Requires ディレクティブと comment-based help 解析を両立すること」。
-      事実: ISP REQ-10 は script 実装互換性の詳細が REQ 行に残留するとし、安定契約例外候補（公開入口の品質要件の可能性）とする。当該行は公開入口 2 本を名指し、バージョン要件宣言とヘルプ解析の両立という利用者に見える性質を要求する。Design（docs/designs/local/install-script-usability.md「#Requires と comment-based help の両立」節）は当該行を実現する仕様としてこの文言を引用し（:239）、配置仕様（comment-based help を先頭に置き、#Requires をその直後に置く）を定める。classification-boundary.md は、成果を保証する記述と既定の手段を記す記述が同一行に混在する場合に成果・制約のみを REQ に残す分離を定めるため、#Requires は厳密には既定の手段側の語である。
-      選択肢:
-        1-1a 現状を維持する【推奨】。根拠は Design の引用の完全性（:239 が行 ID と文言を引用する）と、公開入口の品質要件を行 ID を変えずに保持できること。REQ-001-068 の安定契約「公開入口」に該当する。
-        1-1b 「PowerShell のバージョン要件宣言と comment-based help を両立すること」へ一般化する（#Requires の表記のみ Design へ移す）。既定の手段の分離には最も沿うが、行 ID は残るものの Design :239 の引用文言が古くなるため Design の追随が要る。
-        1-1c REQ から除去し Design へ移す。公開入口の品質要件が REQ から失われ、Design :239 の REQ-009-044 への参照を整理する必要が生じる。
-      1-2 REQ-004-065「組立検査（expected_old_count 照合）」。
-      事実: expected_old_count は req-define 組立 script の入力フィールド名（agentdev-workflow-req-define の scripts/README.md「expected_old_count defaults to 1」と references/steps-draft.md の oldText 転記規約）であり、REQ-001-067 により REQ 行からは除去される。残る選択は照合対象の説明を行に残すか否かのみである。REQ-004-065 自体が oldText の転記規約（行特定装飾を含まない部分文面）を定める行である。
-      選択肢:
-        1-2a 「組立検査（旧文一致件数の照合）」へ置き換える【推奨】。フィールド名のみを除去し、照合対象の意味を残す。
-        1-2b 「組立検査」のみへ縮める。照合対象の説明を Design に委ねる。
-      1-3 REQ-110「受け入れ条件対応」の TS-001〜005。
-      事実: 5 行は「恒常検証手段: <skill> の <file>.test.ts。」と sidecar パスを列挙する。TS-006〜014 は「検証義務は X が所有し、対応関係は sidecar の verification 宣言が所有する」形式。節冒頭（REQ-110.md:60）は「要件行と恒常検証手段の対応関係の基準は sidecar 宣言であり、本節の対応表はその所在の解決先を提供する」と定める。ISP REQ-25 はテストファイル名と sidecar パスの両方を実装列挙とみなし、REQ-103:44-62 形式（所在ポインタのみ）への整形を案する。テストファイル名は classification-boundary.md の安定契約 8 種のいずれにも該当せず、REQ-001-067 により REQ 行から除去される。sidecar ポインタは節冒頭が約束する所在の解決先そのものであり、除去すると節冒頭と矛盾する。
-      規則上の帰結: 1-3a に定まる（テストファイル名を除去し、sidecar ポインタは維持する）。ISP REQ-25 が案する sidecar パスの除去（REQ-103:44-62 形式）は節冒頭と矛盾するため採らない。
-      選択肢:
-        1-3a テストファイル名を skill 単位の所有宣言「検証義務は <skill> の skill が所有し、」へ置き換え、sidecar ポインタは維持する【推奨】。実装列挙（ファイル名）のみが除去され、所在の解決先（どの sidecar を読むか）は保たれる。
-        1-3b 現状を維持する（安定契約例外とする）。テストファイル名は安定契約 8 種のいずれにも該当しないため、例外とする根拠を別途必要とする。ISP REQ-25 は未解決のまま残る。
-    - |-
-      Q2 REQ-021-031（corpus completeness の欠落行の処置方針）の縮小。ISP REQ-16 は「コーパス全体の棚卸しを実施し…」という反映作業そのものの行と経緯区分（旧要件行／現行規約下の新規行）の残留を指摘する。REQ-004-008/009 は状態のみを要件とし作業手段は対象外とする。
-      事実: 棚卸しは完了済み（RU-0358、Case #4461）。当該行 ID は RU-0371・RU-0376（達成義務行の存置＋宣言付与）、docs/designs/foundations/traceability-model.md の ADF-COVERS(design)、traceability/agentdev-traceability.yaml、traceability/policy.yaml が参照するため ID は維持する。RU-0376:45 と traceability/policy.yaml:10 は当該行の「旧要件行」の区分の用語を使う。同一 REQ の REQ-021-032（本 RU の対象外）は「旧要件行」を 2 回使い、traceability/policy.yaml:10-11 も「旧要件行／現行規約下の新規行」を当該行 ID とともに用いる。「廃止候補行」は REQ-021.md:40 のみに現れる。
-      選択肢:
-        2a 状態の表現へ縮小する【推奨】: 「達成義務のない行は根拠記録を伴って policy の optional 側へ区分明示し、達成義務のある行の欠落は解消義務として区別して optional 化しないこと」。経緯ラベル（旧要件行／現行規約下の新規行）を義務の有無へ置き換え、RU-0371・RU-0376 の「達成義務行」の用語と一致させる（AGENTS.md 最上位制約 9、REQ-001-014）。optional 明示方針の記録、completeness 2層の判定不変、区分外の達成義務行の後続別要求化は維持する。影響: REQ-021-032 と policy.yaml:10-11 は経緯ラベルのまま残るため、同一機構を指す用語が当該 REQ 内で 2 組となる。両者は本 RU の対象外であり、次にそれらを編集するときに揃える（C-01）。
-        2b 棚卸し作業の文（コーパス全体の棚卸しを実施し…を保持すること）のみを除去し、経緯区分の文言は維持する。ISP REQ-16 のうち経緯区分は残る。
-        2c 本 RU では変更せず RU-0371 へ委譲する。ISP REQ-16 は未解決のまま残る。
-        2d 経緯区分の用語を残したまま義務の有無を併記する: 「達成義務のない行（旧要件行）は根拠記録を伴って policy の optional 側へ区分明示し、達成義務のある行（現行規約下の新規行）の欠落は解消義務として区別して optional 化しないこと」。REQ-021-032 と policy.yaml の用語と一致するが、経緯ラベルが REQ 行に残る（ISP REQ-16 のうち経緯区分は一部残る）。
-    - |-
-      Q3 REQ-048 の非標準節「## 実行観測手順（リポジトリ側）」（現行 :59-83）の移設先。ISP REQ-04 は Design/知識文書への移設と三区分への復帰を求める。
-      事実: 本文は (a) 集計の目的と読取専用、(b) 六指標の定義表、(c) 集計コマンド、(d) 比較の規律（期間・母集団を前後で一致させ、報告 JSON の population・since・until・sessions を母集団明示として記録）、(e) 六指標が REQ-048-007 の評価項目の測定可能近似であること、(f) 観測機構自身も REQ-048-005 の評価対象であることからなる。(a)(b)(c) は scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメント（:3-18）が所有する（(b) は script 側がより新しい定義）。(f) は REQ-048-005、(e) の記録義務は REQ-048-016 が所有する。docs/・src/ に当該節への参照はない。Design に当該 script への参照はない。(d)(e) のみ REQ・script のいずれにも帰属しない残差である。知識文書（docs/knowledge/）は learning から昇華されて成長する文書種別で（docs/knowledge/README.md、REQ-056）、learning 処理は今回保留中のため、知識文書の新設は選択肢に含めない。
-      選択肢:
-        3a 残差 (d)(e) を script ヘッダーコメントへ追記し、節を取り除く【推奨】。使用方法と指標定義の唯一の所有者である script ヘッダーに比較規律を集約し、新しい文書種別・登録経路を増やさない。追記は case-run の実現面変更（RA-001。scripts/self/ は配布物外）。
-        3b 移設せず節のみ取り除く。(d) の比較の目的は script ヘッダー :4 が「同一の期間・母集団定義で前後の集計値を比較する」と保持する。(e) の近似関係の明記と (d) の報告時の母集団明示は失われる（REQ-048-016 の義務は残る）。RA-001 を削除する。
-    - |-
-      Q4 REQ-118 目的節（:10）の歴史叙述の取扱い（ISP REQ-21 の対象外）。冒頭の契約説明に続き、「本再構成は、旧機構（…）が要求する未登録作成の完全機械検出を実現できず、…過剰・不適切であったことの是正である（RU-0270、2026-11-08 利用者承認）」という再編の経緯と承認記録が残る。同じ文書の REQ-118-009 も「既存機構の撤去に伴い不要となる文書、参照、状態、試験、実装を整理すること…」という撤去作業の指示を恒常契約の中に含む。いずれも REQ-001-014・AGENTS.md 最上位制約 9 に照らすと履歴・作業指示であり、ISP REQ-21 は AG ラベルのみを対象としている。
-      選択肢:
-        4a 本 RU には含めず、後続の inspect 診断（または別 RU）へ申し送ぐ【推奨】。目的節の叙述の書き換えは是正の根拠のうち残すべき内容の確定を伴い、バッチラベル除去とは性質が異なる。
-        4b 本 RU に含める。AG-017 として目的節の経緯記述を「過剰・不適切であった旧機構の是正である」へ縮小し（RU-0270・承認日時の記載を除く）、REQ-118-009 の撤去作業指示の文を取り除く。縮小後の文言を監督が確認する必要がある。
-    - |-
-      Q5 REQ-111 の適用範囲の対象外に残る消費済み Definition の作業単位ラベル「B15／TS-012 の GitHub・Local 両版実経路検証」（ISP REQ-24）。RU は「主題記述への言い換えまたは識別子除去」の 2 経路を案する。
-      事実: B15 は現行文書群に定義所在がなく、TS-012 は REQ-111 内に対応表を持たない。同じ対象外行は「新4操作への Local 適用義務」を別項目として掲げ、対象行（REQ-111.md:52）は「4操作と工程遷移の GitHub/Local 両対応」を要求する。B15 が 4 操作のどの作業単位に対応したかは ISP の記載からは確認できない。
-      選択肢:
-        5a 「4操作と工程遷移の GitHub・Local 両版実経路検証」へ言い換える【推奨】。対象行と同じ主題で表し、検証が実経路であることも残る。B15 と 4 操作の対応は監督の確認による。
-        5b 識別子のみを除去し「GitHub・Local 両版実経路検証」へ縮める。対応関係の推定を含まないが、何の実経路検証かが行内から読み取れなくなる。
-  unresolved_conflicts:
-    - |-
-      C-01 REQ-021-031 は RU-0371（:29）と RU-0376（:24、:45）が達成義務行（存置＋宣言付与）の根拠として引用する。Q2=2a は行 ID と義務の有無による区分を維持するため参照は壊れないが、RU-0376:45、REQ-021-032、traceability/policy.yaml:10-11 が使う「旧要件行」の文言が当該行から変わる。両 RU の確定時に当該行の現行文言を読み直し、REQ-021-032 と policy.yaml の用語は次にそれらを編集するときに揃える。
+  auto_ready: true
+  unresolved_questions: []
+  unresolved_conflicts: []
   out_of_repo_operations: []
-  stop_reasons:
-    - |-
-      Q1（安定契約例外候補）の回答を得るまで ACT-REQ-018（AG-010、REQ-004-065 の照合説明の文言）と ACT-REQ-031〜035（AG-015、REQ-110 TS-001〜005 の整形）を確定しない。Q1-2・Q1-3 は規則上の帰結が推奨肢と同じため、回答は確認のみでよい。AG-007（REQ-009-044 の維持）は Q1-1 で 1-1b / 1-1c が選ばれた場合に新たな ACT と Design の追随を追加する。
-    - |-
-      Q2（REQ-021-031 の縮小）の回答を得るまで ACT-REQ-020（AG-012）を確定しない。
-    - |-
-      Q3（REQ-048 残差の移設先）の回答を得るまで RA-001（AG-005）を確定しない。ACT-REQ-012（節の除去）は全選択肢で共通。
-    - |-
-      Q4（REQ-118 目的節）は 4b が選ばれた場合に AG-017 と ACT を追加する。推奨は 4a。
-    - |-
-      Q5（REQ-111 対象外の作業単位ラベルの言い換え）の回答を得るまで ACT-REQ-030（AG-014）を確定しない。推奨は 5a。
+  stop_reasons: []
 
 agreed_items:
   - id: AG-001
@@ -107,12 +50,12 @@ agreed_items:
       根拠: REQ-008 の対象外は frontmatter・フィールド名・値一覧の詳細スキーマを Design へ委譲し（ISP REQ-02）、docs/designs/responsibilities/artifact-contracts.md の「RU アーティファクト契約（session由来RU）」節が全詳細（識別フィールド、7値、時刻規則、最大番号+1、論理URI、必須フィールド表、本文 8 セクション）を既に所有するため Design の新規記述は行わない。行 ID は不変。REQ-008-053〜056 は traceability policy の design.optional 登録により design coverage が 0 件だが、内容は当該 Design 節が既に所有する。covers 宣言の追加は本 RU（REQ 本文の整形）の対象外であり、本 Case で policy と Design の宣言は変更しない。
   - id: AG-004
     content: |-
-      REQ-061-051・052・053・055 から報告 JSON と cleanup script のフィールド名（condition_a.warnings、detection_unavailable、報告 JSON の step の detail、removalPaths、skippedPaths）、工程番号（STEP-7）、draft 内部 ID の接頭辞一覧を除去し、状態・成果の表現へ置き換える（ACT-REQ-008〜011。各書き換え後の行は content のとおり）。工程番号は、-052 では「draft / RU 削除に先立つ canonical 再取得」、-043 では「draft / RU 削除と同期確認の工程」と主題で表現する。REQ-061-043 は ISP REQ-03 の列挙行の外だが、同一 REQ・同一種（工程番号）の所見のため AG-004 に含める（ACT-REQ-038。取下げの場合は ACT-REQ-038 のみを外す）。
-      根拠: 除去内容は Design と skill 契約が所有する（docs/designs/commands/case-ready.md の QG-2 判定前の draft 内部 ID 残存報告の設計、agentdev-workflow-case-ready の SKILL.md の STEP-7「draft / RU 削除と同期確認」と references/readiness-and-cleanup.md の canonical 再取得→削除→同期確認の順序、accept_definition_checks.ts の入出力契約）。REQ-001-067、classification-boundary.md（Step/Phase 番号は Design とコマンドリファレンスが所有）、ISP REQ-03。行 ID は不変。
+      REQ-061-051・052・053・055 から報告 JSON と cleanup script のフィールド名（condition_a.warnings、detection_unavailable、報告 JSON の step の detail、removalPaths、skippedPaths）、工程番号（STEP-7）、draft 内部 ID の接頭辞一覧を除去し、状態・成果の表現へ置き換える（ACT-REQ-008〜011。各書き換え後の行は content のとおり）。工程番号は、-052 では「draft / RU 削除に先立つ canonical 再取得」、-043 では「draft / RU 削除と同期確認の工程」と主題で表現する。REQ-061-043 は ISP REQ-03 の列挙行の外だが、同一 REQ・同一種（工程番号）の所見のため AG-004 に含める（ACT-REQ-038）。
+      根拠: 除去内容は Design と skill 契約が所有する（docs/designs/commands/case-ready.md の QG-2 判定前の draft 内部 ID 残存報告の設計、agentdev-workflow-case-ready の SKILL.md の STEP-7「draft / RU 削除と同期確認」と references/readiness-and-cleanup.md の canonical 再取得→削除→同期確認の順序、accept_definition_checks.ts の入出力契約）。REQ-001-067、classification-boundary.md（Step/Phase 番号は Design とコマンドリファレンスが所有）、ISP REQ-03。行 ID は不変。確定根拠: 監督判断（推奨案どおり。ACT-REQ-038 は同じ性質の残りとして含める）。
   - id: AG-005
     content: |-
       REQ-048.md の非標準節「## 実行観測手順（リポジトリ側）」（見出し行と本文全体）を取り除き、REQ-001-046 の三区分（目的・要件・適用範囲）へ復帰させる（ACT-REQ-012）。
-      根拠: 本文の集計の目的・六指標の定義・集計コマンドは scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントが、観測機構自身の評価は REQ-048-005 が、評価項目は REQ-048-007 が、測定時の記録義務は REQ-048-016 が所有する。Design に当該 script への参照は存在しないため Design の変更は行わない。本文のうち REQ・script のいずれにも帰属しない残差（比較前後で期間と母集団を一致させる規律と報告 JSON による母集団明示、六指標が REQ-048-007 の評価項目の測定可能近似であること）の移設先は Q3 で確定する（RA-001）。
+      根拠: 本文の集計の目的・六指標の定義・集計コマンドは scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントが、観測機構自身の評価は REQ-048-005 が、評価項目は REQ-048-007 が、測定時の記録義務は REQ-048-016 が所有する。Design に当該 script への参照は存在しないため Design の変更は行わない。本文のうち REQ・script のいずれにも帰属しない残差（比較前後で期間と母集団を一致させる規律と報告 JSON による母集団明示、六指標が REQ-048-007 の評価項目の測定可能近似であること）は、集計スクリプトの使い方に関する注記であり、配布物の外にある同スクリプトの注釈が集計の目的・六指標の定義・集計コマンドを既に持つため、scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントへ注記として集約する（RA-001。case-run で実施）。新しい文書は作らない。確定根拠: 監督判断（推奨案どおり。RA-001 は case-run での作業とし、TS-005 で注記の内容を確認）。
   - id: AG-006
     content: |-
       REQ-010-087 から「ある規則の glob の照合に他の規則の glob の変換結果を使い回さないこと」を、REQ-010-090 から「節は見出し（分類用のラベルと末尾の括弧書きを除いた節名、または見出し全体）と「第N節」の表現に限定し」を除去する（ACT-REQ-013・014）。087 の「規則間の glob 添字に依存しないこと」と 090 の「解決先が複数ある参照を違反として検出すること」は残す（規則選択と参照解決の結果の性質であり、検出ロジックではない）。
@@ -120,7 +63,7 @@ agreed_items:
   - id: AG-007
     content: |-
       REQ-009-044「運用スクリプト（scripts/install.ps1、scripts/self-sync.ps1）は #Requires ディレクティブと comment-based help 解析を両立すること」は変更しない。
-      根拠: 公開入口 2 本の品質要件であり、REQ-001-068 の安定契約（公開入口）と classification-boundary.md（公開入口は具体名込みで要約できる）に該当する。Design（docs/designs/local/install-script-usability.md「#Requires と comment-based help の両立」節）は当該行を実現する仕様として REQ-009-044 の文言を引用し、行の除去は Design 側の引用を dangling にする。ISP REQ-10 の安定契約例外候補。Q1-1 の回答で変わる場合がある。
+      根拠: 公開入口 2 本の品質要件であり、REQ-001-068 の安定契約（公開入口）と classification-boundary.md（公開入口は具体名込みで要約できる）に該当する。Design（docs/designs/local/install-script-usability.md「#Requires と comment-based help の両立」節）は当該行を実現する仕様として REQ-009-044 の文言を引用し、行の除去は Design 側の引用を dangling にする。確定根拠: 監督判断（推奨案どおり。REQ-009-044 は現状のまま残し、Design :239 の引用が行の文言と一致することを TS-007 で確認）。
   - id: AG-008
     content: |-
       REQ-009-053 の「（入力検証 dry-run 相当）」と REQ-009-054 の「（--validate-input）」を除去する（ACT-REQ-015・016）。検証対象 script の範囲と検証方法を導入・検査の Design が定める旨の規定は行自体に残す。
@@ -132,8 +75,8 @@ agreed_items:
   - id: AG-010
     content: |-
       REQ-004-065 の「組立検査（expected_old_count 照合）」を「組立検査（旧文一致件数の照合）」へ置き換える（ACT-REQ-018）。
-      根拠: expected_old_count は req-define 組立 script の入力フィールド名（agentdev-workflow-req-define の scripts/README.md と references/steps-draft.md の oldText 転記規約）であり、REQ 行には照合の意味のみを残す（REQ-001-067、ISP REQ-20）。Q1-2 の回答で変わる場合がある。RU-0366（INT-06）は本項目に従属する。
-      同じ行の不存在ファイル参照「draft-generation.md の決定的組立・検査手順」を「agentdev-workflow-req-define の workflow skill が所有する決定的な局所組立・検査手順」へ修正する（同一 ACT に含む）。draft-generation.md は追跡ツリーに存在せず、転記規約の正は agentdev-workflow-req-define の references/steps-draft.md「決定的な局所組立・検査」節が保持する。ファイル名ではなく所有する skill で表す（REQ-110 の TS 行と同じ形式。classification-boundary.md）。この修正は ISP REQ-20 の対象外の同じ行の欠陥である。取下げの場合は ACT-REQ-018 の当該置換を外して行を再生成する。
+      根拠: expected_old_count は req-define 組立 script の入力フィールド名（agentdev-workflow-req-define の scripts/README.md と references/steps-draft.md の oldText 転記規約）であり、REQ 行には照合の意味のみを残す（REQ-001-067、ISP REQ-20）。照合対象の説明は行に残す。RU-0366（INT-06）は本項目に従属する（CR-001）。確定根拠: 監督判断（推奨案どおり）。
+      同じ行の不存在ファイル参照「draft-generation.md の決定的組立・検査手順」を「agentdev-workflow-req-define の workflow skill が所有する決定的な局所組立・検査手順」へ修正する（同一 ACT に含む）。draft-generation.md は追跡ツリーに存在せず、転記規約の正は agentdev-workflow-req-define の references/steps-draft.md「決定的な局所組立・検査」節が保持する。ファイル名ではなく所有する skill で表す（REQ-110 の TS 行と同じ形式。classification-boundary.md）。この修正は ISP REQ-20 の対象外の同じ行の欠陥であり、同じ行の編集として含める。
   - id: AG-011
     content: |-
       REQ-004-076 の IR 番号による層跨ぎ参照を規則の主題による参照へ置き換える（ACT-REQ-019）: 「IR-044 ルール定義が定めるシグナル語パターン」→「REQ/Design 境界違反検出の整合性ルールが定めるシグナル語パターン」、「IR-044 ルール定義を正とし」→「当該整合性ルールの定義を正とし」、「IR-044 の exemption 条件整備」→「当該ルールの exemption 条件整備」。
@@ -141,19 +84,19 @@ agreed_items:
   - id: AG-012
     content: |-
       REQ-021-031 を状態の表現へ縮小する（ACT-REQ-020）: 棚卸し作業の実施指示（コーパス全体の棚卸しを実施し、棚卸しの対象範囲と受け入れ条件を保持すること）と経緯区分（旧要件行中心、旧要件行は…現行規約下の新規行は…）を除去し、「達成義務のない行は根拠記録を伴って policy の optional 側へ区分明示し、達成義務のある行の欠落は解消義務として区別して optional 化しないこと」へ置き換える。optional 明示方針の記録、completeness 2層の判定不変、区分外の達成義務行の後続別要求化は維持する。
-      根拠: REQ-004-008/009（要件は状態のみを扱い作業手段は対象外）、REQ-001-014、ISP REQ-16。行 ID は不変（RU-0371・RU-0376、docs/designs/foundations/traceability-model.md の ADF-COVERS(design)、traceability/agentdev-traceability.yaml、traceability/policy.yaml が参照）。Q2 の回答で変わる場合がある。
+      根拠: REQ-004-008/009（要件は状態のみを扱い作業手段は対象外）、REQ-001-014、AGENTS.md 最上位制約 9、ISP REQ-16。行 ID は不変（RU-0371・RU-0376、docs/designs/foundations/traceability-model.md の ADF-COVERS(design)、traceability/agentdev-traceability.yaml、traceability/policy.yaml が参照）。REQ-021-032 と traceability/policy.yaml:10-11 の「旧要件行」の用語は本 RU では変えず、後続で揃える（CR-003）。確定根拠: AGENTS.md 最上位制約 9 と REQ-001-014 から導ける判断として監督が確定（ID 不変）。
   - id: AG-013
     content: |-
       REQ-118-001〜009 の行末の作成バッチラベル 9 箇所（（AG-001）、（AG-002、AG-003）、（AG-009）、（AG-003、AG-004）、（AG-005）、（AG-006）、（AG-009）、（AG-007）、（AG-008））を除去する（ACT-REQ-021〜029）。行の本文は変えない。
       根拠: AGENTS.md 最上位制約 9（Working Tree ＝ 現在の姿）、REQ-001-014、ISP REQ-21。REQ-118-001 と -008 の「（REQ-118-011）」は REQ 行 ID 参照であり残す。
   - id: AG-014
     content: |-
-      REQ-111 の適用範囲の対象外に残る消費済み Definition の作業単位ラベル「B15／TS-012 の GitHub・Local 両版実経路検証」を「4操作と工程遷移の GitHub・Local 両版実経路検証」へ言い換える（ACT-REQ-030。Q5=5a の場合）。Q5=5b の場合は識別子のみを除去し「GitHub・Local 両版実経路検証」へ縮める。
-      根拠: B15 は現行文書群に定義所在がなく、TS-012 は REQ-111 内に対応表を持たない（ISP REQ-24）。5a は対象行の既存表現「4操作と工程遷移の GitHub/Local 両対応」と同じ主題で表すが、B15 と 4 操作の対応は推定のため Q5 で確認する。Q5 の回答で変わる場合がある。
+      REQ-111 の適用範囲の対象外に残る消費済み Definition の作業単位ラベル「B15／TS-012 の GitHub・Local 両版実経路検証」を「4操作・工程遷移・別セッション再開の GitHub・Local 両版実経路検証」へ言い換える（ACT-REQ-030）。
+      根拠: B15 は現行文書群に定義所在がなく、TS-012 は REQ-111 内に対応表を持たない（ISP REQ-24）。Case #3654 の本文は B15／TS-012 を「GitHub版・Local版の双方で4操作、工程遷移、別セッション再開を実行し、Localの実Git結果を独立して突合する」と定義するため、作業単位ラベルをこの主題で表す。確定根拠: 監督が Case #3654 本文を確認し、「別セッション再開」を含めて言い換えるよう指示。
   - id: AG-015
     content: |-
       REQ-110「受け入れ条件対応」の TS-001〜005 からテストファイル名の列挙「恒常検証手段: <skill> の <file>.test.ts。」を除去し、TS-006〜014 と同じ所在ポインタ形式「検証義務は <skill> の skill が所有し、」へ整形する（ACT-REQ-031〜035。<skill> は TS-001 が repo-agentdev-integrity、TS-002〜005 が agentdev-phase-theme-collaboration）。sidecar の verification 宣言へのポインタ（対応関係は traceability/… の verification 宣言が所有する）は維持する。
-      根拠: REQ-001-067、req-writing-criteria（硬直的固定記述の回避）、REQ-110 同節冒頭の設計（要件行と恒常検証手段の対応関係の基準は sidecar 宣言であり、本節の対応表はその所在の解決先を提供する）、REQ-103:44-62 形式（ISP REQ-25）。Q1-3 の回答で変わる場合がある。
+      根拠: REQ-001-067、req-writing-criteria（硬直的固定記述の回避）、REQ-110 同節冒頭の設計（要件行と恒常検証手段の対応関係の基準は sidecar 宣言であり、本節の対応表はその所在の解決先を提供する）、REQ-103:44-62 形式（ISP REQ-25）。テストファイル名は安定契約 8 種のいずれにも該当せず REQ-001-067 により除去され、sidecar の所在の記載は節冒頭が約束する所在の解決先として残す。確定根拠: 監督判断（推奨案どおり）。
   - id: AG-016
     content: |-
       REQ-110「適用範囲」の差分形式の追記履歴 5 行（「- 対象へ追記:」3 行、「- 対象外へ追記:」2 行）を本節へ統合して消込む。対象 3 項目を「- **対象**:」行の末尾へ「、」区切りで追記し（ACT-REQ-036）、「…への参照の追記」は「…への参照」へ整形する。対象外 2 項目を「- **対象外**:」行の末尾へ「、」区切りで追記し、追記行 5 行を取り除く（ACT-REQ-037）。
@@ -327,7 +270,7 @@ artifact_actions:
       - 本観測機構自身も REQ-048-005 のとおり cost / redundancy の評価対象であり、恒久的必須契約としない。
     newText: ""
     content: |-
-      「## 実行観測手順（リポジトリ側）」節（見出し行と本文全体。現行 :59〜83、直前の空行 :58 を含む。oldText の範囲と同一）を docs/requirements/REQ-048.md から取り除き、ファイルを「適用範囲」節の対象外箇条書きの最終行で終わらせる。本文の集計の目的・六指標の定義・集計コマンドは scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントが、観測機構自身の評価は REQ-048-005 が、評価項目は REQ-048-007 が、測定時の記録義務は REQ-048-016 が所有するため Design への移設は行わない。残差（比較の規律と REQ-048-007 との近似関係）の移設先は Q3 で確定する（RA-001）。
+      「## 実行観測手順（リポジトリ側）」節（見出し行と本文全体。現行 :59〜83、直前の空行 :58 を含む。oldText の範囲と同一）を docs/requirements/REQ-048.md から取り除き、ファイルを「適用範囲」節の対象外箇条書きの最終行で終わらせる。本文の集計の目的・六指標の定義・集計コマンドは scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントが、観測機構自身の評価は REQ-048-005 が、評価項目は REQ-048-007 が、測定時の記録義務は REQ-048-016 が所有するため Design への移設は行わない。残差（比較の規律と REQ-048-007 との近似関係）は RA-001 で scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントへ注記として追記する。
   - id: ACT-REQ-013
     artifact: req
     operation: update
@@ -534,9 +477,9 @@ artifact_actions:
     oldText: |-
       B15／TS-012 の GitHub・Local 両版実経路検証
     newText: |-
-      4操作と工程遷移の GitHub・Local 両版実経路検証
+      4操作・工程遷移・別セッション再開の GitHub・Local 両版実経路検証
     content: |-
-      - **対象外**: ADF による工程全体の完了・深度の採点、新しい工程進捗台帳、独立レビューの必須ゲート化、旧 phase-plan 第5操作や遷移直後の自動補助起動、全成果物の再生成・汎用依存グラフ、v4 の公開APIの恒久的互換保証、旧コマンドAPIを再現する無制限な互換開発、要件定義・Definition 整備段階での Local 通し動作・v4→v5 移行実証の実施（当該段階の実施制約であり Case 全体の対象外ではない。4操作と工程遷移の GitHub・Local 両版実経路検証、新4操作への Local 適用義務、既存 REQ-009/109 の証明義務は維持する）
+      - **対象外**: ADF による工程全体の完了・深度の採点、新しい工程進捗台帳、独立レビューの必須ゲート化、旧 phase-plan 第5操作や遷移直後の自動補助起動、全成果物の再生成・汎用依存グラフ、v4 の公開APIの恒久的互換保証、旧コマンドAPIを再現する無制限な互換開発、要件定義・Definition 整備段階での Local 通し動作・v4→v5 移行実証の実施（当該段階の実施制約であり Case 全体の対象外ではない。4操作・工程遷移・別セッション再開の GitHub・Local 両版実経路検証、新4操作への Local 適用義務、既存 REQ-009/109 の証明義務は維持する）
   - id: ACT-REQ-031
     artifact: req
     operation: update
@@ -653,6 +596,11 @@ conflict_resolutions:
       docs/requirements/REQ-034.md は RU-0376（REQ-034-007）と同一ファイルを編集対象とする。
     resolution: |-
       対象行（-050/-024 と -007）が重ならず、各編集の oldText の一意性は互いに影響しないため、両 RU は同一 Definition 変更にまとめず各自で進める。
+  - id: CR-003
+    conflict: |-
+      REQ-021-031 の文言は、同一 REQ の REQ-021-032（「旧要件行」）と traceability/policy.yaml:10-11（「旧要件行／現行規約下の新規行」）が使う経緯区分の用語と、RU-0371（:29）・RU-0376（:24、:45）が引用する「達成義務行」の用語にまたがる。
+    resolution: |-
+      REQ-021-031 は義務の有無で表現し、行 ID は変えない（AG-012）。REQ-021-032 と traceability/policy.yaml:10-11 の用語は本 RU では変えず、次にそれらを編集するときに揃える。RU-0371・RU-0376 は当該行 ID を参照するため参照は壊れず、両 RU の確定時に当該行の現行文言を読み直す。
 
 operation_units:
   - ou_id: OU-001
@@ -772,14 +720,14 @@ test_strategy:
     verification: |-
       REQ-061-051・052・053・055・043 行を読み、ACT-REQ-008〜011・038 の content と逐語一致することを確認する。git grep -n -E "condition_a\.warnings|detection_unavailable|STEP-7|removalPaths|skippedPaths|step の detail" -- docs/requirements/REQ-061.md を実行する。
     pass_criteria: |-
-      5 行が各 content と逐語一致すること。git grep が 0 件であること（ACT-REQ-038 を取下げた場合は REQ-061-043 行の STEP-7 の 1 件のみ）。
+      5 行が各 content と逐語一致すること。git grep が 0 件であること。
       反例条件: 編集対象 5 行にフィールド名・工程番号が残る。REQ-061-040 や REQ-061-054 など対象外の行が変わる。
   - id: TS-005
     target_item: AG-005
     verification: |-
-      docs/requirements/REQ-048.md の H2 見出し一覧（^## ）を確認する。git grep -n -F "実行観測手順" -- docs/requirements/REQ-048.md と git grep -n -F "実行観測手順（リポジトリ側）" -- docs src を実行する。全量整合性チェック（docs-check）と traceability check（bun src/common/skills/agentdev-traceability/scripts/src/check.ts --root .）を実行する。Q3=3a の場合、scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントに比較の規律と REQ-048-007 との近似関係の記述があることを確認する。
+      docs/requirements/REQ-048.md の H2 見出し一覧（^## ）を確認する。git grep -n -F "実行観測手順" -- docs/requirements/REQ-048.md と git grep -n -F "実行観測手順（リポジトリ側）" -- docs src を実行する。全量整合性チェック（docs-check）と traceability check（bun src/common/skills/agentdev-traceability/scripts/src/check.ts --root .）を実行する。scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントを読み、(1) 比較前後で期間と母集団を一致させ、報告 JSON の population・since・until・sessions を比較の母集団明示として記録する規律と、(2) 六指標が REQ-048-007 の評価項目の測定可能近似であること、の 2 点の注記があることを確認する。
     pass_criteria: |-
-      H2 見出しが 目的・要件・適用範囲 の 3 つであること。REQ-048.md の git grep が 0 件であること。ファイルが「適用範囲」節の対象外箇条書きの最終行と改行 1 個で終わること。docs・src に当該節への参照が 0 件であること。docs-check と traceability check が REQ-048 起因の fail を報告しないこと。Q3=3a の場合、ヘッダーコメントに追記があること。
+      H2 見出しが 目的・要件・適用範囲 の 3 つであること。REQ-048.md の git grep が 0 件であること。ファイルが「適用範囲」節の対象外箇条書きの最終行と改行 1 個で終わること。docs・src に当該節への参照が 0 件であること。docs-check と traceability check が REQ-048 起因の fail を報告しないこと。ヘッダーコメントに (1)(2) の 2 点の注記があること。
       反例条件: 節の一部（指標定義表やコマンド例）が残る。REQ-048 の要件行が変わる。
   - id: TS-006
     target_item: AG-006
@@ -840,7 +788,7 @@ test_strategy:
   - id: TS-014
     target_item: AG-014
     verification: |-
-      docs/requirements/REQ-111.md の適用範囲の対象外行を読み、ACT-REQ-030 の content と逐語一致することを確認する（Q5 の回答で ACT-REQ-030 の文言が変わる場合は更新後の content と照合する）。git grep -n -E "B15|TS-012" -- docs/requirements/REQ-111.md を実行する。
+      docs/requirements/REQ-111.md の適用範囲の対象外行を読み、ACT-REQ-030 の content と逐語一致することを確認する。git grep -n -E "B15|TS-012" -- docs/requirements/REQ-111.md を実行する。
     pass_criteria: |-
       行が content と逐語一致すること。git grep が 0 件であること。
       反例条件: 対象外行の他の規定（新4操作への Local 適用義務、REQ-009/109 の証明義務）が変わる。
@@ -862,7 +810,7 @@ test_strategy:
 realization_actions:
   - id: RA-001
     concern: "REQ-048 観測手順節の残差（比較の規律と REQ-048-007 との近似関係）の移設"
-    responsibility: "case-run の実行担当が scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントへ、比較前後で期間と母集団を一致させ報告 JSON の population・since・until・sessions を母集団明示として記録する規律と、六指標が REQ-048-007 の評価項目の測定可能近似であることを追記する（Q3=3a の場合。3b の場合は RA-001 を削除する）。"
+    responsibility: "case-run の実行担当が scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントへ、比較前後で期間と母集団を一致させ報告 JSON の population・since・until・sessions を母集団明示として記録する規律と、六指標が REQ-048-007 の評価項目の測定可能近似であることを追記する。"
     ownership_hints:
       - "scripts/self/observability/collect-opencode-metrics.ts"
       - "docs/requirements/REQ-048.md"
@@ -901,7 +849,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      REQ-061-051/052/053/055 のフィールド名・工程番号・接頭辞一覧を状態の表現へ置き換え、同一種の所見である REQ-061-043 の工程番号を主題表現へ置き換える（AG-004。043 は ISP REQ-03 の列挙行の外のため取下げ可）。
+      REQ-061-051/052/053/055 のフィールド名・工程番号・接頭辞一覧を状態の表現へ置き換え、同一種の所見である REQ-061-043 の工程番号を主題表現へ置き換える（AG-004）。
     evidence:
       path: docs/requirements/REQ-061.md
       section: 要件
@@ -911,9 +859,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-04
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-048 の非標準節を取り除き三区分へ復帰させる（AG-005）。本文の所有先は script ヘッダーと REQ-048-005/007/016 が既に確定しており、残差の移設先のみ Q3 で確定する。
+      REQ-048 の非標準節を取り除き三区分へ復帰させる（AG-005）。本文の所有先は script ヘッダーと REQ-048-005/007/016 が既に確定しており、残差の 2 点は集計スクリプトのヘッダーコメントへ注記する（RA-001）。
     evidence:
       path: docs/requirements/REQ-048.md
       section: 実行観測手順（リポジトリ側）
@@ -935,9 +883,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-10
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-009-044 は安定契約（公開入口）として維持し（AG-007、Q1-1）、REQ-009-053/054 の検証方法と CLI フラグを除去する（AG-008）。
+      REQ-009-044 は安定契約（公開入口）として維持し（AG-007）、REQ-009-053/054 の検証方法と CLI フラグを除去する（AG-008）。
     evidence:
       path: docs/requirements/REQ-009.md
       section: 要件
@@ -983,9 +931,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-16
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-021-031 を状態の表現へ縮小する（AG-012、Q2）。
+      REQ-021-031 を状態の表現へ縮小する（AG-012）。
     evidence:
       path: docs/requirements/REQ-021.md
       section: 要件
@@ -995,9 +943,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-20
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-004-065 のフィールド名を照合の意味へ置き換え（AG-010、Q1-2）、同じ行の不存在ファイル参照を修正する。RU-0366 は従属（CR-001）。
+      REQ-004-065 のフィールド名を照合の意味へ置き換え（AG-010）、同じ行の不存在ファイル参照を修正する。RU-0366 は従属（CR-001）。
     evidence:
       path: docs/requirements/REQ-004.md
       section: 要件
@@ -1009,7 +957,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      REQ-118-001〜009 のバッチラベル 9 箇所を除去する（AG-013）。目的節の歴史叙述は対象外のため Q4 で取扱いを確認する。
+      REQ-118-001〜009 のバッチラベル 9 箇所を除去する（AG-013）。目的節の歴史叙述と REQ-118-009 の撤去作業指示は本 RU の対象外であり、後続の inspect 診断へ申し送ぐ。
     evidence:
       path: docs/requirements/REQ-118.md
       section: 要件
@@ -1019,9 +967,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-24
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-111 の B15／TS-012 を主題記述へ言い換える（AG-014、Q5）。
+      REQ-111 の B15／TS-012 を主題記述へ言い換える（AG-014）。
     evidence:
       path: docs/requirements/REQ-111.md
       section: 適用範囲
@@ -1031,9 +979,9 @@ review_dispositions:
     source_ru: RU-0362
     source_item: REQ-25
     disposition: covered
-    reason_code: pending_user_confirmation
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-110 TS-001〜005 を所在ポインタ形式へ整形する（AG-015、Q1-3）。
+      REQ-110 TS-001〜005 を所在ポインタ形式へ整形する（AG-015）。
     evidence:
       path: docs/requirements/REQ-110.md
       section: 受け入れ条件対応
@@ -1073,7 +1021,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:38.796Z"
+    executed_at: "2026-12-28T19:30:42.495Z"
   - action: "ACT-REQ-002"
     target_file: "docs/requirements/REQ-034.md"
     target_content_sha256: "e264184414ee0c95e9761e81f682ae4a68f731b978cb8d5110a4c0f9da852cb8"
@@ -1106,7 +1054,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:38.884Z"
+    executed_at: "2026-12-28T19:30:42.570Z"
   - action: "ACT-REQ-003"
     target_file: "docs/requirements/REQ-008.md"
     target_content_sha256: "69cd71f26a6fa3f77e0278b2dd7cc6cc90015626020e41686fdf0b109078a4ca"
@@ -1139,7 +1087,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:38.976Z"
+    executed_at: "2026-12-28T19:30:42.684Z"
   - action: "ACT-REQ-004"
     target_file: "docs/requirements/REQ-008.md"
     target_content_sha256: "69cd71f26a6fa3f77e0278b2dd7cc6cc90015626020e41686fdf0b109078a4ca"
@@ -1172,7 +1120,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.065Z"
+    executed_at: "2026-12-28T19:30:42.774Z"
   - action: "ACT-REQ-005"
     target_file: "docs/requirements/REQ-008.md"
     target_content_sha256: "69cd71f26a6fa3f77e0278b2dd7cc6cc90015626020e41686fdf0b109078a4ca"
@@ -1205,7 +1153,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.146Z"
+    executed_at: "2026-12-28T19:30:42.858Z"
   - action: "ACT-REQ-006"
     target_file: "docs/requirements/REQ-008.md"
     target_content_sha256: "69cd71f26a6fa3f77e0278b2dd7cc6cc90015626020e41686fdf0b109078a4ca"
@@ -1238,7 +1186,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.239Z"
+    executed_at: "2026-12-28T19:30:42.930Z"
   - action: "ACT-REQ-007"
     target_file: "docs/requirements/REQ-008.md"
     target_content_sha256: "69cd71f26a6fa3f77e0278b2dd7cc6cc90015626020e41686fdf0b109078a4ca"
@@ -1271,7 +1219,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.329Z"
+    executed_at: "2026-12-28T19:30:43.014Z"
   - action: "ACT-REQ-008"
     target_file: "docs/requirements/REQ-061.md"
     target_content_sha256: "2dc1c24fbab5bf0dad22e592ded41a9ba2bd4e436693d59b203ec84fe2139824"
@@ -1304,7 +1252,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.405Z"
+    executed_at: "2026-12-28T19:30:43.090Z"
   - action: "ACT-REQ-009"
     target_file: "docs/requirements/REQ-061.md"
     target_content_sha256: "2dc1c24fbab5bf0dad22e592ded41a9ba2bd4e436693d59b203ec84fe2139824"
@@ -1337,7 +1285,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.482Z"
+    executed_at: "2026-12-28T19:30:43.171Z"
   - action: "ACT-REQ-010"
     target_file: "docs/requirements/REQ-061.md"
     target_content_sha256: "2dc1c24fbab5bf0dad22e592ded41a9ba2bd4e436693d59b203ec84fe2139824"
@@ -1370,7 +1318,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.558Z"
+    executed_at: "2026-12-28T19:30:43.247Z"
   - action: "ACT-REQ-011"
     target_file: "docs/requirements/REQ-061.md"
     target_content_sha256: "2dc1c24fbab5bf0dad22e592ded41a9ba2bd4e436693d59b203ec84fe2139824"
@@ -1403,7 +1351,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.630Z"
+    executed_at: "2026-12-28T19:30:43.342Z"
   - action: "ACT-REQ-012"
     target_file: "docs/requirements/REQ-048.md"
     target_content_sha256: "b56f63eac6c5725ca2d947935b57a56e9110d60beedc70863d8cc872fe703afe"
@@ -1436,7 +1384,7 @@ assembly_evidence:
       changed_lines_count: 24
       added: 0
       removed: 24
-    executed_at: "2026-12-28T19:09:39.709Z"
+    executed_at: "2026-12-28T19:30:43.427Z"
   - action: "ACT-REQ-013"
     target_file: "docs/requirements/REQ-010.md"
     target_content_sha256: "091092e003bff3115f1d06ef1744a929835b8204ae844f37ac552ab2a9fb42a0"
@@ -1469,7 +1417,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.784Z"
+    executed_at: "2026-12-28T19:30:43.511Z"
   - action: "ACT-REQ-014"
     target_file: "docs/requirements/REQ-010.md"
     target_content_sha256: "091092e003bff3115f1d06ef1744a929835b8204ae844f37ac552ab2a9fb42a0"
@@ -1502,7 +1450,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.858Z"
+    executed_at: "2026-12-28T19:30:43.591Z"
   - action: "ACT-REQ-015"
     target_file: "docs/requirements/REQ-009.md"
     target_content_sha256: "c1a715fc6d91432bc3fd68b746a86e4dd7c5433e5913c5d284f54baae8b443d3"
@@ -1535,7 +1483,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:39.941Z"
+    executed_at: "2026-12-28T19:30:43.677Z"
   - action: "ACT-REQ-016"
     target_file: "docs/requirements/REQ-009.md"
     target_content_sha256: "c1a715fc6d91432bc3fd68b746a86e4dd7c5433e5913c5d284f54baae8b443d3"
@@ -1568,7 +1516,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.017Z"
+    executed_at: "2026-12-28T19:30:43.762Z"
   - action: "ACT-REQ-017"
     target_file: "docs/requirements/REQ-004.md"
     target_content_sha256: "2bf1f0561d90d1949df36e974ac3f430ec4d63f9a93ce32dc29212902033481d"
@@ -1601,7 +1549,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.094Z"
+    executed_at: "2026-12-28T19:30:43.860Z"
   - action: "ACT-REQ-018"
     target_file: "docs/requirements/REQ-004.md"
     target_content_sha256: "2bf1f0561d90d1949df36e974ac3f430ec4d63f9a93ce32dc29212902033481d"
@@ -1634,7 +1582,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.162Z"
+    executed_at: "2026-12-28T19:30:43.940Z"
   - action: "ACT-REQ-019"
     target_file: "docs/requirements/REQ-004.md"
     target_content_sha256: "2bf1f0561d90d1949df36e974ac3f430ec4d63f9a93ce32dc29212902033481d"
@@ -1667,7 +1615,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.241Z"
+    executed_at: "2026-12-28T19:30:44.033Z"
   - action: "ACT-REQ-020"
     target_file: "docs/requirements/REQ-021.md"
     target_content_sha256: "1c5e49ce4d8cc6acbb95dadd65ee27925e7ab3961fa26e76158a6b631d43800a"
@@ -1700,7 +1648,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.312Z"
+    executed_at: "2026-12-28T19:30:44.107Z"
   - action: "ACT-REQ-021"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1733,7 +1681,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.384Z"
+    executed_at: "2026-12-28T19:30:44.181Z"
   - action: "ACT-REQ-022"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1766,7 +1714,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.452Z"
+    executed_at: "2026-12-28T19:30:44.262Z"
   - action: "ACT-REQ-023"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1799,7 +1747,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.529Z"
+    executed_at: "2026-12-28T19:30:44.331Z"
   - action: "ACT-REQ-024"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1832,7 +1780,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.605Z"
+    executed_at: "2026-12-28T19:30:44.398Z"
   - action: "ACT-REQ-025"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1865,7 +1813,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.711Z"
+    executed_at: "2026-12-28T19:30:44.478Z"
   - action: "ACT-REQ-026"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1898,7 +1846,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.791Z"
+    executed_at: "2026-12-28T19:30:44.558Z"
   - action: "ACT-REQ-027"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1931,7 +1879,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.878Z"
+    executed_at: "2026-12-28T19:30:44.628Z"
   - action: "ACT-REQ-028"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1964,7 +1912,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:40.948Z"
+    executed_at: "2026-12-28T19:30:44.713Z"
   - action: "ACT-REQ-029"
     target_file: "docs/requirements/REQ-118.md"
     target_content_sha256: "f4a6b0be98da7e4b73a3d6086ba6168f25149d83f8dc69cb7f0ccf530ea7a156"
@@ -1997,7 +1945,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.061Z"
+    executed_at: "2026-12-28T19:30:44.783Z"
   - action: "ACT-REQ-030"
     target_file: "docs/requirements/REQ-111.md"
     target_content_sha256: "830e9525c8b36bdcbdcb8d6cec29229b92dee85a1188a77995c185abddb1f1cb"
@@ -2008,7 +1956,7 @@ assembly_evidence:
     execution_conditions:
       operation: "replace"
       old_text_sha256: "2bd5412342353d1b32e085db754f66ecd5d1d6cb91e012fb95b347c8c5f6c13f"
-      new_text_sha256: "b4180385238730e59951835a9170c63efe712682642fd7dc2312d2e860cef125"
+      new_text_sha256: "fc6079a6cbe6c9f95d98abf879e62567b173ae13acb39f0ff00118df18d4fb77"
       expected_old_count: 1
     checker:
       name: "assemble-draft-section"
@@ -2030,7 +1978,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.147Z"
+    executed_at: "2026-12-28T19:30:44.859Z"
   - action: "ACT-REQ-031"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2063,7 +2011,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.227Z"
+    executed_at: "2026-12-28T19:30:44.928Z"
   - action: "ACT-REQ-032"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2096,7 +2044,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.300Z"
+    executed_at: "2026-12-28T19:30:45.017Z"
   - action: "ACT-REQ-033"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2129,7 +2077,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.373Z"
+    executed_at: "2026-12-28T19:30:45.101Z"
   - action: "ACT-REQ-034"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2162,7 +2110,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.450Z"
+    executed_at: "2026-12-28T19:30:45.175Z"
   - action: "ACT-REQ-035"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2195,7 +2143,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.520Z"
+    executed_at: "2026-12-28T19:30:45.260Z"
   - action: "ACT-REQ-036"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2228,7 +2176,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.600Z"
+    executed_at: "2026-12-28T19:30:45.368Z"
   - action: "ACT-REQ-037"
     target_file: "docs/requirements/REQ-110.md"
     target_content_sha256: "4af76debf066a790bd839bc05639522d5f45f080cd647023fb3e9a051e2d5e11"
@@ -2261,7 +2209,7 @@ assembly_evidence:
       changed_lines_count: 6
       added: 1
       removed: 6
-    executed_at: "2026-12-28T19:09:41.689Z"
+    executed_at: "2026-12-28T19:30:45.441Z"
   - action: "ACT-REQ-038"
     target_file: "docs/requirements/REQ-061.md"
     target_content_sha256: "2dc1c24fbab5bf0dad22e592ded41a9ba2bd4e436693d59b203ec84fe2139824"
@@ -2294,7 +2242,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-28T19:09:41.761Z"
+    executed_at: "2026-12-28T19:30:45.514Z"
 
 
 case_open_hints:
@@ -2305,7 +2253,7 @@ case_open_hints:
     - |-
       Definition 編集は ACT-REQ-001〜038 の oldText / newText から DefinitionEdit を組み立てる（全 38 編集が oldText と newText を持つ。ACT-REQ-012 の oldText は直前の空行・見出し行・本文 24 行を含む節全体で newText は空）。oldText は行特定装飾を含まない部分文面で、ファイル内で一意である。同一ファイル内の編集は互いに独立で、適用順に依存しない（ACT-REQ-036 と 037 は「適用範囲」節の隣接行を扱うが、oldText は互いの変更部分を含まない）。
     - |-
-      停止理由（Q1〜Q5）が解消されるまで case-open は起動しない。回答で ACT-REQ-018・020・030・031〜035 と RA-001 が変わる場合は当該 ACT・RA のみを更新する。
+      停止理由はなく auto_ready は true。case-open は ACT-REQ-001〜038 を DefinitionEdit として適用できる。RA-001（集計スクリプトのヘッダーコメントへの注記 2 点）は case-run で実施し、TS-005 が注記の内容を確認する。
   wave_hints:
     - |-
       Wave 1: OU-001〜OU-011（依存なし）。
@@ -2323,32 +2271,32 @@ case_open_hints:
 | REQ-01 notes | REQ-034-024 | 目安のターン数を除去（ID 不変。単独で取り下げ可） | AG-002 |
 | REQ-02 | REQ-008-051/053/054/055/056 | スキーマ詳細を Design「RU アーティファクト契約（session由来RU）」への参照へ置換 | AG-003 |
 | REQ-03 | REQ-061-051/052/053/055（+ 同種の REQ-061-043） | フィールド名・STEP-7・接頭辞一覧を状態の表現へ置換 | AG-004 |
-| REQ-04 | REQ-048 非標準節 | 節を取り除き三区分へ復帰。残差の移設先は Q3 | AG-005 |
+| REQ-04 | REQ-048 非標準節 | 節を取り除き三区分へ復帰。残差 2 点は集計スクリプトのヘッダーコメントへ注記（RA-001） | AG-005 |
 | REQ-09 | REQ-010-087/090 | 検出ロジックを除去（Design・IR-078 が所有） | AG-006 |
-| REQ-10 | REQ-009-044 | 安定契約（公開入口）として維持（Q1-1） | AG-007 |
+| REQ-10 | REQ-009-044 | 安定契約（公開入口）として維持 | AG-007 |
 | REQ-10 | REQ-009-053/054 | 検証方法・CLI フラグの括弧書きを除去 | AG-008 |
 | REQ-11 | REQ-004-053 | 作業履歴の括弧書きと移行文脈（SPLIT 後は）を除去 | AG-009 |
-| REQ-20 | REQ-004-065 | フィールド名を照合の意味へ置換（Q1-2）。不存在ファイル参照を所有 skill による参照へ修正 | AG-010 |
+| REQ-20 | REQ-004-065 | フィールド名を照合の意味へ置換。不存在ファイル参照を所有 skill による参照へ修正 | AG-010 |
 | REQ-12 | REQ-004-076 | IR-044 の参照を規則の主題へ置換 | AG-011 |
-| REQ-16 | REQ-021-031 | 状態の表現へ縮小（Q2。ID 不変） | AG-012 |
+| REQ-16 | REQ-021-031 | 状態の表現へ縮小（ID 不変） | AG-012 |
 | REQ-21 | REQ-118-001〜009 | バッチラベル 9 箇所を除去 | AG-013 |
-| REQ-24 | REQ-111 対象外 | B15／TS-012 を主題記述へ言い換え（Q5） | AG-014 |
-| REQ-25 | REQ-110 TS-001〜005 | テストファイル名を skill 所有宣言へ、sidecar ポインタは維持（Q1-3） | AG-015 |
+| REQ-24 | REQ-111 対象外 | B15／TS-012 を主題記述（4操作・工程遷移・別セッション再開）へ言い換え | AG-014 |
+| REQ-25 | REQ-110 TS-001〜005 | テストファイル名を skill 所有宣言へ、sidecar ポインタは維持 | AG-015 |
 | REQ-15 | REQ-110 適用範囲 | 追記残差 5 行を対象・対象外へ統合して除去 | AG-016 |
-| - | REQ-118 目的節・REQ-118-009 | 本 RU の対象外。履歴叙述の取扱いを Q4 で確認 | - |
+| - | REQ-118 目的節・REQ-118-009 | 本 RU の対象外。後続の inspect 診断へ申し送ぐ | - |
 
-## 検証の現状（main 5f917562e 時点）
+## 検証の現状（main 9cfdc3210 時点）
 
 - 組立検査（assemble-draft-section.ts の dry-run）: ACT-REQ-001〜038 の 38 編集は pre 3 検査・post 3 検査すべて ok（assembly_evidence 38 件）。ACT-REQ-012 は draft-data に節全体（直前の空行・見出し行・本文 24 行。コード囲みを含む）の oldText と空の newText を載せるが、組立検査は見出しを保持する契約のため節本文のみを対象とし、見出し行と直前の空行を含む oldText の一意性は case-open の適用前照合で確認する。ACT-REQ-036 の oldText は「- **対象**:」行末から次行の行頭「- **対象外**: 」まで、ACT-REQ-037 の oldText は「- **対象外**:」行末から追記行 5 行までを含む（いずれも行追加系の連結形状を避ける形式）。
 - case-open の入力検証専用経路（prepare_definition_pr.ts --validate-input。副作用なし）に ACT-REQ-001〜038 の DefinitionEdit（stagePaths 11 件、traceabilityReqIds 29 件）を通し、入力検証・行構造事前確認・gate 引数契約・ゲート実行体の存在確認に合格した（ok: true、sideEffects: none）。
 - Design 所有の事前確認: REQ-034 の数値（parallel-orchestration.md、delegation-types-and-constraints.md）、REQ-008 のスキーマ（artifact-contracts.md「RU アーティファクト契約（session由来RU）」）、REQ-061 の接頭辞一覧（case-ready.md の draft 内部 ID 残存報告の設計）と STEP-7（agentdev-workflow-case-ready の SKILL.md）、REQ-010 の検出ロジック（integrity-engine-plugin-architecture.md、IR-078）、REQ-009 の --validate-input（install-script-usability.md）は Design 側に存在する。draft-generation.md は追跡ツリーに存在しない。
-- traceability check（bun src/common/skills/agentdev-traceability/scripts/src/check.ts --root .）は main 5f917562e 時点で pass 10 / fail 2、missing-implementation 36、missing-verification 27、missing-design 0。main の追跡ツリーを一時領域へ展開したコピーに ACT-REQ-001〜038 を適用して再実行し、12 種類の判定と欠落 ID 集合、fail 2 件の内容が適用前と同一であることを確認した（行 ID の増減がないため）。編集対象の行 ID はいずれも欠落集合に含まれない。design coverage は REQ-008-053〜056、REQ-009-044、REQ-004-053 が policy の design.optional 登録で 0 件（本 Case で変更しない）。
-- 全量整合性チェック（repo-agentdev-integrity の cli.ts --json の全量実行）を同じコピーの適用前後で実行し、いずれも ok 24・violations 0・warnings 0・errors 0（23 ルール、走査 1,111 ファイル）で結果が同一であることを確認した（タイムスタンプを除く）。コピーは git archive の展開（.git を持たない）のため、未追跡検査が動くように一時的な git index（コミットなし）を付けて実行した。
+- traceability check（bun src/common/skills/agentdev-traceability/scripts/src/check.ts --root .）は main 9cfdc3210 時点で pass 10 / fail 2、missing-implementation 36、missing-verification 27、missing-design 0。main の追跡ツリーを一時領域へ展開したコピーに ACT-REQ-001〜038 を適用して再実行し、12 種類の判定と欠落 ID 集合、fail 2 件の内容が適用前と同一であることを確認した（行 ID の増減がないため）。編集対象の行 ID はいずれも欠落集合に含まれない。design coverage は REQ-008-053〜056、REQ-009-044、REQ-004-053 が policy の design.optional 登録で 0 件（本 Case で変更しない）。
+- 全量整合性チェック（repo-agentdev-integrity の cli.ts --json の全量実行）を同じコピーの適用前後で実行し、いずれも ok 24・violations 0・warnings 0・errors 0（23 ルール、走査 1,112 ファイル）で結果が同一であることを確認した（タイムスタンプを除く）。コピーは git archive の展開（.git を持たない）のため、未追跡検査が動くように一時的な git index（コミットなし）を付けて実行した。
 - 検出事項の存在確認: 14 件すべてが main に存在し、行番号は ISP の記載と一致する。docs・src に REQ-048 当該節への参照はない。
 
 ## 後続工程への引き継ぎ
 
-- Q1〜Q5 の回答が得られるまで draft は draft のままとし、回答後に AG-005・007・010・012・014・015 と対応する ACT・RA を更新して saved へ進める。
-- RU-0366（INT-06）は ACT-REQ-018 の確定後に REQ-004-065 の現行文言へ合わせる（CR-001）。RU-0371・RU-0376 は REQ-021-031 と REQ-034-007 を参照する（C-01、CR-002）。
-- 本 RU での申し送ぎ（対象外の所見）: REQ-118 目的節 :10 の再編の経緯と承認記録、REQ-118-009 の撤去作業の指示文（Q4）。REQ-124-008 も IR-044 を番号で引用する。REQ-021-032 と traceability/policy.yaml:10-11 の「旧要件行」の用語（C-01）。REQ-008-053〜056 の design coverage 0 件（design.optional 登録のまま。covers 宣言の追加は本 RU の対象外）。REQ-110 の「対象へ追記」残差は、過去の Definition 保存で artifact_actions の content が適用範囲へ逐語追記された名残と推察される（未確認）。配布物（case-open / case-ready の適用経路）の改善要否は本 RU では判断しない。
+- ドラフトは saved（auto_ready: true、停止理由なし）。case-open は ACT-REQ-001〜038（11 ファイル）を DefinitionEdit として適用する。RA-001（scripts/self/observability/collect-opencode-metrics.ts のヘッダーコメントへの注記 2 点）は case-run で実施し、TS-005 が注記の内容を確認する。
+- RU-0366（INT-06）は ACT-REQ-018 の適用後に REQ-004-065 の現行文言へ合わせる（CR-001）。RU-0371・RU-0376 は REQ-021-031 と REQ-034-007 を参照する（CR-002、CR-003）。
+- 本 RU での申し送ぎ（対象外の所見）: REQ-118 目的節 :10 の再編の経緯と承認記録、REQ-118-009 の撤去作業の指示文は後続の inspect 診断へ申し送ぐ。REQ-124-008 も IR-044 を番号で引用する。REQ-021-032 と traceability/policy.yaml:10-11 の「旧要件行」の用語は後続で揃える（CR-003）。REQ-008-053〜056 の design coverage 0 件（design.optional 登録のまま。covers 宣言の追加は本 RU の対象外）。REQ-110 の「対象へ追記」残差は、過去の Definition 保存で artifact_actions の content が適用範囲へ逐語追記された名残と推察される（未確認）。配布物（case-open / case-ready の適用経路）の改善要否は本 RU では判断しない。
 - Decision は新規に必要ない（既存規則の適用であり、新しい規則や構造の決定を含まない）。RU の切り出しは行わない。
