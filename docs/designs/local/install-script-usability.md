@@ -2,13 +2,13 @@
 title: 導入スクリプトの使いやすさ詳細
 status: accepted
 created: 2026-08-02
-updated: "2026-11-26"
+updated: "2026-12-28"
 ---
-<!-- ADF-COVERS(implementation): REQ-050-006（誤実行防止の環境判定方式の判定材料と手順。runtime-package-boundary.md から移管〔REQ-123-003〕） -->
+<!-- ADF-COVERS(implementation): REQ-050-006（誤実行防止の環境判定方式の判定材料と手順。runtime-package-boundary.md から移管） -->
 <!-- ADF-COVERS(implementation): REQ-009-001, REQ-009-003, REQ-009-004, REQ-009-005, REQ-009-040, REQ-009-041, REQ-009-042, REQ-009-043, REQ-009-044, REQ-009-046, REQ-009-047, REQ-009-048, REQ-009-049 -->
 <!-- ADF-COVERS(implementation): REQ-009-040, REQ-009-041, REQ-009-042, REQ-009-043, REQ-009-044 -->
 <!-- ADF-COVERS(design): REQ-009-053, REQ-009-054 -->
-<!-- ADF-COVERS(design): REQ-050-002, REQ-050-003, REQ-050-005, REQ-050-015, REQ-058-001, REQ-058-004, REQ-058-005, REQ-058-006, REQ-058-008, REQ-058-012（ジャンクション状態の判定と自己修復節が原本一致検査の design 実体。runtime-package-boundary.md から移管〔REQ-123-003〕） -->
+<!-- ADF-COVERS(design): REQ-050-002, REQ-050-003, REQ-050-005, REQ-050-015, REQ-058-001, REQ-058-004, REQ-058-005, REQ-058-006, REQ-058-008, REQ-058-012（ジャンクション状態の判定と自己修復節が原本一致検査の design 実体。runtime-package-boundary.md から移管） -->
 
 # 導入スクリプトの使いやすさ詳細
 
@@ -41,7 +41,7 @@ install.ps1 は引数なし起動時、対話ウィザードにより実行モ�
 
 ### チェックアウト未検出時のエラーメッセージ
 
-チェックアウト検証は usable checkout 判定で行う（REQ-009-047、REQ-009-048。runtime-package-boundary.md から移管〔REQ-123-003〕）。install スクリプト（-Mode apply / check / dry-run）は、チェックアウト配置先（既定 `.agentdev-plugin/`）配下に共通原本 `src/common/` が存在することで検証し、`.git` の存在を必須としない。版（commit/branch）報告は `.git` が存在する場合のみ行い、ZIP 展開チェックアウトの版は unknown。version manifest は導入せず、ZIP 展開環境はサポート対象外とする。provisioning を代行実行しない。
+チェックアウト検証は usable checkout 判定で行う（REQ-009-047、REQ-009-048。runtime-package-boundary.md から移管）。install スクリプト（-Mode apply / check / dry-run）は、チェックアウト配置先（既定 `.agentdev-plugin/`）配下に共通原本 `src/common/` が存在することで検証し、`.git` の存在を必須としない。版（commit/branch）報告は `.git` が存在する場合のみ行い、ZIP 展開チェックアウトの版は unknown。version manifest は導入せず、ZIP 展開環境はサポート対象外とする。provisioning を代行実行しない。
 
 チェックアウト配置先に src/opencode/ が存在しない場合、install スクリプトはエラー停止し、
 clone コマンド例とソース ZIP 取得手順を案内表示する（REQ-009-047）。
@@ -104,7 +104,7 @@ dry-run の WOULD REMOVE 予測対象は stale junction と stale shim の両方
 
 `apply` 完了後、同一条件で `check` を再実行した際に処理対象となった乖離が残存しないことを同期完了条件とする。最終 `check` が正常状態へ収束しない場合は再同期完了とは判定しない。
 
-### ジャンクション状態の判定と自己修復（runtime-package-boundary.md から移管〔REQ-123-003〕）
+### ジャンクション状態の判定と自己修復（runtime-package-boundary.md から移管）
 
 両公開入口は、各ジャンクション対象の有無と解決先の一致を同じ原本解決条件で確認する（REQ-050-002/003、REQ-058-012）。判定と挙動は両公開入口・両ホスト・全モードに適用する。
 
@@ -193,7 +193,7 @@ sync-self の停止メッセージ:
 
 ### 誤実行防止（リポジトリ種別判定）の案内メッセージ
 
-cwd 安全化（REQ-009-041）とは別軸の誤実行防止として、両公開入口は実行対象環境のリポジトリ種別を機械判定し、誤った環境では変更前に停止して適切な入口を案内する（REQ-050-006）。判定材料と手順の正規所有は本 Design である（runtime-package-boundary.md から移管。REQ-123-003）。
+cwd 安全化（REQ-009-041）とは別軸の誤実行防止として、両公開入口は実行対象環境のリポジトリ種別を機械判定し、誤った環境では変更前に停止して適切な入口を案内する（REQ-050-006）。判定材料と手順の正規所有は本 Design である（runtime-package-boundary.md から移管）。
 
 | 入口 | 誤実行検出条件 | 判定材料 |
 |------|--------------|---------|

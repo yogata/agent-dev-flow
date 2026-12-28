@@ -2,7 +2,7 @@
 title: システム仕様
 status: accepted
 created: 2026-08-20
-updated: 2026-12-06
+updated: 2026-12-28
 ---
 <!-- ADF-COVERS(implementation): REQ-001-033, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
@@ -10,7 +10,6 @@ updated: 2026-12-06
 <!-- ADF-COVERS(implementation): REQ-034-007 -->
 <!-- ADF-COVERS(design): REQ-032-029, REQ-009-052 -->
 
-<!-- ADF-COVERS(implementation): REQ-123-003 -->
 # システム仕様
 
 本 Design は AgentDevFlow のシステム全体像を、コマンドカタログ、主要コンポーネント境界、不変条件サマリー、基礎設計書へのナビゲーションとして提供するハブである。

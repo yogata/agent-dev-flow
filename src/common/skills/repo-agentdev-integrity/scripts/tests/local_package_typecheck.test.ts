@@ -1,5 +1,5 @@
 //
-// Local ツール package（agentdev-gh/local）の typecheck 組込み検査（REQ-113-002）。
+// Local ツール package（agentdev-gh/local）の typecheck 組込み検査。
 //
 // 本体リポジトリの品質検査経路（integrity suite・bun test 分割①）から Local
 // package の typecheck（tsc --noEmit）を実行し、緑（exit 0）を機械検証する。
@@ -34,14 +34,14 @@ const skipNote = typecheckDepsReady
   ? ""
   : "（skip: local package の依存 typescript・@types/bun が未解決。正規整備手段: bun install --cwd src/common/tools/agentdev-gh/local）";
 
-describe("REQ-113-002: local package typecheck の品質検査経路組込み", () => {
+describe("local package typecheck の品質検査経路組込み", () => {
   it_typecheck(`agentdev-gh/local の tsc --noEmit が緑であること${skipNote}`, () => {
     const result = spawnSync("bun", ["run", "typecheck"], {
       cwd: localPackageDir,
       encoding: "utf8",
     });
     if (result.status !== 0) {
-      console.error("[REQ-113-002 typecheck output]", result.stdout, result.stderr);
+      console.error("[local package typecheck output]", result.stdout, result.stderr);
     }
     expect(result.status).toBe(0);
   }, 30000);
