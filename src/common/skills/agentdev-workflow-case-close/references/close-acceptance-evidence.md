@@ -24,6 +24,19 @@ squash merge の後に次の 6 項目を単一の確認手順として確認し�
 
 5 項目の削除状態の判定では、機械工程の終了判定が参照する branchGone の前提に従う。main worktree close の場合は branchGone を前提とせず（null）、それ以外の構成では作業ブランチの残存を要判断の警告として報告する。残存の報告がある場合は、ブランチ削除が意図した状態かを判断してから終了操作へ進む。
 
+### squash merge 後確認不合格時の扱い
+
+6 項目のいずれかに不合格を検出した場合、case-close は merge を巻き戻さず（revert しない）、Issue をクローズせず、完了扱いとしない。不合格項目・merge 済みの事実・再開条件を停止の記録コメントに記録して停止する。子状態は親 Case の取りまとめ反映により `failed` とする（`agentdev-epic-tracker` references `epic-reflect-coordination.md`）。
+
+再開は Root Case 指定の入口から case-close の未完了 STEP の復元により行う。merge 済み PR と失敗の確定記録を併せ持つ子 Issue は、再開点決定により観測不能（result-unknown）に分類され、再試行の pending 戻しの対象外である（case-auto Design の「再試行（pending 戻し）の条件」）。親は PR の merge 状態・main HEAD・確定記録を照合し、merge 済みであることと不合格の内容を確認してから項目別の処置へ進む。
+
+- 項目 1（実行構成表の状態不一致）: case-close 内で Epic 実行構成の状態更新を再実行する
+- 項目 2・3（main HEAD の tree・差分集合の不一致）: main と照合した内容の違いを記録して利用者の判断で止める。merge 済み PR と失敗の確定記録を併せ持つ子 Issue への実行の再委譲は再開点決定により禁止されるため、修正は利用者の指示を待つ
+- 項目 4（auto-close の誤発動）: `issue_reopen` で Issue を開き直して以降の処理を続行する
+- 項目 5・6（作業ブランチ残存・作業ツリーの同期）: case-close 内で回復操作を行い、再確認する
+
+処置の内容と再開条件は停止の記録コメントが正であり、Epic Issue 本文へ複製しない。本節の内容は close-procedures Design の「squash merge 後確認不合格時の扱い」と同一内容とする。
+
 ## 検証用資材の後片付け
 
 PR・Issue・SSoT コメントから片付けの実施結果、根拠、未処理事項を取得し、申告だけで受理しない。対象の同一性、範囲（共有物・リンク先を含む）、常備環境の利用終了条件を証拠で確認し、引継ぎは受け手・対象・状態・残る処置を確認する。
