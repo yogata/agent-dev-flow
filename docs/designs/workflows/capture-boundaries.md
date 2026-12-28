@@ -2,7 +2,7 @@
 title: キャプチャ境界
 status: accepted
 created: 2026-06-21
-updated: "2026-11-18"
+updated: "2026-12-28"
 ---
 <!-- ADF-COVERS(implementation): REQ-003-005 -->
 <!-- ADF-COVERS(implementation): REQ-006-105, REQ-006-106, REQ-006-107, REQ-006-108, REQ-006-109, REQ-006-111 -->
@@ -115,7 +115,7 @@ Skill は候補生成と file 書き込みまでを担い、commit 実行は委�
 
 ### Epic Issue 単一書き手制約
 
-Epic Issue 本文（実行構成表）の書き込みは per-Epic の単一書き手として排他制御される（REQ-035-001、`docs/designs/foundations/runtime-execution-model.md`「直列化単位表」参照）。書き込みを実施するのは case-close(#epic) と case-auto stage 3 の統合処理（case-close 相当）であり、同一の排他制御の下で実行する。
+Epic Issue 本文（実行構成表）の書き込みは per-Epic の単一書き手として排他制御される（REQ-035-001、`docs/designs/foundations/runtime-execution-model.md`「直列化単位表」参照）。書き込みを実施するのは case-close(#epic) の closing 書き込み、case-auto stage 3 の統合処理（case-close 相当）、取りまとめ反映（子状態列の状態反映）、および再試行の pending 戻し（case-auto。repairReady 確認後・再 dispatch 前。REQ-035-004）であり、同一の排他制御の下で実行する。再試行の pending 戻しは子状態列（`failed` / `blocked` → `pending`）のみを変更し、旧実行の記録コメントは削除・改変しない。書き込み経路の全体像は `agentdev-epic-tracker` references `epic-reflect-coordination.md` を参照する。
 
 - `case-run` は Epic Issue 本文を読み取るのみで書き込まない
 - 複数 execution_unit 並列実行時も per-Epic-Issue-body の単一書き手が維持される

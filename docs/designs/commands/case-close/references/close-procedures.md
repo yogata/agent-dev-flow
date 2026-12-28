@@ -2,7 +2,7 @@
 title: クローズ手順の詳細（Epic Wave クローズ・チェックボックス最終評価・単一 Issue クローズ・最終検証）
 status: accepted
 created: "2026-11-19"
-updated: "2026-12-27"
+updated: "2026-12-28"
 ---
 
 <!-- 親: docs/designs/commands/case-close.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -12,7 +12,7 @@ updated: "2026-12-27"
 ### Epic Wave クローズ（REQ-032-015〜022）
 
 - Epic Issue 本文読込（実行構成表（`| Wave | Issue | 前提 | 状態 |`）を解析）
-- 現在 Wave 特定（実行構成の未完了状態（pending / blocked / failed）の子 Issue が属する Wave のうち Wave 番号昇順で最も若い Wave。未完了がいない場合は次 Wave）
+- 現在 Wave 特定（実行構成の非終端行（pending）の子 Issue が属する Wave のうち Wave 番号昇順で最も若い Wave。blocked / failed は結果確定の終端行として扱い、再試行の pending 戻しの後に再び非終端となる。非終端行がいない場合は次 Wave）
 - PR作成済み子Issue 特定（現在 Wave 内の PR 作成済み子 Issue）
 - 各子Issue のクローズ処理を準並列化する（REQ-032-015）
   - 並列実行: PR情報取得、PR変更ファイル取得、Issue本文読取、PR本文読取、完了条件チェック事前評価、capture候補抽出、Design確定候補確認、worktree/branch削除前チェック
@@ -32,6 +32,19 @@ squash merge の後に次の 6 項目を単一の確認手順として確認し�
 6. host 作業ツリーが main の最新へ同期していること（pull --ff-only 後の重複チェックを含む）
 
 単一 Issue クローズ（従来フロー）でも squash merge を実行した場合は同じ手順を適用する。
+
+#### squash merge 後確認不合格時の扱い
+
+6 項目のいずれかに不合格を検出した場合、case-close は merge を巻き戻さず（revert しない）、Issue をクローズせず、完了扱いとしない（REQ-032-014）。不合格項目・merge 済みの事実・再開条件を停止の記録コメントに記録して停止する。子状態は親 Case の取りまとめ反映により `failed` とする（`agentdev-epic-tracker` references `epic-reflect-coordination.md`）。
+
+再開は Root Case 指定の入口から case-close の未完了 STEP の復元により行う。merge 済み PR と失敗の確定記録を併せ持つ子 Issue は、再開点決定により観測不能（result-unknown）に分類され、再試行の pending 戻しの対象外である（`docs/designs/commands/case-auto.md`「再試行（pending 戻し）の条件（REQ-035-004）」）。親は PR の merge 状態・main HEAD・確定記録を照合し、merge 済みであることと不合格の内容を確認してから項目別の処置へ進む。
+
+- 項目 1（実行構成表の状態不一致）: case-close 内で Epic 実行構成の状態更新を再実行する
+- 項目 2・3（main HEAD の tree・差分集合の不一致）: main と照合した内容の違いを記録して利用者の判断で止める。merge 済み PR と失敗の確定記録を併せ持つ子 Issue への実行の再委譲は再開点決定により禁止されるため、修正は利用者の指示を待つ
+- 項目 4（auto-close の誤発動）: `issue_reopen` で Issue を開き直して以降の処理を続行する
+- 項目 5・6（作業ブランチ残存・作業ツリーの同期）: case-close 内で回復操作を行い、再確認する
+
+処置の内容と再開条件は停止の記録コメントが正であり、Epic Issue 本文へ複製しない。
 
 ### Epic Issue 完了条件チェックボックス最終評価・更新
 
