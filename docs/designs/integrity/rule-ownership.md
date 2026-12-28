@@ -2,7 +2,7 @@
 title: ルール所有権マトリックス
 status: accepted
 created: 2026-08-20
-updated: "2026-12-26"
+updated: "2026-12-28"
 ---
 
 <!-- ADF-COVERS(design): REQ-047-013 -->
@@ -72,7 +72,7 @@ req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 
 | 36 | project-extensions-integrity（extensions 機構整合性検査） | REQ-002 (001-003) | integrity-rule-catalog.md (IR-056) | project extensions 機構（Design `../foundations/project-extensions.md`）の整合性検査。extension スキーマ（5セクション構造）、kind/配置/id 対応、context.paths 実在、project-local skill 存在、旧 doc-inputs 残存検出、上書き意図検出、配布コード直接参照残存を検査。regression_test は `check_extensions.test.ts` が統合テストとして存在、正常系 ok=true 確認済み（Issue #1406 移行完了時）。旧機構から extensions 移行で再実装 |
 | 37 | IR 存在条件モデル（DEC-013 適用） | REQ-028 (008, 009, 010, 012; retired、恒常行は DEC-013 が移管受入れ), REQ-036 (022) | integrity-contracts.md | DEC-013 AG-008/009 適用後の IR モデルを所有。`lifecycle_state`、`enforcement_mode`、`baseline_status` を現行 IR 属性から削除し、「現存 IR = 現行 = executable detector」へ統一。8項目存在条件、finding-baseline 分類（finding 側）、新規 IR 登録 gate (a)/(b)、一時移行検査 registry を正規所有する。catalog（[integrity-rule-catalog.md](integrity-rule-catalog.md)）はスキーマ定義のみ重複所有し、判定規則は本ドメインへ委譲する |
 | 38 | skill 記述基準（層1〜2）機械検査（AG-005 規則群） | REQ-002, REQ-027 | agentdev-authoring.md, integrity-rule-catalog.md（AG-005 規則群） | `lint_skills.ts` が検出する層1〜2記述基準検査（hard 6規則 + warn 1規則、RU-0018 / PR #2184）。検出規則の登録は integrity-rule-catalog「AG-005 規則群」節、正典は authoring Design（skills/agentdev-authoring.md「skill 記述基準（層1〜3）」「機械検査」）。検出違反は baseline による免除管理を行わず（REQ-010-082）、対象側の直接修正で解消する |
-| 39 | common-policy-identifier-invariant（ガードレール識別体系検査） | REQ-051 (005, 006), REQ-010 (064, 068) | integrity-rule-catalog.md (IR-063) | 配布物の共通ポリシー意味識別子（`POL-`）の未定義参照・重複定義・registry 外定義、廃止済み Gxx 表記の残存検出（Issue #2429、REQ-051）。旧 Gxx 連番検査（起点番号固定・欠番なし・重複なし、Issue #2372）は連番制度廃止に伴い置換済み。識別子の定義実体は `agentdev-authoring` の共通ポリシー意味識別子 registry が保持 |
+| 39 | common-policy-identifier-invariant（ガードレール識別体系検査） | REQ-010 (064, 068) | integrity-rule-catalog.md (IR-063) | 配布物の共通ポリシー意味識別子（`POL-`）の未定義参照・重複定義・registry 外定義、廃止済み Gxx 表記の残存検出（Issue #2429、REQ-051）。旧 Gxx 連番検査（起点番号固定・欠番なし・重複なし、Issue #2372）は連番制度廃止に伴い置換済み。識別子の定義実体は `agentdev-authoring` の共通ポリシー意味識別子 registry が保持 |
 | 40 | unresolved-placeholder（未解決プレースホルダー検査） | REQ-010 (065, 068) | integrity-rule-catalog.md (IR-064) | 実行時配布対象の TODO 系マーカー（strict）と ID プレースホルダー裸出力（heuristic）。テンプレート・code span・括弧内等の許容条件付き（Issue #2372）。検出違反は免除せず対象側の直接修正で解消する |
 
 ## 対象規則の所有権一方向化マトリクス（REQ-047）
@@ -83,7 +83,7 @@ REQ-047 が定める対象規則（command format、ガードレール番号、�
 
 | 対象規則 | 正規契約（意味の所有者） | 派生定義（機械判定可能な定義） | 実装詳細（checker） | 検証資産（test） |
 |---|---|---|---|---|
-| ガードレール識別体系 | REQ-051-005/006、REQ-010-064/068（検出要件行）+ [IR-063](rules/IR-063-common-policy-identifier-invariant.md)（検出契約。共通ポリシーの意味識別子） | なし（検出は checker 内の抽出パターン。data yaml を持たない） | `check_integrity.ts`（checkCommonPolicyIdentifierInvariant） | `check_integrity.test.ts` IR-063 describe |
+| ガードレール識別体系 | REQ-010-064/068（検出要件行）+ [IR-063](rules/IR-063-common-policy-identifier-invariant.md)（検出契約。共通ポリシーの意味識別子） | なし（検出は checker 内の抽出パターン。data yaml を持たない） | `check_integrity.ts`（checkCommonPolicyIdentifierInvariant） | `check_integrity.test.ts` IR-063 describe |
 | 配布境界 | REQ-029 + DEC-014 + [distribution-boundary.md](distribution-boundary.md)（検証モデル）+ [runtime-package-boundary.md](../local/runtime-package-boundary.md)（リポジトリ種別・命名規約） | `data/distribution-targets.yaml`（検出定義データ。現行 checker〔IR-047/048〕は本 yaml を fail-closed 読込して検出に使用する。同期条件は下表） | `check_distribution_boundary.ts` + `lib/distribution-boundary-*.ts` | `check_distribution_boundary.test.ts`、`distribution_boundary_routing_contract.test.ts`、boundary 系 test 群 |
 | 同種の integrity 検査定義（IR 体系一般） | [integrity-contracts.md](integrity-contracts.md)（strict/heuristic/observation 分類と検査カテゴリ）+ [integrity-rule-catalog.md](integrity-rule-catalog.md)（スキーマ）+ `rules/IR-NNN-*.md`（個別検出契約） | 各 data yaml（検出用ビュー） | `check_integrity.ts` ほか checker 群 | 各 checker 対応の `*.test.ts` と回帰テスト群 |
 
@@ -129,12 +129,12 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-058 | distribution-untracked-skill-reference | REQ-002-001, REQ-002-002, REQ-002-003, REQ-010-090 | ../integrity/integrity-rule-catalog.md, ../integrity/distribution-boundary.md |
 | IR-059 | distribution-reference-boundary | REQ-029 | `distribution-boundary.md`, `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
 | IR-062 | skill/command パス参照実在 | REQ-010 | integrity-contracts.md, agentdev-authoring.md |
-| IR-063 | common-policy-identifier-invariant | REQ-051-005, REQ-051-006, REQ-010-064, REQ-010-068 | ../integrity-rule-catalog.md, ../../authoring/command-file-format.md |
+| IR-063 | common-policy-identifier-invariant | REQ-010-064, REQ-010-068 | ../integrity-rule-catalog.md, ../../authoring/command-file-format.md |
 | IR-064 | unresolved-placeholder | REQ-010-065, REQ-010-068 | ../integrity-rule-catalog.md |
 | IR-067 | referenced-req-row-existence | REQ-010-069, REQ-010-065, REQ-010-068 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
 | IR-068 | skill-projection-manifest | REQ-010-068, REQ-018-002 | ../../local/runtime-package-boundary.md, ../checker-execution-contracts.md, ../integrity-rule-catalog.md |
 | IR-070 | design-frontmatter-required-keys | REQ-010-062, REQ-010-068 | ../checker-execution-contracts.md, ../integrity-rule-catalog.md, ../../foundations/patterns.md |
-| IR-071 | integrity-rule-related-req-existence | REQ-051-009 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
+| IR-071 | integrity-rule-related-req-existence | REQ-010-069 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
 | IR-076 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-077 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-078 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
