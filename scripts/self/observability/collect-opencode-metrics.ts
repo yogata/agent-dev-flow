@@ -16,6 +16,13 @@
 // 4. tool_parts_per_assistant_msg  : assistant メッセージあたり tool part 数の平均
 // 5. background_output_bytes_avg   : background_output ツール出力のバイト数平均
 // 6. tool_output_reread_total      : 同一セッション内の同一 (tool, 入力) 重複出現の超過件数合計（再読込近似）
+//
+// 注記（比較の規律）:
+// - 前後比較では、比較前後で期間（--since / --until）と母集団（--population、--session-limit）を一致させること。
+//   報告 JSON の population・since・until・sessions が比較の母集団明示であり、比較する両者でこれらの値が
+//   同一であることを確認してから六指標を比べること。
+// - 六指標は REQ-048-007 の評価項目の測定可能近似である。指標値の増減は評価項目そのものの測定ではなく、
+//   評価の入力として解釈すること。
 
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
