@@ -37,7 +37,7 @@ export const ir071: IntegrityRule = {
   title: "integrity-rule-related-req-existence",
   description:
     "integrity rules（docs/designs/integrity/rules/IR-*.md）の related_req に記述された参照先 REQ の実在性を機械検査する。",
-  relatedReqs: ["REQ-051-009"],
+  relatedReqs: ["REQ-010-069"],
   targetGlobs: [
     "docs/designs/integrity/rules/**",
     "docs/requirements/*.md",
@@ -66,7 +66,7 @@ export const ir071: IntegrityRule = {
           ruleId: "IR-071",
           severity: "error",
           filePath: file.path,
-          message: `Phantom related_req '${rawId}' in integrity rule ${irId}: referenced REQ does not exist as a requirement row or file (REQ-051-009, IR-071)`,
+          message: `Phantom related_req '${rawId}' in integrity rule ${irId}: referenced REQ does not exist as a requirement row or file (REQ-010-069, IR-071)`,
           remediationHint: isRowId
             ? `${rawId} must exist as a requirement row in docs/requirements`
             : `${rawId} must exist as docs/requirements/${rawId}.md`,
