@@ -25,7 +25,7 @@ updated: "2026-12-27"
 
 ## 対応関係データの取得と正規化
 
-- 本 skill が解決する標準関係の語義は、covers 対応関係と採用された隣接工程間対応である（traceability-model Design「標準関係の構造（v5 語義）」節）。covers 対応関係は本節の sidecar・inline declaration から解決する。採用された隣接工程間対応の宣言と保存は採用規約機構（adopted-conventions Design）が所有し、機械解決の実装面は後続の実装 Design が所有するため、本 skill の現行解決対象は covers 対応関係である
+- 本 skill が解決する標準関係の語義は、covers 対応関係と採用された隣接工程間対応である（traceability-model Design「標準関係の構造」節）。covers 対応関係は本節の sidecar・inline declaration から解決する。採用された隣接工程間対応（links）も sidecar の links 宣言と inline 宣言から解決し、機械解決の実装面は本 skill が所有する（SKILL.md「隣接工程間対応（links）」節・「links 宣言」節、`scripts/src/links.ts`）
 - 対応関係データの正規情報源は、リポジトリ top-level `traceability/` 配下の component / package 単位 sidecar（`traceability/<component-slug>.yaml`）と検証スコープポリシー（`traceability/policy.yaml`）、および producer-only artifact に許容された inline declaration とする
 - sidecar と policy.yaml のスキーマは ADF v4 Traceability モデル（foundations/traceability-model.md）が所有する。本 skill は sidecar を読み込み、component、artifact パス、role、要件行 ID の組を論理的な対応関係へ正規化する。本 skill は ADF 自身の個別 REQ と個別成果物との対応データを保持しない
 - inline declaration は `ADF-COVERS(<role>): <REQ-ID>{, <REQ-ID>}*` 形式（role は decision / design / implementation / verification、REQ-ID は `REQ-{NNNN}-{MMM}` 形式の要件行ID）とし、producer-only artifact の各ファイル種別のコメント記法（Markdown は HTML コメント、TypeScript は `//` 等）の内部に1行で記述する。マーカー文字列 `ADF-COVERS(...)` 自体はファイル種別に依存しない。consumer distribution closure（src/opencode/**）に含まれる成果物では使用しない
@@ -82,7 +82,7 @@ impact は明示的な対応関係に基づく再確認候補取得であり、�
 - 未知の成果物役割（decision / design / implementation / verification 以外の role）
 - 存在しない要件行への参照（sidecar、inline declaration、policy.yaml の optional 列挙を含む）
 - 存在しない、または取得不能な artifact path（sidecar 参照先のファイル不在・読取不能を含む）
-- 隣接工程間対応を含む対応関係の参照不整合（関係の存在と参照整合の検査。採用された隣接工程間対応の機械解決の実装面が確定するまで、本項目は covers 対応関係の参照整合として解決する）
+- 隣接工程間対応を含む対応関係の参照不整合（関係の存在と参照整合の検査。採用された隣接工程間対応は宣言の形式・方向の不正と参照先の不存在を検出し、宣言の不在は不合格に計上しない。SKILL.md「links 宣言」節、scripts/README.md「check の12種検査」節）
 - プロジェクトの採用した工程・成果物規約が要求する設計根拠対応の欠落（独立 Design 文書を必須とする採用の場合は Design 対応の欠落。現行の移行期デフォルトでは独立 Design 文書を必須とする運用が実効しているため、全現行要件行が計上対象として解決される）
 - 実装対応の欠落（現行要件行で0件。全現行要件行が計上対象）
 - 検証対応の欠落（検証スコープポリシーが required と判定する現行要件行で0件。Decision 対応の欠落は計上しない）
@@ -137,7 +137,7 @@ Decision 対応の欠落は不合格としない。
 - ワークフロー統合の工程割り当て（REQ-021、各 command Design）
 - 性能の数値基準（受け入れ基準を設けない）
 - トレーサビリティ機構への意味品質検証ゲートの追加（DEC-054 が禁止する。構造検査と意味的品質検証の分離は本 Design が契約として維持する）
-- 採用された隣接工程間対応の宣言・保存・機械解決の実装面（採用規約機構と後続の実装 Design が所有する）
+- 採用された隣接工程間対応の完全性検査（links 宣言の不在は不合格に計上しない。SKILL.md「隣接工程間対応（links）」節）
 
 ## v4 責務分類
 

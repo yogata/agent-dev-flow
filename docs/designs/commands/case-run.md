@@ -91,7 +91,6 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 - 関連Decision特定、実装がDecision決定事項に矛盾しないことを確認
 - work_type 判定（`agentdev-workflow-lifecycle`）
 - Worktree作成、ブランチ準備（`agentdev-git-worktree`）（`origin/main` ベース明示指定、べき等チェック）
-  - 親Epicステータス更新（`agentdev-epic-tracker`）
   - worktree precondition gate（worktree+ブランチ作成済みを検証（`git worktree list` + `git rev-parse --show-toplevel`））。未作成時、メインリポジトリにいる場合は実行担当サブエージェント起動禁止
 
 ### 実行担当サブエージェント委譲フェーズ
