@@ -21,10 +21,10 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | related_req | [REQ-010-065, REQ-010-068] |
 | related_design | [../integrity-rule-catalog.md] |
 | gate_level | full-audit |
-| false_positive_risk | 低〜中。許容条件（下表）で様式例示を除外する。ID 接頭辞の限定列挙により `UTF-{N}` 等の非 ID 様式（文字コード表記）は検出しない。裸出力の様式確定（backtick 包囲の義務化等）は未確定のため heuristic とし、baseline で既知を管理する |
+| false_positive_risk | 低〜中。許容条件（下表）で様式例示を除外する。ID 接頭辞の限定列挙により `UTF-{N}` 等の非 ID 様式（文字コード表記）は検出しない。裸出力の様式確定（backtick 包囲の義務化等）は未確定のため heuristic とする |
 | regression_test | `scripts/rules/rules.test.ts`（該当 IR インメモリケース。旧 checker での describe 名は "IR-064 unresolved-placeholder"。正常例・違反例・境界例・許容例・再現例（観点V5 パターン）の 5 種 fixture |
 | finding_route | intake |
-| triage_action | TODO 系の新規検出は即時是正（解決または非配布文書への移動）。ID プレースホルダー裸出力の新規検出は backtick・括弧への整形容式化または具体 ID 解決。既知 48 件は NG baseline（provenance `issue-2372-ir064-initial-baseline`）で管理 |
+| triage_action | TODO 系の新規検出は即時是正（解決または非配布文書への移動）。ID プレースホルダー裸出力の新規検出は backtick・括弧への整形容式化または具体 ID 解決 |
 | last_verified | 2026-08-22 |
 
 ## 検査項目

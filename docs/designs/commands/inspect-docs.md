@@ -20,7 +20,7 @@ updated: "2026-12-20"
 ## 目的
 
 docs 全体（REQ/Decision/Design/guides）の意味整合性を診断し、検出事項を `.agentdev/backlog/inspect/inbox/` へ出力する。
-検査対象を直接修正しない診断専用コマンド。
+検査対象を直接修正しない診断専用 workflow。
 REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて Design、Decision、guides、README の意味診断を含む。
 本 Design は診断工程を対象とする。検出事項の分類と処分（inspect-promote）は同じ Workflow Skill（`agentdev-workflow-inspect-docs`）の処分工程が担い、その契約は内部 workflow の Design である docs/designs/commands/inspect-docs/references/disposition-stage.md が正規情報源である。
 
@@ -30,7 +30,7 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 
 ## 入力
 
-- なし（コマンド実行時に全対象成果物を自動スキャン）
+- なし（workflow 実行時に全対象成果物を自動スキャン）
 
 ## 出力
 

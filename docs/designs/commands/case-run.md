@@ -56,7 +56,7 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 
 ## 委譲結果サマリの受領
 
-実行担当の最終本文は [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) として受領する。実行状態の判定・前置/最終ゲートは従来どおり正規結果と必須証拠に基づき、詳細確認では該当する参照先だけを読む。
+実行担当の最終本文は [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) として受領する。実行状態の判定・前置/最終ゲートは従来どおり正規結果と必須証拠に基づき、詳細確認では該当する参照先だけを読む。
 
 ## 出力
 
@@ -135,7 +135,7 @@ public contract（公開目的、入力、出力、副作用、安全境界、�
 詳細は references/qg3-and-docs-guard.md を参照（遅延読み込み）。
 ## verification-only PR（実装差分なし、検証のみ）
 
-case-run は実行担当サブエージェントの委譲結果として、実装差分がなく検証のみで受け入れ条件を満たす PR（verification-only PR）を作成する場合がある。要件の SSoT は REQ-010-012 である。
+case-run は実行担当サブエージェントの委譲結果として、実装差分がなく検証のみで受け入れ条件を満たす PR（verification-only PR。PR を作成しない verify-only closure とは別の完了経路である）を作成する場合がある。要件の SSoT は REQ-031-029（completed-pr の PR 実在契約）と REQ-010-076（files_checked 空の検査見逃し扱い）である。
 
 verification-only PR は、PR の変更ファイル一覧が空であり、既存実装または既存文書で受け入れ条件が満たされ、検証結果が PR 本文の verify-only 根拠欄に記録されている場合を指す。該当時も `completed-pr` と PR URL を返す。
 
@@ -143,7 +143,7 @@ PR テンプレートと Issue 本文の構造は workflow-templates の責務�
 
 変更ファイルが空の PR は通常の squash merge 経路に従い、GitHub は空 commit を生成する。検証完了のためだけに別の carrier commit を作成しない。
 
-case-close の targeted docs guard で `files_checked` が空になる場合、verify-only 根拠欄に上記の4項目が記録されていることを case-close が確認する（[case-close.md](case-close.md)「targeted docs guard」節。REQ-032-023）。case-close は空の検査対象を検出した後、REQ-010-012 に基づく verification-only 判定を行う。case-run は PR 作成までを担い、判定は case-close が単一で所有する。
+case-close の targeted docs guard で `files_checked` が空になる場合、verify-only 根拠欄に上記の4項目が記録されていることを case-close が確認する（[case-close.md](case-close.md)「targeted docs guard」節。REQ-032-023）。case-close は空の検査対象を検出した後、REQ-010-076 に基づく verification-only 判定を行う。case-run は PR 作成までを担い、判定は case-close が単一で所有する。
 ## トレーサビリティ能力の利用
 
 詳細は references/traceability-usage.md を参照（遅延読み込み）。
@@ -243,8 +243,8 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 ## See Also
 
-- [case-open.md](case-open.md)（前段コマンド（Issue 作成））
-- [case-close.md](case-close.md)（後続コマンド（PR マージ、Issue クローズ））
+- [case-open.md](case-open.md)（前段階（Issue 作成））
+- [case-close.md](case-close.md)（後続段階（PR マージ、Issue クローズ））
 - [case-auto.md](case-auto.md)（自走モード）
 - `agentdev-workflow-case-run` skill（workflow 実装本体（single workflow））
 - `agentdev-workflow-case-run` skill（フェーズ判定、エラー処理、委譲統合、result 契約）

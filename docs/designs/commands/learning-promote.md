@@ -20,7 +20,7 @@ backlog-review 経由で RU 化する。
 **昇華可能性評価、無条件の自動 REQ 化禁止（学習昇格契約は REQ-038 系）**: 各問題クラスについて恒久契約（REQ/Decision/Design）への昇華可能性を評価し、昇華可能な知見のみ `promoted/` へ出力する。
 無条件の自動REQ化は禁止し、学びは backlog-review → req-define → case-auto（内部 lifecycle の case-open / case-ready 段階）の昇華経路を経て初めて REQ 化される。
 昇華不能な知見は `deferred/` の living pool で維持する。
-`deferred/` は deferred カテゴリ（11廃棄判定カテゴリの1つ）のエントリだけでなく、未処理・保留中・再評価対象のエントリも保持する多状態の living pool である。
+`deferred/` は deferred カテゴリ（処分区分 7カテゴリの1つ）のエントリだけでなく、未処理・保留中・再評価対象のエントリも保持する多状態の living pool である。
 
 ## 変更種別分類
 
@@ -67,7 +67,7 @@ learning-promote は採用済み成果物を生成する際、各問題クラス
   - 問題クラス分類
   - 多軸評価
   - evaluation-report 生成
-  - 廃棄判定（11カテゴリ + duplicate）+ 昇華可能性評価（現行は REQ-038 系）。無条件の自動 REQ 化を禁止し、昇華不能な知見は `deferred/` の living pool で維持する
+  - 廃棄判定（処分区分 7カテゴリ + duplicate）+ 昇華可能性評価（現行は REQ-038 系）。無条件の自動 REQ 化を禁止し、昇華不能な知見は `deferred/` の living pool で維持する
   - 既存対策確認（既存対策優先、新規 X 化より既存 X へ反映）
   - 結果提示
   - ユーザー承認（判定、prune にユーザー承認必須）
@@ -120,7 +120,7 @@ deferred・未処理項目を自動削除しない既存の安全境界は維持
 
 ## 検証観点
 
-- evaluation-report.md は本コマンドが生成、管理
+- evaluation-report.md は本 workflow が生成、管理
 - 既存対策優先: 新規 X 化より既存 X へ反映
 - ユーザー承認必須: 判定、prune
 
@@ -132,7 +132,7 @@ deferred・未処理項目を自動削除しない既存の安全境界は維持
 
 ## See Also
 
-- [review-stage.md](backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
+- [review-stage.md](backlog-auto/references/review-stage.md)（後続 workflow（RU 生成））
 - `agentdev-workflow-learning-promote` skill（workflow 実装本体）
 - learning pipeline 知識（本 skill 内部。`learning-pipeline` Design 参照）
 - capture 層（本 skill 内部。`learning-capture` Design 参照）

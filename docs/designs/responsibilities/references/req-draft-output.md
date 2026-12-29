@@ -42,7 +42,7 @@ updated: "2026-12-03"
 
 `realization_actions` は req-define が確定した実現面の変更方針（正規所有責務、変更すべき実現面、変更意図、検証との対応）を後続工程へ引き継ぐ構造化情報である。
 
-- **所有先**: 本節（`artifact-contracts.md`「req_draft 出力構造」節）が `realization_actions` のスキーマを正規所有する
+- **所有先**: 本節（本ファイル「req_draft 出力構造」節）が `realization_actions` のスキーマを正規所有する
 - **producer**: req-define
 - **consumer**: case-open（execution contract への投影。REQ-017）
 - **ドメイン中立性**: ADF 固有の成果物種別（skill / command / plugin 等）や適用プロジェクト固有の成果物種別（frontend / backend 等）を固定 enum として列挙しない。責務、正規所有先、変更意図、対象の手掛かり、検証との対応を自由形式で表現し、対象リポジトリの既存正規所有関係と実体から具体を判断する
@@ -66,7 +66,7 @@ case-open は `realization_actions` を Issue / Epic の execution contract へ�
 
 `review_dispositions` は req-define が壁打ち過程で記録した採否判断（covered、rejected 等）を後続工程へ引き継ぐ optional な soft-contract である（DEC-003）。
 
-- **所有先**: 本節（`artifact-contracts.md`「req_draft 出力構造」節）が `review_dispositions` のスキーマを正規所有する
+- **所有先**: 本節（本ファイル「req_draft 出力構造」節）が `review_dispositions` のスキーマを正規所有する
 - **producer**: req-define（`docs/designs/commands/req-define.md`、`src/common/commands/agentdev/req-define.md`、`src/common/commands/agentdev/templates/req-define/req-draft.md`）
 - **consumer**: case-open workflow（`src/common/skills/agentdev-workflow-case-open/SKILL.md`）
 - **Issue 本文永続化先**: workflow-templates（`docs/designs/skills/agentdev-workflow-templates.md`、`src/common/skills/agentdev-workflow-templates/SKILL.md`、Issue 本文テンプレート群）が Issue 本文の「レビュー判断」セクション構造を正規所有する

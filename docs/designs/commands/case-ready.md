@@ -19,12 +19,12 @@ updated: "2026-12-27"
 <!-- ADF-COVERS(design): REQ-011-038 -->
 <!-- ADF-COVERS(implementation): REQ-103-014 -->
 
-# case-ready Command Design
+# case-ready Design
 
 本 Design が定義する case-ready は公開 command ではなく内部 lifecycle 段階である。公開 UX は要求入口（req-define、backlog-auto）と標準実行コマンド case-auto へ収斂しており、本段階は case-auto の orchestration から駆動される。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
 ## 目的
 
-case-ready の公開契約（入出力、副作用、安全性、承認境界、停止条件、順序契約）を定義する。case-ready は Definition の受入と実行準備完了への状態遷移を所有する主フローコマンドである（REQ-061）。
+case-ready の公開契約（入出力、副作用、安全性、承認境界、停止条件、順序契約）を定義する。case-ready は Definition の受入と実行準備完了への状態遷移を所有する内部 lifecycle 段階（主フロー）である（REQ-061）。
 
 ## 公開 interface
 

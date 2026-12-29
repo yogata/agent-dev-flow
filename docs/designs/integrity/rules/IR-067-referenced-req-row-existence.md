@@ -21,10 +21,10 @@ verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules
 | related_req | [REQ-010-069, REQ-010-065, REQ-010-068] |
 | related_design | [../integrity-rule-catalog.md, ../checker-execution-contracts.md] |
 | gate_level | full-audit |
-| false_positive_risk | 中。履歴・様式領域を免除する: `v2:` プレフィックス付き歴史識別子、code span / code block、テンプレート領域（`_template.md`、`templates/`）、IR ルール説明文（v2:REQ-0145-015）、retired ディレクトリ、`docs/reports/`。導入時点の既知違反（要件分割由来の旧行 ID 引用）は NG baseline で管理する |
+| false_positive_risk | 中。履歴・様式領域を免除する: `v2:` プレフィックス付き歴史識別子、code span / code block、テンプレート領域（`_template.md`、`templates/`）、IR ルール説明文（v2:REQ-0145-015）、retired ディレクトリ、`docs/reports/` |
 | regression_test | `scripts/rules/rules.test.ts`（該当 IR インメモリケース。旧 checker での describe 名は "IR-067 referenced-req-row-existence (REQ-010-069, Issue #2383 (a))"。正常例（実在行 ID の引用）・違反例（ファントム行 ID）・境界例（v2: プレフィックス・プレースホルダー・旧4桁番号帯・code span）・許容例（_template.md・IR ルール説明文）・再現例（PR 2284 ファントム引用パターン）の 5 種 fixture |
 | finding_route | intake |
-| triage_action | 新規検出（baseline 超過分）は引用先の再同定（現行要件行への置換、または履歴注記化・削除）。旧4桁番号帯（`REQ-0136-029` 等、F-04）は本ルールの検出対象外である（0141 未満の v2 歴史帯） |
+| triage_action | 新規検出は引用先の再同定（現行要件行への置換、または履歴注記化・削除）。旧4桁番号帯（`REQ-0136-029` 等、F-04）は本ルールの検出対象外である（0141 未満の v2 歴史帯） |
 | last_verified | 2026-08-22 |
 
 ## 検査項目

@@ -56,7 +56,7 @@ backlog-review が扱うのは backlog 自体の処置（RU 化、docs/knowledge
 
 - 実行前同期（`git pull --ff-only`）
 - 成果物検出（引数有無切り替え（引数あり: 指定ファイルのみ / 引数なし: `promoted/` 全件））
-- 成果物読込、分析 + 暫定分類付与（`agentdev-workflow-backlog-auto` 参照）。暫定分類は `docs/designs/foundations/document-model.md` の文書7分類モデルを参照して付与し、RU frontmatter `tentative_classification` に記録する（暫定分類契約は REQ-008）。`tentative_classification` の許容値、7値以外入力時、フィールド欠落時の取り扱いは REQ-008 および後述「tentative_classification フィールド仕様」に定める。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本コマンドが確定しない
+- 成果物読込、分析 + 暫定分類付与（`agentdev-workflow-backlog-auto` 参照）。暫定分類は `docs/designs/foundations/document-model.md` の文書7分類モデルを参照して付与し、RU frontmatter `tentative_classification` に記録する（暫定分類契約は REQ-008）。`tentative_classification` の許容値、7値以外入力時、フィールド欠落時の取り扱いは REQ-008 および後述「tentative_classification フィールド仕様」に定める。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本 workflow が確定しない
 - 統合分割判定 + depends_on 依存解決 + ユーザー承認（判断の確定、REQ-003-003）（`agentdev-workflow-backlog-auto` 参照）
 - 矛盾検出（矛盾検出時のみ追加判断を求める（REQ-003-009））。矛盾なしの場合、統合、分割判定承認を RU 生成承認として扱い、単一承認で処理する。自動解決しない
 - RU 生成（採用済み成果物の単純コピー（パススルー）は禁止（REQ-008））
@@ -182,7 +182,7 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 
 ## See Also
 
-- [intake-promote.md](../../intake-promote.md), [learning-promote.md](../../learning-promote.md), [disposition-stage.md](../../inspect-docs/references/disposition-stage.md)（前段コマンド）
+- [intake-promote.md](../../intake-promote.md), [learning-promote.md](../../learning-promote.md), [disposition-stage.md](../../inspect-docs/references/disposition-stage.md)（前段 workflow）
 - [req-define.md](../../req-define.md)（後続コマンド（RU を入力として要件定義））
 - `agentdev-workflow-backlog-auto` skill（workflow 実装本体）
 - `backlog-integration` Design（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）

@@ -124,8 +124,8 @@ updated: "2026-11-18"
 
 ## See Also
 
-- [inspect-docs.md](../../inspect-docs.md), [skill-structure-diagnostics.md](skill-structure-diagnostics.md)（前段コマンド（検出事項生成））
-- [review-stage.md](../../backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
+- [inspect-docs.md](../../inspect-docs.md), [skill-structure-diagnostics.md](skill-structure-diagnostics.md)（前段 workflow（検出事項生成））
+- [review-stage.md](../../backlog-auto/references/review-stage.md)（後続 workflow（RU 生成））
 - `agentdev-workflow-inspect-docs` skill（workflow 実装本体（STEP 構成、resume protocol））
 - REQ-036（inspect-promote / 検出事項分類、昇格）
 - REQ-001（inspect-promote 自動 promote（REQ-001-016））
@@ -185,7 +185,7 @@ review 呼出 Step は review 対象（手動分類対象の検出事項、暫�
 
 呼出結果の取扱い:
 
-- accepted finding は本コマンドの責務で暫定分類結果へ反映する（REQ-014-006）。adversarial-review 自身は反映を行わない（REQ-014-004）
+- accepted finding は本 workflow の責務で暫定分類結果へ反映する（REQ-014-006）。adversarial-review 自身は反映を行わない（REQ-014-004）
 - finding 反映で暫定分類の意味内容が変更された場合、検出事項分類へ戻し再分類する。再 review 条件と停止条件4点は共通配布 Skill `agentdev-adversarial-review` に従う（REQ-014-007/008）
 - unresolved な本質的争点が残る場合、HITL 確定へ進まず、ユーザー判断事項として停止する（REQ-014-009）。ただし adversarial-review 自体を恒久的な統制ゲートとしない
 - 呼出失敗時は silent skip を禁止し、利用不能を報告した上で HITL 確定の従来フローを維持する（REQ-014-010）

@@ -176,7 +176,7 @@ case-open が使用する検査ツール（[integrity-contracts.md](../integrity
 ## See Also
 
 - [req-define.md](req-define.md)（前段コマンド）
-- [case-ready.md](case-ready.md)（後続コマンド（Definition 受入と実行準備完了））
+- [case-ready.md](case-ready.md)（後続段階（Definition 受入と実行準備完了））
 - [case-revise.md](case-revise.md)（Definition 変更の例外経路）
 - `agentdev-workflow-case-open` skill（workflow 実装本体（STEP 構成、resume protocol））
 - `agentdev-issue-management` skill（Issue 操作、テンプレート充足）
