@@ -1,7 +1,7 @@
 ---
 draft_type: req_draft
 topic_slug: design-ownership-single-source-repair
-status: draft
+status: saved
 created_at: 2026-12-29T11:56:00+09:00
 source_rus: [RU-0363]
 ---
@@ -10,10 +10,10 @@ source_rus: [RU-0363]
 # draft-data
 
 ```yaml
-# RU-0363（Design の所有・単一原本・文書構造基準の修復）の要件ドラフト下書き。
-# status は draft（利用者判断 Q1・Q2 が未解決のため saved へ進まない）。回答で変わり得る項目は AG-007 の受理基準、
-# ACT-DESIGN-015〜019 の受理基準と対象集合、Q2-1 の回答で追加する ACT-DESIGN-020（document-model.md の基準明確化）、
-# およびこれらに対応する OU-009〜014・TS-007・TS-008・RD-006・case_open_hints である。stop_reasons に記載する。
+# RU-0363（Design の所有・単一原本・文書構造基準の修復）の要件ドラフト。
+# status は saved（利用者判断 Q1・Q2 の回答を反映して確定。合意項目 8 件・Design 編集 20 件〔行編集 15 件、分割・簡約化 5 件〕・実行単位 14 件）。
+# 回答は Q1=1a（RU が指名する 5 ファイルのみ）、Q2-1=2-1a（20 KB は目安）、Q2-2=1024 B（20 KB = 20480 B）、
+# Q2-3=2-3a（INDEX.md にも同じ数値を適用）であり、根拠は AG-007・AG-008 に記録する。回答により ACT-DESIGN-020（document-model.md:245 の基準明確化）を追加した。
 # AG-008（分割基準は references/ 分離済みの文書の本体にも適用される）は既存の合意（DEC-072:14・:19、REQ-125-011）から
 # 確定した解釈であり、質問ではない。
 # それ以外の合意項目（AG-001〜AG-006、ACT-DESIGN-001〜014）は、既存の契約（POL-epic-tracking-single-writer、DEC-039、
@@ -24,7 +24,7 @@ source_rus: [RU-0363]
 # 本ドラフトは RU の切り出しを行わず、配布物の振る舞いを変える改善を要件としないため agentdev_handoff は記録しない。
 work_type: docs_chore
 
-# 対象 Design 14 ファイル（行編集 8 ファイル 14 編集、分割・簡約化 5 ファイル、基準明確化 1 ファイル〔Q2-1 待ち〕）のため large。
+# 対象 Design 14 ファイル（行編集 9 ファイル 15 編集、分割・簡約化 5 ファイル）のため large。
 scale: large
 
 summary: >-
@@ -43,44 +43,17 @@ summary: >-
   DESIGN-18 は 20 KB 超の 5 ファイル（custom-tool-contracts、distribution-boundary、install-script-usability、
   multi-host-canonical-model、INDEX.md）を references/ 分割または簡約化の対象とし、対応宣言・相対リンク・sidecar パスの
   不変条件を課す。分割基準は references/ 分離済みの文書の本体にも適用されると確定した（AG-008。DEC-072 の丸読み抑制の意図）。
-  対象を RU 指名の 5 ファイルに限定するか 20 KB 超の全 16 件に広げるか（Q1）と、20 KB の位置づけ（目安か必須か）・単位・
-  INDEX.md への適用（Q2）を利用者判断待ちとして保持する。
+  対象は RU 指名の 5 ファイルに限定し、20 KB は目安（20480 B、1024 B 単位）であって INDEX.md にも同じ数値を適用する。
+  20 KB が目安であり本体のバイト数で判定する旨を document-model.md:245 へ明記する（ACT-DESIGN-020）。
   重要変更（Design の所有・担当の付け替え、単一書き手契約への整合、5 ファイルの分割方針）は、ドラフトの確定保存（review 反映後の
   保存と git コミット）より前に利用者へ通知した。
 
 auto_gate:
-  auto_ready: false
-  unresolved_questions:
-    - |-
-      Q1 DESIGN-18 の対象範囲。RU は 5 ファイルを指名するが、docs/designs 配下の UTF-8 バイト数が 20 KB を超える Design 文書はほかに 11 ファイルある。
-      事実（現行 main f4bd421da の実測）: RU 指名 5 ファイルは custom-tool-contracts.md 41127 B、distribution-boundary.md 38979 B、INDEX.md 29673 B、install-script-usability.md 24486 B、multi-host-canonical-model.md 21754 B。
-      20480 B 基準の超過はほかに workflow-skill-model.md 36098 B、case-auto.md 35826 B、case-run.md 33323 B、case-close.md 28127 B、req-define.md 28109 B、case-ready.md 27972 B、case-auto/references/parallel-orchestration.md 27715 B、local-case-file.md 23951 B、rule-ownership.md 20903 B、skills/agentdev-traceability.md 20820 B、case-close/references/close-procedures.md 20573 B の 11 件（計 16 件）。
-      20000 B 基準ではさらに integrity/targeted-docs-guard-implementation.md 20218 B が加わる（計 17 件）。なお case-run.md と case-auto.md は 250 行を超え（268 行・276 行）、command Design の総行数 250 行以内の規定（quality-specs.md:28-29）の対象でもある。11 件のうち case-run.md・case-auto.md・rule-ownership.md・agentdev-traceability.md は本 RU が行編集するファイルでもある。
-      選択肢:
-        1a RU 指名の 5 ファイルのみを本 RU の対象とし、残る 11 ファイルは本ドラフトに含めない【推奨】。RU の統合理由は所有・単一原本の修復と文書構造基準の修復を同一バッチとして扱うことであり、5 ファイルで基準の適用例が揃う。残る 11 件は後続の inspect 診断または別 RU で扱い、Q2 で基準が明確になってから対象を確定できる。ACT-DESIGN-015〜019 はそのまま確定する。
-        1b 20 KB 超の全 16 件を本 RU に含める。ACT を 11 ファイル分追加し、OU を 11 件追加する。command Design 5 件は 250 行規則との同時対応になり、本 RU が行編集する 4 ファイルは同一 Definition 変更での編集と分割が重なり、RU-0364 が編集する case-run.md・case-auto.md の別行との同一 Definition 変更が増える。
-        1c RU 指名の 5 ファイルで本 RU を進め、残る 11 ファイルを別 RU として切り出す。切り出し先は Design 文書の分割であり配布物の改善ではないため agentdev_handoff は付与しない。
-    - |-
-      Q2 DESIGN-18 の基準の明確化。document-model.md:245「20 KB を超える大型設計文書は単一トピック単位の references/ サブファイル等へ分割し、探索入口となる索引は軽量な INDEX.md へ統一する」。RU が指摘する「等」の解釈（references 分離済みでも本体が超過する場合の適用）は既存の合意から確定した（AG-008。DEC-072:14 の丸読み抑制の意図と :19 の決定。RU 指名の 5 ファイルはいずれも自身の references/ サブファイルを持たないため、5 ファイルでは解釈の別肢が結果を変えない）。既存の合意から定まらない次の 3 点を利用者判断に委ねる。回答により AG-007 の受理基準、ACT-DESIGN-015〜020、OU-009〜014、TS-007・TS-008、RD-006 を更新する。
-      2-1 20 KB の位置づけ。
-        2-1a 目安とする【推奨】。Decision の変更は不要。ACT-DESIGN-020 として document-model.md:245 に、20 KB が目安であり、成立条件は単一トピック単位の構成と索引経由の部分参照（REQ-125-011）である旨と、本体（親ファイル）のバイト数で判定し references/ 分離済みでも本体が超える場合はさらに分割する旨（AG-008）を明記する。根拠: REQ-128-003 は統合先として「20 KB を超える統合先」を容認し（REQ-128.md:20）、Design 文書のバイト数・行数の上限の設定とそれを検証する恒久テスト・検査器の追加は REQ-128 の対象外である（REQ-128.md:27、DEC-080 の準用の利用者承認）。
-        2-1b 数値基準を廃止する。DEC-072:19 の修正を伴う Decision 変更（ACT-DEC の新設）と document-model.md:245 の書き換えが必要で、承認手続きを要する。
-        2-1c 20 KB を上限とする。新規の恒久検査を要し、Design 文書のバイト数・行数の上限設定とそれを検証する恒久テスト・検査器の追加が REQ-128 の対象外であること（REQ-128.md:27、DEC-080 の準用の利用者承認）に抵触する。なお Design 文書には 250 行以内の数値規則（quality-specs.md:28-29）が既に存在し、Design の数値上限が一律に禁じられているわけではない。
-      2-2 単位。KB を 1024 B（20 KB = 20480 B）とするか 1000 B（20000 B）とするか。【推奨】1024 B。差分は targeted-docs-guard-implementation.md 20218 B の 1 件。
-      2-3 INDEX.md への数値の適用。INDEX.md は索引であり設計文書でないが（DEC-072:18 は「軽量な INDEX.md」のみを規定）、DEC-072:14 は旧索引（30KB 超の README.md）の丸読みも同じ問題として挙げる。
-        2-3a INDEX.md にも 20 KB（Q2-2 で確定した単位）を適用する【推奨】。ACT-DESIGN-019 の受理基準は「各 Design 行の登録内容（Design パス、status、タイトル、責務の概要）と :54-57 の規定を保ちつつ 20480 B 以下であること」となる。
-        2-3b 数値を適用せず簡約化のみを求める。ACT-DESIGN-019 の受理基準は「各 Design 行が Design パス、status、タイトル、責務の概要と references/ の言及のみを持ち、責務概要と備考欄が :52 の登録内容を超える記述を含まないこと」となる（バイト数の受理基準なし）。
-  unresolved_conflicts:
-    - |-
-      C-02 docs/designs/INDEX.md の軽量化（ACT-DESIGN-019、OU-014）は RU-0364（INDEX 行指定の是正: DESIGN-16 :164、DESIGN-17 :24・:170、DESIGN-22 :221-223）の INDEX.md 変更の完了を待つ外部依存を残す。完了の確認条件と case-open 起動時点で未完了の場合の処理は stop_reasons に記載する。
+  auto_ready: true
+  unresolved_questions: []
+  unresolved_conflicts: []
   out_of_repo_operations: []
-  stop_reasons:
-    - |-
-      Q1（対象範囲）の回答を得るまで ACT-DESIGN-015〜019 の対象集合を確定しない。1a の場合は ACT-DESIGN-015〜019 がそのまま確定し、1b の場合は 11 ファイル分の ACT・OU を追加する。推奨は 1a。
-    - |-
-      Q2（20 KB の位置づけ・単位・INDEX.md への適用）の回答を得るまで AG-007 の受理基準と ACT-DESIGN-015〜019 の受理基準を確定せず、ACT-DESIGN-020（document-model.md:245 の明記。AG-008 の解釈と Q2-1 の回答から文言を確定する）を作成しない。Q2-1 で 2-1a の場合は ACT-DESIGN-020 を追加して OU-009 を確定する。利用者が document-model.md への明記を不要と判断する場合は ACT-DESIGN-020 を作成せず OU-009 を削除し、OU-010〜014 の depends_on と wave_hints から OU-009 を除く。Q2-1 で 2-1b または 2-1c の場合は Decision または恒久検査の変更を伴うため、AG-008 と ACT-DESIGN-015〜019 の受理基準を回答に沿って再検討する。Q2-3 で 2-3b の場合は ACT-DESIGN-019 から数値基準を除く。回答後に更新する項目は AG-007・ACT-DESIGN-015〜020・RD-006・TS-007・TS-008・OU-009〜014・case_open_hints である。
-    - |-
-      OU-014（INDEX.md の軽量化）は RU-0364 の INDEX.md 変更の完了後に行う。完了の確認条件は .agentdev/backlog/req-units/RU-0364.md が存在しないことである（RU は case-ready 成功後に削除される）。case-open 起動時点で RU-0364.md が残存する場合は ACT-DESIGN-019 と OU-014 を本 Case から外し、RU-0364 の完了後に監督が別 RU として切り出す。
+  stop_reasons: []
 
 agreed_items:
   - id: AG-001
@@ -123,7 +96,7 @@ agreed_items:
       REQ 識別子の変化: integrity-contracts.md から旧世代参照「v2:REQ-0140」が 1 件減る（対応宣言ではない）。対応宣言の集合は変わらない。
   - id: AG-007
     content: |-
-      docs/designs/foundations/document-model.md「大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）」節（:245）の分割基準に従い、RU が指名する次の 5 ファイルを対象とする（バイト数は現行 main f4bd421da の UTF-8 実測）。RU 指名以外の 20 KB 超ファイルは Q1 の回答まで含めない。
+      docs/designs/foundations/document-model.md「大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）」節（:245）の分割基準に従い、RU が指名する次の 5 ファイルを対象とする（バイト数は現行 main f4bd421da の UTF-8 実測）。RU 指名以外の 20 KB 超ファイルは対象に含めない。
       - docs/designs/responsibilities/custom-tool-contracts.md（41127 B、ADF-COVERS 9 行）
       - docs/designs/integrity/distribution-boundary.md（38979 B、ADF-COVERS 7 行）
       - docs/designs/local/install-script-usability.md（24486 B、ADF-COVERS 5 行）
@@ -132,12 +105,14 @@ agreed_items:
       いずれも自身の references/ サブファイルを持たない（docs/designs/**/references/ 配下に親をこれらのファイルとする親コメントはない）。
       各 Design 文書（INDEX.md を除く 4 ファイル）は、本文を単一トピック単位の references/ サブファイル（docs/designs/<domain>/references/<topic>.md。基盤ドメインの references/ は document-model.md:68 の規定による。local/references/ は未設置のため新設する）へ分離し、本体を要求・契約の骨格へ縮小する。新設 references/ ファイルは frontmatter（title / status / created / updated。status は分離元の Design と同一の値）と親 Design への親コメントを持つ（docs/designs/commands/case-run/references/traceability-usage.md:1-8 の慣行。references/ 配下は IR-070 の Design frontmatter 検査の対象外〔IR-070-design-frontmatter-required-keys.md:19・:45〕であるため、frontmatter は本変更の要件として課す）。INDEX.md の親 Design 行の備考欄で言及し独立行として登録しない（INDEX.md:57）。INDEX.md は索引であり references/ 分割の対象外とし、各 Design 行の責務概要・備考欄の簡約化によって軽量化する（INDEX.md:52 の登録内容〔Design パス、status、タイトル、責務の概要〕と :54-57 の docs-check 突合・references/ 規定は維持する）。INDEX.md の軽量化は RU-0364 の INDEX.md 変更の完了後に行う（CR-002）。
       不変条件（全 5 ファイル共通）: (a) 分離の前後で、対象 Design とその references/ 配下の文書群が宣言する要件行と役割の対応の集合に減少がないこと（REQ-128-004。統合・削除した文書の宣言はその設計記述の現存先が引き継ぐ）。(b) docs/designs 配下の相対リンクが解決すること（REQ-127-001）。分離で移動した節への参照を現行の所在へ付け替えること（REQ-128-005）。(c) 分離を機に設計記述の意味を変えないこと（REQ-127-003 の準用。本文の削除・要約・書き換えを行わない）。(d) sidecar（traceability/*.yaml）が参照する親 Design のパスを変えないこと。(e) 全量整合性検査（docs-check、トレーサビリティ check）の検出結果に変更起因の増分がないこと。トレーサビリティ check の基準点（main f4bd421da、`bun src/check.ts --root <repo>`）は pass 10 / fail 2、missing-implementation 36 件、missing-verification 27 件である。
-      受理基準: 4 ファイルの本体（親ファイル）の UTF-8 バイト数が 20 KB 以下であること（Q2-1 で 20 KB が目安である場合も、目安は分割の発火条件であり本 RU の受理基準は対象ファイルの超過を解消することである。Q2-1 で数値基準を廃止する場合はバイト数の基準を除き、単一トピック単位の構成と索引経由の部分参照〔REQ-125-011〕を判定する。単位は Q2-2 で確定）。INDEX.md は Q2-3=2-3a の場合は同じ数値基準、2-3b の場合は「各 Design 行が Design パス、status、タイトル、責務の概要と references/ の言及のみを持ち、責務概要と備考欄が :52 の登録内容を超える記述を含まないこと」。Q1=1b の場合は対象ファイルを追加する。
+      受理基準: 4 ファイルの本体（親ファイル）と INDEX.md の UTF-8 バイト数が 20480 B 以下であること（20 KB = 20480 B、1024 B 単位）。20 KB は目安であり、目安は分割の発火条件であって本 RU の受理基準は対象ファイルの超過を解消することである。INDEX.md は各 Design 行の登録内容（Design パス、status、タイトル、責務の概要）と :54-57 の規定を保つこと。
+      監督判断の記録: 対象範囲は RU が指名する 5 ファイルのみとする（Q1=1a）。RU が定めた範囲を変えないため。全 16 件への拡張は RU-0364 と編集が重なり、command Design の 250 行の規則にも同時に対応する必要がある。残る 11 件（workflow-skill-model.md 36098 B、case-auto.md 35826 B、case-run.md 33323 B、case-close.md 28127 B、req-define.md 28109 B、case-ready.md 27972 B、case-auto/references/parallel-orchestration.md 27715 B、local-case-file.md 23951 B、rule-ownership.md 20903 B、skills/agentdev-traceability.md 20820 B、case-close/references/close-procedures.md 20573 B）は基準が明確になってから別の RU で扱う。単位は 1024 B とする（Q2-2）。2 案の差は 1 ファイル（integrity/targeted-docs-guard-implementation.md 20218 B）だけであり、1024 B は既存の合意を変えない解釈である。INDEX.md にも同じ数値を適用する（Q2-3=2-3a）。同じ文書群で数値を統一し、判断を分けないため。いずれも対象範囲の変更、仕様の変更、新しい Decision の採用を伴わないため利用者への確認は不要とする。
   - id: AG-008
     content: |-
       document-model.md:245 の分割基準は、references/ サブファイルを既に持つ Design 文書の本体（親ファイル）が 20 KB を超える場合にも適用される。基準は丸読みの対象となる本体の UTF-8 バイト数について判定し、references/ 配下への分離済みであることは適用の免除にならない。
       根拠: 当該基準を採用した DEC-072 は「20KB 超の大型設計文書や 30KB 超の README.md の丸読み」がトークン消費の支配的要因であることを問題として挙げ（DEC-072:14）、決定 2 で「大型設計文書は単一トピック単位の references/ サブファイル等へ分割し」と定めた（DEC-072:19）。丸読みされるのは本体であるため、references/ 分離済みでも本体が 20 KB を超えるなら同じ問題が残る。REQ-125-011（大型設計文書は単一トピック単位へ分割し、索引経由で必要部分のみ参照できる構造とすること）も同じ構造を要求する。RU 指名の 5 ファイルはいずれも自身の references/ サブファイルを持たないため、5 ファイルではこの解釈の別肢が結果を変えない。
-      この解釈を document-model.md:245 に明記する編集（ACT-DESIGN-020）は、20 KB の位置づけ（Q2-1）の回答とともに文言を確定する。利用者が document-model.md への明記を不要と判断する場合は document-model.md を変更しない。
+      この解釈と 20 KB の位置づけ（目安）を document-model.md:245 に明記する（ACT-DESIGN-020）。20 KB は 20480 B（1024 B 単位）であり、INDEX.md にも同じ目安を適用する。
+      監督判断の記録: 20 KB は目安とする（Q2-1=2-1a）。目安は Decision の変更が不要であるため。数値基準の廃止は DEC-072 の変更を要し、上限は常に実行する検査の新設となり REQ-128.md:27 の対象外に触れる。仕様の変更と新しい Decision の採用を伴わないため利用者への確認は不要とする。
 
 artifact_actions:
   - id: ACT-DESIGN-001
@@ -373,7 +348,7 @@ artifact_actions:
     target_area: "# Custom Tool 操作契約"
     source_items: ["AG-007"]
     content: |-
-      本体（41127 B）を単一トピック単位の references/ サブファイル（docs/designs/responsibilities/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（操作契約の構成要素 / 対象操作の境界（初期セット）と配下の issue_close の終了前提・pr_merge の一時的失敗の扱い・本文のファイル入出力と sha256 照合・Comment 操作の本文ファイル入出力 / ローカル版実装差し替え / 迂回防止 / v4 adapter 経由の harness 接続と配下の Codex・Antigravity の GitHub 接続）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下〔Q2-1・Q2-2 で確定〕）に従う。9 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
+      本体（41127 B）を単一トピック単位の references/ サブファイル（docs/designs/responsibilities/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（操作契約の構成要素 / 対象操作の境界（初期セット）と配下の issue_close の終了前提・pr_merge の一時的失敗の扱い・本文のファイル入出力と sha256 照合・Comment 操作の本文ファイル入出力 / ローカル版実装差し替え / 迂回防止 / v4 adapter 経由の harness 接続と配下の Codex・Antigravity の GitHub 接続）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下）に従う。9 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
   - id: ACT-DESIGN-016
     artifact: design
     operation: update
@@ -385,7 +360,7 @@ artifact_actions:
     target_area: "# 配布依存境界 Design"
     source_items: ["AG-007"]
     content: |-
-      本体（38979 B）を単一トピック単位の references/ サブファイル（docs/designs/integrity/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（producer と distribution の意味モデル / 配布テキスト成果物の対象モデル / 配布物本文の記述規則 / 候補抽出から決定までのパイプライン / generic と template 許容 / baseline 運用の撤廃と residual 参照の処遇区分 / 共有 detector の契約 / 検査エラーの意味 / projection の分離と配下の自己ホスト投影対称性検査 / 最終 gate の契約 / 公開前検査 / 安定実装契約 / 配布物依存スキルの src 昇格と配下の昇格基準・現行の境界 / repo-local Plugin の配布除外と自己ホスト投影 / 関連 Design と実装詳細の帰属）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下〔Q2-1・Q2-2 で確定〕）に従う。7 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
+      本体（38979 B）を単一トピック単位の references/ サブファイル（docs/designs/integrity/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（producer と distribution の意味モデル / 配布テキスト成果物の対象モデル / 配布物本文の記述規則 / 候補抽出から決定までのパイプライン / generic と template 許容 / baseline 運用の撤廃と residual 参照の処遇区分 / 共有 detector の契約 / 検査エラーの意味 / projection の分離と配下の自己ホスト投影対称性検査 / 最終 gate の契約 / 公開前検査 / 安定実装契約 / 配布物依存スキルの src 昇格と配下の昇格基準・現行の境界 / repo-local Plugin の配布除外と自己ホスト投影 / 関連 Design と実装詳細の帰属）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下）に従う。7 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
   - id: ACT-DESIGN-017
     artifact: design
     operation: update
@@ -397,7 +372,7 @@ artifact_actions:
     target_area: "# 導入スクリプトの使いやすさ詳細"
     source_items: ["AG-007"]
     content: |-
-      本体（24486 B）を単一トピック単位の references/ サブファイル（docs/designs/local/references/<topic>.md。local/references/ は未設置のため新設する）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（対話ウィザードと配下の scripts/install.ps1・チェックアウト未検出時のエラーメッセージ・scripts/self-sync.ps1・Codex・Antigravity の選択 / dry-run/check/apply の技術的差と配下の stale 管理投影物の廃止時クリーンアップと同期完了条件・ジャンクション状態の判定と自己修復 / install.ps1 -Mode check の検査カタログと配下の機械工程 script の実行時前提の導入時検証 / cwd 安全化と配下の停止条件・停止メッセージ形式・誤実行防止の案内メッセージ / -LocalMode の判断基準 / 上級者向けオプションと配下 / #Requires と comment-based help の両立と配下の課題・両立仕様・根拠・検証方法 / 適用範囲 / v4 adapter 境界への接続）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下〔Q2-1・Q2-2 で確定〕）に従う。5 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
+      本体（24486 B）を単一トピック単位の references/ サブファイル（docs/designs/local/references/<topic>.md。local/references/ は未設置のため新設する）へ分離し、本体を要求・契約の骨格へ縮小する。分離候補の単位は現行の節構成（対話ウィザードと配下の scripts/install.ps1・チェックアウト未検出時のエラーメッセージ・scripts/self-sync.ps1・Codex・Antigravity の選択 / dry-run/check/apply の技術的差と配下の stale 管理投影物の廃止時クリーンアップと同期完了条件・ジャンクション状態の判定と自己修復 / install.ps1 -Mode check の検査カタログと配下の機械工程 script の実行時前提の導入時検証 / cwd 安全化と配下の停止条件・停止メッセージ形式・誤実行防止の案内メッセージ / -LocalMode の判断基準 / 上級者向けオプションと配下 / #Requires と comment-based help の両立と配下の課題・両立仕様・根拠・検証方法 / 適用範囲 / v4 adapter 境界への接続）から実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下）に従う。5 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
   - id: ACT-DESIGN-018
     artifact: design
     operation: update
@@ -409,7 +384,7 @@ artifact_actions:
     target_area: "# マルチホスト原本モデル（共通原本とホスト別接続の分離）"
     source_items: ["AG-007"]
     content: |-
-      本体（21754 B）を単一トピック単位の references/ サブファイル（docs/designs/foundations/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。超過分は 1274 B であるため、ホスト別接続の詳細（Codex・Antigravity の配布接続、バックエンド×ホスト接続構成と配下の Codex・Antigravity の GitHub 接続と保証範囲、Command 対応表）のいずれかを分離すれば足りる見込みであるが、分離単位は実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下〔Q2-1・Q2-2 で確定〕）に従う。4 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
+      本体（21754 B）を単一トピック単位の references/ サブファイル（docs/designs/foundations/references/<topic>.md）へ分離し、本体を要求・契約の骨格へ縮小する。超過分は 1274 B であるため、ホスト別接続の詳細（Codex・Antigravity の配布接続、バックエンド×ホスト接続構成と配下の Codex・Antigravity の GitHub 接続と保証範囲、Command 対応表）のいずれかを分離すれば足りる見込みであるが、分離単位は実施者が決める。トピック境界の決定を除き、AG-007 の不変条件 (a)〜(e) と受理基準（本体 20480 B 以下）に従う。4 行の ADF-COVERS 宣言は、宣言が対応する設計記述の移動先へ移し、文書群全体で対応の集合を保つ。
   - id: ACT-DESIGN-019
     artifact: design
     operation: update
@@ -417,7 +392,23 @@ artifact_actions:
     target_area: "# Design インデックス"
     source_items: ["AG-007"]
     content: |-
-      INDEX.md（29673 B）は索引であり references/ 分割の対象外とする。各 Design 行の責務概要・備考欄を簡約化して軽量化する。Design パス（相対リンク）、status、タイトル、責務の概要の登録内容（:52）、docs-check の Design 突合（:54-56）、references/ の Design を親 Design 行の備考欄で言及する規定（:57）は維持する。ACT-DESIGN-015〜018 で新設する references/ ファイルの言及を親 Design 行の備考欄へ反映してから行う。RU-0364 の INDEX.md 変更（行指定の是正）の完了後に行う（CR-002）。受理基準は AG-007 と同一（Q2-3=2-3a の場合は 20480 B 以下〔Q2-1・Q2-2 で確定〕、2-3b の場合は登録内容のみを持つ簡約化）。
+      INDEX.md（29673 B）は索引であり references/ 分割の対象外とする。各 Design 行の責務概要・備考欄を簡約化して軽量化する。Design パス（相対リンク）、status、タイトル、責務の概要の登録内容（:52）、docs-check の Design 突合（:54-56）、references/ の Design を親 Design 行の備考欄で言及する規定（:57）は維持する。ACT-DESIGN-015〜018 で新設する references/ ファイルの言及を親 Design 行の備考欄へ反映してから行う。RU-0364 の INDEX.md 変更（行指定の是正）の完了後に行う（CR-002）。受理基準は AG-007 と同一（20480 B 以下。INDEX.md にも同じ数値を適用する）。各 Design 行の登録内容と :54-57 の規定は保つこと。
+  - id: ACT-DESIGN-020
+    artifact: design
+    operation: update
+    target_design:
+      operation: update
+      domain: foundations
+      slug: document-model
+    target: docs/designs/foundations/document-model.md
+    target_area: "## 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）"
+    source_items: ["AG-008"]
+    oldText: |-
+      20 KB を超える大型設計文書は単一トピック単位の `references/` サブファイル等へ分割し、探索入口となる索引は軽量な `INDEX.md` へ統一する。
+    newText: |-
+      20 KB（20480 B）を超える大型設計文書は単一トピック単位の `references/` サブファイル等へ分割し、探索入口となる索引は軽量な `INDEX.md` へ統一する。20 KB は目安であり、成立条件は単一トピック単位の構成と、索引経由で必要部分のみを参照できる構造である。判定は本体（親ファイル）の UTF-8 バイト数について行い、`references/` サブファイルを既に持つ文書でも本体が 20 KB を超える場合はさらに分割する。`INDEX.md` にも同じ目安を適用する。
+    content: |-
+      「大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）」節の本文（現行 :245）へ、20 KB の単位（20480 B）、20 KB が目安であり成立条件は単一トピック単位の構成と索引経由の部分参照である旨、本体（親ファイル）の UTF-8 バイト数で判定し references/ 分離済みでも本体が超える場合はさらに分割する旨（AG-008）、INDEX.md にも同じ目安を適用する旨を明記する。既存文の前半（分割の方向と索引の統一）は変えない。REQ 識別子は追加しない（節名の REQ-125-011 は既存）。
 
 conflict_resolutions:
   - id: CR-001
@@ -429,10 +420,10 @@ conflict_resolutions:
     conflict: |-
       docs/designs/INDEX.md の編集は RU-0363（軽量化、全行の簡約化）と RU-0364（INDEX 行指定の是正: DESIGN-16 :164、DESIGN-17 :24・:170、DESIGN-22 :221-223）の両方が対象に挙げる。
     resolution: |-
-      本 RU の INDEX.md 軽量化（ACT-DESIGN-019、OU-014）は RU-0364 の INDEX.md 変更の完了後に行う。完了の確認条件は .agentdev/backlog/req-units/RU-0364.md が存在しないことである（RU は case-ready 成功後に削除される）。case-open 起動時点で RU-0364.md が残存する場合は ACT-DESIGN-019 と OU-014 を本 Case から外し、RU-0364 の完了後に監督が別 RU として切り出す。
+      本 RU の INDEX.md 軽量化（ACT-DESIGN-019、OU-014）は RU-0364 の INDEX.md 変更の完了後に行う。完了の確認条件は .agentdev/backlog/req-units/RU-0364.md が存在しないことである（RU は case-ready 成功後に削除される）。case-open 起動時点で RU-0364.md が残存する場合は ACT-DESIGN-019 と OU-014 を本 Case から外し、RU-0364 の完了後に監督が別 RU として切り出す。この順序規則により衝突は解消され、auto_gate の未解決衝突には残さない。
   - id: CR-003
     conflict: |-
-      docs/designs/commands/case-run.md（RU-0363 は :94、RU-0364 は別行）と docs/designs/foundations/document-model.md（RU-0363 は :245〔Q2-1 待ち〕、RU-0364 は :102・:172）は同一ファイルを編集対象とする。
+      docs/designs/commands/case-run.md（RU-0363 は :94、RU-0364 は別行）と docs/designs/foundations/document-model.md（RU-0363 は :245、RU-0364 は :102・:172）は同一ファイルを編集対象とする。
     resolution: |-
       対象行が重ならず、各編集の oldText は互いの変更部分を含まないため、両 RU は各自で進める。
   - id: CR-004
@@ -607,17 +598,17 @@ test_strategy:
   - id: TS-007
     target_item: AG-007
     verification: |-
-      各対象ファイルの UTF-8 バイト数を node で実測し、4 ファイルの本体と INDEX.md が受理基準（Q1・Q2 で確定した対象集合・数値・単位。Q1 の回答で対象ファイル数が変わる場合は従う）を満たすこと、INDEX.md が受理基準の簡約化の条件を満たすことを確認する。分離の前後で ADF-COVERS 宣言を収集し（「前」は main f4bd421da から git show で対象 5 ファイルを読み、「後」は作業ツリーの親 Design と references/ 配下の文書群を読む。集計は文書群ごとの要件行 ID と役割の多重集合）、前後で差分がないことを確認する。docs/designs/**/*.md のコード囲み外の Markdown 相対リンクを node 等で列挙し、解決しないリンクが 0 件であることを確認する（REQ-127-001 の検証と同一手法）。分離で移動した節名を git grep し、docs/designs 配下に残存する参照が 0 件であることを確認する。bun でトレーサビリティ check（`bun src/check.ts --root <repo>`、cwd src/common/skills/agentdev-traceability/scripts）と docs-check の全量実行を実行し、検出結果に変更起因の増分がないこと（基準点 pass 10 / fail 2、missing-implementation 36 件、missing-verification 27 件）を確認する。新設 references/ ファイルの frontmatter（title / status / created / updated。status は分離元と同一）と親コメント、INDEX.md の親 Design 行の備考欄での言及を確認する。git diff で traceability/*.yaml に差分がないことを確認する。
+      対象 5 ファイル（custom-tool-contracts.md、distribution-boundary.md、install-script-usability.md、multi-host-canonical-model.md、INDEX.md）の UTF-8 バイト数を node で実測し、4 ファイルの本体と INDEX.md が 20480 B 以下であること、INDEX.md の各 Design 行が登録内容（Design パス、status、タイトル、責務の概要）と :54-57 の規定を保つことを確認する。分離の前後で ADF-COVERS 宣言を収集し（「前」は main f4bd421da から git show で対象 5 ファイルを読み、「後」は作業ツリーの親 Design と references/ 配下の文書群を読む。集計は文書群ごとの要件行 ID と役割の多重集合）、前後で差分がないことを確認する。docs/designs/**/*.md のコード囲み外の Markdown 相対リンクを node 等で列挙し、解決しないリンクが 0 件であることを確認する（REQ-127-001 の検証と同一手法）。分離で移動した節名を git grep し、docs/designs 配下に残存する参照が 0 件であることを確認する。bun でトレーサビリティ check（`bun src/check.ts --root <repo>`、cwd src/common/skills/agentdev-traceability/scripts）と docs-check の全量実行を実行し、検出結果に変更起因の増分がないこと（基準点 pass 10 / fail 2、missing-implementation 36 件、missing-verification 27 件）を確認する。新設 references/ ファイルの frontmatter（title / status / created / updated。status は分離元と同一）と親コメント、INDEX.md の親 Design 行の備考欄での言及を確認する。git diff で traceability/*.yaml に差分がないことを確認する。
     pass_criteria: |-
-      4 ファイルの本体と INDEX.md が受理基準を満たすこと。文書群ごとの対応の多重集合に減少がないこと。トレーサビリティ check と docs-check に変更起因の増分がないこと。docs/designs 配下の相対リンクの解決しないものが 0 件であること。移動した節への残存参照が 0 件であること。sidecar に差分がないこと。
+      4 ファイルの本体と INDEX.md が 20480 B 以下であること。文書群ごとの対応の多重集合に減少がないこと。トレーサビリティ check と docs-check に変更起因の増分がないこと。docs/designs 配下の相対リンクの解決しないものが 0 件であること。移動した節への残存参照が 0 件であること。sidecar に差分がないこと。
       反例条件: 対応宣言が文書群全体で失われる。分離で本文の要約・削除により設計記述の意味が変わる。移動した節への参照が残る。INDEX.md から Design 行が失われ docs-check の突合で未登録が検出される。
   - id: TS-008
     target_item: AG-008
     verification: |-
-      ACT-DESIGN-015〜018 の受理基準が本体（親ファイル）の UTF-8 バイト数について判定されていることを TS-007 の実測結果で確認する。Q2-1 で ACT-DESIGN-020 を作成した場合は document-model.md「大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）」節が AG-008 の解釈（本体のバイト数で判定し、references/ 分離済みでも本体が超える場合はさらに分割する）を含み、ACT-DESIGN-020 の content と一致することを確認する。
+      ACT-DESIGN-015〜018 の受理基準が本体（親ファイル）の UTF-8 バイト数について判定されていることを TS-007 の実測結果で確認する。document-model.md「大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）」節の本文が ACT-DESIGN-020 の newText と逐語一致し、AG-008 の解釈（本体のバイト数で判定し、references/ 分離済みでも本体が超える場合はさらに分割する）と 20 KB が目安（20480 B）である旨を含むことを確認する。ACT-DESIGN-020 の oldText と一致する文が同節に残っていないことを git grep で確認する。
     pass_criteria: |-
-      受理基準の判定対象が本体であること。Q2-1 で変更が不要の場合は document-model.md に差分がないこと。
-      反例条件: Q2 の回答と異なる数値・単位で判定される。document-model.md の文言が AG-008 の解釈と矛盾する。
+      受理基準の判定対象が本体であること。document-model.md の該当節の本文が ACT-DESIGN-020 の newText と逐語一致すること。
+      反例条件: 20480 B 以外の数値・単位で判定される。document-model.md の文言が AG-008 の解釈と矛盾する。
 
 realization_actions: []
 
@@ -688,7 +679,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      RU 指名の 5 ファイルを references/ 分割または簡約化の対象とし、不変条件を定めた（AG-007、ACT-DESIGN-015〜019）。「等」の解釈は references/ 分離済みの文書の本体にも適用されると確定した（AG-008）。対象範囲（Q1）と 20 KB の位置づけ・単位・INDEX.md への適用（Q2）は auto_gate の未解決質問として保持し、回答後に AG-007・ACT-DESIGN-015〜020・TS-007・TS-008 を更新する。
+      RU 指名の 5 ファイルを references/ 分割または簡約化の対象とし、不変条件と受理基準（4 ファイルの本体と INDEX.md が 20480 B 以下）を定めた（AG-007、ACT-DESIGN-015〜019）。「等」の解釈は references/ 分離済みの文書の本体にも適用されると確定し（AG-008）、20 KB が目安（20480 B、1024 B 単位）であって INDEX.md にも同じ目安を適用する旨を document-model.md:245 へ明記する（ACT-DESIGN-020）。RU 指名以外の 20 KB 超ファイル 11 件は別の RU で扱う。
     evidence:
       path: docs/designs/foundations/document-model.md
       section: 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）
@@ -1158,33 +1149,66 @@ assembly_evidence:
       added: 1
       removed: 1
     executed_at: "2026-12-29T03:28:09.955Z"
+  - action: "ACT-DESIGN-020"
+    target_file: "docs/designs/foundations/document-model.md"
+    target_content_sha256: "dd6fb71b16375f6dc59d91eb1c92a5e88f77ecd0cfadc602fd853ac685ddcaf4"
+    check_scope:
+      heading: "## 大型設計文書の分割と INDEX.md 探索入口（REQ-125-011）"
+      start_line: 243
+      end_line: 246
+    execution_conditions:
+      operation: "replace"
+      old_text_sha256: "53ae9fbeeaf3d19a9d5b5040a61540ca5d2aac817e4ae07ea532ae7999f78f1c"
+      new_text_sha256: "533b99ea77ba2ec5552482336cabff83366ad4e1722f2cf4484e8a49eef684e2"
+      expected_old_count: 1
+    checker:
+      name: "assemble-draft-section"
+      version: "0.3.0"
+      settings:
+        heading_match: "exact-after-normalization"
+        old_text_count_check: true
+    result_affecting_references:
+      heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan"
+      scan_scope: "target section only"
+    checks_summary:
+      pre:
+        count: 3
+        all_ok: true
+      post:
+        count: 3
+        all_ok: true
+    diff_compact:
+      changed_lines_count: 1
+      added: 1
+      removed: 1
+    executed_at: "2026-12-29T03:51:52.066Z"
 
 case_open_hints:
   epic_needed: true
   decomposition:
     - |-
-      ACT-DESIGN-001〜019 は Design 変更であり、case-ready が Definition PR へ適用する（Design 変更は Definition PR として先行。先行例 55af1c670 の wave_hints と同一）。行編集（ACT-DESIGN-001〜014）は oldText / newText から DefinitionEdit を組み立てる。分割・簡約化（ACT-DESIGN-015〜019）は oldText / newText を持たないため、設計 PR の作成時に content の不変条件と受理基準に従って本文を組み立てる。OU-001〜014 は Definition PR の merge 後に変更結果を test_strategy で検証する verify-only の実行単位とする（carrier commit は Definition PR に集約される。AGENTS.md の verify-only closure 規定に従い全量整合性チェックの実行結果を Issue コメントへ記録する）。
+      ACT-DESIGN-001〜020 は Design 変更であり、case-ready が Definition PR へ適用する（Design 変更は Definition PR として先行。先行例 55af1c670 の wave_hints と同一）。行編集（ACT-DESIGN-001〜014・020）は oldText / newText から DefinitionEdit を組み立てる。分割・簡約化（ACT-DESIGN-015〜019）は oldText / newText を持たないため、設計 PR の作成時に content の不変条件と受理基準に従って本文を組み立てる。OU-001〜014 は Definition PR の merge 後に変更結果を test_strategy で検証する verify-only の実行単位とする（carrier commit は Definition PR に集約される。AGENTS.md の verify-only closure 規定に従い全量整合性チェックの実行結果を Issue コメントへ記録する）。
     - |-
       OU-001〜OU-008 は Design 8 ファイルへの独立した行編集（14 編集、ACT-DESIGN-001〜014）で、変更対象ファイルの重なりはない。verify-only で変更対象が重ならないため同一 Wave で実行でき、case-open は 1 Issue に統合できる。oldText は oldText 転記規約（steps-draft.md:98）に従い行頭装飾を含まない部分文面（表行は Canonical REQ 列以降または「層」列以降のセル列、弾は弾頭記号を除く本文）で、各セクション内で一意である（assemble-draft-section の組立検査を全編集で通過。assembly_evidence 参照）。ACT-DESIGN-001 のみ行全体の削除のため行頭のインデントと行末の改行を含み、newText は空である。同一ファイル内の編集（ACT-DESIGN-002・003、004・005、006・007、008 と 009〜011、012・013）は互いに独立で適用順に依存しない。
     - |-
-      OU-009（document-model.md の基準明確化）は Q2-1 で 2-1a が選ばれた場合に発生する（ACT-DESIGN-020 として採番）。明記が不要と判断された場合は OU-009 を削除し、OU-010〜014 の depends_on と wave_hints から OU-009 を除く。
+      OU-009（document-model.md:245 の基準明確化）は ACT-DESIGN-020 の 1 編集であり Definition PR に含まれる。OU-010〜OU-013（references/ 分割）は同目安の明記後に進む順序とする。
     - |-
-      OU-010〜OU-013（4 ファイルの references/ 分割）は Q1・Q2 の回答後に受理基準が確定する。各 OU は Definition PR に含まれる新設 references/ ファイルと親 Design の ADF-COVERS 宣言の移動を検証する。Q1=1b の場合は 11 ファイル分の OU を追加する。
+      OU-010〜OU-013（4 ファイルの references/ 分割）の受理基準は本体が 20480 B 以下であることである。各 OU は Definition PR に含まれる新設 references/ ファイルと親 Design の ADF-COVERS 宣言の移動を検証する。
     - |-
       OU-014（INDEX.md の軽量化）は OU-010〜013 の完了後（新設 references/ の備考欄への言及を反映した後）かつ RU-0364 の INDEX.md 変更の完了後に行う。完了の確認条件は .agentdev/backlog/req-units/RU-0364.md が存在しないことである。case-open 起動時点で RU-0364.md が残存する場合は ACT-DESIGN-019 と OU-014 を本 Case から外し、RU-0364 の完了後に監督が別 RU として切り出す。
     - |-
-      停止理由（Q1・Q2）が解消されるまで case-open は起動しない。回答で ACT-DESIGN-015〜020・AG-007・RD-006・TS-007・TS-008・OU-009〜014 が変わる場合は当該項目のみを更新する。ACT-DESIGN-001〜014 は回答に依存しない。
+      停止理由はなく auto_ready は true。case-open は ACT-DESIGN-001〜014・020 を DefinitionEdit として適用できる。
   wave_hints:
     - |-
       Wave 1: OU-001〜OU-008（依存なし、8 ファイルの行編集の検証）。
     - |-
-      Wave 2: OU-009（Q2-1 で変更が発生する場合のみ）。
+      Wave 2: OU-009（document-model.md:245 の 1 編集の検証）。
     - |-
-      Wave 3: OU-010〜OU-013（OU-009 が存在する場合は OU-009 に依存。OU-009 が削除された場合は依存なし。Q1・Q2 の回答後に確定）。
+      Wave 3: OU-010〜OU-013（OU-009 に依存）。
     - |-
       Wave 4: OU-014（OU-010〜013 と RU-0364 の INDEX.md 変更の完了に依存）。
 ```
 
 # summary
 
-RU-0363（Design の所有・単一原本・文書構造基準の修復）の要件定義ドラフト。検出事項 6 件のうち 5 件（DESIGN-01/02/03/11/13）は既存の契約と実在する実装から一意に定まる Design の行編集 14 箇所（8 ファイル）として確定し、全編集が assemble-draft-section の組立検査を通過している。DESIGN-18（20 KB 分割基準）は RU 指名の 5 ファイルを対象とする分割・簡約化の方針と不変条件を定め、基準が references/ 分離済みの文書の本体にも適用されると確定した。対象範囲（Q1）と 20 KB の位置づけ・単位・INDEX.md への適用（Q2）を利用者判断待ちとして保持する。REQ・Decision の変更と src/ の変更はない。
+RU-0363（Design の所有・単一原本・文書構造基準の修復）の要件定義ドラフト。検出事項 6 件のうち 5 件（DESIGN-01/02/03/11/13）は既存の契約と実在する実装から一意に定まる Design の行編集 14 箇所（8 ファイル）として確定し、全編集が assemble-draft-section の組立検査を通過している。DESIGN-18（20 KB 分割基準）は RU 指名の 5 ファイルを対象とする分割・簡約化の方針と不変条件を定め、基準が references/ 分離済みの文書の本体にも適用されること、20 KB が目安（20480 B、1024 B 単位）であることを document-model.md へ明記する（ACT-DESIGN-020、組立検査通過）。INDEX.md にも同じ数値を適用し、RU 指名以外の 20 KB 超ファイルは別の RU で扱う。REQ・Decision の変更と src/ の変更はない。
