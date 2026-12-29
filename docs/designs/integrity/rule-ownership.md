@@ -39,8 +39,8 @@ req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 
 |---|--------|--------------|----------------|------|
 | 1 | Command frontmatter | REQ-002 (015, 044) | artifact-contracts.md | description 単一 |
 | 2 | Skill frontmatter | REQ-002 (012, 013) | artifact-contracts.md | name + description |
-| 3 | Command 行数上限 | REQ-002 (022-024) | quality-specs.md | 100 行目標、150 行上限、200 行以内 |
-| 4 | Skill 行数上限 | REQ-002 (037) | quality-specs.md | 200 行超で分割候補報告 |
+| 3 | Command 行数上限 | REQ-125 (015) | quality-specs.md | 配布コマンドの行数・UTF-8 バイト数の上限は設けない（コンテキスト予算は構造で維持する） |
+| 4 | Skill 行数上限 | REQ-125 (015) | quality-specs.md | SKILL.md と references/ の行数・UTF-8 バイト数の上限は設けない（コンテキスト予算は構造で維持する） |
 | 5 | Template 配置 | REQ-002 (005, 046) | artifact-contracts.md | command-local template 配置規約 |
 | 6 | Script 配置 | REQ-002 (006, 014) | artifact-contracts.md | skill scripts/ 配下 |
 | 7 | Namespace 予約 | REQ-002 (009, 056) | system.md | agentdev / agentdev-* 予約 |

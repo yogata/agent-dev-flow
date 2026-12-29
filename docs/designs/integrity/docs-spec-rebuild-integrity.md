@@ -25,7 +25,7 @@ REQ-002-006 / REQ-002-007 の検査観点の詳細を配置する。
 |-----|------|------------------------------|
 | 機械的検出 | `docs-check` + `検証エンジン cli.ts`（IR ルール） | 配布対象 Markdown 全件（REQ-131-001 の配布領域の Markdown。src 配下の tests 配下と tools の Local 実装を除く。src/common/skills 配下の repo-local の skill の Markdown を含む）について、frontmatter 許可フィールド、ID 一意性、リンク到達性等、IR ルールカタログ既定の決定論的検出に加え、構造と参照の整合性（括弧と引用符の開閉の対応、backtick パスと Markdown リンクの相対解決による実在、Design 名・節名、Skill 名、Skill 内文書の文書名・節名、Script ファイル名による参照の解決先の実在と一意性）を検出する |
 | 意味的診断 | inspect-* skills（inspect-docs / inspect-skills） | **配布物整合性検査の本体**。本 Design が定義する構文健全性（frontmatter 重複、見出し重複、Markdown 構文破損）、文意保持（壊れた括弧、壊れた参照表現、主語/目的語欠落文）、責務整合（command↔Design、command↔skill 責務説明照合、case-* 責務境界一致）を診断する。機械的検出へ移した観点（括弧と引用符の開閉の対応、参照先の実在と一意性）は保持しない（REQ-036-008） |
-| 査読時観点 | doc-writing skill | 文書品質の査読 |
+| 査読時観点 | 各リポジトリの textlint 運用（文章表層品質）＋ inspect 系診断（文意品質） | 文書品質の査読 |
 
 ### 境界の明文化
 

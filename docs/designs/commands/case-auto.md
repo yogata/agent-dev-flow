@@ -113,7 +113,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 ## 所有関係と委譲
 
 - public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、入出力契約と確認境界の実行時契約は Workflow Skill（`agentdev-workflow-case-auto`）が所有する。command 定義（`src/common/commands/agentdev/case-auto.md`）は入口・引数・委譲宣言の実行時投影である（DEC-076）。
-- workflow 実装本体（orchestration stage モデル、Wave 反復制御、停止理由の検出・分類適用・報告手順、reference 構成）は Workflow Skill（`agentdev-workflow-case-auto`）が所有し、本 Design はこれらを複製しない。停止理由分類の値域・定義・対応（実行結果状態、利用者判断の要否、再開入口）は本 Design「停止理由分類」節が単一原本として所有する。各工程の output_contract（工程別契約表）も Workflow Skill が所有する。
+- workflow 実装本体（orchestration stage モデル、Wave 反復制御、停止理由の検出・分類適用・報告手順、reference 構成）は Workflow Skill（`agentdev-workflow-case-auto`）が所有し、本 Design はこれらを複製しない。停止理由分類の値域・定義・対応（実行結果状態、利用者判断の要否、再開入口）の単一原本は references/parallel-orchestration.md「停止理由分類（REQ-034-015/108 拡張）」節であり、本 Design 本文と Workflow Skill は分類表を複製しない。Workflow Skill が名前で参照する本 Design「orchestration stage モデル・ドラフト間並列実行モデル・停止理由分類」節から同節を参照する。各工程の output_contract（工程別契約表）も Workflow Skill が所有する。
 - case-run（インライン実行）の workflow 実装本体は case-run の Workflow Skill（`agentdev-workflow-case-run`）が所有する（case-run は常に単一 Issue 実行。Wave 実行制御は case-auto stage 3 が所有するため epic-wave 実行契約は本 Design 側へ集約される）。
 - case-auto の Workflow Skill は公開 Workflow Skill であり、単独起動防止の soft guard を持たず直接起動できる。case-auto がインライン実行する case-run の Workflow Skill は単独起動防止の soft guard を維持し、Workflow Skill description の DO NOT USE FOR トリガーにより実効する。case-auto が case-run をインライン実行する場合も同一の Workflow Skill を正規情報源として読み込む。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
@@ -261,7 +261,7 @@ orchestration stage モデル、ドラフト間並列実行モデル（REQ-034-0
 
 - orchestration stage: case-auto 内部工程を stage として構成し、ドラフト間並列実行は stage 3 で共有 active Issue task 枠（REQ-034-027、起動間隔 10 秒。Epic・Wave・Standard を横断する単一所有枠、DEC-075）とする
 - ドラフト間並列実行モデル: 複数 draft（OU 群）を依存グラフから解析し、並列実行可能性に基づいて同時起動する。直列化の単位は runtime-execution-model「直列化単位表」に従う
-- 停止理由分類: 停止条件の発生時に停止理由を分類して報告する。user-decision-required は result enum の状態ではなく停止理由分類として維持する（lifecycle-state-machine 異常・例外状態と回復経路）
+- 停止理由分類: 停止条件の発生時に停止理由を分類して報告する。値域・定義・対応（対応停止条件、実行結果状態、利用者判断の要否、再開入口）の単一原本は references/parallel-orchestration.md「停止理由分類（REQ-034-015/108 拡張）」節であり、Workflow Skill（`agentdev-workflow-case-auto`）は分類値を列挙して本節を名前で参照する。user-decision-required は result enum の状態ではなく停止理由分類として維持する（lifecycle-state-machine 異常・例外状態と回復経路）
 
 ## 重要変更の通知と結果説明
 
