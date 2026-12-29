@@ -52,8 +52,8 @@ updated: 2026-12-03
 | broken-reference | intake | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） |
 | obsolete-structure | intake | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） |
 | canonical-conflict | req-define | `/agentdev/req-define` |
-| workflow-gap | intake + learning | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） + `learning-capture` |
-| integrity-rule-gap | learning | `learning-capture` |
+| workflow-gap | intake + learning | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル） + 会話経由の learning capture（`agentdev-workflow-learning-promote` スキル） |
+| integrity-rule-gap | learning | 会話経由の learning capture（`agentdev-workflow-learning-promote` スキル） |
 
 ## 整合性検査カテゴリ（Integrity Check Categories）
 

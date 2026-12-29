@@ -18,7 +18,7 @@ updated: "2026-12-28"
 本ファイル（ルールドメイン → canonical REQ/Design）と `../responsibilities/req-impact-map.md`（REQ → 影響するルール/アーティファクト）は逆方向の対応マップである。両者の整合性維持運用:
 
 - IR 別関連マッピング（本ファイルの IR 別関連マッピング表）と req-impact-map の REQ → 影響する Rule IDs 対応は、いずれも IR 文書の frontmatter / Field-Value 表の related_req を正として手動管理する。新規 IR 追加・削除・related_req 変更時は両表を同一 PR で更新する（「対応表の機械検証への移行（B3-1）」節、REQ-047-013）
-- IR の削除時: 両対応表から当該行を除去する。現行文書の参照も削除する。
+- IR の削除時: 両対応表から当該行を除去し、現行文書の参照も削除する。交叉参照の履歴は `../responsibilities/req-impact-map.md`「Retired cross-references」節へ再配置する。
 - canonical owner 変更時: 対応する IR 文書の related_req / related_design を更新し、両対応表を同期する
 - 新規 REQ 追加、廃止時: req-impact-map の該当行を手動更新する。影響先ルールドメインと rule-ownership.md の整合は手動同期で維持する
 
@@ -46,7 +46,7 @@ req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 
 | 7 | Namespace 予約 | REQ-002 (009, 056) | system.md | agentdev / agentdev-* 予約 |
 | 8 | References 正規化 | REQ-002 (013, 039) | - | `references/` が正規、`reference/` は廃止 |
 | 9 | Progressive disclosure | REQ-002 (035, 036) | - | SKILL.md 入口 + `references/` 詳細 |
-| 10 | 完了報告フォーマット | REQ-002 (046), v2:REQ-0107 (013, 022) | artifact-contracts.md | 種別（`variant`）別管理 |
+| 10 | 完了報告フォーマット | REQ-002 (046) | artifact-contracts.md | 種別（`variant`）別管理 |
 | 11 | 共通処理集約 | REQ-002 (040-043) | - | Git 同期等の共通化 |
 | 12 | Source/projection 分離 | REQ-002 (048-055) | system.md | `src/common/` 共通原本 + `.opencode/` 配置先（配備形態は DEC-049） |
 | 13 | Integrity 検査カテゴリ | REQ-010 (001-012), REQ-036 (001-009) | integrity-contracts.md | 18 集合、strict/heuristic/observation |
@@ -63,17 +63,16 @@ req-impact-map.md の配置の原本は `../responsibilities/req-impact-map.md` 
 | 26 | lightweight-delegation 位置付け | REQ-003 (015, 016) | responsibility-boundaries.md | 主要パターン（`primary pattern`）ではなく重ねる委譲として扱う |
 | 27 | 語彙ポリシー横断検出 | REQ-004 (024-028) | integrity-contracts.md | 現行対象範囲の語彙ポリシー違反検出 |
 | 28 | Cross-REQ 語彙矛盾 | REQ-010 | integrity-contracts.md | 現行 REQ 間の語彙矛盾検出 |
-| 29 | REQ 検証基準（必達要件） | REQ-010 | integrity-contracts.md | 規範語ではなく必達要件判定に基づく検証（v2:REQ-0115-044 から REQ-010 に移管） |
-| 30 | Quality Gates | REQ-010 | quality-gate-model.md | QG-1〜QG-4 定義、機械化境界、実装マッピング（v2:REQ-0115 から REQ-010 に移管） |
-| 31 | docs 日本語表現、文意整合 | v2:REQ-0140, REQ-010 (003), REQ-036 (023) | integrity-rule-catalog.md (IR-045) | 英字混じり抽象用語、読取専用セマンティクスの検出。文書表記、文意品質ゲート（付帯品質ゲート）の機械検査担当 |
+| 29 | REQ 検証基準（必達要件） | REQ-010 | integrity-contracts.md | 規範語ではなく必達要件判定に基づく検証 |
+| 30 | Quality Gates | REQ-010 | quality-gate-model.md | QG-1〜QG-4 定義、機械化境界、実装マッピング |
+| 31 | docs 日本語表現、文意整合 | REQ-010 (003), REQ-036 (023) | integrity-rule-catalog.md (IR-045) | 英字混じり抽象用語、読取専用セマンティクスの検出。文書表記、文意品質ゲート（付帯品質ゲート）の機械検査担当 |
 | 32 | local-case-file（ローカルIssue共通スキーマ） | REQ-009 (016-020, 024, 025) | local-case-file.md | ローカル版 OpenCode のローカルIssue YAML 前書き、role 条件付き status enum、labels 値域、見出し一覧、マージ結果記録 |
 | 33 | ローカル版 link mode 導入フロー、安全ゲート | REQ-009 (001-015) | runtime-package-boundary.md + install-script-usability.md（ジャンクション検出安全ゲートは後者へ移管） | link mode 接続手順、link target 確認、ジャンクション検出安全ゲート |
-| 34 | local-transform（ローカル版変換資産） | REQ-009 (028, 029, 032) | runtime-package-boundary.md | **確定廃止**（PR#1195 で transform/ 完全削除、REQ-009-004/009/028 確定廃止昇格）。変換用プロンプト、レビュー用プロンプト、変換仕様の要件は全て廃止済み。link mode の現行契約は `runtime-package-boundary.md` が所有する |
-| 36 | project-extensions-integrity（extensions 機構整合性検査） | REQ-002 (001-003) | integrity-rule-catalog.md (IR-056) | project extensions 機構（Design `../foundations/project-extensions.md`）の整合性検査。extension スキーマ（5セクション構造）、kind/配置/id 対応、context.paths 実在、project-local skill 存在、旧 doc-inputs 残存検出、上書き意図検出、配布コード直接参照残存を検査。regression_test は `check_extensions.test.ts` が統合テストとして存在、正常系 ok=true 確認済み（Issue #1406 移行完了時）。旧機構から extensions 移行で再実装 |
+| 36 | project-extensions-integrity（extensions 機構整合性検査） | REQ-002 (001-003) | integrity-rule-catalog.md (IR-056) | project extensions 機構（Design `../foundations/project-extensions.md`）の整合性検査。extension スキーマ（5セクション構造）、kind/配置/id 対応、context.paths 実在、project-local skill 存在、旧 doc-inputs 残存検出、上書き意図検出、配布コード直接参照残存を検査。regression_test は `check_extensions.test.ts` が統合テストとして存在、正常系 ok=true 確認済み |
 | 37 | IR 存在条件モデル（DEC-013 適用） | REQ-028 (008, 009, 010, 012; retired、恒常行は DEC-013 が移管受入れ), REQ-036 (022) | integrity-contracts.md | DEC-013 AG-008/009 適用後の IR モデルを所有。`lifecycle_state`、`enforcement_mode`、`baseline_status` を現行 IR 属性から削除し、「現存 IR = 現行 = executable detector」へ統一。8項目存在条件、finding-baseline 分類（finding 側）、新規 IR 登録 gate (a)/(b)、一時移行検査 registry を正規所有する。catalog（[integrity-rule-catalog.md](integrity-rule-catalog.md)）はスキーマ定義のみ重複所有し、判定規則は本ドメインへ委譲する |
-| 38 | skill 記述基準（層1〜2）機械検査（AG-005 規則群） | REQ-002, REQ-027 | agentdev-authoring.md, integrity-rule-catalog.md（AG-005 規則群） | `lint_skills.ts` が検出する層1〜2記述基準検査（hard 6規則 + warn 1規則、RU-0018 / PR #2184）。検出規則の登録は integrity-rule-catalog「AG-005 規則群」節、正典は authoring Design（skills/agentdev-authoring.md「skill 記述基準（層1〜3）」「機械検査」）。検出違反は baseline による免除管理を行わず（REQ-010-082）、対象側の直接修正で解消する |
-| 39 | common-policy-identifier-invariant（ガードレール識別体系検査） | REQ-010 (064, 068) | integrity-rule-catalog.md (IR-063) | 配布物の共通ポリシー意味識別子（`POL-`）の未定義参照・重複定義・registry 外定義、廃止済み Gxx 表記の残存検出（Issue #2429、REQ-051）。旧 Gxx 連番検査（起点番号固定・欠番なし・重複なし、Issue #2372）は連番制度廃止に伴い置換済み。識別子の定義実体は `agentdev-authoring` の共通ポリシー意味識別子 registry が保持 |
-| 40 | unresolved-placeholder（未解決プレースホルダー検査） | REQ-010 (065, 068) | integrity-rule-catalog.md (IR-064) | 実行時配布対象の TODO 系マーカー（strict）と ID プレースホルダー裸出力（heuristic）。テンプレート・code span・括弧内等の許容条件付き（Issue #2372）。検出違反は免除せず対象側の直接修正で解消する |
+| 38 | skill 記述基準（層1〜2）機械検査（AG-005 規則群） | REQ-002, REQ-027 | agentdev-authoring.md, integrity-rule-catalog.md（AG-005 規則群） | `lint_skills.ts` が検出する層1〜2記述基準検査（hard 6規則 + warn 1規則）。検出規則の登録は integrity-rule-catalog「AG-005 規則群」節、正典は authoring Design（skills/agentdev-authoring.md「skill 記述基準（層1〜3）」「機械検査」）。検出違反は baseline による免除管理を行わず（REQ-010-082）、対象側の直接修正で解消する |
+| 39 | common-policy-identifier-invariant（ガードレール識別体系検査） | REQ-010 (064, 068) | integrity-rule-catalog.md (IR-063) | 配布物の共通ポリシー意味識別子（`POL-`）の未定義参照・重複定義・registry 外定義、廃止済み Gxx 表記の残存検出。識別子の定義実体は `agentdev-authoring` の共通ポリシー意味識別子 registry が保持 |
+| 40 | unresolved-placeholder（未解決プレースホルダー検査） | REQ-010 (065, 068) | integrity-rule-catalog.md (IR-064) | 実行時配布対象の TODO 系マーカー（strict）と ID プレースホルダー裸出力（heuristic）。テンプレート・code span・括弧内等の許容条件付き。検出違反は免除せず対象側の直接修正で解消する |
 
 ## 対象規則の所有権一方向化マトリクス（REQ-047）
 
@@ -147,6 +146,6 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 |-----------|-----------|----------------|------|
 | Frontmatter 許可フィールド | REQ-039-002 | REQ-039-002 (primary) | ✅ |
 | `references/` 正規化 | REQ-002-013/039, REQ-037-006/007 | REQ-002-013 (primary) | ✅ |
-| Template 配置規約 | REQ-002-005/046, v2:REQ-0107-013/022, REQ-038-002 | REQ-002-005 (primary) | ✅ |
+| Template 配置規約 | REQ-002-005/046, REQ-038-002 | REQ-002-005 (primary) | ✅ |
 | Namespace 予約 | REQ-002-009/056, REQ-036-004 | REQ-002-009 (primary) | ✅ |
 | Dev metadata 禁止 | REQ-002-015/020, REQ-036-010 | REQ-002-015 (primary) | ✅ |

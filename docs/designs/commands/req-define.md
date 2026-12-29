@@ -138,7 +138,7 @@ req-define の探索・影響調査（コードベース探索、要件・設計
 | Subagent | 既存本文や全索引の大量逐語再出力を求めず、全文は既存の機械的手段で抽出し、最終本文を探索サマリに限定する |
 | Harness | 起動、起動時刻制御および結果転送を担う |
 
-- 探索サマリは [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) の読取専用の委譲向けの構成（上限の目安は同節に同じ）に従い、判定要約、関連ファイルパス（行・節を含む）、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨を含める。実装や検証にだけ該当する項目は省略する。
+- 探索サマリは [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) の読取専用の委譲向けの構成（上限の目安は同節に同じ）に従い、判定要約、関連ファイルパス（行・節を含む）、正規所有責務、制約と矛盾点、変更候補、未確認事項、副作用なしの旨を含める。実装や検証にだけ該当する項目は省略する。
 - 生の本文全文や大量の検索結果は探索サマリに含めず、判断主体の会話コンテキストへ持ち込まない。判断主体はサマリ記載の参照のうち判断に必要な、対象パスが確定している単一ファイルの限定的確認だけを直接行い、取得不能や未確認を成功として扱わない。
 - 全件の存在確認を機械処理として維持し、完全列挙をキーワード検索で代替せず、調査優先対象をヒントとして扱う規律は、前処理を探索サブエージェントが実行する場合も維持する。
 - 壁打ち対話、要件そのものの人間判断、Decision 受理判断、最終的な req-draft の確認と保存は判断主体が保持し、探索サブエージェントへ委譲しない。1 回の req-define セッションで巨大な複数案件や連続実行を抱え込まず、draft の保存をもって独立して完了する既存契約は変えない。
@@ -257,9 +257,9 @@ req-define は、既存の明示的な対応関係（`agentdev-traceability` の
 
 ## See Also
 
-- [case-open.md](case-open.md)（後続コマンド（Issue 作成））
-- [case-ready.md](case-ready.md)（後続コマンド（Definition 確定、REQ/Decision/Design 保存の内部責務実行））
-- [case-revise.md](case-revise.md)（例外経路コマンド（再合意済み Definition 変更の反映））
+- [case-open.md](case-open.md)（後続段階（Issue 作成））
+- [case-ready.md](case-ready.md)（後続段階（Definition 確定、REQ/Decision/Design 保存の内部責務実行））
+- [case-revise.md](case-revise.md)（例外経路段階（再合意済み Definition 変更の反映））
 - `agentdev-workflow-req-define` skill（workflow 実装本体（STEP 構成、resume protocol））
 - `agentdev-workflow-req-define` skill（要件分析手法、アーキテクチャ助言サブエージェント連携）
 - `agentdev-req-file-manager` skill（REQ ファイル管理、照合）

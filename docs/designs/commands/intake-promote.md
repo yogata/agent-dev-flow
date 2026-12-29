@@ -132,7 +132,7 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 ## See Also
 
 - intake capture 前段処理は本 workflow skill が所有する（前段コマンドの Design は現行構造では存在せず、単独 command としては呼び出さない。`intake-pipeline` Design 参照）
-- [review-stage.md](backlog-auto/references/review-stage.md)（後続コマンド（RU 生成））
+- [review-stage.md](backlog-auto/references/review-stage.md)（後続 workflow（RU 生成））
 - `agentdev-workflow-intake-promote` skill（workflow 実装本体）
 - inbox スキャン、レビュー評価、分類提示、整形保存（本 skill 内部。`intake-pipeline` Design 参照）
 - REQ-037（Intake command群）

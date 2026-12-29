@@ -58,7 +58,7 @@ frontmatter の基本フィールドは `draft_type`、`topic`、`status`、`cre
 ### inspect-skills 副作用境界
 
 `inspect-skills` は検査対象（Command/Skill 定義ファイル）を直接修正しない診断コマンドとする。
-許可される副作用は `.agentdev/backlog/inspect/inbox/inspect-skills-finding-*.md` の生成、および `.agentdev/backlog/inspect/` 配下の git 永続化（commit / push）のみとし、それ以外の原本文書変更、REQ/Decision/Design 変更、Command/Skill/Template/Script 変更、RU 保存、Issue 作成、PR 作成、許可範囲外の commit/push を行わない（inspect lifecycle、REQ-036-012-151、REQ-010-007）。
+許可される副作用は `.agentdev/backlog/inspect/inbox/inspect-skills-finding-*.md` の生成、および `.agentdev/backlog/inspect/` 配下の git 永続化（commit / push）のみとし、それ以外の原本文書変更、REQ/Decision/Design 変更、Command/Skill/Template/Script 変更、RU 保存、Issue 作成、PR 作成、許可範囲外の commit/push を行わない（inspect lifecycle、REQ-036-015、REQ-010-007）。
 最終判断（promote / defer / reject）は `inspect-promote` が行う。
 検出事項（inspect finding）は `inspect-promote` による promote/defer/reject ライフサイクルの対象となる。
 

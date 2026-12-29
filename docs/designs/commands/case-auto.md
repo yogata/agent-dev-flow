@@ -76,7 +76,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
   - artifact_actions は case-ready の Definition action 入力へ渡し、work_type 固定分岐には使用しない
   - auto_gate preflight（auto_gate.auto_ready が false または未解決項目が残る場合は停止）
 - 各工程の実行
-  - 委譲工程（case-open / case-ready / case-revise / case-close）: 各コマンド委譲契約に従い実行担当サブエージェントとして起動。委譲起動不能時に delegation-unavailable 報告（REQ-034-028）
+  - 委譲工程（case-open / case-ready / case-revise / case-close）: 各工程委譲契約に従い実行担当サブエージェントとして起動。委譲起動不能時に delegation-unavailable 報告（REQ-034-028）
   - case-run（インライン実行）: case-auto が case-run の Workflow Skill（`agentdev-workflow-case-run`）を正規情報源として読み込み、準備/クリーンアップフェーズを自ら実行。実行担当サブエージェント委譲フェーズでは case-auto から直接実行担当サブエージェントへ委譲（委譲起点の折りたたみ/002）。adapter 契約（case-run Workflow Skill 内部の委譲契約知識）を case-auto が読み込む
   - 結果状態の4次元集約（REQ-034-031）: 各工程の output_contract から結果状態を収集し、後述する4次元を混同せず保持する
 - Wave 反復制御（Epic Issue 指定時）
@@ -141,7 +141,7 @@ orchestration 中の警告・確認・選択肢提示に由来する HITL questi
 - case-ready 完了後の draft SSoT 扱い（case-ready 完了後は Issue と Epic が SSoT）
 - OU 間依存のみでの Epic Issue 化（REQ-034-011）
 - Epic Issue 化判定への関与（REQ-034-011）
-- case-auto 固有の capture 振る舞い（構成コマンドの capture 責務境界に従う）
+- case-auto 固有の capture 振る舞い（構成段階の capture 責務境界に従う）
 
 ## 検証観点
 
@@ -191,7 +191,7 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 
 複数 Issue の工程境界または投入バッチ境界では、起動時対象の安定識別子、Root Case、関連 Issue/PR 番号、適用可能な `.agentdev/` 状態ファイルと git 側の参照、再開入口を引き渡す。新規セッションは当該正規状態から最早の未収束段階を再構成し、完了済み対象を再実行せず、稼働中のタスクを二重起動しない。case-ready 後の再開は削除された draft/RU に依存しない。実行中や未確認を収束と扱わず、ハンドオフを完了報告に置換しない。
 
-工程の子結果には [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を使う。待機は、stage 3 では投入制御の Script が強制する現行の起動間隔・最初の起動・共有枠・スロット型補充を、stage 1・2・4 では各委譲を background で起動し、その起動が成立したことを受けて次の委譲を起動する方式を維持し（「複数 execution_unit 並列 orchestration」節）、既存処理との同一ターンまたは実行側スケジューリングに組み合わせる。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない。
+工程の子結果には [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) を使う。待機は、stage 3 では投入制御の Script が強制する現行の起動間隔・最初の起動・共有枠・スロット型補充を、stage 1・2・4 では各委譲を background で起動し、その起動が成立したことを受けて次の委譲を起動する方式を維持し（「複数 execution_unit 並列 orchestration」節）、既存処理との同一ターンまたは実行側スケジューリングに組み合わせる。固定バッチの全件完了待ち、同時一括起動、同期逐次フォールバックに切り替えない。
 
 ## 停止状態
 

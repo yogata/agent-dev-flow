@@ -62,11 +62,11 @@ backlog-review は本 Workflow Skill が所有する内部工程であり、そ�
 
 系統別の結果状態は次の読み替え表に従って fan-in 判定へ入力する（Design 本文の契約として正規所有する）。
 
-| 子コマンドの報告状態 | fan-in 判定上の取扱い |
+| 子 workflow の報告状態 | fan-in 判定上の取扱い |
 |---|---|
 | 正常完了（promote 採用 0 件を含む） | 正常完了 |
 | 対象なし終了（inbox 不在等） | 対象なし終了 |
-| learning-promote の inbox/ 不在時の子コマンドエラー報告 | 対象なし終了へ読み替える（障害扱いしない） |
+| learning-promote の inbox/ 不在時の子 workflow エラー報告 | 対象なし終了へ読み替える（障害扱いしない） |
 | blocked（user-decision-required 含む） | blocked |
 | failed（実行失敗、external failure） | failed |
 | 未完了（タイムアウト、中断） | 未完了 |
@@ -141,7 +141,7 @@ REQ-114-013（3 採用形態での共通 E2E 挙動確認）の実装・検証�
 
 - orchestration stage による子ワークフロー内部の分類基準、評価基準、昇格基準、RU 生成ロジックの所有（学習・取り込み・診断・処分の各処理は各子 Workflow Skill の責務。backlog-review は本 Skill の backlog-review 工程の責務であり、orchestration stage の対象外）
 - 既存5処理（内部 workflow）の廃止、置換、単独実行契約の変更
-- capture 系コマンド（learning-capture、intake-capture、intake-from-github）、inspect-skills の自動起動
+- capture 系（会話経由の intake capture、learning capture）、inspect-skills の自動起動
 
 ## 検証観点
 

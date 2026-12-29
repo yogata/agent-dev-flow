@@ -90,7 +90,7 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 
 - 抽出と promote の双方のロジックを提供
 - RU 生成は backlog-review に委譲
-- intake 系コマンドは `.agentdev/backlog/intake/` 更新前後に git 永続化を実行（REQ-037）
+- intake 系 workflow は `.agentdev/backlog/intake/` 更新前後に git 永続化を実行（REQ-037）
 
 ## 対象外
 
@@ -108,7 +108,6 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 ## See Also
 
 - [backlog-integration.md](../../../skills/agentdev-workflow-backlog-auto/references/backlog-integration.md)
-- commands/intake-from-github.md
 - [commands/intake-promote.md](../../intake-promote.md)
 - [../workflows/capture-boundaries.md](../../../workflows/capture-boundaries.md)
 - REQ-037（Intake command群）

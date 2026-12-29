@@ -59,11 +59,11 @@ case-run / 実行担当サブエージェント / 外部実行バックエンド
 
 ## 完了判定と委譲結果サマリ
 
-子への委譲と親への返却には [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を適用する。QG-4 を含む完了判定の確認対象は既存の正規証拠とし、子の判定や要約で独立再検査を代替しない。
+子への委譲と親への返却には [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) を適用する。QG-4 を含む完了判定の確認対象は既存の正規証拠とし、子の判定や要約で独立再検査を代替しない。
 
 ## 統合・クローズ工程の実作業委譲
 
-case-close は統合・クローズ工程の読取・検証の実作業（PR 差分確認、コンフリクト調査、テスト再実行、証拠と正規成果物との照合）を判断主体の直接実行に抱え込まず、読取りと検証を担当するサブエージェントへ委譲して行う。書込みを伴う作業（複数文書の同期、修正）は case-close が case-auto からの工程委譲の範囲内で行う。case-close は [委譲結果サマリ](../workflows/delegation-contracts.md#親セッション向け委譲結果サマリ) を受領して進行を判定する。
+case-close は統合・クローズ工程の読取・検証の実作業（PR 差分確認、コンフリクト調査、テスト再実行、証拠と正規成果物との照合）を判断主体の直接実行に抱え込まず、読取りと検証を担当するサブエージェントへ委譲して行う。書込みを伴う作業（複数文書の同期、修正）は case-close が case-auto からの工程委譲の範囲内で行う。case-close は [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) を受領して進行を判定する。
 
 | 実行主体 | 変更後の責務 |
 |---|---|
@@ -100,7 +100,7 @@ case-close は統合・クローズ工程の読取・検証の実作業（PR 差
 
 ## git 操作と worktree クリーンアップ
 
-共有作業ツリーでのステージ、コミット、削除は、当該コマンドが所有する明示パスだけを対象とする。
+共有作業ツリーでのステージ、コミット、削除は、当該段階が所有する明示パスだけを対象とする。
 
 `git add -A`、`git add .`、`git commit -a`、`git checkout .`、`git reset --hard`、`git stash` のように他セッションの変更を巻き込む操作は使用しない。
 
@@ -193,9 +193,9 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 - intake と learning の混合単一成果物
 - 今回の完了条件未対応事項の intake への逃がし
 - 共有作業ツリーでの `git checkout .`（REQ-030-017。他セッション変更の無差別破壊）
-- 完了条件チェックボックス評価の他コマンド委譲（case-close 専任責務、`POL-completion-checkbox-single-writer`）
-- Design status 昇格の他コマンド委譲（case-close 責務、Definition 保存 / Design 保存内部責務は accepted を付与しない）
-- Epic Issue 本文実行構成表の子状態更新の他コマンド書き込み（case-close 単一書き手、`POL-epic-tracking-single-writer`）
+- 完了条件チェックボックス評価の他段階委譲（case-close 専任責務、`POL-completion-checkbox-single-writer`）
+- Design status 昇格の他段階委譲（case-close 責務、Definition 保存 / Design 保存内部責務は accepted を付与しない）
+- Epic Issue 本文実行構成表の子状態更新の他段階書き込み（case-close 単一書き手、`POL-epic-tracking-single-writer`）
 
 ## 検証観点
 
@@ -236,7 +236,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 
 ## See Also
 
-- [case-run.md](case-run.md)（前段コマンド）
+- [case-run.md](case-run.md)（前段階）
 - [case-auto.md](case-auto.md)（自走モード）
 - `agentdev-workflow-case-close` skill（workflow 実装本体（単一 Issue クローズ、Epic Wave クローズ））
 - `agentdev-quality-gates` skill（QG-4）

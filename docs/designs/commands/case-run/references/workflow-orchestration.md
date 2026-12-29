@@ -44,7 +44,7 @@ case-run の状態機械、サブエージェントプロトコル、自律修�
 
 ## 対象外
 
-- 単一 Issue の基本的な Step 実行手順（case-run コマンド定義参照）
+- 単一 Issue の基本的な Step 実行手順（Workflow Skill `agentdev-workflow-case-run` 参照）
 - work_type 判定（`agentdev-workflow-lifecycle` 担当）
 - 乖離検出 QG-3（`agentdev-quality-gates` 担当）
 - 子 Issue 選択、Wave 構成生成（case-open / case-auto 責務）

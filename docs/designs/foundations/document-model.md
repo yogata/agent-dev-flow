@@ -98,7 +98,7 @@ Decision 関係モデル（relates-to / supersedes / reaffirms）、粒度管理
 | `.agentdev/drafts/` | 作業用一時領域 | 明示的な作業用ドラフト引き継ぎでのみ使用 |
 
 `.agentdev/drafts/req-draft-*.md`（req_draft）は、req-define が生成する一時的な構造化ハンドオフ成果物である（REQ-008, DEC-003）。
-consumer 境界は producer、direct consumer、orchestration pre-reader、invalid post-case reader の 4 集合で確定し、正規定義は `docs/designs/responsibilities/artifact-contracts.md`「req_draft consumer 4 集合」節を SSoT とする（REQ-008-008、REQ-008-036、REQ-034-019）。
+consumer 境界は producer、direct consumer、orchestration pre-reader、invalid post-case reader の 4 集合で確定し、正規定義は `docs/designs/responsibilities/references/draft-artifacts.md`「req_draft consumer 4 集合」節を SSoT とする（REQ-008-008、REQ-008-036、REQ-034-019）。
 req_draft は soft contract（DEC-003）であり、構造化データ（`# draft-data` fenced YAML block）が正で、case-open 成功後は削除されてよい一時成果物である。標準データモデル・詳細構造・realization_actions の分離（DEC-026）は artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」を参照。
 
 ## 信頼できる情報源の優先順位

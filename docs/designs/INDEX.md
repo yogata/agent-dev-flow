@@ -21,7 +21,7 @@ Design ファイルは、REQ を満たすために現在採用している内部
 - **更新タイミング**: case-ready / case-revise（draft 保存。保存実体は Capability Skill 委譲）、case-close（draft から accepted への昇格）の各工程で本ファイルの status 列を更新する。基盤Design も同一工程に従う
 - **欠落扱い**: `status` frontmatter を持たない Design は `accepted` 相当として扱う
 
-draft status の Design の放置は本 README の status 列追跡と case-close の Design 確定工程で管理する（旧 draft 放置検出ルールは Epic #4126 Phase 4 で削除済み）。
+draft status の Design の放置は本ファイルの status 列追跡と case-close の Design 確定工程で管理する。
 
 ### 基盤Design 一覧表の status 列
 
@@ -59,7 +59,7 @@ Design ファイルのドメイン間移送が発生した場合は旧ドメイ�
 ### Report の分離
 
 監査記録、監査 baseline、効果評価、DOC-MAP 監査等の監査・評価・観測記録は Report として `docs/reports/` へ分離している。
-Report は本 README の一覧表へ登録せず、docs-check の Design 突合対象外である。
+Report は本ファイルの一覧表へ登録せず、docs-check の Design 突合対象外である。
 
 ## 3 層構造と基盤 6 ドメイン
 
@@ -139,6 +139,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [workflows/phase-driven-collaboration-model.md](workflows/phase-driven-collaboration-model.md) | accepted | ADF 工程駆動コラボレーションモデル | 検討テーマの育成管理、外部AI検討の持出しと戻り受理、正規成果物への段階形成と工程全体像の再構成の利用契約（REQ-110、REQ-104-008 の design 対応） |
 | [workflows/phase-transition-and-coexistence-model.md](workflows/phase-transition-and-coexistence-model.md) | accepted | ADF 工程遷移・独立レビューと双経路併存モデル | 利用者判断による工程遷移、独立レビュー、有限作業からの実装・検証接続、変更駆動経路との併存（REQ-111 の design 対応） |
 | [workflows/verification-resource-lifecycle.md](workflows/verification-resource-lifecycle.md) | accepted | 検証に伴う一時資材の取扱いと後片付け責任 | ADFと実行担当の責務分担、一時資材の作成・利用・回収・引継ぎ、実行結果と完了評価、終了操作の安全境界 |
+| [workflows/context-budget-execution.md](workflows/context-budget-execution.md) | accepted | 実行時のコンテキスト予算 | 配布文書のコンテキスト予算を削除可能性と入口統制の2構造で維持する契約、委譲結果と証跡の取扱い、局所読取と引き継ぎ（REQ-125） |
 
 ### 基盤 Design 一覧（6 ドメイン配下）
 
@@ -161,13 +162,13 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | foundations/design-principles.md | accepted | 設計原則 | アーキテクチャ設計原則 |
 | foundations/project-extensions.md | accepted | Project Extensions | 実行時プロジェクト固有追加・拡張機構（`.agentdev/extensions/**`）、extension schema、実行時読み込み契約、project-local skill 委譲、配布物具体参照禁止（REQ-002） |
 | foundations/harness-separation-model.md | accepted | harness 分離モデル | 配布物と harness 実行制御の責務分離モデル。配布物の大多数を harness 非依存とし、具象参照抽象化の方針を所有。references/concrete-abstraction.md に除去対象パターンを記載 |
-| foundations/multi-host-canonical-model.md | accepted | マルチホスト原本モデル（共通原本とホスト別接続の分離） | 共通原本（src/common/）とホスト別接続領域（src/opencode/、src/senpi/）の配置契約、投影モデルと installer 対象選択、バックエンド×ホスト接続構成、guard 編集解釈の分離（REQ-099） |
+| foundations/multi-host-canonical-model.md | accepted | マルチホスト原本モデル（共通原本とホスト別接続の分離） | 共通原本（src/common/）とホスト別接続領域（src/opencode/、src/senpi/、src/codex/、src/antigravity/）の配置契約、投影モデルと installer 対象選択、バックエンド×ホスト接続構成（references/backend-host-connection.md が詳細）、guard 編集解釈の分離（REQ-099） |
 | foundations/operating-model.md | accepted | ADF Operating Model | 現行の目的・適用範囲・標準語彙・プロセス/実装分離原則、三層責務モデル（ADF Runtime / Standard Operating Model / Project Model）、Project Contract の論理ビュー、8 情報寿命モデル、中核文書モデル（REQ/Decision/Design/Implementation/Evidence）の定義 |
 | foundations/responsibility-boundaries.md | accepted | ADF 実装責務境界（意味判断 Skill / 決定的処理 code / Harness adapter / Project Extensions） | 意味判断 Skill / 決定的処理 code / Harness adapter / Project Extensions の実装責務境界（判断方法3分類〔決定的処理・閉じた意味評価・開いた推論〕の分類基準、OpenCode first-class reference harness、semantic extension point）の定義 |
 | foundations/traceability-model.md | accepted | ADF Traceability モデル | Change / Evidence 中心の Traceability モデル（4 問いへの回答能力、永続情報と導出可能情報の分離、global completeness の位置づけ）の定義 |
 | foundations/durable-state-and-recovery.md | accepted | ADF durable state と再構成・恢復（配置表・権威移行・部分失敗調整） | durable state の 5 分類と配置表、状態と証跡の分離、導出可能情報の判定基準、再構成優先順位の全実行単位への一般化、権威移行点、部分失敗の調整の定義 |
 | foundations/runtime-execution-model.md | accepted | ADF Runtime 実行モデル（authority 格子・直列化単位・冪等経路・runtime 制御ループ） | 副作用 4 分類と authority 格子、直列化単位 5 種、冪等経路、直列化違反・競合検出時の意味論、runtime 制御ループ、fail-closed 適用範囲の定義 |
-| foundations/adopted-conventions.md | accepted | ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決） | 採用済み工程・工程間関係・必須成果物（採用規約）の宣言・保存・解決機構、移行期デフォルトとの接続、未採用参照例を欠落と誤判定しない判定規則の定義。移行期棚卸し構造（旧 crosswalk）は 2026-11-18 に削除処分済み（記録は Git 履歴で担保）。2026-11-15 に joint triage (b) として棚卸し構造の内容更新と R-1/S-2 の再評価を実施済み（記録は Git 履歴で担保） |
+| foundations/adopted-conventions.md | accepted | ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決） | 採用済み工程・工程間関係・必須成果物（採用規約）の宣言・保存・解決機構、移行期デフォルトとの接続、未採用参照例を欠落と誤判定しない判定規則の定義 |
 
 #### responsibilities/（文書種別、成果物責務）
 
@@ -217,10 +218,6 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 #### authoring/（執筆規約）
 
 配下 Design なし（執筆規約は quality-specs.md と skills/agentdev-authoring.md が所有する）。
-
-> 上記分類は段階的に適用する。
-> 既存直下Designの移送は inspect/backlog 経由で個別に行い、一括移送しない。
-> 移送完了まで旧パスと新パスが混在する期間がある。
 
 ## 文書間関係（REQ-001）
 
