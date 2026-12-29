@@ -11,88 +11,30 @@ source_rus: [RU-0364]
 
 ```yaml
 # RU-0364（docs・配布物・scripts の参照・文言・残渣一括是正）の要件ドラフト。
-# status は draft（利用者判断 Q1〜Q6 の回答待ち。合意項目 13 件・Definition 編集 88 件〔Design 82 件、Decision 5 件、REQ 1 件〕・実現面編集 13 件・実行単位 31 件）。
-# Q1（REQ-099-036 の処理）、Q2（quality-specs.md「必須シナリオ（10シナリオ）」節と DEC-001 決定6-4 の処理）は仕様の変更を伴うため、回答まで artifact_actions に含めない。
-# Q3（欠番表の追記範囲）、Q4（src/ 変更の帰属）、Q5（ローカル残存ファイルの削除承認）、Q6（DEC-022 と REQ-009-002 の同型残存の処理範囲）は範囲・運用の判断であり、推奨案を既定として組み込み、回答により増減する。
+# status は draft（利用者判断 Q1〜Q6 の回答を反映済み。合意項目 15 件・Definition 編集 90 件〔Design 83 件、Decision 5 件、REQ 2 件〕・実現面編集 13 件・実行単位 32 件）。
+# Q1〜Q6 の回答（Q1=1a、Q2=2a、Q3=3a、Q4-1=A、Q4-2=A、Q4-3=A、Q5=5a、Q6=6a）を agreed_items・artifact_actions・realization_actions・test_strategy・review_dispositions へ反映済み（決定内容は CR-009）。
 # それ以外の合意項目（AG-001〜AG-009、AG-011、AG-012）は、既存の契約（AGENTS.md 最上位制約 9・10、REQ-001-030、document-model Design の旧世代の扱い、ir-governance.md の baseline 撤廃、
 # accepted-decision-update-rules、配布 command README の公開 9 コマンド基準、配布 Workflow Skill の命名）と配布物の現行の実在から一意に定まる編集であり、
-# 節内編集は assemble-draft-section による組立検査（assembly_evidence 85 件）を通過している。H1 改名 2 件と frontmatter 1 件は組立スクリプトの対象外（一意性はファイル全体の照合で確認）。
+# 節内編集は assemble-draft-section による組立検査（assembly_evidence 86 件）を通過している。H1 改名 2 件と frontmatter 1 件は組立スクリプトの対象外（一意性はファイル全体の照合で確認）。
 # RU は agentdev_handoff: true であり、本ドラフトはその引継ぎ先である（配布物 src/ の文言是正を含む）。REQ・Decision の新規作成は行わない。
 work_type: docs_chore
 
-# 対象は docs/designs 31 ファイル（Design 編集 82 件）、docs/decisions 2 ファイル（5 件）、docs/requirements 1 ファイル（1 件）、実現面 13 件のため large。
+# 対象は docs/designs 32 ファイル（Design 編集 83 件）、docs/decisions 2 ファイル（5 件）、docs/requirements 1 ファイル（2 件）、実現面 13 件のため large。
 scale: large
 
 summary: |-
-  RU-0364 の検出事項（ISP 19 件、intake 2 成果物 16 item）のうち、既存の契約と実在から一意に定まるものを Design 82 編集・Decision 5 編集・REQ 1 編集・実現面 13 編集として処理する。
+  RU-0364 の検出事項（ISP 19 件、intake 2 成果物 16 item）のうち、既存の契約と実在から一意に定まるものを Design 83 編集・Decision 5 編集・REQ 2 編集・実現面 13 編集として処理する。
   rule-ownership.md の Issue・PR・RU 識別子と旧世代引用、INDEX.md の履歴叙述、IR-064・067 の撤廃済み NG baseline への指示、stale な SSoT ポインタ（document-model.md、case-run.md、workflow-orchestration.md、worktree-test-fallback.md、req-draft-output.md）を現行の所有者へ付け替え、
-  内部 lifecycle 段階・内部 workflow の「コマンド」呼称を 13 ファイル 30 編集で統一し、delegation-contracts.md へのフラグメント不一致リンク 6 件を解消し、learning capture 入口の旧表記と処分区分の件数を現行化し、DEC-066 の DEC-071 部分置換の残存記録を除去して決定2 を原文へ復元し、DEC-022 と REQ-009-002 の同型の「4本」を是正し、欠番表へ 18 行を追記する。
-  REQ-23（REQ-099-010 と -036 の重複）と DESIGN-19（quality-specs.md の空殻節と DEC-001 決定6-4）は仕様の変更を伴うため Q1・Q2 として回答を待ち、欠番表の範囲（Q3）、src/ 変更の帰属（Q4）、ローカル残存ファイルの削除（Q5）、同型残存の処理範囲（Q6）を利用者判断に委ねる。
+  内部 lifecycle 段階・内部 workflow の「コマンド」呼称を 13 ファイル 30 編集で統一し、delegation-contracts.md へのフラグメント不一致リンク 6 件を解消し、learning capture 入口の旧表記と処分区分の件数を現行化し、DEC-066 の DEC-071 部分置換の残存記録を除去して決定2 を原文へ復元し、DEC-022 と REQ-009-002 の同型の「4本」を是正し、欠番表へ 18 行を追記する。REQ-099-036 を要約化して REQ-099-010 との重複を解消する。quality-specs.md の空殻節を削除する。
+  REQ-23（REQ-099-010 と -036 の重複）は Q1=1a、DESIGN-19（quality-specs.md の空殻節と DEC-001 決定6-4）は Q2=2a として処理し、欠番表の範囲（Q3=3a）、src/ 変更の帰属（Q4-1=A、Q4-2=A、Q4-3=A）、ローカル残存ファイルの削除（Q5=5a）、同型残存の処理範囲（Q6=6a）は利用者の回答どおり確定した。
   RU は agentdev_handoff: true であり、配布物 src/ の文言是正を実現面編集として含む。
 
 auto_gate:
-  auto_ready: false
-  unresolved_questions:
-    - |-
-      Q1 REQ-23（REQ-099-010 と REQ-099-036 の実質重複）の処理。REQ-099-010（docs/requirements/REQ-099.md:27）は installer の単一公開入口と 3 モードの規定の中で「OpenCode、Senpi、Codex、Antigravity の各単独と空でない全組み合わせを選択できること」を定め、REQ-099-036（:50）は「導入先リポジトリには、OpenCode、Senpi、Codex、Antigravity の各単独と空でない全組み合わせを選んで導入できること。全てを外した空の選択は導入の選択肢に含めないこと」と定める。-036 に固有の内容は「空の選択を導入の選択肢に含めない」の明示のみである。RU が第三重奏と挙げる REQ-099-020（:37）は選択された組み合わせに応じて配置・検査を行うという別の要件であり、重複ではない（CR-007）。REQ-099-036 を参照する現行の箇所は traceability/installer-host-projection.yaml（4 件）、scripts/self/release/scripts-behavior.test.ts（:39・:762・:823）、scripts/self/release/distribution-exclusion-consistency.test.ts（:47・:226）、docs/designs/foundations/multi-host-canonical-model.md:7 の ADF-COVERS の計 10 箇所（4 ファイル）である。回答により ACT-REQ-002（1a）または ACT-REQ-002〜004 と ACT-DESIGN-083（1b）を追加する。
-        選択肢:
-          1a REQ-099-036 を要約化する【推奨】。-036 を「導入先リポジトリの導入では、配置対象ホストの選択に空の選択を含めないこと（選択肢の集合は REQ-099-010 が所有する）。」へ更新する（ACT-REQ-002 の 1 行編集）。行は存続するため sidecar・試験・Design の参照元は変更不要（scripts-behavior.test.ts:762・:823 は更新後も -036 に残る「空の選択を含めない」を検証しており有効）。影響は REQ 行 1 件のみ。
-          1b REQ-099-010 へ統合し REQ-099-036 を取消す。-010 の末尾へ「全てを外した空の選択は導入の選択肢に含めないこと」を追記し、-036 を取消して欠番表へ追記し、参照元 10 箇所（sidecar 4 件、試験 5 箇所、Design の ADF-COVERS 1 件）を付け替える。重複は残らないが、REQ 行の取消と 4 ファイルの参照付け替えを伴う。
-          1c 現状を維持する。重複を許容し、変更しない。
-    - |-
-      Q2 DESIGN-19（docs/designs/quality/quality-specs.md:35-39「## 必須シナリオ（10シナリオ）」節）の処理。同節は「必須シナリオ（S-001..S-010）説明中の RU-xxxx 設計根拠参照を除去し、必要な意味を本文へ直接記述する。REQ-001-030（…）に基づく。詳細 normative は本 Design の各節と document-model Design が所有する。」という計画文のみを持ち、S-001..S-010 の定義は docs 全域に存在しない。節名を名前で参照する箇所はなく（「必須シナリオ」は DEC-001.md:119 と当該節のみ）、traceability にも同節を引用する宣言はない。DEC-001.md:119「Design が定義する 10 件の必須シナリオをすべて通過する」は参照先のない条件として残る。10 シナリオの定義の所在は Design が所有するとされる（docs/designs/responsibilities/document-type-responsibilities.md:122、docs/designs/skills/agentdev-decision-file-manager.md:178-179、accepted-decision-update-rules.md:62-64「憲章 Decision の移行時識別子の扱い」節）。回答により ACT-DESIGN-083（節削除）を追加する。
-        選択肢:
-          2a 空殻節を削除し、DEC-001 決定6-4 の整理は後継 Decision を要する別 RU として切り出す【推奨】。節削除は本 RU（ACT-DESIGN-083）。DEC-001 は憲章であり、accepted Decision の条件の無効化は後継 Decision が必須であるため（accepted-decision-update-rules.md:62「10シナリオの抽象条件化 | 後継 Decision 必須（直接編集不可）」）、意味変更を本 RU に含めない。切り出し先の RU では DEC-001 決定6-4 と、10 シナリオの定義の所在を Design と記す上記 3 文書の記述を併せて整理する。
-          2b 空殻節の削除のみを行い、DEC-001 決定6-4 は申し送り（参照先のない条件が残る）。
-          2c 現状を維持する。
-          2d S-001..S-010 を Design に定義し直す（仕様作業。別 RU）。
-    - |-
-      Q3 欠番表（numbering-policy.md「要件行の欠番の記録」）の追記範囲。現行の表は 12 行。docs/requirements 全 REQ の行連番を走査（各 REQ の 1〜最大行番号の間の欠番を数える）すると実欠番が 290 件あり、表に記録済みの 8 件を除き未記録は 282 件である。RU が指名するのは REQ-103-002〜012（11 行）、REQ-099-025・032・033・041（4 行）、REQ-111-027・028（2 行。REQ-111.md の履歴に行としての実在がない採番欠番）で、実施済みの RU-0361 の取消由来で追記漏れの REQ-051-009 が加わる。既定（ACT-DESIGN-082）はこの 18 行である。
-        選択肢:
-          3a RU 指名の 17 行と REQ-051-009 の計 18 行を追記する【推奨】。影響は表 18 行の追記のみ。
-          3b 未記録の全欠番（282 行）を一括追記する。表は 290 行を超え、取り消し由来かどうかの判定と引き継ぎ先の調査 265 件分を要する（REQ-006 の 001〜104、REQ-010 の 013〜058、REQ-053 の 004〜039 のうち 30 行等）。本 RU の一括是正の範囲を超えるため別 RU とすることを推奨する。
-          3c RU 指名の 17 行のうち REQ-111-027・028 を除く 15 行と REQ-051-009 の計 16 行を追記する。numbering-policy.md:63 の第 2 文は「既知欠番の現状態の記録」を採番欠番を含めて許容するため既定では 027・028 を含めるが、採番欠番（行として実在したことがない番号）を記録対象としない運用を選ぶ場合に選ぶ。影響は表 16 行の追記。
-    - |-
-      Q4 src/（配布物）変更の帰属。RU-0365 は配布 SKILL・references の現行化を担当し、本 RU の src/ 変更と重なり得る。
-        4-1 RU-0364 本文が挙げる 2 ファイル（reference-resolution.md の Decision 未特定言及〔:4 と、review で追加した同ファイル :69〕、agentdev-project-extensions/SKILL.md:146 の重複参照）。既定は RU-0364 に含める（AG-012、RA-004）。
-          A RU-0364 に含める【推奨】。3 編集とも参照先の付け替えのみで RU-0365 の本体（配布 SKILL の現行化・authoring 基準）と重ならない。
-          B RU-0365 へ回付する。AG-012・RA-004・TS-012・RD-025・RD-026 を本ドラフトから外す。
-          C reference-resolution.md のみ RU-0364 に残し、agentdev-project-extensions/SKILL.md を RU-0365 へ回付する（RD-026 を外す）。
-        4-2 RU-0364 本文が挙げない learning-capture 旧表記 3 件（src/common/skills/agentdev-quality-gates/SKILL.md:35「`learning-*`（learning-capture/ learning-promote）」、agentdev-workflow-backlog-auto/SKILL.md:206「capture 系（learning-capture、intake capture）」、agentdev-req-file-manager/references/numbering-and-validation.md:195「（learning-capture 経由）」）。既定は本ドラフトに含めない。
-          A RU-0365 へ申し送り【推奨】。配布 SKILL の文言は RU-0365 の守備範囲であり、:35 は廃止済みの intake-capture・intake-from-github も含むため同じく現行化の対象になる。
-          B RU-0364 に追加する。RA-001 へ 3 編集を加え、TS-007 の検証対象を拡張する。
-          C 現状を維持する。
-        4-3 RU-0364 本文が挙げない src/ の同種残存 1 件（src/common/skills/agentdev-workflow-backlog-auto/references/integration-knowledge.md:32「本コマンドが確定しない」。AG-005 が修正する review-stage.md:59 の配布側の同文）。既定は本ドラフトに含めない。
-          A RU-0365 へ申し送り【推奨】。配布 Workflow Skill の文言は RU-0365 の守備範囲である。
-          B RU-0364 に追加する。RA-004 へ 1 編集を加え、TS-005 の検証対象を拡張する。
-          C 現状を維持する。
-    - |-
-      Q5 ローカル残存ファイル .agentdev/config/github-route.json の削除承認。同ファイルはローカルに実在する未追跡ファイルで .gitignore:16 により除外されている（git status --ignored で確認）。DEC-079 が経路選択機構を廃止し main に読み取りコードはない。AG-011 が ignore 規則を削除すると同ファイルは未追跡として表示される。削除はローカルの破壊的操作のため承認を求める。
-        選択肢:
-          5a 削除を承認する【推奨】。case-run の実現面作業（RA-002）で ignore 規則の削除と同時にファイルを削除する。
-          5b 残す。ignore 規則のみ削除し、ファイルは未追跡のまま残す（コミット対象にしない）。
-          5c ignore 規則の削除を見送る。RA-002 から .gitignore 編集を外す。
-    - |-
-      Q6 DEC-066 と同型の現行断言「REQ-050-001 の4本」の処理（AG-013）。REQ-050-001 は公開入口を 3 本と定め、DEC-079 が DEC-071 を supersede して切替入口を廃止したため、docs/decisions/DEC-022.md:53（決定9）と docs/requirements/REQ-009.md:23（REQ-009-002）の「4本」は現行と矛盾する。いずれも本 RU の検出事項外のため範囲の判断を求める。既定は両方を修正する（ACT-DECISION-005、ACT-REQ-001）。
-        選択肢:
-          6a 両方を本 RU で修正する【推奨】。DEC-022:53 を「3本」へ、REQ-009-002 の括弧を「3本構成」へ是正する（各 1 箇所。決定と要件の意味は変わらない）。承認の記録は AG-009 と同じ設計 PR の本文。
-          6b DEC-022:53 のみ修正し、REQ-009-002 は申し送る。
-          6c 両方とも申し送り、本 RU では変更しない。
+  auto_ready: true
+  unresolved_questions: []
   unresolved_conflicts: []
   out_of_repo_operations: []
-  stop_reasons:
-    - |-
-      Q1（REQ-099-036 の処理）の回答を得るまで REQ-099.md を編集しない。1a の場合は ACT-REQ-002（Q6 で ACT-REQ-001 が外された場合は ACT-REQ-001）を、1b の場合は ACT-REQ-002〜004 と ACT-DESIGN-083（欠番表への 036 追記）を追加し、1c の場合は追加しない。推奨は 1a。
-    - |-
-      Q2（quality-specs.md の空殻節と DEC-001 決定6-4）の回答を得るまで docs/designs/quality/quality-specs.md と docs/decisions/DEC-001.md を編集しない。2a・2b の場合は ACT-DESIGN-083（節削除）を追加する。2a の場合の後継 Decision は別 RU とする。推奨は 2a。
-    - |-
-      Q3 の回答が 3c の場合は ACT-DESIGN-082 から REQ-111-027・028 の 2 行を外す。3b の場合は ACT-DESIGN-082 を確定せず別 RU とする。推奨は 3a。
-    - |-
-      Q4-1 の回答が B・C の場合は AG-012・RA-004・TS-012・RD-025・RD-026（C は project-extensions 側のみ）を本ドラフトから外す。Q4-2 の回答が B の場合は RA-001 へ 3 編集を、Q4-3 の回答が B の場合は RA-004 へ 1 編集を追加する。推奨は 4-1=A、4-2=A、4-3=A。
-    - |-
-      Q5 の回答があるまでローカルの未追跡ファイル .agentdev/config/github-route.json を削除しない。5c の場合は RA-002 から .gitignore 編集を外す。推奨は 5a。
-    - |-
-      Q6 の回答が 6b の場合は ACT-REQ-001 を、6c の場合は ACT-DECISION-005 と ACT-REQ-001 を本ドラフトから外し、申し送りとして case-run の完了報告へ記録する。推奨は 6a。
+  stop_reasons: []
 
 agreed_items:
   - id: AG-001
@@ -107,7 +49,7 @@ agreed_items:
     content: |-
       docs/designs/integrity/rules/IR-067-referenced-req-row-existence.md:24 の「導入時点の既知違反（要件分割由来の旧行 ID 引用）は NG baseline で管理する」と、同ファイル :27 の「新規検出（baseline 超過分）」、および同一の撤廃済み機構への指示を持つ docs/designs/integrity/rules/IR-064-unresolved-placeholder.md:24「、baseline で既知を管理する」、:27「既知 48 件は NG baseline（provenance `issue-2372-ir064-initial-baseline`）で管理」を除去する。
       根拠: docs/designs/integrity/references/ir-governance.md:47-51 は NG baseline・IR-055 baseline による免除管理・delta 運用の撤廃を定め（REQ-010-074/079）、全件を新規扱いの直接修正とする。廃止済み機構への指示は現行の検証と矛盾する。IR-064 と IR-067:27 は RU の指摘行外だが同一の撤廃済み機構への指示のため同一処分とする。
-      対象外: IR-063-common-policy-identifier-invariant.md:47 は前身検査の廃止の履歴叙述（過去形）であり RU の指摘行外のため変更しない（申し送り）。docs/designs/commands/case-close/references/script-invocation.md:32 の「provenance 付き NG baseline」は case-close の既知欠陥登録の契約（checker 登録経路）であり RU の指摘行外のため変更しない。同箇所は撤廃済み baseline を参照する現行指示として本原則を適用しない唯一の箇所であり、代替経路の決定を要するため本 RU では扱わず、完了報告の申し送りへ挙げる（担当 RU 未定）。
+      対象外: IR-063-common-policy-identifier-invariant.md:47 は前身検査の廃止の履歴叙述（過去形）であり RU の指摘行外のため変更しない（申し送り）。docs/designs/commands/case-close/references/script-invocation.md:32 の「provenance 付き NG baseline」は case-close の既知欠陥登録の契約（checker 登録経路）であり RU の指摘行外のため変更しない。同箇所は撤廃済み baseline を参照する現行指示として本原則を適用しない唯一の箇所であり、代替経路の決定を要するため本 RU では扱わず、完了報告の申し送りへ挙げる（担当 RU は本 RU では定めない）。
   - id: AG-003
     content: |-
       stale な参照を現行の所有者へ付け替える。DESIGN-12: docs/designs/foundations/document-model.md:101 の「`docs/designs/responsibilities/artifact-contracts.md`「req_draft consumer 4 集合」節」を、当該節が実在する `docs/designs/responsibilities/references/draft-artifacts.md` へ。
@@ -130,7 +72,7 @@ agreed_items:
       DESIGN-06: docs/designs/commands/case-ready.md の H1「# case-ready Command Design」を「# case-ready Design」へ、:27 の「主フローコマンドである」を「内部 lifecycle 段階（主フロー）である」へ。docs/designs/commands/case-revise.md の H1「# case-revise Command Design」を「# case-revise Design」へ、:17 の「主フローの例外経路コマンドである」を「内部 lifecycle 段階（主フローの例外経路）である」へ。H1 は title と他の command Design の H1（「# X Design」）と同じ形に揃える。連動して docs/designs/skills/agentdev-traceability.md:74 の題名形の名前参照「case-revise Command Design「差分影響の再評価」節」を「case-revise Design「差分影響の再評価」節」へ、同行の「req-define Command Design「トレーサビリティ能力の利用」節」を req-define.md の H1 と同じ「req-define Design「…」節」へ更新する。題名形「X Command Design」で Design を参照する箇所は同所のみである。
       DESIGN-07: 内部 lifecycle 段階を指す「前段コマンド」「後続コマンド」「例外経路コマンド」「当該コマンド」「他コマンド」「構成コマンド」を「前段階」「後続段階」「例外経路段階」「当該段階」「他段階」「構成段階」へ、内部 workflow を指す「子コマンド」「本コマンド」「診断専用コマンド」「intake 系コマンド」を「子 workflow」「本 workflow」「診断専用 workflow」「intake 系 workflow」へ置き換える（13 ファイル 30 編集。case-auto.md:79 の「各コマンド委譲契約」は同文の「委譲工程」に合わせ「各工程委譲契約」へ置き換える）。RU が列挙する行に加え、編集対象ファイル内の同種の残存（review-stage.md:59、case-auto.md:144、agentdev-workflow-backlog-auto.md:65・69）も同じ置換対象とする。
       DESIGN-10: docs/designs/commands/case-run/references/workflow-orchestration.md:47 の「（case-run コマンド定義参照）」は AG-003 で付け替える。:26 のフェーズ名（準備フェーズ、実装フェーズ、提出フェーズ）は配布 Workflow Skill（src/common/skills/agentdev-workflow-case-run/SKILL.md:94-96 の prepare / execute / submit）と一致する現行名であり、RU の「旧フェーズ名」は誤検出のため変更しない（CR-005）。
-      対象外: 小文字の「X command Design」は commands/ 領域の Design のカテゴリ名（docs/designs/INDEX.md:82「### command Design 一覧」、docs/designs/foundations/system.md:90「コマンド / 内部 lifecycle 段階 | command Design」）であり題名形の名前参照ではないため、case-run-execution-adapter.md:77・87・130・156・157 と workflows/capture-boundaries.md:153-154 は変更しない。「コマンド」呼称の git grep（本コマンド|子コマンド|前段コマンド|後続コマンド|構成コマンド|例外経路コマンド）は全編集の適用後も docs/designs に 5 行を残すが、いずれも正当な文言のため変更しない: intake-promote.md:134 の「前段コマンドの Design は現行構造では存在せず」（存在しない旧 command Design についての否定文であり :135 の修正の前提として正確）、case-open.md:178 と review-stage.md:186（公開コマンド req-define への言及）、IR-078-named-reference-resolution.md:45（所有者表現のパターン例「本 Gate・本コマンド 等」）、completion-report.md:26（完了報告の共通必須フィールド「次のコマンド / 後続コマンド / 終端コマンド」。値は公開コマンドのパス）。stop-propagation.md:42 のフェーズ名も SKILL と一致するため変更しない。case-run.md と配布 SKILL.md のフェーズ名の並存は申し送り。配布側の同文 src/common/skills/agentdev-workflow-backlog-auto/references/integration-knowledge.md:32「本コマンドが確定しない」は src/（配布物）にあり RU の列挙にないため Q4-3 で判断を求める。
+      対象外: 小文字の「X command Design」は commands/ 領域の Design のカテゴリ名（docs/designs/INDEX.md:82「### command Design 一覧」、docs/designs/foundations/system.md:90「コマンド / 内部 lifecycle 段階 | command Design」）であり題名形の名前参照ではないため、case-run-execution-adapter.md:77・87・130・156・157 と workflows/capture-boundaries.md:153-154 は変更しない。「コマンド」呼称の git grep（本コマンド|子コマンド|前段コマンド|後続コマンド|構成コマンド|例外経路コマンド）は全編集の適用後も docs/designs に 5 行を残すが、いずれも正当な文言のため変更しない: intake-promote.md:134 の「前段コマンドの Design は現行構造では存在せず」（存在しない旧 command Design についての否定文であり :135 の修正の前提として正確）、case-open.md:178 と review-stage.md:186（公開コマンド req-define への言及）、IR-078-named-reference-resolution.md:45（所有者表現のパターン例「本 Gate・本コマンド 等」）、completion-report.md:26（完了報告の共通必須フィールド「次のコマンド / 後続コマンド / 終端コマンド」。値は公開コマンドのパス）。stop-propagation.md:42 のフェーズ名も SKILL と一致するため変更しない。case-run.md と配布 SKILL.md のフェーズ名の並存は申し送り。配布側の同文 src/common/skills/agentdev-workflow-backlog-auto/references/integration-knowledge.md:32「本コマンドが確定しない」は src/（配布物）にあり RU の列挙にないため RU-0365 へ申し送る（Q4-3=A）。
       H1 の改名（ACT-DESIGN-033・ACT-DESIGN-035）は見出し自体の編集であり組立スクリプトの対象外。oldText の一意性はファイル全体の照合で確認している。REQ 識別子は増減しない。
   - id: AG-006
     content: |-
@@ -141,7 +83,7 @@ agreed_items:
       learning-capture はコマンドでも skill でもなく会話経由の learning capture であり、inbox 記録は `agentdev-workflow-learning-promote` スキル「公開知識節（learning capture 入口と learning pipeline 共通知識）」節が担う（src/common/commands/agentdev/README.md:12、.agentdev/README.md:13 の intake capture の記述様式と同一）。この様式へ旧表記「learning-capture（スキル）」「`learning-capture`」を置き換える。対象は Design の docs/designs/integrity/integrity-contracts.md:55・56、docs/designs/skills/agentdev-workflow-backlog-auto.md:144（ACT-DESIGN-075〜077）と、Design 領域外の docs/guides/glossary.md:17、docs/guides/command-selection.md:18、docs/guides/intake-learning-backlog-flow.md:71・78、.agentdev/README.md:13・51（RA-001）。
       learning-promote.md Design の処分区分の件数を現行化する。docs/designs/commands/learning-promote.md:23「11廃棄判定カテゴリ」を「処分区分 7カテゴリ」へ、:70「（11カテゴリ + duplicate）」を「（処分区分 7カテゴリ + duplicate）」へ。根拠は配布 references の処分区分「7カテゴリ + duplicate」（src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifacts.md:18）。
       docs/designs/commands/intake-promote/references/intake-pipeline.md:111 の廃止済み commands/intake-from-github.md への案内を行削除する（当該ファイルは不存在）。
-      対象外: Design 名 learning-capture（references/learning-capture.md）とそのリンク・参照（learning-promote.md:138、learning-pipeline.md:62・75、learning-capture.md 自身、docs/designs/INDEX.md:95、docs/designs/foundations/system.md:62）は変更しない。docs/requirements/REQ-038.md:26（要件行 REQ-038-008）の「learning-capture」は活動名（現行語 learning capture のハイフン形）であり旧スキル名の残渣ではないため変更しない。REQ-041.md:53 の「learning-capture」は一括処理対象の列挙であり本 RU では変更しない（申し送り）。docs/reports/** の記述は履歴領域であり対象外。src/ の learning-capture 旧表記 3 件（agentdev-quality-gates/SKILL.md:35、agentdev-workflow-backlog-auto/SKILL.md:206、agentdev-req-file-manager/references/numbering-and-validation.md:195）は RU 本文が挙げておらず Q4-2 で判断を求める。
+      対象外: Design 名 learning-capture（references/learning-capture.md）とそのリンク・参照（learning-promote.md:138、learning-pipeline.md:62・75、learning-capture.md 自身、docs/designs/INDEX.md:95、docs/designs/foundations/system.md:62）は変更しない。docs/requirements/REQ-038.md:26（要件行 REQ-038-008）の「learning-capture」は活動名（現行語 learning capture のハイフン形）であり旧スキル名の残渣ではないため変更しない。REQ-041.md:53 の「learning-capture」は一括処理対象の列挙であり本 RU では変更しない（申し送り）。docs/reports/** の記述は履歴領域であり対象外。src/ の learning-capture 旧表記 3 件（agentdev-quality-gates/SKILL.md:35、agentdev-workflow-backlog-auto/SKILL.md:206、agentdev-req-file-manager/references/numbering-and-validation.md:195）は RU 本文が挙げておらず、RU-0365 へ申し送る（Q4-2=A）。
       Design 領域外の編集（docs/guides、.agentdev/README.md）は artifact_actions に含めず realization_actions RA-001 に記録する。
   - id: AG-008
     content: |-
@@ -149,31 +91,39 @@ agreed_items:
       根拠: DEC-047 は status: superseded（superseded_by: DEC-082）であり、DEC-082 は同例外の解消を明記する。prh 辞書は consumer 側の資産であり（REQ-053-001、REQ-094:36）本文の「実測立証を前提とする」規定は維持する。
   - id: AG-009
     content: |-
-      docs/decisions/DEC-066.md から DEC-071 による部分置換の記録を除去し、決定2 を原文へ復元する。対象は frontmatter の supersede_note（:8）、本文冒頭の部分置換記録（:13-14）、決定2 の括弧（:25-27）、結果と影響の「（当時の3本化、現行は DEC-071 部分置換後の REQ-050-001 の4本）」（:41-42）。決定2 は「2. scripts/setup-hooks.ts を scripts/ 直下の公開入口に追加する。DEC-021（scripts 公開入口の2本固定）を3本へ拡張する限定変更とし、REQ-050-001 を更新する。セットアップは worktree 環境で冪等に動作する。」へ、結果と影響は「REQ-050-001 の3本化、.gitattributes の eol=lf 追加、」へ戻す。同種の現行断言「（現行の正は REQ-050-001 の4本）」が docs/decisions/DEC-022.md:53（決定9）に残るため、Q6 の既定として 3本 へ合わせる。
-      根拠: DEC-079 は DEC-071 を supersede して切替入口（scripts/switch-github-route.ps1）を廃止し公開入口を 3 本とし、DEC-071 による DEC-066 決定2 の部分置換は失効した（部分置換にまたがる整理は DEC-079 による統合整理で完了している）。DEC-066 に残るのは (i) 部分置換を現行のものとして記す履歴注記（supersede_note、本文冒頭の部分置換記録）と (ii) 決定2 に挿入された「DEC-071 により部分置換済み。現行の公開入口集合の正は REQ-050-001 の4本」の無効条項である。(i) は非意味修正 6（履歴注記の修正）、(ii) は単一 Decision 内の無効条項の除去（原文への復元）であり、いずれも accepted-decision-update-rules.md:23・:27-28 の直接更新の範囲で、:29・:46 の「複数 Decision にまたがる部分置換の整理」には該当しない（編集は DEC-066 の 1 本に限り、部分置換の構造は変更しない）。DEC-021:8 と DEC-049:8 の部分置換記録は置換元（DEC-066、DEC-069・077）が現に有効なため対象外とする。明示承認（:48）は本ドラフトの Definition 受入（利用者による Q6 への回答と case-ready での確定）とし、承認と編集箇所の記録先は case-open が作成する設計 PR の本文（DEC-066 の 4 箇所。Q6 で 6a が選ばれた場合は DEC-022 と REQ-009-002 を含む）と case-run の完了報告とする。「過去版を無言で書き換えない」（:52）は設計 PR の本文へ編集箇所と復元文の由来（commit a68e2cce5 の前の原文）を明記して満たす。Design のチェックリスト（docs/designs/skills/agentdev-decision-file-manager.md「accepted Decision 直接編集チェックリスト」）の事前確認の通過を TS-009 で記録する。復元文は部分置換記録の挿入前（commit a68e2cce5 の前）の原文と逐語一致し、決定の意味は変わらない（決定2 の「2本を3本へ拡張する限定変更」は現行の 3 本と整合する）。DEC-066 の frontmatter に DEC-071 への relations はないため追加の整理は不要。`updated` は編集に含めない（case-open 側で計測）。
+      docs/decisions/DEC-066.md から DEC-071 による部分置換の記録を除去し、決定2 を原文へ復元する。対象は frontmatter の supersede_note（:8）、本文冒頭の部分置換記録（:13-14）、決定2 の括弧（:25-27）、結果と影響の「（当時の3本化、現行は DEC-071 部分置換後の REQ-050-001 の4本）」（:41-42）。決定2 は「2. scripts/setup-hooks.ts を scripts/ 直下の公開入口に追加する。DEC-021（scripts 公開入口の2本固定）を3本へ拡張する限定変更とし、REQ-050-001 を更新する。セットアップは worktree 環境で冪等に動作する。」へ、結果と影響は「REQ-050-001 の3本化、.gitattributes の eol=lf 追加、」へ戻す。同種の現行断言「（現行の正は REQ-050-001 の4本）」が docs/decisions/DEC-022.md:53（決定9）に残るため、AG-013 で 3本 へ合わせる（Q6=6a）。
+      根拠: DEC-079 は DEC-071 を supersede して切替入口（scripts/switch-github-route.ps1）を廃止し公開入口を 3 本とし、DEC-071 による DEC-066 決定2 の部分置換は失効した（部分置換にまたがる整理は DEC-079 による統合整理で完了している）。DEC-066 に残るのは (i) 部分置換を現行のものとして記す履歴注記（supersede_note、本文冒頭の部分置換記録）と (ii) 決定2 に挿入された「DEC-071 により部分置換済み。現行の公開入口集合の正は REQ-050-001 の4本」の無効条項である。(i) は非意味修正 6（履歴注記の修正）、(ii) は単一 Decision 内の無効条項の除去（原文への復元）であり、いずれも accepted-decision-update-rules.md:23・:27-28 の直接更新の範囲で、:29・:46 の「複数 Decision にまたがる部分置換の整理」には該当しない（編集は DEC-066 の 1 本に限り、部分置換の構造は変更しない）。DEC-021:8 と DEC-049:8 の部分置換記録は置換元（DEC-066、DEC-069・077）が現に有効なため対象外とする。明示承認（:48）は本ドラフトの Definition 受入（利用者による Q6=6a の回答と case-ready での確定）とし、承認と編集箇所の記録先は case-open が作成する設計 PR の本文（DEC-066 の 4 箇所、DEC-022:53、REQ-009-002）と case-run の完了報告とする。「過去版を無言で書き換えない」（:52）は設計 PR の本文へ編集箇所と復元文の由来（commit a68e2cce5 の前の原文）を明記して満たす。Design のチェックリスト（docs/designs/skills/agentdev-decision-file-manager.md「accepted Decision 直接編集チェックリスト」）の事前確認の通過を TS-009 で記録する。復元文は部分置換記録の挿入前（commit a68e2cce5 の前）の原文と逐語一致し、決定の意味は変わらない（決定2 の「2本を3本へ拡張する限定変更」は現行の 3 本と整合する）。DEC-066 の frontmatter に DEC-071 への relations はないため追加の整理は不要。`updated` は編集に含めない（case-open 側で計測）。
       frontmatter の supersede_note 削除（ACT-DECISION-001）は見出し節を持たないため組立スクリプトの対象外。一意性はファイル全体の照合で確認している。
   - id: AG-010
     content: |-
       docs/designs/foundations/numbering-policy.md「要件行の欠番の記録」節の表へ、現行実定義が持つ既知欠番のうち RU が指名する REQ-103-002〜012（11 行）、REQ-099-025・032・033・041（4 行）、REQ-111-027・028（2 行）と、取消済みの REQ-051-009（1 行。RU-0361 で取消され、表に追記されなかった）の計 18 行を末尾へ追記する（1 行 1 欠番の既存の運用に従う）。
       引き継ぎ先: REQ-099-032 は同一親の行 035、REQ-051-009 は REQ-010 の行 069、REQ-103-002〜012 はなし（判断方法の 3 分類は DEC-048 と Design が所有し REQ 行は不在）、REQ-099-025 はなし（DEC-082）、REQ-099-033 はなし（DEC-079）、REQ-099-041 はなし、REQ-111-027・028 はなし（REQ-111.md の履歴に行としての実在がない採番欠番）。
       根拠: numbering-policy.md:63「要件行の取り消し・移管で生じた行連番の欠番は埋めず、本節の表に記録する」。表は機械消費されない（抽出器は存在しない）。
-      追記範囲は Q3 で利用者判断を求める（既定は上記 18 行）。走査は各 REQ の 1〜最大行番号の間の欠番を数える。表に未記録の欠番はほかに 265 行あり（REQ-006 の 001〜104、REQ-010 の 013〜058、REQ-053 の 004〜039 のうち 30 行等）、本 RU では扱わない。
+      追記範囲は利用者判断（Q3=3a）により上記 18 行とした。走査は各 REQ の 1〜最大行番号の間の欠番を数える。表に未記録の欠番はほかに 265 行あり（REQ-006 の 001〜104、REQ-010 の 013〜058、REQ-053 の 004〜039 のうち 30 行等）、本 RU では扱わない。
   - id: AG-011
     content: |-
       .gitignore:16 の `.agentdev/config/github-route.json` 規則を行削除する（DEC-079 が経路選択機構を廃止し、main に読み取りコードはない）。
       scripts/install.ps1:234 のコメント「consumer 配布経路（本入口、package-release-archive.ps1）」を「consumer 配布経路（本入口）」へ修正する（package-release-archive.ps1 は廃止済み）。
       scripts/self/release/distribution-exclusion-consistency.test.ts:34 の未使用定数 CANON_REL を行削除する（ファイル内に定義 1 件のみで参照なし）。
       src/common/skills/agentdev-workflow-case-run/scripts/README.md の構成図へ実在する試験 process-conformance.test.ts と split-routing-pins.test.ts を追加する（RU の挙げる startup-cadence-pins.test.ts は不存在のため追加しない）。
-      これらは Definition 成果物でないため realization_actions（RA-002・RA-003）に記録する。ローカルの未追跡ファイル `.agentdev/config/github-route.json` の削除は Q5 で承認を求め、承認まで残す。
+      これらは Definition 成果物でないため realization_actions（RA-002・RA-003）に記録する。ローカルの未追跡ファイル `.agentdev/config/github-route.json` の削除は承認済み（Q5=5a）のため、ignore 規則の削除と同時に RA-002 で削除する。
   - id: AG-012
     content: |-
       src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:4 の「source / projection 責務境界を定める Decision である」を「source / projection 責務境界を定めるマルチホスト原本モデル Design である」へ置き換え、同ファイル :69 の参照節「「OpenCode ソース・プロジェクション分離」を定める Decision（source / projection 責務境界の原本）」を「`multi-host-canonical-model` Design（source / projection 責務境界の原本）」へ置き換える（:4 のみを直すと同一ファイル内で「原本＝Design」と「原本＝Decision」が併存する）。根拠: 配置・投影モデル（配備形態）はマルチホスト原本モデル Design が定義し（docs/designs/foundations/multi-host-canonical-model.md:16・:18、INDEX.md:164）、配布物から Design は名前で参照できる（同行の `lifecycle-state-machine` Design、src/common/README.md の「マルチホスト原本モデル Design「…」節」の先例）。Decision 文書を配布物から参照する形式は制約 10（配布物ゼロ汚染）に照らして Design 名参照へ統一する。
       src/common/skills/agentdev-project-extensions/SKILL.md:146 の「判断基準は artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。」を「判断基準は前述の適用パターンに準拠する。」へ置き換える（:145 が同じ適用パターンを参照済み。:145-146 は段落を挟まない連続行）。
-      これらは Definition 成果物でないため realization_actions RA-004 に記録する。帰属は Q4-1 で確認する（既定は RU 本文どおり RU-0364 に含める）。
+      これらは Definition 成果物でないため realization_actions RA-004 に記録する。帰属は RU-0364 に含める（Q4-1=A）。
   - id: AG-013
     content: |-
       DEC-066 と同型の現行断言「REQ-050-001 の4本」を修正する。docs/decisions/DEC-022.md:53（決定9）の「（現行の正は REQ-050-001 の4本）」を「（現行の正は REQ-050-001 の3本）」へ、docs/requirements/REQ-009.md:23（REQ-009-002）の「（現行は REQ-050-001 の4本構成、モード、誤実行防止）」を「（現行は REQ-050-001 の3本構成、モード、誤実行防止）」へ修正する（ACT-DECISION-005、ACT-REQ-001）。
-      根拠: REQ-050.md:21（REQ-050-001）は公開入口を 3 本と定め、DEC-079 が DEC-071 を supersede して切替入口を廃止したため、「4本」は現行と矛盾する無効条項である。repo 全域の「REQ-050-001 の4本」は DEC-022:53、DEC-066:26・42、REQ-009:23 の 4 行のみであり、scripts/・src/ に同文言を pin する試験はない。DEC-022:53 は AG-009 と同じ単一 Decision 内の無効条項の整理（accepted-decision-update-rules.md:27-28）であり、REQ-009-002 は本数を REQ-050 が所有する旨の括弧内の数値の是正で要件の意味は変わらない。いずれも RU の検出事項外のため Q6 として既定で組み込み、回答により外す。承認の記録先は AG-009 と同じ設計 PR の本文とする。対象外: DEC-022:8 の supersede_note は DEC-079.md:11 が例外の置換対象に挙げておらず、残存可否が Decision 横断の整理を要するため変更しない（申し送り）。
+      根拠: REQ-050.md:21（REQ-050-001）は公開入口を 3 本と定め、DEC-079 が DEC-071 を supersede して切替入口を廃止したため、「4本」は現行と矛盾する無効条項である。repo 全域の「REQ-050-001 の4本」は DEC-022:53、DEC-066:26・42、REQ-009:23 の 4 行のみであり、scripts/・src/ に同文言を pin する試験はない。DEC-022:53 は AG-009 と同じ単一 Decision 内の無効条項の整理（accepted-decision-update-rules.md:27-28）であり、REQ-009-002 は本数を REQ-050 が所有する旨の括弧内の数値の是正で要件の意味は変わらない。いずれも RU の検出事項外であるが、本 RU で修正する（Q6=6a）。承認の記録先は AG-009 と同じ設計 PR の本文とする。対象外: DEC-022:8 の supersede_note は DEC-079.md:11 が例外の置換対象に挙げておらず、残存可否が Decision 横断の整理を要するため変更しない（申し送り）。
+  - id: AG-014
+    content: |-
+      REQ-099-010（docs/requirements/REQ-099.md:27）と REQ-099-036（:50）の実質重複を、-036 の要約化により解消する。-036 は「導入先リポジトリには、OpenCode、Senpi、Codex、Antigravity の各単独と空でない全組み合わせを選んで導入できること。全てを外した空の選択は導入の選択肢に含めないこと」から、-010 と重複する組み合わせの列挙を除いた「導入先リポジトリの導入では、配置対象ホストの選択に空の選択を含めないこと（選択肢の集合は REQ-099-010 が所有する）」へ更新する（ACT-REQ-002 の 1 行編集）。
+      根拠: -036 に固有の内容は「空の選択を導入の選択肢に含めない」の明示のみであり、選択肢の集合は REQ-099-010 が所有する。RU が第三重奏と挙げる REQ-099-020（:37）は選択された組み合わせに応じて配置・検査を行うという別の要件であり重複ではない（CR-007）。行は存続するため REQ-099-036 を参照する sidecar 4 件・試験 5 箇所・Design の ADF-COVERS 1 件は変更不要（scripts-behavior.test.ts:762・:823 は更新後も -036 に残る「空の選択を含めない」を検証しており有効）。利用者判断 Q1=1a による。
+  - id: AG-015
+    content: |-
+      docs/designs/quality/quality-specs.md:35-39 の「## 必須シナリオ（10シナリオ）」節は「必須シナリオ（S-001..S-010）説明中の RU-xxxx 設計根拠参照を除去し…」という計画文のみを持ち、S-001..S-010 の定義は docs 全域に存在しない。節名を名前で参照する箇所はなく（「必須シナリオ」は DEC-001.md:119 と当該節のみ）、traceability にも同節を引用する宣言がないため、前後の空行を保って節を削除する（ACT-DESIGN-083。節削除のため組立スクリプトの対象外）。
+      根拠: AGENTS.md 最上位制約 9（現在の姿のみを記す）。DEC-001.md:119「Design が定義する 10 件の必須シナリオをすべて通過する」の条件の無効化は意味変更であり後継 Decision が必須であるため（accepted-decision-update-rules.md:62）、本 RU には含めない。利用者判断 Q2=2a により、DEC-001 決定6-4 の整理と、10 シナリオの定義の所在を Design と記す 3 文書（document-type-responsibilities.md:122、agentdev-decision-file-manager.md:178-179、accepted-decision-update-rules.md:62-64）の記述は後継 Decision を要する別 RU として切り出す。
 
 artifact_actions:
   - id: ACT-DESIGN-001
@@ -1343,7 +1293,7 @@ artifact_actions:
     oldText: "（現行の正は REQ-050-001 の4本）"
     newText: "（現行の正は REQ-050-001 の3本）"
     content: |-
-      決定9 の「（現行の正は REQ-050-001 の4本）」を「（現行の正は REQ-050-001 の3本）」へ現行規範に一致させる（DEC-079 が公開入口を 3 本とする。Q6 の既定）（現行 :53）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
+      決定9 の「（現行の正は REQ-050-001 の4本）」を「（現行の正は REQ-050-001 の3本）」へ現行規範に一致させる（DEC-079 が公開入口を 3 本とする。Q6=6a の回答による）（現行 :53）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
   - id: ACT-REQ-001
     artifact: req
     operation: update
@@ -1353,7 +1303,17 @@ artifact_actions:
     oldText: "（現行は REQ-050-001 の4本構成、モード、誤実行防止）"
     newText: "（現行は REQ-050-001 の3本構成、モード、誤実行防止）"
     content: |-
-      REQ-009-002 の括弧内「（現行は REQ-050-001 の4本構成、モード、誤実行防止）」を「（現行は REQ-050-001 の3本構成、モード、誤実行防止）」へ現行規範に一致させる（本数は REQ-050-001 が所有する。Q6 の既定）（現行 :23）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
+      REQ-009-002 の括弧内「（現行は REQ-050-001 の4本構成、モード、誤実行防止）」を「（現行は REQ-050-001 の3本構成、モード、誤実行防止）」へ現行規範に一致させる（本数は REQ-050-001 が所有する。Q6=6a の回答による）（現行 :23）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
+  - id: ACT-REQ-002
+    artifact: req
+    operation: update
+    target: docs/requirements/REQ-099.md
+    target_area: "## 要件"
+    source_items: ["AG-014"]
+    oldText: "| REQ-099-036 | 導入先リポジトリには、OpenCode、Senpi、Codex、Antigravity の各単独と空でない全組み合わせを選んで導入できること。全てを外した空の選択は導入の選択肢に含めないこと |"
+    newText: "| REQ-099-036 | 導入先リポジトリの導入では、配置対象ホストの選択に空の選択を含めないこと（選択肢の集合は REQ-099-010 が所有する） |"
+    content: |-
+      REQ-099-036 を、-010 と重複する組み合わせの列挙を除いた「空の選択を含めない」の明示のみへ要約化する（選択肢の集合は REQ-099-010 が所有する。Q1=1a の回答による。行は存続するため sidecar・試験・Design の参照元は変更不要）（現行 :50）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
   - id: ACT-DESIGN-082
     artifact: design
     operation: update
@@ -1386,7 +1346,21 @@ artifact_actions:
       | 111 | 027 | なし |
       | 111 | 028 | なし |
     content: |-
-      欠番表の末尾へ 18 行を追記する（RU 指名の 17 行と REQ-051-009）。適用形は末尾行を oldText とする追記型置換であり、組立検査は append 操作で行い、追記型置換の結果と append の結果が一致することを確認している。追記範囲は Q3 で確認する（現行 :78）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
+      欠番表の末尾へ 18 行を追記する（RU 指名の 17 行と REQ-051-009）。適用形は末尾行を oldText とする追記型置換であり、組立検査は append 操作で行い、追記型置換の結果と append の結果が一致することを確認している。追記範囲は利用者判断（Q3=3a）による（現行 :78）。oldText はファイル全体で一意である。組立検査は assembly_evidence のとおり。
+  - id: ACT-DESIGN-083
+    artifact: design
+    operation: update
+    target_design:
+      operation: update
+      domain: quality
+      slug: quality-specs
+    target: docs/designs/quality/quality-specs.md
+    target_area: "## 必須シナリオ（10シナリオ）"
+    source_items: ["AG-015"]
+    oldText: "\n\n## 必須シナリオ（10シナリオ）\n\n必須シナリオ（S-001..S-010）説明中の RU-xxxx 設計根拠参照を除去し、必要な意味を本文へ直接記述する。\nREQ-001-030（永続文書の根拠参照は一時成果物識別子を含まない）に基づく。\n詳細 normative は本 Design の各節と document-model Design が所有する。\n"
+    newText: ""
+    content: |-
+      計画文のみを持ち S-001..S-010 の定義を持たない「## 必須シナリオ（10シナリオ）」節を、前後の空行を保って削除する（Q2=2a/2b の回答による。DEC-001 決定6-4 の整理は後継 Decision の別 RU）（現行 :33）。oldText はファイル全体で一意である。節の削除のため組立スクリプトの対象外（replace は対象見出しの保持を検査する）。oldText の一意性はファイル全体の照合で確認している。
 
 conflict_resolutions:
   - id: CR-001
@@ -1398,7 +1372,7 @@ conflict_resolutions:
     conflict: |-
       src/ の 2 ファイル（reference-resolution.md、agentdev-project-extensions/SKILL.md）は RU-0365（配布 SKILL・references の現行化）が編集し得る。
     resolution: |-
-      RU-0364 本文が両ファイルを挙げているため既定では RU-0364 に含め（AG-012、RA-004）、Q4-1 で帰属を確認する。RU-0365 へ回付する場合は AG-012・RA-004・TS-012・RD-025・RD-026 を本ドラフトから外す。
+      RU-0364 本文が両ファイルを挙げているため RU-0364 に含める（AG-012、RA-004。Q4-1=A）。
   - id: CR-003
     conflict: |-
       scripts/install.ps1 は RU-0367（installer 試験・文言 pin）が編集対象とする。
@@ -1423,12 +1397,17 @@ conflict_resolutions:
     conflict: |-
       RU 記述の訂正（衝突ではない）。REQ-23 は REQ-099-020 を第三重奏と挙げるが、REQ-099-020 は共通原本構成を前提に選択された組み合わせに応じて配置・検査を行うという別の要件であり、選択肢集合の重複ではない。
     resolution: |-
-      Q1 の選択肢は REQ-099-010 と REQ-099-036 の処理のみとし、REQ-099-020 は変更しない。
+      REQ-099-010 と REQ-099-036 の重複は Q1=1a として処理し、REQ-099-020 は変更しない。
   - id: CR-008
     conflict: |-
       req-define STEP-8 の adversarial-review（独立 2 stream の Reviewer 18 finding、Reviewee の反証、再評価、convergence audit）が提示した finding のうち、ドラフトの前提の誤り、編集対象内の同種残存、検証条件の到達可能性に関するもの。
     resolution: |-
-      採用し本版へ反映した。(1) ACT-DESIGN-025 は REQ-003-010 の除去でなく REQ-003-029 への付け替え（REQ-003-010 は実在する別内容の行）。(2) ACT-DESIGN-009 の newText が取消済みの REQ-051 を指さないよう縮小。(3) ACT-DESIGN-001 は「現行文書の参照も削除する」を保持し再配置規定を加える。(4) RA-004 に reference-resolution.md:69 を加え同一ファイル内の矛盾を解消。(5) AG-009 に DEC-066 編集の分類根拠（DEC-079 による統合整理の完了、非意味修正 6 と単一 Decision 内の無効条項の除去）と承認の記録先を明記し、TS-009 にチェックリストの事前確認を加える。(6) TS-007 の合格条件を編集対象 8 ファイルの旧表記 0 件へ到達可能に修正。(7) 同ファイル内の同種残存（IR-067:27、review-stage.md:59、case-auto.md:144、agentdev-traceability.md:74 の req-define 側、agentdev-workflow-backlog-auto.md:65・69）を編集に追加。(8) DEC-066 と同型の現行断言「REQ-050-001 の4本」が DEC-022:53 と REQ-009.md:23 に残ることを AG-013・Q6 として既定で修正。(9) TS-005 の「コマンド」呼称の合格条件を、適用後に正当に残る 5 行（intake-promote.md:134、case-open.md:178、review-stage.md:186、IR-078:45、completion-report.md:26）を許容残存とする到達可能な条件へ修正。(10) Q1 の行番号（:9→:7）、Q3 の走査の定義と例示、Q2 の 3 文書と節名、README の行番号（:14→:12）、テンプレートが別ファイルである旨を修正し、選択肢番号を質問番号に揃える。(11) RU-0361・RU-0363 への依存記述を完了済みの事実へ改める。(12) operation_units を RU-0363 ドラフトと同じ対象 Design 1 ファイル 1 OU へ。再評価で限定したもの: Q1 の 1a で scripts-behavior.test.ts:762・:823 は更新後も有効な検証として残る（申し送りではなく対象外）。対象外: intake-promote.md:134（存在しない旧 command Design についての否定文）、小文字の「X command Design」（commands/ 領域の Design のカテゴリ名）、REQ-038-008（活動名）。申し送り: REQ-041.md:53、DEC-022:8 の supersede_note、case-close/references/script-invocation.md:32、rule-ownership.md 行 37、INDEX.md の軽量化、配布側の同文 integration-knowledge.md:32（Q4-3）、3 文書の 10 シナリオの所有記述（Q2 の後継 Decision の RU）。
+      採用し本版へ反映した。(1) ACT-DESIGN-025 は REQ-003-010 の除去でなく REQ-003-029 への付け替え（REQ-003-010 は実在する別内容の行）。(2) ACT-DESIGN-009 の newText が取消済みの REQ-051 を指さないよう縮小。(3) ACT-DESIGN-001 は「現行文書の参照も削除する」を保持し再配置規定を加える。(4) RA-004 に reference-resolution.md:69 を加え同一ファイル内の矛盾を解消。(5) AG-009 に DEC-066 編集の分類根拠（DEC-079 による統合整理の完了、非意味修正 6 と単一 Decision 内の無効条項の除去）と承認の記録先を明記し、TS-009 にチェックリストの事前確認を加える。(6) TS-007 の合格条件を編集対象 8 ファイルの旧表記 0 件へ到達可能に修正。(7) 同ファイル内の同種残存（IR-067:27、review-stage.md:59、case-auto.md:144、agentdev-traceability.md:74 の req-define 側、agentdev-workflow-backlog-auto.md:65・69）を編集に追加。(8) DEC-066 と同型の現行断言「REQ-050-001 の4本」が DEC-022:53 と REQ-009.md:23 に残ることを AG-013 として修正（Q6=6a）。(9) TS-005 の「コマンド」呼称の合格条件を、適用後に正当に残る 5 行（intake-promote.md:134、case-open.md:178、review-stage.md:186、IR-078:45、completion-report.md:26）を許容残存とする到達可能な条件へ修正。(10) 利用者判断への質問文の行番号・走査の定義と例示・3 文書と節名・テンプレートが別ファイルである旨を修正し、選択肢番号を質問番号に揃えた（質問は回答の反映時にドラフトから除かれる）。(11) RU-0361・RU-0363 への依存記述を完了済みの事実へ改める。(12) operation_units を RU-0363 ドラフトと同じ対象 Design 1 ファイル 1 OU へ。再評価で限定したもの: scripts-behavior.test.ts:762・:823 は REQ-099-036 の要約化（Q1=1a）後も有効な検証として残る（申し送りではなく対象外）。対象外: intake-promote.md:134（存在しない旧 command Design についての否定文）、小文字の「X command Design」（commands/ 領域の Design のカテゴリ名）、REQ-038-008（活動名）。申し送り: REQ-041.md:53、DEC-022:8 の supersede_note、case-close/references/script-invocation.md:32、rule-ownership.md 行 37、INDEX.md の軽量化、配布側の同文 integration-knowledge.md:32（RU-0365 へ申し送り。Q4-3=A）、3 文書の 10 シナリオの所有記述（後継 Decision を要する別 RU。Q2=2a）。
+  - id: CR-009
+    conflict: |-
+      Q1〜Q6 の利用者判断（REQ-099-036 の重複、quality-specs.md の空殻節と DEC-001 決定6-4、欠番表の追記範囲、src/ 変更の帰属、ローカル残存ファイルの削除、「REQ-050-001 の4本」の同型残存）。
+    resolution: |-
+      利用者の回答と根拠（監督による確定）: Q1=1a（REQ-099-010 と REQ-099-036 は同じ内容の重複であり、-036 を 1 行の要約にまとめても要件の意味は変わらない。取消（1b）は別の RU になるため取らない。） Q2=2a（中身のない節を残しても読めないため削除する。DEC-001 の決定 6-4 を変えることは Decision の変更なので本 Case では触れず、完了後に監督が別の RU として切り出す。） Q3=3a（RU が指名する欠番と RU-0361 の取消由来の行（計 18 行）を本 RU で追記する。未記録の全体（282 行）は別の RU とする。） Q4-1=A（2 ファイル（reference-resolution.md、agentdev-project-extensions/SKILL.md）は RU-0364 の本文が編集対象に挙げている。配布物の改善には agentdev_handoff: true が既にある。） Q4-2=A（配布する SKILL の文言は RU-0365（配布 SKILL と references、authoring 基準の現行化）の範囲であり、RU-0365 は未着手のため申し送り先として成立する。監督が RU-0365 の投入時に申し送りを含める。） Q4-3=A（配布する references の文言は RU-0365 の範囲であり、RU-0365 は未着手のため申し送り先として成立する。監督が RU-0365 の投入時に申し送りを含める。） Q5=5a（.agentdev/config/github-route.json は 47 B（codex と antigravity の 2 キーのみ）で、git に追跡されておらず参照するコードもない（.gitignore と Decision 4 文書の言及のみ）。.gitignore の規則を削除すると未追跡のまま残るため、Case の実行で削除する。削除は要件定義の段階では行わない。内容は監督の記録に残してあり復元できる。） Q6=6a（DEC-022 の 53 行と REQ-009.md の 23 行は同じ誤った本数の記述であり、scripts と src に固定する記述はない。同じ誤りを片方だけ残さないよう両方を修正する。） 回答に従い agreed_items・artifact_actions・realization_actions・test_strategy・review_dispositions を確定し、auto_ready を true とした。DEC-001 決定6-4 の整理は後継 Decision を要する別 RU とする。配布側の同文 integration-knowledge.md:32 は RU-0365 へ申し送り。src/ の learning-capture 旧表記 3 件は RU-0365 へ申し送り。
 
 operation_units:
   - ou_id: OU-001
@@ -1679,6 +1658,14 @@ operation_units:
     depends_on: []
     recommended_order: 1
     issue_policy: single
+  - ou_id: OU-032
+    source_ru: RU-0364
+    target_design: docs/designs/quality/quality-specs.md
+    operation: update
+    scale: standard
+    depends_on: []
+    recommended_order: 1
+    issue_policy: single
 result: {}
 
 test_strategy:
@@ -1730,7 +1717,7 @@ test_strategy:
       docs/designs/integrity/integrity-contracts.md、docs/designs/skills/agentdev-workflow-backlog-auto.md、docs/designs/commands/learning-promote.md、docs/designs/commands/intake-promote/references/intake-pipeline.md、docs/guides/glossary.md、docs/guides/command-selection.md、docs/guides/intake-learning-backlog-flow.md、.agentdev/README.md を読み、12 編集（ACT-DESIGN-075〜080 と RA-001 の 6 編集）が各 newText と逐語一致することを確認する。git grep -n -E "11カテゴリ|11廃棄判定カテゴリ" -- docs/designs/commands/learning-promote.md と git grep -n -F "commands/intake-from-github.md" -- docs/designs/commands/intake-promote/references/intake-pipeline.md を実行する。旧表記の残存は git grep -n -E "learning-capture（スキル）|learning-capture`（skill）|capture 系コマンド" -- docs .agentdev/README.md と、上記 8 ファイルへの git grep -n -F "learning-capture" で確認し、8 ファイル内の残存が learning-promote.md:138 の Design 参照（`learning-capture` Design）のみであることを確認する。Design 名 learning-capture.md とそのリンク、docs/requirements/REQ-038.md:26（REQ-038-008）、REQ-041.md:53、docs/reports/** の記述は対象外であり残る。learning-promote.md:23・70 の件数が disposition-and-artifacts.md:18 の「7カテゴリ + duplicate」と一致することを確認する。
     pass_criteria: |-
       各 git grep（11カテゴリ、commands/intake-from-github.md、旧表記パターン）が 0 件であること。8 ファイル内の learning-capture の残存が learning-promote.md:138 の Design 参照のみであること。12 編集が逐語一致すること。
-      反例条件: references/learning-capture.md への Design 参照を削除する。REQ-038-008 と REQ-041.md:53 を変更する。src/ の配布 Skill に差分が生じる（Q4-2 で追加を選んだ場合を除く）。
+      反例条件: references/learning-capture.md への Design 参照を削除する。REQ-038-008 と REQ-041.md:53 を変更する。src/ の配布 Skill に差分が生じる。
   - id: TS-008
     target_item: AG-008
     verification: |-
@@ -1748,21 +1735,21 @@ test_strategy:
   - id: TS-013
     target_item: AG-013
     verification: |-
-      git grep -n -F "REQ-050-001 の4本" -- docs を実行する（Q6 の回答により期待値は 6a が 0 件、6b が REQ-009.md:23 の 1 件、6c が DEC-022.md:53 と REQ-009.md:23 の 2 件）。docs/decisions/DEC-022.md:53 が ACT-DECISION-005 の newText と、docs/requirements/REQ-009.md:23 が ACT-REQ-001 の newText と逐語一致することを確認する（Q6 で外された場合は該当する ACT を外し、当該ファイルに差分がないことを確認する）。適用前に git grep -n -F "4本構成" -- scripts src が 0 件（REQ 行を逐語 pin する試験がないこと）であることを確認する。DEC-022 の 1 編集が AG-009 と同じ単一 Decision 内の無効条項の整理であることを docs/designs/skills/agentdev-decision-file-manager.md「accepted Decision 直接編集チェックリスト」の事前確認項目で確認し、承認の記録（設計 PR の本文）と確認結果を case-run の完了報告へ記録する。DEC-022 の frontmatter が YAML として解析できキーを保つこと、docs/requirements は REQ-009.md:23 のみに差分があること、全量整合性チェックが exit 0 であることを確認する。
+      git grep -n -F "REQ-050-001 の4本" -- docs を実行する（期待値は 0 件）。docs/decisions/DEC-022.md:53 が ACT-DECISION-005 の newText と、docs/requirements/REQ-009.md:23 が ACT-REQ-001 の newText と逐語一致することを確認する。適用前に git grep -n -F "4本構成" -- scripts src が 0 件（REQ 行を逐語 pin する試験がないこと）であることを確認する。DEC-022 の 1 編集が AG-009 と同じ単一 Decision 内の無効条項の整理であることを docs/designs/skills/agentdev-decision-file-manager.md「accepted Decision 直接編集チェックリスト」の事前確認項目で確認し、承認の記録（設計 PR の本文）と確認結果を case-run の完了報告へ記録する。DEC-022 の frontmatter が YAML として解析できキーを保つこと、全量整合性チェックが exit 0 であることを確認する。docs/requirements は REQ-009.md:23 のみに差分があることを確認する。
     pass_criteria: |-
-      git grep が Q6 の回答に応じた件数であること（6a は 0 件）。DEC-022:53 と REQ-009:23 が逐語一致すること（外された場合は差分がないこと）。frontmatter が有効でキーを保つこと。他の Decision と REQ 行に差分がないこと。
+      git grep が 0 件であること。DEC-022:53 と REQ-009:23 が逐語一致すること。frontmatter が有効でキーを保つこと。他の Decision と REQ 行に差分がないこと。
       反例条件: DEC-022:8 の supersede_note を直接編集する。REQ-009-002 の要件本文（括弧内の本数以外）を変更する。`updated` を編集する。
   - id: TS-010
     target_item: AG-010
     verification: |-
-      docs/designs/foundations/numbering-policy.md「要件行の欠番の記録」節を読み、表が 30 行（既存 12 行と追記 18 行。Q3 で 3c が選ばれた場合は 28 行）で各列数 3 であること、追記行が ACT-DESIGN-082 の newText と逐語一致することを確認する。追記した欠番（REQ-051-009、REQ-099-025/032/033/041、REQ-103-002〜012、REQ-111-027/028）が docs/requirements の各 REQ に行として存在しないこと、引き継ぎ先の REQ-099-035 と REQ-010-069 が実在することを確認する。「### 採番ミスの是正」節が残ることを確認する。
+      docs/designs/foundations/numbering-policy.md「要件行の欠番の記録」節を読み、表が 30 行（既存 12 行と追記 18 行）で各列数 3 であること、追記行が ACT-DESIGN-082 の newText と逐語一致することを確認する。追記した欠番（REQ-051-009、REQ-099-025/032/033/041、REQ-103-002〜012、REQ-111-027/028）が docs/requirements の各 REQ に行として存在しないこと、引き継ぎ先の REQ-099-035 と REQ-010-069 が実在することを確認する。「### 採番ミスの是正」節が残ることを確認する。
     pass_criteria: |-
       表が 30 行で列数 3 であること。追記行が逐語一致すること。欠番が実在せず引き継ぎ先が実在すること。次節が残ること。
-      反例条件: 既存 12 行に差分が生じる。Q3 の回答を超える行を追記する。
+      反例条件: 既存 12 行に差分が生じる。Q3=3a の回答を超える行を追記する。
   - id: TS-011
     target_item: AG-011
     verification: |-
-      .gitignore に github-route.json の規則がないことを確認する。scripts/install.ps1:234 のコメントが「consumer 配布経路（本入口）」であること、git grep -n -F "package-release-archive" -- scripts/install.ps1 の結果を確認する。distribution-exclusion-consistency.test.ts に CANON_REL がないことを確認し、bun test ./scripts/self/release/distribution-exclusion-consistency.test.ts を実行する。src/common/skills/agentdev-workflow-case-run/scripts/README.md の構成図が tests/ 配下の実在する 4 本（process-conformance、record-comments、run-gate、split-routing-pins）と一致することを確認する。Q5 で削除を承認された場合のみ .agentdev/config/github-route.json が削除されていることを確認する。
+      .gitignore に github-route.json の規則がないことを確認する。scripts/install.ps1:234 のコメントが「consumer 配布経路（本入口）」であること、git grep -n -F "package-release-archive" -- scripts/install.ps1 の結果を確認する。distribution-exclusion-consistency.test.ts に CANON_REL がないことを確認し、bun test ./scripts/self/release/distribution-exclusion-consistency.test.ts を実行する。src/common/skills/agentdev-workflow-case-run/scripts/README.md の構成図が tests/ 配下の実在する 4 本（process-conformance、record-comments、run-gate、split-routing-pins）と一致することを確認する。.agentdev/config/github-route.json が削除されていること（Q5=5a の承認による）を確認する。
     pass_criteria: |-
       bun test が合格すること。CANON_REL と ignore 規則が 0 件であること。構成図と tests/ の実在が一致すること。
       反例条件: 試験の意味を変える。承認なくローカルファイルを削除する。startup-cadence-pins.test.ts を構成図へ加える。
@@ -1773,6 +1760,20 @@ test_strategy:
     pass_criteria: |-
       3 編集が逐語一致すること。Decision への参照が 0 件、名前参照が 1 件であること。全量整合性チェックが exit 0 であること。
       反例条件: 配布物へ REQ-ID や docs/ パスを追加する。:145 の適用パターン参照を削除する。
+  - id: TS-014
+    target_item: AG-014
+    verification: |-
+      docs/requirements/REQ-099.md を読み、行 050 が ACT-REQ-002 の newText と逐語一致すること、要件行数と frontmatter・ADF-COVERS 宣言が変わらないことを確認する。git grep -n -F "導入先リポジトリには、OpenCode、Senpi、Codex、Antigravity" -- docs/requirements/REQ-099.md が 0 件、git grep -n -F "空の選択を含めないこと" -- docs/requirements/REQ-099.md が 1 件であることを確認する。REQ-099-036 を参照する traceability/installer-host-projection.yaml（4 件）、scripts/self/release/scripts-behavior.test.ts（:39・:762・:823）、scripts/self/release/distribution-exclusion-consistency.test.ts（:47・:226）、docs/designs/foundations/multi-host-canonical-model.md:7 の ADF-COVERS が変更不要で解析できること、全量整合性チェックが exit 0 であることを確認する。
+    pass_criteria: |-
+      行 050 が逐語一致し、REQ-099.md の要件行数と ADF-COVERS 宣言が変わらないこと。-036 の参照元 10 箇所がそのまま解決すること。全量整合性チェックが exit 0 であること。
+      反例条件: REQ-099-010 を変更する。REQ-099-036 を取消す（REQ-099-010 への統合案）。参照元 10 箇所を付け替える。
+  - id: TS-015
+    target_item: AG-015
+    verification: |-
+      docs/designs/quality/quality-specs.md を読み、「## 必須シナリオ（10シナリオ）」節がなく、ファイルが「## 文書品質ルール」節の最終行（- 執筆完了基準（Authoring DoD）: …）で終わること、ACT-DESIGN-083 の oldText が残らないこと、「## 品質ゲート（QG-1〜QG-4）」節から「## 文書品質ルール」節までに差分がないことを確認する。git grep -n -F "必須シナリオ" -- docs/designs/quality/quality-specs.md が 0 件であること。docs/decisions/DEC-001.md に差分がないこと（DEC-001 決定6-4 の整理は本 RU に含めない）、全量整合性チェックが exit 0 であることを確認する。
+    pass_criteria: |-
+      節が削除され、前節までの内容に差分がないこと。DEC-001.md に差分がないこと。全量整合性チェックが exit 0 であること。
+      反例条件: ## 文書品質ルール節の内容を変更する。DEC-001 を直接編集する。S-001..S-010 を定義する。
 
 realization_actions:
   - id: RA-001
@@ -1810,7 +1811,7 @@ realization_actions:
       agent-dev-flow 専用の scripts（install.ps1、scripts/self/release、.gitignore）の保守は本リポジトリの実現面として case-run が行う
     ownership_hints: [".gitignore", scripts/install.ps1, scripts/self/release/distribution-exclusion-consistency.test.ts]
     intent: |-
-      3 編集を適用する。各 oldText はファイル全体で一意である。ローカルの未追跡ファイル .agentdev/config/github-route.json の削除は Q5 の承認がある場合のみ同行する。
+      3 編集を適用する。各 oldText はファイル全体で一意である。ローカルの未追跡ファイル .agentdev/config/github-route.json は削除承認済み（Q5=5a）のため ignore 規則の削除と同時に削除する。
       - 対象: .gitignore:16
         oldText: ".agentdev/config/github-route.json\n"
         newText: ""
@@ -1842,7 +1843,7 @@ realization_actions:
       配布 Skill agentdev-workflow-lifecycle と agentdev-project-extensions の本文は各 Skill が所有する。配布物は Design を名前で参照し、Decision 文書や docs/ パスを参照しない（AGENTS.md 最上位制約 10）
     ownership_hints: [src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md, src/common/skills/agentdev-project-extensions/SKILL.md]
     intent: |-
-      3 編集を適用する。各 oldText はファイル全体で一意である。Q4-1 で RU-0365 への回付が選ばれた場合は本 RA を本ドラフトから外す。
+      3 編集を適用する。各 oldText はファイル全体で一意である。帰属は RU-0364 とする（Q4-1=A）。
       - 対象: src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:4
         oldText: "source / projection 責務境界を定める Decision である"
         newText: "source / projection 責務境界を定めるマルチホスト原本モデル Design である"
@@ -1859,10 +1860,10 @@ review_dispositions:
   - id: RD-001
     source_ru: RU-0364
     source_item: REQ-13
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: covered_by_agreed_item
     reason: |-
-      RU 指名の 17 行と RU-0361 由来の REQ-051-009 を欠番表へ追記する（AG-010、ACT-DESIGN-082）。追記範囲は Q3 で確認する。
+      RU 指名の 17 行と RU-0361 由来の REQ-051-009 を欠番表へ追記する（AG-010、ACT-DESIGN-082。Q3=3a）。
     evidence:
       path: docs/designs/foundations/numbering-policy.md
       section: "要件行の欠番の記録"
@@ -1871,10 +1872,10 @@ review_dispositions:
   - id: RD-002
     source_ru: RU-0364
     source_item: REQ-23
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: covered_by_agreed_item
     reason: |-
-      REQ-099-010 と REQ-099-036 の重複の処理（要約化、統合、現状維持）は REQ 行の意味変更を伴うため Q1 で確認する。回答まで REQ 編集を含めない。REQ-099-020 は重複ではない（CR-007）。
+      REQ-099-010 と REQ-099-036 の実質重複を -036 の要約化により解消する（AG-014、ACT-REQ-002。Q1=1a）。REQ-099-020 は重複ではない（CR-007）。
     evidence:
       path: docs/requirements/REQ-099.md
       section: "要件"
@@ -2003,10 +2004,10 @@ review_dispositions:
   - id: RD-013
     source_ru: RU-0364
     source_item: DESIGN-19
-    disposition: partially_covered
-    reason_code: pending_user_decision
+    disposition: covered
+    reason_code: covered_by_agreed_item
     reason: |-
-      quality-specs.md「必須シナリオ（10シナリオ）」節の削除と DEC-001 決定6-4 の整理は Decision の意味変更を伴うため Q2 で確認する。回答まで Design 編集を含めない。
+      quality-specs.md「必須シナリオ（10シナリオ）」節を削除する（AG-015、ACT-DESIGN-083。Q2=2a）。DEC-001 決定6-4 の整理は後継 Decision を要する別 RU として切り出す。
     evidence:
       path: docs/designs/quality/quality-specs.md
       section: "必須シナリオ（10シナリオ）"
@@ -2078,7 +2079,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      DEC-066 の DEC-071 部分置換の記録を除去し決定2 を原文へ復元する（AG-009、ACT-DECISION-001〜004）。DEC-079 が DEC-071 を supersede し公開入口は 3 本であるため、部分置換の記録は現行と矛盾する無効条項である。同種の現行断言が DEC-022:53 に残るため Q6 の既定として 3本 へ合わせる（ACT-DECISION-005）。
+      DEC-066 の DEC-071 部分置換の記録を除去し決定2 を原文へ復元する（AG-009、ACT-DECISION-001〜004）。DEC-079 が DEC-071 を supersede し公開入口は 3 本であるため、部分置換の記録は現行と矛盾する無効条項である。同種の現行断言が DEC-022:53 に残るため AG-013 で 3本 へ合わせる（ACT-DECISION-005）。
     evidence:
       path: docs/decisions/DEC-079.md
       section: "relations"
@@ -2150,7 +2151,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      reference-resolution.md:4 の Decision を特定しない言及をマルチホスト原本モデル Design への名前参照へ付け替え、同ファイル :69 の参照節の同種の Decision 参照も Design 名参照へ付け替える（AG-012、RA-004）。帰属は Q4-1 で確認する。
+      reference-resolution.md:4 の Decision を特定しない言及をマルチホスト原本モデル Design への名前参照へ付け替え、同ファイル :69 の参照節の同種の Decision 参照も Design 名参照へ付け替える（AG-012、RA-004）。帰属は RU-0364（Q4-1=A）。
     evidence:
       path: src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md
       section: "参照先解決ポリシー（source / projection 目的判別）"
@@ -2162,7 +2163,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      agentdev-project-extensions/SKILL.md:146 の重複する Design pattern 参照を「前述の適用パターン」へ置き換える（AG-012、RA-004）。帰属は Q4-1 で確認する。
+      agentdev-project-extensions/SKILL.md:146 の重複する Design pattern 参照を「前述の適用パターン」へ置き換える（AG-012、RA-004）。帰属は RU-0364（Q4-1=A）。
     evidence:
       path: src/common/skills/agentdev-project-extensions/SKILL.md
       section: "公開契約宣言と詳細契約の分離"
@@ -2210,7 +2211,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      guides と .agentdev/README.md の「learning-capture（スキル）」旧表記を会話経由の learning capture へ置き換える（AG-007、RA-001）。連動して Design 3 ファイルの旧表記も置き換える（ACT-DESIGN-075〜077）。src/ の旧表記 3 件は Q4-2 で確認する。
+      guides と .agentdev/README.md の「learning-capture（スキル）」旧表記を会話経由の learning capture へ置き換える（AG-007、RA-001）。連動して Design 3 ファイルの旧表記も置き換える（ACT-DESIGN-075〜077）。src/ の旧表記 3 件は RU-0365 へ申し送る（Q4-2=A）。
     evidence:
       path: ".agentdev/README.md"
       section: "状態表"
@@ -2258,7 +2259,7 @@ review_dispositions:
     disposition: covered
     reason_code: covered_by_agreed_item
     reason: |-
-      .gitignore:16 の廃止済み ignore 規則を行削除する（AG-011、RA-002）。ローカル残存ファイル .agentdev/config/github-route.json の削除は Q5 で承認を求める。host root の旧設定ファイルは実在しない。
+      .gitignore:16 の廃止済み ignore 規則を行削除する（AG-011、RA-002）。ローカル残存ファイル .agentdev/config/github-route.json は削除承認済み（Q5=5a）のため RA-002 で削除する。host root の旧設定ファイルは実在しない。
     evidence:
       path: ".gitignore"
       section: "agentdev"
@@ -2310,7 +2311,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:31.893Z"
+    executed_at: "2026-12-29T16:31:59.183Z"
   - action: "ACT-DESIGN-002"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2343,7 +2344,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:31.971Z"
+    executed_at: "2026-12-29T16:31:59.280Z"
   - action: "ACT-DESIGN-003"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2376,7 +2377,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.051Z"
+    executed_at: "2026-12-29T16:31:59.367Z"
   - action: "ACT-DESIGN-004"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2409,7 +2410,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.121Z"
+    executed_at: "2026-12-29T16:31:59.456Z"
   - action: "ACT-DESIGN-005"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2442,7 +2443,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.193Z"
+    executed_at: "2026-12-29T16:31:59.549Z"
   - action: "ACT-DESIGN-006"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2475,7 +2476,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 0
       removed: 1
-    executed_at: "2026-12-29T15:28:32.279Z"
+    executed_at: "2026-12-29T16:31:59.645Z"
   - action: "ACT-DESIGN-007"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2508,7 +2509,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.353Z"
+    executed_at: "2026-12-29T16:31:59.749Z"
   - action: "ACT-DESIGN-008"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2541,7 +2542,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.429Z"
+    executed_at: "2026-12-29T16:31:59.840Z"
   - action: "ACT-DESIGN-009"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2574,7 +2575,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.496Z"
+    executed_at: "2026-12-29T16:31:59.919Z"
   - action: "ACT-DESIGN-010"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2607,7 +2608,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.566Z"
+    executed_at: "2026-12-29T16:32:00.017Z"
   - action: "ACT-DESIGN-011"
     target_file: docs/designs/integrity/rule-ownership.md
     target_content_sha256: c86e05ea455ddec79c1f13784de8aaec316c14e46c36219237e537e29761e5ac
@@ -2640,7 +2641,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.633Z"
+    executed_at: "2026-12-29T16:32:00.103Z"
   - action: "ACT-DESIGN-012"
     target_file: docs/designs/integrity/rules/IR-067-referenced-req-row-existence.md
     target_content_sha256: 686a2e76df005803fa80b2405edcaa5d12c6a47dccf011953f8f448b8935d1e9
@@ -2673,7 +2674,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.701Z"
+    executed_at: "2026-12-29T16:32:00.189Z"
   - action: "ACT-DESIGN-013"
     target_file: docs/designs/integrity/rules/IR-067-referenced-req-row-existence.md
     target_content_sha256: 686a2e76df005803fa80b2405edcaa5d12c6a47dccf011953f8f448b8935d1e9
@@ -2706,7 +2707,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.780Z"
+    executed_at: "2026-12-29T16:32:00.280Z"
   - action: "ACT-DESIGN-014"
     target_file: docs/designs/integrity/rules/IR-064-unresolved-placeholder.md
     target_content_sha256: 86846dce07810a6d2694a25a13fcc3c54c085e6eb6f67a35fb64627f33b52461
@@ -2739,7 +2740,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.864Z"
+    executed_at: "2026-12-29T16:32:00.378Z"
   - action: "ACT-DESIGN-015"
     target_file: docs/designs/integrity/rules/IR-064-unresolved-placeholder.md
     target_content_sha256: 86846dce07810a6d2694a25a13fcc3c54c085e6eb6f67a35fb64627f33b52461
@@ -2772,7 +2773,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:32.943Z"
+    executed_at: "2026-12-29T16:32:00.470Z"
   - action: "ACT-DESIGN-016"
     target_file: docs/designs/foundations/document-model.md
     target_content_sha256: fd765a7947b3259920cc9a0e9084f352a8fa7904b1435a97c06d42a2d3ca395b
@@ -2805,7 +2806,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.027Z"
+    executed_at: "2026-12-29T16:32:00.562Z"
   - action: "ACT-DESIGN-017"
     target_file: docs/designs/skills/agentdev-git-worktree-test-fallback.md
     target_content_sha256: 5695b815420812c8cb30f05c28337be8f1e8ca90c367f66adc4cb402d69579b7
@@ -2838,7 +2839,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.169Z"
+    executed_at: "2026-12-29T16:32:00.730Z"
   - action: "ACT-DESIGN-018"
     target_file: docs/designs/commands/case-run.md
     target_content_sha256: 66991d50f2bb7dcde8d229e7865361b5cee5c1e036cbec5d61e1e6934df669c3
@@ -2871,7 +2872,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.244Z"
+    executed_at: "2026-12-29T16:32:00.821Z"
   - action: "ACT-DESIGN-019"
     target_file: docs/designs/commands/case-run.md
     target_content_sha256: 66991d50f2bb7dcde8d229e7865361b5cee5c1e036cbec5d61e1e6934df669c3
@@ -2904,7 +2905,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.321Z"
+    executed_at: "2026-12-29T16:32:00.917Z"
   - action: "ACT-DESIGN-020"
     target_file: docs/designs/skills/agentdev-workflow-templates.md
     target_content_sha256: dfcb426d78956deeb3be713e33f77d145a5f29edad1deae5ca52dbf0f59fb509
@@ -2937,7 +2938,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.434Z"
+    executed_at: "2026-12-29T16:32:01.016Z"
   - action: "ACT-DESIGN-021"
     target_file: docs/designs/commands/inspect-docs/references/doc-diagnostics.md
     target_content_sha256: 5a26b0b4f00db21cab5e84817d3fed55d0b6eff8fb1677f2af1f22e97ed3fbb9
@@ -2970,7 +2971,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.510Z"
+    executed_at: "2026-12-29T16:32:01.110Z"
   - action: "ACT-DESIGN-022"
     target_file: docs/designs/responsibilities/references/draft-artifacts.md
     target_content_sha256: 4d13e7ee194a4df97f22d0a2d32748a5f8ca2d6018bd716c943ee8fa18fe7bd2
@@ -3003,7 +3004,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.587Z"
+    executed_at: "2026-12-29T16:32:01.202Z"
   - action: "ACT-DESIGN-023"
     target_file: docs/designs/responsibilities/references/req-draft-output.md
     target_content_sha256: dfd6cf65539b2571ede87717c79b93b6722524528f50c7ff17fd93a95b5a8b61
@@ -3036,7 +3037,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.656Z"
+    executed_at: "2026-12-29T16:32:01.295Z"
   - action: "ACT-DESIGN-024"
     target_file: docs/designs/responsibilities/references/req-draft-output.md
     target_content_sha256: dfd6cf65539b2571ede87717c79b93b6722524528f50c7ff17fd93a95b5a8b61
@@ -3069,7 +3070,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.730Z"
+    executed_at: "2026-12-29T16:32:01.386Z"
   - action: "ACT-DESIGN-025"
     target_file: docs/designs/commands/case-auto/references/observability-and-commit-scope.md
     target_content_sha256: cc5fc4bbd57943a8d747c08996c05f9c73c5172051f391ae836b5994c6e3a6ee
@@ -3102,7 +3103,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.811Z"
+    executed_at: "2026-12-29T16:32:01.474Z"
   - action: "ACT-DESIGN-026"
     target_file: docs/designs/commands/case-run/references/workflow-orchestration.md
     target_content_sha256: b6c2dd7c1911bbe4ebab822fc5c789248224938128b9cdd1ac1b4e23143fa12d
@@ -3135,7 +3136,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.102Z"
+    executed_at: "2026-12-29T16:32:00.648Z"
   - action: "ACT-DESIGN-027"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3168,7 +3169,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.880Z"
+    executed_at: "2026-12-29T16:32:01.561Z"
   - action: "ACT-DESIGN-028"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3201,7 +3202,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:33.968Z"
+    executed_at: "2026-12-29T16:32:01.645Z"
   - action: "ACT-DESIGN-029"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3234,7 +3235,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.081Z"
+    executed_at: "2026-12-29T16:32:01.727Z"
   - action: "ACT-DESIGN-030"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3267,7 +3268,7 @@ assembly_evidence:
       changed_lines_count: 2
       added: 2
       removed: 0
-    executed_at: "2026-12-29T15:28:34.189Z"
+    executed_at: "2026-12-29T16:32:01.806Z"
   - action: "ACT-DESIGN-031"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3300,7 +3301,7 @@ assembly_evidence:
       changed_lines_count: 4
       added: 0
       removed: 4
-    executed_at: "2026-12-29T15:28:34.277Z"
+    executed_at: "2026-12-29T16:32:01.888Z"
   - action: "ACT-DESIGN-032"
     target_file: docs/designs/INDEX.md
     target_content_sha256: 40263379850672b9b5243272e7a92d00ba7545e75e911335542266ee77ff5bf4
@@ -3333,7 +3334,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.365Z"
+    executed_at: "2026-12-29T16:32:01.968Z"
   - action: "ACT-DESIGN-034"
     target_file: docs/designs/commands/case-ready.md
     target_content_sha256: c53ff10cbb3e171170a5cccb5f243984fc255fb85d09394737f0d217a443a794
@@ -3366,7 +3367,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.435Z"
+    executed_at: "2026-12-29T16:32:02.048Z"
   - action: "ACT-DESIGN-036"
     target_file: docs/designs/commands/case-revise.md
     target_content_sha256: 724b23b75d21d033fa3cde3edb8b3885a0818d6c3b86fe7628ec05eb7f30666a
@@ -3399,7 +3400,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.509Z"
+    executed_at: "2026-12-29T16:32:02.130Z"
   - action: "ACT-DESIGN-037"
     target_file: docs/designs/skills/agentdev-traceability.md
     target_content_sha256: e99bdc28a291352cc2b8c29e7f230a47517b5ad8845332155c5c3d03a5bb43e3
@@ -3432,7 +3433,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.580Z"
+    executed_at: "2026-12-29T16:32:02.211Z"
   - action: "ACT-DESIGN-038"
     target_file: docs/designs/skills/agentdev-traceability.md
     target_content_sha256: e99bdc28a291352cc2b8c29e7f230a47517b5ad8845332155c5c3d03a5bb43e3
@@ -3465,7 +3466,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.653Z"
+    executed_at: "2026-12-29T16:32:02.293Z"
   - action: "ACT-DESIGN-039"
     target_file: docs/designs/commands/case-run.md
     target_content_sha256: 66991d50f2bb7dcde8d229e7865361b5cee5c1e036cbec5d61e1e6934df669c3
@@ -3498,7 +3499,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.733Z"
+    executed_at: "2026-12-29T16:32:02.363Z"
   - action: "ACT-DESIGN-040"
     target_file: docs/designs/commands/case-run.md
     target_content_sha256: 66991d50f2bb7dcde8d229e7865361b5cee5c1e036cbec5d61e1e6934df669c3
@@ -3531,7 +3532,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.821Z"
+    executed_at: "2026-12-29T16:32:02.455Z"
   - action: "ACT-DESIGN-041"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -3564,7 +3565,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.909Z"
+    executed_at: "2026-12-29T16:32:02.536Z"
   - action: "ACT-DESIGN-042"
     target_file: docs/designs/commands/case-open.md
     target_content_sha256: 92ca48c2ec8d86b64eea99e9c8cb58ed9d8ef7696b99a510749d2a6b06ed2087
@@ -3597,7 +3598,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:34.993Z"
+    executed_at: "2026-12-29T16:32:02.629Z"
   - action: "ACT-DESIGN-043"
     target_file: docs/designs/commands/req-define.md
     target_content_sha256: 3dc6937e6dedec22aeeae6285d8228d11db4b8ca0a01a1839475c457cc86236d
@@ -3630,7 +3631,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.066Z"
+    executed_at: "2026-12-29T16:32:02.720Z"
   - action: "ACT-DESIGN-044"
     target_file: docs/designs/commands/req-define.md
     target_content_sha256: 3dc6937e6dedec22aeeae6285d8228d11db4b8ca0a01a1839475c457cc86236d
@@ -3663,7 +3664,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.139Z"
+    executed_at: "2026-12-29T16:32:02.805Z"
   - action: "ACT-DESIGN-045"
     target_file: docs/designs/commands/req-define.md
     target_content_sha256: 3dc6937e6dedec22aeeae6285d8228d11db4b8ca0a01a1839475c457cc86236d
@@ -3696,7 +3697,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.220Z"
+    executed_at: "2026-12-29T16:32:02.895Z"
   - action: "ACT-DESIGN-046"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -3729,7 +3730,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.309Z"
+    executed_at: "2026-12-29T16:32:02.992Z"
   - action: "ACT-DESIGN-047"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -3762,7 +3763,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.383Z"
+    executed_at: "2026-12-29T16:32:03.068Z"
   - action: "ACT-DESIGN-048"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -3795,7 +3796,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.458Z"
+    executed_at: "2026-12-29T16:32:03.149Z"
   - action: "ACT-DESIGN-049"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -3828,7 +3829,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.535Z"
+    executed_at: "2026-12-29T16:32:03.226Z"
   - action: "ACT-DESIGN-050"
     target_file: docs/designs/commands/case-auto.md
     target_content_sha256: 51383df50e1f3f394f7d97663862d156f46d19edd0975479cc9325ad3de81edc
@@ -3861,7 +3862,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.634Z"
+    executed_at: "2026-12-29T16:32:03.305Z"
   - action: "ACT-DESIGN-051"
     target_file: docs/designs/commands/case-auto.md
     target_content_sha256: 51383df50e1f3f394f7d97663862d156f46d19edd0975479cc9325ad3de81edc
@@ -3894,7 +3895,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.721Z"
+    executed_at: "2026-12-29T16:32:03.393Z"
   - action: "ACT-DESIGN-052"
     target_file: docs/designs/commands/inspect-docs.md
     target_content_sha256: cbd1a2e13e9c8f48ccb7640ec80026a0a2495abad3c633e91e88a03b87066e83
@@ -3927,7 +3928,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.799Z"
+    executed_at: "2026-12-29T16:32:03.465Z"
   - action: "ACT-DESIGN-053"
     target_file: docs/designs/commands/inspect-docs.md
     target_content_sha256: cbd1a2e13e9c8f48ccb7640ec80026a0a2495abad3c633e91e88a03b87066e83
@@ -3960,7 +3961,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.885Z"
+    executed_at: "2026-12-29T16:32:03.542Z"
   - action: "ACT-DESIGN-054"
     target_file: docs/designs/commands/backlog-auto.md
     target_content_sha256: f6c659b724648815d02ae4f76d1e52a1d41034b7f93ddd0f846a31a31db6380e
@@ -3993,7 +3994,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:35.961Z"
+    executed_at: "2026-12-29T16:32:03.617Z"
   - action: "ACT-DESIGN-055"
     target_file: docs/designs/commands/backlog-auto.md
     target_content_sha256: f6c659b724648815d02ae4f76d1e52a1d41034b7f93ddd0f846a31a31db6380e
@@ -4026,7 +4027,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.038Z"
+    executed_at: "2026-12-29T16:32:03.691Z"
   - action: "ACT-DESIGN-056"
     target_file: docs/designs/commands/backlog-auto.md
     target_content_sha256: f6c659b724648815d02ae4f76d1e52a1d41034b7f93ddd0f846a31a31db6380e
@@ -4059,7 +4060,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.115Z"
+    executed_at: "2026-12-29T16:32:03.765Z"
   - action: "ACT-DESIGN-057"
     target_file: docs/designs/commands/backlog-auto.md
     target_content_sha256: f6c659b724648815d02ae4f76d1e52a1d41034b7f93ddd0f846a31a31db6380e
@@ -4092,7 +4093,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.194Z"
+    executed_at: "2026-12-29T16:32:03.842Z"
   - action: "ACT-DESIGN-058"
     target_file: docs/designs/commands/learning-promote.md
     target_content_sha256: 1a59b981cf3487e45d14691ce22d1a2b870060ec2e3a49fefd3630802a588c22
@@ -4125,7 +4126,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.279Z"
+    executed_at: "2026-12-29T16:32:03.925Z"
   - action: "ACT-DESIGN-059"
     target_file: docs/designs/commands/learning-promote.md
     target_content_sha256: 1a59b981cf3487e45d14691ce22d1a2b870060ec2e3a49fefd3630802a588c22
@@ -4158,7 +4159,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.356Z"
+    executed_at: "2026-12-29T16:32:04.001Z"
   - action: "ACT-DESIGN-060"
     target_file: docs/designs/commands/intake-promote.md
     target_content_sha256: 61651726dd6d941be0820f23b381988bf675f6530cf34aace8e84f2bb88800f0
@@ -4191,7 +4192,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.432Z"
+    executed_at: "2026-12-29T16:32:04.074Z"
   - action: "ACT-DESIGN-061"
     target_file: docs/designs/commands/backlog-auto/references/review-stage.md
     target_content_sha256: 365b959a0c4e46750e2be14e830c6319b42458f264398c6e8dfd7dc94b86cc5e
@@ -4224,7 +4225,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.508Z"
+    executed_at: "2026-12-29T16:32:04.154Z"
   - action: "ACT-DESIGN-062"
     target_file: docs/designs/commands/backlog-auto/references/review-stage.md
     target_content_sha256: 365b959a0c4e46750e2be14e830c6319b42458f264398c6e8dfd7dc94b86cc5e
@@ -4257,7 +4258,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.602Z"
+    executed_at: "2026-12-29T16:32:04.233Z"
   - action: "ACT-DESIGN-063"
     target_file: docs/designs/commands/inspect-docs/references/disposition-stage.md
     target_content_sha256: beda680d093d4872d8947d11e8678137297a87593d1cd4ff11dfb2712cf0f50d
@@ -4290,7 +4291,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.683Z"
+    executed_at: "2026-12-29T16:32:04.323Z"
   - action: "ACT-DESIGN-064"
     target_file: docs/designs/commands/inspect-docs/references/disposition-stage.md
     target_content_sha256: beda680d093d4872d8947d11e8678137297a87593d1cd4ff11dfb2712cf0f50d
@@ -4323,7 +4324,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.761Z"
+    executed_at: "2026-12-29T16:32:04.434Z"
   - action: "ACT-DESIGN-065"
     target_file: docs/designs/commands/inspect-docs/references/disposition-stage.md
     target_content_sha256: beda680d093d4872d8947d11e8678137297a87593d1cd4ff11dfb2712cf0f50d
@@ -4356,7 +4357,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.840Z"
+    executed_at: "2026-12-29T16:32:04.524Z"
   - action: "ACT-DESIGN-066"
     target_file: docs/designs/commands/intake-promote/references/intake-pipeline.md
     target_content_sha256: 059a7fbe34acd70eec9585cda51aaa8342665326b5f8d054adb77780c2c21b25
@@ -4389,7 +4390,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:36.925Z"
+    executed_at: "2026-12-29T16:32:04.598Z"
   - action: "ACT-DESIGN-067"
     target_file: docs/designs/skills/agentdev-workflow-backlog-auto.md
     target_content_sha256: 477e493b457f18ab63f4fdba518607c75442cab2dc673be923af5b516eb57f86
@@ -4422,7 +4423,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.696Z"
+    executed_at: "2026-12-29T16:32:05.467Z"
   - action: "ACT-DESIGN-068"
     target_file: docs/designs/skills/agentdev-workflow-backlog-auto.md
     target_content_sha256: 477e493b457f18ab63f4fdba518607c75442cab2dc673be923af5b516eb57f86
@@ -4455,7 +4456,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.776Z"
+    executed_at: "2026-12-29T16:32:05.551Z"
   - action: "ACT-DESIGN-069"
     target_file: docs/designs/commands/req-define.md
     target_content_sha256: 3dc6937e6dedec22aeeae6285d8228d11db4b8ca0a01a1839475c457cc86236d
@@ -4488,7 +4489,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.010Z"
+    executed_at: "2026-12-29T16:32:04.696Z"
   - action: "ACT-DESIGN-070"
     target_file: docs/designs/commands/backlog-auto.md
     target_content_sha256: f6c659b724648815d02ae4f76d1e52a1d41034b7f93ddd0f846a31a31db6380e
@@ -4521,7 +4522,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.087Z"
+    executed_at: "2026-12-29T16:32:04.775Z"
   - action: "ACT-DESIGN-071"
     target_file: docs/designs/commands/case-run.md
     target_content_sha256: 66991d50f2bb7dcde8d229e7865361b5cee5c1e036cbec5d61e1e6934df669c3
@@ -4554,7 +4555,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.169Z"
+    executed_at: "2026-12-29T16:32:04.850Z"
   - action: "ACT-DESIGN-072"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -4587,7 +4588,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.239Z"
+    executed_at: "2026-12-29T16:32:04.952Z"
   - action: "ACT-DESIGN-073"
     target_file: docs/designs/commands/case-close.md
     target_content_sha256: f9460591570e027b9170a9793963be3e5b9cf8bc4a1ba1af644fcc93ab8ed8bb
@@ -4620,7 +4621,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.319Z"
+    executed_at: "2026-12-29T16:32:05.037Z"
   - action: "ACT-DESIGN-074"
     target_file: docs/designs/commands/case-auto.md
     target_content_sha256: 51383df50e1f3f394f7d97663862d156f46d19edd0975479cc9325ad3de81edc
@@ -4653,7 +4654,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.393Z"
+    executed_at: "2026-12-29T16:32:05.126Z"
   - action: "ACT-DESIGN-075"
     target_file: docs/designs/integrity/integrity-contracts.md
     target_content_sha256: e0c2f8e01bdf49bd564268f3cdefea18a7082382f596b0a41f03718d0f6c52a6
@@ -4686,7 +4687,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.464Z"
+    executed_at: "2026-12-29T16:32:05.214Z"
   - action: "ACT-DESIGN-076"
     target_file: docs/designs/integrity/integrity-contracts.md
     target_content_sha256: e0c2f8e01bdf49bd564268f3cdefea18a7082382f596b0a41f03718d0f6c52a6
@@ -4719,7 +4720,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.550Z"
+    executed_at: "2026-12-29T16:32:05.289Z"
   - action: "ACT-DESIGN-077"
     target_file: docs/designs/skills/agentdev-workflow-backlog-auto.md
     target_content_sha256: 477e493b457f18ab63f4fdba518607c75442cab2dc673be923af5b516eb57f86
@@ -4752,7 +4753,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.625Z"
+    executed_at: "2026-12-29T16:32:05.377Z"
   - action: "ACT-DESIGN-078"
     target_file: docs/designs/commands/learning-promote.md
     target_content_sha256: 1a59b981cf3487e45d14691ce22d1a2b870060ec2e3a49fefd3630802a588c22
@@ -4785,7 +4786,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.848Z"
+    executed_at: "2026-12-29T16:32:05.669Z"
   - action: "ACT-DESIGN-079"
     target_file: docs/designs/commands/learning-promote.md
     target_content_sha256: 1a59b981cf3487e45d14691ce22d1a2b870060ec2e3a49fefd3630802a588c22
@@ -4818,7 +4819,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:37.924Z"
+    executed_at: "2026-12-29T16:32:05.748Z"
   - action: "ACT-DESIGN-080"
     target_file: docs/designs/commands/intake-promote/references/intake-pipeline.md
     target_content_sha256: 059a7fbe34acd70eec9585cda51aaa8342665326b5f8d054adb77780c2c21b25
@@ -4851,7 +4852,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 0
       removed: 1
-    executed_at: "2026-12-29T15:28:37.996Z"
+    executed_at: "2026-12-29T16:32:05.827Z"
   - action: "ACT-DESIGN-081"
     target_file: docs/designs/responsibilities/references/terminology-policy.md
     target_content_sha256: 5fd8a932b55cc8ba78ae2a87e7dbeef2080d913492ebcc0f0e3219ddd577c5de
@@ -4884,7 +4885,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:38.071Z"
+    executed_at: "2026-12-29T16:32:05.918Z"
   - action: "ACT-DECISION-002"
     target_file: docs/decisions/DEC-066.md
     target_content_sha256: 5c841b61c26edf6a450ab3a70d1d518b6d8ecaa593e2c89b8c9236712c8afc09
@@ -4917,7 +4918,7 @@ assembly_evidence:
       changed_lines_count: 2
       added: 0
       removed: 2
-    executed_at: "2026-12-29T15:28:38.143Z"
+    executed_at: "2026-12-29T16:32:05.991Z"
   - action: "ACT-DECISION-003"
     target_file: docs/decisions/DEC-066.md
     target_content_sha256: 5c841b61c26edf6a450ab3a70d1d518b6d8ecaa593e2c89b8c9236712c8afc09
@@ -4950,7 +4951,7 @@ assembly_evidence:
       changed_lines_count: 3
       added: 2
       removed: 3
-    executed_at: "2026-12-29T15:28:38.219Z"
+    executed_at: "2026-12-29T16:32:06.066Z"
   - action: "ACT-DECISION-004"
     target_file: docs/decisions/DEC-066.md
     target_content_sha256: 5c841b61c26edf6a450ab3a70d1d518b6d8ecaa593e2c89b8c9236712c8afc09
@@ -4983,7 +4984,7 @@ assembly_evidence:
       changed_lines_count: 2
       added: 1
       removed: 2
-    executed_at: "2026-12-29T15:28:38.295Z"
+    executed_at: "2026-12-29T16:32:06.143Z"
   - action: "ACT-DECISION-005"
     target_file: docs/decisions/DEC-022.md
     target_content_sha256: e7a3d05dd6706a4121dbf5727ee787c667b0c372fd7388b268f1352c8175377a
@@ -5016,7 +5017,7 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:38.377Z"
+    executed_at: "2026-12-29T16:32:06.224Z"
   - action: "ACT-REQ-001"
     target_file: docs/requirements/REQ-009.md
     target_content_sha256: 70df1fd33baf26e62a6160723537d3d7b4ecde71ff6abad3cb576c62a48de3c4
@@ -5049,7 +5050,40 @@ assembly_evidence:
       changed_lines_count: 1
       added: 1
       removed: 1
-    executed_at: "2026-12-29T15:28:38.455Z"
+    executed_at: "2026-12-29T16:32:06.298Z"
+  - action: "ACT-REQ-002"
+    target_file: docs/requirements/REQ-099.md
+    target_content_sha256: b6254de0177cce237caadc017e79ae122acb8512445af52e2016cdf738a84b61
+    check_scope:
+      heading: "## 要件"
+      start_line: 14
+      end_line: 57
+    execution_conditions:
+      operation: replace
+      old_text_sha256: fb80074de6ff047fbdeb397dd3d97864ebded3fd2a32254c9ca7495248ee30ca
+      new_text_sha256: 0937fc1889edef57ce418ac9e88225983196d0d92ad9f84555045255f70f1552
+      expected_old_count: 1
+    checker:
+      name: assemble-draft-section
+      version: 0.3.0
+      settings:
+        heading_match: exact-after-normalization
+        old_text_count_check: true
+    result_affecting_references:
+      heading_match_rule: "search-target-area.ts compatible: normalizeTargetArea + exact match only + code-fence and HTML-comment aware scan"
+      scan_scope: "target section only"
+    checks_summary:
+      pre:
+        count: 3
+        all_ok: true
+      post:
+        count: 3
+        all_ok: true
+    diff_compact:
+      changed_lines_count: 1
+      added: 1
+      removed: 1
+    executed_at: "2026-12-29T16:32:06.446Z"
   - action: "ACT-DESIGN-082"
     target_file: docs/designs/foundations/numbering-policy.md
     target_content_sha256: 3119c75574119174439343ee8004e8517649a9b1f020e259ef5c986b3574671f
@@ -5082,22 +5116,22 @@ assembly_evidence:
       changed_lines_count: 19
       added: 19
       removed: 0
-    executed_at: "2026-12-29T15:28:38.539Z"
+    executed_at: "2026-12-29T16:32:06.376Z"
 
 case_open_hints:
   epic_needed: false
   decomposition:
     - |-
-      ACT-DESIGN-001〜082 と ACT-DECISION-001〜005、ACT-REQ-001 は Definition 編集であり、case-open の設計 PR（DefinitionEdit）が適用する。編集は docs/designs 31 ファイル、docs/decisions 2 ファイル、docs/requirements 1 ファイルに跨るが、すべて文言是正で変更対象の重なりはなく、1 Issue に統合できる。行追加（ACT-DESIGN-030・ACT-DESIGN-082）は oldText を接頭辞として保持する追記型置換であり、適用契約の行構造事前検査（追記内容が新規行開始）を満たす。
+      ACT-DESIGN-001〜082 と ACT-DECISION-001〜005、ACT-REQ-001・ACT-REQ-002 は Definition 編集であり、case-open の設計 PR（DefinitionEdit）が適用する。編集は docs/designs 32 ファイル、docs/decisions 2 ファイル、docs/requirements 1 ファイルに跨るが、すべて文言是正で変更対象の重なりはなく、1 Issue に統合できる。行追加（ACT-DESIGN-030・ACT-DESIGN-082）は oldText を接頭辞として保持する追記型置換であり、適用契約の行構造事前検査（追記内容が新規行開始）を満たす。
     - |-
       RA-001〜RA-004（docs/guides、.agentdev/README.md、scripts/、src/ の実現面編集 13 件）は Definition PR の merge 後に実装 PR で適用する。src/ の変更は AG-012 の 3 件と case-run scripts/README.md の 1 件で、配布物の振る舞いは変わらない。
     - |-
-      Q1・Q2 の回答により REQ-099 の行編集と quality-specs.md「必須シナリオ（10シナリオ）」節の削除を追加する。Q3〜Q6 の回答により ACT-DESIGN-082 の追記行数、RA-004 の帰属と追加、.gitignore 編集、AG-013 の 2 編集を増減する。回答の反映後に ACT-ID と各節の件数（Design 82・Decision 5・REQ 1・実現面 13・実行単位 31）を再計上する。
+      利用者判断 Q1〜Q6 の回答（Q1=1a、Q2=2a、Q3=3a、Q4-1=A、Q4-2=A、Q4-3=A、Q5=5a、Q6=6a）は agreed_items・artifact_actions・realization_actions・test_strategy・review_dispositions へ反映済み（決定内容は CR-009）。各節の件数は Design 83・Decision 5・REQ 2・実現面 13・実行単位 32。
     - |-
-      停止理由は Q1〜Q6 の回答待ち（auto_ready: false）。回答の反映後は case-auto に引き継げる。
+      停止理由なし（auto_ready: true）。case-auto に引き継げる。
   wave_hints:
     - |-
-      Wave 1: OU-001〜OU-031（依存なし。Definition PR への一律な行編集の検証）。
+      Wave 1: OU-001〜OU-032（依存なし。Definition PR への一律な行編集の検証）。
     - |-
       Wave 2: RA-001〜RA-004（実現面編集。RU-0367 が scripts/install.ps1 を編集する場合は oldText の適用時照合で衝突を検出する）。
 ```
@@ -5109,4 +5143,4 @@ case_open_hints:
  処理の原本は上記 # draft-data YAML ブロックである。
  検討経緯や採用しない方針は処理対象として残さない。 -->
 
-RU-0364（docs・配布物・scripts の参照・文言・残渣一括是正）の要件定義ドラフト。検出事項のうち既存の契約と実在から一意に定まるものは Design 82 編集・Decision 5 編集・REQ 1 編集・実現面 13 編集として確定し、節内編集は assemble-draft-section の組立検査を通過している。REQ-23（REQ-099-010 と -036 の重複）と DESIGN-19（quality-specs.md の空殻節と DEC-001 決定6-4）は仕様の変更を伴うため Q1・Q2 として回答を待ち、欠番表の追記範囲（Q3）、src/ 変更の帰属（Q4）、ローカル残存ファイルの削除（Q5）、同型残存の処理範囲（Q6）を利用者判断に委ねる。RU は agentdev_handoff: true であり、配布物 src/ の文言是正を実現面編集として含む。
+RU-0364（docs・配布物・scripts の参照・文言・残渣一括是正）の要件定義ドラフト。検出事項のうち既存の契約と実在から一意に定まるものは Design 83 編集・Decision 5 編集・REQ 2 編集・実現面 13 編集として確定し、節内編集は assemble-draft-section の組立検査を通過している。REQ-23（REQ-099-010 と -036 の重複）は Q1=1a、DESIGN-19（quality-specs.md の空殻節と DEC-001 決定6-4）は Q2=2a として処理し、欠番表の範囲（Q3=3a）、src/ 変更の帰属（Q4-1=A、Q4-2=A、Q4-3=A）、ローカル残存ファイルの削除（Q5=5a）、同型残存の処理範囲（Q6=6a）は利用者の回答どおり確定した。RU は agentdev_handoff: true であり、配布物 src/ の文言是正を実現面編集として含む。
