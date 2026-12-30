@@ -6,7 +6,7 @@
 本スキルは次の Capability Skill を名レベルで参照する。
 
 - `agentdev-req-file-manager` / `agentdev-decision-file-manager` / `agentdev-design-file-manager`: 設計修正PRに含める REQ / Decision / Design 変更の保存実体の委譲先。case-revise 自身は意味判断をしない
-- `agentdev-artifact-validation`: REQ / Decision frontmatter id↔filename 整合、README entry 存在、変更範囲検証の公開検証契約
+- `agentdev-artifact-validation`: REQ / Decision frontmatter id↔filename 整合、REQ エントリ存在（check-entry-existence）、変更範囲検証の公開検証契約
 - `agentdev-issue-management`: Issue 操作の安全手続き、Issue 更新時の前後内容比較、テンプレート構造維持の確認
 - `agentdev-workflow-templates`: Issue 本文 / PR 本文 / 完了報告テンプレート選定、実行識別情報セクション形式、【必須】セクション維持
 - `agentdev-workflow-lifecycle`: work_type 判定基準

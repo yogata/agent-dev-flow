@@ -51,7 +51,7 @@ description: Owns the public verification contract for deterministic document ch
 | スクリプト | 役割 | 入力 | 出力 JSON |
 |-----------|------|------|-----------|
 | `check-frontmatter-consistency.ts` | frontmatter id ↔ ファイル名整合性（REQ/Decision 横断） | argv[2]=dir, argv[3]=kind(req\|decision) | `{ ok, errors[], warnings[] }` |
-| `check-entry-existence.ts` | README エントリ存在 | argv[2]=id, argv[3..]=files、または stdin JSON | `{ ok, errors[], warnings[], found[] }` |
+| `check-entry-existence.ts` | REQ エントリ存在（check-entry-existence） | argv[2]=id, argv[3..]=files、または stdin JSON | `{ ok, errors[], warnings[], found[] }` |
 | `check-change-impact.ts` | 変更範囲検証（許可パスリストとの積集合） | argv[2]=changed-list-file, argv[3]=allowed-list-file、または stdin JSON | `{ ok, errors[], warnings[], violations[] }` |
 | `check-req-row-existence.ts` | 書込み時引用識別子実在検証（第4共通検証）。REQ/Decision/Design の本文・表中に引用する要件行 ID（桁数を固定しない許容書式）が docs/requirements の要件行テーブルに実在することを、同一変更で作成される参照先を含む適用後状態で検査する | argv: `--root <repo-root> --file <repo-relative-path> [--file ...] [--id-pattern <regex>]`、または stdin JSON `{ root, files: [{ path, content? }], idPattern? }`（content ありは未ディスクの適用後本文） | `{ ok, errors[], warnings[], checkedFiles, missing: [{id, file, line}] }` |
 
@@ -65,7 +65,7 @@ artifact-contracts Design「Script 所有権と委譲契約」に従い、利用
 bun .agents/skills/agentdev-artifact-validation/scripts/src/check-frontmatter-consistency.ts docs/requirements req
 
 # stdin JSON 入力
-echo '{"id":"REQ-{NNNN}","files":["docs/requirements/INDEX.md"]}' | bun .agents/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
+echo '{"id":"REQ-{NNN}-{MMM}","files":["docs/requirements/REQ-{NNN}.md"]}' | bun .agents/skills/agentdev-artifact-validation/scripts/src/check-entry-existence.ts
 
 # テスト実行
 cd .agents/skills/agentdev-artifact-validation/scripts && bun test
