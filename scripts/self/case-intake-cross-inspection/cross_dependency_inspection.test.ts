@@ -8,6 +8,7 @@
 
 import { afterAll, describe, expect, test } from "bun:test";
 import * as path from "node:path";
+import { tmpdir } from "node:os";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { inspectCrossDependencies } from "../../../src/common/skills/agentdev-workflow-case-open/scripts/lib/cross_dependency_engine.ts";
 import type {
@@ -725,13 +726,8 @@ function spawnCli(inputFile: string, rootDir: string): { exitCode: number; stdou
   };
 }
 
-const cliFixtureRoot = mkdtempSync(joinWorktreeTmp("4645-cross-inspection-cli-"));
+const cliFixtureRoot = mkdtempSync(path.join(tmpdir(), "cross-inspection-cli-"));
 afterAll(() => rmSync(cliFixtureRoot, { recursive: true, force: true }));
-
-function joinWorktreeTmp(prefix: string): string {
-  mkdirSync(path.join(repoRoot, ".agentdev", "tmp"), { recursive: true });
-  return mkdtempSync(path.join(repoRoot, ".agentdev", "tmp", prefix));
-}
 
 function writeFixture(relativePath: string, content: string): string {
   const absolute = path.join(cliFixtureRoot, relativePath);
