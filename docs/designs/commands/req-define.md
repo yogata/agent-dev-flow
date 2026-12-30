@@ -172,6 +172,8 @@ test_strategy:
 
 `on_failure` は、既定の処置（実装を修正して再検証する）と異なる特別な処置が必要な場合に限り記載する任意属性とする。`on_failure` を欠く項目の不合格時の処置は既定の処置とし、記載する場合のアクション種別は既存の2値（`fix-and-reverify`（実装を修正して再検証する。修正可能な実装不良の場合）、`record-in-findings`（Findings に out-of-scope として記録する。スコープ外または修正困難な事象の場合））とする。
 
+`id`（`TS-NNN`）は draft ローカルの識別子であり、draft 間の一意性を前提としない。他の draft の test_strategy 項目を参照する場合は topic_slug で修飾した参照（`req-draft-<topic_slug>#TS-NNN`）を使い、裸の `TS-NNN` で他 draft の項目を指さない。
+
 ## artifact_actions 生成
 
 詳細は references/artifact-actions.md を参照（遅延読み込み）。

@@ -36,7 +36,7 @@ case-auto は adversarial-review 由来の停止伝播を受領する側であ�
 ## caller 挿入境界の節見出し表記規約
 
 各 command Design が所有する adversarial-review 挿入境界の節見出しは、本節の表記規約に従う。
-個別呼出統合（発動条件、挿入境界、戻り先）の正規所有は各 command Design であり、本節は節見出しの表記のみを正規所有する。
+個別呼出統合（発動条件、挿入境界、戻り先）の正規所有は各 command Design であり、本節は節見出しの表記と、各 command Design から共通契約への参照文言を正規所有する。共通契約への参照は「共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節」の形式とし、Design を所有者として記さない。
 
 節見出しは次の形式を使い分ける。見出しレベルは command Design 内の第2レベル（`##`）とする。
 

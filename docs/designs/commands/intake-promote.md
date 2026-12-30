@@ -140,7 +140,7 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 ## adversarial-review 挿入境界（intake-promote）
 
 本節は intake-promote における review 挿入境界を正典として所有する（REQ-015-006）。
-共通 caller integration 契約は [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節（REQ-014）が所有し、本節は intake-promote 固有の挿入位置、発動条件、戻り先を所有する。
+共通 caller integration 契約は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節（REQ-014）が所有し、本節は intake-promote 固有の挿入位置、発動条件、戻り先を所有する。
 
 ### 挿入位置（REQ-015-006）
 
@@ -169,7 +169,7 @@ intake-promote は adversarial-review を原則実行する（default-on、REQ-0
 
 ### 従来フローとの接続（REQ-015-003）
 
-skip 条件該当時と review 呼出失敗時（silent skip の禁止と利用不能の報告、REQ-014-010）の共通取扱いは [agentdev-adversarial-review Design](../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
+skip 条件該当時と review 呼出失敗時（silent skip の禁止と利用不能の報告、REQ-014-010）の共通取扱いは共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
 既存の HITL（採用済み成果物生成の承認、分類結果の提示、分類未確定時の自動進行禁止）、自動実行ルール（REQ-003-008）、破壊的変更の明示承認（`POL-destructive-change-explicit-approval`）は変更しない。
 
 ### accepted finding の反映と戻り先
