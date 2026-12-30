@@ -115,7 +115,8 @@ Definition 確定後に投影不備（合意済み入力の必須受け入れ義
 - **検出源の限定**: draft の `artifact_actions` が宣言する変更対象成果物パスと、未クローズ Case 群の宣言（Issue 本文の execution contract 系セクションが宣言する変更対象成果物）に限定する。合意済み宣言以外の読み取りを行わない
 - **スキャン範囲**: 未クローズ Case 群の全体とする。時間窓による狭域化はしない
 - **機械的比較の実行**: 検出源を検査入力 JSON に組み、本スキル配下の共有エンジン（`scripts/src/inspect_cross_dependencies.ts`）を `bun` で実行する（投影先パスから実行する。worktree で投影が利用できない場合は worktree 構造的制約の fallback 手順に従う。入力 JSON の構成は `scripts/README.md` 参照）
-- **検出条件**: 2 以上の Case 間で変更対象成果物の同一パスが重複する場合、警告として投入者に提示する
+- **共有領域の定義の解決（case-ready モードのみ。条件 (b) に適用）**: case-open の STEP-5 は shared_areas を渡さず、本項を実行しない。case-ready は自らの Workflow Extension の context のうち kind を持つエントリを共有領域の定義とする（文脈読込の対象から外す。kind を持たない context エントリは従来どおり文脈として扱う）。id を領域 ID、paths を対象ファイルパス、purpose を表示名（欠落時は id）、kind を読取方式へ対応付けて検査入力の shared_areas へ渡す。paths には領域の意味（登録宣言を保持するファイル）に含まれるファイルのみを指定し、領域の意味に含まれないファイルを含むディレクトリを指定しない。kind を持つ context エントリがない場合は、検査入力 JSON を組む前に利用者へ領域 ID・読取方式（req-row-list / adf-covers-declarations / req-row-mentions から選択）・対象パス・表示名を確認し、確認結果を当該実行の shared_areas へ対応付ける（「共有領域なし」の回答は shared_areas を空として渡す）。実行順序は、利用者確認 → shared_areas の構成 → 検査入力 JSON の組立 → CLI 実行の順とする。確認で得た定義は当該実行の検査入力としてのみ使用し Workflow Extension へは書き込まない。継続して使う場合は、case-ready の Workflow Extension の context へ共有領域の定義を追記するよう利用者へ伝える（workflow が工程外の設定ファイルを書く経路は新設しない）。配布共通の本文にはプロジェクト固有の具体パスを書かない
+- **検出条件**: (a) 2 以上の Case 間で変更対象成果物の同一パスが重複する場合、警告として投入者に提示する。(b) の共有領域検出は case-ready モードのみで実施する
 - **警告時の挙動**: エラーではなく警告とし、投入者（HITL）へ (1) 先行整備 Case の切り出し提案、(2) 既存 Case への登録責務の割り当て、(3) このまま並行投入、の選択肢を提示する。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では警告検出時の判断を decision_context による親判断解決へ委譲する
 - **検出源取得不能時**: 未クローズ Case 群の取得に失敗した場合は比較を省略せず、検出不能として報告する（検査入力の `source_failures` に失敗を記録し、報告の `detection_unavailable` に出力する）
 - **Epic 経路の委譲境界**: draft の構成ヒント（`case_open_hints`）が Epic 構成を示す投入では、同一投入内（Epic 配下 Wave 内）の重複検出は Wave 重複前置検出（case-ready の前置検出契約）へ委譲し二重検査としない。Epic をまたぐ Case 間の重複は本検査が検出対象とする
