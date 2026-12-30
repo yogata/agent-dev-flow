@@ -2,7 +2,7 @@
 title: 機械工程の script 呼び出し契約と検査入力の接続
 status: accepted
 created: "2026-11-19"
-updated: "2026-12-27"
+updated: "2026-12-31"
 ---
 
 <!-- 親: docs/designs/commands/case-open.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -42,6 +42,8 @@ script 呼び出しによる Definition 適用の後、設計PR作成の前に�
 - producer 固有のゲート（検証エンジン cli.ts（全量実行。--root 指定）、traceability-check 等）を必須とする場合、script は当該ゲート実行体の配布先での存在を検査してから起動する。欠落時は fail-closed で報告し、正規の代替経路（証跡化、手動相当手順、対照実行による悪化ゼロ件の機械証明）への切替を報告 JSON に含める。代替経路の履行なしに検査を省略して成功扱いとしない
 - 横断依存検査（inspect_cross_dependencies.ts）の `--root` 等のパス引数は、Windows と Unix 系 shell のパス形式の違い（Git Bash の `/c/...` 形式等）を検出または正規化して受け付ける。正規化不能な形式は検査不能（detection_unavailable）として通過させず、形式エラーとして報告し、形式の違いだけで検出不能とならない
 - 本節の規律は case-ready、case-close の機械工程 script 呼び出しにも同一に適用される（各 Design の既有の同一規律参照を維持する）
+- 共有領域の定義の解決（case-ready モードのみ。条件 (b) に適用）: case-open の STEP-5 は shared_areas を渡さず、本項を実行しない。case-ready は自らの Workflow Extension の context のうち kind を持つエントリを共有領域の定義とする（文脈読込の対象外。kind を持たない context エントリは従来どおり文脈として扱う）。id を領域 ID、paths を対象ファイルパス、purpose を表示名（欠落時は id）、kind を読取方式へ対応付けて検査入力の shared_areas へ渡す。paths には領域の意味（登録宣言を保持するファイル）に含まれるファイルのみを指定し、領域の意味に含まれないファイルを含むディレクトリを指定しない。kind を持つ context エントリがない場合は検査入力 JSON を組む前に利用者へ領域 ID・読取方式（req-row-list / adf-covers-declarations / req-row-mentions から選択）・対象パス・表示名を確認し、確認結果を当該実行の shared_areas へ対応付け、当該実行の検査入力としてのみ使用して Workflow Extension へは書き込まない。継続して使う場合は case-ready の Workflow Extension の context へ共有領域の定義を追記するよう利用者へ伝える（workflow が工程外の設定ファイルを書く経路は新設しない）。共有領域への登録重複需要の比較を黙示的に省略しない。「共有領域なし」の回答は shared_areas を空として渡す。配布共通の本文にはプロジェクト固有の具体パスを書かない（REQ-061-059）
+- 横断依存検査の CLI は、shared_areas の各要素の file_paths に含まれるディレクトリを配下の正規ファイル（再帰、symlink を除く、repo root 相対の posix 形式、昇順）へ展開してから engine へ渡す（LLM はファイル一覧を探索・構成しない。拡張の paths または利用者の回答をそのまま file_paths へ渡し、ディレクトリ要素のみ CLI が展開する）。ディレクトリ要素は末尾のスラッシュを除き、バックスラッシュをスラッシュへ置換したうえで子パスを組む。kind が定義済みの 3 種のいずれにも該当しない場合、file_paths が欠落・空の場合、または展開後にファイルが 0 件となるディレクトリ要素がある場合は形式エラー（終了コード 1）として検査を開始せず拒否する。shared_areas 自体の欠落は case-open モードでは正当な省略であり、要素がある場合のみ検証する。報告の condition_b[] は各領域の kind を含み、file_results[].registered_rows は当該ファイルから読み取った登録行 ID のみを格納する（領域全体の和集合を複写しない）（REQ-061-057、REQ-061-058）
 
 #### 対象 REQ 行が0件の案件の正規の入力構成と前提の検証の順序（REQ-029-017）
 

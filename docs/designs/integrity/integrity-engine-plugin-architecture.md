@@ -2,10 +2,11 @@
 title: 検証エンジン プラグインアーキテクチャ Design
 status: accepted
 created: 2026-11-18
-updated: "2026-12-28"
+updated: "2026-12-31"
 ---
 <!-- ADF-COVERS(design): REQ-010-071, REQ-010-083, REQ-010-091（走査対象配下の配布 command・skill 全体への決定的整合性検査の適用範囲と、保持する検査能力の既知混入形異言語文字混入検出の設計対応） -->
 <!-- ADF-COVERS(design): REQ-010-087 -->
+<!-- ADF-COVERS(design): REQ-010-092, REQ-010-093, REQ-010-094（--rule 指定の fail-closed 入力検証の設計対応） -->
 
 # 検証エンジン プラグインアーキテクチャ Design
 
@@ -54,6 +55,17 @@ cli.ts --emit-intake は severity: warning の RuleViolation を
 ファイルが既に存在する場合は新規作成せずスキップする（冪等性）。
 
 差分実行（--changed）と対象指定実行（--files、--rule）の規則選択は、規則ごとの targetGlobs に対して照合する。glob パターンの正規表現への変換結果のキャッシュはパターン文字列をキーとし、規則間で添字を共有する配列を使わない。選択結果はレジストリへの登録順序に依存せず、変更ファイルに対応する規則の選択漏れと対象外の規則の誤選択を検出する回帰試験を持つ（REQ-010-087）。
+
+`--rule <id>` の入力検証は fail-closed とする。cli.ts の引数受理・拒否の契約は本節が所有する。
+selectRules は ruleFilter が非 null で規則レジストリに一致する規則が 0 件の場合は Error を throw し、
+検査を 1 件も実行しない。エラーメッセージは指定された ID と、規則レジストリの登録順で並べた
+選択可能な規則 ID の一覧を含む。cli.ts の引数解析は `--rule` の値が欠落している場合（直後に別の
+フラグが続く場合、引数が尽きる場合、空文字列の場合を含む）も Error を throw し、エラーメッセージは
+`--rule` を含む。両者の Error は main の catch を経由して終了コード 2（実行エラー）で停止する
+（integrity-contracts Design「スクリプト契約（Script Contract）」の終了コード定義に従う）。規則 ID の
+照合は大文字小文字を区別せず、一致する規則がある場合の選択挙動は変更しない。targeted docs guard
+（targeted-gate.ts）は ruleFilter に null を渡すため影響を受けない
+（REQ-010-092、REQ-010-093、REQ-010-094）。
 
 ## 保持する検査能力
 
