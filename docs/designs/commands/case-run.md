@@ -47,7 +47,7 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 
 - case-run 本体の承認点を持たない（Issue に確定済みの execution contract を再判断せず消費する）。
 - result が blocked / failed の場合はユーザー判断待ちとして扱い、blocker 詳細は Issue コメントへ SSoT として記録する（Issue 本文更新は case-ready / case-revise の責務、REQ-031-010 準拠。case-run 単独では Issue 本文を書き換えない）。
-- クリーンアップフェーズで未コミット変更を検出した場合は報告してユーザーの指示に従う（自動的な破棄、コミットを行わない）。
+- 提出フェーズで未コミット変更を検出した場合は報告してユーザーの指示に従う（自動的な破棄、コミットを行わない）。
 
 ## 入力
 
@@ -85,7 +85,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 ### 準備フェーズ
 
-べき等性: worktreeとブランチが既に存在する場合、worktree作成をスキップして委譲フェーズへ移行
+べき等性: worktreeとブランチが既に存在する場合、worktree作成をスキップして実装フェーズへ移行
 
 - Issue本文から要件docと受け入れ基準を抽出 → `agentdev-workflow-req-define` チェックボックス品質基準で検証
 - 関連Decision特定、実装がDecision決定事項に矛盾しないことを確認
@@ -93,7 +93,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 - Worktree作成、ブランチ準備（`agentdev-git-worktree`）（`origin/main` ベース明示指定、べき等チェック）
   - worktree precondition gate（worktree+ブランチ作成済みを検証（`git worktree list` + `git rev-parse --show-toplevel`））。未作成時、メインリポジトリにいる場合は実行担当サブエージェント起動禁止
 
-### 実行担当サブエージェント委譲フェーズ
+### 実装フェーズ
 
 - 実行担当サブエージェント起動（adapter protocol: `agentdev-workflow-case-run`）（v2:ADR-0128, REQ-034-015/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-011-018）
  - 委譲プロンプト: 実行 command を prompt 内で指定（command の具体名は AGENTS.md 参照）
@@ -105,7 +105,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
  - Findings / Capture 候補: 実行担当サブエージェントが PR 本文の `## Findings / Capture候補` に記録
  - Design確定候補: 実行担当サブエージェントが PR 本文の `## Design確定候補` セクションに記録（v2:ADR-0123 Decision #4, REQ-001-015）
 - 実行担当サブエージェント result 処理（`agentdev-workflow-case-run` result 契約の4状態のいずれかを処理）
- - completed-pr: 実装完了、PR作成済み。完了経路 `pr` を伴う。commit hash・PR URL を受け取り、PR が durable state に実在することを読み取り専用の確認で確かめてからクリーンアップフェーズへ進む。PR の実在を確認できない場合は completed-pr として受理しない（REQ-031-029、REQ-031-030）
+ - completed-pr: 実装完了、PR作成済み。完了経路 `pr` を伴う。commit hash・PR URL を受け取り、PR が durable state に実在することを読み取り専用の確認で確かめてから提出フェーズへ進む。PR の実在を確認できない場合は completed-pr として受理しない（REQ-031-029、REQ-031-030）
   - completed-pr（完了経路 `verify`）: verify-only closure。PR を作成せず、SSoT コメントを必須項目として受理し、検証証跡を case-close へ引き渡す（REQ-031-028、REQ-031-029）
  - blocked: 回答可能な blocker。詳細本文は Issue コメントに SSoT として記録済み
  - failed: repository context で回答不能な blocker。詳細本文は Issue コメントに構造化して記録済み
@@ -117,7 +117,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 ### 単一 Issue 実行と Wave orchestration の境界
 
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
-### クリーンアップフェーズ
+### 提出フェーズ
 
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
 ## 所有関係と委譲
