@@ -20,3 +20,11 @@ status: inbox
 - **想定反映先**: `agentdev-workflow-case-close` references（検証証拠の集計規律）
 - **関連**: Issue #4566 の完了記録コメント 8158658926・8158834285、learning `2026-12-24-case-close-4502-pwsh-git-grep-japanese-args-corrupt-matching`
 - **タグ**: `#case-close` `#pwsh` `#cp932` `#git-grep`
+
+## 2026-12-31 追補: `git diff` のパイプ解析でも同型の静かな欠落が実測された（case-close #4628 capture）
+
+- **問題事象**: PR #4642 のゼロ汚染 grep で `git diff` 出力を pwsh パイプ + Select-String で処理したところ、マルチバイト文字（〜等）を含む PLUS 行が静かに欠落し、REQ 一致 1 本と計測された。UTF-8 直読みでの再確認では PLUS 行 2 本（欠落 1 本を検出）。本エントリ（2026-12-29）の `git grep` 行連結とは別形態で、行そのものの欠落として発現した。
+- **検知方法**: git の `--output=<file>` による UTF-8 直書きへ切り替え、node の readFileSync で解析し直して差を検出した。
+- **予防策候補の追補**: `git diff` の解析は `git diff --output=<file>` で UTF-8 直書きさせ、node の readFileSync で読むのが安全。`docs/knowledge/windows-powershell-bulk-io-corruption.md` の知見を git diff パイプ解析へ拡張する候補。
+- **関連**: Issue #4628 の完了記録コメント、PR #4642 本文の Findings（learning）
+- **タグ**: `#git-diff`
