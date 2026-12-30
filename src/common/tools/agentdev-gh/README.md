@@ -33,6 +33,8 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 Comment は Issue と Pull Request の会話コメントを同一の論理リソースとして扱い、commentId（公開型は文字列）で対象識別する。
 コメントの追加と読取は Comment 操作（comment_create、comment_list）を利用する。
 
+`pr_update` は title と body の項目単位の部分更新である。本文のみを更新する場合は title を入力欄に与えない（title を与えると既存の title が上書きされる）。title を省略した部分更新では title は変更されず、読み戻し検証も title を照合しない。title と body_file の両方が未指定の場合は `empty-update` で拒否される。
+
 comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意）を受け取る。指定時はコメント 1 件を 1 ファイル（`{commentId}.md`）へ、改行を LF に正規化して UTF-8（BOM なし）で保存し、成功結果の各要素に commentId、createdAt、updatedAt、url、本文ファイルの絶対パス、出力した本文の sha256 を含め、本文全文を含めない。出力先ディレクトリは既に存在する場合にのみ受理し（作成しない）、パスの境界は body_file と同一である。出力先を指定しない場合は本文を成功結果に含める。
 
 入力の例（comment_list の本文ファイル出力。コメント本文のファイル編集に使う）:
@@ -52,6 +54,8 @@ comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意�
 設定を解釈できない（`config-uninterpretable`）、対象パス等を安全に解決できない（`path-unresolvable`）、強制処理自体が異常終了した（`enforcement-crashed`）、必須検証が完了できない（`verification-incomplete`）のいずれかの場合、対象副作用を実行せず成功扱いとしない。
 
 副作用操作（side-effect）は読み戻し照合（VERIFY）を通過した場合のみ成功を返す。読み取り操作（read-only）は応答の自己整合を確認する。
+
+`pr_merge` は merge 要求が成功した場合でも、検証記録（merge 済みの読み戻し）が未充足なら `verification-incomplete` を返し成功扱いとしない。一時的失敗（HTTP 5xx、要求送信前の接続失敗、レート制限）は副作用未発生が確定できる失敗に限って再試行し、再試行の前に PR の状態を読み、既に merged ならマージ要求を再送せず VERIFY へ進む。応答 timeout は副作用の有無が確定しないため再送せず、PR の状態読取で判定する。再試行上限超過・状態読取失敗時は `verification-incomplete` を応答する。
 
 ## 補助能力の継続契約
 
