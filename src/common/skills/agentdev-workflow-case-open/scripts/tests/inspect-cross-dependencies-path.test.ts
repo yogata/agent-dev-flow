@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { resolvePathArgument } from "../lib/cross_dependency_types";
+import { expandDirectoryElement, normalizeDirectoryElement, resolvePathArgument } from "../lib/cross_dependency_types";
+import type { DirectoryLister } from "../lib/cross_dependency_types";
 
 describe("パス引数の環境形式の検出と正規化", () => {
   test("Windows 形式の絶対パスはそのまま受理する", () => {
@@ -64,5 +65,56 @@ describe("パス引数の環境形式の検出と正規化", () => {
   test("前後の空白を除去した値を返す", () => {
     expect(resolvePathArgument("  C:/repo  ", "win32")).toEqual({ ok: true, value: "C:/repo", detectedFormat: "windows" });
     expect(resolvePathArgument(" /c/repo ", "win32")).toEqual({ ok: true, value: "C:/repo", detectedFormat: "git-bash" });
+  });
+});
+
+describe("ディレクトリ要素の展開（一覧を注入した純粋なパス変換）", () => {
+  // symlink の除外は一覧注入により、実ファイルシステムに symlink を作らずに検証する。
+  const lister: DirectoryLister = (dirRel) => {
+    switch (dirRel) {
+      case "docs/designs":
+        return [
+          { name: "sub", type: "directory" },
+          { name: "b.md", type: "file" },
+          { name: "link.md", type: "symlink" },
+        ];
+      case "docs/designs/sub":
+        return [
+          { name: "c.md", type: "file" },
+          { name: "linked-dir", type: "symlink" },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const expectedChildren = ["docs/designs/b.md", "docs/designs/sub/c.md"];
+
+  test("末尾スラッシュ付き・バックスラッシュ区切りの要素から同じ posix 形式の子パスを生成する", () => {
+    expect(expandDirectoryElement("docs/designs/", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("docs\\designs", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("docs\\designs\\", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("docs/designs", lister)).toEqual(expectedChildren);
+  });
+
+  test("symlink（ファイル・ディレクトリ）は展開から除外する", () => {
+    expect(expandDirectoryElement("docs/designs", lister)).toEqual(expectedChildren);
+    expect(expectedChildren.some((p) => p.includes("link"))).toBe(false);
+  });
+
+  test("昇順に整列し二重スラッシュを含まない", () => {
+    const result = expandDirectoryElement("docs/designs///", lister);
+    expect(result).toEqual(expectedChildren);
+    for (const p of result) {
+      expect(p.includes("//")).toBe(false);
+      expect(p.startsWith("docs/designs/")).toBe(true);
+    }
+  });
+
+  test("normalizeDirectoryElement は末尾スラッシュとバックスラッシュと先頭 ./ を正規化する", () => {
+    expect(normalizeDirectoryElement("docs/designs/")).toBe("docs/designs");
+    expect(normalizeDirectoryElement("docs\\designs\\")).toBe("docs/designs");
+    expect(normalizeDirectoryElement("./docs/designs")).toBe("docs/designs");
+    expect(normalizeDirectoryElement("docs/designs///")).toBe("docs/designs");
   });
 });

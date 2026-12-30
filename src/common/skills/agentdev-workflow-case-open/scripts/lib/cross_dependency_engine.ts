@@ -145,10 +145,10 @@ function detectSharedAreaDemand(
     for (const filePath of [...area.file_paths].sort()) {
       try {
         const content = readFile(filePath);
-        for (const row of extractRegisteredRows(area.kind, content)) {
-          registered.add(row);
-        }
-        fileResults.push({ file_path: filePath, read_ok: true, registered_rows: [] });
+        const rows = extractRegisteredRows(area.kind, content);
+        for (const row of rows) registered.add(row);
+        // registered_rows は当該ファイルから読み取った ID のみ（領域和集合の複写でない）。
+        fileResults.push({ file_path: filePath, read_ok: true, registered_rows: [...rows].sort() });
       } catch (error) {
         readFailed = true;
         fileResults.push({
@@ -168,7 +168,8 @@ function detectSharedAreaDemand(
       demands.push({
         area_id: area.area_id,
         display_name: area.display_name,
-        file_results: fileResults.map((r) => ({ ...r })),
+        kind: area.kind,
+        file_results: fileResults,
         demand_cases: [],
         case_count: 0,
       });
@@ -179,10 +180,8 @@ function detectSharedAreaDemand(
     demands.push({
       area_id: area.area_id,
       display_name: area.display_name,
-      file_results: fileResults.map((r) => ({
-        ...r,
-        registered_rows: [...registered].sort(),
-      })),
+      kind: area.kind,
+      file_results: fileResults,
       demand_cases: demandCases,
       case_count: demandCases.length,
     });
