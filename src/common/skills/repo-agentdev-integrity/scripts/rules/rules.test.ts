@@ -31,6 +31,7 @@ import { ir071 } from "../../rules/ir-071.ts";
 import { ir076 } from "../../rules/ir-076.ts";
 import { ir077 } from "../../rules/ir-077.ts";
 import { ir078 } from "../../rules/ir-078.ts";
+import { ir079 } from "../../rules/ir-079.ts";
 
 class MemoryContext implements IntegrityContext {
   #byPath: Map<string, ParsedFile>;
@@ -1067,6 +1068,99 @@ describe("IR-078: named-reference-resolution（REQ-010-090）", () => {
       [note]: "共有 lib は検証操作の副作用を持ちません（agentdev-demo Design「現在の動作」節、同 Design「境界」節）。\n",
     });
     expect(ir078.check(ctx)).toEqual([]);
+  });
+});
+
+describe("IR-079: docs-designs-markdown-link-resolution（REQ-010-073）", () => {
+  const note = "docs/designs/demo/note.md";
+
+  test("正常系: 相対リンクとフラグメント・クエリ付きリンクは解決先が実在すると違反 0", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]:
+        "詳細は [仕様](./spec.md) と [親](../parent.md) と [リンク付き](./spec.md#anchor) と [クエリ付き](./spec.md?k=v) を参照。\n",
+      "docs/designs/demo/spec.md": "# spec\n",
+      "docs/designs/parent.md": "# parent\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("正常系: ディレクトリへのリンクは実在するディレクトリに解決する", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "一覧は [rules](../rules/) を参照。\n",
+    }, [], ["docs/designs/rules"]);
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("正常系: 参照形式の定義パスが実在すると違反 0", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "詳細は [good][good] を参照。\n\n[good]: ./spec.md\n",
+      "docs/designs/demo/spec.md": "# spec\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("違反系: 未解決の相対リンクを検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "詳細は [存在しない文書](../missing.md) を参照。\n",
+    });
+    const violations = ir079.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.severity).toBe("error");
+    expect(violations[0]?.filePath).toBe(note);
+    expect(violations[0]?.line).toBe(1);
+    expect(violations[0]?.message).toContain("Unresolved markdown link: ../missing.md");
+  });
+
+  test("違反系: 未解決の参照形式定義パスを検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "[good]: ./missing-ref.md\n",
+    });
+    const violations = ir079.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.severity).toBe("error");
+    expect(violations[0]?.message).toContain("Unresolved link reference definition: ./missing-ref.md");
+  });
+
+  test("境界系: コードブロック内のリンクは対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "例:\n\n```md\n[抜粋](../missing-in-block.md)\n```\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("境界系: インラインコード内のリンクは対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "書式例は `[抜粋](../missing-inline.md)` のように書く。\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("境界系: docs/reports/ 配下への解決は対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "履歴は [Report](../../reports/audit.md) を参照。\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("境界系: 絶対 URL（http・mailto）は対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "外部は [RFC](https://example.com/x.md) と [mail](mailto:a@b.example) を参照。\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: アンカーのみのリンクは対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "節は [設定](#anchor) を参照。\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: テンプレート変数を含むパスはプレースホルダーとして対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "書式は [一覧]({category}/x.md) と [書式](<category>/x.md) を参照。\n",
+    });
+    expect(ir079.check(ctx)).toEqual([]);
   });
 });
 
