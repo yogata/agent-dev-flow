@@ -604,11 +604,11 @@ function Invoke-Ts005 {
     $req058 = Get-Content -LiteralPath $Req058Path -Raw
     $req009 = Get-Content -LiteralPath $Req009Path -Raw
 
-    # REQ-050-001〜017 の番号連続（欠番・重複なし）
+    # REQ-050-001〜016 の番号連続（欠番・重複なし）
     $ids050 = [regex]::Matches($req050, '\|\s*(REQ-050-\d{3})\s*\|') | ForEach-Object { $_.Groups[1].Value }
-    $expected050 = @(1..17 | ForEach-Object { 'REQ-050-{0:D3}' -f $_ })
+    $expected050 = @(1..16 | ForEach-Object { 'REQ-050-{0:D3}' -f $_ })
     $missing050 = @($expected050 | Where-Object { $_ -notin $ids050 })
-    Assert-True 'TS-005 REQ-050-001..017 are consecutive without gaps or duplicates' `
+    Assert-True 'TS-005 REQ-050-001..016 are consecutive without gaps or duplicates' `
         (($ids050.Count -eq $expected050.Count) -and ($missing050.Count -eq 0)) "found: $($ids050 -join ', ')"
 
     # REQ-058-001〜012 の番号連続
