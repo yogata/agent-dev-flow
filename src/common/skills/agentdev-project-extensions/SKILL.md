@@ -143,7 +143,7 @@ AgentDevFlow 本体は初期テンプレート、schema、検査、保守 comman
 ## 公開契約宣言と詳細契約の分離
 
 agentdev command の公開契約と extension 読み込みの詳細契約の分離は、artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。対応する project extension を Workflow Skill が読み込み、command は internal Workflow Extension を直接読まない。
-宣言は「公開契約宣言」（宣言文 1 行 + boilerplate 4 行上限）と「詳細契約」（本 SKILL へ集約）に分離され、判断基準は artifact-responsibilities Design「重複許容基準適用例集」の「適用パターン1: project extensions boilerplate」に準拠する。
+宣言は「公開契約宣言」（宣言文 1 行 + boilerplate 4 行上限）と「詳細契約」（本 SKILL へ集約）に分離され、判断基準は前述の適用パターンに準拠する。
 
 詳細手続きの参照先（本節を分岐の入口とする）:
 
