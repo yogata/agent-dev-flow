@@ -135,6 +135,9 @@ implementation:
     - REQ-061-056
     - REQ-132-001
     - REQ-134-007
+    - REQ-061-059
+  .agentdev/extensions/skills/agentdev-workflow-case-ready.yaml:
+    - REQ-061-059
 verification:
   src/common/skills/agentdev-workflow-case-ready/SKILL.md:
     - REQ-017-025
