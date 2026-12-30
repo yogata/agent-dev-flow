@@ -37,8 +37,8 @@ compaction 後の current STEP 復元、ToDo 使用、compaction 検出の実処
 ## work_type とコマンド経路
 
 work_type は工程分岐の参照軸である。
-全 work_type が GitHub Issue と PR を経由する標準経路をとる。
-Issue/PR をスキップする直接完了経路は存在しない。
+標準経路は GitHub Issue と PR を経由することを基本とする。
+ただし、単独工程や小規模案件では、Issue や PR の生成を一律には必須としない（必要に応じて生成する）。
 
 workflow_route（direct_case 等）は work_type 固定分類ではなく、Definition 構成（artifact_actions の有無等）から導出される値である。
 `direct_case` は Definition 保存工程を別入口で実行しないことを指し、Issue/PR を経由しないことを指さない。
