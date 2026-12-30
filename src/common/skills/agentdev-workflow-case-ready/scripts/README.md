@@ -1,6 +1,6 @@
 # `agentdev-workflow-case-ready` scripts（定義PR受入機械工程）
 
-case-ready の機械工程 script（`scripts/src/accept_definition_checks.ts`）の script 契約。
+case-ready の機械工程 script（`scripts/src/accept_definition_checks.ts`〔Definition 受入機械工程〕、`scripts/src/wave-minimality.ts`〔Wave 割当の決定的導出と最小性検査〕）の script 契約。
 
 ## I/O 契約
 
@@ -61,3 +61,17 @@ worktree で投影が利用できない場合は worktree 構造的制約の fal
 機械工程は、ゲート実行体の解決と可用性検査、引数検査、--validate-input 相当の入力検査実行などの反復可能な機械処理を、正規所有の共有 lib へ集約して利用します。正規所有者は `agentdev-artifact-validation` です。原本は同 skill の `scripts/lib/gate-execution.ts` です。本 skill の機械工程入口は、本 skill 配下の `scripts/lib/gate-execution.ts` 経由でのみ共有 lib を利用する。同 shim は再エクスポートのみを行い、supported lib interface の正の参照経路です。共有 lib の内部パスを入口が直接参照することはありません。工程固有のゲート選択・順序・実行条件・結果解釈は、本 skill の入口 script が所有し続けます。
 
 ユニットテストは producer 側リポジトリの検証スイートが担う。
+
+## Wave 割当の決定的導出と最小性検査（wave-minimality.ts）
+
+Epic 内の Wave 割当を、子 Issue 間の必須依存のみを辺とする意味的依存 DAG から決定的に導出し、提案 Wave 割当の最小性を検査する script 契約。
+
+- 呼出し: `bun scripts/src/wave-minimality.ts --input <input.json>`
+- 入力: `--input`（JSON ファイル。children〔子 Issue の識別子と必須依存（前提）の列挙。必須〕、waves〔検査対象の提案 Wave 割当。省略時は導出のみ〕）
+- 出力: stdout に報告 JSON（ok、derivedWaves〔wave 昇順・issues は入力順〕、検査時は violations）
+- 導出: 各子 Issue の Wave 番号は前提列 DAG の最長経路深さ + 1 とする（必須依存エッジを持たない子 Issue は深さ 0 → Wave 1）。同一深さの子 Issue は同一 Wave に割り当て、依存エッジが存在しない子 Issue 集合はすべて Wave 1 に割り当てる
+- 拒否（fail-closed）: 依存サイクル検出時は構成不備として停止する（Wave 割当を行わない）。識別子の重複・必須依存の相手が子 Issue 集合に存在しない（DAG 整合不成立）・子 Issue 0 件・提案 Wave 割当の子 Issue 集合との不整合も構成不備として停止する。同一最長経路深さの子 Issue を別 Wave へ割り当てる構成、依存エッジ 0 件の集合を複数 Wave に割り当てる構成は最小性違反（過剰な Wave 分割）として拒否する
+- 終了コード: 成功 0、構成不備・最小性違反・入力不備 1
+- 副作用: なし。GitHub I/O、merge、削除、commit を行わない
+
+ユニットテストは producer 側リポジトリの検証スイートが担う（`tests/wave-minimality.test.ts`）。
