@@ -268,10 +268,7 @@ function deriveExpectedCommands(commandFiles: Map<string, string>): string[] {
 const EXPECTED_COMMANDS = deriveExpectedCommands(commands);
 
 // agentdev-prefixed references that are valid skills (not commands).
-// /agentdev/learning-capture is a skill invocation, not a command definition file.
-const VALID_SKILL_REFS = new Set([
-  "learning-capture",
-]);
+const VALID_SKILL_REFS = new Set<string>([]);
 
 const COMMAND_COUNT = EXPECTED_COMMANDS.length;
 
@@ -419,12 +416,11 @@ describe("TS-008: 不存在 command 参照検出", () => {
     expect(findings[0]?.snippet).toContain("retired-old-command");
   });
 
-  it("負例: 実在する command 参照と skill 参照は検出事項にならない", () => {
+  it("負例: 実在する command 参照は検出事項にならない", () => {
     const content = [
       "# sample",
       "",
       "See /agentdev/req-define and /agentdev/case-auto.",
-      "Skill invocation: /agentdev/learning-capture.",
       "",
     ].join("\n");
     const findings = detectNonExistentCommandRefs(content, validCommands, {
