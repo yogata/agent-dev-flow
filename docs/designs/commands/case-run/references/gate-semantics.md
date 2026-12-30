@@ -78,7 +78,7 @@ targeted docs guard（PR 単位の targeted 検査）は維持する。
 
 case-run の単一 Issue 実行と Wave orchestration の責務境界は [workflow-orchestration.md](workflow-orchestration.md) および [case-auto の並列 orchestration](../../case-auto/references/parallel-orchestration.md) を参照する（REQ-031-015、REQ-031-027、REQ-034-043、DEC-075）。
 
-### クリーンアップフェーズ
+### 提出フェーズ
 
 - worktree クリーンアップ確認 + 完了報告
   - 未コミット変更あり: 報告してユーザーの指示に従う。自動的な破棄、コミットは行わない
