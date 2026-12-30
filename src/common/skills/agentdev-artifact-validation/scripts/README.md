@@ -17,7 +17,7 @@ scripts/
 │   └── markdown-structure.ts        # markdown 構造走査の共有 lib
 ├── src/
 │   ├── check-frontmatter-consistency.ts  # frontmatter id ↔ ファイル名整合性（REQ/Decision 横断）
-│   ├── check-entry-existence.ts     # README エントリ存在
+│   ├── check-entry-existence.ts     # REQ エントリ存在（check-entry-existence）
 │   ├── check-change-impact.ts       # 変更範囲検証（許可パスリストとの積集合）
 │   └── check-req-row-existence.ts   # 書込み時引用識別子実在検証（第4共通検証、適用後状態評価）
 └── tests/
