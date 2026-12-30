@@ -24,7 +24,7 @@ case-open command は公開 interface と本スキルへの dispatch のみを�
 ## 副作用
 
 - Root Case 作成、設計PR作成（Custom Tool `agentdev_gh` 経由。VERIFY は Tool 内部）
-- 前提整備の commit（Root Case 作成前）: 未追跡分は明示パス指定で commit（スイープ禁止）。手順は STEP-1 の正本手順と [root-case-and-definition-package](references/root-case-and-definition-package.md)
+- 前提整備の commit（Root Case 作成前）: 未追跡分は明示パス指定で commit（スイープ禁止）。手順は STEP-1 の原本手順と [root-case-and-definition-package](references/root-case-and-definition-package.md)
 - deviation capture 保存: 「STEP-6 の要点」に従い `agentdev-workflow-learning-promote` / `agentdev-workflow-intake-promote` へ委譲保存
 - worktree root 配下以外を編集しない（case-open command の worktree 隔離に従う）
 
