@@ -20,7 +20,7 @@ execution structure（Epic / Wave / Issue 構成）と完了条件（QG-2 検証
 
 ### 発動条件判定 Step（REQ-015-001、REQ-015-002、REQ-015-003）
 
-発動条件判定と review 呼出の共通規律（default-on 原則〔REQ-015-002、REQ-014-013〕と skip 条件〔REQ-015-003〕の評価を含む）は agentdev-adversarial-review Design「caller integration 共通契約」節に従う。case-open 固有の発動条件と skip 条件を次に示す。
+発動条件判定と review 呼出の共通規律（default-on 原則〔REQ-015-002、REQ-014-013〕と skip 条件〔REQ-015-003〕の評価を含む）は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節に従う。case-open 固有の発動条件と skip 条件を次に示す。
 
 - **default-on（原則実行）**: case-open は adversarial-review を原則実行する。Root Case 本文候補、Definition Package 構成案のいずれかに意味的決定が存在する場合に発動する。
 - **skip 条件**: Root Case 本文候補が合意済み入力（draft-data）の機械的投影のみで新しい意味的決定を含まない場合、adversarial-review を省略して Root Case 作成へ進める（REQ-015-003）。skip 判断のためだけの新規 HITL、承認点は追加しない。
@@ -29,7 +29,7 @@ execution structure（Epic / Wave / Issue 構成）と完了条件（QG-2 検証
 
 発動条件判定 Step で発動と判定された場合、review 呼出 Step で adversarial-review を呼び出す（REQ-015-001）。
 
-- 共通 caller integration と `semantic_review`（書き込み禁止型、REQ-014-004）の委譲境界は agentdev-adversarial-review Design「caller integration 共通契約」節および [delegation-contracts Design](../../../workflows/delegation-contracts.md)「adversarial-review との委譲契約接続」節に従う。
+- 共通 caller integration と `semantic_review`（書き込み禁止型、REQ-014-004）の委譲境界は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節および [delegation-contracts Design](../../../workflows/delegation-contracts.md)「adversarial-review との委譲契約接続」節に従う。
 - **review 対象**: Root Case 本文候補、Definition Package 構成案の2者。
 - **採用後戻り先**: Root Case 本文候補に関わる finding は本文候補生成へ戻し再評価する。Definition Package 構成案に関わる finding は構成案評価へ戻す。accepted finding の対象候補への反映は case-open（呼出元）の責務である（REQ-014-006）。
 - **未解決時**: 未解決のユーザー判断事項が残る場合は Root Case 作成へ進まない（REQ-014-009）。既存 status に判断事項を付加し、case-auto 経由時は user-decision-required 停止理由として伝播する（REQ-014-012、[lifecycle-state-machine Design](../../../workflows/lifecycle-state-machine.md)「adversarial-review 由来の停止信号」節）。
@@ -57,4 +57,4 @@ review の結果、Root Case 本文候補、Definition Package 構成案のい�
 
 ### 正規所有者マトリックス参照
 
-共通 caller integration 契約は [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節を、委譲接続は [delegation-contracts Design](../../../workflows/delegation-contracts.md) を、停止信号は [lifecycle-state-machine Design](../../../workflows/lifecycle-state-machine.md) を参照する。本節は case-open 固有の挿入境界を所有する。
+共通 caller integration 契約は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節を、委譲接続は [delegation-contracts Design](../../../workflows/delegation-contracts.md) を、停止信号は [lifecycle-state-machine Design](../../../workflows/lifecycle-state-machine.md) を参照する。本節は case-open 固有の挿入境界を所有する。

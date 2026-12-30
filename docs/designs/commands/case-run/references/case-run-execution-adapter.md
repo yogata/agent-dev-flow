@@ -73,7 +73,7 @@ command の具体名、起動手段は AGENTS.md および references/<harness>.
 ## adversarial-review 統合（実装方針→review→結果反映）
 
 本節は case-run の adapter 委譲内（REQ-015-010）における adversarial-review 統合の内部手続きを正典として所有する（REQ-014-011）。
-共通 caller integration 契約の正規所有者は共通配布 Skill [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
+共通 caller integration 契約の正規所有者は共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節であり（REQ-014-003）、本節は adapter 委譲内固有の実装方針形成、review 呼出、結果反映、blocked 遷移の手続きのみを所有する。
 挿入境界（委譲内実施、STEP-S4 投影、実装方針限定、blocked 遷移）の正規所有者は case-run command Design「adversarial-review 挿入境界（case-run: adapter 委譲内）」節であり、本節は再定義せず参照する。
 adversarial-review 自身の振る舞い契約、再 review 条件、停止条件は共通配布 Skill `agentdev-adversarial-review` を正とし、本節で再定義しない。
 
@@ -97,7 +97,7 @@ adversarial-review 自身の振る舞い契約、再 review 条件、停止条�
 発動条件と審議プロトコルの正（REQ-014-013〜015、共通配布 Skill `agentdev-adversarial-review`）は本 Design で変更しない。
 
 発動条件該当時、実行担当サブエージェントは `agentdev-adversarial-review` を起動し、実装方針を審議対象へ渡す。
-呼出契約、返却契約、副作用境界は `agentdev-adversarial-review` と delegation-contracts Design（`semantic_review`、書き込み禁止型）を正とする。参照: [agentdev-adversarial-review Design](../../../skills/agentdev-adversarial-review.md)「caller integration 共通契約」節、[delegation-contracts Design](../../../workflows/delegation-contracts.md)。
+呼出契約、返却契約、副作用境界は `agentdev-adversarial-review` と delegation-contracts Design（`semantic_review`、書き込み禁止型）を正とする。参照: 共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節、[delegation-contracts Design](../../../workflows/delegation-contracts.md)。
 adversarial-review は実装ファイル、Issue、PR、git 操作を行わず（REQ-014-004）、審議結果は中間成果として呼出元（実行担当サブエージェント）へ返却され、新規正規 artifact を生成しない（REQ-014-005）。
 
 ### 結果反映（REQ-014-006/007）

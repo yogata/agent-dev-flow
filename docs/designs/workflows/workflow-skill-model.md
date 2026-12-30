@@ -155,7 +155,7 @@ Workflow Skill は、同一の workflow 系に属する内部工程と、他の 
 
 節を追加する Workflow Skill は、節の先頭にその節が公開知識節（STEP を持たない）か内部工程（STEP を持つ）かの別と、担当する workflow 名を宣言する。SKILL.md の USE FOR / DO NOT USE FOR は併せ持つ節の責務境界と矛盾しない（REQ-002-018）。DO NOT USE FOR の単独起動防止のトリガー項は workflow 本体（内部工程）の起動に限定し、公開知識節への参照とコマンドを持たない会話経由の入口は USE FOR に宣言する。
 
-参照元の Workflow Skill と Capability Skill は、公開知識節と内部工程を提供する Workflow Skill の名前と用途のみを知り、節の内部構造（references/ 配下のファイル、見出し、Step 名）へ直接依存しない（REQ-002-017。Capability Skill の参照契約と同じ拘束力を持つ）。
+参照元の Workflow Skill と Capability Skill は、公開知識節と内部工程を提供する Workflow Skill の名前と用途のみを知り、節の内部構造（references/ 配下のファイル、公開知識節の節名以外の見出し、Step 名）へ直接依存しない（REQ-002-017。Capability Skill の参照契約と同じ拘束力を持つ）。公開知識節の節名は名レベル参照の識別子であり（「反復規則の共通参照化と参照形式（B2-1・B2-2）」節）、この依存禁止の対象外である。
 
 Capability Skill の判定基準のうち「複数 workflow からの参照」を満たす能力であっても、特定の workflow 系の入力経路または実行機構の一部として成立し、単独の制御構造を持たない能力は、Capability Skill として抽出せず、当該 Workflow Skill の公開知識節または内部工程として配置する（REQ-027-001 の例外。「Capability Skill の判定基準」節）。
 

@@ -137,6 +137,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-076 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-077 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-078 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-079 | docs-designs-markdown-link-resolution | REQ-010-073 | ../integrity-rule-catalog.md, ../references/docs-check-scope.md |
 
 ## 重複ルールの解消状況
 

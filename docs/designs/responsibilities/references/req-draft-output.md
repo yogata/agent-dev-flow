@@ -125,7 +125,7 @@ Design operation の公式 enum は `create` / `append` / `update` の3値とす
 | operation | 意図 | target_area 扱い |
 |---|---|---|
 | `create` | 新規 Design ファイルを作成する | 任意（省略時は Design 保存内部責務が既存セクション構造から追加位置を判断） |
-| `append` | 既存 Design ファイルへ新規セクションを追加する | 必須（anchor 見出し、Markdown 見出し行形式）。anchor 末尾への追加を示す `placement: tail`（既定）、anchor 直後を示す `placement: after_anchor`、anchor 直前を示す `placement: before_anchor` を action へ併せて出力できる（省略時は `tail`） |
+| `append` | 既存 Design ファイルへ新規セクションを追加する | 必須（追加する新規セクションの見出し、Markdown 見出し行形式）。追加位置は `placement`（`tail`（既定） / `after_anchor` / `before_anchor`）と、`tail` 以外で必須の `anchor`（挿入位置の基準となる既存見出し行）で指示する（`placement` 省略時は `tail`） |
 | `update` | 既存 Design ファイルの既存セクションを置換する | 必須（対象セクション見出し、Markdown 見出し行形式。例: `### IR-044`）。`target_area` に一致する見出しが存在しない場合、Design 保存内部責務は未検出として follow-up 報告を行う |
 
 `append` と `update` の使い分けにより、意図的な新規セクション追加と `target_area` の誤字・古い見出し名・参照先間違いを機械的に区別できる。
@@ -152,7 +152,7 @@ Design operation の公式 enum は `create` / `append` / `update` の3値とす
 
 | placement | 追加位置 |
 |---|---|
-| `tail`（既定） | `target_area` セクションの末尾（次の同レベルまたは上位レベル見出し行の直前） |
+| `tail`（既定） | `anchor` 指定時は `anchor` セクションの末尾（次の同レベルまたは上位レベル見出し行の直前）、`anchor` 未指定時はファイル末尾 |
 | `after_anchor` | `anchor` 見出し行の直後 |
 | `before_anchor` | `anchor` 見出し行の直前 |
 
