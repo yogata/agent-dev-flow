@@ -98,6 +98,8 @@ REQ間の関連、依存はREQ本文内に記載する（frontmatterフィール
 
 ## 整合性チェック
 
+要件行や Design 規定の追加・変更を行うときは、同一の対象を扱う既存規定の有無を本節の確認に先立って調べ、既存規定と矛盾する新規の記述を設けない。同一対象を扱う既存規定がある場合は、その規定への統合または既存規定との両立を本文上で明示してから適用し、両立を確認できない場合は対象部分の適用を保留して競合する規定を報告する。
+
 ### Issue ↔ REQ
 
 - REQファイルはIssueから一方向参照（Issue本文にREQ番号を記載）。REQファイルからIssueへの逆参照は行わない
@@ -107,11 +109,9 @@ REQ間の関連、依存はREQ本文内に記載する（frontmatterフィール
 - Decisionが必要な要件は、REQ本文内に `Related ADRs` 形式でDecision番号を記載する（専用セクションは仮定しない、記述形式は numbering-and-validation.md「REQ本文内メタデータ規約」参照）
 - Decisionが存在しない場合、Decision作成を推奨（要件がアーキテクチャ判断を含む場合）
 
-### README.md ↔ REQ
+### 要件 INDEX ↔ REQ
 
-- `docs/requirements/INDEX.md` のインデックスに全REQが記載されているか確認
-- インデックスに記載されているがファイルが存在しないREQを検出
-- ファイルが存在するがインデックスに未記載のREQを検出
+- 要件 INDEX は基準構造と過去版との関係のみを記し、全 REQ の行一覧は持たない。REQ 番号と REQ ファイルの対応が採番規則どおりに一意に解決することを確認する
 
 エントリ存在確認は `agentdev-artifact-validation` が所有する決定的スクリプト `check-entry-existence.ts` が担当する。
 本 skill は公開検証契約へ委譲する。

@@ -73,7 +73,7 @@ REQ-ID（`REQ-{NNNN}`）は安定IDであり、ファイル配置に依存しな
 
 ```
 docs/requirements/
-├── README.md          # REQインデックス
+├── README.md          # 基準構造と過去版との関係を記す文書
 └── REQ-{NNNN}.md
 ```
 
@@ -192,4 +192,4 @@ REQ単位の関連情報は frontmatter フィールドとして管理せず、�
 
 - 機械的除去の単パスで完了とせず、必ず acceptance criteria 順位による再検証を実施する
 - 残余 violation を検出した場合、検出件数、パターン、修正内容を保存ログとして残す（再発防止のため）
-- 再検証で新たなパターンを発見した場合、本表中のパターンを拡充する（learning-capture 経由）
+- 再検証で新たなパターンを発見した場合、本表中のパターンを拡充する（会話経由の learning capture）

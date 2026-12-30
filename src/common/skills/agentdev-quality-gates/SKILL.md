@@ -31,8 +31,8 @@ AgentDevFlow 主ワークフローの品質ゲート QG-1〜QG-4 の判定基準
 以下の補助ワークフローは **実行時コマンドの参照対象ではない**。QG-1〜QG-4 を適用しない:
 
 - `inspect-*`（inspect-docs、inspect-skills、inspect-promote）
-- `intake-*`（intake-capture/ intake-from-github/ intake-promote）
-- `learning-*`（learning-capture/ learning-promote）
+- `intake-*`（intake capture〔会話経由の能力〕/ intake-from-github/ intake-promote）
+- `learning-*`（learning capture〔会話経由の能力〕/ learning-promote）
 - `backlog-*`（backlog-review）
 
 ## 全 Gate 共通契約
