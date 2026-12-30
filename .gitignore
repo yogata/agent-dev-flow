@@ -13,7 +13,6 @@
 .senpi/
 .agents/
 .agentdev/install-state.json
-.agentdev/config/github-route.json
 .sisyphus/
 .worktrees/
 .omo/

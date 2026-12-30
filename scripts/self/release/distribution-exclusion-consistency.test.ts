@@ -31,7 +31,6 @@ const INSTALL_PS1 = path.join(REPO_ROOT, "scripts", "install.ps1");
 const SELF_SYNC_PS1 = path.join(REPO_ROOT, "scripts", "self-sync.ps1");
 const SHARED_MODULE_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "install-sync-common.ps1");
 const CANON_PS1 = path.join(REPO_ROOT, "scripts", "consumer", "distribution-exclusion.ps1");
-const CANON_REL = "scripts/consumer/distribution-exclusion.ps1";
 
 function read(rel: string): string {
   return fs.readFileSync(path.join(REPO_ROOT, rel), "utf-8");
