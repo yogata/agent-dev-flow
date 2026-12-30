@@ -60,7 +60,7 @@ artifact_actions:
       operation: create         # create / update
       domain: foundations       # docs/designs/{domain}/ の domain（foundations/responsibilities/quality/integrity/local/authoring/commands/skills/workflows）
       slug: {topic-slug}        # ファイル名 slug（docs/designs/{domain}/{slug}.md を作成）
-    target_area: # operation: create では任意、operation: update では必須（対象セクション見出し）、operation: append では anchor 見出し（placement: tail / after_anchor / before_anchor を併記可）
+    target_area: # operation: create では任意、operation: update では必須（対象セクション見出し）、operation: append では必須（追加する新規セクションの見出し）。追加位置は placement（tail 既定 / after_anchor / before_anchor）と tail 以外で必須の anchor で指示し、tail の追加位置は anchor 指定時 anchor セクションの末尾（次の同レベルまたは上位レベル見出し行の直前）、anchor 未指定時ファイル末尾
     source_items: ["AG-{NNN}"]
     content: |
       {保存対象の本文}
