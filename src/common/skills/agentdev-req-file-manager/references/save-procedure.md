@@ -31,6 +31,7 @@ Design 操作（`artifact: design`、operation `create` / `append` / `update`）
 - APPEND: 既存 REQ ファイルの要件テーブルに行を追加し、frontmatter `updated` を更新する。
   - 廃止宣言（retire 宣言）の APPEND を行う場合は、既存 REQ ファイルから同種の宣言行を検索し、precedent として書式（理由、移行先、吸収有無）を機械的に再利用する。対象 REQ 番号と理由のみ差し替え、REQ 間で宣言表記を統一する。推奨運用（必須ではない）。
 - UPDATE: 既存 REQ ファイルの目的、要件、適用範囲の該当セクションを更新し、frontmatter `updated` を更新する。
+  - 配布物冒頭コメントの ADF-COVERS 宣言行の追加・削除も UPDATE の対象領域に含み、covers 対応関係の変更として扱う。
 - バルク UPDATE: 各 REQ ファイルに UPDATE を順次実行し、全 UPDATE 後に REQ 番号重複と frontmatter 一貫性を一括検証する。
 - SPLIT 検出時: 保存可能範囲を実行し、SPLIT 対象は完了報告で follow-up として明示する。
 - 検出事項の作成: requirements review の検出事項を `.agentdev/drafts/requirements-review-finding-{topic-slug}.md` に作成する。
