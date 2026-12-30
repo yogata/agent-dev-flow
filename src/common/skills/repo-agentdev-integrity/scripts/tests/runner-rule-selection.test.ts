@@ -90,4 +90,31 @@ describe("REQ-010-087: selectRules の規則選択", () => {
     expect(sortedIds(selection.selected.map((r) => r.id))).toEqual(["TST-006", "TST-007"]);
     expect(selection.nonTargetOnly).toBe(false);
   });
+
+  test("ruleFilter が非 null かつ一致 0 件で selectRules が Error を throw する", () => {
+    // --rule 未知 ID 指定の fail-closed 化: 空選択を成功扱いとせず、検査を
+    // 1 件も実行しない。メッセージは指定 ID と規則レジストリの登録順の
+    // 選択可能 ID 一覧を含む（期待値は入力の宣言から導出）。
+    const registry = [DOCS_RULE, INTEGRITY_RULE, TRACE_RULE];
+    let thrown: unknown = null;
+    try {
+      selectRules(registry, [], "TST-999");
+    } catch (e) {
+      thrown = e;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    const message = thrown instanceof Error ? thrown.message : String(thrown);
+    expect(message).toContain("TST-999");
+    expect(message.indexOf("TST-001")).toBeLessThan(message.indexOf("TST-002"));
+    expect(message.indexOf("TST-002")).toBeLessThan(message.indexOf("TST-003"));
+  });
+
+  test("ruleFilter が null の場合は一致判定を行わず Error を throw しない（changed 経路の非退行）", () => {
+    // --rule 以外の選択（差分実行・全量実行）では空選択は正規の結果であり、
+    // fail-closed 化は ruleFilter が非 null の経路に限る。changedFiles が空の
+    // 場合は全規則が選択される（既存契約どおり）。
+    const selection = selectRules([DOCS_RULE], [], null);
+    expect(selection.selected.map((r) => r.id)).toEqual(["TST-001"]);
+    expect(selection.nonTargetOnly).toBe(false);
+  });
 });

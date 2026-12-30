@@ -33,8 +33,9 @@
 本節は case-ready 固有の実行手順を定める（比較手続きの委譲は SKILL.md STEP-6 どおり）。
 
 - **検出源と範囲**: canonical Definition（確定済み execution contract が宣言する変更対象成果物と対象要件行）と未クローズ Case 群の宣言（Issue 本文の execution contract 系セクション）に限定する。合意済み宣言以外の読み取り、一般的な変更影響探索・依存関係探索を行わない。スキャン範囲は未クローズ Case 群の全体とする
-- **検出条件**: (a) 変更対象成果物の同一パス重複、(b) 2 以上の Case の対象要件行が同一共有領域（トレーサビリティポリシー、対応関係領域等）への未登録行を含む重複需要
-- **入力の構成規律**: Epic 化済み Root Case の検査では入力の epic_ref に当該 Epic の識別子を設定する（null は誤り）。対応関係領域の file_paths は traceability sidecar と design 対応 inline 宣言ファイルの和集合で構成する。入力 JSON の置き場所は `agentdev-workflow-case-open` scripts README「検査入力 JSON の置き場所指針」節に従う
+- **検出条件**: (a) 変更対象成果物の同一パス重複、(b) 2 以上の Case の対象要件行が同一共有領域（トレーサビリティポリシー、対応関係データ等の登録宣言を保持するファイルの集合を意味とする領域）への未登録行を含む重複需要
+- **入力の構成規律**: Epic 化済み Root Case の検査では入力の epic_ref に当該 Epic の識別子を設定する（null は誤り）。領域の対象ファイルの列挙は workflow が構成しない（拡張の paths または利用者の確認回答をそのまま file_paths へ渡し、ディレクトリ要素の展開は CLI が担う）。入力 JSON の置き場所は `agentdev-workflow-case-open` scripts README「検査入力 JSON の置き場所指針」節に従う
+- **共有領域の定義の解決（case-ready モードのみ）**: 共有領域の定義は自らの Workflow Extension の context のうち kind を持つエントリから解決する（kind を持たない context エントリは従来どおり文脈として扱う。id を領域 ID、paths を対象ファイルパス、purpose を表示名、kind を読取方式へ対応付ける）。case-open の STEP-5 は shared_areas を渡さない。kind を持つエントリがない場合は、検査入力 JSON を組む前に利用者へ領域 ID・読取方式（req-row-list / adf-covers-declarations / req-row-mentions から選択）・対象パス・表示名を確認し、確認結果を当該実行の shared_areas へ対応付ける（「共有領域なし」の回答は shared_areas を空として渡す）。実行順序は、利用者確認 → shared_areas の構成 → 検査入力 JSON の組立 → CLI 実行の順とする。確認で得た定義は当該実行の検査入力としてのみ使用し Workflow Extension へは書き込まない。継続して使う場合は、Workflow Extension の context へ共有領域の定義を追記するよう利用者へ伝える（workflow が工程外の設定ファイルを書く経路は新設しない）。paths の指定規律を含む詳細手続きは `agentdev-workflow-case-open` references definition-pr-and-idempotency.md「横断依存検査（STEP-5 実行時）」節の同項に従う
 - **警告時の挙動**: エラーではなく警告とし、`agentdev-workflow-case-open` references definition-pr-and-idempotency.md「横断依存検査」節の警告時の挙動（3選択肢の提示）に従う。整備 Case を自動作成せず、マージ順序を自動決定しない。case-auto 配下では decision_context による親判断解決へ委譲する
 - **ready 遷移判定への非影響**: 警告の提示記録を完了報告へ含める。検出源取得不能時は比較を省略せず検出不能として報告する。再実行時も本検査を再実行し警告を再提示する。Epic 経路の Wave 内重複は STEP-5 の重複前置検出へ委譲し二重検査としない
 

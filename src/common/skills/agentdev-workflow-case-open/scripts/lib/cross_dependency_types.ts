@@ -76,6 +76,8 @@ export interface SamePathWarning {
 export interface SharedAreaDemand {
   readonly area_id: string;
   readonly display_name: string;
+  /** 当該領域の登録状態の読取方式（入力の shared_areas の kind と等しい）。 */
+  readonly kind: SharedAreaKind;
   readonly file_results: readonly SharedAreaFileResult[];
   readonly demand_cases: readonly {
     readonly case_ref: string;
@@ -132,6 +134,53 @@ export function normalizeArtifactPath(raw: string): string {
 export type PathArgumentResolution =
   | { readonly ok: true; readonly value: string; readonly detectedFormat: "windows" | "git-bash" | "posix" | "relative" }
   | { readonly ok: false; readonly reason: string };
+
+/**
+ * ディレクトリ一覧の取得結果の 1 エントリ。一覧の取得は呼出側（CLI の
+ * fs 読取）が行い、本モジュールは一覧を注入された純粋なパス変換のみを行う。
+ */
+export interface DirectoryEntry {
+  readonly name: string;
+  readonly type: "file" | "directory" | "symlink";
+}
+
+/** ディレクトリ一覧の取得関数（相対 posix パス → エントリ一覧）。 */
+export type DirectoryLister = (dirRel: string) => readonly DirectoryEntry[];
+
+/**
+ * ディレクトリ要素の正規化（バックスラッシュをスラッシュへ置換、末尾の
+ * スラッシュ除去）。末尾スラッシュ付き・バックスラッシュ区切りの要素から
+ * 同じ posix 形式の子パスを生成させるための前置変換である。
+ */
+export function normalizeDirectoryElement(raw: string): string {
+  const normalized = normalizeArtifactPath(raw);
+  let p = normalized;
+  while (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1);
+  return p;
+}
+
+/**
+ * ディレクトリ要素を配下の正規ファイル（再帰、symlink を除く）へ展開する。
+ * 一覧の取得は listDir 注入に委ね、本関数は純粋なパス変換のみを行う
+ * （実ファイルシステムに依存しないため一覧を注入した単体テストで検証できる）。
+ * 結果は相対 posix 形式で昇順に整列する。
+ */
+export function expandDirectoryElement(dirRel: string, listDir: DirectoryLister): string[] {
+  const out: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of listDir(dir)) {
+      if (entry.type !== "file" && entry.type !== "directory") continue;
+      const child = dir === "/" ? `/${entry.name}` : `${dir}/${entry.name}`;
+      if (entry.type === "directory") {
+        walk(child);
+        continue;
+      }
+      out.push(child);
+    }
+  };
+  walk(normalizeDirectoryElement(dirRel));
+  return out.sort();
+}
 
 /**
  * パス引数の環境形式（Windows 形式、Git Bash の `/c/...` 形式等）の検出と正規化。
