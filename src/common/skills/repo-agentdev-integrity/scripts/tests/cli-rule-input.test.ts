@@ -60,14 +60,12 @@ describe("--rule 入力検証（fail-closed）", () => {
   afterAll(() => rmSync(knownIdFixture, { recursive: true, force: true }));
 
   test("既知 ID は mode rule・rulesRun 1・終了コード 0 で実行する（非退行）", () => {
-    mkdirSync(join(knownIdFixture, "docs/requirements"), { recursive: true });
-    writeFileSync(
-      join(knownIdFixture, "docs/requirements/REQ-12345.md"),
-      "---\nid: REQ-12345\n---\n| REQ-12345-001 | fixture |\n",
-      "utf8",
-    );
+    // fixture は発番済み識別子や docs 配下のパスを持たない単純な追跡ファイルで
+    // 構成する（配布物の追加行への識別子混入の回避）。
+    mkdirSync(join(knownIdFixture, "records"), { recursive: true });
+    writeFileSync(join(knownIdFixture, "records/notes.md"), "# notes\n\nplain text fixture\n", "utf8");
     expect(spawnSync("git", ["init", "--quiet"], { cwd: knownIdFixture }).status).toBe(0);
-    expect(spawnSync("git", ["add", "docs"], { cwd: knownIdFixture }).status).toBe(0);
+    expect(spawnSync("git", ["add", "records"], { cwd: knownIdFixture }).status).toBe(0);
     expect(
       spawnSync(
         "git",

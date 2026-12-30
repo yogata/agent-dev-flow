@@ -70,15 +70,16 @@ describe("パス引数の環境形式の検出と正規化", () => {
 
 describe("ディレクトリ要素の展開（一覧を注入した純粋なパス変換）", () => {
   // symlink の除外は一覧注入により、実ファイルシステムに symlink を作らずに検証する。
+  // fixture のパス文字列は一般の名前で構成する（配布物の追加行への実パス混入の回避）。
   const lister: DirectoryLister = (dirRel) => {
     switch (dirRel) {
-      case "docs/designs":
+      case "catalog/items":
         return [
           { name: "sub", type: "directory" },
           { name: "b.md", type: "file" },
           { name: "link.md", type: "symlink" },
         ];
-      case "docs/designs/sub":
+      case "catalog/items/sub":
         return [
           { name: "c.md", type: "file" },
           { name: "linked-dir", type: "symlink" },
@@ -88,33 +89,33 @@ describe("ディレクトリ要素の展開（一覧を注入した純粋なパ�
     }
   };
 
-  const expectedChildren = ["docs/designs/b.md", "docs/designs/sub/c.md"];
+  const expectedChildren = ["catalog/items/b.md", "catalog/items/sub/c.md"];
 
   test("末尾スラッシュ付き・バックスラッシュ区切りの要素から同じ posix 形式の子パスを生成する", () => {
-    expect(expandDirectoryElement("docs/designs/", lister)).toEqual(expectedChildren);
-    expect(expandDirectoryElement("docs\\designs", lister)).toEqual(expectedChildren);
-    expect(expandDirectoryElement("docs\\designs\\", lister)).toEqual(expectedChildren);
-    expect(expandDirectoryElement("docs/designs", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("catalog/items/", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("catalog\\items", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("catalog\\items\\", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("catalog/items", lister)).toEqual(expectedChildren);
   });
 
   test("symlink（ファイル・ディレクトリ）は展開から除外する", () => {
-    expect(expandDirectoryElement("docs/designs", lister)).toEqual(expectedChildren);
+    expect(expandDirectoryElement("catalog/items", lister)).toEqual(expectedChildren);
     expect(expectedChildren.some((p) => p.includes("link"))).toBe(false);
   });
 
   test("昇順に整列し二重スラッシュを含まない", () => {
-    const result = expandDirectoryElement("docs/designs///", lister);
+    const result = expandDirectoryElement("catalog/items///", lister);
     expect(result).toEqual(expectedChildren);
     for (const p of result) {
       expect(p.includes("//")).toBe(false);
-      expect(p.startsWith("docs/designs/")).toBe(true);
+      expect(p.startsWith("catalog/items/")).toBe(true);
     }
   });
 
   test("normalizeDirectoryElement は末尾スラッシュとバックスラッシュと先頭 ./ を正規化する", () => {
-    expect(normalizeDirectoryElement("docs/designs/")).toBe("docs/designs");
-    expect(normalizeDirectoryElement("docs\\designs\\")).toBe("docs/designs");
-    expect(normalizeDirectoryElement("./docs/designs")).toBe("docs/designs");
-    expect(normalizeDirectoryElement("docs/designs///")).toBe("docs/designs");
+    expect(normalizeDirectoryElement("catalog/items/")).toBe("catalog/items");
+    expect(normalizeDirectoryElement("catalog\\items\\")).toBe("catalog/items");
+    expect(normalizeDirectoryElement("./catalog/items")).toBe("catalog/items");
+    expect(normalizeDirectoryElement("catalog/items///")).toBe("catalog/items");
   });
 });
