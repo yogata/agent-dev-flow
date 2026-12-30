@@ -157,7 +157,7 @@ case-run への最終返却本文（result の報告本文）は、ステータ�
 
 ### 責務境界
 
-workflow state 管理は case-run、Epic orchestration は case-auto/ case-run、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-workflow-req-define` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。
+workflow state 管理は case-run、Epic orchestration は case-auto、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-workflow-req-define` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。
 
 ### 配置契約と STEP model 連携、委譲抽象IF
 
