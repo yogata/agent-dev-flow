@@ -82,6 +82,14 @@ export function selectRules(
   if (ruleFilter !== null) {
     const wanted = ruleFilter.toLowerCase();
     const selected = rules.filter((r) => r.id.toLowerCase() === wanted);
+    // --rule の入力検証は fail-closed: 一致 0 件は空選択の成功扱いとせず
+    // Error を throw して検査を 1 件も実行しない。メッセージは指定 ID と
+    // 規則レジストリの登録順の選択可能 ID 一覧を含む。
+    if (selected.length === 0) {
+      throw new Error(
+        `--rule: unknown rule id: ${ruleFilter} (available rule ids: ${rules.map((r) => r.id).join(", ")})`,
+      );
+    }
     const selectedIds = new Set(selected.map((r) => r.id));
     return {
       selected,

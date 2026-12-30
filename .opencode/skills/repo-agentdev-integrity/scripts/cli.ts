@@ -6,6 +6,9 @@
 //         --workflow <name>（targeted docs guard モード）:
 //         --files <path...> / --base-ref <ref> / --declared-files <path...> /
 //         --fail-level <strict|warning>
+// --rule の入力検証は fail-closed: 登録済み規則に一致しない ID、値の欠落
+// （直後に別のフラグ、引数列の尽き、空文字列）は検査を 1 件も実行せず
+// 終了コード 2 で停止する。
 // Exit codes: 0 = OK（対象外のみの差分実行を含む）、1 = 違反または warning あり、2 = 実行エラー。
 
 import * as fs from "node:fs";
@@ -73,7 +76,13 @@ function parseCliArgs(args: readonly string[]): CliOptions {
     else if (arg === "--emit-intake") options.emitIntake = true;
     else if (arg === "--rule") {
       i += 1;
-      options.rule = args[i] ?? null;
+      const value = args[i];
+      // --rule の値欠落（直後に別のフラグ、引数列の尽き、空文字列）は
+      // 全規則実行へ黙示的に切り替えず Error で拒否する（fail-closed）。
+      if (value === undefined || value === "" || value.startsWith("--")) {
+        throw new Error("--rule requires a rule id value");
+      }
+      options.rule = value;
     } else if (arg === "--root") {
       i += 1;
       options.root = args[i] ?? null;
@@ -145,7 +154,10 @@ FLAGS:
   --emit-intake    Auto-ticket severity: warning violations to
                    .agentdev/backlog/intake/inbox/YYYY-MM-DD-auto-<rule-id-lower>.md
                    (idempotent: an existing auto ticket for the same rule id is skipped).
-  --rule <id>      Run a single rule (e.g. --rule IR-001).
+  --rule <id>      Run a single rule (e.g. --rule IR-001). Fail-closed input
+                   validation: an unknown rule id or a missing value (next flag,
+                   end of arguments, empty string) exits 2 without running any
+                   rule; the error names the given id and the available ids.
   --json           JSON report output.
   --root <path>    Explicit repository root.
 
