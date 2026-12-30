@@ -72,13 +72,16 @@ squash merge（`agentdev_gh` の pr_merge 操作）後にローカルと remote 
 
 squash merge がコンフリクトで失敗した場合の機械的解消パス（Level 1）。**実装変更は行わず** rebase のみ試みる（case-close STEP-4-4 から参照）。
 
+- rebase 実行前に事前競合検出を行う: `git fetch origin` 後 `git merge-tree --write-tree HEAD origin/main` を実行し、競合検出時（終了コード 1）は rebase を開始せず case-auto へエスカレーションして停止する（停止理由に「Level 1 rebase で解消不能、Level 2/3 へエスカレーション」を明記）
 - `git fetch origin` 後 `git rebase origin/main` を実行する（rebase 基準は squash merge 先と同一）
 - rebase 自動解決時は `git push --force-with-lease` で更新し、squash merge へ戻り再マージする
+- `--force-with-lease` を使用する場合は push 前に `git rev-parse origin/{branch}` で旧 tip を記録し、`--force-with-lease=<branch>:<旧tip>` 形式で期待値を明示する（bare の `--force-with-lease` は remote-tracking ref を暗黙の期待値とするため、旧 tip の記録と期待値の明示を省略しない）
 - rebase がコンフリクトを発生した場合は `git rebase --abort` で破棄し、**case-auto へエスカレーションして停止**する（停止理由に「Level 1 rebase で解消不能、Level 2/3 へエスカレーション」を明記。Level 2/3 は case-auto 責務）
 
 ## worktree 内 merge conflict 対応
 
 - conflict 検出（pull・merge・rebase 時）は即座に停止し、発生した操作・conflict ファイル一覧・worktree パスを構造化エラーで報告する（確認: `git diff --name-only --diff-filter=U`）
+- 手動解消は競合行の所在ではなく pin が検査する存在集合の正を基準に行う（conflict marker の前後の採否ではなく、解消後の内容が pin の存在集合検査を満たすことを基準に編集する。Level 2/3 の解消実行は case-auto 責務）
 - 手動解決編集は継続操作の前に `git add` で stage 確定する（stage 前の `git rebase --continue` は解消編集の欠落事故を誘発）
 - 中止は `git merge --abort` / `git rebase --abort` で行い、worktree を復元してユーザー対応を依頼する
 - squash merge 前に worktree が clean であることを確認する。push は `--force` でなく `--force-with-lease` を使用する

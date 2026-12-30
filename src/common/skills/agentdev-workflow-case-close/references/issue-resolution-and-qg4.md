@@ -26,6 +26,7 @@
 - **受入評価の母集団導入と終了操作への接続**: 母集団は正規完了条件から独立取得し、実行担当の報告は照合対象（条件削除・重複・空化は突合で検出し拒否）。空状態は条件の取得失敗、必須条件があるのに判定配列が空、正規契約上の完了条件なしの3状態を区別し、抽出失敗を「条件なし」へ変換しない。pass 判定は `derivedFromContract` と `evidenceProvesSemanticProposition` の明示確認を要求する。拒否・未確定時は STEP-5 の issue_close と E1〜E6 へ進まず、理由と未成立条件を記録して修正・再検証へ戻す
 - **verify-only closure の QG-4 達成判定（SSoT コメント参照）**: PR も carrier commit も存在しない完了では、SSoT コメントの実行コマンド列と検証結果を判定根拠とする（3検査記録・新規違反 0・N/M 突合・再実行可能性を確認）。SSoT コメント不在・記載欠落時は QG-4 不合格として完了扱いにしない。docs_chore 特例は対象外
 - mergeable 取得ポーリング、完了条件チェックボックス抽出、traceability check、full integrity suite の機械工程は `scripts/src/close_mechanical_steps.ts`（phase: pre-merge / post-merge）の呼び出しで実行する。報告 JSON の意味レビューと状態遷移はモデルが `agentdev_gh` 経由で担当する
+- **同一マシンで PR を連続して merge する場合の検証実行基準**: 検証スイートの全量実行は連続 merge の最終 HEAD へ集約して実行する（最終 HEAD への集約は全量実行の省略ではなく、全量実行の省略を許容しない）。共有ファイルの重複検査は merge ごとに都度実行する（集約による重複検査の省略を許容しない）
 
 ## 局所読取と checkpoint 引き継ぎ（例外手順）
 
