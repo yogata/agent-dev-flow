@@ -48,7 +48,7 @@ case-open 入口（STEP-1）で、当該 Case が消費する untracked domain s
 - **Issue 節単位**: Issue 本文の節（【必須】セクション等）ごとに、必要節の生成・更新が完了しているかを照合する
 - **未完了分のみの検出**: 未完了の instruction・節のみを処理対象として検出し、完了済み部分の再生成を行わない（ファイル単位の近似照合で部分完了を見逃さない）
 
-Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前には root-case-and-definition-package.md「手順 1.6: 対象セクションの適用直前照合」（正本）の照合を経る。
+Definition の適用開始後も既存対象をファイル単位で再生成せず、適用直前には root-case-and-definition-package.md「手順 1.6: 対象セクションの適用直前照合」（原本）の照合を経る。
 - **Definition 適用の再開**: 既存成果物の適用状態も instruction 単位で照合する（書込み直前の再照合と適用は手順 1.6 と既存の Definition 保存内部責務〔case-ready / case-revise〕による）。
 
 ## Result

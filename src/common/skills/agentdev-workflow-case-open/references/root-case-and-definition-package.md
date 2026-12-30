@@ -29,10 +29,10 @@ Root Case 本文候補の生成を含む最初の docs 編集・GitHub 書込み
 
 #### 前提整備の commit（Root Case 作成前）
 
-Root Case の作成に先立って、入力 RU・要件doc draft・および当該要件定義に伴い生成された git 管理契約の状態記録（正規契約で git 管理対象と宣言される記録）に未追跡分がないことを確認し、残存する場合は STEP-1 の入口 commit 手順（handoff.md「入口の untracked domain state 検出と先行明示パス commit」節が正本。対応関係は repository top-level `traceability/` 配下 sidecar を参照）で commit して git 管理状態へ置く。
+Root Case の作成に先立って、入力 RU・要件doc draft・および当該要件定義に伴い生成された git 管理契約の状態記録（正規契約で git 管理対象と宣言される記録）に未追跡分がないことを確認し、残存する場合は STEP-1 の入口 commit 手順（handoff.md「入口の untracked domain state 検出と先行明示パス commit」節が原本。対応関係は repository top-level `traceability/` 配下 sidecar を参照）で commit して git 管理状態へ置く。
 
 1. 未追跡分の確認: STEP-1 の入口 commit 済み分を含め、この時点で残存する未追跡分の有無を、当該要件定義に伴い生成された前提整備対象全体で確認する（実装担当が選択した一部のみの確認では代替しない）
-2. 残存未追跡分の commit: STEP-1 の正本手順に従い commit する
+2. 残存未追跡分の commit: STEP-1 の原本手順に従い commit する
 3. 未追跡分がない場合は確認結果を記録するのみとし、空 commit を作成しない
 
 #### preflight 設定検証（Root Case 確立の preflight）
