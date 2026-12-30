@@ -15,7 +15,7 @@
 | Root Case Issue があり PR が未マージ | `/agentdev/case-auto`（内部 lifecycle の case-close 段階） | マージ済み + クローズ済み |
 | 再合意済み Definition の変更を既存 Case に反映 | `/agentdev/case-auto`（例外経路 case-revise → case-ready を駆動） | Amendment と再確定済み Definition |
 | 具体的な作業候補を収集したい | 会話で intake item として蓄積（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節。backlog-auto の intake 系統で処理） | inbox 項目 |
-| 再発防止知見を蓄積したい | `learning-capture`（スキル） | inbox/ エントリ |
+| 再発防止知見を蓄積したい | 会話で learning entry として蓄積（`agentdev-workflow-learning-promote` スキル「公開知識節（learning capture 入口と learning pipeline 共通知識）」節。backlog-auto の learning 系統で処理） | inbox/ エントリ |
 | RU がある | `/agentdev/req-define` | 要件doc（draft） |
 | 未解決事項を課題として追跡したい | 会話で追跡Issue として操作（`agentdev-issue-management` スキル。Tool 操作契約経由） | 追跡Issue |
 | 要件docから Root Case 確立〜マージまでを一括実行したい / 既存 Root Case Issue の番号、URL から再開したい | `/agentdev/case-auto` | マージ済み + クローズ済み |
