@@ -10,7 +10,7 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 |------|------|----------|------------------------|---------------------|
 | `backlog/intake/inbox/*.md` | raw item | 会話経由の intake capture（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節）、docs-check（`/repo/docs-check`） | intake-promote workflow（backlog-auto stage 2 駆動） | intake-promote workflow の分類確定後に削除（採用 item は promoted/ へ保存、却下 item は即時削除） |
 | `backlog/intake/promoted/*.md` | promoted artifact | intake-promote workflow（backlog-auto stage 2 駆動）、inspect-promote workflow（--auto） | backlog-review workflow（backlog-auto stage 3 駆動） | backlog-review workflow による RU 化成功後に削除 |
-| `backlog/learning/inbox/*.md` | 未整理エントリ（1トピック1ファイル、命名 YYYY-MM-DD-<slug>.md、frontmatter 4フィールド id/created_at/source/status） | `learning-capture`（skill） | learning-promote workflow（backlog-auto stage 2 駆動） | learning-promote workflow 成功後に処理済みファイルを削除 |
+| `backlog/learning/inbox/*.md` | 未整理エントリ（1トピック1ファイル、命名 YYYY-MM-DD-<slug>.md、frontmatter 4フィールド id/created_at/source/status） | 会話経由の learning capture（`agentdev-workflow-learning-promote` スキル「公開知識節（learning capture 入口と learning pipeline 共通知識）」節） | learning-promote workflow（backlog-auto stage 2 駆動） | learning-promote workflow 成功後に処理済みファイルを削除 |
 | `backlog/learning/deferred/*.md` | 分類済み living pool（1トピック1ファイル、status で状態区分。スキーマは inbox と同一） | learning-promote workflow | learning-promote workflow | 多状態 living pool。staged/rejected/duplicate は promote 時 prune、deferred/未処理/再評価対象は保持 |
 | `backlog/learning/evaluation-report.md` | 境界 artifact | learning-promote workflow | learning-promote workflow | 毎回上書き |
 | `backlog/learning/promoted/*.md` | promoted artifact | learning-promote workflow | backlog-review workflow（backlog-auto stage 3 駆動） | backlog-review workflow による RU 化成功後に削除 |
@@ -48,7 +48,7 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 │   │   ├── inbox/       ← 会話経由の intake capture（agentdev-workflow-intake-promote スキル「公開知識節（intake pipeline）」節）が raw item を保存
 │   │   └── promoted/    ← intake-promote workflow が派生 artifact を出力（フラット）
 │   ├── learning/
-│   │   ├── inbox/       ← learning-capture が生学びを1トピック1ファイルで保存
+│   │   ├── inbox/       ← 会話経由の learning capture が生学びを1トピック1ファイルで保存
 │   │   ├── evaluation-report.md ← learning-promote workflow が評価レポートを生成
 │   │   ├── deferred/    ← 分類済み learning entry の living pool（1トピック1ファイル）
 │   │   └── promoted/    ← learning-promote workflow が promoted artifact を出力（フラット）
