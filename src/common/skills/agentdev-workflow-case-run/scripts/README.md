@@ -11,8 +11,10 @@ scripts/
 ├── record-comments.ts      # 工程記録コメント検証（種別別必須項目検証、進行状況・結果セクション構築と既存本文への適用）
 ├── run-gate.ts             # 検証結果表示ランナー（生ログ抑止・一行サマリ・meta 退避・reclaim）
 └── tests/
+    ├── process-conformance.test.ts
     ├── record-comments.test.ts
-    └── run-gate.test.ts
+    ├── run-gate.test.ts
+    └── split-routing-pins.test.ts
 ```
 
 ## 検証結果表示ランナー（run-gate.ts）

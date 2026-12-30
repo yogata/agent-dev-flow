@@ -231,7 +231,7 @@ $ProjectionParentCreateRels = @('commands', 'tools', 'plugins')
 # Repo-local patterns（$RepoLocalCommandNames / $RepoLocalSkillPrefix）と配布除外原本
 # （$RepoLocalPluginNames）は共有定義モジュールと配布除外原本モジュールから供給される
 # （consumer\install-sync-common.ps1 / consumer\distribution-exclusion.ps1）。
-# 配布除外の原本は1箇所に定義され、consumer 配布経路（本入口、package-release-archive.ps1）
+# 配布除外の原本は1箇所に定義され、consumer 配布経路（本入口）
 # が当該原本の参照・導出によって除外集合を決定する
 # （runtime-package-boundary Design「repo-local Plugin の配布・投影契約」）。
 # self-sync.ps1 は原本を参照しつつ適用しない例外入口である（自己ホスト投影の維持）。
