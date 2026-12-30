@@ -2,7 +2,7 @@
 title: case-ready Design
 status: accepted
 created: 2026-09-14
-updated: "2026-12-27"
+updated: "2026-12-31"
 ---
 
 <!-- ADF-COVERS(design): REQ-021-024, REQ-021-033 -->
@@ -15,6 +15,7 @@ updated: "2026-12-27"
 <!-- ADF-COVERS(design): REQ-061-054（QG-2 判定の実行と記録の case-ready 接続設計） -->
 <!-- ADF-COVERS(design): REQ-061-055（QG-2 判定に先立つ未展開 draft 内部 ID 残存の報告専用呼び出し設計） -->
 <!-- ADF-COVERS(design): REQ-061-056（Epic 限定の QG-2 独立検証委譲設計） -->
+<!-- ADF-COVERS(design): REQ-061-057, REQ-061-058, REQ-061-059（横断依存検査の報告 kind と共有領域定義の extension context 解決の設計対応） -->
 <!-- ADF-COVERS(design): REQ-061-041, REQ-061-042, REQ-017-021, REQ-017-022, REQ-017-023, REQ-017-024, REQ-017-025, REQ-061-043, REQ-061-044, REQ-061-045, REQ-061-046, REQ-030-023 -->
 <!-- ADF-COVERS(design): REQ-011-038 -->
 <!-- ADF-COVERS(implementation): REQ-103-014 -->
@@ -42,7 +43,7 @@ case-ready の公開契約（入出力、副作用、安全性、承認境界、
 - 検証対応の作成責務: required 行の verification 対応の作成・更新は case-run が担い、missing-verification を含む対応完全性の最終検査は case-close の QG-4 が担う（REQ-021-015、REQ-021-018）。case-ready の ready 遷移条件に verification 対応の完全性を含めない。policy の既定値は required であり、optional は policy の明示指定のみで成立する。新規要件行を含む Definition は、その行の verification 対応が case-run で作成される前の状態で ready を通過できる
 - 実行契約の確定: canonical Definition の確定後に、対象範囲（対象要件、主な変更対象、対象外）、関連 REQ/Decision/Design への必要な参照、実現方針（再判断してはならない合意がある場合のみ）、完了条件（条件、検証方法、合格条件、達成状態のチェックボックス形式と必要な品質検証の統合）を Issue 本文の対応する章へ確定する（REQ-017-001〜005）。work_type、scale、ユーザー明示 review 発動契約、Issue 構成の分類を Issue 本文の正規契約として確定しない
 - 実行構造確定: 連結成分、3軸判断、単独根の Standard 化、構成検証（Epic サイズ上限、意味的依存の維持〔DAG 整合〕、全 operation_unit の Wave 割当）、子 Issue 確定後の変更対象重複検出（詳細は本 Design「構成判断基準・Wave 構成ルール・重複前置検出契約」節）。Epic の実行構成（子 Issue、Wave、意味的依存、子状態）は一つの表（`| Wave | Issue | 前提 | 状態 |`）として確定する。最終 Issue 構成が draft の case_open_hints（epic_needed・wave_hints）と乖離する場合は、乖離の内容と理由を Epic の構成推論の根拠へ記録する（REQ-061-012）。case_open_hints は参考情報（REQ-008-044）であり、最終 Issue 構成を拘束しない。Wave は意味的依存 DAG のみから構成され、Wave サイズに実行時並列数・同時実行上限を適用しない（DEC-075、REQ-061-010、REQ-061-038）
-- 横断依存検査: canonical Definition と未クローズ Case 群の同一パス重複・共有領域（トレーサビリティポリシー、sidecar 等）への登録重複需要の検出（警告+HITL 3選択肢、警告は ready 遷移判定を変更しない。REQ-061-029〜031）
+- 横断依存検査: canonical Definition と未クローズ Case 群の同一パス重複・共有領域への登録重複需要の検出（警告+HITL 3選択肢、警告は ready 遷移判定を変更しない。REQ-061-029〜031）。共有領域の定義は case-ready の Workflow Extension の context が保持し、kind を持つ context エントリ（id を領域 ID、paths を対象ファイル、purpose を表示名、kind を読取方式へ対応付ける）から解決する。定義がない場合は検査の実行前に利用者へ確認し、共有領域への登録重複需要の比較を省略しない。確認で得た定義は当該実行の検査入力としてのみ使用し Workflow Extension へは書き込まない。継続して使う場合は Workflow Extension の context へ定義を追記するよう利用者へ伝える。報告の需要報告は領域ごとに読取方式（kind）を含み、読取方式が定義済みのいずれにも該当しない入力と対象ファイルが空の入力は形式エラーとして拒否する（REQ-061-057〜059）。対象パスの展開と検査入力の構成規則は case-open Design references script-invocation.md「機械工程 script の実行前提の解決」節が所有する
 - クリーンアップ: 成功後に draft / RU を削除する（blocked / failed / 中断時は保持）。設計PR を merge した Case では、merge 完結後に agentdev-git-worktree の手順に従い設計側 worktree（`.worktrees/{N}-definition`）を削除し、ローカル設計系ブランチ（`definition/issue-{N}`）を squash merge 後の条件付き -D 判定を経て削除する。実変更なし（設計PR 不在）の Case ではこの削除をスキップする。削除失敗時は警告表示して停止する
 
 ## 停止条件
