@@ -2,8 +2,6 @@ component: ra010-traceability-modernization
 design:
   docs/designs/foundations/design-principles.md:
     - REQ-009-004
-    - REQ-103-017
-    - REQ-103-026
     - REQ-103-028
     - REQ-109-001
     - REQ-109-002

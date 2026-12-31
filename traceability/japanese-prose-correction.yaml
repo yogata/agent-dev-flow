@@ -4,7 +4,6 @@ implementation:
     - REQ-094-001
     - REQ-094-002
     - REQ-094-004
-    - REQ-094-006
     - REQ-094-010
     - REQ-094-011
     - REQ-125-013
@@ -12,7 +11,6 @@ implementation:
     - REQ-094-001
     - REQ-094-002
     - REQ-094-004
-    - REQ-094-006
     - REQ-094-010
     - REQ-094-011
     - REQ-125-013
@@ -21,7 +19,6 @@ implementation:
     - REQ-094-001
     - REQ-094-002
     - REQ-094-004
-    - REQ-094-006
     - REQ-094-010
     - REQ-094-011
     - REQ-004-060

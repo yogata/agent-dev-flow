@@ -2,7 +2,7 @@
 title: 文書種別責務・配置基準
 status: accepted
 created: 2026-06-23
-updated: "2026-12-28"
+updated: "2026-12-31"
 ---
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-056-003 -->
 <!-- ADF-COVERS(implementation): REQ-094-003, REQ-094-005 -->
@@ -10,7 +10,7 @@ updated: "2026-12-28"
 <!-- ADF-COVERS(implementation): REQ-001-066 -->
 <!-- ADF-COVERS(implementation): REQ-001-041, REQ-001-052, REQ-001-067, REQ-001-068, REQ-004-032 -->
 <!-- ADF-COVERS(design): REQ-001-067, REQ-001-068 -->
-<!-- ADF-COVERS(design): REQ-094-001, REQ-094-002, REQ-094-003, REQ-094-004, REQ-094-005, REQ-094-006, REQ-094-007, REQ-094-009, REQ-094-010, REQ-094-011 -->
+<!-- ADF-COVERS(design): REQ-094-001, REQ-094-002, REQ-094-003, REQ-094-004, REQ-094-005, REQ-094-007, REQ-094-009, REQ-094-010, REQ-094-011 -->
 <!-- ADF-COVERS(design): REQ-094-008, REQ-094-012（語彙管理の区別軸・訳語表4分類と用語選択原則の新規更新 Markdown への適用状態の設計対応） -->
 <!-- ADF-COVERS(design): REQ-001-003, REQ-001-014, REQ-001-015, REQ-001-069 -->
 <!-- ADF-COVERS(design): REQ-105-011, REQ-105-012, REQ-105-013（成果物の意味境界の運用面と工程別正式確定の運用面設計対応。「成果物の意味境界の運用面と工程別正式確定」節の増分対応） -->

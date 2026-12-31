@@ -2,7 +2,7 @@
 title: ADF Quality / Verification / Evidence / Gate モデル
 status: accepted
 created: 2026-09-18
-updated: 2026-12-25
+updated: 2026-12-31
 ---
 
 <!-- ADF-COVERS(implementation): REQ-003-013, REQ-007-006, REQ-007-007, REQ-007-008, REQ-007-009, REQ-054-003 -->
@@ -134,7 +134,7 @@ REQ-103-018 が列挙する統制種別ごとの正規モデル上の必要性�
 | fallback | 障害時に正規の再実行・再開経路へ戻せること自体が要件である場合の代替経路のみを許し、判定方式の代替・無断の品質劣化経路を禁止する（LLM fallback 禁止、publish の copy/rename fallback 不導入） | responsibility-boundaries「開いた推論の適用範囲限定」、durable-state-and-recovery「部分失敗の調整」 |
 | duplicated validation | 同一命題を正規工程として再判定することは禁止する。一方、副作用の成功保証としての入力検証＋読戻し照合、列挙件数と期待件数の突合など、命題の異なる防御的な二重確認は区別して許容する | artifact-contracts（Custom Tool 操作契約の読戻し検証）、checker-execution-contracts「パターンマッチ・網羅検査設計の標準規約」（件数突合） |
 | state | 判断・進行・証跡の durable な保持と、復旧後の正規再開経路を契約化する。導出可能情報を恒久保持しない | durable-state-and-recovery（5 分類と配置表、状態権威、部分失敗調整） |
-| ledger | 判断根拠の到達性を保つ追跡対象を限定して保持する。恒久台帳の新設は必要性が立証された場合に限り、今回限りの記録を恒久台帳化しない（REQ-103-017） | traceability policy と sidecar（agentdev-traceability）、checker-execution-contracts「IR-055 warning 総数 ratchet と baseline provenance の実行契約」（provenance 付き baseline） |
+| ledger | 判断根拠の到達性を保つ追跡対象を限定して保持する。恒久台帳の新設は必要性が立証された場合に限り、今回限りの記録を恒久台帳化しない | traceability policy と sidecar（agentdev-traceability）、checker-execution-contracts「IR-055 warning 総数 ratchet と baseline provenance の実行契約」（provenance 付き baseline） |
 | routing | artifact 種別から必要な品質能力を決定的に導出し、検査の適用漏れと過剰適用の双方を防ぐ | artifact-quality-control-routing（合成規則、能力キー定義、QG-2 投影契約） |
 | additional schema | 構造化された副作用操作の入出力を検証可能にする。soft contract の決定的に扱える部分（存在確認、型、列挙値、ID、参照関係）の機械処理を許容する（REQ-103-013）。schema 検証の全面禁止を意味しない | artifact-contracts（soft contract 再定義、req_draft 出力構造）、custom-tool-contracts（Custom Tool 操作契約） |
 
@@ -146,4 +146,4 @@ REQ-103-018 が列挙する統制種別ごとの正規モデル上の必要性�
 
 ### 統制種別の検証体制（REQ-103-018・019 の検証方法）
 
-統制種別ごとの現行適用箇所の列挙は、Wave 実行時および横断検証時に機械検索（guards 配下の統制点、checker 実行入口、plugin/hook 登録、規範文書の禁止規則箇所、Custom Tool の検証処理）で行い、本節の必要性説明と突合する。検証のために恒久 checker、恒久台帳、新規 schema を新設しない（REQ-103-019）。検証の結果記録は当該 Case の検証記録（PR 本文の検証差分セクション）へ置き、恒久管理しない（REQ-103-017）。必要性を説明できない統制を検出した場合は、統制の除去・縮小を契約と実装の両面へ反映してから再突合する。
+統制種別ごとの現行適用箇所の列挙は、Wave 実行時および横断検証時に機械検索（guards 配下の統制点、checker 実行入口、plugin/hook 登録、規範文書の禁止規則箇所、Custom Tool の検証処理）で行い、本節の必要性説明と突合する。検証のために恒久 checker、恒久台帳、新規 schema を新設しない（REQ-103-019）。検証の結果記録は当該 Case の検証記録（PR 本文の検証差分セクション）へ置き、恒久管理しない。必要性を説明できない統制を検出した場合は、統制の除去・縮小を契約と実装の両面へ反映してから再突合する。
