@@ -27,7 +27,7 @@ case-run は実行担当サブエージェントを委譲起動する。
 
 - **bun `./` prefix 形式のみ動作**: bun による checker・テスト実行は `./` prefix 付き相対パスで起動する。
 - **junction projection 挙動**: worktree のジャンクションは未伝播である（templates 系 checker の worktree 単独実行は skip され見かけ上合格となる）。
-- **probe test 事前確認**: bun test 実行の前に、テストが読むツリーを probe test（最小のテスト 1 件の事前実行）で確認する。
+- **probe test 事前確認**: bun test 実行の前に、テストが読むツリーを probe test（最小のテスト 1 件の事前実行）で確認する。実行件数が 0 件の検証は、対象の実在確認を行ったうえでも不合格として扱う。
 - **テスト環境前提**: node_modules 未伝播のため、テスト実行前に当該 scripts ディレクトリで `bun install` を前置する
 
 ## result 受領
