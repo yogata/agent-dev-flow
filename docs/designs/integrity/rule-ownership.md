@@ -116,7 +116,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 |-------|-------|-------------|--------------|
 | IR-001 | 現行 REQ frontmatter id ↔ ファイル名 | REQ-010-001, REQ-001 | integrity-contracts.md |
 | IR-002 | 現行 REQ 必須 frontmatter fields | REQ-010-001 | integrity-contracts.md |
-| IR-007 | Skill frontmatter name ↔ dir | REQ-010 | integrity-contracts.md |
+| IR-007 | Skill frontmatter name ↔ dir | REQ-010, REQ-010-063 | integrity-contracts.md |
 | IR-008 | Skill references/ 存在 | REQ-036-008 | integrity-contracts.md |
 | IR-013 | 完了報告種別実在 | REQ-036-008 | integrity-contracts.md |
 | IR-016 | Source/projection 整合性 | REQ-002-020, REQ-129-004 | ../../foundations/multi-host-canonical-model.md, ../references/detection-exclusions.md |
@@ -138,6 +138,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-077 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-078 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-079 | docs-designs-markdown-link-resolution | REQ-010-073 | ../integrity-rule-catalog.md, ../references/docs-check-scope.md |
+| IR-080 | design-frontmatter-id-path-match | REQ-010-063 | ../integrity-rule-catalog.md, IR-007-skill-name-dir-match.md, IR-070-design-frontmatter-required-keys.md, ../targeted-docs-guard-implementation.md |
 
 ## 重複ルールの解消状況
 

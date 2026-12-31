@@ -82,7 +82,7 @@ catalog はスキーマ定義とインデックスを維持する。
 
 IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `integrity/distribution-boundary.md` である。配布物参照境界の検出脈絡は REQ-029-001..008 と `integrity/distribution-boundary.md` が所有する。
 
-ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録（現行24件）と一致させる。ルールの追加・削除時は本一覧と rules/index.ts を同一 PR で更新する（DEC-065 決定3）。
+ルールインデックスは手動管理であり、rules/index.ts のレジストリ登録（現行25件）と一致させる。ルールの追加・削除時は本一覧と rules/index.ts を同一 PR で更新する（DEC-065 決定3）。
 
 - [IR-001: 現行 REQ frontmatter id ↔ ファイル名](rules/IR-001-req-frontmatter-id-filename.md)
 - [IR-002: 現行 REQ 必須 frontmatter fields](rules/IR-002-req-required-frontmatter.md)
@@ -108,6 +108,7 @@ IR-059（distribution-reference-boundary）の canonical 参照は REQ-029 と `
 - [IR-077: distributed-markdown-path-reference](rules/IR-077-distributed-markdown-path-reference.md)（投影対応写像に self-host copy 投影 `.opencode/skills/repo-*` → `src/common/skills/repo-*` を含む。旧配置 `.opencode/skills/agentdev-*`・`.senpi/skills/agentdev-*` は写像対象外）
 - [IR-078: named-reference-resolution](rules/IR-078-named-reference-resolution.md)
 - [IR-079: docs-designs-markdown-link-resolution](rules/IR-079-docs-designs-markdown-link-resolution.md)
+- [IR-080: design-frontmatter-id-path-match](rules/IR-080-design-frontmatter-id-path-match.md)
 ## メタ整合性
 
 本カタログ自体の整合性を以下で担保する:

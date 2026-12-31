@@ -184,21 +184,15 @@ TargetedDocsReport 型契約の原本は [integrity-contracts.md](integrity-cont
 
 ## skill rename 対称性検査観点
 
-旧 check_skill_rename_symmetry checker が実施していた検査契約。REQ-010-063 と同一の検査契約を反映する。
+REQ-010-063 が要求する検査契約のうち、恒常検査として実現する範囲と対象外を定める。
 
-- 恒常検査は frontmatter id と物理 path の整合（SKILL.md frontmatter name ↔ Skill ディレクトリ名、
-  Design frontmatter 識別子 ↔ Design ファイルの物理 path）に限定する。不一致は warn または error として報告する
-- 配布 skill ごとに同名の Skill Design（docs/designs/skills/{skill-name}.md）の存在を恒常的な不変条件として要求しない。
-  Workflow Skill が専用の同名 Skill Design を持たないことは違反としない
-- src/opencode/skills/{name} と docs/designs/skills/{name} の物理 path 一致検査は、
-  skill rename を伴う変更に対してのみ実施する
-- status: superseded の Design に対応する skill dir 欠落の許容など既存の例外処理は維持する
+- 恒常検査は frontmatter 識別子と物理 path の整合（SKILL.md frontmatter name ↔ Skill ディレクトリ名、Design frontmatter 識別子 ↔ Design ファイルの物理 path）に限定する。不一致は error として報告する
+- 配布 skill ごとに同名の Skill Design（docs/designs/skills/{skill-name}.md）の存在を恒常的な不変条件として要求しない。Workflow Skill が専用の同名 Skill Design を持たないことは違反としない
+- skill rename に固有の旧名・新名間の対称性検査（Skill の物理 path と同名 Skill Design の物理 path の一致など）は恒常検査の対象外とし、skill rename を伴う変更に対してのみ実施する
 
 ### 実装
 
-上記契約を反映した専用 checker（`check_skill_rename_symmetry.ts`）は 2026-11-18 の検証エンジン再構築（DEC-065・Wave-2）で削除済みである。本節は検査契約の記録を保持し、現行の検証エンジン rules レジストリには含まれない。
-対象は配布 skill `agentdev-*`（`src/opencode/skills/` 配下）とし、repo-local skill (`repo-agentdev-*`) および `agentdev-` prefix を持たない skill は対象外（REQ-002 配布物境界）。
-`status: superseded` の Design に対応する skill dir 欠落は許容し、`status: draft` の場合は warning とする（既存の例外処理の維持）。
+恒常検査は検証エンジンの rules レジストリで実現する。Design 側は IR-080（docs/designs 配下の Design 文書〔IR-070 の除外規定適用後〕の frontmatter id ↔ 配置パス、rules/ir-080.ts）、Skill 側は IR-007（src/common/skills/{name}/SKILL.md の frontmatter name ↔ ディレクトリ名、rules/ir-007.ts）が所有する。
 
 ## 関連
 

@@ -13,12 +13,12 @@ verification_path: [src/common/skills/repo-agentdev-integrity/scripts/rules/rule
 | Field | Value |
 |-------|-------|
 | rule_id | IR-007 |
-| description | .opencode/skills/{dir}/SKILL.md の frontmatter name が {dir} と一致すること |
+| description | src/common/skills/{dir}/SKILL.md の frontmatter name が {dir} と一致すること |
 | severity | strict |
 | category | document-drift |
 | detection_method | ディレクトリ名と frontmatter の name の比較 |
 | affected_artifacts | [skills] |
-| related_req | [REQ-010] |
+| related_req | [REQ-010, REQ-010-063] |
 | related_design | [integrity-contracts.md] |
 | gate_level | full-audit |
 | false_positive_risk | 低 |
