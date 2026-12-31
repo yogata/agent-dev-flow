@@ -1,5 +1,4 @@
 ---
-id: collaboration-loop
 title: ADF 継続コラボレーションループ
 created: 2026-09-20
 status: accepted

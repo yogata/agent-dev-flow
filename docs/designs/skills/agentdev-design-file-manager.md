@@ -45,7 +45,7 @@ Design operation の公式 enum は `create` / `append` / `update` の3値であ
 - Design 作成、追記、target_area 置換の配置先解決
 - 新規 Design 作成時（`create`）の frontmatter（`title`、`status: draft`、`created`、`updated`）付与
 - 既存 Design 変更時（`append` / `update`）の `status` 維持（変更しない）
-- target_area が指定された `update` 操作におけるセクション置換ロジック（REQ-001-027/028）
+- target_area が指定された `update` 操作におけるセクション置換ロジック（REQ-001-028）
 - `append` 操作における新規セクション追加ロジック（anchor と placement に基づく追加、REQ-008-058）。詳細な契約（placement 別挙動、anchor マッチング規則、anchor 未検出時挙動、同名見出し時挙動、合格基準）は `req-draft-output.md`「append operation（Design）」節と本 Design の「APPEND 操作」節が正規所有する
 - Design 固有整合性確認（frontmatter 完全性、target_area マッチング規則、Design status ライフサイクル）
 - `search-target-area.ts`（Design 固有 script）の呼出契約。同 script は見出し行全体との完全一致のみを受け付け、前方一致、後方一致、部分一致を受け付けない（正規入力 `### IR-044` は見出し行 `### IR-044 - 題` とはマッチしない）。この契約は `target_area` マッチング規則と `append` の anchor マッチング規則の双方に適用される
