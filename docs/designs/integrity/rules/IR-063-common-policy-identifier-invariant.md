@@ -2,7 +2,7 @@
 title: "IR-063: common-policy-identifier-invariant"
 status: accepted
 created: 2026-08-22
-updated: "2026-12-28"
+updated: "2026-12-31"
 detection_method_class: machine-check
 implementation_path: src/common/skills/repo-agentdev-integrity/rules/ir-063.ts
 verification_path: src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts

@@ -2,7 +2,7 @@
 title: REQ 影響マップ
 status: accepted
 created: 2026-08-20
-updated: "2026-12-28"
+updated: "2026-12-31"
 ---
 
 # REQ 影響マップ
