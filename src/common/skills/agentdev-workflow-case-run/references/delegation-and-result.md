@@ -43,7 +43,7 @@ STEP-S4 委譲内で、commit・push の直前に実施する。
 - 実着手: 実装・検証への実着手報告の受領時点で進行状況の開始日時を初回設定する（委譲起動は実着手と同一視しない。停止・再開で上書きしない）
 - 停止: result blocked / failed / delegation-unavailable 受領時と途中報告で確定した停止の受領時点。停止コメントには再開条件を必須記録し、通知を遅らせない
 - 再開・引き渡し（記録コメントなし）: 再委譲・継続指示時と実装完了から完了判定への移行はコメントを生成せず PR 本文と Issue 本文で表現する
-- 判断変更: 合意変更を記録するとき。影響しない作業を一律停止しない
+- 判断変更: 合意変更を記録するとき。影響しない作業を一律停止しない。範囲外修正の利用者承認（Case の Issue コメントによる承認）も記録契機とする。修正の着手前に記録し、記録には承認コメントの参照、対象とする修正、Issue の「対象要件」「対象外」「完了条件」、受け入れ条件、REQ、Decision、Design、必須品質条件の変更を伴わない根拠を含める。撤回対象は当該修正を含まない「主な変更対象」の旧宣言とし、空欄や「該当なし」にしない
 - 完了（検証証拠のみ）: 完了判定は case-close が担当し、case-run は完了判定を行わない。verify-only closure では検証証拠種別の記録コメントを残す
 - 実行証拠報告は照合入力に限定: 実行担当の実行証拠報告は受入側（case-close）の照合対象であり、受入評価の母集団の正ではない。
 - 反映手順: テンプレートは `agentdev-workflow-templates` 選定、投稿前検証は [scripts/record-comments.ts](../scripts/record-comments.ts)（fail-closed）、実行は `agentdev_gh` の comment_create / comment_update / issue_update（コメントは記録単位ごとに 1 件の新規投稿とし、同じ記録単位の訂正はそのコメントの comment_update で行う。使い分けの規律は `agentdev-issue-management` の Comment 利用規律。本文は body_file で渡す。読み戻し検証〔正規化後の本文の sha256 照合〕は Tool VERIFY に委任し、成功結果の sha256 を本文ファイルから計算した値と機械的に比較する）。
