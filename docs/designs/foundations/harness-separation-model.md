@@ -2,7 +2,7 @@
 title: harness 分離モデル
 status: accepted
 created: 2026-07-12
-updated: 2026-12-06
+updated: 2027-01-01
 ---
 <!-- ADF-COVERS(implementation): REQ-001-031, REQ-001-032 -->
 <!-- ADF-COVERS(implementation): REQ-011-018 -->
@@ -68,7 +68,7 @@ AgentDevFlow 配布物と harness 実行制御の責務分離モデルを定義�
 - 各 skill の `scripts/` と Custom Tool（`agentdev-gh`）のコード: 外部システムへの決定的な待機・再試行（GitHub API の一時的失敗への上限付き再試行、mergeable 状態のポーリング等）。間隔・回数の値は当該操作の Design が所有し、コードの入力または既定値が強制する。配布スキルの本文は呼出しのみを持つ
 
 上記のうち harness 固有の実行制御は、「harness execution mechanism」（agent 起動、background task、並列実行、context 管理）として ADF 規範所有対象外である（REQ-011-018）。
-本 Design は harness execution mechanism の境界宣言のみを所有し、起動 API、timeout 等の具体は各 skill の `references/` へ集約し、決定的な待機・再試行は各 skill の `scripts/` または Custom Tool のコードへ集約する。
+本 Design は harness execution mechanism の境界宣言のみを所有し、起動 API、エージェント型名、起動方法、子セッションの状態確認手段などの harness 固有のノートは上の配置表のとおり各 skill の `references/` に集約する。実行制御の値（子セッションのモデル、1 セッションあたりの tool-call 上限、無活動タイムアウト等）は共通原本の本文に置かず、各ホストの接続領域の reference に記録する（配置契約はマルチホスト原本モデル Design「ホスト接続領域の配置契約」節。OpenCode は `src/opencode/` 配下）。共通原本は値を概念名で参照し、ホスト接続領域の reference が読めない導入形態ではホストの設定を直接確認する。決定的な待機・再試行は各 skill の `scripts/` または Custom Tool のコードへ集約する。
 external execution boundary（外部バックエンド接続）は REQ-011 が正規所有する（REQ-011-017）。
 
 並列可否、処理単位間の依存関係、合流条件は ADF が判定し、並列起動は実行基盤が担う（DEC-073、DEC-039）。

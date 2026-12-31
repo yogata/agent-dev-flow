@@ -2,7 +2,7 @@
 title: case-auto Design
 status: accepted
 created: 2026-06-21
-updated: "2026-12-28"
+updated: "2027-01-01"
 ---
 <!-- ADF-COVERS(design): REQ-125-012 -->
 <!-- ADF-COVERS(implementation): REQ-015-012 -->
@@ -180,6 +180,9 @@ case-auto は各工程の結果を次の4状態次元で保持し、集約報告
 ## 子 task 中断回復パス（REQ-034-029、REQ-034-051、REQ-034-052、REQ-034-053）
 
 詳細は references/task-recovery.md を参照（遅延読み込み）。
+
+### 終端報告なしの停止時の状態判定と残作業のみの再委譲
+子の最終応答の受領を完了の前提としない。子が終端報告を残さず停止した場合（実行基盤の利用上限や無活動停止を含む）は、durable state（worktree の git 状態、PR、Issue コメント）と case-run skill の harness 固有ノートに定める子セッションの状態確認手段で状態を判定し、上記の状態分類に従う。このとき base からの commit が残っていても完了条件の充足が確認できるまでは完了として扱わず、退避証跡（中間 commit、検証証跡）が有効で残作業がある場合は残作業のみを再委譲し、全件やり直しの再委譲を起こさない。完了条件の充足が確認できた commit 済み・PR 未作成の状態は、既存の回復（PR 作成の代行、実装の再委譲なし）に従う。
 
 ## 工程別タイムスタンプ計測と対象別・stage 別観測証跡（L1: case-auto）（REQ-003-028、REQ-034-045）
 

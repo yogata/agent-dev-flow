@@ -2,12 +2,13 @@
 title: case-run Design
 status: accepted
 created: 2026-06-21
-updated: "2026-12-27"
+updated: "2027-01-01"
 ---
 
 <!-- ADF-COVERS(implementation): REQ-021-015, REQ-021-016, REQ-021-017, REQ-021-019, REQ-021-020, REQ-021-022, REQ-035-002 -->
 <!-- ADF-COVERS(design): REQ-021-015, REQ-021-016, REQ-031-006, REQ-031-015, REQ-031-016, REQ-031-027, REQ-031-033, REQ-031-034, REQ-031-035, REQ-035-012, REQ-035-021, REQ-021-034 -->
 <!-- ADF-COVERS(design): REQ-031-036（委譲指示規律の docs 配下パス抽象化参照設計） -->
+<!-- ADF-COVERS(design): REQ-031-037（Definition 変更を伴わない範囲外修正の承認経路） -->
 <!-- ADF-COVERS(design): REQ-108-017, REQ-108-018, REQ-108-019, REQ-108-020 -->
 <!-- ADF-COVERS(design): REQ-031-001, REQ-031-002, REQ-031-003, REQ-031-004, REQ-031-005, REQ-031-007, REQ-031-008, REQ-031-009, REQ-031-010, REQ-031-011, REQ-031-013, REQ-031-014, REQ-031-017, REQ-031-018, REQ-031-019, REQ-031-020, REQ-031-021, REQ-031-022, REQ-031-023, REQ-031-024, REQ-031-025, REQ-031-026, REQ-031-028, REQ-031-029, REQ-031-030 -->
 <!-- ADF-COVERS(implementation): REQ-015-010, REQ-015-011 -->
@@ -45,9 +46,12 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 
 ## 承認・HITL 境界
 
-- case-run 本体の承認点を持たない（Issue に確定済みの execution contract を再判断せず消費する）。
+- case-run 本体は、Issue に確定済みの execution contract を再判断する承認点を持たない（確定済みの契約を消費する）。範囲外修正承認経路は確定済みの契約を再判断する承認点ではなく、停止（hold 記録）→ 利用者の Case Issue コメントによる承認 → 再開の形でとる操作承認であり、自走中に承認点を追加しない。承認者・承認日時は承認コメントから観測する。
 - result が blocked / failed の場合はユーザー判断待ちとして扱い、blocker 詳細は Issue コメントへ SSoT として記録する（Issue 本文更新は case-ready / case-revise の責務、REQ-031-010 準拠。case-run 単独では Issue 本文を書き換えない）。
 - 提出フェーズで未コミット変更を検出した場合は報告してユーザーの指示に従う（自動的な破棄、コミットを行わない）。
+
+### 範囲外修正承認経路
+blocked のうち、完了条件の達成に必要な修正が Issue の「主な変更対象」に宣言する変更対象の範囲外（親 Epic の対象範囲の外を含む）に及ぶが、Issue の「対象要件」「対象外」「完了条件」、受け入れ条件、REQ、Decision、Design、必須品質条件の変更を伴わない場合は、範囲外修正承認経路をとる。停止の記録（hold）を投稿して自走を停止し、利用者が Case の Issue に承認のコメントを投稿することで承認を得る。再開後、修正の着手前に承認の根拠（承認コメントの参照、対象とする修正、上記の変更を伴わない根拠）を判断変更の記録として Case の Issue コメントへ残す（撤回対象は当該修正を含まない「主な変更対象」の旧宣言）。停止時点で PR がある場合は同じ PR で、ない場合は修正を含めて PR を作成する。修正後は PR の base を再確認し、当該 Issue の検証を再実行する。承認が得られない場合と上記の変更を伴う場合は blocked を維持し、Root Case 指定による正規再開経路に従う
 
 ## 入力
 
@@ -169,6 +173,9 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 ## 作業用 worktree 作成元と PR base（REQ-031-024 の実行詳細）
 
 作業用 worktree の作成元と PR の base は main を参照する（REQ-031-024）。
+
+### 停止からの再開後の PR 作成
+停止からの再開後に PR を作成する場合（範囲外修正承認経路での修正後を含む）は、PR 作成の直前に base が main であることと worktree の分岐点を再確認する。main が前進している場合は既存の同期・競合解消の手順に従ってから PR を作成する。
 ## 対象外
 
 - 壁打ち（構造的実行フェーズ、実装は 実行担当サブエージェント経由）
@@ -185,7 +192,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - worktree 未作成時、メインリポジトリでの 実行担当サブエージェント起動（worktree precondition gate）
 - 実行担当サブエージェントへメインリポジトリパスを渡すこと（worktree root 相対パス指定）
 - Epic Wave 実行モードの Wave 処理の引き受け（1 Wave を超える処理、Wave 境界（PR マージ）、Wave 構成の読み取りと fan-out。Wave 実行制御は case-auto stage 3 が単一所有し、Wave 境界（PR マージ）は case-close へ委譲）
-- スコープ拡大、intake 候補の `.agentdev/backlog/intake/inbox/` 直接変更、learning 候補と intake 候補の混在、`.agentdev/backlog/learning/inbox/` 直接変更、Design確定候補と Findings の混在
+- スコープ拡大（「承認・HITL 境界」節の範囲外修正承認経路で利用者が承認した修正は除く）、intake 候補の `.agentdev/backlog/intake/inbox/` 直接変更、learning 候補と intake 候補の混在、`.agentdev/backlog/learning/inbox/` 直接変更、Design確定候補と Findings の混在
 
 ## 検証観点
 
