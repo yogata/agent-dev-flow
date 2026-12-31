@@ -51,6 +51,7 @@ implementation:
     - REQ-017-022
     - REQ-032-047
     - REQ-134-007
+    - REQ-031-037
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-014-016
     - REQ-130-001
@@ -75,6 +76,7 @@ implementation:
     - REQ-125-013
     - REQ-125-016
     - REQ-134-007
+    - REQ-031-037
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
     - REQ-007-014
