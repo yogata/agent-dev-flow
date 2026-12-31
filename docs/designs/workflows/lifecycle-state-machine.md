@@ -2,7 +2,7 @@
 title: ADF ライフサイクル状態機械（二層状態モデル・階層合成・内部 lifecycle 対応）
 status: accepted
 created: 2026-09-19
-updated: 2026-12-28
+updated: 2026-12-31
 ---
 <!-- ADF-COVERS(implementation): REQ-008-003, REQ-008-008, REQ-008-036, REQ-008-037 -->
 <!-- ADF-COVERS(implementation): REQ-005-001, REQ-005-025, REQ-005-026, REQ-005-027, REQ-005-028, REQ-035-004, REQ-035-005 -->
@@ -84,4 +84,4 @@ RU/draft の配置と権威の詳細は durable-state-and-recovery Design を参
 
 ## 状態契約の関連規則
 
-共通実行契約、runtime 実行状態の非永続化と正規状態からの再構成、報告における実行状態・停止理由・再開可否・処理固有結果の区別を定める（REQ-005-025/026/027/028）。対応関係の記録は Git 履歴で担保する（REQ-103-020）。
+共通実行契約、runtime 実行状態の非永続化と正規状態からの再構成、報告における実行状態・停止理由・再開可否・処理固有結果の区別を定める（REQ-005-025/026/027/028）。
