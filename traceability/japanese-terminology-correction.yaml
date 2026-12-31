@@ -1,10 +1,5 @@
 component: japanese-terminology-correction
 implementation:
-  docs/requirements/REQ-003.md:
-    - REQ-094-001
-    - REQ-094-003
-    - REQ-094-010
-    - REQ-094-011
   docs/requirements/REQ-005.md:
     - REQ-094-001
     - REQ-094-002
@@ -85,11 +80,6 @@ implementation:
     - REQ-094-010
     - REQ-094-011
     - REQ-125-007
-  docs/requirements/REQ-051.md:
-    - REQ-094-001
-    - REQ-094-005
-    - REQ-094-010
-    - REQ-094-011
   docs/requirements/REQ-055.md:
     - REQ-094-001
     - REQ-094-003
