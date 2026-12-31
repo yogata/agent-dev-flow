@@ -15,7 +15,7 @@ export const ir007: IntegrityRule = {
   title: "Skill frontmatter name ↔ dir",
   description:
     "SKILL.md の frontmatter name がディレクトリ名と一致し、reference/ 現行構造を維持する。",
-  relatedReqs: ["REQ-010"],
+  relatedReqs: ["REQ-010", "REQ-010-063"],
   targetGlobs: ["src/common/skills/**/SKILL.md"],
   globalScan: false,
   severity: "strict",
