@@ -2,7 +2,7 @@
 title: execution contract 消費境界
 status: accepted
 created: "2026-11-19"
-updated: "2026-11-19"
+updated: "2027-01-01"
 ---
 
 <!-- 親: docs/designs/commands/case-run.md から参照される詳細仕様（遅延読み込み）。 -->
@@ -37,6 +37,9 @@ case-run は REQ-017 に定義される実行契約（対象範囲、実現方�
 - 完了条件の検証に必要な品質検査の追加変更が必要な場合
 - Issue metadata、構造、実態の矛盾検出時
 - 本質的な指摘事項の一般化した修正範囲が Issue の対象範囲、完了条件、受け入れ条件、REQ、Decision、Design、必須品質条件の変更を必要とする場合（REQ-031-019）
+
+#### 範囲外修正承認経路
+上記のうち、完了条件の達成に必要な修正が Issue の「主な変更対象」に宣言する変更対象の範囲外に及ぶが、Issue の「対象要件」「対象外」「完了条件」、受け入れ条件、REQ、Decision、Design、必須品質条件の変更を伴わない場合は、blocked の停止記録（hold）の後に case-run Design「承認・HITL 境界」節の範囲外修正承認経路（利用者の Case Issue コメントによる承認、修正着手前の判断変更の記録、同じ PR または新規 PR での修正、base 再確認、検証再実行）をとることができる。承認が得られない場合と上記の変更を伴う場合は blocked を維持し、Root Case 指定による正規再開経路に従う
 
 ### 完了条件チェックボックスの非更新
 

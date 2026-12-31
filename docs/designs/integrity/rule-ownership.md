@@ -2,7 +2,7 @@
 title: ルール所有権マトリックス
 status: accepted
 created: 2026-08-20
-updated: "2026-12-28"
+updated: "2027-01-01"
 ---
 
 <!-- ADF-COVERS(design): REQ-047-013 -->
@@ -117,7 +117,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-001 | 現行 REQ frontmatter id ↔ ファイル名 | REQ-010-001, REQ-001 | integrity-contracts.md |
 | IR-002 | 現行 REQ 必須 frontmatter fields | REQ-010-001 | integrity-contracts.md |
 | IR-007 | Skill frontmatter name ↔ dir | REQ-010, REQ-010-063 | integrity-contracts.md |
-| IR-008 | Skill references/ 存在 | REQ-036-008 | integrity-contracts.md |
+| IR-008 | skill パス参照実在と他 skill references/ への bare 参照の検出 | REQ-036-008, REQ-002 | integrity-contracts.md, agentdev-authoring.md |
 | IR-013 | 完了報告種別実在 | REQ-036-008 | integrity-contracts.md |
 | IR-016 | Source/projection 整合性 | REQ-002-020, REQ-129-004 | ../../foundations/multi-host-canonical-model.md, ../references/detection-exclusions.md |
 | IR-024 | Command README ↔ 実体 | REQ-001-026, REQ-010-003 | integrity-contracts.md |
@@ -127,7 +127,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-056 | project-extensions-integrity | REQ-002 | `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
 | IR-058 | distribution-untracked-skill-reference | REQ-002-001, REQ-002-002, REQ-002-003, REQ-010-090 | ../integrity/integrity-rule-catalog.md, ../integrity/distribution-boundary.md |
 | IR-059 | distribution-reference-boundary | REQ-029 | `distribution-boundary.md`, `foundations/project-extensions.md`, `integrity-rule-catalog.md` |
-| IR-062 | skill/command パス参照実在 | REQ-010 | integrity-contracts.md, agentdev-authoring.md |
+| IR-062 | skill/command パス参照実在 | REQ-010, REQ-002 | integrity-contracts.md, agentdev-authoring.md |
 | IR-063 | common-policy-identifier-invariant | REQ-010-064, REQ-010-068 | ../integrity-rule-catalog.md, ../../authoring/command-file-format.md |
 | IR-064 | unresolved-placeholder | REQ-010-065, REQ-010-068 | ../integrity-rule-catalog.md |
 | IR-067 | referenced-req-row-existence | REQ-010-069, REQ-010-065, REQ-010-068 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
@@ -135,7 +135,7 @@ IR の追加・削除・related_req / related_design 変更時に本表と req-i
 | IR-070 | design-frontmatter-required-keys | REQ-010-062, REQ-010-068 | ../checker-execution-contracts.md, ../integrity-rule-catalog.md, ../../foundations/patterns.md |
 | IR-071 | integrity-rule-related-req-existence | REQ-010-069 | ../integrity-rule-catalog.md, ../checker-execution-contracts.md |
 | IR-076 | markdown-bracket-quote-pairing | REQ-010-088 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
-| IR-077 | distributed-markdown-path-reference | REQ-010-089 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
+| IR-077 | distributed-markdown-path-reference | REQ-010-089, REQ-002 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-078 | named-reference-resolution | REQ-010-090 | ../integrity-rule-catalog.md, ../distribution-boundary.md |
 | IR-079 | docs-designs-markdown-link-resolution | REQ-010-073 | ../integrity-rule-catalog.md, ../references/docs-check-scope.md |
 | IR-080 | design-frontmatter-id-path-match | REQ-010-063 | ../integrity-rule-catalog.md, IR-007-skill-name-dir-match.md, IR-070-design-frontmatter-required-keys.md, ../targeted-docs-guard-implementation.md |

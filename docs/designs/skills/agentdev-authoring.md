@@ -2,7 +2,7 @@
 title: `agentdev-authoring` Design
 status: accepted
 created: 2026-12-04
-updated: 2026-12-20
+updated: 2027-01-01
 ---
 
 <!-- ADF-COVERS(implementation): REQ-002-013, REQ-002-014, REQ-002-015 -->
@@ -39,6 +39,10 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 - command 本文と skill 本文が参照するパスは実行時パス（配布 skill は共有スキル入口投影の `.agents/skills/` 配下、command、tool、plugin は `.opencode/` 配下）とする。source ツリー（`src/` 配下）のパスは導入先環境に投影されないため、配布物の本文に書かない。導入 script が配置しない旧配置（`.opencode/skills/agentdev-*`）のパスは書かない
 - command は Workflow Skill を名レベルで参照し、STEP 内部のパスに直接依存しない。command 固有の Step 番号を skill 側に保持しない
 - 参照は実在するパスか概念名で示し、自然言語のラベルだけで参照しない。skill から command を参照するときは Step 番号ではなく概念名を使う
+
+#### 他 skill の references/ 内部へのパスと削除時の検索
+- command と skill の本文は、他 skill の `references/` 内部へのパスを書かない。他 skill は skill 名と責務名までで参照し、必要な references の読込判断は参照先の skill に委ねる。skill 自身が自分の `references/` を案内する形式はこの制限の対象外とする。違反は検証エンジンの参照実在検査が検出する
+- 配布物の分割・統合・移動でファイルを削除する手順は、削除・移動するパスを全配布物（command、SKILL.md、`references/`）から検索し、残る参照を同じ変更で解消してから削除する
 
 ### 配布物ゼロ汚染（配布依存境界）
 
@@ -102,7 +106,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 - command や Workflow Skill がサブエージェントへ委譲する場合、委譲定義は入力、副作用境界、出力契約、capture と引継ぎの 4 必須欄で記述する
 - 許可する操作は具体名列挙とし、包括値を用いない。サブエージェントに保存、Issue や PR の更新、commit、push、ユーザー確認を委譲しない
 - 中間成果は部分採用、修正、却下の別と却下理由を記録する。Design、REQ、Decision、コードは逐語で置換し、Issue、PR、報告は意味を保った書き直しとする
-- command は他 skill の `references/` の内部パスを直接指定せず、skill 名と責務名までで参照する
+- 他 skill の `references/` 内部へのパスを書かない規則は「配置境界」節が所有する（command と skill の両方に適用する）
 - 委譲時の判断、承認、副作用発動の境界の正規所有は REQ-003、委譲契約の様式の正規所有は delegation-contracts Design であり、本 Design は執筆時の適用のみを記述する
 
 ### command の構成基準
