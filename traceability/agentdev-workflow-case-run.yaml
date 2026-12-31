@@ -131,12 +131,14 @@ verification:
     - REQ-111-017
     - REQ-111-018
     - REQ-134-007
+    - REQ-031-037
   src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md:
     - REQ-003-030
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-060-007
     - REQ-061-034
     - REQ-134-007
+    - REQ-031-037
   docs/reports/req-118-migration-residue-verification.md:
     - REQ-118-001
     - REQ-118-002
