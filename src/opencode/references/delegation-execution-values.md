@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 子セッションのモデル | 設定上の決定箇所は未確認 | 確認できた値: 利用者設定の `small_model` は provider `zai-coding-plan` の model `glm-5.3-flash`。観測事実: `mode=subagent` の stream 行に `agent=Sisyphus-Junior` と provider `zai-coding-plan` の `modelID=glm-5.3-flash` が現れた。別の log では `agent=explore` と `modelID=glm-4.7` が現れた | 設定所在: `~/.config/opencode/opencode.jsonc` の `model`（root）と `small_model`。subagent 実行時の model 選択の決定箇所は未確認。確認手順: `~/.local/share/opencode/log/` 配下の log から `mode=subagent` を含む stream 行を抽出し、`modelID` を読む |
 | 1 セッションあたりの tool-call 上限 | 未確認 | 値は確認できていないため記載しない | 設定所在は未確認。`~/.config/opencode/opencode.jsonc` に該当するキーは見つかっていない。観測事実: root セッションが tool-call 150 回で正規手順により停止した事例がある（値の設定上の根拠は未確認）。確認手順: 利用者設定と plugin のエージェント定義から、tool-call 数の上限に該当するキーを探す |
-| 無活動タイムアウト | 該当候補の確認まで | 該当候補: provider options の `chunkTimeout: 600000`（SSE ストリームが無通信のまま打ち切られる秒数） | 設定所在: `~/.config/opencode/opencode.jsonc` の provider `zai-coding-plan` の options。同所に `timeout` と `headerTimeout` もある。この値が子セッション停止の無活動タイムアウトと同一機構かは未確認。確認手順: 子セッションが無活動で停止した際の log の時刻と設定値を突合する |
+| 無活動タイムアウト | 未確認 | 値は確認できていないため記載しない。候補となるキーとして、同 provider の options に `chunkTimeout` があり、設定ファイルに記録された数値は 600000 である（単位は未確認。キーの意味も未確認） | 設定所在: `~/.config/opencode/opencode.jsonc` の provider `zai-coding-plan` の options。同所に `timeout` と `headerTimeout` もある。このキーが子セッション停止の無活動タイムアウトと同一機構かは未確認。確認手順: ホストの設定ドキュメントで `chunkTimeout` の単位と意味を確認する。子セッションが無活動で停止した際の log の時刻と設定値を突合する |
 
 ## 記録の運用
 
