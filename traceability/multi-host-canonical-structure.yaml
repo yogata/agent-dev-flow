@@ -99,6 +99,8 @@ verification:
   src/common/guards/gh-write/tests/gh-command-detector.test.ts:
     - REQ-099-013
     - REQ-099-014
+    - REQ-011-002
+    - REQ-011-014
   src/common/skills/agentdev-skill-resolution/scripts/tests/skill-resolution.test.ts:
     - REQ-099-004
   src/senpi/skill-discovery/tests/senpi-skill-discovery.test.ts:

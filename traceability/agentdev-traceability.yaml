@@ -33,6 +33,7 @@ implementation:
     - REQ-107-005
     - REQ-107-006
     - REQ-107-007
+    - REQ-010-091
   src/common/skills/agentdev-traceability/scripts/lib/corpus.ts:
     - REQ-012-054
     - REQ-012-055

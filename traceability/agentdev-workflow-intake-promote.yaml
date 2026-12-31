@@ -6,6 +6,7 @@ implementation:
     - REQ-096-018
     - REQ-125-013
     - REQ-127-005
+    - REQ-037-002
   src/common/skills/agentdev-workflow-intake-promote/references/classification-and-review.md:
     - REQ-096-004
     - REQ-096-007
