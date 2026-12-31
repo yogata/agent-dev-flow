@@ -82,7 +82,7 @@ delegated_check は工程表（前出出力検証表）の行として記述す�
 | STEP-N {検査名}（delegated_check、委譲先: skill `{skill-name}`） | {検査対象、参照基準、除外対象の確定} | `pass` / `warn` / `fail` / `partial`、要約、根拠、親判断事項、intake / learning 候補（保存せず親へ返す） | 副作用なし（許可操作は `read_files` / `inspect_content` / `return_evidence` 等。保存、Issue / PR 更新、commit、push、ユーザー確認は委譲しない）。検証結果の最終判断は本コマンドが保持すること |
 ```
 
-委譲先の記述は skill 名と責務名までとし、他 skill の内部 reference path（`references/*.md`）は直接指定しない（「他 Skill 参照境界」参照）。
+command と skill は委譲先の記述を skill 名と責務名までとし、他 skill の内部 reference path（`references/*.md`）を直接指定しない（「他 Skill 参照境界」参照）。
 
 ### 制約
 
@@ -150,6 +150,6 @@ delegated_check は工程表（前出出力検証表）の行として記述す�
 
 ## 他 Skill 参照境界
 
-command は他 skill の内部 reference path（`references/*.md`）を直接指定しない。
+command と skill は他 skill の内部 reference path（`references/*.md`）を直接指定しない。
 他 skill の詳細手順、判定表を参照する場合、skill 名と責務名までを記述し、必要な references 読込判断は対象 skill に委ねる。
 skill 自身が自分の references/ を案内する progressive disclosure は維持する（制限対象外とする）。

@@ -28,15 +28,20 @@ export const ir077: IntegrityRule = {
     for (const file of collectDistributionMdFiles(ctx)) {
       for (const d of checkPathReferences(file, ctx)) {
         const ambiguous = d.kind.startsWith("ambiguous-");
+        const crossSkill = d.kind === "cross-skill-references";
         violations.push({
           ruleId: "IR-077",
           severity: "error",
           filePath: file.path,
           line: d.line,
-          message: ambiguous
-            ? `Ambiguous path reference: ${d.detail}`
-            : `Unresolved path reference: ${d.detail}`,
-          remediationHint: "参照先のパスを実在する位置へ修正する（相対解決・配布単位ルート・投影対応写像のいずれかで 1 つに解決される形）",
+          message: crossSkill
+            ? `Cross-skill reference (cross-skill-references): ${d.detail}`
+            : ambiguous
+              ? `Ambiguous path reference: ${d.detail}`
+              : `Unresolved path reference: ${d.detail}`,
+          remediationHint: crossSkill
+            ? "参照先 skill は skill 名と責務名で参照する（他 skill の references/ 内部へのパスを書かない）"
+            : "参照先のパスを実在する位置へ修正する（相対解決・配布単位ルート・投影対応写像のいずれかで 1 つに解決される形）",
         });
       }
     }

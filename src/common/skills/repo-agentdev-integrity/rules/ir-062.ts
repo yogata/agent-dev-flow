@@ -17,7 +17,7 @@ export const ir062: IntegrityRule = {
   slug: "reference-path-existence",
   title: "skill/command パス参照実在",
   description:
-    "共通 command 本文が参照する scripts/templates/references パスの実在を確認する（runtime-generated path の親ディレクトリ確認を含む）。",
+    "共通 command 本文が参照する scripts/templates/references パスの実在を確認する（runtime-generated path の親ディレクトリ確認と、他 skill の references/ 配下へ解決される bare 参照の cross-skill 検出を含む）。",
   relatedReqs: ["REQ-010"],
   targetGlobs: ["src/common/commands/agentdev/*.md"],
   globalScan: false,

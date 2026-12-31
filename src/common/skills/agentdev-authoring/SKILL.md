@@ -92,7 +92,7 @@ ADF の配布成果物（command、skill、template）を新規作成、変更�
 - command や Workflow Skill がサブエージェントへ委譲する場合、委譲定義は入力、副作用境界、出力契約、capture と引継ぎの 4 必須欄で記述する
 - 許可する操作は具体名列挙とし、包括値を用いない。サブエージェントに保存、Issue や PR の更新、commit、push、ユーザー確認を委譲しない
 - 中間成果は部分採用、修正、却下の別と却下理由を記録する。Design、REQ、Decision、コードは逐語で置換し、Issue、PR、報告は意味を保った書き直しとする
-- command は他 skill の `references/` の内部パスを直接指定せず、skill 名と責務名までで参照する
+- 他 skill の `references/` 内部へのパスを書かない規則は「配置境界」節が所有する（command と skill の両方に適用する）
 
 ## command の構成基準
 

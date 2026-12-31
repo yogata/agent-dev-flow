@@ -398,6 +398,60 @@ describe("IR-008 / IR-062: パス参照実在", () => {
     expect(violations.length).toBe(1);
     expect(violations[0]?.ruleId).toBe("IR-062");
   });
+
+  test("違反系: reference ファイルから他 skill の references/ 配下へ解決される bare 参照は cross-skill-references（IR-008）", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/agentdev-sample/references/note.md":
+        "詳細は `agentdev-other` の references/coordination.md。\n",
+      "src/common/skills/agentdev-other/references/coordination.md": "# c\n",
+    });
+    const violations = ir008.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.ruleId).toBe("IR-008");
+    expect(violations[0]?.message).toContain("cross-skill-references");
+  });
+
+  test("違反系: SKILL.md から他 skill の references/ 配下へ解決される bare 参照は cross-skill-references（IR-008）", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/agentdev-sample/SKILL.md":
+        "---\nname: agentdev-sample\ndescription: s\n---\n\n詳細は `agentdev-other` の references/coordination.md。\n",
+      "src/common/skills/agentdev-other/references/coordination.md": "# c\n",
+    });
+    const violations = ir008.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.ruleId).toBe("IR-008");
+    expect(violations[0]?.message).toContain("cross-skill-references");
+  });
+
+  test("違反系: command 本文から他 skill の references/ 配下へ解決される bare 参照は cross-skill-references（IR-062）", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/commands/agentdev/sample.md":
+        "---\ndescription: c\n---\n\n詳細は `agentdev-other` の references/coordination.md。\n",
+      "src/common/skills/agentdev-other/references/coordination.md": "# c\n",
+    });
+    const violations = ir062.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.ruleId).toBe("IR-062");
+    expect(violations[0]?.message).toContain("cross-skill-references");
+  });
+
+  test("許容系: 自 skill の references/ 配下への bare 参照は報告しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/agentdev-sample/references/note.md":
+        "詳細は `references/notes.md` を参照する。\n",
+      "src/common/skills/agentdev-sample/references/notes.md": "# n\n",
+    });
+    expect(ir008.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 他 skill の scripts/ 配下への reference ファイルからの bare 参照は cross-skill-references として報告しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      "src/common/skills/agentdev-sample/references/note.md":
+        "整備は `agentdev-other` の scripts/setup.ts。\n",
+      "src/common/skills/agentdev-other/scripts/setup.ts": "export const s = 1;\n",
+    });
+    expect(ir008.check(ctx)).toEqual([]);
+  });
 });
 
 describe("IR-013: 完了報告種別実在", () => {
@@ -953,6 +1007,45 @@ describe("IR-077: distributed-markdown-path-reference（REQ-010-089）", () => {
       "src/common/skills/agentdev-phase-demo/references/theme-operations.md":
         "出は `scripts/lib/reflection.ts` の決定的処理による。\n",
       "src/common/skills/agentdev-phase-demo/scripts/lib/reflection.ts": "export const r = 1;\n",
+    });
+    expect(ir077.check(ctx)).toEqual([]);
+  });
+
+  test("違反系: 投影パスで他 skill の references/ 配下を指す参照は cross-skill-references", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "詳細は `.agents/skills/agentdev-other/references/coordination.md`。\n",
+      "src/common/skills/agentdev-other/references/coordination.md": "# c\n",
+    });
+    const violations = ir077.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.ruleId).toBe("IR-077");
+    expect(violations[0]?.message).toContain("cross-skill-references");
+  });
+
+  test("重複防止: 同一参照に IR-008 と IR-077 が重複して付かない（投影パスは IR-077 のみ）", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "詳細は `.agents/skills/agentdev-other/references/coordination.md`。\n",
+      "src/common/skills/agentdev-other/references/coordination.md": "# c\n",
+    });
+    const ir077Violations = ir077.check(ctx);
+    expect(ir077Violations.length).toBe(1);
+    expect(ir077Violations[0]?.ruleId).toBe("IR-077");
+    expect(ir077Violations[0]?.message).toContain("cross-skill-references");
+    expect(ir008.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 自 skill の references/ 配下への投影パス参照は報告しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "詳細は `.agents/skills/agentdev-demo/references/foo.md`。\n",
+      "src/common/skills/agentdev-demo/references/foo.md": "# foo\n",
+    });
+    expect(ir077.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 他 skill の scripts/ 配下への投影パス参照は cross-skill-references として報告しない", () => {
+    const ctx = new MemoryContext("/repo", {
+      [note]: "整備は `.agents/skills/agentdev-other/scripts/setup.ts`。\n",
+      "src/common/skills/agentdev-other/scripts/setup.ts": "export const s = 1;\n",
     });
     expect(ir077.check(ctx)).toEqual([]);
   });
