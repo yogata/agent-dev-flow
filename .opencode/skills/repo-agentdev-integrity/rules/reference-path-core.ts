@@ -139,6 +139,7 @@ export function checkReferencePaths(
           if (ctx.pathExists(resolvedPath)) continue;
 
           let contextResolved = false;
+          let contextResolvedSkill: string | null = null;
           const isSkillRelativeBare =
             !normalizedRef.startsWith(".opencode/") &&
             !normalizedRef.startsWith("agentdev-") &&
@@ -148,6 +149,10 @@ export function checkReferencePaths(
             const contextSlice = file.lines.slice(ctxStart, Math.min(file.lines.length, i + 6)).join("\n");
             const candidateSkills: string[] = [];
             const seenSkills = new Set<string>();
+            if (skillDir !== undefined) {
+              candidateSkills.push(skillDir);
+              seenSkills.add(skillDir);
+            }
             for (const m of contextSlice.matchAll(/\b(agentdev-[a-z][a-z0-9-]*)\b/g)) {
               if (!seenSkills.has(m[1]!)) {
                 seenSkills.add(m[1]!);
@@ -164,16 +169,33 @@ export function checkReferencePaths(
             }
             for (const candidate of candidateSkills) {
               if (ctx.pathExists(`${SKILLS_DIR}/${candidate}/${normalizedRef}`)) {
-                contextResolved = true;
+                contextResolvedSkill = candidate;
                 break;
               }
               if (ctx.pathExists(`src/opencode/skills/${candidate}/${normalizedRef}`)) {
-                contextResolved = true;
+                contextResolvedSkill = candidate;
                 break;
               }
             }
+            if (contextResolvedSkill !== null) contextResolved = true;
           }
-          if (contextResolved) continue;
+          if (contextResolved) {
+            if (
+              contextResolvedSkill !== null &&
+              contextResolvedSkill !== skillDir &&
+              normalizedRef.startsWith("references/")
+            ) {
+              violations.push({
+                ruleId,
+                severity: "error",
+                filePath: sourceFilePath,
+                line: i + 1,
+                message: `Cross-skill reference (cross-skill-references): bare reference resolves into another skill's references/ (${contextResolvedSkill}): ${rawRef}`,
+                remediationHint: "参照先 skill は skill 名と責務名で参照する（他 skill の references/ 内部へのパスを書かない）",
+              });
+            }
+            continue;
+          }
 
           let crossSkillFound = false;
           if (
@@ -186,13 +208,18 @@ export function checkReferencePaths(
               if (otherSkill === skillDir) continue;
               if (ctx.pathExists(`${SKILLS_DIR}/${otherSkill}/${normalizedRef}`)) {
                 crossSkillFound = true;
+                const isCrossSkillRefs = normalizedRef.startsWith("references/");
                 violations.push({
                   ruleId,
                   severity: "error",
                   filePath: sourceFilePath,
                   line: i + 1,
-                  message: `Referenced path does not exist in current skill but found in ${otherSkill}: ${rawRef}`,
-                  remediationHint: `use explicit path: ${SKILLS_DIR}/${otherSkill}/${normalizedRef} or move file to current skill`,
+                  message: isCrossSkillRefs
+                    ? `Cross-skill reference (cross-skill-references): bare reference resolves into another skill's references/ (${otherSkill}): ${rawRef}`
+                    : `Referenced path does not exist in current skill but found in ${otherSkill}: ${rawRef}`,
+                  remediationHint: isCrossSkillRefs
+                    ? "参照先 skill は skill 名と責務名で参照する（他 skill の references/ 内部へのパスを書かない）"
+                    : `use explicit path: ${SKILLS_DIR}/${otherSkill}/${normalizedRef} or move file to current skill`,
                 });
                 break;
               }

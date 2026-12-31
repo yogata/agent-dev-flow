@@ -290,6 +290,13 @@ export function resolvePathCandidates(
   return [...targets];
 }
 
+/** 解決先が参照元と異なる skill の `references/` 配下である場合に true（cross-skill-references）。 */
+function isCrossSkillReferenceTarget(sourcePath: string, target: string): boolean {
+  const sourceSkill = skillOfDoc(sourcePath);
+  const m = target.match(/^(src\/(?:common|opencode|senpi|codex|antigravity)\/skills\/[^/]+)\/references\//);
+  return m !== null && m[1] !== sourceSkill;
+}
+
 /** IR-077 本体: 1 ファイルの backtick パスと Markdown リンクを実在検査する。 */
 export function checkPathReferences(
   file: ParsedFile,
@@ -322,6 +329,8 @@ export function checkPathReferences(
           kind: "ambiguous-backtick-path",
           detail: `${cand} -> ${targets.join(" , ")}`,
         });
+      } else if (isCrossSkillReferenceTarget(file.path, targets[0]!)) {
+        out.push({ line: i + 1, kind: "cross-skill-references", detail: `${cand} -> ${targets[0]!}` });
       }
     }
     for (const m of line.matchAll(/\[([^\]]*)\]\(([^)\s]+)\)/g)) {
@@ -340,6 +349,8 @@ export function checkPathReferences(
           kind: "ambiguous-md-link",
           detail: `${href} -> ${targets.join(" , ")}`,
         });
+      } else if (isCrossSkillReferenceTarget(file.path, targets[0]!)) {
+        out.push({ line: i + 1, kind: "cross-skill-references", detail: `${href} -> ${targets[0]!}` });
       }
     }
   }
