@@ -64,8 +64,16 @@ implementation:
     - REQ-060-008
   src/common/skills/repo-agentdev-integrity/scripts/tests/traceability_workflow.test.ts:
     - REQ-127-005
+  src/common/skills/repo-agentdev-integrity/rules/ir-080.ts:
+    - REQ-010-063
+  src/common/skills/repo-agentdev-integrity/rules/ir-007.ts:
+    - REQ-010-063
+  src/common/skills/repo-agentdev-integrity/rules/ir-079.ts:
+    - REQ-010-073
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/cli.ts:
+    - REQ-010-063
+    - REQ-010-073
     - REQ-010-088
     - REQ-010-089
     - REQ-010-090

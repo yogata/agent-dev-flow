@@ -32,6 +32,7 @@ import { ir076 } from "../../rules/ir-076.ts";
 import { ir077 } from "../../rules/ir-077.ts";
 import { ir078 } from "../../rules/ir-078.ts";
 import { ir079 } from "../../rules/ir-079.ts";
+import { ir080 } from "../../rules/ir-080.ts";
 
 class MemoryContext implements IntegrityContext {
   #byPath: Map<string, ParsedFile>;
@@ -1161,6 +1162,124 @@ describe("IR-079: docs-designs-markdown-link-resolution（REQ-010-073）", () =>
       [note]: "書式は [一覧]({category}/x.md) と [書式](<category>/x.md) を参照。\n",
     });
     expect(ir079.check(ctx)).toEqual([]);
+  });
+});
+
+describe("IR-080: design-frontmatter-id-path-match（REQ-010-063）", () => {
+  const specMd = "docs/designs/demo/spec.md";
+  const fmId = (id: string): string =>
+    `---\ntitle: "spec"\nstatus: accepted\ncreated: "2026-01-01"\nupdated: "2026-01-02"\nid: ${id}\n---\n\n# spec\n`;
+
+  test("正常系: id が配置パスと一致する Design は違反 0", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("demo/spec"),
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("正常系: 引用符付き id は引用符除去後に一致すれば違反 0", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId('"demo/spec"'),
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("違反系: id が配置パスと不一致の Design を検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("demo/other"),
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.severity).toBe("error");
+    expect(violations[0]?.filePath).toBe(specMd);
+    expect(violations[0]?.message).toContain("demo/other");
+    expect(violations[0]?.message).toContain("demo/spec");
+  });
+
+  test("違反系: id が空値の Design は不一致として検出する（fail-closed）", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId(""),
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.severity).toBe("error");
+  });
+
+  test("境界系: サブディレクトリ配下の Design の id にディレクトリ部が含まれない場合は不一致", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("spec"),
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("demo/spec");
+  });
+
+  test("境界系: 拡張子付きの id は不一致", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("demo/spec.md"),
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("demo/spec.md");
+  });
+
+  test("境界系: frontmatter 内に tab を含む行も抽出され id が比較される", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("\tdemo/spec"),
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("境界系: tab 含みの不一致 id も対象外扱いされず検出される", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: fmId("\tdemo/other"),
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.message).toContain("demo/other");
+  });
+
+  test("許容系: id 欠落の Design は対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]:
+        '---\ntitle: "spec"\nstatus: accepted\ncreated: "2026-01-01"\nupdated: "2026-01-02"\n---\n\n# spec\n',
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: frontmatter を抽出できない Design は対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]: "# spec（frontmatter なし）\n",
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: 本文コードブロック内の id: 行は対象外", () => {
+    const ctx = new MemoryContext("/repo", {
+      [specMd]:
+        fmId("demo/spec") +
+        "\n例:\n\n```md\nid: demo/other\n```\n",
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("許容系: IR-070 の除外対象（references/ 配下）は違反とならない", () => {
+    const ctx = new MemoryContext("/repo", {
+      "docs/designs/demo/references/old-note.md": fmId("demo/wrong"),
+    });
+    expect(ir080.check(ctx)).toEqual([]);
+  });
+
+  test("再現系: docs/designs/workflows/collaboration-loop.md の id: collaboration-loop 型の不一致を検出する", () => {
+    const ctx = new MemoryContext("/repo", {
+      "docs/designs/workflows/collaboration-loop.md":
+        '---\ntitle: "collaboration loop"\nstatus: accepted\ncreated: "2026-01-01"\nupdated: "2026-01-02"\nid: collaboration-loop\n---\n\n# collaboration loop\n',
+    });
+    const violations = ir080.check(ctx);
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.severity).toBe("error");
+    expect(violations[0]?.filePath).toBe("docs/designs/workflows/collaboration-loop.md");
+    expect(violations[0]?.message).toContain("workflows/collaboration-loop");
   });
 });
 

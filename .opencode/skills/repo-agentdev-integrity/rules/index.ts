@@ -1,5 +1,5 @@
 // rules/index.ts — 全ルールのレジストリ。
-// 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md。残存 24 コアルール。
+// 契約所有: docs/designs/integrity/integrity-engine-plugin-architecture.md。残存 25 コアルール。
 
 import type { IntegrityRule } from "../engine/types.ts";
 import { ir001 } from "./ir-001.ts";
@@ -26,8 +26,9 @@ import { ir076 } from "./ir-076.ts";
 import { ir077 } from "./ir-077.ts";
 import { ir078 } from "./ir-078.ts";
 import { ir079 } from "./ir-079.ts";
+import { ir080 } from "./ir-080.ts";
 
-/** 残存 24 コアルールのレジストリ（IR 番号順）。 */
+/** 残存 25 コアルールのレジストリ（IR 番号順）。 */
 export const rules: IntegrityRule[] = [
   ir001,
   ir002,
@@ -53,4 +54,5 @@ export const rules: IntegrityRule[] = [
   ir077,
   ir078,
   ir079,
+  ir080,
 ];
