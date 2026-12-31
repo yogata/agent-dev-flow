@@ -16,6 +16,9 @@ implementation:
     - REQ-129-007
     - REQ-010-092
     - REQ-010-093
+    - REQ-010-005
+    - REQ-010-007
+    - REQ-031-034
   src/common/skills/repo-agentdev-integrity/engine/runner.ts:
     - REQ-010-092
     - REQ-010-094
@@ -70,6 +73,13 @@ implementation:
     - REQ-010-063
   src/common/skills/repo-agentdev-integrity/rules/ir-079.ts:
     - REQ-010-073
+  src/common/skills/repo-agentdev-integrity/engine/targeted-gate.ts:
+    - REQ-010-012
+  src/common/skills/repo-agentdev-integrity/rules/ir-063.ts:
+    - REQ-010-064
+  src/common/skills/repo-agentdev-integrity/lib/builtin-checks.ts:
+    - REQ-010-083
+    - REQ-010-084
 verification:
   src/common/skills/repo-agentdev-integrity/scripts/cli.ts:
     - REQ-010-063
@@ -94,6 +104,7 @@ verification:
     - REQ-010-084
   src/common/skills/repo-agentdev-integrity/scripts/rules/rules.test.ts:
     - REQ-010-091
+    - REQ-010-008
   src/common/skills/repo-agentdev-integrity/trusted-distribution-gate/launcher.test.ts:
     - REQ-009-045
     - REQ-009-009
@@ -113,3 +124,8 @@ verification:
     - REQ-010-094
   src/common/skills/repo-agentdev-integrity/scripts/tests/requirement_rows_ignore_declaration_comment_lines.test.ts:
     - REQ-021-034
+  src/common/skills/repo-agentdev-integrity/rules/ir-044.ts:
+    - REQ-001-002
+    - REQ-010-002
+  src/common/skills/repo-agentdev-integrity/rules/ir-024.ts:
+    - REQ-010-003

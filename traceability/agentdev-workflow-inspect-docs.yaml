@@ -10,6 +10,8 @@ implementation:
     - REQ-125-028
     - REQ-125-029
     - REQ-125-030
+    - REQ-036-012
+    - REQ-036-016
   src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-workflow.md:
     - REQ-036-034
     - REQ-125-013

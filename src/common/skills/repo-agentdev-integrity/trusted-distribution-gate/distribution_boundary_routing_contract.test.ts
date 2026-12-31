@@ -1,4 +1,4 @@
-// ADF-COVERS(verification): REQ-029-008
+// ADF-COVERS(verification): REQ-029-008, REQ-010-060
 /**
  * Structural contract test for the distribution-boundary final gate routing.
  *

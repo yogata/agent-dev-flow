@@ -13,3 +13,4 @@ verification:
   src/common/skills/agentdev-project-extensions/scripts/tests/extension_state.test.ts:
     - REQ-002-030
     - REQ-002-031
+    - REQ-044-002

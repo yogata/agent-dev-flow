@@ -23,6 +23,8 @@ implementation:
     - REQ-058-008
     - REQ-058-012
     - REQ-126-003
+    - REQ-050-002
+    - REQ-050-005
   scripts/self-sync.ps1:
     - REQ-099-010
     - REQ-099-011
@@ -39,6 +41,8 @@ implementation:
     - REQ-058-006
     - REQ-058-008
     - REQ-058-012
+    - REQ-050-003
+    - REQ-050-005
   scripts/consumer/install-sync-common.ps1:
     - REQ-058-001
     - REQ-058-008
@@ -93,3 +97,4 @@ verification:
     - REQ-050-014
     - REQ-052-008
     - REQ-091-001
+    - REQ-050-010

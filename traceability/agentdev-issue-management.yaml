@@ -51,6 +51,12 @@ implementation:
     - REQ-125-016
     - REQ-132-001
     - REQ-134-007
+    - REQ-049-004
+    - REQ-049-009
+    - REQ-049-010
+    - REQ-049-011
+    - REQ-049-015
+    - REQ-049-016
   src/common/skills/agentdev-issue-management/references/comment-discipline.md:
     - REQ-125-013
     - REQ-132-001
