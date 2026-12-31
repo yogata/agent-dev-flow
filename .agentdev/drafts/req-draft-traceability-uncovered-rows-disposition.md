@@ -237,7 +237,7 @@ artifact_actions:
       | MUST NOT / 禁止規則 / must_not | 機械拒否に落とせない前提契約を規範として宣言し、checker・guard 実装の根拠を与える（LLM fallback 禁止、raw gh 書込み禁止、自動ループバック禁止、guard 迂回禁止等） | 各禁止を正規所有する REQ/Decision/Design（LLM fallback 禁止: responsibility-boundaries「開いた推論の適用範囲限定」、raw gh 書込み禁止: custom-tool-contracts「迂回防止」） |
       | adversarial-review | 本質的争点を人間判断へ引き上げる前に、複数視点の相互反証で争点解消を試みる。恒久統制ゲートではなく審議契約であり、skip 条件を契約として持つ | REQ-082、共通配布 Skill agentdev-adversarial-review（3論理役割・動的レビュー戦略・read-only 境界） |
       | HITL | 人間に留保された判断の確定を、判断確定のみに限定して工程へ接続する。作業実行の代行、運用介入の承認と混同しない | responsibility-boundaries「HITL 判断確定原則」「人間判断への引き上げ条件」 |
-      | fallback | 障害時に正規の再実行・再開経路へ戻れること自体が要件である場合の代替経路のみを許し、判定方式の代替・無断の品質劣化経路を禁止する（LLM fallback 禁止、publish の copy/rename fallback 不導入） | responsibility-boundaries「開いた推論の適用範囲限定」、durable-state-and-recovery「部分失敗の調整」 |
+      | fallback | 障害時に正規の再実行・再開経路へ戻せること自体が要件である場合の代替経路のみを許し、判定方式の代替・無断の品質劣化経路を禁止する（LLM fallback 禁止、publish の copy/rename fallback 不導入） | responsibility-boundaries「開いた推論の適用範囲限定」、durable-state-and-recovery「部分失敗の調整」 |
       | duplicated validation | 同一命題を正規工程として再判定することは禁止する。一方、副作用の成功保証としての入力検証＋読戻し照合、列挙件数と期待件数の突合など、命題の異なる防御的な二重確認は区別して許容する | artifact-contracts（Custom Tool 操作契約の読戻し検証）、checker-execution-contracts「パターンマッチ・網羅検査設計の標準規約」（件数突合） |
       | state | 判断・進行・証跡の durable な保持と、復旧後の正規再開経路を契約化する。導出可能情報を恒久保持しない | durable-state-and-recovery（5 分類と配置表、状態権威、部分失敗調整） |
       | ledger | 判断根拠の到達性を保つ追跡対象を限定して保持する。恒久台帳の新設は必要性が立証された場合に限り、今回限りの記録を恒久台帳化しない | traceability policy と sidecar（agentdev-traceability）、checker-execution-contracts「IR-055 warning 総数 ratchet と baseline provenance の実行契約」（provenance 付き baseline） |
