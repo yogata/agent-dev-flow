@@ -2,7 +2,7 @@
 title: REQ 影響マップ
 status: accepted
 created: 2026-08-20
-updated: "2026-12-28"
+updated: "2026-12-31"
 ---
 
 # REQ 影響マップ
@@ -31,7 +31,6 @@ updated: "2026-12-28"
 | [REQ-018](../../requirements/REQ-018.md) | worktree 構造的制約とテスト fallback | IR-068 |
 | [REQ-029](../../requirements/REQ-029.md) | 配布依存境界 | IR-055, IR-059 |
 | [REQ-036](../../requirements/REQ-036.md) | 検出と診断コマンド群（inspect 系） | IR-008, IR-013 |
-| [REQ-051](../../requirements/REQ-051.md) | 共通ポリシー識別子の付与条件 | なし |
 | [REQ-129](../../requirements/REQ-129.md) | 索引類自動生成機構とその生成物の完全除去 | IR-016 |
 
 ## 要件行影響（Requirement-Line Impact）
