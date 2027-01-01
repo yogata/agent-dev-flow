@@ -17,23 +17,23 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { classifyResumePoint } from "../../../agentdev-workflow-case-auto/scripts/src/real-state.ts";
-import type { ResumeObservation } from "../../../agentdev-workflow-case-auto/scripts/src/real-state.ts";
-import { isDependencySatisfied } from "../../../agentdev-workflow-case-auto/scripts/src/wave-gate.ts";
-import type { ChildExecutionRecord } from "../../../agentdev-workflow-case-auto/scripts/src/wave-gate.ts";
-import { planSlotAdmissions } from "../../../agentdev-workflow-case-auto/scripts/src/slot_queue.ts";
-import type { SlotCandidate, SlotQueueInput } from "../../../agentdev-workflow-case-auto/scripts/src/slot_queue.ts";
-import { detectSiblingIntersections } from "../../../agentdev-workflow-case-auto/scripts/src/sibling-changes.ts";
-import type { SiblingChangedSet } from "../../../agentdev-workflow-case-auto/scripts/src/sibling-changes.ts";
-import { observeGitState } from "../../../agentdev-workflow-case-auto/scripts/src/git-state.ts";
-import type { GitState } from "../../../agentdev-workflow-case-auto/scripts/src/git-state.ts";
+import { classifyResumePoint } from "../lib/real-state.ts";
+import type { ResumeObservation } from "../lib/real-state.ts";
+import { isDependencySatisfied } from "../lib/wave-gate.ts";
+import type { ChildExecutionRecord } from "../lib/wave-gate.ts";
+import { planSlotAdmissions } from "../lib/slot_queue.ts";
+import type { SlotCandidate, SlotQueueInput } from "../lib/slot_queue.ts";
+import { detectSiblingIntersections } from "../lib/sibling-changes.ts";
+import type { SiblingChangedSet } from "../lib/sibling-changes.ts";
+import { observeGitState } from "../lib/git-state.ts";
+import type { GitState } from "../lib/git-state.ts";
 export type { GitState };
-import type { StatusSummaryReport } from "../../../agentdev-workflow-case-open/scripts/lib/status_summary_types.ts";
-import { inspectCrossDependencies } from "../../../agentdev-workflow-case-open/scripts/lib/cross_dependency_engine.ts";
+import type { StatusSummaryReport } from "../lib/status_summary_types.ts";
+import { inspectCrossDependencies } from "../lib/cross_dependency_engine.ts";
 import type {
   CaseDeclaration,
   CrossDependencyInspectionInput,
-} from "../../../agentdev-workflow-case-open/scripts/lib/cross_dependency_types.ts";
+} from "../lib/cross_dependency_types.ts";
 import { EXECUTION_TABLE_HEADER, findChildRow } from "../../../agentdev-epic-tracker/scripts/lib/tracking-table.ts";
 
 /** gh 読取の collect subprocess に毎回明示する報告上限（既定値に頼らない）。 */
@@ -218,7 +218,7 @@ const defaultIo: AdfNextIo = {
   },
   runCollect(root, issuesArgs) {
     const collectPath = fileURLToPath(new URL(
-      "../../../agentdev-workflow-case-open/scripts/src/collect_status_summary.ts",
+      "../lib/collect_status_summary.ts",
       import.meta.url,
     ));
     const result = spawnSync(process.execPath, [
