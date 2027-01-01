@@ -10,6 +10,9 @@
 //     許可しない。プロセスのカレントディレクトリには依存しない）
 //   - 改行正規化（CRLF を LF へ置換し、末尾の改行を除去する）後の sha256 照合。
 //     正規化の規則は本文を扱う 7 操作で同一とする
+//   - 文字列本文（4 create 操作の body）の一時ファイル書込みと削除（メイン
+//     repo root 配下の .agentdev/tmp/ へ UTF-8〔BOM なし〕で書込み、操作の
+//     終了時に Tool が削除する）
 //   - 読取操作の出力先への本文書込み（改行を LF に正規化して UTF-8〔BOM なし〕で
 //     保存。出力ファイルは Tool が自動削除せず、回収は呼出側の責務）
 //
@@ -229,6 +232,53 @@ export function readBodyFile(
     };
   }
   return { ok: true, body: text, absolutePath: absolute };
+}
+
+/**
+ * 文字列本文（4 create 操作の body）の一時ファイルの書込み。engine が文字列
+ * 本文の要求を解決する際、メイン repo root 配下の `.agentdev/tmp/` へ
+ * UTF-8〔BOM なし〕で書き込む（一時ディレクトリが無い場合は作成する）。
+ * メイン repo root の解決規則は resolveAllowedRoots と同一
+ * （git-common-dir 導出。worktree 内の cwd からもメイン repo root 側へ解決する）。
+ * 解決不能・書込み不能は副作用の発生前に path-unresolvable として拒否する。
+ * 戻り値は操作の終了時に削除すべき一時ファイルの絶対パス（削除は engine の
+ * finally が deleteBodyTempFile で担う）。ファイル名は呼出ごとに一意とする。
+ */
+export function writeBodyTempFile(
+  body: string,
+  context: BodyPathContext,
+): { ok: true; absolutePath: string } | { ok: false; detail: string } {
+  const io = context.closeAcceptanceIo ?? defaultCloseAcceptanceIo();
+  const mainRoot = resolveMainRepoRoot(io, context.cwd);
+  if (!mainRoot.ok) {
+    return { ok: false, detail: `the string body temp file location could not be resolved: ${mainRoot.detail}` };
+  }
+  const tempDir = path.join(mainRoot.root, ".agentdev", "tmp");
+  const absolutePath = path.join(tempDir, `gh-body-${crypto.randomUUID()}.md`);
+  try {
+    fs.mkdirSync(tempDir, { recursive: true });
+    fs.writeFileSync(absolutePath, body, "utf8");
+  } catch (e) {
+    return {
+      ok: false,
+      detail: `the string body temp file could not be written: ${absolutePath} ` +
+        `(${e instanceof Error ? e.message : String(e)})`,
+    };
+  }
+  return { ok: true, absolutePath };
+}
+
+/**
+ * 文字列本文の一時ファイルの削除（操作の終了時のクリーンアップ）。削除に失敗した
+ * 場合（既に存在しない等）も操作の結果を変えない（クリーンアップのベストエフォート）。
+ */
+export function deleteBodyTempFile(absolutePath: string): void {
+  try {
+    fs.rmSync(absolutePath, { force: true });
+  } catch {
+    // 削除失敗は握りつぶしではなく、上記契約のとおり操作の結果に影響させない
+    // クリーンアップとして無視する（失敗時に報告先の結果形状が存在しない）。
+  }
 }
 
 /**

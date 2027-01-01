@@ -126,22 +126,21 @@ const prCreateSpec: OperationSpec = {
     const record = raw as Record<string, unknown>;
     // 対象識別（number）は公開契約上は任意。Local 実装は runner 境界で必須検証する
     // （実行時検証が公開スキーマより厳密であることを許容する入力契約条項）。
-    const request: {
-      operation: "pr_create";
-      title: string;
-      body_file: string;
-      base: string;
-      head: string;
-      number?: number;
-    } = {
-      operation: "pr_create",
-      title: record.title as string,
-      body_file: record.body_file as string,
-      base: record.base as string,
-      head: record.head as string,
+    // 本文入力は validateOperationInput の排他検査を通過したため、body と body_file
+    // のいずれか一方のみが存在する。
+    return {
+      ok: true,
+      request: {
+        operation: "pr_create",
+        title: record.title as string,
+        ...(record.body !== undefined
+          ? { body: record.body as string }
+          : { body_file: record.body_file as string }),
+        base: record.base as string,
+        head: record.head as string,
+        ...(record.number !== undefined ? { number: record.number as number } : {}),
+      },
     };
-    if (record.number !== undefined) request.number = record.number as number;
-    return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
     const r = request as Extract<GhToolRequest, { operation: "pr_create" }>;

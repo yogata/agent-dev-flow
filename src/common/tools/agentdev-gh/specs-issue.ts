@@ -145,22 +145,20 @@ const issueCreateSpec: OperationSpec = {
     const declared = validateOperationInput("issue_create", raw);
     if (declared !== null) return declared;
     const record = raw as Record<string, unknown>;
-    const request: {
-      operation: "issue_create";
-      title: string;
-      body_file: string;
-      labels: string[];
-      role?: "tracking" | "case";
-    } = {
-      operation: "issue_create",
-      title: record.title as string,
-      body_file: record.body_file as string,
-      labels: [...(record.labels as string[])],
+    // 本文入力は validateOperationInput の排他検査を通過したため、body と body_file
+    // のいずれか一方のみが存在する。
+    return {
+      ok: true,
+      request: {
+        operation: "issue_create",
+        title: record.title as string,
+        ...(record.body !== undefined
+          ? { body: record.body as string }
+          : { body_file: record.body_file as string }),
+        labels: [...(record.labels as string[])],
+        ...(record.role !== undefined ? { role: record.role as "tracking" | "case" } : {}),
+      },
     };
-    if (record.role !== undefined) {
-      request.role = record.role as "tracking" | "case";
-    }
-    return { ok: true, request };
   },
   buildRequest(request): GhRunnerRequest {
     const r = request as Extract<GhToolRequest, { operation: "issue_create" }>;
@@ -652,7 +650,9 @@ const commentCreateSpec: OperationSpec = {
       request: {
         operation: "comment_create",
         number: issueNumber(record.number as number),
-        body_file: record.body_file as string,
+        ...(record.body !== undefined
+          ? { body: record.body as string }
+          : { body_file: record.body_file as string }),
       },
     };
   },

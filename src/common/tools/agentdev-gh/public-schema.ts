@@ -31,6 +31,10 @@ export const AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA = {
       description: "Comment identifier (string) for comment_update / comment_delete.",
     },
     title: { type: "string", description: "Title for issue_create / issue_update / pr_create / pr_update / release_create." },
+    body: {
+      type: "string",
+      description: "Body text for create ops (body or body_file).",
+    },
     body_file: {
       type: "string",
       description: "Markdown body file path (UTF-8, no BOM).",
