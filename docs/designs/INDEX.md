@@ -96,6 +96,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動）。docs 横断診断（doc-diagnostics.md）、REQ 構造診断（req-structure-diagnostics.md）、Command/Skill 診断（skill-structure-diagnostics.md）、処分工程（disposition-stage.md）の Design と診断観点レジストリを含む |
 | [commands/backlog-auto.md](commands/backlog-auto.md) | accepted | `/agentdev/backlog-auto`。references/ 配下に backlog-review 工程（内部 workflow）の Design（review-stage.md） |
 | [commands/migrate.md](commands/migrate.md) | accepted | `/agentdev/migrate`（構成移行の公開入口。版別差分仕様と正規構造に基づく推論移行と決定論的検証） |
+| [commands/case-fast.md](commands/case-fast.md) | accepted | `/agentdev/case-fast`（設計判断を伴わない小規模変更・バグ修正を 1 Issue / 1 PR と機械ゲートで完結させる軽量実行コマンド） |
 
 `/repo/docs-check` は repo-local、配布対象外のため対象外。
 
@@ -122,6 +123,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [skills/agentdev-workflow-backlog-auto.md](skills/agentdev-workflow-backlog-auto.md) | accepted | 中核 | backlog-auto workflow 実装本体（orchestration stage 構成、直列化契約、fan-in 判定、resume 契約）。references/ 配下に backlog integration の Design（backlog-integration.md） |
 | [skills/agentdev-workflow-migrate.md](skills/agentdev-workflow-migrate.md) | accepted | 中核 | migrate workflow 実装本体（差分仕様の解決、移行実行、削除判断のユーザー確認、決定論的事後検証への接続） |
 | [skills/agentdev-supervision.md](skills/agentdev-supervision.md) | accepted | 補助 | 変更駆動経路の監督（次工程判定の読み取り専用 CLI adf-next と監督ハンドブック。Workflow STEP も command も持たない Capability Skill） |
+| [skills/agentdev-workflow-case-fast.md](skills/agentdev-workflow-case-fast.md) | accepted | 中核 | case-fast workflow 実装本体（設計判断を伴わない小規模変更・バグ修正の 1 Issue / 1 PR 軽量実行経路。単一ファイル自己完結） |
 
 `repo-agentdev-integrity` は repo-local、配布対象外のため対象外。
 
