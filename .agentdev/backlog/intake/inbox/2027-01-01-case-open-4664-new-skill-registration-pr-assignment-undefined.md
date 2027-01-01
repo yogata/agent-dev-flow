@@ -1,6 +1,6 @@
 ---
 id: 2027-01-01-case-open-4664-new-skill-registration-pr-assignment-undefined
-created_at: 2027-01-01T11:35:00+09:00
+created_at: 2027-01-01T11:18:27+09:00
 source: case-open capture (Root Case #4664〔RU-0379〕の case-open。STEP-3 / STEP-4 で、新規スキルの登録要素の設計 PR / 実装 PR の割り当てが case-open・req-define の reference のいずれにも定義されていないことを検出。gate の制約から導出して設計 PR を作成し、契約の明記を登録のみ)
 status: unreviewed
 ---

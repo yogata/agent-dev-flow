@@ -1,6 +1,6 @@
 ---
 id: 2027-01-01-case-open-4664-new-skill-registration-elements-split-by-gate-constraints
-created_at: 2027-01-01T11:35:00+09:00
+created_at: 2027-01-01T11:18:27+09:00
 source: case-open capture (Root Case #4664〔RU-0379〕の case-open。要件ドラフトの RA-002「新スキルの登録」が manifest 2 copy・docs/designs/INDEX.md・traceability sidecar を実現面にまとめていたが、IR-068・traceability check の invalid-artifact-paths・INDEX.md の登録規則により設計 PR と実装 PR への割り当てが gate から一意に決まることを STEP-3 / STEP-4 で導出したこと)
 status: inbox
 ---
