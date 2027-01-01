@@ -121,6 +121,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | [skills/agentdev-git-worktree-test-fallback.md](skills/agentdev-git-worktree-test-fallback.md) | accepted | 補助 | worktree 構造系テスト fallback 契約（junction 未設定時の src/opencode/ fallback、構造的制約の明示） |
 | [skills/agentdev-workflow-backlog-auto.md](skills/agentdev-workflow-backlog-auto.md) | accepted | 中核 | backlog-auto workflow 実装本体（orchestration stage 構成、直列化契約、fan-in 判定、resume 契約）。references/ 配下に backlog integration の Design（backlog-integration.md） |
 | [skills/agentdev-workflow-migrate.md](skills/agentdev-workflow-migrate.md) | accepted | 中核 | migrate workflow 実装本体（差分仕様の解決、移行実行、削除判断のユーザー確認、決定論的事後検証への接続） |
+| [skills/agentdev-supervision.md](skills/agentdev-supervision.md) | draft | 補助 | 変更駆動経路の監督（次工程判定の読み取り専用 CLI adf-next と監督ハンドブック。Workflow STEP も command も持たない Capability Skill） |
 
 `repo-agentdev-integrity` は repo-local、配布対象外のため対象外。
 
