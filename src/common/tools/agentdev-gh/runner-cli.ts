@@ -67,7 +67,7 @@ export type GhExec = (
 /** 既定の gh 実行（シェル不使用、UTF-8 で応答を受け取る）。 */
 export function defaultGhExec(): GhExec {
   return (file, args) => {
-    const r = spawnSync(file, [...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnSync(file, [...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true });
     if (r.error === undefined) {
       return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
     }

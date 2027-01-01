@@ -40,7 +40,7 @@ export function defaultCloseAcceptanceIo(): CloseAcceptanceIo {
       const r = spawnSync(
         "git",
         ["rev-parse", "--path-format=absolute", "--git-common-dir"],
-        { cwd, encoding: "utf8" },
+        { cwd, encoding: "utf8", windowsHide: true },
       );
       if (r.status !== 0) return null;
       const out = typeof r.stdout === "string" ? r.stdout.trim() : "";

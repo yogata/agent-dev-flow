@@ -52,6 +52,7 @@ function resolveRepoFromGh(worktree: string): {
     encoding: "utf8",
     cwd: worktree,
     maxBuffer: 1024 * 1024,
+    windowsHide: true,
   });
   const cause = r.error !== undefined ? summarizeCause(r.error.message) : summarizeCause(r.stderr);
   if (r.status !== 0 || typeof r.stdout !== "string") {
