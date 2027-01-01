@@ -8,6 +8,7 @@ AgentDevFlow の各コマンドの入力、出力、次アクションを一覧�
 
 公開コマンドは要求入口、標準実行コマンド、軽量実行コマンド、工程駆動実行、構成移行のいずれかに分類する。
 設計判断を伴わない小規模変更・バグ修正では軽量実行コマンド `case-fast` を単独で起動できる。
+設計判断・新規要件を伴う通常変更では `case-define` で実ファイル更新と設計 PR を 1 工程で確定できる。
 要求入口は req-define（手動要求入口）と backlog-auto（要求蓄積入口）の2つであり、両経路の実行は case-auto へ合流する。
 case-open、case-ready、case-run、case-close、case-revise は公開コマンドではなく内部 lifecycle 段階であり、case-auto が駆動する。
 intake・learning・inspect 系の処理（inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review）も公開コマンドではなく、backlog-auto が Workflow Skill（`agentdev-workflow-inspect-docs`、`agentdev-workflow-learning-promote`、`agentdev-workflow-intake-promote`、`agentdev-workflow-backlog-auto`）として駆動する内部 workflow である。inspect-promote 処分は `agentdev-workflow-inspect-docs` の「処分工程（inspect-promote）」節、backlog-review 工程は `agentdev-workflow-backlog-auto` の「backlog-review 工程（内部工程）」節が担う。intake item の作成は会話経由で intake pipeline 能力（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節）が担う。
@@ -22,6 +23,7 @@ REQ/Decision/Design の保存は内部 lifecycle の case-ready（初回確定�
 | `/agentdev/req-define` | 手動要求入口: 自然言語による機能要求、bug report、エラー・ログ・障害事象、外部課題、設計・調査メモ、診断由来 finding、セッション会話/ RU | 要件doc（draft） | `/agentdev/case-auto` |
 | `/agentdev/case-auto` | 標準実行コマンド: 要件doc（引数なし時は drafts 全件処理）/ Issue番号、URL | マージ済み + クローズ済み（内部 lifecycle case-open〜case-close 自走、例外経路 case-revise→case-ready 解決） | 完了 |
 | `/agentdev/case-fast` | 軽量実行コマンド: 設計判断を伴わないバグ修正・局所変更の指示、Issue 番号/URL、または合意済み RU | 1 Issue / 1 PR（実装・回帰テスト・必要最小の既存文書追記・決定論的機械ゲート結果・マージ＆クローズ） | 完了（仕様判断や大規模化が判明した場合は通常経路へ昇格） |
+| `/agentdev/case-define` | 通常定義コマンド: 新規機能・設計変更の要求、合意済み RU、または既存 Issue | 実ファイル直接更新（要件・設計・意思決定・トレーサビリティ）＋ 設計 PR 1 本 ＋ GitHub Issue（マージをもって実行準備完了） | 設計 PR マージ後に実装・完了工程へ進む |
 | `/agentdev/phase-tasks-create` | 工程駆動実行: 自然言語による形成指示（工程目的、対象範囲、既知制約） | テーマ初回形成の結果（テーマ識別と一覧、参考候補と既知の必須事項の区別。上流不存在時は目的・制約とテーマの対応の明示） | 継続利用（テーマ更新、独立レビュー、工程遷移） |
 | `/agentdev/phase-tasks-update` | 工程駆動実行: 自然言語による更新指示（追加・具体化・分割・統合・廃止） | テーマ更新の結果（変更理由、旧新対応、未決事項の引継ぎ結果） | 継続利用（テーマ形成、独立レビュー、工程遷移） |
 | `/agentdev/phase-artifacts-update` | 工程駆動実行: 自然言語による反映指示と反映する内容（戻り入力〔貼付または指定ファイル〕または直接採用する内容） | 反映の結果（反映した項目と反映先、衝突・未確認・保存失敗の区別、記録の保存先〔外部戻り入力存在時は受領記録、直接採用時は採否記録〕） | 継続利用（テーマ更新、独立レビュー、工程遷移） |
