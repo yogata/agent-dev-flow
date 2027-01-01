@@ -76,6 +76,7 @@ learning-promote の呼出元は backlog-auto workflow（stage 2 learning 系統
 - **昇格判断を行わない**（学びをスキルやコマンドに昇格すべきかの判断は learning-promote workflow（backlog-auto stage 2 駆動）の責務）
 - **複雑なロジックを使わない**（シンプルな1ファイル書き出しのみ）
 - **intake item を作成しない**（学びの抽出過程で具体的な修正対象が残る場合は、intake pipeline（`agentdev-workflow-intake-promote` 公開知識節）に委ねる。learning capture は intake item を作成しない）
+- **スキル Markdown への追記禁止**: 学びの反映先として、スキル定義や参照文書（`SKILL.md`・`references/*.md`）へ手順・注意書き・規制を追記しない。学びの反映先は決定論的チェッカー（コード・テスト・lint）または既存コードのバグ修正に限定する
 
 #### 観測の分割ルール（split rule）
 

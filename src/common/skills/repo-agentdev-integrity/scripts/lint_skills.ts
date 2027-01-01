@@ -354,6 +354,89 @@ function aggregateBudgetResultAg005(
   );
 }
 
+// ===== AG-006: スキル文書サイズ予算と肥大化ラチェット上限 =====
+const AG006_CATEGORY = "AG-006";
+const COMPACT_SKILL_MD_LIMIT_BYTES = 10_000;
+const AGGREGATE_SKILL_MD_CAP_BYTES = 2_200_000;
+const COMPACT_SKILL_TARGETS = new Set([
+  "agentdev-supervision",
+  "agentdev-workflow-case-fast",
+  "agentdev-workflow-case-define",
+]);
+
+function collectMarkdownBytes(dirPath: string): number {
+  let total = 0;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === "tests") continue;
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      total += collectMarkdownBytes(full);
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      total += fs.statSync(full).size;
+    }
+  }
+  return total;
+}
+
+function lintSkillDocumentBudgetAg006(
+  skillDirPath: string,
+  dirName: string,
+): CheckResult[] {
+  if (!COMPACT_SKILL_TARGETS.has(dirName)) return [];
+  const results: CheckResult[] = [];
+  const refsDir = path.join(skillDirPath, "references");
+  if (fs.existsSync(refsDir) && fs.statSync(refsDir).isDirectory()) {
+    results.push(
+      ng(
+        AG006_CATEGORY,
+        "compact skill single-file",
+        `${dirName} must not contain a references/ directory (single-file self-contained contract)`,
+        dirName,
+      ),
+    );
+  }
+  const mdBytes = collectMarkdownBytes(skillDirPath);
+  if (mdBytes > COMPACT_SKILL_MD_LIMIT_BYTES) {
+    results.push(
+      ng(
+        AG006_CATEGORY,
+        "compact skill size budget",
+        `${dirName} markdown size ${mdBytes} bytes exceeds ${COMPACT_SKILL_MD_LIMIT_BYTES} bytes budget`,
+        dirName,
+      ),
+    );
+  }
+  if (results.length === 0) {
+    results.push(
+      ok(
+        AG006_CATEGORY,
+        "compact skill budget",
+        `${dirName} markdown size ${mdBytes} bytes <= ${COMPACT_SKILL_MD_LIMIT_BYTES} bytes (no references/)`,
+        dirName,
+      ),
+    );
+  }
+  return results;
+}
+
+function aggregateSkillMdCapResultAg006(
+  totalBytes: number,
+  skillCount: number,
+): CheckResult {
+  if (totalBytes > AGGREGATE_SKILL_MD_CAP_BYTES) {
+    return ng(
+      AG006_CATEGORY,
+      "aggregate skill markdown cap",
+      `aggregate agentdev-* skill markdown size ${totalBytes} bytes across ${skillCount} skills exceeds cap ${AGGREGATE_SKILL_MD_CAP_BYTES} bytes`,
+    );
+  }
+  return ok(
+    AG006_CATEGORY,
+    "aggregate skill markdown cap",
+    `aggregate agentdev-* skill markdown size ${totalBytes} bytes across ${skillCount} skills <= cap ${AGGREGATE_SKILL_MD_CAP_BYTES} bytes`,
+  );
+}
+
 // ===== NG/warning 区別 summary と実行環境差記録（REQ-010-082 / AG-012）=====
 //
 // summary 出力に検証不通過（NG）と傾向管理（warning）の区別を明示し、warning
@@ -682,11 +765,17 @@ function main(): void {
   const softGuardBound = listSoftGuardWorkflowSkills(repoRoot);
   let agTotalChars = 0;
   let agSkillCount = 0;
+  let agTotalMdBytes = 0;
+  let agMdSkillCount = 0;
   if (fs.existsSync(agScanDir)) {
     for (const sd of listSkillDirs(agScanDir)) {
       const skillMdPath = path.join(sd.fullPath, "SKILL.md");
       if (!fs.existsSync(skillMdPath)) continue;
       agSkillCount++;
+      if (sd.name.startsWith("agentdev-")) {
+        agMdSkillCount++;
+        agTotalMdBytes += collectMarkdownBytes(sd.fullPath);
+      }
       const content = fs.readFileSync(skillMdPath, "utf-8");
       const frontMatter = parseFrontMatter(content);
       if (frontMatter && frontMatter.description.length > 0) {
@@ -696,9 +785,11 @@ function main(): void {
         ...lintDescriptionAg005(sd.name, frontMatter, content, workflowBound, softGuardBound),
       );
       allResults.push(...lintReferencesTocAg005(sd.fullPath, sd.name));
+      allResults.push(...lintSkillDocumentBudgetAg006(sd.fullPath, sd.name));
     }
   }
   allResults.push(aggregateBudgetResultAg005(agTotalChars, agSkillCount));
+  allResults.push(aggregateSkillMdCapResultAg006(agTotalMdBytes, agMdSkillCount));
 
   const localSkillSet = listGitUnmanagedLocalSkills(repoRoot, skillsDir);
   annotateLocalSkillFindings(allResults, localSkillSet);

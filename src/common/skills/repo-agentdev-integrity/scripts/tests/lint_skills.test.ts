@@ -840,4 +840,86 @@ describe("lint_skills.ts", () => {
       );
     });
   });
+
+  describe("AG-006 compact skill document budget", () => {
+    it("accepts a compact skill within 10,000 bytes and without references/", async () => {
+      const env = setupTempEnv([
+        {
+          name: "agentdev-workflow-case-fast",
+          content: VALID_SKILL_MD.replace(
+            /agentdev-test-valid/g,
+            "agentdev-workflow-case-fast",
+          ),
+        },
+      ]);
+      tempDirs.push(env.tempDir);
+      const result = await runScript(env.scriptPath, ["--json"]);
+      const report: JsonReport = JSON.parse(result.stdout);
+      expect(result.exitCode).toBe(0);
+      expect(
+        report.results.some(
+          (r) =>
+            r.check === "compact skill budget" &&
+            r.file === "agentdev-workflow-case-fast" &&
+            r.level === "ok",
+        ),
+      ).toBe(true);
+    });
+
+    it("rejects a compact skill exceeding 10,000 bytes", async () => {
+      const bloated =
+        VALID_SKILL_MD.replace(
+          /agentdev-test-valid/g,
+          "agentdev-workflow-case-fast",
+        ) + "\n" + "a".repeat(10_500);
+      const env = setupTempEnv([
+        { name: "agentdev-workflow-case-fast", content: bloated },
+      ]);
+      tempDirs.push(env.tempDir);
+      const result = await runScript(env.scriptPath, ["--json"]);
+      const report: JsonReport = JSON.parse(result.stdout);
+      expect(result.exitCode).toBe(1);
+      expect(
+        report.results.some(
+          (r) =>
+            r.check === "compact skill size budget" &&
+            r.file === "agentdev-workflow-case-fast" &&
+            r.level === "ng",
+        ),
+      ).toBe(true);
+    });
+
+    it("rejects a compact skill containing a references/ directory", async () => {
+      const env = setupTempEnv([
+        {
+          name: "agentdev-workflow-case-fast",
+          content: VALID_SKILL_MD.replace(
+            /agentdev-test-valid/g,
+            "agentdev-workflow-case-fast",
+          ),
+        },
+      ]);
+      const refsDir = path.join(
+        env.tempDir,
+        ".opencode",
+        "skills",
+        "agentdev-workflow-case-fast",
+        "references",
+      );
+      fs.mkdirSync(refsDir, { recursive: true });
+      fs.writeFileSync(path.join(refsDir, "extra.md"), "# extra\n", "utf8");
+      tempDirs.push(env.tempDir);
+      const result = await runScript(env.scriptPath, ["--json"]);
+      const report: JsonReport = JSON.parse(result.stdout);
+      expect(result.exitCode).toBe(1);
+      expect(
+        report.results.some(
+          (r) =>
+            r.check === "compact skill single-file" &&
+            r.file === "agentdev-workflow-case-fast" &&
+            r.level === "ng",
+        ),
+      ).toBe(true);
+    });
+  });
 });

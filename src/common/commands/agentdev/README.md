@@ -13,7 +13,7 @@ AgentDevFlow の各コマンドの入力、出力、次アクションを一覧�
 case-open、case-ready、case-run、case-close、case-revise は公開コマンドではなく内部 lifecycle 段階であり、case-auto が駆動する。
 intake・learning・inspect 系の処理（inspect-docs、learning-promote、intake-promote、inspect-promote、backlog-review）も公開コマンドではなく、backlog-auto が Workflow Skill（`agentdev-workflow-inspect-docs`、`agentdev-workflow-learning-promote`、`agentdev-workflow-intake-promote`、`agentdev-workflow-backlog-auto`）として駆動する内部 workflow である。inspect-promote 処分は `agentdev-workflow-inspect-docs` の「処分工程（inspect-promote）」節、backlog-review 工程は `agentdev-workflow-backlog-auto` の「backlog-review 工程（内部工程）」節が担う。intake item の作成は会話経由で intake pipeline 能力（`agentdev-workflow-intake-promote` スキル「公開知識節（intake pipeline）」節）が担う。
 REQ/Decision/Design の保存は内部 lifecycle の case-ready（初回確定時）と case-revise（再合意済み Definition 変更の反映時）の内部責務として実行する。
-標準経路は req-define 完了後の case-auto 起動である。
+新規の変更では、設計判断・新規要件を伴う通常変更は `/agentdev/case-define` を、設計判断を伴わない小規模変更・バグ修正は `/agentdev/case-fast` を優先入口とする（従来の `req-define` → `case-auto` は段階的廃止対象）。
 工程駆動実行は、テーマ初回形成、テーマ更新、正規成果物への反映、独立レビューの4操作と利用者判断による工程遷移からなる経路であり、変更駆動経路の標準経路と別経路として併存する。各操作の公開コマンドは下表のとおりである。後継経路の実現・採用まで現行の変更駆動経路が正であり、変更駆動の実行に工程駆動の操作や遷移を前置しない。各操作は単独で起動でき、他の工程操作や遷移操作を前置しない。
 
 ## コマンド一覧
