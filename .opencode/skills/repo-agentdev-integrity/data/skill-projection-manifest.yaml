@@ -32,6 +32,7 @@ skills:
   - agentdev-quality-gates
   - agentdev-req-file-manager
   - agentdev-skill-resolution
+  - agentdev-supervision
   - agentdev-traceability
   - agentdev-workflow-backlog-auto
   - agentdev-workflow-case-auto
