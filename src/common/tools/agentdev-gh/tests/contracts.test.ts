@@ -131,6 +131,12 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
+  test("ツール説明は全操作を副作用種別ごとに列挙する", () => {
+    for (const op of GH_TOOL_OPERATIONS) {
+      expect(AGENTDEV_GH_TOOL_DESCRIPTION).toContain(op);
+    }
+  });
+
   test("原本テーブルの全定義フィールドが公開スキーマの properties に存在する", () => {
     const schemaProps = new Set(Object.keys(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties));
     for (const definition of GH_TOOL_OPERATION_DEFINITIONS) {
@@ -254,6 +260,14 @@ describe("登録構造", () => {
   test("Tool 名と説明が非空で公開されている", () => {
     expect(AGENTDEV_GH_TOOL_NAME).toBe("agentdev_gh");
     expect(AGENTDEV_GH_TOOL_DESCRIPTION.length).toBeGreaterThan(0);
+  });
+
+  test("ツール説明と公開スキーマの合計 byte 数が上限以下である（全セッションの入力へ載る定義の大きさの上限）", () => {
+    const PUBLIC_DEFINITION_MAX_BYTES = 3300;
+    const utf8Bytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value), "utf8");
+    const toolDescriptionBytes = utf8Bytes(AGENTDEV_GH_TOOL_DESCRIPTION);
+    const schemaBytes = utf8Bytes(AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA);
+    expect(toolDescriptionBytes + schemaBytes).toBeLessThanOrEqual(PUBLIC_DEFINITION_MAX_BYTES);
   });
 });
 

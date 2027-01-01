@@ -44,14 +44,15 @@ export const AGENTDEV_GH_PUBLIC_CONTRACTS: readonly OperationPublicContract[] =
  * 両ホストの登録単位（OpenCode plugin・Senpi registration）が本原本を単一参照する
  * （ホスト別複製による更新漏れの再発防止構造）。
  */
+const operationsOfKind = (sideEffect: boolean): string =>
+  AGENTDEV_GH_PUBLIC_CONTRACTS.filter((c) => c.sideEffect === sideEffect)
+    .map((c) => c.operation)
+    .join(", ");
+
 export const AGENTDEV_GH_TOOL_DESCRIPTION =
-  "Structured GitHub issue/PR operations with a verified operation contract. " +
-  "Operations: " +
-  AGENTDEV_GH_PUBLIC_CONTRACTS.map(
-    (c) => `${c.operation} (${c.sideEffect ? "side-effect, fail-closed" : "read-only, canContinue"})`,
-  ).join(", ") +
-  ". Every side-effect operation is read back and verified before success is returned; " +
-  "verification failures never return success (fail-closed).";
+  "Structured GitHub issue/PR operations. " +
+  `Read-only: ${operationsOfKind(false)}. ` +
+  `Side-effect (fail-closed; verified by read-back before success): ${operationsOfKind(true)}.`;
 
 /** 全操作スペック（登録順はカタログ順に従う）。 */
 export const AGENTDEV_GH_OPERATION_SPECS: readonly OperationSpec[] = [
