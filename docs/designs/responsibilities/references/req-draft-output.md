@@ -30,7 +30,7 @@ updated: "2026-12-03"
 |---|---|
 | `id` | `ACT-REQ-NNN` / `ACT-DEC-NNN` / `ACT-DESIGN-NNN` |
 | `artifact` | `req` / `decision` / `design` |
-| `operation` | REQ/Decision/Design とも `create` / `append` / `update` の3値を公式 enum とする（REQ-008-058）。旧別名（`spec-create`、`spec-update`、`spec-append`）および新別名（`design-create`、`design-update`、`design-append`）は出力も受理もしない。target_area 形式、placement、anchor、未検出時挙動等の操作契約は Design 保存ワークフローが定める |
+| `operation` | REQ/Decision/Design とも `create` / `append` / `update` の3値を公式 enum とする。旧別名（`spec-create`、`spec-update`、`spec-append`）および新別名（`design-create`、`design-update`、`design-append`）は出力も受理もしない。target_area 形式、placement、anchor、未検出時挙動等の操作契約は Design 保存ワークフローが定める |
 | `target` | file path または `new:{slug}` |
 | `target_area` | optional: section / area 指定 |
 | `source_items` | 対応する agreed_item ID の list |
@@ -119,7 +119,7 @@ req_draft の frontmatter は最小限のメタデータのみとする。
 
 ### Design operation enum
 
-Design operation の公式 enum は `create` / `append` / `update` の3値とする（REQ-008-058）。
+Design operation の公式 enum は `create` / `append` / `update` の3値とする。
 旧別名（`spec-create` / `spec-update` / `spec-append`）と新別名（`design-create` / `design-update` / `design-append`）は導入しない。
 
 | operation | 意図 | target_area 扱い |
@@ -172,7 +172,7 @@ Design operation の公式 enum は `create` / `append` / `update` の3値とす
 
 ### 適用前検証（content 完全性と宣言集合一致）
 
-artifact_actions の適用（case-ready / case-revise の Definition 保存）に先立ち、次の 2 点を検証する（REQ-030-024）。
+artifact_actions の適用（case-ready / case-revise の Definition 保存）に先立ち、次の 2 点を検証する。
 
 1. content 完全性: update 系 operation の content は対象セクション・対象行の全文を含むこと。部分差分（差分片のみ）を content とした適用により、対象セクション内の既存記述が黙示的に削除されないことを確認する。
 2. 宣言集合一致: inline ADF-COVERS 宣言（配布物冒頭コメント）と traceability sidecar のロール付き関係宣言の集合が両方向で一致すること。inline のみに存在する宣言・sidecar のみに存在する宣言を差分として検出した場合、適用を中断して差分を報告する。

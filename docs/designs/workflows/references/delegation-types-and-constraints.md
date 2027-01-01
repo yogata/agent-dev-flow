@@ -22,15 +22,15 @@ delegation_type は参考分類であり、Command 本文での使用は任意�
 | `extraction` | 候補、論点、未回収事項の抽出 | 禁止 | - |
 | `draft_generation` | Issue本文、PR本文、レポート案などの草案生成 | 禁止 | - |
 | `controlled_case_execution` | case-run から実行担当サブエージェントへの単一 Issue の実装実行委譲。既存の result 4状態（`completed-pr` / `blocked` / `failed` / `delegation-unavailable`）を使用する | 条件付き | case-run のみ |
-| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する（REQ-034-028）。起動手段と実行制御パラメータの配置は [harness separation model](../../foundations/harness-separation-model.md) に従う（REQ-011-018） |
+| `step_execution` | case-auto からの構成工程（case-open / case-ready / case-run / case-close）の実行担当サブエージェント起動 | 許可 | case-auto からの工程委譲のみ。各工程のコマンド定義ガードレールに従う。委譲起動不能時の扱いは `delegation-unavailable` 状態として報告する。起動手段と実行制御パラメータの配置は [harness separation model](../../foundations/harness-separation-model.md) に従う（REQ-011-018） |
 
-委譲起動不能時は `delegation-unavailable` 状態として報告し、インラインフォールバックは harness 固有の実行制御として配布 Design から除外する（REQ-034-028）。
+委譲起動不能時は `delegation-unavailable` 状態として報告し、インラインフォールバックは harness 固有の実行制御として配布 Design から除外する。
 
 GitHub I/O を伴う委譲の Custom Tool 経路: 委譲先サブエージェントは GitHub Issue / PR 操作を Custom Tool（`agentdev_gh`）の操作契約経由で実行する。driver 経由で委譲された場合も同じ経路であり、起動手段（driver、実行制御パラメータ）の差異を Tool 操作契約の利用方式に反映しない。生 gh コマンドの直接実行（WRITE）は正規経路としない（custom-tool-contracts Design「迂回防止」）。
 
 ## 委譲制約（10）
 
-case-auto の先行作業では、同じ対象 Issue の正式委譲と区別できる作業識別子を用いる。入力に固定基点・所有パス・依存インターフェース・個別試験を含める。副作用境界は別 worktree・別ローカルブランチ・許可範囲の編集と個別試験に限る。成果の受領は基点・コミット・変更パス・試験証跡を照合し、正式担当が個別に採否を判断する。運用順序と枠制御は [case-auto の並列実行設計](../../commands/case-auto/references/parallel-orchestration.md) が所有する。
+case-auto の先行作業では、同じ対象 Issue の正式委譲と区別できる作業識別子を用いる。入力に固定基点・所有パス・依存インターフェース・個別試験を含める。副作用境界は別 worktree・別ローカルブランチ・許可範囲の編集と個別試験に限る。成果の受領は基点・コミット・変更パス・試験証跡を照合し、正式担当が個別に採否を判断する。運用順序と枠制御は case-auto の並列実行設計 が所有する。
 
 | 制約 | 説明 |
 |---|---|
@@ -45,4 +45,4 @@ case-auto の先行作業では、同じ対象 Issue の正式委譲と区別で
 | 既存 fail 前提子 Issue の着手時再計測 | 委譲プロンプトまたは Issue 本文の前提記述が既存 fail の計測結果を含む子 Issue は、着手時に現行 main で再計測を前置する。再計測により起票前提の陳腐化を検知した場合、実行担当サブエージェントは前提の再評価を委譲元へ返し（blocked result または前提記録の修正）、陳腐化した前提で実装・検証を進めない。再計測の実行形態（テスト実行形態）は既存契約に従う |
 | 委譲粒度（1 課題・1 小モジュール単位） | Subagent への委譲単位は 1 課題または 1 小モジュール（30〜50 ターン規模を目安）に分割し、1 委譲で複数課題・複数モジュールを扱わせない。委譲 prompt には委譲先が消費できる予算（ターン数の目安。実行制御の上限の値は共通本文に置かず、ホスト接続領域の reference またはホストの設定で確認する）と、途中成果を確定させる中間 commit の指示を明示する。委譲先が上限・停止で完了しなかった場合は、状態別回復（子 task 中断回復パス）に従い、退避証跡（中間 commit、検証証跡）が有効で残作業があるときは残作業のみを再委譲する。返却形式と子セッションの生ログ非読戻しは [親セッション向け委譲結果サマリ](result-summary-and-fallback.md) に従う |
 
-委譲粒度の制約は workflow 横断の委譲制約である。委譲単位の分割と残務の再委譲を case-auto の工程境界セッション Handoff と組み合わせる場合の手続の正は、case-auto Design「1工程1セッション Handoff と Subagent 粒度制限（REQ-125-012）」節とその参照ファイル（[stage-session-handoff.md](../../commands/case-auto/references/stage-session-handoff.md)）である。
+委譲粒度の制約は workflow 横断の委譲制約である。委譲単位の分割と残務の再委譲を case-auto の工程境界セッション Handoff と組み合わせる場合の手続の正は、case-auto Design「1工程1セッション Handoff と Subagent 粒度制限」節とその参照ファイル（stage-session-handoff.md）である。

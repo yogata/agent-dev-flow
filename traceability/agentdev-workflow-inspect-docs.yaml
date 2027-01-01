@@ -33,5 +33,4 @@ implementation:
     - REQ-125-013
     - REQ-133-006
   src/common/skills/agentdev-workflow-inspect-docs/references/req-structure-criteria.md:
-    - REQ-001-044
     - REQ-133-006

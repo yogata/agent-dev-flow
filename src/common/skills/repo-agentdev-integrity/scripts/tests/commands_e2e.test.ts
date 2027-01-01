@@ -402,9 +402,9 @@ describe("TS-008: 不存在 command 参照検出", () => {
     const content = [
       "# sample",
       "",
-      "See /agentdev/req-define for the requirement flow.",
+      "See /agentdev/case-define for the requirement flow.",
       "Removed: /agentdev/retired-old-command is gone.",
-      "See /agentdev/case-auto next.",
+      "See /agentdev/case-fast next.",
       "",
     ].join("\n");
     const findings = detectNonExistentCommandRefs(content, validCommands, {
@@ -420,7 +420,7 @@ describe("TS-008: 不存在 command 参照検出", () => {
     const content = [
       "# sample",
       "",
-      "See /agentdev/req-define and /agentdev/case-auto.",
+      "See /agentdev/case-define and /agentdev/case-fast.",
       "",
     ].join("\n");
     const findings = detectNonExistentCommandRefs(content, validCommands, {

@@ -19,7 +19,6 @@
 //     template section; prose mentions are allowed and are excluded from
 //     the detection
 
-// ADF-COVERS(verification): REQ-008-060
 
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "fs";

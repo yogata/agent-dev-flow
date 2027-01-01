@@ -108,7 +108,7 @@ set-state の作成は義務スナップショットと対応表の初期登録�
 
 ### Purpose
 
-一式 RU を単一の req-define 実行へ接続し、単一の要件doc に確定する。工程内部の手続き（壁打ち対話、Decision 判断、ドラフト生成）は `agentdev-workflow-req-define` が正規の処理主体である。
+一式 RU を単一の req-define 実行へ接続し、単一の要件doc に確定する。工程内部の手続き（壁打ち対話、Decision 判断、ドラフト生成）は `agentdev-workflow-case-define` が正規の処理主体である。
 
 ### Input Resolution
 
@@ -124,7 +124,7 @@ set-state の作成は義務スナップショットと対応表の初期登録�
 
 ### Procedure
 
-`agentdev-workflow-req-define` を権威情報源として req-define を1回だけ実行する。入力は一式 RU の明示列挙である（引数なし全件処理を用いない）。
+`agentdev-workflow-case-define` を権威情報源として req-define を1回だけ実行する。入力は一式 RU の明示列挙である（引数なし全件処理を用いない）。
 
 - req-define 自体の壁打ち・承認境界は req-define 側の所有として維持する。本接続は req-define の壁打ちを保存する接続であり、自動化しない
 - 複数 RU の統合・分割は operation_units 構造で表現する（複数の要件doc を生成しない）
@@ -155,7 +155,7 @@ set-state の作成は義務スナップショットと対応表の初期登録�
 
 ### Purpose
 
-確定した要件doc を明示指定した case-auto 実行へ接続する。case-auto は 1工程1セッション Handoff に従い工程境界ごとにセッションを終了するため、本接続は工程境界ごとの新規セッション再起動を管理する。実行内部の手続き（case-open〜case-close、並列実行制御、再開制御）は `agentdev-workflow-case-auto` が正規の処理主体である。
+確定した要件doc を明示指定した case-auto 実行へ接続する。case-auto は 1工程1セッション Handoff に従い工程境界ごとにセッションを終了するため、本接続は工程境界ごとの新規セッション再起動を管理する。実行内部の手続き（case-open〜case-close、並列実行制御、再開制御）は `agentdev-supervision` が正規の処理主体である。
 
 ### Input Resolution
 

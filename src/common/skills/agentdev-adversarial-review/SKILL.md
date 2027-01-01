@@ -102,7 +102,7 @@ user-decision-required の位置づけ（case-run result enum の第5状態で�
 
 ## See Also
 
-- **agentdev-workflow-req-define**: アーキテクチャ助言の整理（req-define 事前確認）
+- **agentdev-workflow-case-define**: アーキテクチャ助言の整理（req-define 事前確認）
 - **agentdev-quality-gates**: QG-1〜QG-4 品質ゲート基準
 - **agentdev-workflow-inspect-docs**: 証拠付き finding の診断
 - **agentdev-authoring**: 配布成果物のオーサリング基準

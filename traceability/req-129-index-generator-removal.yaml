@@ -4,8 +4,6 @@ implementation:
     - REQ-129-003
   README-INSTALL.md:
     - REQ-129-003
-  docs/designs/commands/case-open/references/script-invocation.md:
-    - REQ-129-005
   docs/designs/integrity/local-verification-gates.md:
     - REQ-129-003
   docs/designs/integrity/rule-ownership.md:

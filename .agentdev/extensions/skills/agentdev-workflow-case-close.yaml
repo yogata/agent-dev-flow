@@ -7,11 +7,6 @@ context:
     paths:
       - "docs/designs/foundations/document-model.md"
     purpose: "REQ/Decision/Design/guides の責務マトリックスと文書間関係の確認（document-model Design）"
-  - id: case-auto-conflict-model
-    when: "case-auto 並行実行時のコンフリクト解消モデル参照時"
-    paths:
-      - "docs/designs/commands/case-auto.md"
-    purpose: "case-auto 連携時のコンフリクト解消手順の確認"
   - id: case-close-spec
     when: "case-close 工程 Design 参照時"
     paths:

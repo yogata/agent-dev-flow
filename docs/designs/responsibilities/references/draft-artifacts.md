@@ -32,7 +32,7 @@ Skill/Command 参照妥当性の検出結果は inspect lifecycle（`.agentdev/b
 
 ### ドラフトファイルフロントマター
 
-`.agentdev/drafts/` 配下の draft file は、以下の frontmatter を基本とする（REQ-008-026）:
+`.agentdev/drafts/` 配下の draft file は、以下の frontmatter を基本とする:
 
 ```yaml
 ---
@@ -43,7 +43,7 @@ created_at: 2026-06-14T19:36:47+09:00
 ---
 ```
 
-frontmatter の基本フィールドは `draft_type`、`topic`、`status`、`created_at` とし、producer、allowed consumers、lifecycle は registry 側で `draft_type` ごとに定義する（REQ-008-026, REQ-008-005）。
+frontmatter の基本フィールドは `draft_type`、`topic`、`status`、`created_at` とし、producer、allowed consumers、lifecycle は registry 側で `draft_type` ごとに定義する（REQ-008-005）。
 
 ### Command 側 draft_type 検証
 

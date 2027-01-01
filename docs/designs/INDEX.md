@@ -84,13 +84,8 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | Design | status | 責務 |
 |------|--------|------|
 | [commands/_template.md](commands/_template.md) | accepted | command Design テンプレート |
-| [commands/req-define.md](commands/req-define.md) | accepted | `/agentdev/req-define`。references/ 配下に要件分析の Design（req-analysis.md） |
-| [commands/case-open.md](commands/case-open.md) | accepted | case-open（内部 lifecycle 段階、case-auto 駆動） |
-| [commands/case-ready.md](commands/case-ready.md) | accepted | case-ready（内部 lifecycle 段階、case-auto 駆動。Definition 受入と実行準備完了への状態遷移） |
-| [commands/case-revise.md](commands/case-revise.md) | accepted | case-revise（内部 lifecycle 例外経路段階、case-auto 駆動。再合意済み Definition 変更の既存 Case 反映） |
-| [commands/case-run.md](commands/case-run.md) | accepted | case-run（内部 lifecycle 段階、case-auto 駆動）。references/ 配下に case-run 外部実行 adapter（case-run-execution-adapter.md）、workflow orchestration（workflow-orchestration.md）の Design |
-| [commands/case-close.md](commands/case-close.md) | accepted | case-close（内部 lifecycle 段階、case-auto 駆動） |
-| [commands/case-auto.md](commands/case-auto.md) | accepted | `/agentdev/case-auto` |
+| [commands/case-run.md](commands/case-run.md) | accepted | case-run（内部 lifecycle 段階）。references/ 配下に case-run 外部実行 adapter（case-run-execution-adapter.md）、workflow orchestration（workflow-orchestration.md）の Design |
+| [commands/case-close.md](commands/case-close.md) | accepted | case-close（内部 lifecycle 段階） |
 | [commands/intake-promote.md](commands/intake-promote.md) | accepted | intake-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に intake pipeline の Design（intake-pipeline.md） |
 | [commands/learning-promote.md](commands/learning-promote.md) | accepted | learning-promote（内部 workflow、backlog-auto 駆動）。references/ 配下に learning capture・learning pipeline の Design（learning-capture.md、learning-pipeline.md） |
 | [commands/inspect-docs.md](commands/inspect-docs.md) | accepted | inspect-docs（内部 workflow、backlog-auto 駆動）。docs 横断診断（doc-diagnostics.md）、REQ 構造診断（req-structure-diagnostics.md）、Command/Skill 診断（skill-structure-diagnostics.md）、処分工程（disposition-stage.md）の Design と診断観点レジストリを含む |

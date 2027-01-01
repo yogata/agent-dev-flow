@@ -206,11 +206,8 @@ const OVERRIDE_PHRASES = [
 // intake-promote / learning-promote / inspect-docs は
 // Phase B で公開コマンドを廃止し backlog-auto の Workflow Skill 連携へ内部化。
 const INTERNAL_LIFECYCLE_COMMANDS = [
-  "case-open",
-  "case-ready",
   "case-run",
   "case-close",
-  "case-revise",
   "intake-promote",
   "learning-promote",
   "inspect-docs",

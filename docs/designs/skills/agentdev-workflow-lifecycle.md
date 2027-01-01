@@ -26,7 +26,7 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 - 工程対応（マクロ: `req-define` による要求合意と `case-auto` による標準実行。マイクロ: `case-auto` が駆動する内部 lifecycle 段階。Definition 構成ごとの段階の対応は SKILL 本体の「経路一覧」を参照し、各段階内の STEP は各 Workflow Skill が所有する）
 - work_type 分類（4値）
 - スケール判定（全 work_type を対象に、SKILL 本体の「スケール判定基準」に従い要件の複雑さと実装スコープシグナルで判定する）
-- 実装スコープシグナル確認（ドラフト内実装詳細セクション検出時の scale: large 昇格判定、REQ-004-018）
+- 実装スコープシグナル確認（ドラフト内実装詳細セクション検出時の scale: large 昇格判定）
 - 前工程からの引き継ぎ判定、停止条件（`agentdev_handoff: true` 検出時）
 - SSoT 遷移
 - ラベル体系

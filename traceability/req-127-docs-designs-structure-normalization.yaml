@@ -1,29 +1,9 @@
 component: req-127-docs-designs-structure-normalization
 implementation:
-  docs/designs/commands/case-auto/references/delegation-fallback.md:
-    - REQ-127-001
-  docs/designs/commands/case-auto/references/finite-execution.md:
-    - REQ-127-001
-  docs/designs/commands/case-auto/references/stage-session-handoff.md:
-    - REQ-127-001
-  docs/designs/commands/case-auto/references/stop-propagation.md:
-    - REQ-127-001
-  docs/designs/commands/case-open/references/adversarial-review-insertion.md:
-    - REQ-127-001
-  docs/designs/commands/case-open/references/definition-package.md:
-    - REQ-127-005
   docs/designs/commands/case-run/references/adversarial-review-insertion.md:
     - REQ-127-005
   docs/designs/commands/case-run/references/execution-contract-consumption.md:
     - REQ-127-005
-  docs/designs/commands/req-define/references/adversarial-review-insertion.md:
-    - REQ-127-001
-  docs/designs/commands/req-define/references/artifact-actions.md:
-    - REQ-127-001
-  docs/designs/commands/req-define/references/current-behavior-details.md:
-    - REQ-127-005
-  docs/designs/commands/req-define/references/review-dispositions-schema.md:
-    - REQ-127-001
   docs/designs/foundations/references/non-normative-disposition.md:
     - REQ-127-001
   docs/designs/integrity/docs-spec-rebuild-integrity.md:

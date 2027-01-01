@@ -228,5 +228,5 @@ QG-3/ QG-4 の fail 判定時にも「修正の所有境界」のとおり、Gat
 ## See Also
 
 - 本スキルの観点別判定基準は Quality Gate 一覧表の各 Gate の reference（qg-1-definition-integrity.md、qg-2-acceptance-criteria-coverage.md、qg-3-implementation-deviation.md、qg-4-final-acceptance.md）
-- **agentdev-workflow-req-define**: 要件分析手法、チェックボックス品質基準（QG-1 の基準）
+- **agentdev-workflow-case-define**: 要件分析手法、チェックボックス品質基準（QG-1 の基準）
 - **agentdev-workflow-lifecycle**: work_type 判定、フェーズ定義、レビュー NG 対応手順（QG-3 結果の消費先）

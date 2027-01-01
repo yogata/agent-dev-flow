@@ -111,7 +111,7 @@ verify-only closure（PR も carrier commit もない Issue 完了）では、�
 
 ### orchestration stage モデルへの復帰と並列委譲の回復
 
-stage 再構成規則の原本は `agentdev-workflow-case-auto` SKILL.md「orchestration stage モデル（STEP-3）」節と「停止と再開（STEP-4/5/6）」節が保持し本節は原本を持たない。再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。対象別 stage 進行度と stage 1 / 2 / 4 の成果物状態の証跡は、当該工程の成果物の durable state（draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表）から再構成する。
+stage 再構成規則の原本は `agentdev-supervision` SKILL.md「基本ループ」節と「停止条件」節が保持し本節は原本を持たない。再開時、現在 stage を永続状態から最も早い未収束 stage として再構成し、全対象収束（fan-in）へ復帰する。実行未試行判定時の再委譲は staggered background fan-out とし、同期実行へ切替えない。対象別 stage 進行度と stage 1 / 2 / 4 の成果物状態の証跡は、当該工程の成果物の durable state（draft / RU の存在、Root Case Issue state、PR の存在と状態、Epic 実行構成表）から再構成する。
 
 ### 委譲起動不能時の事前判定経路と起動後の異常・消失の扱い
 

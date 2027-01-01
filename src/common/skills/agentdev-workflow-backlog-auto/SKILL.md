@@ -105,7 +105,7 @@ HITL（STEP-5）の承認状態は単独では永続状態に記録されない�
 - `agentdev-adversarial-review`: backlog-review の review 呼出（caller integration 共通契約の正規所有者）
 - `agentdev-git-worktree`: ドメイン状態永続化プロシージャ（並列実行安全ステージング、構造化エラー形式）
 - `agentdev-project-extensions`: project extension 読込（5セクション、fail-open。文書7分類モデルは extension 経由で参照）
-- 定型状態確認集約（case-open スキル配下の読取専用の単一実装。実行時パス `.agents/skills/agentdev-workflow-case-open/scripts/src/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
+- 定型状態確認集約（`agentdev-supervision` スキル配下の読取専用の単一実装。実行時パス `.agents/skills/agentdev-supervision/scripts/lib/collect_status_summary.ts`）: git 作業状態・対象ファイル整合・滞留キュー・GitHub 状態の定型確認の機械的集約。本スキルは複製実装を持たない（重複実装禁止）
 
 採用済み成果物の読込、分析、統合・分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール（frontmatter、セクション構成、採番、前工程からの引き継ぎ（upstream handoff）転記）、プロジェクト知識の保存・知識の削除・保留の処置判定、review 候補判断と内部手続きは Capability Skill ではなく、公開知識節「バックログレビュー統合知識（公開知識節）」が所有する。
 
@@ -176,8 +176,8 @@ Intake / Learning / inspect の各昇格系統由来の採用済み成果物は�
 名レベルで参照し、契約詳細を複製しない。
 
 - `agentdev-workflow-inspect-docs`: stage 1 工程（診断工程の実行）と stage 2 の inspect 系統（処分工程の再開委譲。診断工程は読み取りと診断結果の出力に限定する工程、処分工程は STEP model の resume point を持つ）
-- `agentdev-workflow-req-define`: stage 4 工程（要件定義接続。req-define 自体の壁打ち・承認境界を保存する接続であり、壁打ちを自動化しない）
-- `agentdev-workflow-case-auto`: stage 5 工程（実行接続。要件doc 明示指定の単一実行。並列実行制御、依存判断、再開入口は case-auto 側の既存契約の所有であり、本スキルは再定義しない）
+- `agentdev-workflow-case-define`: stage 4 工程（要件定義接続。req-define 自体の壁打ち・承認境界を保存する接続であり、壁打ちを自動化しない）
+- `agentdev-supervision`: stage 5 工程（実行接続。要件doc 明示指定の単一実行。並列実行制御、依存判断、再開入口は case-auto 側の既存契約の所有であり、本スキルは再定義しない）
 
 ## 主要 Capability Skill 連携
 

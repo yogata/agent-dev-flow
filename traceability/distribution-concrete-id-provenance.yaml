@@ -23,13 +23,6 @@ links:
     src/common/skills/agentdev-phase-theme-collaboration/scripts/README.md:
       - docs/requirements/REQ-060.md
       - .agentdev/project/themes.md
-    src/common/skills/agentdev-workflow-case-auto/SKILL.md:
-      - docs/decisions/DEC-008.md
-      - docs/requirements/REQ-096.md
-      - docs/requirements/REQ-108.md
-    src/common/skills/agentdev-workflow-case-open/references/definition-pr-and-idempotency.md:
-      - docs/requirements/REQ-021.md
-      - docs/requirements/REQ-061.md
     src/common/skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md:
       - docs/designs/foundations/responsibility-boundaries.md
       - docs/requirements/REQ-096.md
@@ -46,18 +39,6 @@ links:
       - docs/designs/integrity/rules/IR-059-distribution-reference-boundary.md
       - docs/requirements/REQ-002.md
       - docs/requirements/REQ-032.md
-    src/common/skills/agentdev-workflow-case-open/references/root-case-and-definition-package.md:
-      - docs/decisions/DEC-026.md
-    src/common/skills/agentdev-workflow-case-open/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-030.md
-    src/common/skills/agentdev-workflow-case-revise/references/definition-revision.md:
-      - docs/requirements/REQ-062.md
-    src/common/skills/agentdev-workflow-case-revise/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-062.md
     src/common/skills/agentdev-artifact-validation/scripts/lib/result.ts:
       - docs/designs/skills/agentdev-artifact-validation.md
     src/common/skills/agentdev-artifact-validation/scripts/package.json:
@@ -160,15 +141,6 @@ links:
       - docs/requirements/REQ-015.md
       - docs/requirements/REQ-038.md
       - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-req-define/references/steps-requirement-development.md:
-      - docs/requirements/REQ-096.md
-    src/common/skills/agentdev-workflow-req-define/SKILL.md:
-      - docs/decisions/DEC-076.md
-      - docs/decisions/DEC-011.md
-      - docs/requirements/REQ-002.md
-      - docs/requirements/REQ-005.md
-      - docs/requirements/REQ-008.md
-      - docs/requirements/REQ-027.md
     src/common/skills/agentdev-quality-gates/SKILL.md:
       - docs/requirements/REQ-096.md
     src/common/skills/agentdev-quality-gates/references/qg-1-definition-integrity.md:
@@ -189,9 +161,6 @@ links:
     src/common/commands/agentdev/backlog-auto.md:
       - docs/decisions/DEC-076.md
       - docs/requirements/REQ-041.md
-    src/common/commands/agentdev/req-define.md:
-      - docs/decisions/DEC-076.md
-      - docs/requirements/REQ-008.md
     src/common/skills/agentdev-workflow-lifecycle/SKILL.md:
       - docs/decisions/DEC-011.md
       - docs/requirements/REQ-005.md

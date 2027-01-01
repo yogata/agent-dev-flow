@@ -8,8 +8,6 @@ implementation:
     - REQ-106-016
     - REQ-111-025
     - REQ-111-026
-    - REQ-108-015
-    - REQ-108-016
     - REQ-108-022
     - REQ-108-023
     - REQ-110-007
@@ -22,7 +20,6 @@ implementation:
     - REQ-110-017
     - REQ-110-018
     - REQ-110-019
-    - REQ-004-075
     - REQ-110-020
     - REQ-110-021
     - REQ-110-022

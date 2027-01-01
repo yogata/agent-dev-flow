@@ -42,7 +42,7 @@ REQ 全体ではなく要件行粒度で境界基準、検出観点の影響を�
 | 要件行 | 影響するアーティファクト / スキル / コマンド | 経由 |
 |--------|-------------------------------------|------|
 | REQ-001-067〜069 | document-model.md, `agentdev-workflow-req-define` skill, `agentdev-quality-gates` skill, docs-check command (IR-044 経由), inspect-docs command (REQ-039-003 経由) | IR-044 |
-| REQ-004-031〜033 | `agentdev-workflow-req-define` skill, `agentdev-quality-gates` skill | IR-044 |
+| 〜033 | `agentdev-workflow-req-define` skill, `agentdev-quality-gates` skill | IR-044 |
 | REQ-039-003 | req-impact-map.md (本節), `agentdev-workflow-inspect-docs` skill | IR-044 |
 
 ## 再発トリアージ（Recurrence Triage）

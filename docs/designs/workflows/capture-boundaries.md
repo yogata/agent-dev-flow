@@ -88,7 +88,7 @@ v2:ADR-0127（case-auto 構成工程の委譲）と v2:ADR-0137（case-run イ�
 ## 工程別 capture 責務
 
 主ワークフロー構成（case-open / case-ready / case-revise / case-run / case-close / case-auto）の capture 責務、保存先、git 永続化担当を工程別に定義する。
-各工程分散型（選択肢A、REQ-030-011 / REQ-006-105〜108）に従う。
+各工程分散型（選択肢A / REQ-006-105〜108）に従う。
 
 ### 工程別 capture 責務表
 
@@ -167,5 +167,5 @@ req-define の明示入力としてルーティングする（backlog-review 経
 - 各 command Design（`docs/designs/commands/`）
 - `agentdev-workflow-case-run` skill（capture 境界の詳細）
 - `agentdev-workflow-learning-promote` skill、`agentdev-workflow-intake-promote` skill（capture 成果物の生成委譲先）
-- REQ-006（Case実行オーケストレーション / Epic、Wave、各工程分散型 capture 責務 REQ-030-011/105〜108）
+- REQ-006（Case実行オーケストレーション / Epic、Wave、各工程分散型 capture 責務 /105〜108）
 - REQ-037（REQ 再構成 intake）

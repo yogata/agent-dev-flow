@@ -34,7 +34,7 @@ updated: 2026-11-18
 ## 1. work_type 分類の存在理由
 
 work_type は変更の性質を表し、実行経路を直接決定する責務を持たない。
-実行経路の派生元の一次表現は Definition 構成（artifact_actions の有無等）であり、work_type と scale は Definition 構成決定の入力情報である（REQ-001-053、REQ-001-054、REQ-005-005、REQ-005-006、REQ-034-003、REQ-008-046）。
+実行経路の派生元の一次表現は Definition 構成（artifact_actions の有無等）であり、work_type と scale は Definition 構成決定の入力情報である（REQ-001-053、REQ-001-054、REQ-005-005、REQ-005-006）。
 
 **bugfix** は既存機能の不具合修正であり、多くの場合新しい REQ の作成を不要とする。
 バグ修正は観察可能な事実（再現手順、期待動作、実際動作）に基づいて完結するため、壁打ちによる要件形成が不要である。
@@ -50,7 +50,7 @@ work_type は変更の性質を表し、実行経路を直接決定する責務�
 ### 実行経路の導出（Definition 構成一次）
 
 実行経路の一次表現は Definition 構成（artifact_actions の有無等）である。
-workflow_route（direct_case 等）は導出結果ラベルであり、work_type 固定分類ではない（REQ-005-006、REQ-034-003、REQ-008-046）。
+workflow_route（direct_case 等）は導出結果ラベルであり、work_type 固定分類ではない（REQ-005-006）。
 
 | Definition 構成（artifact_actions の有無等） | 典型的な work_type / scale | 導出結果ラベル | 実行の特徴 |
 |---|---|---|---|

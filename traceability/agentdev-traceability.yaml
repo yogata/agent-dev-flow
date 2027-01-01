@@ -21,7 +21,6 @@ implementation:
     - REQ-132-001
   src/common/skills/agentdev-traceability/references/sidecar-and-policy.md:
     - REQ-012-058
-    - REQ-030-024
     - REQ-130-004
     - REQ-132-001
   src/common/skills/agentdev-traceability/scripts/lib/check.ts:

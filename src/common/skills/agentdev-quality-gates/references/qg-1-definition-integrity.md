@@ -16,7 +16,7 @@
 ### 1. REQ/ Design 分類
 
 各要件行候補が「変更後仕様（REQ/Design 相当）」か「反映作業（コマンド実行、ファイル移動等）」か正しく分類されているか。
-詳細な分類基準は `agentdev-workflow-req-define` の公開知識節「要件分析の公開知識節」を参照。
+詳細な分類基準は `agentdev-workflow-case-define` の「2 つの実行モード」節を参照。
 
 - **fail**: REQ にすべき内容が反映作業として扱われている、またはその逆。
 - **warn**: 分類は妥当だが境界が曖昧な候補がある。
@@ -32,7 +32,7 @@ Decision 候補が REQ/Design 相当でないか（Decision禁止ゲート）。
 ### 3. チェックボックス測可能性
 
 要件doc のチェックボックスが測定可能（measurable）かつ一意（unambiguous）か。
-基準は `agentdev-workflow-req-define` の公開知識節「要件分析の公開知識節」の品質基準に従う。
+基準は `agentdev-workflow-case-define` の「不変条件・停止条件」節に従う。
 
 - **fail**: チェックボックスが測定不能（例: 「適切に処理する」等の主観表現のみ）。
 - **warn**: 測定可能だが粒度が粗い、または複数の意味を含む。
@@ -54,7 +54,7 @@ Design候補セクション（`## Design候補`）は補助（任意）セクシ
 ### 6. REQ/Design 配置判定
 
 要件行候補が REQ に記述すべき外部契約、状態要件であるか、Design、rule catalog、command reference 等に配置すべき詳細、内部パラメータであるかを判定する。
-判定基準は `agentdev-workflow-req-define` の REQ/Design 境界判定基準に従う。
+判定基準は `agentdev-workflow-case-define` の REQ/Design 境界判定基準に従う。
 
 - **fail**: REQ に記述すべき外部契約、状態要件（公開 command 名、ドメイン状態の位置づけ、接続契約、安全境界等）が Design 等にしか配置されていない。または Design 等に配置すべき詳細、内部パラメータ（schema field、enum 値一覧、判定表、内部アルゴリズム等）が REQ 要件行を専有している。
 - **warn**: 安定契約例外の適用境界が曖昧な候補がある。REQ/Design 両方に要約と詳細を分割すべき候補が未整理。
@@ -127,5 +127,5 @@ SPLIT 要否の判断は担当エージェントの自律的意味評価で行�
 ## See Also
 
 - SKILL.md（全 Gate 共通契約）
-- **agentdev-workflow-req-define**: チェックボックス品質基準、REQ/Design 分類基準
+- **agentdev-workflow-case-define**: チェックボックス品質基準、REQ/Design 分類基準
 - **agentdev-decision-file-manager**: Decision 判定基準

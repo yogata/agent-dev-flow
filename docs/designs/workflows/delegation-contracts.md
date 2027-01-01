@@ -9,8 +9,8 @@ updated: "2026-12-02"
 <!-- ADF-COVERS(implementation): REQ-011-011, REQ-011-012, REQ-011-017 -->
 <!-- ADF-COVERS(implementation): REQ-017-020 -->
 <!-- ADF-COVERS(implementation): REQ-048-007, REQ-048-014 -->
-<!-- ADF-COVERS(design): REQ-003-030, REQ-003-031 -->
-<!-- ADF-COVERS(design): REQ-125-001, REQ-125-003, REQ-125-008, REQ-125-009, REQ-125-010 -->
+<!-- ADF-COVERS(design): REQ-003-030 -->
+<!-- ADF-COVERS(design): REQ-125-001, REQ-125-008, REQ-125-010 -->
 <!-- ADF-COVERS(implementation): REQ-128-002, REQ-128-003, REQ-128-004, REQ-128-005 -->
 
 # サブエージェント委譲契約
@@ -111,7 +111,7 @@ case-auto の MUST NOT DO は Design / REQ / Decision の実質的な内容編�
 | 既存 Design frontmatter `updated` 日付更新 | 許可（lifecycle メタデータ） |
 | `.agentdev/drafts/**` の status 更新 | 許可（ハンドオフ状態管理） |
 
-req-define の委譲契約は実行主体分類表を含む（REQ-003-007）。本分類軸は v2:ADR-0107 の成果物種別と直交する。本表の正規所有者は本節であり、類似表を他 Design へ重複新設しない。
+req-define の委譲契約は実行主体分類表を含む。本分類軸は v2:ADR-0107 の成果物種別と直交する。本表の正規所有者は本節であり、類似表を他 Design へ重複新設しない。
 
 | 分類 | 意味 | 例 |
 |---|---|---|

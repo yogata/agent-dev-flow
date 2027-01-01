@@ -13,7 +13,7 @@ updated: "2026-12-27"
 
 case-close の機械工程（mergeable ポーリング、squash merge 前後のローカル状態検査、Epic 実行構成表の解析と状態更新、完了条件チェックボックス評価の機械的抽出、full integrity suite の起動と結果集約、契約状態記録・未追跡残存検査、終了判定記録（`.agentdev/close-acceptance/`）の書出し・無効化と終了後回収、worktree/branch クリーンアップ）は、工程別 script 1 回の呼び出しに束ねる。GitHub I/O（pr_merge、issue_close、Issue 本文更新）は Custom Tool agentdev_gh の境界を維持する。
 
-- 共通の入力 JSON・報告 JSON・終了コード、品質ゲート配置、共有 lib の利用、意味判断責務は [case-open の script 呼び出し契約](../../case-open/references/script-invocation.md)に従う。本節は case-close 固有の機械工程と受入評価の接続を定める。
+- 共通の入力 JSON・報告 JSON・終了コード、品質ゲート配置、共有 lib の利用、意味判断責務は case-open の script 呼び出し契約に従う。本節は case-close 固有の機械工程と受入評価の接続を定める。
 - post-merge の worktree/branch クリーンアップは、main working tree 構成（worktreeRoot == repoRoot・Epic 最終close等）では worktree とその checkout ブランチが削除対象外（REQ-118-005）であるため適用対象外として pass を記録し、worktree remove と branch 残存検知を実行しない。cleanup.removeWorktree: false 指定時も worktree 削除を発行しない。通常 worktree 構成は従来どおり削除と残存検知を行い、残存時の要判断警告を維持する。終了判定が参照する branchGone は main working tree 構成では null（前提としない）とし、通常 worktree 構成ではブランチ残存検知の結果を保持する。呼出側は残存時の要判断警告を確認し、ブランチ削除が意図した状態かを判断してから終了操作へ進む。明示指定された removeBranch の削除失敗はいずれの構成でも回収失敗として扱う
 - 報告 JSON にはマージ・検証・クリーンアップの各結果、差分、警告、提案するコメント本文を含める
 - workflow skill 参照文面は script 呼び出しと報告 JSON 解釈へ置き換えて短縮する

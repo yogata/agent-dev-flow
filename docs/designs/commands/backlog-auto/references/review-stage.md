@@ -24,8 +24,8 @@ backlog-review が扱うのは backlog 自体の処置（RU 化、docs/knowledge
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/009）
 
 - **HITL は「判断の確定」に限定**（REQ-003-003）: 統合、分割判定承認が主要な HITL 対象。
-- **矛盾なしの場合の単一承認**（REQ-003-009）: 矛盾が検出されない場合、統合、分割判定承認を RU 生成承認としても扱い、単一承認で処理する。追加の HITL は不要。
-- **矛盾検出時の追加判断**（REQ-003-009）: 矛盾が検出された場合のみ、ユーザーに追加判断を求める（矛盾する artifact を RU 化せず確認、矛盾しない artifact は通常通り RU 化）。
+- **矛盾なしの場合の単一承認**: 矛盾が検出されない場合、統合、分割判定承認を RU 生成承認としても扱い、単一承認で処理する。追加の HITL は不要。
+- **矛盾検出時の追加判断**: 矛盾が検出された場合のみ、ユーザーに追加判断を求める（矛盾する artifact を RU 化せず確認、矛盾しない artifact は通常通り RU 化）。
 - **承認後の自動実行**（REQ-003-004）: 承認確定後の RU 生成、採用済み成果物削除、commit/push は自動実行する。
 - **破壊的変更の明示承認維持**（REQ-003-005）: 矛盾解消、要件仕様スコープ変更、大量成果物削除等の破壊的操作は明示承認を維持する。
 
@@ -43,7 +43,7 @@ backlog-review が扱うのは backlog 自体の処置（RU 化、docs/knowledge
 
 ## 副作用
 
-- git commit/push: `.agentdev/` 配下（明示パスステージング。並行 Case git 規律は REQ-030-017）
+- git commit/push: `.agentdev/` 配下（明示パスステージング。並行 Case git 規律は ）
 - 実行前同期: `git pull --ff-only`
 - docs/knowledge/ 知識文書保存: learning 由来の分類結果が docs/knowledge/ への知識文書保存（REQ-056、REQ-039-006）に振り分けられた場合、利用者承認を経て docs/knowledge/ へ直接書き込む。docs/knowledge/ は git 管理対象（ドメイン状態の永続化対象）であり、当該書き込みは git 永続化対象の副作用である
 - REQ ファイル保存: 行わない（Definition 保存内部責務（case-ready / case-revise）の責務）
@@ -58,7 +58,7 @@ backlog-review が扱うのは backlog 自体の処置（RU 化、docs/knowledge
 - 成果物検出（引数有無切り替え（引数あり: 指定ファイルのみ / 引数なし: `promoted/` 全件））
 - 成果物読込、分析 + 暫定分類付与（`agentdev-workflow-backlog-auto` 参照）。暫定分類は `docs/designs/foundations/document-model.md` の文書7分類モデルを参照して付与し、RU frontmatter `tentative_classification` に記録する（暫定分類契約は REQ-008）。`tentative_classification` の許容値、7値以外入力時、フィールド欠落時の取り扱いは REQ-008 および後述「tentative_classification フィールド仕様」に定める。暫定分類は後続 `/agentdev/req-define` で最終確定される候補であり、本 workflow が確定しない
 - 統合分割判定 + depends_on 依存解決 + ユーザー承認（判断の確定、REQ-003-003）（`agentdev-workflow-backlog-auto` 参照）
-- 矛盾検出（矛盾検出時のみ追加判断を求める（REQ-003-009））。矛盾なしの場合、統合、分割判定承認を RU 生成承認として扱い、単一承認で処理する。自動解決しない
+- 矛盾検出（矛盾検出時のみ追加判断を求める）。矛盾なしの場合、統合、分割判定承認を RU 生成承認として扱い、単一承認で処理する。自動解決しない
 - RU 生成（採用済み成果物の単純コピー（パススルー）は禁止（REQ-008））
 - 成果物削除（RU 生成失敗成果物は削除しない）
 - Git 永続化
@@ -142,7 +142,7 @@ tentative_classification（v2:REQ-0155-003 の7値）は文書種別の暫定分
 
 ### 暫定扱いの明記
 
-backlog-review が付与する tentative_classification および分類根拠は暫定（tentative）扱いであり、req-define が最終確定する（REQ-004-010）。
+backlog-review が付与する tentative_classification および分類根拠は暫定（tentative）扱いであり、req-define が最終確定する。
 backlog-review 自体は最終分類を確定しない。
 
 ## tentative_classification フィールド仕様
@@ -175,7 +175,7 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 
 ## 停止状態
 
-- 矛盾検出時の追加判断をユーザーから得られない場合（REQ-003-009。矛盾する artifact の RU 化を保留し、判断を待つ）。
+- 矛盾検出時の追加判断をユーザーから得られない場合（。矛盾する artifact の RU 化を保留し、判断を待つ）。
 - adversarial-review 審議で unresolved な本質的争点またはユーザー判断事項が残る場合（RU 生成、採用済み成果物削除、Git 永続化等の後続不可逆処理へ進まない、REQ-014-009）。
 - RU frontmatter `tentative_classification` へ7値以外の値を付与しようとした場合（RU 生成を停止し、訂正を求める）。
 - 実行前同期（`git pull --ff-only`）失敗時（エラーを報告して停止する）。
@@ -183,7 +183,7 @@ backlog-review は全 RU frontmatter に `tentative_classification` を付与す
 ## See Also
 
 - [intake-promote.md](../../intake-promote.md), [learning-promote.md](../../learning-promote.md), [disposition-stage.md](../../inspect-docs/references/disposition-stage.md)（前段 workflow）
-- [req-define.md](../../req-define.md)（後続コマンド（RU を入力として要件定義））
+- req-define.md（後続コマンド（RU を入力として要件定義））
 - `agentdev-workflow-backlog-auto` skill（workflow 実装本体）
 - `backlog-integration` Design（分析基準、統合分割判定、depends_on 依存解決、矛盾検出、RU 生成ルール）
 - REQ-008（RU lifecycle）
@@ -231,7 +231,7 @@ review 挿入境界は既存処理段階を追加、削除、並べ替えせず�
 ### 矛盾の扱い（REQ-015-008）
 
 adversarial-review 審議で採用済み成果物間の矛盾が指摘された場合、当該矛盾は backlog-review の既存矛盾検出（agentdev-workflow-backlog-auto 矛盾検出ロジック）へ渡す。
-adversarial-review 自身は矛盾を自動解決せず（REQ-015-008）、矛盾の解決、採用、却下、partial success 扱いは既存矛盾検出と HITL（REQ-003-009）へ委ねる。
+adversarial-review 自身は矛盾を自動解決せず（REQ-015-008）、矛盾の解決、採用、却下、partial success 扱いは既存矛盾検出と HITLへ委ねる。
 review 内で矛盾が発生したことを理由に対象 RU を自動除外、自動承認しない。
 
 ### 戻り先と反映責務

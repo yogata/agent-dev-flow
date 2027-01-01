@@ -4,7 +4,7 @@ status: accepted
 created: 2026-06-21
 updated: 2026-12-23
 ---
-<!-- ADF-COVERS(implementation): REQ-030-001, REQ-049-005 -->
+<!-- ADF-COVERS(implementation): REQ-049-005 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(design): REQ-134-001, REQ-134-005, REQ-134-007 -->
 
@@ -74,9 +74,9 @@ Case Issue 本文から元追跡Issueへの参照形式は、Epic/child 専用�
 - [custom-tool-contracts.md](../responsibilities/custom-tool-contracts.md)（GitHub I/O の Custom Tool 操作契約）
 - [agentdev-workflow-templates.md](agentdev-workflow-templates.md)
 - [agentdev-epic-tracker.md](agentdev-epic-tracker.md)
-- [commands/case-open.md](../commands/case-open.md)
-- [commands/case-ready.md](../commands/case-ready.md)
-- [commands/case-revise.md](../commands/case-revise.md)
+- commands/case-open.md
+- commands/case-ready.md
+- commands/case-revise.md
 - [commands/case-close.md](../commands/case-close.md)
 
 ## v4 責務分類

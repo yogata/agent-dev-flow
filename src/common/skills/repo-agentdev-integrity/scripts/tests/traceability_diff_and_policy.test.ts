@@ -1166,12 +1166,7 @@ describe("relied-diff（依拠版に基づく差分・変更影響・増分更�
       expect(second.stdout).toBe(first.stdout);
     });
 
-    it("T6: 後続消費経路の文書接続が存在する（case-revise 引継ぎ項目・工程駆動の能力参照）", () => {
-      const caseRevise = readFileSync("docs/designs/commands/case-revise.md", "utf-8");
-      expect(caseRevise).toContain("relied-diff");
-      expect(caseRevise).toContain("propagationRequired");
-      expect(caseRevise).toContain("unverified");
-      expect(caseRevise).toContain("fullyPropagated");
+    it("T6: 後続消費経路の文書接続が存在する（工程駆動の能力参照）", () => {
       const v51 = readFileSync(
         "docs/designs/workflows/phase-transition-and-coexistence-model.md",
         "utf-8",

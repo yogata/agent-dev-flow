@@ -26,7 +26,7 @@ REQ 操作、Decision 操作、Design 内容推論、accepted 昇格判断、ユ
 | `search-target-area.ts` 呼出契約 | ✓ | |
 | REQ 番号採番、REQ ファイル操作 | | `agentdev-req-file-manager` |
 | Decision 番号採番、Decision ファイル操作 | | `agentdev-decision-file-manager` |
-| Design 内容の新規推論 | | `agentdev-workflow-req-define` |
+| Design 内容の新規推論 | | `agentdev-workflow-case-define` |
 | accepted 昇格判断 | | `case-close` |
 | 共通検証（frontmatter 整合性、エントリ存在、変更範囲） | | `agentdev-artifact-validation` の公開検証契約へ委譲 |
 | docs 横断診断 | | `agentdev-workflow-inspect-docs` |

@@ -91,7 +91,7 @@ REQ-041-017の成立は系統別の起動と活動区間の実観測で確認す
 ## 参照する横断 Design
 
 - [workflows/lifecycle-state-machine.md](../workflows/lifecycle-state-machine.md)（コマンド分類、共通実行契約）
-- [case-auto.md](case-auto.md)（orchestration stage モデル・ドラフト間並列実行モデル）
+- case-auto.md（orchestration stage モデル・ドラフト間並列実行モデル）
 - [workflows/collaboration-loop.md](../workflows/collaboration-loop.md)（継続コラボレーションループ: ループ内位置づけ、RU 生成・合流）
 
 ## 対象外

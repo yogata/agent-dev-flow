@@ -29,7 +29,6 @@ function isNegatedUseMention(line: string, matchEndIndex: number): boolean {
 
 const EXEMPT_PATH_PATTERNS: RegExp[] = [
   /^(?:src\/common|\.opencode)\/skills\/agentdev-issue-management\/references\/issue-operation-safety\.md$/,
-  /^(?:src\/common|\.opencode)\/skills\/agentdev-workflow-case-open\/references\/definition-pr-and-idempotency\.md$/,
 ];
 
 export const ir053: IntegrityRule = {

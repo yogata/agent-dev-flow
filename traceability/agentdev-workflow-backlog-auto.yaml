@@ -31,7 +31,6 @@ implementation:
     - REQ-114-016
     - REQ-114-017
     - REQ-114-018
-    - REQ-125-012
     - REQ-125-016
     - REQ-125-027
     - REQ-125-028
@@ -78,7 +77,6 @@ implementation:
     - REQ-125-001
     - REQ-125-002
     - REQ-125-004
-    - REQ-125-006
     - REQ-125-008
     - REQ-125-013
     - REQ-125-016

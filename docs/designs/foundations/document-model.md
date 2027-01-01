@@ -7,7 +7,7 @@ updated: "2026-12-28"
 <!-- ADF-COVERS(design): REQ-125-011 -->
 <!-- ADF-COVERS(implementation): REQ-001-001, REQ-001-002, REQ-001-003, REQ-001-004, REQ-001-005, REQ-001-006, REQ-001-007, REQ-001-020, REQ-001-035, REQ-001-038, REQ-001-039, REQ-001-040, REQ-056-001 -->
 <!-- ADF-COVERS(implementation): REQ-049-019 -->
-<!-- ADF-COVERS(design): REQ-001-005, REQ-001-006, REQ-034-019 -->
+<!-- ADF-COVERS(design): REQ-001-005, REQ-001-006 -->
 <!-- ADF-COVERS(design): REQ-056-001 -->
 <!-- ADF-COVERS(design): REQ-103-023（REQ-103 の docs 全体整合の設計対応面） -->
 <!-- ADF-COVERS(design): REQ-059-006 -->
@@ -46,7 +46,7 @@ REQ/Decision/Design/Guide/Report の責務マトリックスを定義し、各�
 | Guides | 人間向けナビゲーション層。規範的権限を持たない（REQ-001） | 要件本文、契約本文、REQ/Decision/Design 内容の重複 |
 | Report | 監査、評価、観測、測定等の事実記録。正規配置領域は `docs/reports/`（REQ-001-065）。規範表現を持たず、修正は事実確認に限定。移行結果・リリース証跡の保存先 | 規範要件、必達条件、現在設計の記述、Design 一覧・件数・健全性計測への混入 |
 
-REQ 文書のセクション構成と記述規約は `patterns.md`「REQ セクション構成」「REQ 分類規約」を原本とする。作業手段（移行、削除、改名等）を REQ の要件行に混入させない（REQ-004-049）。
+REQ 文書のセクション構成と記述規約は `patterns.md`「REQ セクション構成」「REQ 分類規約」を原本とする。作業手段（移行、削除、改名等）を REQ の要件行に混入させない。
 
 ### ワークフロー状態管理
 
@@ -98,7 +98,7 @@ Decision 関係モデル（relates-to / supersedes / reaffirms）、粒度管理
 | `.agentdev/drafts/` | 作業用一時領域 | 明示的な作業用ドラフト引き継ぎでのみ使用 |
 
 `.agentdev/drafts/req-draft-*.md`（req_draft）は、req-define が生成する一時的な構造化ハンドオフ成果物である（REQ-008, DEC-003）。
-consumer 境界は producer、direct consumer、orchestration pre-reader、invalid post-case reader の 4 集合で確定し、正規定義は `docs/designs/responsibilities/references/draft-artifacts.md`「req_draft consumer 4 集合」節を SSoT とする（REQ-008-008、REQ-008-036、REQ-034-019）。
+consumer 境界は producer、direct consumer、orchestration pre-reader、invalid post-case reader の 4 集合で確定し、正規定義は `docs/designs/responsibilities/references/draft-artifacts.md`「req_draft consumer 4 集合」節を SSoT とする（REQ-008-008、REQ-008-036）。
 req_draft は soft contract（DEC-003）であり、構造化データ（`# draft-data` fenced YAML block）が正で、case-open 成功後は削除されてよい一時成果物である。標準データモデル・詳細構造・realization_actions の分離（DEC-026）は artifact-contracts.md references/req-draft-output.md「req_draft 出力構造」を参照。
 
 ## 信頼できる情報源の優先順位

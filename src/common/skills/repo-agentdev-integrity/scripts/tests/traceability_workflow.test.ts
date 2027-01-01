@@ -1,4 +1,4 @@
-// ADF-COVERS(verification): REQ-012-044, REQ-012-048, REQ-012-049, REQ-012-052, REQ-021-011, REQ-021-012, REQ-021-013, REQ-021-014, REQ-021-015, REQ-021-016, REQ-021-017, REQ-021-018, REQ-021-019, REQ-021-020, REQ-021-021, REQ-021-022
+// ADF-COVERS(verification): REQ-012-044, REQ-012-048, REQ-012-049, REQ-012-052, REQ-021-013, REQ-021-015, REQ-021-016, REQ-021-017, REQ-021-018, REQ-021-019, REQ-021-020, REQ-021-021, REQ-021-022
 //
 // agentdev-traceability 配布スキルのワークフロー横断の統合検証。
 // 3能力（coverage、impact、check）の統合動作（派生 Graph 非依存・旧公開API非依存・
@@ -291,23 +291,17 @@ describe("ワークフロー統合の切替検証", () => {
    * req-save / design-save 系（Design、Workflow Skill、extension）は Issue #2810（DEC-029）で廃止済みのため検査対象から除去した。
    * REQ-021-012/013/020 の割り当て先再設定は REQ-021 側の更新（後続工程）で対応する。 */
   const SWITCH_TARGET_FILES: readonly string[] = [
-    "docs/designs/commands/req-define.md",
-    "docs/designs/commands/case-open.md",
     "docs/designs/commands/case-run.md",
     "docs/designs/commands/case-close.md",
     "docs/designs/commands/inspect-docs.md",
     "docs/designs/commands/backlog-auto/references/review-stage.md",
     "docs/designs/commands/inspect-docs/references/doc-diagnostics.md",
     "docs/designs/skills/agentdev-adversarial-review.md",
-    "src/common/skills/agentdev-workflow-req-define/SKILL.md",
-    "src/common/skills/agentdev-workflow-case-open/SKILL.md",
     "src/common/skills/agentdev-workflow-case-run/SKILL.md",
     "src/common/skills/agentdev-workflow-case-close/SKILL.md",
     "src/common/skills/agentdev-workflow-inspect-docs/SKILL.md",
     "src/common/skills/agentdev-workflow-backlog-auto/SKILL.md",
     "src/common/skills/agentdev-adversarial-review/SKILL.md",
-    ".agentdev/extensions/skills/agentdev-workflow-req-define.yaml",
-    ".agentdev/extensions/skills/agentdev-workflow-case-open.yaml",
     ".agentdev/extensions/skills/agentdev-workflow-case-run.yaml",
     ".agentdev/extensions/skills/agentdev-workflow-case-close.yaml",
   ];
@@ -386,24 +380,6 @@ describe("ワークフロー統合の切替検証", () => {
     }
     const phraseChecks: ReadonlyArray<{ req: string; file: string; phrases: readonly string[] }> = [
       {
-        req: "REQ-021-011",
-        file: "docs/designs/commands/req-define.md",
-        phrases: [
-          "impact を変更影響候補の確認に利用できる",
-          "impact の空結果を「影響なし」の根拠としない",
-          "推測して正規情報として保存しない",
-          "対象範囲を確定しない",
-        ],
-      },
-      {
-        req: "REQ-021-014",
-        file: "docs/designs/commands/case-open.md",
-        phrases: [
-          "対象要件と実行契約を Issue へ引き継ぐ",
-          "対象範囲を再決定しない",
-        ],
-      },
-      {
         req: "REQ-021-015",
         file: "docs/designs/commands/case-run.md",
         phrases: [
@@ -460,11 +436,6 @@ describe("ワークフロー統合の切替検証", () => {
       },
       {
         req: "REQ-021-022",
-        file: "docs/designs/commands/req-define.md",
-        phrases: ["トレーサビリティ機能側の異常を区別する"],
-      },
-      {
-        req: "REQ-021-022",
         file: "docs/designs/commands/case-run.md",
         phrases: ["トレーサビリティ機能側の異常を区別する"],
       },
@@ -486,19 +457,10 @@ describe("ワークフロー統合の切替検証", () => {
 
   describe("extension rule の切替", () => {
     it.each([
-      ".agentdev/extensions/skills/agentdev-workflow-req-define.yaml",
       ".agentdev/extensions/skills/agentdev-workflow-case-run.yaml",
       ".agentdev/extensions/skills/agentdev-workflow-case-close.yaml",
     ])("traceability を利用する工程の extension rule が agentdev-traceability を指す: %s", (rel) => {
       expect(read(rel).includes("skill: agentdev-traceability")).toBe(true);
-    });
-
-    it.each([
-      ".agentdev/extensions/skills/agentdev-workflow-case-ready.yaml",
-      ".agentdev/extensions/skills/agentdev-workflow-case-open.yaml",
-    ])("traceability を利用しない工程の extension が traceability rule を持たない: %s", (rel) => {
-      // 本テストの判定対象は traceability 委譲 rule の不在とする
-      expect(read(rel).includes("skill: agentdev-traceability")).toBe(false);
     });
   });
 
@@ -506,9 +468,6 @@ describe("ワークフロー統合の切替検証", () => {
     const WORKFLOW_BODY_ROOTS: readonly string[] = [
       "src/common/skills/agentdev-workflow-case-run",
       "src/common/skills/agentdev-workflow-case-close",
-      "src/common/skills/agentdev-workflow-case-ready",
-      "src/common/skills/agentdev-workflow-case-open",
-      "src/common/skills/agentdev-workflow-req-define",
     ];
     const LEGACY_BODY_PATTERNS: readonly RegExp[] = [
       /検証対応要否/,

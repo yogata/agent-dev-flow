@@ -21,7 +21,6 @@ updated: "2026-12-24"
 <!-- ADF-COVERS(design): REQ-032-029 -->
 <!-- ADF-COVERS(design): REQ-032-031, REQ-032-032, REQ-032-033, REQ-032-034, REQ-032-035, REQ-032-036, REQ-032-037, REQ-032-038, REQ-032-039 -->
 <!-- ADF-COVERS(design): REQ-032-040, REQ-032-041（QG-4 file-level split 標準化と bun 版更新時再検証の実行構成設計） -->
-<!-- ADF-COVERS(design): REQ-030-032 -->
 <!-- ADF-COVERS(design): REQ-032-047, REQ-032-048（QG-4 最終受け入れの検証義務に基づく試験範囲選択と最終受け入れ判定の design 実体） -->
 <!-- ADF-COVERS(design): REQ-032-049（統合・クローズ工程の実作業委譲と判断主体保持） -->
 <!-- ADF-COVERS(design): REQ-032-050（一時ファイルの残存確認と回収の対象の削除、削除できなかったものの未処理事項としての一覧報告） -->
@@ -87,7 +86,7 @@ case-close は統合・クローズ工程の読取・検証の実作業（PR 差
 ## 副作用
 
 - GitHub API: squash merge（Custom Tool `agentdev_gh` の pr_merge。一時的失敗への上限付き再試行は Custom Tool のコードが担い、契約は Custom Tool 操作契約 Design が所有）、Issue クローズ（Custom Tool `agentdev_gh` の issue_close、reason: completed）、Issue 本文更新（Custom Tool `agentdev_gh` の issue_update、VERIFY 付き）、mergeable UNKNOWN のポーリング（squash merge 前。間隔 10 秒・最大 30 回。値は本 Design が所有し、機械工程の Script の入力と既定値が強制する。REQ-032-012）
-- git 操作: `git pull --ff-only`、`git fetch origin main:main`（非 main ブランチ占有時の代替同期、REQ-032-013）、`git add` / `git commit` / `git push`（`.agentdev/` 配下、明示パスステージング。並行 Case git 規律は REQ-030-017）
+- git 操作: `git pull --ff-only`、`git fetch origin main:main`（非 main ブランチ占有時の代替同期、REQ-032-013）、`git add` / `git commit` / `git push`（`.agentdev/` 配下、明示パスステージング。並行 Case git 規律は ）
 - worktree / ローカルブランチ削除: `agentdev-git-worktree` 手順に従う。リモートブランチ削除は GitHub の deleteBranchOnMerge 自動削除に委譲し case-close は実行しない（REQ-032-029、REQ-009-052）
 - capture 回収: PR 本文から intake / learning を分離回収し `.agentdev/backlog/intake/inbox/`、`.agentdev/backlog/learning/inbox/` へ保存
 - deviation capture（自工程）: case-close 実行中に実観測した deviation を agentdev-workflow-learning-promote skill または
@@ -125,7 +124,7 @@ worktree を削除する前に、未追跡ファイルだけを対象とする c
 ### Epic Wave クローズ（REQ-032-015〜022）
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
-並列実行制御と委譲起動は case-auto の [並列 orchestration](case-auto/references/parallel-orchestration.md) を参照する。
+並列実行制御と委譲起動は case-auto の 並列 orchestration を参照する。
 ### Epic Issue 完了条件チェックボックス最終評価・更新
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
@@ -192,7 +191,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 - 学び有無のユーザー確認（エージェント自律）
 - intake と learning の混合単一成果物
 - 今回の完了条件未対応事項の intake への逃がし
-- 共有作業ツリーでの `git checkout .`（REQ-030-017。他セッション変更の無差別破壊）
+- 共有作業ツリーでの `git checkout .`（。他セッション変更の無差別破壊）
 - 完了条件チェックボックス評価の他段階委譲（case-close 専任責務、`POL-completion-checkbox-single-writer`）
 - Design status 昇格の他段階委譲（case-close 責務、Definition 保存 / Design 保存内部責務は accepted を付与しない）
 - Epic Issue 本文実行構成表の子状態更新の他段階書き込み（case-close 単一書き手、`POL-epic-tracking-single-writer`）
@@ -237,7 +236,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 ## See Also
 
 - [case-run.md](case-run.md)（前段階）
-- [case-auto.md](case-auto.md)（自走モード）
+- case-auto.md（自走モード）
 - `agentdev-workflow-case-close` skill（workflow 実装本体（単一 Issue クローズ、Epic Wave クローズ））
 - `agentdev-quality-gates` skill（QG-4）
 - `agentdev-git-worktree` skill（worktree、ブランチ削除）

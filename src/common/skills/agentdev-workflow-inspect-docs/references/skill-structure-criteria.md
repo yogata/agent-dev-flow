@@ -99,7 +99,7 @@ Command→Skill 参照妥当性診断で、文書内で言及される実行主�
 | command を skill と呼ぶ | 実行 command を skill と記述、`load_skills` に command 名を指定 | execution-subject-misclassification |
 | harness を skill と呼ぶ | 外部実行基盤を skill と記述 | execution-subject-misclassification |
 | subagent を skill と呼ぶ | 実行担当サブエージェントを skill と記述 | execution-subject-misclassification |
-| skill を command と呼ぶ | `agentdev-workflow-req-define` を `/agentdev/req-define` と記述 | execution-subject-misclassification |
+| skill を command と呼ぶ | `agentdev-workflow-case-define` を `/agentdev/req-define` と記述 | execution-subject-misclassification |
 | skill を subagent と呼ぶ | `agentdev-workflow-case-run` を subagent_type に指定 | execution-subject-misclassification |
 
 ### 診断手順

@@ -52,13 +52,9 @@ implementation:
     - REQ-018-008
     - REQ-118-010
   src/common/skills/agentdev-workflow-case-close/scripts/src/close_mechanical_steps.ts:
-    - REQ-029-014
-    - REQ-029-015
     - REQ-129-003
-    - REQ-030-032
     - REQ-133-005
     - REQ-009-053
-    - REQ-029-015
     - REQ-032-019
     - REQ-007-011
     - REQ-032-027
@@ -87,7 +83,6 @@ implementation:
     - REQ-032-050
     - REQ-125-001
     - REQ-125-004
-    - REQ-125-006
     - REQ-125-010
     - REQ-032-049
     - REQ-125-018
@@ -125,12 +120,8 @@ verification:
     - REQ-118-007
   src/common/skills/agentdev-workflow-case-close/scripts/tests/close-validate-input.test.ts:
     - REQ-009-053
-    - REQ-030-032
     - REQ-126-006
   src/common/skills/agentdev-workflow-case-close/scripts/tests/close_mechanical_steps.test.ts:
-    - REQ-029-014
-    - REQ-029-015
-    - REQ-030-032
     - REQ-032-019
     - REQ-007-011
     - REQ-032-027

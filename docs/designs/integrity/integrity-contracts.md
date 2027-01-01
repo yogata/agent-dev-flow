@@ -77,7 +77,7 @@ updated: 2026-12-03
 | AbolishedSkillReference | 廃止済み skill への参照検知 |
 | CommandLocalTemplate | command-local template 存在、整合性検査 |
 | SkillSpecDependency | 実行時スキルから docs/designs/ への直接依存検出 |
-| RetiredAdrCitation | 廃止 ADR への現行根拠引用検出（REQ-001-048, heuristic/observation） |
+| RetiredAdrCitation | 廃止 ADR への現行根拠引用検出（heuristic/observation） |
 | ReqSpecBoundary | 現行 REQ 要件行への Design 詳細混入検出（REQ-001-067、REQ-001-068。IR-044 としてカタログ定義。REQ-001-068 安定契約例外は対象外） |
 
 ## レポート形式（Report Format）
@@ -178,7 +178,7 @@ files_checked が空の場合は検証モード（--files / --base-ref）問わ�
 - `backlog-review` も検査対象外アーティファクトを変更せず、許可された `.agentdev/` 配下の出力のみを行う
 - 変更が検出された場合は warning として報告
 
-## 3層検出構造の責務分担（REQ-010-008, REQ-003-008）
+## 3層検出構造の責務分担（REQ-010-008）
 
 整合性検出は以下の3層構造で責務分担する:
 

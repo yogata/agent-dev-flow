@@ -23,7 +23,7 @@ updated: "2026-12-24"
 
 交差検出時はエラーではなく競合リスク情報として警告を投入者（case-auto 配下では親判断解決）へ提示し、調整決定（マージ順序・所有正当）を調整記録として実行記録へ残し、case-close の Level 1 rebase 担当契約へ引き継ぐ。単独実行（兄弟 Issue なし）の場合は発動条件不成立としてスキップする。兄弟 branch の状態が取得不能な場合は検査省略とせず取得不能として報告する（検出不能は交差なしを意味しない）。
 
-宣言ベースの Wave 重複前置検出（case-ready Design「構成判断基準・Wave 構成ルール・重複前置検出契約」節、REQ-061-019・REQ-035-012）とは補完関係にあり置換しない。交差未検出であっても宣言ベース前置検出の結果を無効化しない。
+宣言ベースの Wave 重複前置検出（case-ready Design「構成判断基準・Wave 構成ルール・重複前置検出契約」節・）とは補完関係にあり置換しない。交差未検出であっても宣言ベース前置検出の結果を無効化しない。
 
 #### 配布物変更時の commit 前3検査工程
 
@@ -76,7 +76,7 @@ targeted docs guard（PR 単位の targeted 検査）は維持する。
 
 ### 単一 Issue 実行と Wave orchestration の境界
 
-case-run の単一 Issue 実行と Wave orchestration の責務境界は [workflow-orchestration.md](workflow-orchestration.md) および [case-auto の並列 orchestration](../../case-auto/references/parallel-orchestration.md) を参照する（REQ-031-015、REQ-031-027、REQ-034-043、DEC-075）。
+case-run の単一 Issue 実行と Wave orchestration の責務境界は [workflow-orchestration.md](workflow-orchestration.md) および case-auto の並列 orchestration を参照する（REQ-031-015、REQ-031-027、DEC-075）。
 
 ### 提出フェーズ
 

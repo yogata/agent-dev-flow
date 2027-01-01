@@ -1,4 +1,4 @@
-// ADF-COVERS(verification): REQ-021-023, REQ-021-024, REQ-021-025
+// ADF-COVERS(verification): REQ-021-025
 //
 // 検証スコープポリシーと段階制ゲート（REQ-021-023〜025 工程契約面）の
 // fixture 検証。agentdev-traceability 配布スキルの解析コア
@@ -327,10 +327,6 @@ describe("段階ゲートの工程契約宣言（Design 文書）", () => {
   it.each([
     // req-save 系（SKILL、references、Design）は Issue #2810（DEC-029）で廃止済みのため検査対象から除去した。
     // Definition 保存工程の割り当て先は REQ-021 側の更新（後続工程）で対応する。
-    {
-      file: "docs/designs/commands/case-open.md",
-      phrases: [implDeclComment("REQ-021-014, REQ-021-024")],
-    },
     {
       file: "docs/designs/commands/case-close.md",
       // Wave-4（REQ-122-012）で case-close Design の references/ 分割対応をこの宣言へ追加した。

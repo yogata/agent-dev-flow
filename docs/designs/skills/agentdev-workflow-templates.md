@@ -162,7 +162,7 @@ references セクションに列挙された backlog 系テンプレート2フ�
 
 - [agentdev-workflow-lifecycle.md](agentdev-workflow-lifecycle.md)
 - [agentdev-issue-management.md](agentdev-issue-management.md)
-- [commands/case-open.md](../commands/case-open.md)
+- commands/case-open.md
 - [commands/case-close.md](../commands/case-close.md)
 
 ## 実行識別情報・検証差分のテンプレートセクション形式

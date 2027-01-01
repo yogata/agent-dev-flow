@@ -26,7 +26,6 @@ implementation:
     - REQ-101-014
     - REQ-108-001
     - REQ-108-013
-    - REQ-108-014
     - REQ-108-017
     - REQ-108-018
     - REQ-108-019
@@ -44,7 +43,6 @@ implementation:
     - REQ-118-008
     - REQ-125-001
     - REQ-125-004
-    - REQ-125-006
     - REQ-125-013
     - REQ-125-016
     - REQ-017-021
@@ -59,8 +57,6 @@ implementation:
     - REQ-130-003
     - REQ-130-004
     - REQ-017-022
-    - REQ-017-023
-    - REQ-017-024
     - REQ-031-027
     - REQ-031-028
     - REQ-031-029
@@ -71,8 +67,6 @@ implementation:
     - REQ-101-014
     - REQ-031-035
     - REQ-108-013
-    - REQ-061-034
-    - REQ-125-012
     - REQ-125-013
     - REQ-125-016
     - REQ-134-007
@@ -86,7 +80,6 @@ implementation:
     - REQ-007-015
     - REQ-017-019
     - REQ-017-020
-    - REQ-030-017
     - REQ-031-032
     - REQ-031-033
     - REQ-031-036
@@ -96,7 +89,6 @@ implementation:
     - REQ-118-005
     - REQ-118-008
     - REQ-125-001
-    - REQ-125-003
     - REQ-125-008
     - REQ-125-023
     - REQ-125-024
@@ -136,7 +128,6 @@ verification:
     - REQ-003-030
   src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md:
     - REQ-060-007
-    - REQ-061-034
     - REQ-134-007
     - REQ-031-037
   docs/reports/req-118-migration-residue-verification.md:

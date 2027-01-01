@@ -7,7 +7,6 @@ updated: 2026-12-28
 <!-- ADF-COVERS(implementation): REQ-001-033, REQ-127-001 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
 <!-- ADF-COVERS(implementation): REQ-002-009, REQ-002-010, REQ-002-012 -->
-<!-- ADF-COVERS(implementation): REQ-034-007 -->
 <!-- ADF-COVERS(design): REQ-032-029, REQ-009-052 -->
 
 # システム仕様
@@ -35,11 +34,11 @@ case 系内部 lifecycle は、case-auto orchestration が駆動する5段階と
 
 | 段階 | 責務 | 正規 Design |
 |---|---|---|
-| case-open | 要件doc（draft-data）から Root Case Issue と Definition Package を確立（execution contract、Epic 構成判定を含む） | [commands/case-open.md](../commands/case-open.md) |
-| case-ready | 設計PR 受入、Decision 受理、execution contract と実行構造（Standard/Epic 構成）の確定、ready 遷移 | [commands/case-ready.md](../commands/case-ready.md) |
+| case-open | 要件doc（draft-data）から Root Case Issue と Definition Package を確立（execution contract、Epic 構成判定を含む） | commands/case-open.md |
+| case-ready | 設計PR 受入、Decision 受理、execution contract と実行構造（Standard/Epic 構成）の確定、ready 遷移 | commands/case-ready.md |
 | case-run | 単一 Issue 実行の収斂（実行担当サブエージェントへの委譲1件、result 4状態処理、前置/最終 gate） | [commands/case-run.md](../commands/case-run.md) |
 | case-close | PR merge と完了判定（QG-4）、docs 検証、Design 確定、Capture 回収、Epic Wave クローズ | [commands/case-close.md](../commands/case-close.md) |
-| case-revise（例外経路） | 再合意済み Definition 変更の受入確認と設計修正PR、case-ready への引き継ぎ | [commands/case-revise.md](../commands/case-revise.md) |
+| case-revise（例外経路） | 再合意済み Definition 変更の受入確認と設計修正PR、case-ready への引き継ぎ | commands/case-revise.md |
 
 backlog 系は stage 構成（stage 1 inspect-docs / stage 2 昇格3系統 / stage 3 backlog-review）を [skills/agentdev-workflow-backlog-auto.md](../skills/agentdev-workflow-backlog-auto.md) が、昇格3系統の各 workflow 本体を intake-promote・learning-promote・inspect-promote の各 Design（[commands/](../commands/) 配下）が正規所有する。
 
@@ -51,13 +50,13 @@ AgentDevFlow（`/agentdev/*` コマンド体系）は req/case、intake、learni
 
 | コマンド/スキル | 系統 | 主入力 | 主出力 | 詳細 |
 |---|---|---|---|---|
-| `/agentdev/req-define` | req/case | セッション会話 / RU | 要件doc（draft） | [commands/req-define.md](../commands/req-define.md) |
-| case-open（内部 lifecycle 段階） | case-auto 駆動 | 要件doc | GitHub Issue（連結成分ベースの Standard/Epic 構成生成を含む） | [commands/case-open.md](../commands/case-open.md) |
-| case-ready（内部 lifecycle 段階） | case-auto 駆動 | Root Case Issue | ready 状態の Root Case + 実行構造（REQ/Decision/Design ファイル保存を含む） | [commands/case-ready.md](../commands/case-ready.md) |
-| case-revise（内部 lifecycle 例外経路段階） | case-auto 例外経路解決駆動 | 再合意済み Definition 差分（draft） | 設計修正PR + case-ready 引き継ぎ | [commands/case-revise.md](../commands/case-revise.md) |
+| `/agentdev/req-define` | req/case | セッション会話 / RU | 要件doc（draft） | commands/req-define.md |
+| case-open（内部 lifecycle 段階） | case-auto 駆動 | 要件doc | GitHub Issue（連結成分ベースの Standard/Epic 構成生成を含む） | commands/case-open.md |
+| case-ready（内部 lifecycle 段階） | case-auto 駆動 | Root Case Issue | ready 状態の Root Case + 実行構造（REQ/Decision/Design ファイル保存を含む） | commands/case-ready.md |
+| case-revise（内部 lifecycle 例外経路段階） | case-auto 例外経路解決駆動 | 再合意済み Definition 差分（draft） | 設計修正PR + case-ready 引き継ぎ | commands/case-revise.md |
 | case-run（内部 lifecycle 段階） | case-auto インライン実行 | Issue | 実装済みブランチ + PR | [commands/case-run.md](../commands/case-run.md) |
 | case-close（内部 lifecycle 段階） | case-auto 駆動 | Issue + PR | マージ済み + クローズ済み（QG-4 完了ゲート付き） | [commands/case-close.md](../commands/case-close.md) |
-| `/agentdev/case-auto` | req/case（標準実行コマンド） | 要件doc / Issue番号 | マージ済み + クローズ済み（blocked 部分停止あり） | [commands/case-auto.md](../commands/case-auto.md) |
+| `/agentdev/case-auto` | req/case（標準実行コマンド） | 要件doc / Issue番号 | マージ済み + クローズ済み（blocked 部分停止あり） | commands/case-auto.md |
 | intake-promote（内部 workflow） | backlog-auto stage 2 駆動 | inbox item | `promoted/` 成果物 | [commands/intake-promote.md](../commands/intake-promote.md) |
 | `agentdev-workflow-learning-promote`（スキル） | learning（キャプチャ層） | エージェント主体での学び検知 | `.agentdev/backlog/learning/inbox/` | [commands/learning-promote/references/learning-capture.md](../commands/learning-promote/references/learning-capture.md) |
 | learning-promote（内部 workflow） | backlog-auto stage 2 駆動 | `inbox/` + `deferred/` | `promoted/` 成果物 | [commands/learning-promote.md](../commands/learning-promote.md) |
@@ -89,13 +88,13 @@ case-run（内部 lifecycle 段階）が QG-1〜QG-3（ローカル検証、CI �
 
 | コマンド / 内部 lifecycle 段階 | command Design |
 |---|---|
-| req-define | [commands/req-define.md](../commands/req-define.md) |
-| case-open | [commands/case-open.md](../commands/case-open.md) |
-| case-ready | [commands/case-ready.md](../commands/case-ready.md) |
-| case-revise | [commands/case-revise.md](../commands/case-revise.md) |
+| req-define | commands/req-define.md |
+| case-open | commands/case-open.md |
+| case-ready | commands/case-ready.md |
+| case-revise | commands/case-revise.md |
 | case-run | [commands/case-run.md](../commands/case-run.md) |
 | case-close | [commands/case-close.md](../commands/case-close.md) |
-| case-auto | [commands/case-auto.md](../commands/case-auto.md) |
+| case-auto | commands/case-auto.md |
 | intake-promote | [commands/intake-promote.md](../commands/intake-promote.md) |
 | learning-promote | [commands/learning-promote.md](../commands/learning-promote.md) |
 | backlog-review | [commands/backlog-auto/references/review-stage.md](../commands/backlog-auto/references/review-stage.md) |

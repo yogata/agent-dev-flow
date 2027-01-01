@@ -31,8 +31,8 @@ const SKILLS_DIR = fs.existsSync(path.join(PROJECTION_SKILLS_DIR, "agentdev-work
 // 簡潔トリガー項を維持する。agentdev-workflow-* プレフィックスの Capability Skill
 // 的 2 スキルは workflow skill 公開性区分の対象外。
 const PUBLIC_WORKFLOW_SKILLS = new Set([
-  "agentdev-workflow-req-define",
-  "agentdev-workflow-case-auto",
+  "agentdev-workflow-case-define",
+  "agentdev-workflow-case-fast",
   "agentdev-workflow-phase-tasks-create",
   "agentdev-workflow-phase-tasks-update",
   "agentdev-workflow-phase-artifacts-update",
@@ -42,9 +42,6 @@ const PUBLIC_WORKFLOW_SKILLS = new Set([
   "agentdev-workflow-migrate",
 ]);
 const SOFT_GUARD_WORKFLOW_SKILLS = new Set([
-  "agentdev-workflow-case-open",
-  "agentdev-workflow-case-ready",
-  "agentdev-workflow-case-revise",
   "agentdev-workflow-case-run",
   "agentdev-workflow-case-close",
   "agentdev-workflow-intake-promote",

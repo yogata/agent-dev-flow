@@ -32,7 +32,7 @@ description: "case-run workflow 本体。単一 Issue 実行の実行担当サ�
 
 ### STEP-S2: Issue 抽出・確認・判定
 
-- Issue 本文から要件docと受け入れ基準を抽出し `agentdev-workflow-req-define` の品質基準で検証する。
+- Issue 本文から要件docと受け入れ基準を抽出し `agentdev-workflow-case-define` の品質基準で検証する。
 - 採用根拠照合: 依拠する正規成果物の採用状態を、利用者の明示判断または有効な正規決定という採用基準へ照合する。
 - execution contract 消費境界: 不足・曖昧さ・矛盾・実現不能の検出時は自律補完せず blocked とする。test strategy は記録済み項目を実行し、必須品質統制の適用要否を再判断しない。
 - 検証義務と検証手段を区別して読み取り、区別を保持したまま委譲へ渡す（義務なし手段のみ、手段不明の義務のみの完了条件は実行契約の不足として blocked 対象）。親の受け入れ義務が未投影の場合は非該当扱いにせず、親の横断最終検証義務保持を確認するか投影不完全として blocked 報告する。
@@ -165,7 +165,7 @@ case-run への最終返却本文（result の報告本文）は、ステータ�
 
 ### 責務境界
 
-workflow state 管理は case-run、Epic orchestration は case-auto、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-workflow-req-define` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。
+workflow state 管理は case-run、Epic orchestration は case-auto、チェックボックスの評価・更新と最終完了判定は case-close、req-define のアーキテクチャ確認は `agentdev-workflow-case-define` の責務。実行担当サブエージェント、外部実行基盤はチェックボックスを更新しない（case-close が別コンテキストで評価する）。
 
 ### 配置契約と STEP model 連携、委譲抽象IF
 
@@ -213,5 +213,5 @@ Windows + ジャンクション環境の worktree では `.agents/skills/agentde
 ## 関連ガイドライン
 
 - **Windows PowerShell 外部 CLI 出力のエンコーディング防御**: PowerShell 経由の gh / git 出力は STEP-S3 の stdout 証跡規定に従い UTF-8 明示で取得する。
-- **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（詳細は `agentdev-workflow-req-define` 参照）
+- **テスト戦略（TS）標準手順**: 関数削除を伴う Issue の test strategy には、削除対象関数の全使用箇所 grep 確認手順を含める（詳細は `agentdev-workflow-case-define` 参照）
 - **エラー処理**: result が blocked/ failed の場合、Issue コメント（SSoT）を参照して停止理由、再開ポイントを報告する

@@ -4,7 +4,6 @@ status: accepted
 created: 2026-06-21
 updated: 2026-11-18
 ---
-<!-- ADF-COVERS(implementation): REQ-034-021 -->
 <!-- ADF-COVERS(implementation): REQ-127-002 -->
 <!-- ADF-COVERS(implementation): REQ-127-003 -->
 <!-- ADF-COVERS(implementation): REQ-127-004 -->
@@ -58,7 +57,7 @@ updated: 2026-11-18
 - [agentdev-workflow-lifecycle.md](../../agentdev-workflow-lifecycle.md)
 - [agentdev-quality-gates.md](../../agentdev-quality-gates.md)
 - [commands/case-run.md](../../../commands/case-run.md)
-- [commands/case-revise.md](../../../commands/case-revise.md)
+- commands/case-revise.md
 - REQ-031（case-run 実行契約）
 
 ## v4 責務分類

@@ -53,13 +53,13 @@ QG-2 は REQ-017 execution contract 確定を支援するため、次の検証�
 (a) 変更予定成果物から導出される全ての必須品質能力が test strategy へ反映されていること。
     対応表は artifact-quality-control-routing Design を正とする。
 (b) 各 test strategy 項目（Issue 本文では完了条件の検証項目）が、条件（成果状態）、検証方法、合格条件（反例条件を含む）の3要素を持つこと。不合格時の処置（on_failure）は、既定の処置（修正して再検証）と異なる特別な処置が必要な場合に限った任意記載とし、その欠落を不合格としないこと
-    （REQ-008-048、REQ-008-049 に準拠）。
+    （ に準拠）。
 (c) 完了条件が成果状態であり、必須能力の呼出自体が完了状態とされていないこと
     （AG-002、REQ-017-003）。
 
 ### 適用範囲
 
-- case-ready による初回の受入検査時（検証ゲートで実行。REQ-061-054）
+- case-ready による初回の受入検査時（検証ゲートで実行。）
 - case-revise → case-ready による新契約更新時
 - legacy Issue（必須セクション不存在）には適用しない
 
@@ -134,7 +134,7 @@ QG-4 の full suite 実行における追加の実行形態契約は次のとお
 ## See Also
 
 - [quality-gate-model.md](../quality/quality-gate-model.md)（Design 定義）
-- [commands/req-define.md](../commands/req-define.md), [commands/case-ready.md](../commands/case-ready.md), [commands/case-revise.md](../commands/case-revise.md), [commands/case-open.md](../commands/case-open.md), [commands/case-run.md](../commands/case-run.md), [commands/case-close.md](../commands/case-close.md)（適用先）
+- commands/req-define.md, commands/case-ready.md, commands/case-revise.md, commands/case-open.md, [commands/case-run.md](../commands/case-run.md), [commands/case-close.md](../commands/case-close.md)（適用先）
 - REQ-001（REQ/Design 責務分離の徹底）
 
 ## v4 責務分類

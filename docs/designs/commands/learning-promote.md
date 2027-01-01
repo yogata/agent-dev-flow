@@ -26,7 +26,7 @@ backlog-review 経由で RU 化する。
 
 learning 成果物から RU へ引き継ぐ変更種別を定義する（REQ-001-033、REQ-001）。
 learning-promote は採用済み成果物を生成する際、各問題クラスに基づき変更種別のいずれかを付与する。
-変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う（REQ-004-010）。
+変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う。
 変更種別の 8 種別定義、REQ 拡張可否判定、分類根拠（observed_evidence、target_stakeholder、user_visible_change 等）の伝播契約の正は、[classification-propagation.md](../responsibilities/references/classification-propagation.md)「REQ 拡張可否判定ルール」節および [artifact-contracts.md](../responsibilities/artifact-contracts.md)「分類根拠伝播契約」節であり、本 Design は重複定義しない。intake-promote.md も同一の契約を参照する。
 
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/006/007）
@@ -35,7 +35,7 @@ learning-promote は採用済み成果物を生成する際、各問題クラス
 - **判断確定後の自動実行**（REQ-003-004）: ユーザー承認後、git pull / 採用済み成果物生成 / deferred 移動 / prune / commit-push は追加確認なしで自動実行する。
 - **破壊的変更の明示承認維持**（REQ-003-005）: inbox 配下ファイルの一括削除、大量エントリの一括削除等の破壊的操作は、判定結果承認とは別に明示的な承認を求める。
 - **prune 自動実行条件**（REQ-003-006）: staged（採用済み成果物に根拠保存済み）/ rejected / duplicate のエントリは、ユーザー承認と同時に prune 承認済みとみなし追加確認なしで削除する。
-- **prune 非対象**（REQ-003-007）: deferred / 未処理のエントリは必ず残す。誤削除防止のため auto-prune 対象から除外する。
+- **prune 非対象**: deferred / 未処理のエントリは必ず残す。誤削除防止のため auto-prune 対象から除外する。
 
 ## 入力
 
@@ -51,9 +51,9 @@ learning-promote は採用済み成果物を生成する際、各問題クラス
 
 ## 副作用
 
-- git commit/push: `.agentdev/backlog/learning/` 配下のみ（明示パスステージング。並行 Case git 規律は REQ-030-017）
+- git commit/push: `.agentdev/backlog/learning/` 配下のみ（明示パスステージング。並行 Case git 規律は ）
 - 実行前同期: `git pull --ff-only`
-- 昇華時 prune: 自動実行（REQ-003-006、staged/rejected/duplicate のみ。deferred/未処理は非対象 REQ-003-007）
+- 昇華時 prune: 自動実行（REQ-003-006、staged/rejected/duplicate のみ。deferred/未処理は非対象 ）
 - `.opencode/` 直接反映: 禁止
 
 ## 現在の動作

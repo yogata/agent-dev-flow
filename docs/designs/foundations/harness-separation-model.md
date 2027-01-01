@@ -89,11 +89,11 @@ case-run、case-auto の実行結果契約は次の4状態を区別する。
 
 ## case-auto の orchestration stage と bg task 管理
 
-case-auto の orchestration stage（stage 1 case-open・stage 2 case-ready・stage 4 case-close は stage 内最大並列、stage 3 case-run は並列実行。各 stage は stage 内最大並列・stage 間全対象収束で進行、REQ-034-025）、stage 3 の固定並列数、bg task の状態管理、破棄検知時の状態別回復（commit 済み PR 未作成、未コミット変更残存の区別）は AgentDevFlow 側の業務ワークフロー契約として所有する。
+case-auto の orchestration stage（stage 1 case-open・stage 2 case-ready・stage 4 case-close は stage 内最大並列、stage 3 case-run は並列実行。各 stage は stage 内最大並列・stage 間全対象収束で進行）、stage 3 の固定並列数、bg task の状態管理、破棄検知時の状態別回復（commit 済み PR 未作成、未コミット変更残存の区別）は AgentDevFlow 側の業務ワークフロー契約として所有する。
 これらは後続工程が依存する安全境界と回復契約であり、配布物で共有する。
 
 bg task API、実行エージェント選定、実行担当サブエージェント内部の推論、context 管理、再試行、heartbeat、エラー解析は harness 側の所有とする（harness execution mechanism、ADF 規範所有対象外、REQ-011-018）。
-共有状態への書き込み（main push、capture、commit、同一 Epic Issue 本文等）は競合部分のみを局所的に直列化する AgentDevFlow 側の契約（REQ-034-026）とし、bg task API 経由の実行制御は harness 側の責務として維持する。
+共有状態への書き込み（main push、capture、commit、同一 Epic Issue 本文等）は競合部分のみを局所的に直列化する AgentDevFlow 側の契約とし、bg task API 経由の実行制御は harness 側の責務として維持する。
 
 工程別の所有対象、非所有対象の所有権は `docs/designs/workflows/delegation-contracts.md`（references/case-execution-terms.md）「case 実行責務の 4 用語と委譲」が正規所有者とする。
 

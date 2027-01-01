@@ -49,7 +49,7 @@ intake-promote の呼出元は backlog-auto workflow（stage 2 intake 系統）�
 優先順位の詳細は `references/resume-and-hitl-protocol.md`「再開プロトコル（永続状態による再開）」参照。
 
 intake-promote workflow の各 STEP は本節が扱う出力（採用済み成果物、分類結果レポート）を STEP の result evidence として扱い、次 STEP の Input Resolution で再取得できる。
-STEP reference 8 要素は `agentdev-workflow-req-define` SKILL.md「STEP model 連携」節参照。
+手順と停止条件は `agentdev-workflow-case-define` SKILL.md「手順（直接編集・設計 PR 1 本で完結）」節参照。
 
 ### 継続コラボレーションループにおける位置づけ
 

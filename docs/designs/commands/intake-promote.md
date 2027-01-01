@@ -21,7 +21,7 @@ GitHub Issue 作成は行わない。
 
 intake 成果物から RU へ引き継ぐ変更種別を定義する（REQ-001-033、REQ-001）。
 intake-promote は採用 item を採用済み成果物（promoted artifact）へ整形する際、各項目に基づき変更種別のいずれかを付与する。
-変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う（REQ-004-010）。
+変更種別は分類根拠フィールド `change_nature` として RU へ伝播され、req-define が REQ 拡張可否を判定する入力となる。分類根拠は soft-contract（DEC-003）とし、欠落時は unknown 既定値で警告する。判定の最終確定は req-define が行う。
 変更種別の 8 種別定義、REQ 拡張可否判定、分類根拠（observed_evidence、target_stakeholder、user_visible_change 等）の伝播契約の正は、[classification-propagation.md](../responsibilities/references/classification-propagation.md)「REQ 拡張可否判定ルール」節および [artifact-contracts.md](../responsibilities/artifact-contracts.md)「分類根拠伝播契約」節であり、本 Design は重複定義しない。learning-promote.md も同一の契約を参照する。
 
 ## HITL 境界、自動実行ルール（REQ-003-003/004/005/008）
@@ -57,10 +57,10 @@ intake-promote は採用 item を採用済み成果物（promoted artifact）へ
 - フェーズ1 inbox スキャン: inbox 確認、intake item 読込
 - フェーズ2 内部レビュー: レビュー評価、暫定分類の生成と提示
 - フェーズ3 HITL 確定（判断の確定、REQ-003-003）: ユーザー確認（ユーザー明示的承認必須、分類結果の提示と確認修正機会提供）
-- フェーズ4 振り分け（分類承認後の自動実行、REQ-003-008）: 採用 item 整形、保存（`.agentdev/backlog/intake/promoted/`、フラット構造、frontmatter なし）、振り分け（inbox 削除含む）
+- フェーズ4 振り分け（分類承認後の自動実行）: 採用 item 整形、保存（`.agentdev/backlog/intake/promoted/`、フラット構造、frontmatter なし）、振り分け（inbox 削除含む）
 - フェーズ5 git 操作完了報告（自動実行）: git pull、commit/push、完了報告
 
-**自動実行の前提**（REQ-003-008）: フェーズ3 で分類が確定（採用/保留/却下のいずれか）している場合のみ、フェーズ4、5 を自動実行する。
+**自動実行の前提**: フェーズ3 で分類が確定（採用/保留/却下のいずれか）している場合のみ、フェーズ4、5 を自動実行する。
 分類未確定、修正中は進まない。
 
 ## 所有関係と委譲
@@ -107,7 +107,7 @@ HITL 確定フェーズではユーザー判断が必要な項目のみを提示
 - learning item 保存、分類、昇華
 - ユーザー明示的承認なしの採用済み成果物生成（`POL-promoted-artifact-requires-approval`）
 - 分類結果の非提示（必ず提示、確認修正機会提供）
-- 分類未確定のままの自動確定、自動進行（REQ-003-003。確定後の自動進行は REQ-003-008 で許容）
+- 分類未確定のままの自動確定、自動進行（REQ-003-003。確定後の自動進行は  で許容）
 - workflow 管理成果物の扱い
 - 整形結果への frontmatter 含有
 - 整形結果への重複排除キー、後続成果物参照含有
@@ -170,7 +170,7 @@ intake-promote は adversarial-review を原則実行する（default-on、REQ-0
 ### 従来フローとの接続（REQ-015-003）
 
 skip 条件該当時と review 呼出失敗時（silent skip の禁止と利用不能の報告、REQ-014-010）の共通取扱いは共通配布 Skill `agentdev-adversarial-review`「caller integration 共通契約」節に従う。intake-promote は生成済みの暫定分類をユーザー確認へ渡す。
-既存の HITL（採用済み成果物生成の承認、分類結果の提示、分類未確定時の自動進行禁止）、自動実行ルール（REQ-003-008）、破壊的変更の明示承認（`POL-destructive-change-explicit-approval`）は変更しない。
+既存の HITL（採用済み成果物生成の承認、分類結果の提示、分類未確定時の自動進行禁止）、自動実行ルール、破壊的変更の明示承認（`POL-destructive-change-explicit-approval`）は変更しない。
 
 ### accepted finding の反映と戻り先
 

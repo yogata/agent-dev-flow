@@ -62,11 +62,6 @@ implementation:
     - REQ-094-004
     - REQ-094-010
     - REQ-094-011
-  docs/requirements/REQ-034.md:
-    - REQ-094-002
-    - REQ-094-003
-    - REQ-094-010
-    - REQ-094-011
   docs/requirements/REQ-036.md:
     - REQ-094-002
     - REQ-094-003

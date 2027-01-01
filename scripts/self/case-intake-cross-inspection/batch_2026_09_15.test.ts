@@ -1,4 +1,3 @@
-// ADF-COVERS(verification): REQ-061-030
 //
 // TS-005: 2026-09-15 の 20 Case バッチ要約データ（Root Case 本文 execution contract
 // 相当、case-ready 側検出源の再現）を fixture として再現適用し、検出条件 (b)

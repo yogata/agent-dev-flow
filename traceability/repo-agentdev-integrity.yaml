@@ -122,8 +122,6 @@ verification:
     - REQ-010-092
     - REQ-010-093
     - REQ-010-094
-  src/common/skills/repo-agentdev-integrity/scripts/tests/requirement_rows_ignore_declaration_comment_lines.test.ts:
-    - REQ-021-034
   src/common/skills/repo-agentdev-integrity/rules/ir-044.ts:
     - REQ-001-002
     - REQ-010-002

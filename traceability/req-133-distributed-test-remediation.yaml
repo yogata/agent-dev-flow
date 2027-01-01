@@ -12,9 +12,6 @@ implementation:
   src/common/skills/agentdev-workflow-case-run/scripts/tests/record-comments.test.ts:
     - REQ-125-031
     - REQ-133-004
-  src/common/skills/agentdev-workflow-case-auto/scripts/tests/wave-gate.test.ts:
-    - REQ-125-031
-    - REQ-133-004
   src/common/skills/agentdev-workflow-case-close/scripts/tests/final-acceptance.test.ts:
     - REQ-125-031
     - REQ-133-004
