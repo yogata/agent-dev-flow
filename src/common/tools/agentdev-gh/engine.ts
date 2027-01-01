@@ -29,14 +29,18 @@ import {
   type OperationCatalogEntry,
 } from "./contracts.ts";
 import {
+  deleteBodyTempFile,
   readBodyFile,
   resolveBodyOutDir,
   resolveBodyOutFile,
   verificationSha256,
   writeBodyOutFile,
+  writeBodyTempFile,
   type BodyPathContext,
+  type BodyPathFailure,
 } from "./body-file.ts";
 import {
+  EXCLUSIVE_BODY_OPERATIONS,
   REQUIRED_BODY_FILE_OPERATIONS,
   PARTIAL_BODY_FILE_OPERATIONS,
 } from "./operation-catalog.ts";
@@ -283,7 +287,7 @@ async function callRunner(
 
 /** 本文の解決結果。失敗は invalid-input または path-unresolvable（副作用の発生前の構造化失敗）。 */
 type BodyPreparation =
-  | { readonly ok: true; readonly request: GhToolRequest }
+  | { readonly ok: true; readonly request: GhToolRequest; readonly tempBodyFile?: string }
   | {
       readonly ok: false;
       readonly kind: "invalid-input" | "path-unresolvable";
@@ -293,6 +297,7 @@ type BodyPreparation =
 
 type RequiredBodyFileInput = Extract<GhToolRequestInput, { operation: (typeof REQUIRED_BODY_FILE_OPERATIONS)[number] }>;
 type PartialBodyFileInput = Extract<GhToolRequestInput, { operation: (typeof PARTIAL_BODY_FILE_OPERATIONS)[number] }>;
+type ExclusiveBodyInput = Extract<GhToolRequestInput, { operation: (typeof EXCLUSIVE_BODY_OPERATIONS)[number] }>;
 
 function isRequiredBodyFileInput(input: GhToolRequestInput): input is RequiredBodyFileInput {
   return (REQUIRED_BODY_FILE_OPERATIONS as readonly string[]).includes(input.operation);
@@ -302,25 +307,47 @@ function isPartialBodyFileInput(input: GhToolRequestInput): input is PartialBody
   return (PARTIAL_BODY_FILE_OPERATIONS as readonly string[]).includes(input.operation);
 }
 
+function isExclusiveBodyInput(input: GhToolRequestInput): input is ExclusiveBodyInput {
+  return (EXCLUSIVE_BODY_OPERATIONS as readonly string[]).includes(input.operation);
+}
+
+function bodyReadFailure(read: { ok: false; failure: BodyPathFailure }): BodyPreparation {
+  return {
+    ok: false,
+    kind: read.failure.kind,
+    retryable: read.failure.retryable,
+    detail: read.failure.detail,
+  };
+}
+
 /**
- * 公開要求（未解決）の body_file を解決し、実行要求（解決済み）へ変換する。
- * 本文を扱う 7 操作が対象で、engine がパス境界判定（path-unresolvable）と
- * UTF-8〔BOM なし〕の厳密読み取り（invalid-input）を副作用の発生前に行う
- * （Design「本文のファイル入出力と sha256 照合」節）。runner は読み取り済みの
- * 本文のみを受け取る。body_file 未指定の部分更新（issue_update、pr_update）は
- * 本文を書き込まないため解決を経ない。
+ * 公開要求（未解決）の本文入力を解決し、実行要求（解決済み）へ変換する。
+ * 4 create 操作（ExclusiveBodyInput）は body と body_file の排他選択を解決する。
+ * body_file 指定時はパス境界判定（path-unresolvable）と UTF-8〔BOM なし〕の
+ * 厳密読み取り（invalid-input）を副作用の発生前に行い、文字列 body 指定時は
+ * 送信本文をそのまま用い、メイン repo root 配下の `.agentdev/tmp/` への一時
+ * ファイル書込み（path-unresolvable）を副作用の発生前に行う。一時ファイルは
+ * executeOperation が成功・失敗・検証失敗のすべての終路で削除する
+ * （Design「本文のファイル入出力と sha256 照合」節）。runner は解決済みの
+ * 本文のみを受け取る。comment_update は body_file 必須、部分更新
+ * （issue_update、pr_update）は body_file 未指定の部分更新のため解決を経ない。
  */
 function resolveRequestBody(input: GhToolRequestInput, context: BodyPathContext): BodyPreparation {
+  if (isExclusiveBodyInput(input)) {
+    if ("body_file" in input) {
+      const read = readBodyFile(input.body_file, context);
+      if (!read.ok) return bodyReadFailure(read);
+      return { ok: true, request: { ...input, body: read.body } };
+    }
+    const written = writeBodyTempFile(input.body, context);
+    if (!written.ok) {
+      return { ok: false, kind: "path-unresolvable", retryable: false, detail: written.detail };
+    }
+    return { ok: true, request: input, tempBodyFile: written.absolutePath };
+  }
   if (isRequiredBodyFileInput(input)) {
     const read = readBodyFile(input.body_file, context);
-    if (!read.ok) {
-      return {
-        ok: false,
-        kind: read.failure.kind,
-        retryable: read.failure.retryable,
-        detail: read.failure.detail,
-      };
-    }
+    if (!read.ok) return bodyReadFailure(read);
     return { ok: true, request: { ...input, body: read.body } };
   }
   if (isPartialBodyFileInput(input)) {
@@ -328,14 +355,7 @@ function resolveRequestBody(input: GhToolRequestInput, context: BodyPathContext)
       return { ok: true, request: input };
     }
     const read = readBodyFile(input.body_file, context);
-    if (!read.ok) {
-      return {
-        ok: false,
-        kind: read.failure.kind,
-        retryable: read.failure.retryable,
-        detail: read.failure.detail,
-      };
-    }
+    if (!read.ok) return bodyReadFailure(read);
     return { ok: true, request: { ...input, body: read.body } };
   }
   return { ok: true, request: input };
@@ -434,9 +454,11 @@ function finalizeSuccess(request: GhToolRequest, success: GhToolSuccess, context
 /**
  * fail-closed 実行ゲート。全操作がこの順序を通る:
  * preflight（環境構築時）→ 入力解釈 → 本文の解決（body_file のパス境界判定と
- * 厳密読み取り。副作用の発生前に拒否する）→ 前提検証 → 実行 → 読み戻し照合 →
- * 成功結果の仕上げ（sha256 注入・読取操作の出力書込み）→ 成功。
- * いずれかの段階が失敗すれば成功を返さない。
+ * 厳密読み取り、または文字列本文の一時ファイル書込み。副作用の発生前に拒否する）→
+ * 前提検証 → 実行 → 読み戻し照合 → 成功結果の仕上げ（sha256 注入・読取操作の
+ * 出力書込み）→ 成功。いずれかの段階が失敗すれば成功を返さない。
+ * 文字列本文の一時ファイルは、作成後のすべての終路（成功・実行失敗・検証失敗）で
+ * finally により削除される。
  */
 export async function executeOperation(
   env: GhToolEnv,
@@ -467,69 +489,75 @@ export async function executeOperation(
     return fail(spec.operation, prepared.kind, prepared.retryable, prepared.detail);
   }
   const resolvedRequest = prepared.request;
-  if (spec.precondition !== undefined) {
-    let preconditionFailure: PreconditionFailure | null;
+  try {
+    if (spec.precondition !== undefined) {
+      let preconditionFailure: PreconditionFailure | null;
+      try {
+        preconditionFailure = await spec.precondition(env.runner, resolvedRequest, operationDeps);
+      } catch (e) {
+        return fail(
+          spec.operation,
+          "enforcement-crashed",
+          false,
+          `precondition check threw: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
+      if (preconditionFailure !== null) {
+        return fail(
+          spec.operation,
+          preconditionFailure.kind,
+          preconditionFailure.retryable,
+          preconditionFailure.detail,
+        );
+      }
+    }
+    const run = await callRunner(env.runner, spec.buildRequest(resolvedRequest));
+    if (!run.ok) {
+      return fail(
+        spec.operation,
+        run.failureClass,
+        run.failureClass !== "verification-incomplete" && run.failureClass !== "path-unresolvable",
+        `operation execution failed (${run.failureClass}): ${run.error}`,
+      );
+    }
+    const success = spec.parseSuccess(run.payload);
+    if (success === null) {
+      const isSideEffect = CATALOG_BY_OPERATION.get(spec.operation)?.kind === "side-effect";
+      return fail(
+        spec.operation,
+        "operation-failed",
+        !isSideEffect,
+        "operation reply does not match the success contract",
+      );
+    }
+    let verified: boolean;
     try {
-      preconditionFailure = await spec.precondition(env.runner, resolvedRequest, operationDeps);
+      const verifyClock = deps?.mergeVerifyClock ?? defaultMergeRetryClock();
+      verified = await spec.verify(env.runner, resolvedRequest, success, run.payload, verifyClock);
     } catch (e) {
       return fail(
         spec.operation,
-        "enforcement-crashed",
+        "verification-incomplete",
         false,
-        `precondition check threw: ${e instanceof Error ? e.message : String(e)}`,
+        `verification threw: ${e instanceof Error ? e.message : String(e)}`,
       );
     }
-    if (preconditionFailure !== null) {
+    if (!verified) {
       return fail(
         spec.operation,
-        preconditionFailure.kind,
-        preconditionFailure.retryable,
-        preconditionFailure.detail,
+        "verification-incomplete",
+        false,
+        "verification read-back did not confirm the operation result",
       );
     }
+    const finalized = finalizeSuccess(resolvedRequest, success, bodyContext);
+    if (!finalized.ok) {
+      return fail(spec.operation, finalized.kind, finalized.kind !== "path-unresolvable", finalized.detail);
+    }
+    return { ok: true, success: finalized.success };
+  } finally {
+    if (prepared.tempBodyFile !== undefined) {
+      deleteBodyTempFile(prepared.tempBodyFile);
+    }
   }
-  const run = await callRunner(env.runner, spec.buildRequest(resolvedRequest));
-  if (!run.ok) {
-    return fail(
-      spec.operation,
-      run.failureClass,
-      run.failureClass !== "verification-incomplete" && run.failureClass !== "path-unresolvable",
-      `operation execution failed (${run.failureClass}): ${run.error}`,
-    );
-  }
-  const success = spec.parseSuccess(run.payload);
-  if (success === null) {
-    const isSideEffect = CATALOG_BY_OPERATION.get(spec.operation)?.kind === "side-effect";
-    return fail(
-      spec.operation,
-      "operation-failed",
-      !isSideEffect,
-      "operation reply does not match the success contract",
-    );
-  }
-  let verified: boolean;
-  try {
-    const verifyClock = deps?.mergeVerifyClock ?? defaultMergeRetryClock();
-    verified = await spec.verify(env.runner, resolvedRequest, success, run.payload, verifyClock);
-  } catch (e) {
-    return fail(
-      spec.operation,
-      "verification-incomplete",
-      false,
-      `verification threw: ${e instanceof Error ? e.message : String(e)}`,
-    );
-  }
-  if (!verified) {
-    return fail(
-      spec.operation,
-      "verification-incomplete",
-      false,
-      "verification read-back did not confirm the operation result",
-    );
-  }
-  const finalized = finalizeSuccess(resolvedRequest, success, bodyContext);
-  if (!finalized.ok) {
-    return fail(spec.operation, finalized.kind, finalized.kind !== "path-unresolvable", finalized.detail);
-  }
-  return { ok: true, success: finalized.success };
 }

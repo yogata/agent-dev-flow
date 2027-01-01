@@ -93,7 +93,9 @@ const releaseCreateSpec: OperationSpec = {
         operation: "release_create",
         tagName: record.tagName as string,
         title: record.title as string,
-        body_file: record.body_file as string,
+        ...(record.body !== undefined
+          ? { body: record.body as string }
+          : { body_file: record.body_file as string }),
         prerelease: record.prerelease as boolean,
       },
     };

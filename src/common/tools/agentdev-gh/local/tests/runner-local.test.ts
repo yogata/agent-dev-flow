@@ -1572,7 +1572,7 @@ describe("LocalRunner: Pull Request 単位のマージ結果と状態・pr_close
   });
 });
 
-describe("LocalRunner: body_file 受理・文字列本文拒否・6 操作の sha256 成功確認（TS-002・TS-005・TS-006 Local 分）", () => {
+describe("LocalRunner: body_file 受理・文字列本文の create 3 操作受理と更新系拒否・6 操作の sha256 成功確認（TS-002・TS-005・TS-006 Local 分）", () => {
   function stringBodyRequest(operation: string, number: number, commentId: string): Record<string, unknown> {
     if (operation === "issue_create") {
       return { operation, title: "T", body: "文字列本文", labels: [], role: "tracking" };
@@ -1592,23 +1592,33 @@ describe("LocalRunner: body_file 受理・文字列本文拒否・6 操作の sh
     return { operation, commentId, body: "文字列本文" };
   }
 
-  const SIX_OPERATIONS = [
-    "issue_create",
-    "issue_update",
-    "pr_create",
-    "pr_update",
-    "comment_create",
-    "comment_update",
-  ] as const;
+  // Local 版は Release 操作（release_create を含む）に非対応のため、文字列本文を
+  // 受理する create 操作は 3 操作（issue_create、pr_create、comment_create）。
+  const CREATE_OPERATIONS = ["issue_create", "pr_create", "comment_create"] as const;
 
-  test("6 操作は Local 版 runner を経由する接続経路で body_file を含む要求が受理され、文字列の本文を含む要求が副作用発生前に拒否される", async () => {
+  const UPDATE_OPERATIONS = ["issue_update", "pr_update", "comment_update"] as const;
+
+  test("create 3 操作は Local 版 runner を経由する接続経路で文字列本文を含む要求が受理され、更新系 3 操作は文字列の本文を含む要求が副作用の発生前に拒否される", async () => {
     const issuesDir = makeIssuesDir();
+    const mainRoot = fs.mkdtempSync(path.join(import.meta.dir, "tmp-local-body-main-"));
+    bodyDirs.push(mainRoot);
     await run(issuesDir, { operation: "issue_create", args: { title: "T", body: "tracking本文", labels: [], role: "tracking" } });
     await run(issuesDir, { operation: "issue_create", args: { title: "Case", body: CASE_REQUIRED_BODY, labels: [], role: "case" } });
 
     const bodyFile = makeBodyFile("本文（body_file から読み取り済みの本文）");
     const env = makeEnv(issuesDir);
     const cwd = path.dirname(bodyFile);
+    // 文字列本文の一時ファイルはメイン repo root 配下の .agentdev/tmp/ へ書き込まれる
+    // （テストは closeAcceptanceIo でメイン repo root を一時ディレクトリへ差し替える）。
+    const stringBodyDeps = {
+      cwd,
+      closeAcceptanceIo: {
+        exists: () => false,
+        readTextFile: () => "",
+        gitCommonDir: (_cwd: string) => path.join(mainRoot, ".git"),
+      },
+    };
+    const tmpArea = path.join(mainRoot, ".agentdev", "tmp");
 
     // 1. issue_create（body_file 受理）
     const r1 = await runAgentdevGhOperation(env, { operation: "issue_create", title: "新規", body_file: bodyFile, labels: [], role: "tracking" }, { cwd });
@@ -1638,10 +1648,19 @@ describe("LocalRunner: body_file 受理・文字列本文拒否・6 操作の sh
     const r6 = await runAgentdevGhOperation(env, { operation: "comment_update", commentId, body_file: bodyFile }, { cwd });
     expect(r6.ok).toBe(true);
 
-    // 文字列の本文を含む要求は公開入力契約に存在せず、副作用発生前に invalid-input で拒否される。
-    for (const op of SIX_OPERATIONS) {
+    // create 3 操作は文字列本文を受理する（VERIFY の読み戻し照合を含めて成功）。
+    // 一時ファイルはメイン repo root 配下の .agentdev/tmp/ へ書き込まれ、終了後に残らない。
+    for (const op of CREATE_OPERATIONS) {
+      const accepted = await runAgentdevGhOperation(env, stringBodyRequest(op, 2, commentId), stringBodyDeps);
+      expect(accepted.ok, `operation=${op}`).toBe(true);
+    }
+    expect(fs.existsSync(tmpArea) ? fs.readdirSync(tmpArea) : []).toEqual([]);
+
+    // 更新系 3 操作（issue_update、pr_update、comment_update）の文字列本文は公開入力契約に
+    // 存在せず、副作用の発生前に invalid-input で拒否される。
+    for (const op of UPDATE_OPERATIONS) {
       const result = await runAgentdevGhOperation(env, stringBodyRequest(op, 2, commentId), { cwd });
-      expect(result.ok).toBe(false);
+      expect(result.ok, `operation=${op}`).toBe(false);
       if (!result.ok) {
         expect(result.failure.kind).toBe("invalid-input");
         expect(result.failure.detail).toContain("body");

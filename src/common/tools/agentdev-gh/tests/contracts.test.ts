@@ -146,6 +146,26 @@ describe("操作カタログ（Design 対象操作との一致）", () => {
     }
   });
 
+  test("公開スキーマの文字列本文（body）に長さ上限の宣言はなく、20万字の本文もランタイム検証で受理される", () => {
+    const bodyProp = AGENTDEV_GH_REQUEST_PROPERTY_SCHEMA.properties.body;
+    expect(bodyProp.type).toBe("string");
+    for (const limitKey of ["maxLength", "minLength", "pattern"]) {
+      expect(limitKey in bodyProp).toBe(false);
+    }
+    const longBody = "x".repeat(200000);
+    const longBodyRaws: readonly Record<string, unknown>[] = [
+      { operation: "issue_create", title: "t", body: longBody, labels: ["bug"] },
+      { operation: "pr_create", title: "t", body: longBody, base: "main", head: "feature/x" },
+      { operation: "comment_create", number: 1, body: longBody },
+      { operation: "release_create", tagName: "v1.2.3", title: "t", body: longBody, prerelease: true },
+    ];
+    for (const raw of longBodyRaws) {
+      const spec = AGENTDEV_GH_OPERATION_SPECS.find((s) => s.operation === raw.operation);
+      if (spec === undefined) throw new Error(`spec missing for operation: ${String(raw.operation)}`);
+      expect(spec.validate(raw).ok).toBe(true);
+    }
+  });
+
   test("全操作スペックが原本テーブルの操作定義に対応する", () => {
     for (const spec of AGENTDEV_GH_OPERATION_SPECS) {
       expect(operationDefinition(spec.operation)).toBeDefined();
@@ -308,11 +328,20 @@ describe("Release 操作の入力契約（公開モード非包含）", () => {
       prerelease: true,
     });
     expect(ok.ok).toBe(true);
+    // 文字列本文（body）は body_file との排他選択の一方として受理される。
+    const okWithStringBody = spec.validate({
+      operation: "release_create",
+      tagName: "v1.2.3",
+      title: "t",
+      body: "b",
+      prerelease: true,
+    });
+    expect(okWithStringBody.ok).toBe(true);
     for (const invalid of [
       { operation: "release_create", tagName: "v", title: "t", body_file: "b.md", prerelease: "yes" },
       { operation: "release_create", tagName: "v", title: "t", body_file: "b.md" },
       { operation: "release_create", tagName: "", title: "t", body_file: "b.md", prerelease: true },
-      { operation: "release_create", tagName: "v", title: "t", body: "b", prerelease: true },
+      { operation: "release_create", tagName: "v", title: "t", body: "b", body_file: "b.md", prerelease: true },
       { operation: "release_create", tagName: "v", title: "t", body_file: "", prerelease: true },
     ]) {
       expect(spec.validate(invalid).ok).toBe(false);

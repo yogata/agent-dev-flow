@@ -2,7 +2,7 @@
 title: `agentdev-issue-management` Design
 status: accepted
 created: 2026-06-21
-updated: 2026-12-23
+updated: 2027-01-01
 ---
 <!-- ADF-COVERS(implementation): REQ-049-005 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
@@ -41,7 +41,7 @@ GitHub Issue の作成、更新、リンク、確認を安全に行うための�
 
 ## 委譲接続点と本文受け渡し
 
-case-open がサブエージェントへ本文生成を委譲する接続点では、本文候補をメッセージ本文ではなくファイルパスで受け渡す。Tool の書き込み操作（issue_create、issue_update、pr_create、pr_update、comment_create、comment_update、release_create）の本文はファイルパス（body_file）でのみ受け取る（REQ-134-001）。
+case-open がサブエージェントへ本文生成を委譲する接続点では、本文候補をメッセージ本文ではなくファイルパスで受け渡す。Tool の作成操作（issue_create、pr_create、comment_create、release_create）は本文を文字列（body）とファイルパス（body_file）のいずれか一方で受け取り、更新操作（issue_update、pr_update、comment_update）はファイルパス（body_file）でのみ受け取る（REQ-134-001）。
 
 - サブエージェントは生成した本文候補を UTF-8（BOM なし）の一時ファイルへ保存し、親エージェントへはファイルパスを返す
 - 親エージェントは受領したファイルパスを Tool 操作契約の本文指定（body_file）に渡す。本文テキストをメッセージ本文で再送、再構成しない。ファイルは Tool のパス境界（作業ツリー配下または許可された一時領域。GitHub I/O 操作契約 Design「本文のファイル入出力と sha256 照合」節）の内側に置く

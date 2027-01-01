@@ -41,7 +41,12 @@ export interface OperationFieldDecl {
   readonly enumValues?: readonly string[];
 }
 
-/** 本文を body_file で受け取る操作名（7 操作。Design「本文のファイル入出力と sha256 照合」節）。 */
+/**
+ * 本文を body_file で受け取る操作名（7 操作。Design「本文のファイル入出力と
+ * sha256 照合」節）。4 create 操作（EXCLUSIVE_BODY_OPERATIONS）は body（文字列本文）
+ * との排他選択の一方として body_file を受理し、comment_update は必須、
+ * 部分更新（PARTIAL_BODY_FILE_OPERATIONS）は任意として受理する。
+ */
 export const BODY_FILE_OPERATIONS = [
   "issue_create",
   "issue_update",
@@ -52,14 +57,20 @@ export const BODY_FILE_OPERATIONS = [
   "release_create",
 ] as const;
 
-/** body_file を必須入力として受け取る操作名（7 操作のうち部分更新を除く 5 操作）。 */
-export const REQUIRED_BODY_FILE_OPERATIONS = [
+/**
+ * 本文入力を body（文字列本文）と body_file（本文ファイルのパス）の排他選択
+ * （いずれか一方のみ）として受け付ける create 操作名（4 操作）。
+ * 両方の指定・両方の欠落は validateOperationInput が副作用の発生前に拒否する。
+ */
+export const EXCLUSIVE_BODY_OPERATIONS = [
   "issue_create",
   "pr_create",
   "comment_create",
-  "comment_update",
   "release_create",
 ] as const;
+
+/** body_file を必須入力として受け取る操作名（body は受理しない。comment_update のみ）。 */
+export const REQUIRED_BODY_FILE_OPERATIONS = ["comment_update"] as const;
 
 /** body_file を任意入力（項目単位部分更新）として受け取る操作名。 */
 export const PARTIAL_BODY_FILE_OPERATIONS = ["issue_update", "pr_update"] as const;
@@ -109,7 +120,8 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("title", true, "nonempty-string"),
-      f("body_file", true, "nonempty-string"),
+      f("body_file", false, "nonempty-string"),
+      f("body", false, "string"),
       f("labels", true, "string-array"),
       f("role", false, "enum", ["tracking", "case"]),
     ],
@@ -150,7 +162,8 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("title", true, "nonempty-string"),
-      f("body_file", true, "nonempty-string"),
+      f("body_file", false, "nonempty-string"),
+      f("body", false, "string"),
       f("base", true, "nonempty-string"),
       f("head", true, "nonempty-string"),
       f("number", false, "positive-int"),
@@ -238,7 +251,8 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     kind: "side-effect",
     fields: [
       f("number", true, "positive-int"),
-      f("body_file", true, "nonempty-string"),
+      f("body_file", false, "nonempty-string"),
+      f("body", false, "string"),
     ],
     nonRecord: nonRecordFor("comment_create", "operation"),
   },
@@ -273,7 +287,8 @@ export const GH_TOOL_OPERATION_DEFINITIONS = [
     fields: [
       f("tagName", true, "nonempty-string"),
       f("title", true, "nonempty-string"),
-      f("body_file", true, "nonempty-string"),
+      f("body_file", false, "nonempty-string"),
+      f("body", false, "string"),
       f("prerelease", true, "boolean"),
     ],
     nonRecord: nonRecordFor("release_create", "tagName"),
@@ -396,10 +411,11 @@ function declaredTypeCheck(
 /**
  * 共通入力検査（定型入力検査の原本実装）。全操作スペックの validate が最初に
  * 呼び出す。原本テーブルの入力フィールド宣言から、契約外フィールド、必須欠落、
- * 型・値域違反を構造化エラーとして検出する。null は定型検査の通過を意味し、
- * 呼出側スペックが操作固有の差分検査（空更新、承認根拠の形式等）と要求の組立てを
- * 続行する。操作の模擬追加では本関数が原本テーブルの宣言のみから当該操作の
- * 定型検査を提供する（specs の個別更新を要しない）。
+ * 型・値域違反、4 create 操作の body/body_file 排他違反を構造化エラーとして
+ * 検出する。null は定型検査の通過を意味し、呼出側スペックが操作固有の差分検査
+ * （空更新、承認根拠の形式等）と要求の組立てを続行する。操作の模擬追加では
+ * 本関数が原本テーブルの宣言のみから当該操作の定型検査を提供する（specs の
+ * 個別更新を要しない）。
  */
 export function validateOperationInput(
   operation: string,
@@ -418,6 +434,17 @@ export function validateOperationInput(
         "unknown-field",
         key,
         `field '${key}' is not part of the ${operation} input contract`,
+      );
+    }
+  }
+  if ((EXCLUSIVE_BODY_OPERATIONS as readonly string[]).includes(operation)) {
+    const hasBody = record.body !== undefined;
+    const hasBodyFile = record.body_file !== undefined;
+    if (hasBody === hasBodyFile) {
+      return violation(
+        "invalid-field",
+        "body",
+        `exactly one of 'body' or 'body_file' must be present for ${operation}`,
       );
     }
   }

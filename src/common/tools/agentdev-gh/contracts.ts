@@ -147,21 +147,22 @@ export interface GhToolFailure {
 
 /**
  * 公開要求（呼出元の入力。未解決）。Design「対象操作の境界」が所有する22操作の入力。
- * 本文を扱う 7 操作は body_file（必須・非空文字列）で本文ファイルのパスのみを受け取り、
- * 文字列の本文フィールドを持たない（Design「本文のファイル入出力と sha256 照合」節）。
- * issue_read と pr_read は本文の出力先パス（body_out_file、任意）を受け取る。
- * body（解決済み本文）は engine が body_file のパス境界判定と読み取りに成功した後に
- * 注入する内部接合であり、公開要求には含めない（文字列の本文を含む要求は
- * unknown-field として副作用の発生前に拒否される）。
+ * 4 create 操作（issue_create、pr_create、comment_create、release_create）は本文を
+ * body（文字列本文）または body_file（本文ファイルのパス）の排他選択で受け取り
+ * （両方の指定・両方の欠落は副作用の発生前に invalid-input で拒否される）、
+ * comment_update は body_file（必須）のみを受け取る。issue_update と pr_update は
+ * body_file（任意・項目単位部分更新）を受け取る。issue_read と pr_read は本文の
+ * 出力先パス（body_out_file、任意）を受け取る。body（解決済み本文）は engine が
+ * 本文の解決（body_file の読み取り、または文字列本文の受理）に成功した後に
+ * 注入する内部接合であり、解決済み要求（GhToolRequest）にのみ含まれる。
  */
 export type GhToolRequestInput =
   | {
       readonly operation: "issue_create";
       readonly title: string;
-      readonly body_file: string;
       readonly labels: readonly string[];
       readonly role?: "tracking" | "case";
-    }
+    } & ({ readonly body: string } | { readonly body_file: string })
   | { readonly operation: "issue_read"; readonly number: IssueNumber; readonly body_out_file?: string }
   | {
       readonly operation: "issue_update";
@@ -186,7 +187,6 @@ export type GhToolRequestInput =
   | {
       readonly operation: "pr_create";
       readonly title: string;
-      readonly body_file: string;
       readonly base: string;
       readonly head: string;
       /**
@@ -197,7 +197,7 @@ export type GhToolRequestInput =
        * Design が宣言する例外であり pr_merge の commitHash と同一の形式）。
        */
       readonly number?: number;
-    }
+    } & ({ readonly body: string } | { readonly body_file: string })
   | { readonly operation: "pr_read"; readonly number: PrNumber; readonly body_out_file?: string }
   | {
       readonly operation: "pr_merge";
@@ -230,8 +230,7 @@ export type GhToolRequestInput =
   | {
       readonly operation: "comment_create";
       readonly number: IssueNumber;
-      readonly body_file: string;
-    }
+    } & ({ readonly body: string } | { readonly body_file: string })
   | {
       readonly operation: "comment_list";
       readonly number: IssueNumber;
@@ -253,9 +252,8 @@ export type GhToolRequestInput =
       readonly operation: "release_create";
       readonly tagName: string;
       readonly title: string;
-      readonly body_file: string;
       readonly prerelease: boolean;
-    }
+    } & ({ readonly body: string } | { readonly body_file: string })
   | { readonly operation: "release_list" }
   | { readonly operation: "release_read"; readonly tagName: string }
   | {
@@ -274,9 +272,12 @@ export type GhToolRequestInput =
     };
 
 /**
- * 実行要求（解決済み）。engine が body_file のパス境界判定（path-unresolvable）と
- * UTF-8〔BOM なし〕の厳密読み取り（invalid-input）に成功した後の要求。本文を扱う
- * 操作は body（解決済み本文）を含み、部分更新（issue_update、pr_update）は
+ * 実行要求（解決済み）。engine が本文の解決に成功した後の要求。本文の解決は、
+ * body_file 指定時はパス境界判定（path-unresolvable）と UTF-8〔BOM なし〕の
+ * 厳密読み取り（invalid-input）、4 create 操作の文字列 body 指定時はメイン
+ * repo root 配下の `.agentdev/tmp/` への一時ファイル書込み（path-unresolvable）
+ * であり、いずれも副作用の発生前に行われる。本文を書き込む操作は
+ * body（解決済み本文）を含み、部分更新（issue_update、pr_update）は
  * body_file 未指定の部分更新のため optional。runner（GhRunnerRequest の組立て）と
  * spec の buildRequest / verify は解決済み要求のみを受ける
  * （Design「本文のファイル入出力と sha256 照合」節）。
