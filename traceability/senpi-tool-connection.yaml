@@ -16,6 +16,7 @@ implementation:
     - REQ-134-008
   src/common/tools/agentdev-gh/repo-resolution.ts:
     - REQ-099-005
+    - REQ-052-019
 verification:
   src/senpi/tools/agentdev-gh-tool/tests/registration.test.ts:
     - REQ-099-005

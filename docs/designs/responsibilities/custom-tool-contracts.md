@@ -2,11 +2,12 @@
 title: Custom Tool 操作契約
 status: accepted
 created: 2026-08-24
-updated: "2026-12-24"
+updated: "2027-01-01"
 ---
 <!-- ADF-COVERS(design): REQ-009-051, REQ-052-012, REQ-052-013, REQ-052-014, REQ-052-015 -->
 <!-- ADF-COVERS(design): REQ-052-016, REQ-052-017（障害局面の書込み経路限定と診断手順分類の操作契約設計） -->
 <!-- ADF-COVERS(design): REQ-052-018（issue_close の終了前提の Tool 実行境界設計） -->
+<!-- ADF-COVERS(design): REQ-052-019（プロセス内同期起動の非表示指定と respawn contingency の関係整理） -->
 <!-- ADF-COVERS(design): REQ-011-030, REQ-011-036, REQ-011-037, REQ-011-038, REQ-011-039, REQ-011-040, REQ-134-001, REQ-134-002, REQ-134-003, REQ-134-004, REQ-134-005, REQ-134-006, REQ-134-008, REQ-134-009 -->
 <!-- ADF-COVERS(implementation): REQ-011-001, REQ-011-002, REQ-011-003, REQ-011-005, REQ-011-008, REQ-011-009, REQ-011-013, REQ-011-014, REQ-011-015, REQ-011-020, REQ-011-021, REQ-011-022, REQ-011-023, REQ-011-024, REQ-011-025, REQ-011-026, REQ-011-031, REQ-011-032, REQ-052-001, REQ-052-002, REQ-052-003, REQ-052-004, REQ-052-005, REQ-052-008, REQ-052-009, REQ-052-010, REQ-052-011 -->
 <!-- ADF-COVERS(implementation): REQ-127-005 -->
@@ -38,6 +39,8 @@ Plugin / Hook（tool.execute.before 等）により、生 gh WRITE 等の正規�
 gh api の副作用分類境界: 検出器（gh-write guard）の gh api に対する禁止範囲は次の分類に従う。(1) 明示的な書込みメソッド指定（--method / -X の POST・PATCH・PUT・DELETE）を含む gh api は書込みとして拒否する。(2) フィールド系・入力系オプション（-f/--raw-field、-F/--field、--input 等）を含み、かつ明示的な GET 指定を含まない gh api は暗黙 POST として書込みとして拒否する（gh CLI の既定動作: パラメータ追加時の既定メソッドは POST に切替わる）。(3) 明示的な GET 指定と併用するフィールド系オプションは読み取りとして許容する（gh CLI は --method GET 指定時パラメータをクエリ文字列として送る）。(4) 判定要素の解析が不能または曖昧な組合せは書込み側に分類して拒否する（検出器の over-block 許容・under-block 不許容の方針）。境界の変更による見逃しの増加を許容せず、変更前に拒否した書込みの各ケースが変更後も拒否されること（ケース単位の対応づけ。件数の比較では代替しない）と、許可対象の読取りが通過することの両方を検出器試験で証明する。検出器は本境界に従って実装し、検出器実装が境界を先行して決定しない。
 
 respawn 検討（起動環境障害の contingency）: 起動環境障害（harness 内 spawnSync 失敗等）の劣化サイクル再発により、障害の持続で時間窓が枯渇する場合、読み取り系 gh CLI の手動実行に加えて、harness 再起動（respawn）による起動環境の再読込を contingency として検討対象とする。respawn の実行契機は劣化サイクルの定量観測（再発までの呼出数・再発局面）が根拠となり、respawn 後は軽量な読み取り操作での疎通確認を前置する。実行契機の判定基準と疎通確認の手順、および respawn で解消しない場合の縮退運用パターン（委譲前疎通確認・最小副作用単位分割と durable state 先行・write-proxy payload の標準配置・gh exit 66 恒常失敗時の bash gh 例外手順と証跡様式）は、配布 reference（agentdev-issue-management/references/issue-operation-safety.md）の「劣化サイクルの定量観測と縮退運用パターン」節が所有する。本 Design は contingency としての位置づけ（respawn は正規経路 `agentdev_gh` への復帰を前提とした検討対象であり、正規経路の代替としないこと）を記録する（REQ-052-015）。
+
+コンソールを持たない実行環境で発生する同期起動失敗は、`agentdev_gh` 内の全 `spawnSync` 呼び出しへの `windowsHide: true` 指定によって解消する。上記の respawn 検討は、それ以外の原因による起動環境障害への contingency として維持する（REQ-052-019）。
 
 Plugin / Hook の設定契約:
 

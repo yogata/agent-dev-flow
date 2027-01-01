@@ -24,6 +24,7 @@ implementation:
     - REQ-011-040
     - REQ-134-001
     - REQ-134-004
+    - REQ-052-019
   src/common/tools/agentdev-gh/local/local-schema-loader.ts:
     - REQ-047-012
     - REQ-011-039
@@ -89,6 +90,7 @@ implementation:
     - REQ-011-035
     - REQ-125-023
     - REQ-125-024
+    - REQ-052-019
   src/common/tools/agentdev-gh/merge-retry.ts:
     - REQ-125-023
     - REQ-125-024
@@ -126,6 +128,7 @@ implementation:
     - REQ-032-046
     - REQ-118-008
     - REQ-118-009
+    - REQ-052-019
 verification:
   src/common/tools/agentdev-gh/tests/body-file-contract.test.ts:
     - REQ-134-001
@@ -203,3 +206,5 @@ verification:
     - REQ-134-005
   src/common/tools/agentdev-gh/tests/merge-retry.test.ts:
     - REQ-125-023
+  src/common/tools/agentdev-gh/tests/windows-hide-spawn.test.ts:
+    - REQ-052-019

@@ -1806,7 +1806,7 @@ export class LocalRunner implements GhRunner {
    */
   private verifyCommitExists(commitHash: string): GhRunnerReply | null {
     const repoRoot = path.resolve(this.issuesDir, "..", "..");
-    const r = spawnSync("git", ["cat-file", "-t", commitHash], { cwd: repoRoot, encoding: "utf8" });
+    const r = spawnSync("git", ["cat-file", "-t", commitHash], { cwd: repoRoot, encoding: "utf8", windowsHide: true });
     const type = typeof r.stdout === "string" ? r.stdout.trim() : "";
     if (r.status !== 0 || type !== "commit") {
       const detail = r.error !== null && r.error !== undefined ? ` (spawnSync: ${r.error.message})` : "";
