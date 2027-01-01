@@ -29,11 +29,13 @@ Git / GitHub 等への構造化された副作用操作を担う ADF 汎用 Cust
 ## 対象操作
 
 22操作カタログ（Design `custom-tool-contracts.md`「対象操作の境界（初期セット）」）:
-基本操作 `issue_create`、`issue_read`、`issue_update`、`issue_close`、`pr_create`、`pr_read`、`pr_merge`、`pr_changed_files`、`pr_mergeable`、`pr_update`、`pr_close`（Pull Request を統合せずに閉じる WRITE。閉じた後の読み戻しで state=closed を確認する）、`pr_list`（Pull Request 一覧の READ。issue_list と同じ完全一覧・安全上限・絞り込みの規律）、追跡Issue操作 `issue_list`、`issue_reopen`、Comment 操作 `comment_create`、`comment_list`、`comment_update`、`comment_delete`、Release 操作（GitHub 接続専用）`release_create`（草稿作成。公開モードは入力契約に存在しない）、`release_list`、`release_read`、`release_publish`（承認根拠必須の公開〔draft 解除のみ〕。タイトル・本文・prerelease は不変）。
+基本操作 `issue_create`、`issue_read`、`issue_update`、`issue_close`、`pr_create`、`pr_read`、`pr_merge`、`pr_changed_files`、`pr_mergeable`、`pr_update`、`pr_close`（Pull Request を統合せずに閉じる WRITE。閉じた後の読み戻しで state=closed を確認する）、`pr_list`（Pull Request 一覧の READ。issue_list と同じ完全一覧・安全上限・絞り込みの規律）、追跡Issue操作 `issue_list`、`issue_reopen`、Comment 操作 `comment_create`、`comment_list`、`comment_update`、`comment_delete`、Release 操作（GitHub 接続専用）`release_create`（草稿作成。公開モードは入力契約に存在しない。RC 版タグは `prerelease: true` で作成する）、`release_list`、`release_read`、`release_publish`（承認根拠必須の公開〔draft 解除のみ〕。タイトル・本文・prerelease は不変）。
 Comment は Issue と Pull Request の会話コメントを同一の論理リソースとして扱い、commentId（公開型は文字列）で対象識別する。
 コメントの追加と読取は Comment 操作（comment_create、comment_list）を利用する。
 
 `pr_update` は title と body の項目単位の部分更新である。本文のみを更新する場合は title を入力欄に与えない（title を与えると既存の title が上書きされる）。title を省略した部分更新では title は変更されず、読み戻し検証も title を照合しない。title と body_file の両方が未指定の場合は `empty-update` で拒否される。
+
+`pr_create` の `number`（対象 Case/Issue 番号）と `pr_merge` の `commitHash` は、Local 実装では必須として検証し（欠落時は副作用の発生前に invalid-input で拒否）、GitHub 実装は受理するが使用しない（対象は head branch で特定する）。
 
 comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意）を受け取る。指定時はコメント 1 件を 1 ファイル（`{commentId}.md`）へ、改行を LF に正規化して UTF-8（BOM なし）で保存し、成功結果の各要素に commentId、createdAt、updatedAt、url、本文ファイルの絶対パス、出力した本文の sha256 を含め、本文全文を含めない。出力先ディレクトリは既に存在する場合にのみ受理し（作成しない）、パスの境界は body_file と同一である。出力先を指定しない場合は本文を成功結果に含める。
 
@@ -47,7 +49,7 @@ comment_list は本文の出力先ディレクトリ（`body_out_dir`、任意�
 }
 ```
 
-追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は issue-tracking Design が所有する。
+追跡Issue操作（`issue_list`、`issue_reopen`、`issue_read` のメタデータ拡張、`issue_update` の labels/kind/trackingState）は論理値（role、kind、追跡Issue状態）を上位契約へ公開し、物理ラベルへの写像は Tool 内の `tracking-schema.ts` が機械適用する。写像表の意味論の正は issue-tracking Design が所有する。kind と追跡Issue状態は要求の欄として受理せず、Issue 本文の標準構造で保持する。
 
 ## fail-closed
 
