@@ -45,7 +45,7 @@ interface MockSetup {
   prViewFailures: Set<number>;
   drafts: DraftInfo[];
   draftFailures: string[];
-  ruExists: boolean;
+  gitDirs: { gitDir: string; commonDir: string } | null;
   listWorktreesFail: boolean;
   issueListStatus: "ok" | "partial" | "empty" | "unavailable" | null;
   issueListReportOkFalse: boolean;
@@ -66,7 +66,7 @@ function freshSetup(): MockSetup {
     prViewFailures: new Set(),
     drafts: [],
     draftFailures: [],
-    ruExists: true,
+    gitDirs: { gitDir: `${MOCK_ROOT}/.git`, commonDir: `${MOCK_ROOT}/.git` },
     listWorktreesFail: false,
     issueListStatus: null,
     issueListReportOkFalse: false,
@@ -164,7 +164,7 @@ function makeIo(setup: MockSetup): AdfNextIo {
       return okFalseReport();
     },
     listDrafts: () => ({ drafts: setup.drafts, failures: setup.draftFailures }),
-    readRu: () => (setup.ruExists ? "# RU mock" : null),
+    resolveGitDirs: () => setup.gitDirs,
   };
 }
 
@@ -408,7 +408,8 @@ describe("TS-004: fail-closed と状態の読み替え", () => {
     setup.openIssues.push({ number: 113, title: "Case 113" });
     const { output } = runMock(setup);
     expect(output?.proposals).toHaveLength(0);
-    expect((output?.unobservable ?? []).some((u) => u.target === "113" && u.reason === "task-state-unknown")).toBe(true);
+    const item = (output?.unobservable ?? []).find((u) => u.target === "113" && u.reason === "task-state-unknown");
+    expect(item?.task_state).toBe("unknown");
   });
 
   test("(b) Root の gh 取得失敗: 提案 0 件で unobservable に入り、変更なし・完了として扱われない", () => {
@@ -593,6 +594,17 @@ describe("TS-004: fail-closed と状態の読み替え", () => {
     expect(allIssues).toContain(301);
     expect(allIssues).not.toContain(400);
   });
+
+  test("--root に従属の作業フォルダのパスが渡されたときは観測を始めず終了コード 2 で停止する", () => {
+    const setup = freshSetup();
+    setup.gitDirs = { gitDir: `${MOCK_ROOT}/.git/worktrees/113-feature`, commonDir: `${MOCK_ROOT}/.git` };
+    setup.issueViews.set(113, { title: "Case 113", state: "OPEN", body: "" });
+    setup.openIssues.push({ number: 113, title: "Case 113" });
+    const result = runNext({ root: MOCK_ROOT, caseNumber: null, ruId: null }, makeIo(setup));
+    expect(result.exitCode).toBe(2);
+    expect(result.output).toBeUndefined();
+    expect(result.diagnostic).not.toBeUndefined();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -727,8 +739,6 @@ describe("統合: TS-001・TS-002・TS-009（subprocess + gh shim）", () => {
     fixtureDir = mkdtempSync(join(tmpdir(), "adf-next-fix-"));
     shimDir = mkdtempSync(join(tmpdir(), "adf-next-shim-"));
     mkdirSync(join(fixtureDir, ".agentdev", "drafts"), { recursive: true });
-    mkdirSync(join(fixtureDir, ".agentdev", "backlog", "req-units"), { recursive: true });
-    writeFileSync(join(fixtureDir, ".agentdev", "backlog", "req-units", "RU-0501.md"), "# RU-0501 mock\n", "utf8");
     writeFileSync(join(shimDir, "gh-config.json"), JSON.stringify({ responses: [] }), "utf8");
     const shimScript = [
       'import { appendFileSync, readFileSync } from "node:fs";',

@@ -65,6 +65,8 @@ export interface WaitingItem {
 export interface UnobservableItem {
   target: string;
   reason: string;
+  /** 作業フォルダが残り Pull Request がない対象の補足。task_state の値を報告として併記する。 */
+  task_state?: "unknown";
 }
 
 export interface AdfNextOutput {
@@ -102,8 +104,14 @@ export interface AdfNextIo {
   runCollect(root: string, issuesArgs: string): StatusSummaryReport | null;
   /** 要件ドラフトの観測。個別読取失敗は failures へ報告する。 */
   listDrafts(root: string): DraftsObservation;
-  /** RU ファイルの読取。不在・読取不能は null。 */
-  readRu(root: string, ruId: string): string | null;
+  /** `git rev-parse` の --git-dir と --git-common-dir の値。失敗は null。 */
+  resolveGitDirs(root: string): GitDirs | null;
+}
+
+/** `git rev-parse` で観測したリポジトリの git ディレクトリの組。 */
+export interface GitDirs {
+  gitDir: string;
+  commonDir: string;
 }
 
 /** 1 件の gh 読取（collect subprocess 1 起動）の正規化結果。 */
@@ -134,11 +142,6 @@ interface PrDetail {
   mergeStateStatus: string;
   files: readonly string[];
   headRefName: string;
-}
-
-interface WorktreeEntry {
-  path: string;
-  issueNumber: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -261,12 +264,19 @@ const defaultIo: AdfNextIo = {
     }
     return { drafts, failures };
   },
-  readRu(root, ruId) {
-    try {
-      return readFileSync(join(root, ".agentdev", "backlog", "req-units", `${ruId}.md`), "utf8");
-    } catch {
-      return null;
-    }
+  resolveGitDirs(root) {
+    const read = (flag: string): string | null => {
+      const result = spawnSync("git", ["rev-parse", flag], {
+        cwd: root, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
+      });
+      if (result.error !== undefined || result.status !== 0) return null;
+      const value = (result.stdout.split("\n")[0] ?? "").trim();
+      return value === "" ? null : value;
+    };
+    const gitDir = read("--git-dir");
+    const commonDir = read("--git-common-dir");
+    return gitDir === null || commonDir === null ? null : { gitDir, commonDir };
   },
 };
 
@@ -861,7 +871,9 @@ function classifyAndAssemble(ctx: ObservationContext, rootNumbers: readonly numb
   for (const { target, classification } of classifications) {
     const failureReason = target.failureReason ?? classification.failureReason;
     if (failureReason !== null) {
-      unobservable.push({ target: String(target.number), reason: failureReason });
+      const item: UnobservableItem = { target: String(target.number), reason: failureReason };
+      if (failureReason === "task-state-unknown") item.task_state = "unknown";
+      unobservable.push(item);
       continue;
     }
     if (classification.waiting !== null) {
@@ -921,6 +933,16 @@ export interface RunResult {
 }
 
 export function runNext(args: AdfNextArgs, io: AdfNextIo): RunResult {
+  const dirs = io.resolveGitDirs(args.root);
+  if (dirs === null) return { exitCode: 2, diagnostic: "git rev-parse failed" };
+  const absolute = (value: string): string => resolve(args.root, value).replace(/\\/g, "/");
+  if (absolute(dirs.gitDir) !== absolute(dirs.commonDir)) {
+    // 従属の作業フォルダを --root に渡すと作業フォルダの探索がずれる。観測を始めずに停止する。
+    return {
+      exitCode: 2,
+      diagnostic: "--root must be the main working tree of the repository (a subordinate worktree was given)",
+    };
+  }
   if (args.ruId !== null) return runRuMode(args, io);
   if (args.caseNumber !== null) return runCaseMode(args, io);
   return runAllMode(args, io);
@@ -954,7 +976,6 @@ function runRuMode(args: AdfNextArgs, io: AdfNextIo): RunResult {
   for (const failure of draftsObs.failures) {
     unobservable.push({ target: `draft:${failure}`, reason: "draft-read-failed" });
   }
-  io.readRu(root, ruId); // RU ファイルを読む（不在でも draft 探索と Issue 検索へ進む）。
   const matched = draftsObs.drafts.filter((d) => d.sourceRus.includes(ruId));
   if (matched.length > 0) return runRuDraftProposal(root, io, ruId, matched, unobservable);
   return runRuIssueSearch(root, io, ruId, unobservable);
