@@ -1,0 +1,13 @@
+{
+  "name": "adf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "adf": "./src/cli/main.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "adf": "bun run src/cli/main.ts"
+  }
+}
