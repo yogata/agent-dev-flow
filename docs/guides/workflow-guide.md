@@ -38,3 +38,21 @@ updated: 2027-01-02
 - **`none`**: GitHub に依存せず、すべての状態管理・トレース・検証をローカル `.agentdev/` で完結させる。
 - **`read-only`**: `adf gh issue view` / `pr view` で外部 Issue・PR を参照しつつ、記録・状態更新はローカル `.agentdev/engine/` で明示的に管理する（GitHub 書き込み操作は fail-closed で拒否される）。
 - **`sync`**: `adf gh issue create`（読み戻し SHA-256 検証付き）および `issue comment` を含む読み書き連携を利用する。
+
+## 5. 協業ロールと AI ホストの役割分担
+
+`adf` CLI は決定論的ワークフロー基盤（状態・根拠・承認境界・排他・機械ゲート）を担い、エージェント編成・監視ループ・推論手順は利用側の AI ホストおよび運用が担う。
+
+### 3 つの協業ロールと `adf` CLI の対応
+
+| 協業ロール | AI ホスト / 人間が担うこと | `adf` CLI が提供する基盤 |
+|---|---|---|
+| **ユーザーと LLM の対論**<br>（壁打ち・論点整理・意思決定） | 対話・批判的レビュー・案の比較・意思決定 | `adf context`（根拠・未決事項・参考候補の供給）、`adf phase tasks add`（必須テーマと `--candidate` 参考候補の分離）、`--approved-by` 必須の `adf phase apply` / `adf phase transition` |
+| **長期監督**<br>（複数工程・複数セッションの進行管理・軌道修正） | 常駐エージェントや人間による定期確認・優先度判断・介入 | `.agentdev/engine/` の永続履歴・`adf learning`、`adf status --json` / `adf next --json`（現在地と次アクションの決定論的判定）、`adf trace coverage` / `impact`・`adf verify`（抜け漏れ・影響検知） |
+| **タスクの実施**<br>（実装・テスト・変更の消化） | コーディングエージェントや並列ワーカーによる実装・テスト | `adf case open --mode define\|fast --criteria ...`、`adf context --case <id>`、`adf worktree`（作業ツリー分離）、`lock.json`（状態書き込みの排他制御）、証跡＋トレース検証必須の `adf case close` |
+
+### 複数ホスト・複数セッションでの併用
+
+状態の単一情報源（`.agentdev/`）と操作境界（`adf` CLI）が共通であるため、対論・長期監督を担うホストとタスク実施を担うホストを分離・併用しても、同じ根拠と履歴から作業を継続できる。
+
+対論の型、監視の実行機構、ホスト間連携の配線は ADF 本体へ持ち込まず、各 AI ホスト側のプロンプト・スキル・ブリッジから薄く `adf` CLI を呼び出す。
