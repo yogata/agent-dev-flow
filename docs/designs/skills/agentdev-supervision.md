@@ -15,7 +15,7 @@ updated: 2027-01-02
 
 ## 適用対象
 
-- USE FOR: 監督エージェントが毎回の投入の前に「次にどの工程を起動すべきか」を実状態から判定する。複数 Issue / Pull Request の並走可否、ファイルの競合、main を抑える操作の有無、実行構成表を持つ親 Issue とその子の状態の報告、作業フォルダ残存・観測不能の検出。
+- USE FOR: 監督エージェントが毎回の投入の前に「次にどの工程を起動すべきか」を実状態から判定する。複数 Issue / Pull Request の並走可否、ファイルの競合、main を抑える操作の有無、作業フォルダ残存・観測不能の検出。
 - DO NOT USE FOR: 工程の起動・実行そのもの。排他制御、実行中台帳、起動拒否。実行構成表を持つ親 Issue の完了。工程駆動経路の監督。検証の権威の序列や監督再検証の要求条件の列挙。実行を伴う投入計画（時刻・スロット数の制御）。
 
 ## 提供する判断、操作
@@ -53,22 +53,21 @@ updated: 2027-01-02
 - `waiting`: 統合できない Pull Request を持つ対象の配列（`{ issue, stage, merge_state, reason }`）。提案ではない。監督は「待ち」か「対応要」かを merge_state で判別する。
 - `deferred`: main 書き込みを要するが 1 件制約で提案から外れた Issue 番号の配列（提案ではない）。
 - `unobservable`: 観測に失敗した対象、または提案以外の出力先を持たない報告対象（`{ target, reason, task_state? }`）。作業フォルダ残存・Pull Request なしの OPEN Issue は `{ target: "<Issue 番号>", reason: "task-state-unknown", task_state: "unknown" }` として置く（`task_state` はこの reason のときだけ併記する）。proposals・waiting・deferred には入れない。
-- `roots`: 実行構成表を持つ親 Issue の配列（`{ issue, state, children: [{ issue, state }] }`）。`state` は GitHub の Issue 状態（OPEN / CLOSED）。観測で欠けた子は `children` に含めず `unobservable` に置く。提案ではない。親 Issue は proposals・waiting・deferred・unobservable のいずれにも入れない。
-- `summary`: `{ proposals, main_lock_proposals, waiting, deferred, unobservable, roots }` の件数。
+- `summary`: `{ proposals, main_lock_proposals, waiting, deferred, unobservable }` の件数。
 
 ### 段階判定の規則
 
 判定順序は `classifyResumePoint` と同じく「観測不能 → 収束済み → 成果実在 → 実変更残存 → 未試行」の順で適用する。
 
 1. `--case N` または全体: Issue を観測する。観測は、本文なしの OPEN の Issue 一覧と、Root の本文、実行構成表に載る子の状態に限る（本文つきの全件取得はしない）。子 Issue はタイトル先頭 `[Case #N]`、親子関係と前提は親本文の実行構成表 `| Wave | Issue | 前提 | 状態 |` から組み立てる（解析は `agentdev-epic-tracker/scripts/lib/tracking-table.ts` を再利用）。全体では OPEN の Issue を `[Case #N]` の N ごとにまとめ、N の本文を `issue view N` で取得する。`--case N` では N とその子に限定する。
-2. 一覧レベルの観測: issue list の `status` が `partial`・`unavailable`・`skipped`、または `ok: false` の場合、提案 0 件で `unobservable` に `{ target: "issue-list", reason: "issue-list-<理由>" }` を置く。issue list が `empty`（OPEN の Issue が 0 件）の場合は `roots` も提案も `unobservable` も空で、終了コード 0 を返す。pr list の `status` が `empty`（OPEN の Pull Request が 0 件）の場合は全対象を Pull Request なしとして扱う。pr list が成立しない場合は全対象の PR 観測を成立しなかったものとして扱い、各対象を `{ target: "<Issue 番号>", reason: "pr-observation-failed" }` で `unobservable` に置く。
+2. 一覧レベルの観測: issue list の `status` が `partial`・`unavailable`・`skipped`、または `ok: false` の場合、提案 0 件で `unobservable` に `{ target: "issue-list", reason: "issue-list-<理由>" }` を置く。issue list が `empty`（OPEN の Issue が 0 件）の場合は提案も `unobservable` も空で、終了コード 0 を返す。pr list の `status` が `empty`（OPEN の Pull Request が 0 件）の場合は全対象を Pull Request なしとして扱う。pr list が成立しない場合は全対象の PR 観測を成立しなかったものとして扱い、各対象を `{ target: "<Issue 番号>", reason: "pr-observation-failed" }` で `unobservable` に置く。
 3. 各 Issue の分類（上から順に最初に当たったものを適用）:
    - 観測不能（取得失敗、`status` が `partial`・`unavailable`・`skipped`、`ok: false`）→ `unobservable` に置き、提案にも `waiting` にも `deferred` にも入れない。
    - CLOSED → 完了。提案なし。
    - OPEN かつ Pull Request あり（作業フォルダの有無は問わない）→ `merge_state` を読む。CLEAN なら当該統合を提案し `requires_main_lock: true` とする。ヘッドブランチが `definition/issue-N` の設計 PR は `stage: case-define`、それ以外の `{type}/issue-N` の実装 PR は `stage: case-fast`。DIRTY / BEHIND / BLOCKED / UNKNOWN は統合できない状態として `waiting` に `{ issue, stage, merge_state, reason }` を置き、統合の提案は立てない。作業フォルダが残る場合は `task_state: "unknown"` のまま（実行が戻ったかは判別できない。不変制約「自ら起動した実行が返る前に次の投入を行わない」で監督が抑える）。
    - OPEN かつ Pull Request なし・作業フォルダ `.worktrees/{N}-{type}` 残存 → `task_state: "unknown"`。新規に投入する候補から外し、`unobservable` に `reason: "task-state-unknown"` で報告する（実行中か停止したまま回収されていないかを判別できないため）。
-   - OPEN かつ Pull Request なし・作業フォルダなし → 未着手（`task_state: "unstarted"`）。実行構成表の前提が全て CLOSED なら `stage: case-fast` の投入候補（`conflicts_with: null`）。前提が未充足なら提案なし。
-4. 実行構成表を持つ親 Issue は 3. の分類対象から除外し、`roots` に `{ issue, state, children }` として置く。子が全て CLOSED でも提案は立てない（親 Issue を完了させる公開コマンドはなく、監督が起動できる工程に親の完了は含まれない）。
+   - OPEN かつ Pull Request なし・作業フォルダなし → 未着手（`task_state: "unstarted"`）。実行構成表の前提が全て CLOSED なら `stage: case-fast` の投入候補（`conflicts_with: null`）。前提が未充足なら提案なし。CLI は未着手の Issue について仕様が確定しているか（設計判断が残っていないか）は判定せず、設計判断を伴う Issue には監督が `case-define` を選ぶ。
+4. 実行構成表を持つ親 Issue は 3. の分類対象から除外し、提案・waiting・deferred・unobservable のいずれにも入れない。
 5. `requires_main_lock: true` の提案は優先順位（実行構成表の子を Root より先、同列は番号昇順）で 1 件だけ出し、残りは `deferred` に列記する。
 6. 観測に失敗した対象は `unobservable` に置き、提案にも `deferred` にも入れない。
 
@@ -120,7 +119,7 @@ updated: 2027-01-02
 
 - 工程の起動・実行、排他制御・実行中台帳・起動拒否の機構（DEC-049 決定(5)）。
 - 公開 command の新設（REQ-005-028）と `scripts/` 直下の公開入口（DEC-021）。
-- 実行構成表を持つ親 Issue を完了させる経路の新設。親 Issue は `roots` として報告するだけにとどめる。
+- 実行構成表を持つ親 Issue を完了させる経路の新設。親 Issue は出力に含めない。
 - 工程駆動経路の監督、検証の権威の序列と監督再検証の要求条件の列挙（REQ-110 対象外と同じ）。
 
 ## 検証観点
@@ -143,5 +142,5 @@ updated: 2027-01-02
 ## v4 責務分類
 
 - **意味判断担当**: 0 件（CLI は決定論的処理のみ。提案の採否と投入は監督の裁量で、SKILL.md が裁量と学習の領域を示す）。
-- **決定的処理委譲先**: `scripts/src/adf-next.ts`（段階判定・conflicts_with・parallel_safe・requires_main_lock の算出、`roots` の報告）。`scripts/lib/` の純関数と gh 読取の部品。`agentdev-epic-tracker` の `tracking-table.ts`。
+- **決定的処理委譲先**: `scripts/src/adf-next.ts`（段階判定・conflicts_with・parallel_safe・requires_main_lock の算出）。`scripts/lib/` の純関数と gh 読取の部品。`agentdev-epic-tracker` の `tracking-table.ts`。
 - **知識提供**: 監督の基本ループ・停止条件・不変制約・裁量と学習の領域（SKILL.md）。
