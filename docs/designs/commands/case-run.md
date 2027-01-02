@@ -26,10 +26,10 @@ updated: "2027-01-01"
 
 本 Design は骨格（公開契約と制御フロー）と references/ 詳細仕様の2層構成である。gate 意味論・検査手順・検証記録・委譲モデルの詳細は references/case-run/ 配下へ分離している。通常経路で全 reference を無条件読込せず、必要な条件に応じて遅延読み込みする。
 
-本 Design が定義する case-run は公開 command ではなく内部 lifecycle 段階である。公開 UX は要求入口（req-define、backlog-auto）と標準実行コマンド case-auto へ収斂しており、本段階は case-auto の orchestration から駆動される。case-auto によるインライン実行の内部段階である点を含む。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
+本 Design が定義する case-run は公開 command ではなく内部 lifecycle 段階である。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
 ## 目的
 
-与えられた単一 Issue を実行担当サブエージェントへ委譲し、result を処理する。case-run は常に単一 Issue を処理し、Epic や Wave を処理対象とする実行契約は case-auto の orchestration が単一所有する（REQ-031-006、REQ-031-015、DEC-075）。
+与えられた単一 Issue を実行担当サブエージェントへ委譲し、result を処理する。case-run は常に単一 Issue を処理し、Epic や Wave を処理対象としない（REQ-031-006、REQ-031-015、DEC-075）。
 worktree前提、委譲、結果処理を責務とする。
 3フェーズ構成でべき等性、再開ポイントを提供する。
 case-run 本体は orchestration に専念し、実装実行そのものは行わない（REQ-011、v2:ADR-0128）。
@@ -47,7 +47,7 @@ case-run から実行担当サブエージェントへの委譲契約を以下�
 ## 承認・HITL 境界
 
 - case-run 本体は、Issue に確定済みの execution contract を再判断する承認点を持たない（確定済みの契約を消費する）。範囲外修正承認経路は確定済みの契約を再判断する承認点ではなく、停止（hold 記録）→ 利用者の Case Issue コメントによる承認 → 再開の形でとる操作承認であり、自走中に承認点を追加しない。承認者・承認日時は承認コメントから観測する。
-- result が blocked / failed の場合はユーザー判断待ちとして扱い、blocker 詳細は Issue コメントへ SSoT として記録する（Issue 本文更新は case-ready / case-revise の責務、REQ-031-010 準拠。case-run 単独では Issue 本文を書き換えない）。
+- result が blocked / failed の場合はユーザー判断待ちとして扱い、blocker 詳細は Issue コメントへ SSoT として記録する（REQ-031-010 準拠。case-run 単独では Issue 本文を書き換えない）。
 - 提出フェーズで未コミット変更を検出した場合は報告してユーザーの指示に従う（自動的な破棄、コミットを行わない）。
 
 ### 範囲外修正承認経路
@@ -55,7 +55,7 @@ blocked のうち、完了条件の達成に必要な修正が Issue の「主�
 
 ## 入力
 
-- Issue番号またはURL（要件doc埋め込み済み）（単一 Issue 実行モード。case-run が受理するのは常に単一 Issue 入力であり、Epic Issue 入力経由の Wave 実行制御は case-auto の orchestration stage 3 へ移転済み（REQ-031-015、DEC-075）。Epic Issue 入力の扱いは現行実装に沿って case-auto 経由の正規呼出へ限定し、case-run 自身の Wave 構成読み取り・fan-out を行わない）
+- Issue番号またはURL（要件doc埋め込み済み）（単一 Issue 実行モード。case-run が受理するのは常に単一 Issue 入力であり、Epic Issue 入力でも Wave 構成の読み取り・fan-out を行わない（REQ-031-015、DEC-075））
 - ブランチ名（自動生成または指定）
 
 ## 委譲結果サマリの受領
@@ -78,12 +78,12 @@ blocked のうち、完了条件の達成に必要な修正が Issue の「主�
 
 処理段階（外部から意味のある順序）。
 各段階の詳細手順は Workflow Skill（`agentdev-workflow-case-run`）が正規情報源である。
-Workflow Skill は常に単一 Issue 実行（single workflow）として動作する。Wave 実行制御は case-auto の orchestration stage 3 が単一所有する（REQ-031-015、DEC-075）。
+Workflow Skill は常に単一 Issue 実行（single workflow）として動作し、Wave 実行制御は行わない（REQ-031-015、DEC-075）。
 
 ### フェーズ判定（再開ポイント検出、実行モード分岐）
 
 `agentdev-workflow-case-run` に従い再開フェーズを判定。実行モード分岐:
-- 単一 Issue 実行モード: case-run は常に単一 Issue を処理し、当該1 Issue を実行担当サブエージェントに委譲する。Epic Issue 入力経由での Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動は行わない（REQ-031-015）。Epic 再指定時の次 Wave 処理も引き受けない（Epic 全体の進行管理は case-auto が所有。REQ-031-016）
+- 単一 Issue 実行モード: case-run は常に単一 Issue を処理し、当該1 Issue を実行担当サブエージェントに委譲する。Epic Issue 入力経由での Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動は行わない（REQ-031-015）。Epic 再指定時の次 Wave 処理も引き受けない（REQ-031-016）
 
 前工程からの引き継ぎ停止判定: `agentdev_handoff: true` 含まれる場合は実装開始せず停止
 
@@ -91,7 +91,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 
 べき等性: worktreeとブランチが既に存在する場合、worktree作成をスキップして実装フェーズへ移行
 
-- Issue本文から要件docと受け入れ基準を抽出 → `agentdev-workflow-req-define` チェックボックス品質基準で検証
+- Issue本文から要件docと受け入れ基準を抽出 → `agentdev-workflow-case-define` の品質基準で検証
 - 関連Decision特定、実装がDecision決定事項に矛盾しないことを確認
 - work_type 判定（`agentdev-workflow-lifecycle`）
 - Worktree作成、ブランチ準備（`agentdev-git-worktree`）（`origin/main` ベース明示指定、べき等チェック）
@@ -102,7 +102,7 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 - 実行担当サブエージェント起動（adapter protocol: `agentdev-workflow-case-run`）（v2:ADR-0128/017）。委譲契約の詳細は前述「委譲契約」セクション参照。起動手段は AGENTS.md および references/<harness>.md 参照（REQ-011-018）
  - 委譲プロンプト: 実行 command を prompt 内で指定（command の具体名は AGENTS.md 参照）
  - 実行担当サブエージェント責務: 委譲 prompt 内で指定された command による目標分解、observable evidence 要求、品質ゲート（code review + QA review + gate review）、test strategy 項目の test-fix ループ（各項目ごとの検証、不合格時処置（fix-and-reverify / record-in-findings）、全項目処理までの反復、REQ-031-008）
- - 委譲起動失敗・異常終了・応答途絶時の扱い: 即 `failed` と確定せず、durable state（worktree の git 状態、PR の存在、Issue コメント）による状態分類に従う（REQ-031-030）。PR、worktree、Issue コメント、Issue 状態のいずれかを観測できない対象と稼働中または稼働状態不明の対象は観測不能・帰属不明として再起動せず、正規完了条件と最終 HEAD に対応する独立照合済みの子完了は維持する。Issue が closed の対象は成功とせず、成果・受入・記録・後片付けを個別に照合する。commit や未コミット変更の帰属が確認できない対象は観測不能・帰属不明として再委譲も回復代行もしない。成果物が実在し確定記録（blocked、failed、delegation-unavailable）もある対象は矛盾として観測不能・帰属不明とし、照合の結果を確認するまで実行枠を保持する。成果物が実在する対象は再実行せずに成果物の照合と回収を行い、確定記録（blocked、failed、delegation-unavailable）のある対象は後続不能確定として修復と再開条件の確認まで再委譲も回復代行もしない。実変更残存は case-auto 親ループの状態別回復へ渡し、実行未試行は background で再委譲する。当該実行で再委譲の起動が成立しなかった対象は、委譲起動不能時の扱いの再試行計上契約に基づき `delegation-unavailable` として再開可能な停止報告へ確定する（REQ-031-030）
+ - 委譲起動失敗・異常終了・応答途絶時の扱い: 即 `failed` と確定せず、durable state（worktree の git 状態、PR の存在、Issue コメント）による状態分類に従う（REQ-031-030）。PR、worktree、Issue コメント、Issue 状態のいずれかを観測できない対象と稼働中または稼働状態不明の対象は観測不能・帰属不明として再起動せず、正規完了条件と最終 HEAD に対応する独立照合済みの子完了は維持する。Issue が closed の対象は成功とせず、成果・受入・記録・後片付けを個別に照合する。commit や未コミット変更の帰属が確認できない対象は観測不能・帰属不明として再委譲も回復代行もしない。成果物が実在し確定記録（blocked、failed、delegation-unavailable）もある対象は矛盾として観測不能・帰属不明とし、照合の結果を確認するまで実行枠を保持する。成果物が実在する対象は再実行せずに成果物の照合と回収を行い、確定記録（blocked、failed、delegation-unavailable）のある対象は後続不能確定として修復と再開条件の確認まで再委譲も回復代行もしない。実変更残存は親ループの状態別回復へ渡し、実行未試行は background で再委譲する。当該実行で再委譲の起動が成立しなかった対象は、委譲起動不能時の扱いの再試行計上契約に基づき `delegation-unavailable` として再開可能な停止報告へ確定する（REQ-031-030）
  - 委譲起動手段が制限された harness での起動不能時経路（REQ-031-033）: 実行担当の接合を起動できない場合、直ちに delegation-unavailable と判断せず、能力検出→接合形態の決定（委譲実行者によるプロセス内直接実装と、result 4状態・3点ゲート・PR 本文 SSoT の契約 self-apply）→記録の経路に従う。本経路は起動前の事前判定であり、上記の起動後の事後処理規定と排他的でなく接続する。接合形態決定の実行詳細は adapter skill reference（harness-delegation.md）が所有し、配布 SKILL（`agentdev-workflow-case-run` SKILL.md）の委譲契約自体は変更しない（REQ-031-007、起動手段は harness 責務）
  - case-run が直接行わない（実行担当サブエージェント責務）: work plan生成、実装実行、TDD、乖離検出（QG-3）、specs更新、関連ドキュメント整合性確認、ローカル検証、PR本文作成、PR作成、デプロイ検証
  - PR URL 受領: 実行担当サブエージェントが直接 PR 作成し PR URL を委譲 result として返却
@@ -126,10 +126,10 @@ Workflow Skill は常に単一 Issue 実行（single workflow）として動作�
 詳細は references/gate-semantics.md を参照（遅延読み込み）。
 ## 所有関係と委譲
 
-public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto orchestration による Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
+public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
 - workflow 実装本体は Workflow Skill（`agentdev-workflow-case-run`）が所有し、本 Design は内部手順、STEP 構成、reference 構成を複製しない。
-- case-run の Workflow Skill は単一 Issue 実行（single workflow）のみを所有する（REQ-031-015、DEC-075）。Wave 実行制御（Wave 構成の読み取り、fan-out・fan-in、子 Issue 並列起動）は case-auto orchestration stage 3 が単一所有する。Wave 状態は永続化せず、[lifecycle-state-machine の階層合成](../workflows/lifecycle-state-machine.md) に従い子 Issue の状態から導出する（REQ-035-005）。Epic と scale の区別は [standard-lifecycle](../workflows/standard-lifecycle.md) を参照する。
-- Workflow Skill の単独起動防止（soft guard）は case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。case-auto が case-run をインライン実行する場合も同一の Workflow Skill を正規情報源として読み込む。
+- case-run の Workflow Skill は単一 Issue 実行（single workflow）のみを所有する（REQ-031-015、DEC-075）。Wave 実行制御（Wave 構成の読み取り、fan-out・fan-in、子 Issue 並列起動）は行わない。Wave 状態は永続化せず、[lifecycle-state-machine の階層合成](../workflows/lifecycle-state-machine.md) に従い子 Issue の状態から導出する（REQ-035-005）。Epic と scale の区別は [standard-lifecycle](../workflows/standard-lifecycle.md) を参照する。
+- Workflow Skill の単独起動防止（soft guard）は Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 ## QG-3 前置 staleness check 手順
 
@@ -191,7 +191,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - 外部実行手段中間成果物の永続成果物扱い（REQ-003-004）
 - worktree 未作成時、メインリポジトリでの 実行担当サブエージェント起動（worktree precondition gate）
 - 実行担当サブエージェントへメインリポジトリパスを渡すこと（worktree root 相対パス指定）
-- Epic Wave 実行モードの Wave 処理の引き受け（1 Wave を超える処理、Wave 境界（PR マージ）、Wave 構成の読み取りと fan-out。Wave 実行制御は case-auto stage 3 が単一所有し、Wave 境界（PR マージ）は case-close へ委譲）
+- Epic Wave 実行モードの Wave 処理の引き受け（1 Wave を超える処理、Wave 境界（PR マージ）、Wave 構成の読み取りと fan-out。Wave 境界（PR マージ）は case-close へ委譲）
 - スコープ拡大（「承認・HITL 境界」節の範囲外修正承認経路で利用者が承認した修正は除く）、intake 候補の `.agentdev/backlog/intake/inbox/` 直接変更、learning 候補と intake 候補の混在、`.agentdev/backlog/learning/inbox/` 直接変更、Design確定候補と Findings の混在
 
 ## 検証観点
@@ -202,7 +202,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 - Epic Wave 実行モードの Wave 単位処理の不実施（Wave 構成の読み取り、現在 Wave 判定、fan-out/fan-in、子 Issue 並列起動を行わない。REQ-031-015）、再開時の単一 Issue 冪等処理（REQ-031-016）
 - 出力制約: PR 本文、commit message は verbatim で返す（成果物本文）
 
-## case-auto 並列委譲モデル（REQ-031-015）
+## 並列委譲モデル（REQ-031-015）
 
 詳細は references/parallel-and-observability.md を参照（遅延読み込み）。
 ## L2 タイムスタンプ計測
@@ -231,9 +231,9 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 ### 検証義務に基づく試験範囲選択
 
-試験範囲は case-ready で確定された検証範囲に基づいて選択する。変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験。期待値は構造不変条件で表し、`./scripts` 配下の試験を含む）も評価対象に含める。配布 Skill の references や command 本文を変更する Case では、それらを参照する試験を選択根拠として列挙し、除外する場合は根拠を記録する。既存のテスト影響範囲検出 gate と変更誘発境界リスク分析を適用し、新しい品質ゲートや恒久台帳は追加しない。詳細な選択方法は [test-scope-selection](../../../src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md) に従う（REQ-017-022、agentdev-authoring Design「テスト対象」）。
+試験範囲は確定済みの検証範囲に基づいて選択する。変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験。期待値は構造不変条件で表し、`./scripts` 配下の試験を含む）も評価対象に含める。配布 Skill の references や command 本文を変更する Case では、それらを参照する試験を選択根拠として列挙し、除外する場合は根拠を記録する。既存のテスト影響範囲検出 gate と変更誘発境界リスク分析を適用し、新しい品質ゲートや恒久台帳は追加しない。詳細な選択方法は [test-scope-selection](../../../src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md) に従う（REQ-017-022、agentdev-authoring Design「テスト対象」）。
 
-単一 Issue の重複解消方針（変更対象分割、重複許容時の担当とマージ順序）を参照し、検出不能は報告する（REQ-031-027）。構成時の変更対象重複の前置検出と競合リスク情報の引き継ぎは case-ready、実行時の重複検出と並列可否判定は case-auto の並列 orchestration を参照する。
+単一 Issue の重複解消方針（変更対象分割、重複許容時の担当とマージ順序）を参照し、検出不能は報告する（REQ-031-027）。
 
 ## reference 選択表
 
@@ -245,20 +245,17 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 | QG-3 前置 staleness check と targeted docs guard の詳細が必要な場合 | references/qg3-and-docs-guard.md |
 | トレーサビリティ能力の利用・cleanup 判定・参照する横断 Design と検査ツール の詳細が必要な場合 | references/traceability-usage.md |
 | execution contract 消費境界 の詳細が必要な場合 | references/execution-contract-consumption.md |
-| case-auto 並列委譲モデル・L2 タイムスタンプ計測・Phase 0 commit スコープ設計運用 の詳細が必要な場合 | references/parallel-and-observability.md |
+| 並列委譲モデル・L2 タイムスタンプ計測・Phase 0 commit スコープ設計運用 の詳細が必要な場合 | references/parallel-and-observability.md |
 | adversarial-review 挿入境界（case-run: adapter 委譲内） の詳細が必要な場合 | references/adversarial-review-insertion.md |
 
 ## See Also
 
-- case-open.md（前段階（Issue 作成））
 - [case-close.md](case-close.md)（後続段階（PR マージ、Issue クローズ））
-- case-auto.md（自走モード）
 - `agentdev-workflow-case-run` skill（workflow 実装本体（single workflow））
 - `agentdev-workflow-case-run` skill（フェーズ判定、エラー処理、委譲統合、result 契約）
 - `agentdev-git-worktree` skill（worktree 作成、precondition gate）
 - `agentdev-workflow-lifecycle` skill（work_type 判定）
-- `agentdev-workflow-req-define` skill（チェックボックス品質基準）
-- case-auto の並列 orchestration（Wave 実行制御）
+- `agentdev-workflow-case-define` skill（品質基準）
 - REQ-006（case-run / 実装パイプライン）
 - REQ-003（委譲時の判断・承認・副作用境界）
 - REQ-011（I/O境界と外部連携手段）

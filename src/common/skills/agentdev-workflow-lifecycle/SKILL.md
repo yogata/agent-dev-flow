@@ -24,8 +24,8 @@ agentdev系コマンドのフェーズ定義、SSoT遷移、work_type 判定基�
 
 | 宣言的定義 | SSoT 配置 | 利用 STEP |
 |---|---|---|
-| work_type 判定基準 | 本スキル + `standard-lifecycle` Design「work_type / scale / Epic / Wave の意味モデル」節 | case-open / case-run `prepare` STEP |
-| scale 判定基準 | 本スキル | req-define / case-open `prepare` STEP |
+| work_type 判定基準 | 本スキル + `standard-lifecycle` Design「work_type / scale / Epic / Wave の意味モデル」節 | case-run `prepare` STEP |
+| scale 判定基準 | 本スキル | case-define（Epic 構成の判定） |
 | SSoT 遷移定義 | 本スキル | 全 workflow の STEP transition |
 | 上位への引き継ぎ判定 | 本スキル（`references/upstream-handoff.md`） | 全 workflow の `prepare` STEP |
 | 工程間構造化文脈引き継ぎ | 本スキル（`references/structured-stage-handoff.md`） | 全 workflow の STEP transition、完了報告 |
@@ -49,7 +49,7 @@ workflow_route（direct_case 等）は work_type 固定分類ではなく、Defi
 ## スケール判定基準
 
 scale（standard/ large）判定基準である。scale は全 work_type にわたって standard、large を設定できる。大規模 bugfix 等も scale/Epic 構成の対象になり得る（standard-lifecycle Design）。
-req-define が参照する。
+case-define が参照する。
 
 ### standard
 
@@ -114,14 +114,13 @@ promote 系 workflow（intake-promote・learning-promote・inspect-promote）の
 ## レビュー後ルーティング（レビューNG時の次コマンド推論）
 
 レビューNG時の対応フロー、次コマンド推論ルール、拒否タイプ分類を提供する（レビュー後ルーティングの知識を本スキルが併せて提供する）。
-本スキル自身は workflow STEP を所有せず、case-run / case-revise の各 Workflow Skill が所有する STEP から参照される。
+本スキル自身は workflow STEP を所有せず、case-run の Workflow Skill が所有する STEP から参照される。
 
 ### 対象コマンド
 
 | コマンド | 使用目的 |
 |----------|----------|
 | case-run | レビューNG対応フロー参照 |
-| case-revise | レビューNG後の再合意済み Definition 変更反映フロー参照 |
 
 ### ルーティング結果と Input Resolution
 

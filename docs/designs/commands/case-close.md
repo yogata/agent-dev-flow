@@ -31,7 +31,7 @@ updated: "2026-12-24"
 
 本 Design は骨格（公開契約と制御フロー）と references/ 詳細仕様の2層構成である。クローズ手順の詳細・検査手順・評価規則の詳細は references/case-close/ 配下へ分離している。通常経路で全 reference を無条件読込せず、必要な条件に応じて遅延読み込みする。
 
-本 Design が定義する case-close は公開 command ではなく内部 lifecycle 段階である。公開 UX は要求入口（req-define、backlog-auto）と標準実行コマンド case-auto へ収斂しており、本段階は case-auto の orchestration から駆動される。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
+本 Design が定義する case-close は公開 command ではなく内部 lifecycle 段階である。本 Design は内部 lifecycle 段階の契約を定める正規文書である。
 ## 目的
 
 PR をマージし、Case に記録を追記し、クローズ後に worktree とブランチを削除する。
@@ -44,12 +44,12 @@ case-run / 実行担当サブエージェント / 外部実行バックエンド
 **Epic Issue 本文（実行構成表）への書き込みは per-Epic の単一書き手による排他制御の下で実施する**（DEC-039、REQ-035-001）。
 
 **責務境界（REQ-003-001、REQ-032-010、REQ-032-011）**: 完了処理 + マージ時コンフリクトの機械的解消（rebase のみ、解消不能時は即エスカレーション、実装変更は行わない）。
-コンフリクト解消の実装変更、オーケストレーション級判断（マージ順序変更、blocked 単位の隔離）は case-auto の責務（`docs/designs/commands/case-auto.md` コンフリクト解消モデル Level 2/3 参照）。
+コンフリクト解消の実装変更、オーケストレーション級判断（マージ順序変更、blocked 単位の隔離）は case-close の責務外であり、停止して利用者の判断を求める。
 
 ## 承認・HITL 境界
 
 - QG-4 合格後の squash merge、Issue close、Capture 回収は自動実行する（case-close 自身の承認点を持たない）。
-- QG-4 不合格、mergeable CONFLICTING の解消不能時はマージせず停止し、ユーザー判断を求める（実装変更による解消は case-auto レベルの判断）。
+- QG-4 不合格、mergeable CONFLICTING の解消不能時はマージせず停止し、ユーザー判断を求める（実装変更による解消は行わない）。
 
 ## 入力
 
@@ -62,17 +62,17 @@ case-run / 実行担当サブエージェント / 外部実行バックエンド
 
 ## 統合・クローズ工程の実作業委譲
 
-case-close は統合・クローズ工程の読取・検証の実作業（PR 差分確認、コンフリクト調査、テスト再実行、証拠と正規成果物との照合）を判断主体の直接実行に抱え込まず、読取りと検証を担当するサブエージェントへ委譲して行う。書込みを伴う作業（複数文書の同期、修正）は case-close が case-auto からの工程委譲の範囲内で行う。case-close は [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) を受領して進行を判定する。
+case-close は統合・クローズ工程の読取・検証の実作業（PR 差分確認、コンフリクト調査、テスト再実行、証拠と正規成果物との照合）を判断主体の直接実行に抱え込まず、読取りと検証を担当するサブエージェントへ委譲して行う。書込みを伴う作業（複数文書の同期、修正）は case-close が工程委譲の範囲内で行う。case-close は [委譲結果サマリ](../workflows/references/result-summary-and-fallback.md#親セッション向け委譲結果サマリ) を受領して進行を判定する。
 
 | 実行主体 | 変更後の責務 |
 |---|---|
 | Command | 該当なし（case-close は公開 command を持たない内部 lifecycle 段階） |
 | Adapter Skill | 共通の実行主体別責務表（[result-summary-and-fallback.md](../workflows/references/result-summary-and-fallback.md)）の Adapter Skill 行に従う |
-| Subagent | case-auto からの工程委譲で case-close を実行するサブエージェントは書込みを伴う同期、永続化、状態遷移を行う。読取りと検証を担当するサブエージェントは PR 差分確認、コンフリクト調査、テスト再実行、トレーサビリティ check の実行、証拠と正規成果物との照合を行い、最終本文をサマリに限定する |
+| Subagent | 工程委譲で case-close を実行するサブエージェントは書込みを伴う同期、永続化、状態遷移を行う。読取りと検証を担当するサブエージェントは PR 差分確認、コンフリクト調査、テスト再実行、トレーサビリティ check の実行、証拠と正規成果物との照合を行い、最終本文をサマリに限定する |
 | Harness | 起動、起動時刻制御および結果転送を担う |
 
 - 読取りと検証の委譲は書き込み禁止型（`gate_check`、`semantic_review`、`log_analysis`）として扱う。テスト再実行に伴う一時資材の作成・利用は、委譲時最小契約の副作用境界に許可する操作を具体名で列挙する。
-- 書込みを伴う作業（複数文書の同期、修正）は、既存の書込み許可のある委譲（`step_execution`: case-auto からの工程委譲）の範囲内で case-close が行う。工程セッションの下部へ書込み権限付きの委譲種別を新設しない。
+- 書込みを伴う作業（複数文書の同期、修正）は、既存の書込み許可のある委譲（`step_execution`: 工程委譲）の範囲内で case-close が行う。工程セッションの下部へ書込み権限付きの委譲種別を新設しない。
 - 委譲の起動方法（case-close の工程セッション内で起動するか、親オーケストレータ経由で起動するか）は harness の責務であり、AGENTS.md および references/<harness>.md に置く。本 Design は委譲の入力、副作用境界、出力契約だけを定める。
 - 完了条件チェックボックスの評価と更新は case-close の専任のままで、サマリ本文だけでは達成扱いとしない。決定的な check の実行と証拠と正規成果物との照合は実行担当と独立な検証サブエージェントが行い、case-close はサマリに記録された最小限の参照と正規証拠を突合して判定する。この照合は実行担当の判定や要約とは独立に行う再検査であり、「完了判定と委譲結果サマリ」節の規律を緩めない。
 - 進行判断、永続化、Issue/PR 状態遷移、commit、push、merge、ユーザー確認は case-close が保持する。直接実行の上限と子セッションの生ログを読み戻さない規律は委譲契約 Design「親セッション向け委譲結果サマリ」節に従う。
@@ -124,7 +124,6 @@ worktree を削除する前に、未追跡ファイルだけを対象とする c
 ### Epic Wave クローズ（REQ-032-015〜022）
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
-並列実行制御と委譲起動は case-auto の 並列 orchestration を参照する。
 ### Epic Issue 完了条件チェックボックス最終評価・更新
 
 詳細は references/close-procedures.md を参照（遅延読み込み）。
@@ -138,9 +137,9 @@ case-close は、選択された検証範囲の記録（PR 本文検証差分セ
 
 ## 所有関係と委譲
 
-- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、case-auto の orchestration による Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
+- public contract（公開目的、入力、出力、副作用、安全境界、承認・HITL 境界、停止状態、外部から意味のある順序）の正規文書は本 Design であり、Workflow Skill load 時に本 Design が読み込まれる。入出力契約と確認境界の実行時契約は Workflow Skill が所有する（DEC-076。第4段以降は直接読込）。
 - workflow 実装本体（単一 Issue クローズと Epic Wave クローズの STEP 構成、内部手順、reference 構成）は Workflow Skill（`agentdev-workflow-case-close`）が所有し、本 Design はこれらを複製しない。
-- Workflow Skill の単独起動防止（soft guard）は、case-auto orchestration の委譲制御と Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
+- Workflow Skill の単独起動防止（soft guard）は、Workflow Skill description の DO NOT USE FOR トリガーにより実効する。
 - Capability Skill は See Also 記載のとおり名レベルで参照し、その内部構造へ依存しない。
 - QG-4 の合否判断の基準は Capability Skill `agentdev-quality-gates` が所有する。case-close は評価の実行、チェックボックスの更新、結果の記録と停止条件を担い、合否判断の基準を複製しない（REQ-032-048、REQ-096-013）。
 
@@ -210,7 +209,7 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 
 - QG-4 前提確認で完了条件チェックボックスの未完了（`- [ ]` 残存）を検出した場合（評価エラーで停止する。部分的なチェック済み化は行わない）。
 - mergeable UNKNOWN ポーリング上限超過時（マージ中止、要判断として停止する。機械工程 Script は warn と終了コード 2 の報告を返し、マージへ進まない）。
-- squash merge のコンフリクトが rebase で解消不能な場合（実装変更を伴う解消は行わず、case-auto レベル判断へエスカレーションして停止）。
+- squash merge のコンフリクトが rebase で解消不能な場合（実装変更を伴う解消は行わず、エスカレーションして停止）。
 - 最終 Wave で完了条件が残る場合（Epic クローズせずエラー停止、残 Wave 通知へ整理）。
 - worktree、ローカルブランチ削除のリトライ上限超過時（`prune` と復元を実施し、削除失敗を報告して停止。リトライ上限条項はローカルブランチ・worktree 削除に適用される）。
 
@@ -236,7 +235,6 @@ JSON 出力は `workflow`、`files_checked`、`coupled_files_checked`、`uncheck
 ## See Also
 
 - [case-run.md](case-run.md)（前段階）
-- case-auto.md（自走モード）
 - `agentdev-workflow-case-close` skill（workflow 実装本体（単一 Issue クローズ、Epic Wave クローズ））
 - `agentdev-quality-gates` skill（QG-4）
 - `agentdev-git-worktree` skill（worktree、ブランチ削除）

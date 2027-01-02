@@ -8,13 +8,11 @@ AgentDevFlow は AI エージェントによる開発ワークフローを支え
 ## 最小クイックスタート
 
 ```
-/agentdev/req-define    # 要件を壁打ちする（手動要求入口）
-/agentdev/case-auto     # 要件doc または Root Case から Definition 確定・実装・PR 作成・マージ・クローズまで自走する（標準実行コマンド）
+/agentdev/case-define   # 要件・設計・意思決定の実ファイルを直接更新し、設計 PR と Issue を 1 工程で確定させる（通常変更・設計変更）
+/agentdev/case-fast     # 設計判断を伴わない小規模変更・バグ修正を 1 Issue / 1 PR で完結させる（軽量実行）
 ```
 
-要求の継続的な蓄積・整理は `/agentdev/backlog-auto`（要求蓄積入口）から始める。生成された RU 一式は backlog-auto の一気通貫実行で req-define → case-auto へ自動接続され、一式全体の完了判定とパッチリリース作成まで進む（利用者判断境界は維持。手動の `/agentdev/req-define` → `/agentdev/case-auto` 経路も従来どおり利用可能）。
-`case-auto` は内部 lifecycle（case-open、case-ready、case-run、case-close、例外経路 case-revise）を駆動し、Definition の保存・確定と実行構造の確定もその内部責務として実行する。
-再合意済みの Definition 変更は req-define で再合意した後、`case-auto` が例外経路（case-revise → case-ready）を解決して反映する。
+要求の継続的な蓄積・整理は `/agentdev/backlog-auto`（要求蓄積入口）から始める。生成された RU 一式は backlog-auto の一気通貫実行で要件定義接続（`/agentdev/case-define`）→ 実行接続へ自動接続され、一式全体の完了判定とパッチリリース作成まで進む（利用者判断境界は維持）。RU は `/agentdev/case-define` または `/agentdev/case-fast` へ直接渡すこともできる。
 
 工程駆動実行は、テーマ初回形成（`/agentdev/phase-tasks-create`）、テーマ更新（`/agentdev/phase-tasks-update`）、正規成果物への反映（`/agentdev/phase-artifacts-update`）、独立レビュー（`/agentdev/phase-review`）の4操作と利用者判断による工程遷移（`/agentdev/phase-transition`）からなる経路であり、上記の変更駆動経路と別経路として併存する。後継経路の実現・採用まで現行の変更駆動経路が正であり、変更駆動の実行に工程駆動の操作や遷移を前置しない。
 
@@ -30,5 +28,5 @@ AgentDevFlow は AI エージェントによる開発ワークフローを支え
 | システム仕様 | [system.md](docs/designs/foundations/system.md) |
 | 適用プロジェクトへの導入 | [Consumer Project 導入](docs/guides/consumer-project-setup.md) |
 
-配布コマンドの索引（要求入口の req-define / backlog-auto、標準実行の case-auto、工程駆動実行の phase 系 5 操作、構成移行の migrate の公開 9 コマンド）。
+配布コマンドの索引（要求入口の case-define / case-fast / backlog-auto、工程駆動実行の phase 系 5 操作、構成移行の migrate の公開 9 コマンド）。
 コマンドの一覧、入出力、内部 workflow（intake・learning・inspect 系、backlog-review、case 系内部 lifecycle 段階）の対応は、正規参照表である[コマンドリファレンス](src/common/commands/agentdev/README.md)を参照する。詳細な選び方は上表の[コマンド選択](docs/guides/command-selection.md)を参照する。
