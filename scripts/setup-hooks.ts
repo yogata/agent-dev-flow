@@ -1,6 +1,4 @@
-// scripts/setup-hooks.ts — ローカル検証ゲートのセットアップ入口。
-// DEC-021（scripts 公開入口の2本固定）の3本への限定拡張（DEC-066 決定3）。
-// 実行契約は ACT-DESIGN-002「セットアップ（scripts/setup-hooks.ts）」が所有する。
+// scripts/setup-hooks.ts — ローカル検証ゲート（scripts/git-hooks/pre-push）のセットアップ入口。
 //
 // 使い方（リポジトリルートをカレントディレクトリとして実行する。通常クローンと
 // worktree の双方に対応する）:
@@ -12,8 +10,6 @@
 //      git index 上の実行権限も best-effort で付与する。Unix クローン実効性のため）
 //   3. .gitattributes への scripts/git-hooks/* text eol=lf 追記（記載済みはスキップ。
 //      CRLF 混入による hook 実行エラー防止）
-//
-// ルート package.json は存在しないため scripts セクション追記は適用外とする（CR-006）。
 
 import * as fs from "node:fs";
 import * as path from "node:path";

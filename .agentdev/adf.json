@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "phases": [
+    "requirements",
+    "issues",
+    "architecture",
+    "design",
+    "implementation"
+  ],
+  "github": {
+    "mode": "sync"
+  },
+  "trace": {
+    "stage": "manufacturing"
+  }
+}

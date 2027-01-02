@@ -22,12 +22,13 @@ bun run src/cli/main.ts --help
 主なサブコマンド:
 
 - `adf init` / `adf status` / `adf next`
-- `adf context --initiative <id>`
+- `adf context (--initiative <id> | --case <id>)`
 - `adf phase start|tasks add|tasks retire|apply|transition`
-- `adf trace node add|link add|check|coverage|impact`
+- `adf trace node add|remove|link add|remove|check|coverage|impact`
 - `adf case open|ready|run|block|close`
+- `adf gh issue view|create|comment | pr view`
 - `adf learning add|list`
 - `adf worktree list|create|remove`
 - `adf verify [--cmd <command>]...`
 
-LLM 向けの最小協業ガイドは [PROMPT.md](packages/adf/PROMPT.md) を、アーキテクチャ設計は [unified-cli-architecture.md](docs/designs/foundations/unified-cli-architecture.md) を参照する。
+LLM 向けの最小協業ガイドは [PROMPT.md](packages/adf/PROMPT.md) を参照する。ドキュメント全体は [docs/INDEX.md](docs/INDEX.md) を起点に、設計思想・憲章（[charter.md](docs/charter.md)）、アーキテクチャ設計（[unified-cli-architecture.md](docs/designs/foundations/unified-cli-architecture.md)）、導入・開発手順（[setup-and-contributing.md](docs/guides/setup-and-contributing.md)）を参照する。

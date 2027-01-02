@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "CODE-ADAPTER-GH",
+      "kind": "code",
+      "title": "GitHub アダプタ",
+      "path": "packages/adf/src/adapters/github.ts"
+    },
+    {
+      "id": "CODE-ADAPTER-WT",
+      "kind": "code",
+      "title": "git worktree アダプタ",
+      "path": "packages/adf/src/adapters/worktree.ts"
+    },
+    {
+      "id": "CODE-CLI",
+      "kind": "code",
+      "title": "adf CLI エントリポイント",
+      "path": "packages/adf/src/cli/main.ts"
+    },
+    {
+      "id": "CODE-COLLAB",
+      "kind": "code",
+      "title": "根拠コンテキスト供給",
+      "path": "packages/adf/src/collab/context.ts"
+    },
+    {
+      "id": "CODE-CORE",
+      "kind": "code",
+      "title": "AdfStore 永続ストア・ロック",
+      "path": "packages/adf/src/core/store.ts"
+    },
+    {
+      "id": "CODE-ENGINE-CASE",
+      "kind": "code",
+      "title": "変更駆動エンジン",
+      "path": "packages/adf/src/engine/case.ts"
+    },
+    {
+      "id": "CODE-ENGINE-PHASE",
+      "kind": "code",
+      "title": "工程駆動エンジン",
+      "path": "packages/adf/src/engine/phase.ts"
+    },
+    {
+      "id": "CODE-TRACE",
+      "kind": "code",
+      "title": "グラフ型トレーサビリティエンジン",
+      "path": "packages/adf/src/trace/graph.ts"
+    },
+    {
+      "id": "CODE-VERIFY",
+      "kind": "code",
+      "title": "検証ゲートエンジン",
+      "path": "packages/adf/src/engine/verify.ts"
+    },
+    {
+      "id": "DEC-ARCH",
+      "kind": "decision",
+      "title": "主要アーキテクチャ意思決定記録",
+      "path": "docs/decisions/architecture-decisions.md"
+    },
+    {
+      "id": "DESIGN-ARCH",
+      "kind": "design-basic",
+      "title": "統一ワークフローエンジン（adf CLI）アーキテクチャ",
+      "path": "docs/designs/foundations/unified-cli-architecture.md"
+    },
+    {
+      "id": "DESIGN-DOMAIN",
+      "kind": "design-detail",
+      "title": "ドメインモデル・状態機械・永続スキーマ詳細",
+      "path": "docs/designs/foundations/domain-and-state-model.md"
+    },
+    {
+      "id": "DESIGN-TRACE",
+      "kind": "design-detail",
+      "title": "トレーサビリティ・検証ゲート・次アクション・コンテキスト契約",
+      "path": "docs/designs/foundations/traceability-and-verify.md"
+    },
+    {
+      "id": "REQ-CORE",
+      "kind": "requirement",
+      "title": "AgentDevFlow プロダクト要件定義",
+      "path": "docs/requirements/core-requirements.md"
+    }
+  ],
+  "links": [
+    {
+      "from": "DEC-ARCH",
+      "fromKind": "decision",
+      "to": "REQ-CORE",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-ARCH",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-DOMAIN",
+      "fromKind": "design-detail",
+      "to": "DESIGN-ARCH",
+      "toKind": "design-basic",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-TRACE",
+      "fromKind": "design-detail",
+      "to": "DESIGN-ARCH",
+      "toKind": "design-basic",
+      "relation": "refines"
+    },
+    {
+      "from": "CODE-CORE",
+      "fromKind": "code",
+      "to": "DESIGN-DOMAIN",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-ENGINE-PHASE",
+      "fromKind": "code",
+      "to": "DESIGN-DOMAIN",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-ENGINE-CASE",
+      "fromKind": "code",
+      "to": "DESIGN-DOMAIN",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-TRACE",
+      "fromKind": "code",
+      "to": "DESIGN-TRACE",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-VERIFY",
+      "fromKind": "code",
+      "to": "DESIGN-TRACE",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-COLLAB",
+      "fromKind": "code",
+      "to": "DESIGN-TRACE",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-ADAPTER-GH",
+      "fromKind": "code",
+      "to": "DESIGN-ARCH",
+      "toKind": "design-basic",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-ADAPTER-WT",
+      "fromKind": "code",
+      "to": "DESIGN-ARCH",
+      "toKind": "design-basic",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-CLI",
+      "fromKind": "code",
+      "to": "DESIGN-ARCH",
+      "toKind": "design-basic",
+      "relation": "implements"
+    }
+  ]
+}

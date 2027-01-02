@@ -13,6 +13,7 @@
 .senpi/
 .agents/
 .agentdev/install-state.json
+.agentdev/engine/lock.json
 .sisyphus/
 .worktrees/
 .omo/
@@ -23,7 +24,6 @@
 # 機械工程の終了判定記録（一時保護記録・post-merge reclamation で回収。恒久 commit 対象外）
 .agentdev/close-acceptance/
 docs/reports/local/
-AGENTS.md
 outputs/
 dist/
 node_modules/
