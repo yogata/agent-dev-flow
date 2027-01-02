@@ -19,8 +19,8 @@ AgentDevFlow の現行ドキュメント構成は以下のとおりである。
 
 ## 要件・意思決定
 
-- [requirements/core-requirements.md](requirements/core-requirements.md) — プロダクト要件定義（`REQ-001`〜`REQ-008`）
-- [decisions/architecture-decisions.md](decisions/architecture-decisions.md) — 主要アーキテクチャ意思決定記録（`DEC-001`〜`DEC-006`）
+- [requirements/INDEX.md](requirements/INDEX.md) — プロダクト要件インデックス（`REQ-001`〜`REQ-008`）
+- [decisions/INDEX.md](decisions/INDEX.md) — 主要アーキテクチャ意思決定インデックス（`DEC-001`〜`DEC-006`）
 
 ## 設計
 

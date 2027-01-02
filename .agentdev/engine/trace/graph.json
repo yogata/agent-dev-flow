@@ -32,10 +32,28 @@
       "path": "packages/adf/src/core/store.ts"
     },
     {
+      "id": "CODE-DOC-VERIFY",
+      "kind": "code",
+      "title": "ドキュメント検証ゲート",
+      "path": "packages/adf/src/engine/doc-verify.ts"
+    },
+    {
       "id": "CODE-ENGINE-CASE",
       "kind": "code",
       "title": "変更駆動エンジン",
       "path": "packages/adf/src/engine/case.ts"
+    },
+    {
+      "id": "CODE-ENGINE-LEARNING",
+      "kind": "code",
+      "title": "自己学習エンジン",
+      "path": "packages/adf/src/engine/learning.ts"
+    },
+    {
+      "id": "CODE-ENGINE-NEXT",
+      "kind": "code",
+      "title": "次アクション判定エンジン",
+      "path": "packages/adf/src/engine/next.ts"
     },
     {
       "id": "CODE-ENGINE-PHASE",
@@ -56,10 +74,40 @@
       "path": "packages/adf/src/engine/verify.ts"
     },
     {
-      "id": "DEC-ARCH",
+      "id": "DEC-001",
       "kind": "decision",
-      "title": "主要アーキテクチャ意思決定記録",
-      "path": "docs/decisions/architecture-decisions.md"
+      "title": "ホスト非依存の統一 CLI と薄い協業ガイドへの責務分離",
+      "path": "docs/decisions/DEC-001.md"
+    },
+    {
+      "id": "DEC-002",
+      "kind": "decision",
+      "title": "Bun + TypeScript・外部依存ゼロ・単一バイナリ配布の採用",
+      "path": "docs/decisions/DEC-002.md"
+    },
+    {
+      "id": "DEC-003",
+      "kind": "decision",
+      "title": ".agentdev/engine/ 個別 JSON と単一 lock.json による Local-first 永続化",
+      "path": "docs/decisions/DEC-003.md"
+    },
+    {
+      "id": "DEC-004",
+      "kind": "decision",
+      "title": "工程駆動（Phase）と変更駆動（Case: fast / define）の単一エンジン統合",
+      "path": "docs/decisions/DEC-004.md"
+    },
+    {
+      "id": "DEC-005",
+      "kind": "decision",
+      "title": "自己学習の 4 カテゴリ限定とワークフロー制御のコード強制",
+      "path": "docs/decisions/DEC-005.md"
+    },
+    {
+      "id": "DEC-006",
+      "kind": "decision",
+      "title": "GitHub 3 モード境界と Issue 作成時の読み戻し SHA-256 検証",
+      "path": "docs/decisions/DEC-006.md"
     },
     {
       "id": "DESIGN-ARCH",
@@ -80,27 +128,55 @@
       "path": "docs/designs/foundations/traceability-and-verify.md"
     },
     {
-      "id": "REQ-CORE",
+      "id": "REQ-001",
       "kind": "requirement",
-      "title": "AgentDevFlow プロダクト要件定義",
-      "path": "docs/requirements/core-requirements.md"
+      "title": "工程駆動（Waterfall）ワークフロー管理",
+      "path": "docs/requirements/REQ-001.md"
+    },
+    {
+      "id": "REQ-002",
+      "kind": "requirement",
+      "title": "変更駆動（Agile）ケース管理",
+      "path": "docs/requirements/REQ-002.md"
+    },
+    {
+      "id": "REQ-003",
+      "kind": "requirement",
+      "title": "人間×AI 協業プロトコルと不変条件",
+      "path": "docs/requirements/REQ-003.md"
+    },
+    {
+      "id": "REQ-004",
+      "kind": "requirement",
+      "title": "グラフ型トレーサビリティ",
+      "path": "docs/requirements/REQ-004.md"
+    },
+    {
+      "id": "REQ-005",
+      "kind": "requirement",
+      "title": "Local-first 永続状態と安全性",
+      "path": "docs/requirements/REQ-005.md"
+    },
+    {
+      "id": "REQ-006",
+      "kind": "requirement",
+      "title": "外部境界アダプタ",
+      "path": "docs/requirements/REQ-006.md"
+    },
+    {
+      "id": "REQ-007",
+      "kind": "requirement",
+      "title": "機械検証ゲート",
+      "path": "docs/requirements/REQ-007.md"
+    },
+    {
+      "id": "REQ-008",
+      "kind": "requirement",
+      "title": "自己学習の純化と配布非汚染",
+      "path": "docs/requirements/REQ-008.md"
     }
   ],
   "links": [
-    {
-      "from": "DEC-ARCH",
-      "fromKind": "decision",
-      "to": "REQ-CORE",
-      "toKind": "requirement",
-      "relation": "refines"
-    },
-    {
-      "from": "DESIGN-ARCH",
-      "fromKind": "design-basic",
-      "to": "DEC-ARCH",
-      "toKind": "decision",
-      "relation": "refines"
-    },
     {
       "from": "DESIGN-DOMAIN",
       "fromKind": "design-detail",
@@ -176,6 +252,174 @@
       "fromKind": "code",
       "to": "DESIGN-ARCH",
       "toKind": "design-basic",
+      "relation": "implements"
+    },
+    {
+      "from": "DEC-001",
+      "fromKind": "decision",
+      "to": "REQ-003",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-001",
+      "fromKind": "decision",
+      "to": "REQ-008",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-002",
+      "fromKind": "decision",
+      "to": "REQ-008",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-003",
+      "fromKind": "decision",
+      "to": "REQ-005",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-004",
+      "fromKind": "decision",
+      "to": "REQ-001",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-004",
+      "fromKind": "decision",
+      "to": "REQ-002",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-005",
+      "fromKind": "decision",
+      "to": "REQ-008",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DEC-006",
+      "fromKind": "decision",
+      "to": "REQ-006",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-001",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-002",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-003",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-004",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-005",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-ARCH",
+      "fromKind": "design-basic",
+      "to": "DEC-006",
+      "toKind": "decision",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-DOMAIN",
+      "fromKind": "design-detail",
+      "to": "REQ-001",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-DOMAIN",
+      "fromKind": "design-detail",
+      "to": "REQ-002",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-DOMAIN",
+      "fromKind": "design-detail",
+      "to": "REQ-005",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-DOMAIN",
+      "fromKind": "design-detail",
+      "to": "REQ-008",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-TRACE",
+      "fromKind": "design-detail",
+      "to": "REQ-003",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-TRACE",
+      "fromKind": "design-detail",
+      "to": "REQ-004",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "DESIGN-TRACE",
+      "fromKind": "design-detail",
+      "to": "REQ-007",
+      "toKind": "requirement",
+      "relation": "refines"
+    },
+    {
+      "from": "CODE-ENGINE-LEARNING",
+      "fromKind": "code",
+      "to": "DESIGN-DOMAIN",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-ENGINE-NEXT",
+      "fromKind": "code",
+      "to": "DESIGN-TRACE",
+      "toKind": "design-detail",
+      "relation": "implements"
+    },
+    {
+      "from": "CODE-DOC-VERIFY",
+      "fromKind": "code",
+      "to": "DESIGN-TRACE",
+      "toKind": "design-detail",
       "relation": "implements"
     }
   ]
