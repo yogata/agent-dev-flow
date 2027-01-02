@@ -45,8 +45,6 @@ implementation:
     - REQ-104-012
   src/common/skills/agentdev-adopted-conventions/scripts/tests/acceptance.test.ts:
     - REQ-104-014
-  src/common/skills/agentdev-adopted-conventions/references/judgment-examples.md:
-    - REQ-125-013
 verification:
   src/common/skills/agentdev-adopted-conventions/scripts/tests/acceptance.test.ts:
     - REQ-104-001

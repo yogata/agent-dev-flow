@@ -1,4 +1,2 @@
 component: req-133-distribution-md-integrity
-implementation:
-  src/common/skills/agentdev-phase-theme-collaboration/references/theme-operations.md:
-    - REQ-133-002
+implementation: {}

@@ -1,19 +1,14 @@
 component: agentdev-epic-tracker
 implementation:
   src/common/skills/agentdev-epic-tracker/SKILL.md:
+    - REQ-035-001
+    - REQ-100-004
     - REQ-101-001
+    - REQ-101-014
     - REQ-103-014
     - REQ-103-022
-    - REQ-101-014
-    - REQ-035-001
     - REQ-125-013
-  src/common/skills/agentdev-epic-tracker/references/epic-reflect-coordination.md:
-    - REQ-101-001
-    - REQ-103-014
-    - REQ-103-022
-    - REQ-101-014
-    - REQ-035-001
-    - REQ-125-013
+    - REQ-130-004
     - REQ-132-001
   src/common/skills/agentdev-epic-tracker/scripts/lib/tracking-table.ts:
     - REQ-035-001
@@ -27,18 +22,8 @@ implementation:
   src/common/skills/agentdev-epic-tracker/scripts/src/reflect.ts:
     - REQ-101-014
     - REQ-035-001
-  src/common/skills/agentdev-epic-tracker/references/regex-and-merge-conflict.md:
-    - REQ-100-004
-    - REQ-103-014
-    - REQ-103-022
-    - REQ-130-004
-    - REQ-132-001
   src/common/skills/agentdev-epic-tracker/scripts/tests/tracking-table.test.ts:
     - REQ-035-019
     - REQ-035-020
     - REQ-101-010
     - REQ-133-005
-  src/common/skills/agentdev-epic-tracker/references/child-state-values.md:
-    - REQ-125-013
-  src/common/skills/agentdev-epic-tracker/references/record-trigger-reflection.md:
-    - REQ-125-013

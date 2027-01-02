@@ -5,8 +5,6 @@ implementation:
     - REQ-125-013
     - REQ-130-003
     - REQ-132-001
-  src/common/skills/agentdev-project-extensions/references/procedure-steps.md:
-    - REQ-125-013
   src/common/skills/agentdev-project-extensions/scripts/README.md:
     - REQ-132-001
 verification:

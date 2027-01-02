@@ -13,6 +13,7 @@ implementation:
     - REQ-105-011
     - REQ-105-014
     - REQ-125-013
+    - REQ-132-001
   src/common/skills/agentdev-artifact-semantics/scripts/README.md:
     - REQ-105-009
     - REQ-130-004
@@ -44,9 +45,6 @@ implementation:
   src/common/skills/agentdev-artifact-semantics/scripts/src/finalize.ts:
     - REQ-105-006
     - REQ-105-007
-  src/common/skills/agentdev-artifact-semantics/references/script-contracts.md:
-    - REQ-125-013
-    - REQ-132-001
 verification:
   src/common/skills/agentdev-artifact-semantics/scripts/tests/design-basis.test.ts:
     - REQ-105-002

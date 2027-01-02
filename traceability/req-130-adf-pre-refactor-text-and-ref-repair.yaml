@@ -7,12 +7,5 @@ implementation:
   src/senpi/tools/README.md:
     - REQ-130-004
     - REQ-133-005
-  src/common/skills/agentdev-project-extensions/references/command-integration-contracts.md:
-    - REQ-130-003
-    - REQ-132-001
-  src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:
-    - REQ-130-004
   src/opencode/plugins/agentdev-gh-write-guard/README.md:
     - REQ-130-004
-  src/common/skills/agentdev-workflow-phase-transition/references/record-and-restore.md:
-    - REQ-130-003

@@ -1,25 +1,26 @@
 component: agentdev-workflow-phase-review
 implementation:
   src/common/skills/agentdev-workflow-phase-review/SKILL.md:
-    - REQ-111-001
-    - REQ-111-011
+    - REQ-002-037
+    - REQ-002-038
+    - REQ-002-039
+    - REQ-002-041
     - REQ-110-010
-    - REQ-111-014
-    - REQ-111-015
-    - REQ-111-016
     - REQ-110-034
     - REQ-110-035
     - REQ-110-036
     - REQ-110-037
     - REQ-110-038
     - REQ-110-039
+    - REQ-111-001
+    - REQ-111-011
+    - REQ-111-014
+    - REQ-111-015
+    - REQ-111-016
     - REQ-111-029
     - REQ-111-031
-    - REQ-002-037
-    - REQ-002-038
-    - REQ-002-039
-    - REQ-002-041
     - REQ-125-013
+    - REQ-125-016
   src/common/commands/agentdev/phase-review.md:
     - REQ-111-001
     - REQ-111-011
@@ -39,8 +40,6 @@ implementation:
     - REQ-002-038
     - REQ-002-039
     - REQ-002-041
-  src/common/skills/agentdev-workflow-phase-review/references/finding-handoff.md:
-    - REQ-125-013
 verification:
   src/common/skills/agentdev-workflow-phase-review/SKILL.md:
     - REQ-111-001
