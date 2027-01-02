@@ -4,11 +4,6 @@ implementation:
     - REQ-130-003
   src/common/commands/agentdev/templates/common/git-error-messages.md:
     - REQ-130-004
-  src/common/skills/agentdev-design-file-manager/references/design-restructuring.md:
-    - REQ-130-004
-  src/common/skills/agentdev-design-file-manager/references/design-script-contract.md:
-    - REQ-130-004
-    - REQ-132-001
   src/senpi/tools/README.md:
     - REQ-130-004
     - REQ-133-005

@@ -3,133 +3,16 @@ name: agentdev-design-file-manager
 description: Manages Design file operations (CREATE/APPEND/UPDATE); use when creating or updating Design files.
 ---
 
+# Design ファイル管理
 
-# Designファイル管理
+設計文書（Design）の作成・追記・更新を扱う。
 
-このスキルは Design ファイル（`* Design`）の管理に関する**知識ベース**として機能する。
+## 基本規約
 
-- **このスキル（知識）**: Design ファイル操作モード、配置先解決、`target_area` マッチング規則、Design ライフサイクル適用、Design 固有整合性確認、Design 固有 script 呼出契約
-- **適用先**: Design 保存内部責務（Design 保存時）
-
----
-
-## 責務境界
-
-本スキルは Design 操作（作成、更新、配置判断、target_area 処理、Design 固有整合性確認、Design 固有 script 呼出契約）のみを担う。
-REQ 操作、Decision 操作、Design 内容推論、accepted 昇格判断、ユーザー承認、commit、push は対象外。
-
-| 操作 | 本スキル | 他スキル |
-|------|----------|----------|
-| Design 作成、追記、target_area 置換 | ✓ | |
-| Design 配置先解決（既存 vs 新規） | ✓ | |
-| Design ライフサイクル適用（draft 付与、status 維持） | ✓ | |
-| `search-target-area.ts` 呼出契約 | ✓ | |
-| REQ 番号採番、REQ ファイル操作 | | `agentdev-req-file-manager` |
-| Decision 番号採番、Decision ファイル操作 | | `agentdev-decision-file-manager` |
-| Design 内容の新規推論 | | `agentdev-workflow-case-define` |
-| accepted 昇格判断 | | `case-close` |
-| 共通検証（frontmatter 整合性、エントリ存在、変更範囲） | | `agentdev-artifact-validation` の公開検証契約へ委譲 |
-| docs 横断診断 | | `agentdev-workflow-inspect-docs` |
-
----
-
-## ファイル操作モード
-
-Design ファイルは CREATE（新規）、APPEND（既存追記）、UPDATE（target_area 置換）の3モードで操作する。
-
-| 状況 | モード | target_area | status 扱い |
-|------|--------|-------------|-------------|
-| 新規 Design（`target_design.operation: create`） | CREATE | 使用しない | `draft` を付与 |
-| 既存 Design へ新規セクション追加（`operation: append`） | APPEND | anchor として使用する | 変更しない |
-| 既存 Design セクション置換（`operation: update`、target_area 指定） | UPDATE | 使用する | 変更しない |
-
-`target_area` マッチング規則、複数マッチ時の挙動、未検出時の挙動の詳細は [references/target-area-matching.md](references/target-area-matching.md) 参照。
-
----
-
-## 構造再編（分割・統合・項目移動）
-
-利用者が対象と実施を明示した範囲で、既存 Design の分割・統合・セクション移動による構造再編を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する。専用の再編モードは設けず、配置先解決・`target_area` 更新・Design 一覧表管理の既存規則を適用し、不足する操作のみを追加する。再編を要求しない CREATE/APPEND/UPDATE の利用経路は変更しない。
-
-許可条件、分割・統合・項目移動の適用規則、status と一覧表の扱い、適用前後検証、再開手順の詳細は [references/design-restructuring.md](references/design-restructuring.md) 参照。
-
----
-
-## Design ライフサイクル適用
-
-Design frontmatter の `status`（`draft` / `accepted` の2値）を本スキルの操作で次のように適用する。
-
-- **CREATE**: frontmatter に `title`、`status: draft`、`created`、`updated` を必ず付与する（保存内部責務の不変条件）
-- **APPEND / UPDATE**: 既存 Design の `status` を変更しない。`accepted` 昇格は case-close の責務
-- 置換済み Design は現行 Design ツリーへ保持しない。置換時は旧 Design を現行ツリーから除外し、履歴は Git、Issue、Decision 等の既存履歴手段から確認する
-
-昇格は Design status frontmatter と Design 管理インデックス（Design README 一覧の status 列）の状態更新のみを行い、Design 本文へ作業履歴・評価記録を追記しない。昇格評価の証跡は当該 Case の Issue への対応記録コメントに保存する。
-
-昇格判断と判定結果の区別（判定器の出力は昇格完了を表さない、確定経路の限定）、確定記録と版の再構成、記録項目の詳細と見送り記録の保存チャネルは [references/design-lifecycle-application.md](references/design-lifecycle-application.md) 参照。
-
----
-
-## ADF-COVERS 宣言ブロックの更新確認（Design 保存時）
-
-Design 保存（Design 本体へ要件を反映する case-ready / case-revise 内部責務の保存工程。標準ライフサイクルの語彙）は、当該 Design ヘッダの既存 ADF-COVERS 宣言ブロックの更新要否（実装対応・検証対応の過不足）を確認対象に含める。
-確認結果に基づく宣言ブロックの更新を要する場合、保存工程の一部として反映する。
-
-確認の詳細（確認対象の限定、更新要否の判定観点、反映タイミング）は [references/design-lifecycle-application.md](references/design-lifecycle-application.md) 参照。
-
----
-
-## 配置先解決
-
-新規 Design 作成時の frontmatter は `title`, `status: draft`, `created`, `updated` の4フィールドを付与する。
-詳細は [target-resolution-detail.md](references/target-resolution-detail.md) を参照。
-
-## Scripts（決定的処理）
-
-共通検証 script（`check-frontmatter-consistency.ts`、`check-entry-existence.ts`、`check-change-impact.ts`）と書込み時引用識別子実在検証（`check-req-row-existence.ts`）は `agentdev-artifact-validation` が所有し、本スキルは公開検証契約経由で委譲する。
-詳細は [scripts-io-contract.md](references/scripts-io-contract.md) を参照。
-
-## 主要な不変条件
-
-- 新規 Design 作成時の frontmatter 完全性（`title`, `status: draft`, `created`, `updated`）
-- 既存 Design 追記時の `status` 変更がないこと
-- Design 保存（Design 本体へ要件を反映する case-ready / case-revise 内部責務の保存工程）での、当該 Design ヘッダの既存 ADF-COVERS 宣言ブロックの更新要否（実装対応・検証対応の過不足）確認の包含と、更新を要する場合の保存工程内反映
-- target_area マッチング規則の適用結果（単一マッチ採用、複数マッチ時の warn、未検出時のスキップ + follow-up）
-- Design 固有 script が単一の正規所有者（本スキル）に集約されていること
-- 共通検証を重複実装せず `agentdev-artifact-validation` の公開検証契約へ委譲すること
-
----
-
-## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
-
-本スキルは Capability Skill として、case-ready Workflow Skill が所有する STEP の Design 保存内部責務から呼び出される（`workflow-skill-model` Design）。
-本スキル自身は STEP を所有しない。
-
-### 永続成果物と Input Resolution
-
-本スキルが操作する Design ファイル群は永続状態の最上位（SSoT 再構成）に位置する。
-Design `status`（`draft` / `accepted`）は最小 scalar 相当の状態値として扱う。
-優先順位の詳細は `durable-state-and-recovery` Design 参照。
-
-呼出元 STEP（Design 保存内部責務）は本スキルの操作結果（Design ファイル作成、target_area 置換結果）を STEP の result evidence として扱い、次 STEP の Input Resolution で SSoT 再構成から再取得できる。
-STEP reference 8 要素は `durable-state-and-recovery` Design 参照。
-
-## See Also
-
-- **agentdev-req-file-manager**: REQ ファイル管理（REQ ↔ Design 整合性の境界）
-- **agentdev-decision-file-manager**: Decision ファイル管理
-- **agentdev-artifact-validation**: 共通検証 script の公開検証契約（委譲先）
-- **agentdev-workflow-inspect-docs**: docs 横断診断
-- Design ライフサイクルと保存内部責務の導入（本体 Decision 参照）
-- REQ/Design 責務分離、script 所有権（本体 REQ 参照）
-
-## 参考文献
-
-SKILL.md 本文から遅延読み込みされる詳細資料である。
-各ファイルの冒頭に本文への文脈宣言を備える。
-
-| ファイル | 内容 |
-|----------|------|
-| [references/target-area-matching.md](references/target-area-matching.md) | target_area マッチング規則、見出し階層解釈、複数マッチ時の挙動、未検出時の挙動、機械置換手順の3段階適用と参照検査観点（参照実在確認、変動値分離）、後方互換（target_area 未指定） |
-| [references/design-lifecycle-application.md](references/design-lifecycle-application.md) | Design lifecycle（draft/accepted）適用、CREATE/APPEND/UPDATE ごとの status 扱い、昇格判断と判定結果の区別、確定記録と版の再構成、Design 一覧表（docs 配下の Design README 相当）登録 |
-| [references/design-restructuring.md](references/design-restructuring.md) | 構造再編（分割・統合・項目移動）の適用規則、適用前後検証、再開手順 |
-| [references/design-script-contract.md](references/design-script-contract.md) | Design 固有 script の実行方法、保存責務からの呼び出し契約、書込み時引用識別子実在検証 |
+- **単一原本**: 同一の契約・責務・データ構造を複数 Design に重複定義せず、正本を 1 か所に固定する。
+- **frontmatter とパス一致**: Design 文書の ID・種別・パス規約を一致させる。
+- **操作モード**:
+  - **CREATE**: 新規領域・新規成果物の設計を正本として作成し、インデックスへ登録する。
+  - **APPEND**: 既存設計の範囲内で節を追加する。
+  - **UPDATE**: 仕様変更時は過去経緯や旧構成との比較を残さず、現在の姿へ直接書き換える。
+- **リンク整合**: 相対パスリンクの実在を確認し、更新後は全量整合性検査とトレーサビリティ検査を通過させる。

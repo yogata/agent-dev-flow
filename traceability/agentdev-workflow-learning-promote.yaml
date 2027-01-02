@@ -2,6 +2,8 @@ component: agentdev-workflow-learning-promote
 implementation:
   src/common/skills/agentdev-workflow-learning-promote/SKILL.md:
     - REQ-038-001
+    - REQ-038-006
+    - REQ-038-007
     - REQ-038-008
     - REQ-094-001
     - REQ-094-002
@@ -9,7 +11,11 @@ implementation:
     - REQ-094-010
     - REQ-094-011
     - REQ-096-004
+    - REQ-096-007
+    - REQ-096-008
     - REQ-096-018
+    - REQ-096-019
+    - REQ-096-023
     - REQ-125-013
     - REQ-125-016
     - REQ-125-020
@@ -19,27 +25,6 @@ implementation:
     - REQ-125-028
     - REQ-125-029
     - REQ-125-030
-  src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
-    - REQ-038-006
-    - REQ-038-007
-    - REQ-096-007
-    - REQ-096-008
-    - REQ-096-023
-    - REQ-125-020
-    - REQ-125-021
-    - REQ-125-022
-  src/common/skills/agentdev-workflow-learning-promote/references/promote-finalize.md:
-    - REQ-096-004
-    - REQ-096-018
-    - REQ-096-019
-  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifacts.md:
-    - REQ-038-007
-    - REQ-125-013
-    - REQ-125-020
-    - REQ-125-021
-    - REQ-125-022
 verification:
-  src/common/skills/agentdev-workflow-learning-promote/references/promote-analysis.md:
-    - REQ-038-007
-  src/common/skills/agentdev-workflow-learning-promote/references/disposition-and-artifacts.md:
+  src/common/skills/agentdev-workflow-learning-promote/SKILL.md:
     - REQ-038-007

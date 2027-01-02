@@ -73,8 +73,8 @@ REQ structure review（SPLIT/MERGE/MOVE/DUPLICATE/RETIRE/DRIFT）に加えて De
 
 | 観点ID | 診断カテゴリ | 適用文書種別 | 正規所有者 skill | 詳細参照 |
 |---|---|---|---|---|
-| design-status-drift | DRIFT | Design | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Design 状態乖離 DRIFT 診断観点」、[cross-diagnostic-criteria.md](../../../src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md)「Design 状態乖離 DRIFT」 |
-| decision-status-drift | DRIFT | Decision | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Decision 状態乖離 DRIFT 診断観点」、[cross-diagnostic-criteria.md](../../../src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md)「Decision 状態乖離 DRIFT」 |
+| design-status-drift | DRIFT | Design | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Design 状態乖離 DRIFT 診断観点」、[SKILL.md](../../../src/common/skills/agentdev-workflow-inspect-docs/SKILL.md) |
+| decision-status-drift | DRIFT | Decision | `agentdev-workflow-inspect-docs` | [`doc-diagnostics` Design](inspect-docs/references/doc-diagnostics.md)「Decision 状態乖離 DRIFT 診断観点」、[SKILL.md](../../../src/common/skills/agentdev-workflow-inspect-docs/SKILL.md) |
 
 観点IDは一意の kebab-case とし、レジストリの追加と変更は `doc-diagnostics` Design が所有するスキーマに従う。
 移管対応表（integrity-rule-catalog.md references/catalog-rule-notes.md の inspect-docs 移管記録）で名指しされた観点は本レジストリへ登録する。

@@ -9,14 +9,15 @@ design:
     - REQ-018-002
 implementation:
   src/common/skills/agentdev-git-worktree/SKILL.md:
-    - REQ-125-023
-  src/common/skills/agentdev-git-worktree/references/worktree-operations.md:
     - REQ-007-012
     - REQ-018-005
     - REQ-018-008
     - REQ-018-009
     - REQ-032-029
     - REQ-032-050
+    - REQ-102-002
+    - REQ-102-003
+    - REQ-102-004
     - REQ-118-001
     - REQ-118-008
     - REQ-118-010
@@ -24,34 +25,15 @@ implementation:
     - REQ-124-009
     - REQ-125-023
     - REQ-125-024
+    - REQ-130-003
   docs/knowledge/temp-file-debug-residue-cleanup-criteria.md:
     - REQ-118-010
     - REQ-118-011
-  src/common/skills/agentdev-git-worktree/references/git-common-procedures.md:
-    - REQ-032-029
-    - REQ-102-002
-    - REQ-102-003
-    - REQ-102-004
-    - REQ-125-023
-    - REQ-125-024
-  src/common/skills/agentdev-git-worktree/references/windows-git-procedures.md:
-    - REQ-125-023
-    - REQ-125-024
-  src/common/skills/agentdev-git-worktree/references/worktree-stash-procedures.md:
-    - REQ-125-023
-    - REQ-125-024
-  src/common/skills/agentdev-git-worktree/references/worktree-bun-test-environment.md:
-    - REQ-125-023
-    - REQ-130-003
-    - REQ-125-024
-  src/common/skills/agentdev-git-worktree/references/worktree-remove-fallbacks.md:
-    - REQ-125-023
-    - REQ-125-024
 verification:
-  src/common/skills/agentdev-git-worktree/references/worktree-operations.md:
+  src/common/skills/agentdev-git-worktree/SKILL.md:
     - REQ-018-005
     - REQ-018-008
     - REQ-018-009
+    - REQ-032-050
     - REQ-118-010
     - REQ-118-011
-    - REQ-032-050

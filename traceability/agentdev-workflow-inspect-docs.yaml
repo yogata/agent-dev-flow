@@ -1,36 +1,24 @@
 component: agentdev-workflow-inspect-docs
 implementation:
   src/common/skills/agentdev-workflow-inspect-docs/SKILL.md:
-    - REQ-036-034
-    - REQ-096-004
-    - REQ-096-018
-    - REQ-125-013
-    - REQ-125-016
-    - REQ-125-027
-    - REQ-125-028
-    - REQ-125-029
-    - REQ-125-030
     - REQ-036-012
     - REQ-036-016
-  src/common/skills/agentdev-workflow-inspect-docs/references/diagnostic-workflow.md:
+    - REQ-036-026
+    - REQ-036-027
     - REQ-036-034
-    - REQ-125-013
-    - REQ-132-001
-  src/common/commands/agentdev/templates/inspect-docs/standard.md:
-    - REQ-036-034
-  src/common/skills/agentdev-workflow-inspect-docs/references/disposition-workflow.md:
     - REQ-096-004
     - REQ-096-007
     - REQ-096-008
     - REQ-096-018
     - REQ-096-019
     - REQ-096-023
-  src/common/skills/agentdev-workflow-inspect-docs/references/cross-diagnostic-criteria.md:
-    - REQ-036-026
-    - REQ-132-001
-  src/common/skills/agentdev-workflow-inspect-docs/references/skill-structure-criteria.md:
-    - REQ-036-027
     - REQ-125-013
+    - REQ-125-016
+    - REQ-125-027
+    - REQ-125-028
+    - REQ-125-029
+    - REQ-125-030
+    - REQ-132-001
     - REQ-133-006
-  src/common/skills/agentdev-workflow-inspect-docs/references/req-structure-criteria.md:
-    - REQ-133-006
+  src/common/commands/agentdev/templates/inspect-docs/standard.md:
+    - REQ-036-034

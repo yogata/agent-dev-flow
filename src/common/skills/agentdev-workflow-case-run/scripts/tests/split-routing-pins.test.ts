@@ -13,34 +13,7 @@ type Unit = {
   splitDocs: string[];
 };
 
-const UNITS: Unit[] = [
-  {
-    skillDir: "src/common/skills/agentdev-adversarial-review",
-    entryDocs: ["src/common/skills/agentdev-adversarial-review/SKILL.md"],
-    splitDocs: [
-      "src/common/skills/agentdev-adversarial-review/references/adversarial-review-conventional-flow.md",
-      "src/common/skills/agentdev-adversarial-review/references/adversarial-review-protocol.md",
-      "src/common/skills/agentdev-adversarial-review/references/caller-integration-procedure.md",
-      "src/common/skills/agentdev-adversarial-review/references/consensus-and-output.md",
-      "src/common/skills/agentdev-adversarial-review/references/deliberation-operations.md",
-      "src/common/skills/agentdev-adversarial-review/references/review-strategy.md",
-      "src/common/skills/agentdev-adversarial-review/references/review-strategy-detail.md",
-    ],
-  },
-  {
-    skillDir: "src/common/skills/agentdev-workflow-backlog-auto",
-    entryDocs: ["src/common/skills/agentdev-workflow-backlog-auto/SKILL.md"],
-    splitDocs: [
-      "src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-persistence.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/backlog-review-steps.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/end-to-end-execution.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/fan-in-and-reporting.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/integration-knowledge.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/release-stage.md",
-      "src/common/skills/agentdev-workflow-backlog-auto/references/stage-execution.md",
-    ],
-  },
-];
+const UNITS: Unit[] = [];
 
 function linkedMdTargets(docAbsPath: string, skillDirAbs: string): string[] {
   const text = readFileSync(docAbsPath, "utf8");

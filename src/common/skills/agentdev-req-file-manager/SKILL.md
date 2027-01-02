@@ -3,144 +3,21 @@ name: agentdev-req-file-manager
 description: Manages REQ numbering and file operations (CREATE/APPEND/UPDATE); use when creating or updating requirement files.
 ---
 
-# REQファイル管理
+# REQ ファイル管理
 
-このスキルは要件ファイル（REQ）の管理に関する**知識ベース**として機能する。
+要件ファイル（REQ）の採番・作成・追記・更新を扱う。
 
-- **このスキル（知識）**: REQ番号採番ルール、ファイル操作モード、判定基準
-- **適用先**: `req-define`（要件定義時）、Definition 保存内部責務（REQ保存時、`case-ready` / `case-revise` から Capability Skill 委譲）、`case-open`（Issue作成時のREQ参照）、`case-run`（実行時のREQ参照）、`case-close`（完了時のREQ参照）
+## 基本規約
 
----
+- **ファイル配置**: 1 REQ グループ = 1 ファイル。ID とファイル名を一致させる。
+- **frontmatter**: `id`・`title`・`status`・`updated` 等の必須項目を揃える。
+- **操作モード**:
+  - **CREATE**: 新規番号を採番してファイルを作成する。
+  - **APPEND**: 既存グループの意図に合う場合のみ枝番を追加する。
+  - **UPDATE**: 現行契約の変更時は過去経緯を書き残さず現在の姿へ書き換える。
+- **境界**: 実装詳細・ファイルパス・作業手順・過去の変更履歴を REQ 本文へ書かない。
 
-## REQ番号採番と要件行記述
+## 補助スクリプト
 
-REQ番号は `REQ-{NNN}` 形式で採番する。ゼロ埋めは最小幅の表示規則であり、増桁しても切り詰めない。欠番は埋めず、採番対象集合（現行実定義の番号と、到達可能な Git 履歴で使用されたことのある番号の和集合）の最大番号に1を加える。履歴が不足する環境（shallow clone 等）は採番せず停止する。
-REQ番号と要件行IDの受理検査は、接頭辞、ハイフン区切り、数値セグメントを検査する。各セグメントは最小1桁とし、桁数上限を設けない。既存IDと参照は改番・正規化しない。
-要件行は `REQ-{NNNN}-{MMM}` 形式で、要件の振る舞い・制約・状態のみを記述し、実装指示（ファイル編集、コード断片、ステップ手順）は含めない。
-REQ-ID 安定ID 規約、要件行ID定義、REQ本文内メタデータ規約、移行・統合時の番号空間衝突チェック（前置）の詳細は [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
-
----
-
-## ファイル操作モード
-
-REQファイルは CREATE（新規）、APPEND（要件行追加）、UPDATE（既存セクション修正）の3モードで操作する。
-廃止宣言 APPEND の precedent 利用、APPEND/UPDATE判定フロー、状況判定基準の詳細は [references/create-append-update-flow.md](references/create-append-update-flow.md) 参照。
-
-| 状況 | モード |
-|------|--------|
-| 全く新しい要件（対応REQなし） | CREATE |
-| 既存Issueに追加要件（REQファイルあり、要件行追加） | APPEND |
-| 既存Issueの要件修正（REQファイルあり、内容変更） | UPDATE |
-
----
-
-## 既存REQ照合と整合性
-
-req-define では壁打ち意向把握後に既存REQとの照合を行い、CREATE/APPEND/UPDATE を分類する。
-照合の判定要素（タイトル、目的、要件内容）、操作分類の5軸評価、REQファイルの照合用情報記述規則は [references/matching-and-merge.md](references/matching-and-merge.md) 参照。
-Issue/Decision/README との整合性チェック、マージ競合対応パターンも同ファイル参照。
-
----
-
-## ファイル配置規約とバリデーション
-
-`docs/requirements/REQ-{NNNN}.md` を永続基準ファイルとし、frontmatter は `id`/`title`/`created`/`updated` の4フィールド。
-ファイル名と id の一致、`YYYY-MM-DD` 日付フォーマット、`updated ≥ created` を検証する。
-分類ゲート（反映作業のみの要件行除外）と HOW 除去後の acceptance criteria 順位検証の詳細ルールは [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
-
-bugfix ではREQファイルを作成せず Issue 本文のみで要件管理する。
-REQファイル修正が必要なバグ修正は feature に昇格する（work_type 分岐は `agentdev-workflow-lifecycle` 参照）。
-
----
-
-
-## Scripts（決定的処理）の分割先
-
-決定的処理 scripts の I/O 契約（REQ）、スクリプト一覧、実行方法、保存内部責務からの呼び出しは references/req-scripts.md を参照する。
-
-## REQ-ID 安定ID とメタデータ
-
-REQ-ID（`REQ-{NNNN}`）は安定IDであり、ファイル配置や要件の分割・統合に依存せず不変（area 情報は含めない）。
-REQ単位の関連情報（Status、Related artifacts、Related ADRs、Supersedes、Superseded by）は frontmatter ではなくREQ本文内に記述する（REQ標準構成 `## 目的`/`## 要件`/`## 適用範囲` 以外に専用セクションは仮定しない）。
-詳細は [references/numbering-and-validation.md](references/numbering-and-validation.md) 参照。
-
-REQ間の関連（置き換え、関連、分割元/分割先）もREQ本文内に記載する（専用セクションは仮定しない、記述規約は [numbering-and-validation.md](references/numbering-and-validation.md)「REQ本文内メタデータ規約」参照）。
-詳細は [references/matching-and-merge.md](references/matching-and-merge.md) 参照。
-
----
-
-## APPEND/UPDATE判定基準
-
-```
-操作対象は既存REQファイルか？
-  ├── NO → CREATE
-  └── YES → 既存セクションの「内容」を変更するか？
-             ├── NO（新規要件行・セクション追加） → APPEND
-             └── YES（テキスト置換・フィールド更新） → UPDATE
-```
-
-要件行ID `REQ-{NNNN}-{MMM}` の採番、APPEND条件、UPDATE条件、廃止宣言 APPEND の precedent 利用の詳細は [references/create-append-update-flow.md](references/create-append-update-flow.md) 参照。
-
----
-
-## 構造再編（分割・統合・項目移動）
-
-利用者が対象と実施を明示した範囲で、既存 REQ の分割・統合・要件行移動による構造再編を CREATE/APPEND/UPDATE と同じ成果物管理経路で実行する。
-専用の再編モードは設けず、既存の採番・配置・照合の規則を適用し、不足する操作のみを追加する。
-再編を要求しない初回作成・増分更新の利用経路は変更しない。
-
-| 状況 | 再編操作 |
-|------|----------|
-| 1 REQ ファイルの要件行集合を複数 REQ ファイルへ分離 | 分割 |
-| 複数 REQ ファイルを 1 REQ ファイルへ統合 | 統合 |
-| 要件行を別 REQ ファイルへ移動 | 項目移動 |
-
-許可条件、適用前検証（識別子衝突・移動先不明・項目重複）、適用後検証（内容保全・参照整合）、部分失敗からの再開の操作手順は [references/restructure-operations.md](references/restructure-operations.md) 参照。
-
----
-
-## テンプレート参照
-
-要件定義テンプレートは以下のパスで参照可能:
-
-@.opencode/skills/`agentdev-req-file-manager`/templates/doc_requirement.md
-
-テンプレート構成:
-- **frontmatter**: `id`, `title`, `created`, `updated`
-- **必須セクション**: `目的`, `要件`（テーブル形式）, `適用範囲`（対象/対象外）
-- **補助セクション（任意）**: `Design候補`（req-define が REQ 要件行候補から分離した Design 相当行と想定配置先 Design を記載。Definition 保存内部責務が REQ ファイル保存時に本セクションを除去し、内容は `draft-meta.spec-candidates` 経由で Design 保存内部責務が消費する。最終 REQ ファイルに本セクションは残さない）
-
----
-
-## 検出事項と REQ の関係
-
-要件レビューの検出事項は REQ ファイルへの保存操作ではなく、要件体系の再構成候補を一時的に保持する中間アーティファクトである。
-
-- **保存先**: `.agentdev/drafts/requirements-review-finding-{topic-slug}.md`（REQファイルと同じ `docs/requirements/` には保存しない）
-- **次工程**: 検出事項は req-define の明示入力ファイルとして渡され、正式な要件変更（CREATE/APPEND/UPDATE）に変換される
-- **SPLIT 検出時**: Definition 保存内部責務が SPLIT を検出した場合、保存可能範囲を実行した後に検出事項を作成する
-
----
-
-## STEP model 連携（workflow STEP 契約・STEP resume point と会話記憶非依存）
-
-本スキルは Capability Skill として、case-open / case-close / case-ready / case-revise 等の Workflow Skill が所有する STEP から呼び出される（`workflow-skill-model` Design）。
-本スキル自身は STEP を所有しない。
-
-### 永続成果物と Input Resolution
-
-本スキルが操作する REQ ファイル（`docs/requirements/REQ-{NNNN}.md`）は永続状態の最上位（SSoT 再構成）に位置する。
-REQ-ID（`REQ-{NNNN}`）は identifier 保持として安定 ID として扱う。
-優先順位の詳細は `durable-state-and-recovery` Design 参照。
-
-呼出元 STEP は本スキルの操作結果（REQ ファイル更新、要件行 ID 採番結果）を STEP の result evidence として扱い、次 STEP の Input Resolution で SSoT 再構成または identifier 保持から再取得できる。
-STEP reference 8 要素は `durable-state-and-recovery` Design 参照。
-
-## See Also
-
-- **agentdev-workflow-case-define**: 要件分析手法（要件の展開観点、必達要件記述ガイダンス、要件行の品質観点、壁打ちメソドロジー）
-- **agentdev-decision-file-manager**: Decisionファイル管理（REQ ↔ Decision整合性チェック）、Decision 判定基準
-
-## 参考文献
-
-詳細は [reference-notes.md](references/reference-notes.md) を参照。
+- `scripts/` 配下の採番・検証スクリプトを利用できる場合は決定論的処理を優先する。
+- 更新後はトレーサビリティ検査と全量整合性検査を通過させる。

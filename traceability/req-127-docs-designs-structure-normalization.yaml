@@ -32,8 +32,6 @@ implementation:
     - REQ-127-001
   docs/designs/workflows/references/delegation-types-and-constraints.md:
     - REQ-127-001
-  src/common/skills/agentdev-workflow-intake-promote/references/intake-extraction.md:
-    - REQ-127-005
   src/common/tools/agentdev-gh/README.md:
     - REQ-127-005
     - REQ-130-004

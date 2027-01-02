@@ -47,4 +47,4 @@ bun run typecheck   # または npm run typecheck
 bun src/search-target-area.ts "target_area文字列" ../../../docs/designs/{domain}/<existing-spec>.md
 ```
 
-各スクリプトの詳細な I/O は親 SKILL.md の「Scripts（決定的処理）」セクション参照。
+各スクリプトの用途は本 README と親 SKILL.md を参照。

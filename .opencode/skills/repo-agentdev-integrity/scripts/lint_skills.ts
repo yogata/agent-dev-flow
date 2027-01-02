@@ -357,7 +357,7 @@ function aggregateBudgetResultAg005(
 // ===== AG-006: スキル文書サイズ予算と肥大化ラチェット上限 =====
 const AG006_CATEGORY = "AG-006";
 const COMPACT_SKILL_MD_LIMIT_BYTES = 10_000;
-const AGGREGATE_SKILL_MD_CAP_BYTES = 1_250_000;
+const AGGREGATE_SKILL_MD_CAP_BYTES = 580_000;
 const COMPACT_SKILL_TARGETS = new Set([
   "agentdev-supervision",
   "agentdev-workflow-case-fast",
@@ -366,6 +366,15 @@ const COMPACT_SKILL_TARGETS = new Set([
   "agentdev-workflow-case-close",
   "agentdev-quality-gates",
   "agentdev-issue-management",
+  "agentdev-workflow-inspect-docs",
+  "agentdev-workflow-backlog-auto",
+  "agentdev-workflow-learning-promote",
+  "agentdev-workflow-intake-promote",
+  "agentdev-req-file-manager",
+  "agentdev-git-worktree",
+  "agentdev-adversarial-review",
+  "agentdev-decision-file-manager",
+  "agentdev-design-file-manager",
 ]);
 
 function collectMarkdownBytes(dirPath: string): number {

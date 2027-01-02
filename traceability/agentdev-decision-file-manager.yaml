@@ -1,14 +1,16 @@
 component: agentdev-decision-file-manager
 implementation:
-  src/common/skills/agentdev-decision-file-manager/references/creation-restrictions-and-false-negative.md:
-    - REQ-125-013
-  src/common/skills/agentdev-decision-file-manager/references/file-layout-and-frontmatter.md:
-    - REQ-125-013
-  src/common/skills/agentdev-decision-file-manager/references/numbering-basis-band-exception.md:
-    - REQ-125-013
-  src/common/skills/agentdev-decision-file-manager/references/related-reqs-management.md:
-    - REQ-125-013
-  src/common/skills/agentdev-decision-file-manager/references/scripts-alloc-decision-number.md:
-    - REQ-125-013
   src/common/skills/agentdev-decision-file-manager/scripts/src/alloc-decision-number.ts:
     - REQ-132-001
+  src/common/skills/agentdev-decision-file-manager/SKILL.md:
+    - REQ-094-001
+    - REQ-094-002
+    - REQ-094-004
+    - REQ-094-010
+    - REQ-094-011
+    - REQ-118-010
+    - REQ-125-013
+    - REQ-125-016
+    - REQ-125-018
+    - REQ-132-001
+    - REQ-133-002
