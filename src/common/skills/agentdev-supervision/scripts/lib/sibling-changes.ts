@@ -1,13 +1,11 @@
 /**
- * case-auto orchestration の兄弟 worktree 間実変更交差検出の決定的部分。
+ * 兄弟 worktree 間の実変更交差検出（純関数。I/O なし）。
  *
- * 本モジュールは I/O を行わない（純関数）。git の観測（committed / staged /
- * unstaged / untracked / deleted / renamed の実変更集合の取得）は orchestration
- * 手順（SKILL.md「orchestration stage モデル」節「single-flight 保護」）が
- * 実施し、本モジュールは観測結果の入力のみを消費する。
+ * 本モジュールは I/O を行わない。git の観測（committed / staged / unstaged /
+ * untracked / deleted / renamed の実変更集合の取得）は呼出側が実施し、
+ * 本モジュールは観測結果の入力のみを消費する。
  *
- * - stage 3 の委譲前に同一 Wave 内の子 Issue 間の実変更集合の交差を決定的に検出し、
- *   一時直列化・変更対象の調整・merge 順序・衝突解消担当の判断の入力とする
+ * - 子 Issue 間の実変更集合の交差を決定的に検出し、並走可否・merge 順序の判断の入力とする
  * - 変更集合が取得不能な対象は変更なしと同視せず検出不能として報告する
  *   （取得不能 ≠ 変更なし。検出不能が残存する間は交差の不存在を確定しない）
  */

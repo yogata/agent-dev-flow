@@ -2,13 +2,13 @@
 //
 // 定型状態確認集約の CLI 入口。
 // git・gh・ファイルシステムの実読取を collectors として構築し、
-// コア（../lib/status_summary.ts）へ渡して構造化 JSON サマリを出力する。
+// コア（./status_summary.ts）へ渡して構造化 JSON サマリを出力する。
 //
 // 使用方法:
-//   bun scripts/src/collect_status_summary.ts \
+//   bun scripts/lib/collect_status_summary.ts \
 //     --sections git,files,issues \
-//     --files "README.md,src/common/skills/agentdev-workflow-case-open/SKILL.md" \
-//     --staleness ".agentdev/backlog/intake/inbox,.agentdev/backlog/learning/inbox" \
+//     --files "README.md" \
+//     --staleness ".agentdev/backlog/learning/inbox" \
 //     --issues-args "issue list --state open --json number,title,updatedAt --limit 50" \
 //     [--root <dir>] [--limit 10] [--offset 0] [--max-bytes 15360] \
 //     [--jq sections.git.head_commit,sections.files.total]
