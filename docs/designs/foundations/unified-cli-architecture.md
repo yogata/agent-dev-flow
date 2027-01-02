@@ -18,14 +18,15 @@ updated: 2027-01-02
 
 ```text
 packages/adf/
-  package.json          # 単一の依存・テスト・実行定義（外部依存ゼロを基本とする）
+  PROMPT.md             # LLM 向け最小協業ガイド（ワークフロー制御を持たない）
+  package.json          # 単一の依存・テスト・実行・単一バイナリビルド（bun run build -> ./dist/adf）定義
   tsconfig.json         # strict TypeScript 構成
   src/
     core/               # 統一ドメインモデル・Local-first 永続ストア（.agentdev/）
-    engine/             # ワークフロー状態機械（工程駆動 / 変更駆動）・ロック・再開
+    engine/             # ワークフロー状態機械（工程駆動 / 変更駆動 / 学習 / 検証 / 次アクション）・ロック・再開
     trace/              # グラフ型トレーサビリティ（Stage 1 実装・Stage 2 型予約）・影響分析
-    collab/             # 協業プロトコル（根拠コンテキスト生成・出力スキーマ検証・外部戻り受理）
-    adapters/           # 外部連携（git/worktree、GitHub 3モード、機械ゲート実行）
+    collab/             # 協業プロトコル（根拠コンテキスト生成）
+    adapters/           # 外部連携（git/worktree、GitHub 3モード・読み戻し検証）
     cli/                # `adf` サブコマンド入口・JSON/テキスト出力
   tests/                # 単一の自動テストスイート
 ```
@@ -58,6 +59,7 @@ packages/adf/
     themes/                 # 工程ごとの検討テーマ原本
     decisions/              # 採否記録・外部戻り受領・改訂通知の証跡ログ
     trace/                  # 根拠リンク宣言・スナップショット
+    learnings/              # 4カテゴリ限定の自己学習ログ（domain / architecture / design / collaboration）
     lock.json               # 局所排他制御（二重実行防止）
 ```
 
@@ -70,6 +72,10 @@ packages/adf/
 | `none` | 不可 | 不可 | GitHub なし／オフライン環境 |
 | `read-only` | 可 | 不可（ローカル `.agentdev/engine/` へ保存） | GitHub 参照のみ環境 |
 | `sync` | 可 | 可（読み戻し検証付き） | 通常の GitHub 連携環境 |
+
+GitHub 操作はシェル経由ではなく引数配列で `gh` CLI を呼び出す（`readIssue`, `readPr`, `createIssue`, `addIssueComment`）。`createIssue` は作成後に Issue を読み戻し、CRLF/LF 正規化後の SHA-256 ダイジェスト一致を検証する（不一致・番号抽出失敗時は fail-closed）。
+
+`git worktree` アダプタも引数配列で `git` を呼び出し、`listWorktrees`, `createWorktree`（既存パス上書き拒否）, `removeWorktree`（メイン作業ツリー削除拒否）を fail-closed で提供する。
 
 ## 5. グラフ型トレーサビリティモデル
 
@@ -91,15 +97,17 @@ packages/adf/
 3. **人間**: 採用・遷移を明示承認する。
 4. **CLI**: スキーマ・根拠整合性を検証し、永続状態と正規成果物へ反映・遷移する（`adf phase apply / transition`, `adf verify`）。
 
-## 7. 統一 CLI サブコマンド体系と段階構築
+## 7. 統一 CLI サブコマンド体系
 
-| コマンド | 役割 | 実装スライス |
-|---|---|---|
-| `adf init` | プロジェクト初期化（採用工程列・`github.mode`・`trace.stage`） | Slice 1 |
-| `adf status` | 現在状態・GitHub 権限・ロック状態の参照 | Slice 1 |
-| `adf next` | 次アクションの決定論的判定 | Slice 4 |
-| `adf context` | 現在工程／Case の根拠バンドル出力 | Slice 2 |
-| `adf phase <tasks\|apply\|transition>` | 工程駆動のテーマ管理・採用反映・明示遷移 | Slice 2 |
-| `adf case <open\|fast\|run\|close>` | 変更駆動の案件管理・実行境界・クローズ | Slice 4 |
-| `adf trace <check\|coverage\|impact>` | 根拠リンク検証・カバレッジ・上流変更影響分析 | Slice 3 |
-| `adf verify` | 文書スキーマ・根拠整合・対象テストの一括 fail-closed 検証 | Slice 4 |
+| コマンド | 役割 |
+|---|---|
+| `adf init` | プロジェクト初期化（採用工程列・`github.mode`・`trace.stage`） |
+| `adf status` | 現在状態・GitHub 権限・ロック状態の参照 |
+| `adf next` | 次アクションの決定論的判定 |
+| `adf context` | 現在工程の根拠バンドル出力 |
+| `adf phase <start\|tasks add\|tasks retire\|apply\|transition>` | 工程駆動の開始・テーマ管理・採用反映・明示遷移 |
+| `adf trace <node add\|link add\|check\|coverage\|impact>` | 根拠リンク検証・カバレッジ・上流変更影響分析 |
+| `adf case <open\|ready\|run\|block\|close>` | 変更駆動の案件管理・実行境界・クローズ |
+| `adf learning <add\|list>` | 4 カテゴリ限定の自己学習知見の記録・参照 |
+| `adf worktree <list\|create\|remove>` | `git worktree` の安全な一覧・作成・削除 |
+| `adf verify` | 設定・根拠整合・任意コマンドの一括 fail-closed 検証 |
