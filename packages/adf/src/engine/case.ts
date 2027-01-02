@@ -97,13 +97,12 @@ export function transitionCaseStatus(store: AdfStore, input: TransitionCaseInput
 export interface CloseCaseInput {
   id: string;
   evidence: string[];
-  skipTraceCheck?: boolean;
 }
 
 export function closeCase(
   store: AdfStore,
   input: CloseCaseInput,
-): { caseState: CaseState; traceReport?: TraceCheckReport } {
+): { caseState: CaseState; traceReport: TraceCheckReport } {
   const current = store.getCase(input.id);
   if (current === null) {
     throw new Error(`Case "${input.id}" not found.`);
@@ -122,14 +121,11 @@ export function closeCase(
     throw new Error(`Closing case "${input.id}" requires at least one evidence entry.`);
   }
 
-  let traceReport: TraceCheckReport | undefined;
-  if (!input.skipTraceCheck) {
-    traceReport = checkTraceGraph(store);
-    if (!traceReport.ok) {
-      throw new Error(
-        `Cannot close case "${input.id}": trace check failed with ${traceReport.errors.length} error(s).`,
-      );
-    }
+  const traceReport = checkTraceGraph(store);
+  if (!traceReport.ok) {
+    throw new Error(
+      `Cannot close case "${input.id}": trace check failed with ${traceReport.errors.length} error(s).`,
+    );
   }
 
   const updated: CaseState = {
@@ -141,6 +137,6 @@ export function closeCase(
   store.saveCase(updated);
   return {
     caseState: updated,
-    ...(traceReport !== undefined ? { traceReport } : {}),
+    traceReport,
   };
 }

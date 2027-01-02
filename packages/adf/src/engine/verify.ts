@@ -1,5 +1,6 @@
 import type { AdfStore } from "../core/store.ts";
 import { checkTraceGraph } from "../trace/graph.ts";
+import { verifyTraceDocuments } from "./doc-verify.ts";
 
 export interface VerifyGateResult {
   name: string;
@@ -61,6 +62,16 @@ export function runVerify(
     detail: trace.ok
       ? `Trace check passed (${trace.nodeCount} nodes, ${trace.linkCount} links, ${trace.warnings.length} warnings)`
       : `Trace check failed (${trace.errors.length} errors, ${trace.warnings.length} warnings)`,
+  });
+
+  const docs = verifyTraceDocuments(store);
+  gates.push({
+    name: "docs",
+    passed: docs.passed,
+    exitCode: docs.passed ? 0 : 1,
+    detail: docs.passed
+      ? `Document check passed (${docs.checkedCount} markdown doc(s))`
+      : `Document check failed (${docs.errors.length} error(s): ${docs.errors.join("; ")})`,
   });
 
   const runner = opts.runner ?? defaultCommandRunner;

@@ -163,6 +163,12 @@ export class AdfStore {
     if (this.isInitialized() && !opts.force) {
       throw new Error(`Already initialized at ${this.paths.configPath}. Pass --force to overwrite.`);
     }
+    if (this.isInitialized() && opts.force && this.readLock() !== null) {
+      const current = this.readLock()!;
+      throw new Error(
+        `Cannot reinitialize while lock is held by "${current.owner}" since ${current.acquiredAt} (reason: ${current.reason})`,
+      );
+    }
 
     const phases = opts.phases ?? [...DEFAULT_PHASES];
     const githubMode = opts.githubMode ?? "none";
@@ -416,6 +422,15 @@ export class AdfStore {
       throw new Error(`Cannot release lock held by "${current.owner}" (requested by "${owner}")`);
     }
     unlinkSync(this.paths.lockPath);
+  }
+
+  withLock<T>(owner: string, reason: string, fn: () => T): T {
+    this.acquireLock(owner, reason);
+    try {
+      return fn();
+    } finally {
+      this.releaseLock(owner);
+    }
   }
 
   private listJsonDir<T>(dir: string, label: string): T[] {

@@ -226,6 +226,41 @@ export function addTraceLink(
   return link;
 }
 
+export function removeTraceLink(
+  store: AdfStore,
+  input: { from: string; to: string; relation: TraceRelation },
+): TraceLink {
+  const graph = store.loadTraceGraph();
+  const idx = graph.links.findIndex(
+    (l) => l.from === input.from && l.to === input.to && l.relation === input.relation,
+  );
+  if (idx === -1) {
+    throw new Error(
+      `Trace link not found: "${input.from}" --${input.relation}--> "${input.to}".`,
+    );
+  }
+  const [removed] = graph.links.splice(idx, 1);
+  store.saveTraceGraph(graph);
+  return removed;
+}
+
+export function removeTraceNode(store: AdfStore, id: string): TraceNode {
+  const graph = store.loadTraceGraph();
+  const idx = graph.nodes.findIndex((n) => n.id === id);
+  if (idx === -1) {
+    throw new Error(`Trace node "${id}" not found.`);
+  }
+  const attachedLinks = graph.links.filter((l) => l.from === id || l.to === id);
+  if (attachedLinks.length > 0) {
+    throw new Error(
+      `Cannot remove trace node "${id}": ${attachedLinks.length} link(s) still reference it. Remove those links first.`,
+    );
+  }
+  const [removed] = graph.nodes.splice(idx, 1);
+  store.saveTraceGraph(graph);
+  return removed;
+}
+
 export function checkTraceGraph(store: AdfStore): TraceCheckReport {
   const config = store.loadConfig();
   const graph = store.loadTraceGraph();

@@ -11,6 +11,8 @@ import {
   checkTraceGraph,
   computeTraceCoverage,
   computeTraceImpact,
+  removeTraceLink,
+  removeTraceNode,
 } from "../../trace/graph.ts";
 import type { CliResult } from "./init.ts";
 
@@ -67,8 +69,34 @@ function handleNodeAdd(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const node = addTraceNode(store, { id, kind, title, path });
+  const node = store.withLock(`cli:trace:${process.pid}`, "node:add", () =>
+    addTraceNode(store, { id, kind, title, path }),
+  );
   return okResult({ ok: true, node }, `Added trace node "${node.id}" (${node.kind})`, json);
+}
+
+function handleNodeRemove(args: string[], jsonHint: boolean): CliResult {
+  let root = process.cwd();
+  let id = "";
+  let json = jsonHint;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--root") { root = readFlagValue(args, i++, arg); }
+    else if (arg === "--id") { id = readFlagValue(args, i++, arg); }
+    else if (arg === "--json") { json = true; }
+    else { throw new Error(`Unknown option for trace node remove: "${arg}"`); }
+  }
+
+  if (!id) {
+    throw new Error("Option --id <nodeId> is required.");
+  }
+
+  const store = new AdfStore(root);
+  const node = store.withLock(`cli:trace:${process.pid}`, "node:remove", () =>
+    removeTraceNode(store, id),
+  );
+  return okResult({ ok: true, node }, `Removed trace node "${node.id}" (${node.kind})`, json);
 }
 
 function handleLinkAdd(args: string[], jsonHint: boolean): CliResult {
@@ -99,10 +127,50 @@ function handleLinkAdd(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const link = addTraceLink(store, { from, to, relation });
+  const link = store.withLock(`cli:trace:${process.pid}`, "link:add", () =>
+    addTraceLink(store, { from, to, relation }),
+  );
   return okResult(
     { ok: true, link },
     `Added trace link "${link.from}" --${link.relation}--> "${link.to}"`,
+    json,
+  );
+}
+
+function handleLinkRemove(args: string[], jsonHint: boolean): CliResult {
+  let root = process.cwd();
+  let from = "";
+  let to = "";
+  let relation: TraceRelation | "" = "";
+  let json = jsonHint;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--root") { root = readFlagValue(args, i++, arg); }
+    else if (arg === "--from") { from = readFlagValue(args, i++, arg); }
+    else if (arg === "--to") { to = readFlagValue(args, i++, arg); }
+    else if (arg === "--relation") {
+      const val = readFlagValue(args, i++, arg);
+      if (!isTraceRelation(val)) {
+        throw new Error(`Invalid --relation "${val}".`);
+      }
+      relation = val;
+    }
+    else if (arg === "--json") { json = true; }
+    else { throw new Error(`Unknown option for trace link remove: "${arg}"`); }
+  }
+
+  if (!relation) {
+    throw new Error("Option --relation <resolves|refines|implements|verifies> is required.");
+  }
+
+  const store = new AdfStore(root);
+  const link = store.withLock(`cli:trace:${process.pid}`, "link:remove", () =>
+    removeTraceLink(store, { from, to, relation }),
+  );
+  return okResult(
+    { ok: true, link },
+    `Removed trace link "${link.from}" --${link.relation}--> "${link.to}"`,
     json,
   );
 }
@@ -183,12 +251,14 @@ export function runTraceCommand(args: string[]): CliResult {
       case "node": {
         const [action, ...nodeRest] = rest;
         if (action === "add") return handleNodeAdd(nodeRest, jsonHint);
-        throw new Error(`Unknown trace node subcommand: "${String(action)}". Expected "add".`);
+        if (action === "remove") return handleNodeRemove(nodeRest, jsonHint);
+        throw new Error(`Unknown trace node subcommand: "${String(action)}". Expected "add" or "remove".`);
       }
       case "link": {
         const [action, ...linkRest] = rest;
         if (action === "add") return handleLinkAdd(linkRest, jsonHint);
-        throw new Error(`Unknown trace link subcommand: "${String(action)}". Expected "add".`);
+        if (action === "remove") return handleLinkRemove(linkRest, jsonHint);
+        throw new Error(`Unknown trace link subcommand: "${String(action)}". Expected "add" or "remove".`);
       }
       case "check":
         return handleCheck(rest, jsonHint);

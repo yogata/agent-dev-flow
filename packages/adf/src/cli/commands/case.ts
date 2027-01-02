@@ -64,13 +64,15 @@ function handleOpen(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const caseState = openCase(store, {
-    id,
-    title,
-    mode,
-    ...(initiativeId !== undefined ? { initiativeId } : {}),
-    acceptanceCriteria,
-  });
+  const caseState = store.withLock(`cli:case:${process.pid}`, "open", () =>
+    openCase(store, {
+      id,
+      title,
+      mode,
+      ...(initiativeId !== undefined ? { initiativeId } : {}),
+      acceptanceCriteria,
+    }),
+  );
   return okResult(
     { ok: true, caseState },
     `Opened case "${caseState.id}" (${caseState.mode}, status=${caseState.status})`,
@@ -98,11 +100,13 @@ function handleStatusTransition(
   }
 
   const store = new AdfStore(root);
-  const caseState = transitionCaseStatus(store, {
-    id,
-    status: targetStatus,
-    ...(reason !== undefined ? { reason } : {}),
-  });
+  const caseState = store.withLock(`cli:case:${process.pid}`, targetStatus, () =>
+    transitionCaseStatus(store, {
+      id,
+      status: targetStatus,
+      ...(reason !== undefined ? { reason } : {}),
+    }),
+  );
   return okResult(
     { ok: true, caseState },
     `Case "${caseState.id}" transitioned to "${caseState.status}"`,
@@ -114,7 +118,6 @@ function handleClose(args: string[], jsonHint: boolean): CliResult {
   let root = process.cwd();
   let id = "";
   let evidence: string[] = [];
-  let skipTraceCheck = false;
   let json = jsonHint;
 
   for (let i = 0; i < args.length; i++) {
@@ -122,13 +125,14 @@ function handleClose(args: string[], jsonHint: boolean): CliResult {
     if (arg === "--root") { root = readFlagValue(args, i++, arg); }
     else if (arg === "--id") { id = readFlagValue(args, i++, arg); }
     else if (arg === "--evidence") { evidence = splitCsv(readFlagValue(args, i++, arg)); }
-    else if (arg === "--skip-trace-check") { skipTraceCheck = true; }
     else if (arg === "--json") { json = true; }
     else { throw new Error(`Unknown option for case close: "${arg}"`); }
   }
 
   const store = new AdfStore(root);
-  const result = closeCase(store, { id, evidence, skipTraceCheck });
+  const result = store.withLock(`cli:case:${process.pid}`, "close", () =>
+    closeCase(store, { id, evidence }),
+  );
   return okResult(
     { ok: true, ...result },
     `Closed case "${result.caseState.id}" with ${result.caseState.evidence.length} evidence item(s)`,

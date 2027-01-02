@@ -1,4 +1,9 @@
-import { buildPhaseContext, formatPhaseContextMarkdown } from "../../collab/context.ts";
+import {
+  buildCaseContext,
+  buildPhaseContext,
+  formatCaseContextMarkdown,
+  formatPhaseContextMarkdown,
+} from "../../collab/context.ts";
 import { AdfStore } from "../../core/store.ts";
 import type { CliResult } from "./init.ts";
 
@@ -13,6 +18,7 @@ function readFlagValue(args: string[], index: number, flag: string): string {
 export function runContextCommand(args: string[]): CliResult {
   let root = process.cwd();
   let initiativeId = "";
+  let caseId = "";
   let json = false;
 
   try {
@@ -24,6 +30,9 @@ export function runContextCommand(args: string[]): CliResult {
       } else if (arg === "--initiative") {
         initiativeId = readFlagValue(args, i, arg);
         i++;
+      } else if (arg === "--case") {
+        caseId = readFlagValue(args, i, arg);
+        i++;
       } else if (arg === "--json") {
         json = true;
       } else {
@@ -31,11 +40,30 @@ export function runContextCommand(args: string[]): CliResult {
       }
     }
 
-    if (!initiativeId) {
-      throw new Error("Option --initiative <id> is required.");
+    if (initiativeId && caseId) {
+      throw new Error("Options --initiative and --case are mutually exclusive.");
+    }
+    if (!initiativeId && !caseId) {
+      throw new Error("Either --initiative <id> or --case <id> is required.");
     }
 
     const store = new AdfStore(root);
+    if (caseId) {
+      const bundle = buildCaseContext(store, caseId);
+      if (json) {
+        return {
+          exitCode: 0,
+          stdout: `${JSON.stringify(bundle, null, 2)}\n`,
+          stderr: "",
+        };
+      }
+      return {
+        exitCode: 0,
+        stdout: formatCaseContextMarkdown(bundle),
+        stderr: "",
+      };
+    }
+
     const bundle = buildPhaseContext(store, initiativeId);
 
     if (json) {

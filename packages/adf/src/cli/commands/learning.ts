@@ -64,13 +64,15 @@ function handleAdd(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const record = recordLearning(store, {
-    id,
-    category,
-    title,
-    insight,
-    ...(sourceRef !== undefined ? { sourceRef } : {}),
-  });
+  const record = store.withLock(`cli:learning:${process.pid}`, "add", () =>
+    recordLearning(store, {
+      id,
+      category,
+      title,
+      insight,
+      ...(sourceRef !== undefined ? { sourceRef } : {}),
+    }),
+  );
   return okResult(
     { ok: true, record },
     `Recorded learning "${record.id}" (${record.category}): ${record.title}`,

@@ -59,12 +59,14 @@ function handleStart(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const initiative = startInitiative(store, {
-    id,
-    title,
-    targetVersion: version,
-    ...(phase !== undefined ? { initialPhase: phase } : {}),
-  });
+  const initiative = store.withLock(`cli:phase:${process.pid}`, "start", () =>
+    startInitiative(store, {
+      id,
+      title,
+      targetVersion: version,
+      ...(phase !== undefined ? { initialPhase: phase } : {}),
+    }),
+  );
   return okResult(
     { ok: true, initiative },
     `Started initiative "${initiative.id}" at phase "${initiative.currentPhase}"`,
@@ -94,7 +96,9 @@ function handleTasksAdd(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const theme = addTheme(store, { id, initiativeId, title, isCandidate, unresolved });
+  const theme = store.withLock(`cli:phase:${process.pid}`, "tasks:add", () =>
+    addTheme(store, { id, initiativeId, title, isCandidate, unresolved }),
+  );
   return okResult(
     { ok: true, theme },
     `Added theme "${theme.id}" (${theme.isCandidate ? "candidate" : "required"}) to phase "${theme.phase}"`,
@@ -132,7 +136,9 @@ function handleTasksRetire(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const result = retireTheme(store, { id, action, reason, successorIds });
+  const result = store.withLock(`cli:phase:${process.pid}`, "tasks:retire", () =>
+    retireTheme(store, { id, action, reason, successorIds }),
+  );
   return okResult(
     { ok: true, ...result },
     `Retired theme "${result.retired.id}" as "${result.retired.status}"`,
@@ -170,14 +176,16 @@ function handleApply(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const result = applyAdoption(store, {
-    id,
-    initiativeId,
-    approvedBy,
-    summary,
-    source,
-    affectedArtifacts,
-  });
+  const result = store.withLock(`cli:phase:${process.pid}`, "apply", () =>
+    applyAdoption(store, {
+      id,
+      initiativeId,
+      approvedBy,
+      summary,
+      source,
+      affectedArtifacts,
+    }),
+  );
   return okResult(
     { ok: true, ...result },
     `${result.duplicate ? "Restored duplicate" : "Recorded"} adoption "${result.record.id}" in phase "${result.record.phase}"`,
@@ -211,15 +219,17 @@ function handleTransition(args: string[], jsonHint: boolean): CliResult {
   }
 
   const store = new AdfStore(root);
-  const result = transitionPhase(store, {
-    initiativeId,
-    approvedBy,
-    ...(toPhase !== undefined ? { toPhase } : {}),
-    adopted,
-    upstreamConstraints,
-    unresolved,
-    candidates,
-  });
+  const result = store.withLock(`cli:phase:${process.pid}`, "transition", () =>
+    transitionPhase(store, {
+      initiativeId,
+      approvedBy,
+      ...(toPhase !== undefined ? { toPhase } : {}),
+      adopted,
+      upstreamConstraints,
+      unresolved,
+      candidates,
+    }),
+  );
   return okResult(
     { ok: true, ...result },
     `${result.duplicate ? "Restored duplicate" : "Transitioned"} "${result.transition.fromPhase}" -> "${result.transition.toPhase ?? "END"}"`,

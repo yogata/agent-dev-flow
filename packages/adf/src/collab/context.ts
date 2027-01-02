@@ -1,5 +1,12 @@
 import type { AdfStore } from "../core/store.ts";
-import type { DecisionLogRecord, ThemeRecord, TransitionCarryOver } from "../core/types.ts";
+import type {
+  CaseState,
+  DecisionLogRecord,
+  ThemeRecord,
+  TraceStage,
+  TransitionCarryOver,
+} from "../core/types.ts";
+import { checkTraceGraph } from "../trace/graph.ts";
 
 export interface PhaseContextBundle {
   initiative: {
@@ -131,6 +138,96 @@ export function formatPhaseContextMarkdown(bundle: PhaseContextBundle): string {
     ...(bundle.decisionLogs.length > 0
       ? bundle.decisionLogs.map((d) => `- ${d.id}: ${d.summary} (approvedBy=${d.approvedBy})`)
       : ["- なし"]),
+    "",
+    "## 協業不変条件",
+    ...bundle.invariants.map((inv) => `- ${inv}`),
+    "",
+  ];
+  return lines.join("\n");
+}
+
+export interface CaseContextBundle {
+  caseState: CaseState;
+  initiative: {
+    id: string;
+    title: string;
+    targetVersion: string;
+    currentPhase: string;
+    terminated: boolean;
+  } | null;
+  traceSummary: {
+    ok: boolean;
+    stage: TraceStage;
+    errorCount: number;
+    warningCount: number;
+  };
+  invariants: string[];
+}
+
+const CASE_COLLAB_INVARIANTS = [
+  "証跡なし・トレース違反の状態で案件を完了（case close）しない。",
+  "define モードでは open から直接 running へ遷移せず ready を経由する。",
+  "変更結果は同一の根拠グラフ（trace）へ反映する。",
+];
+
+export function buildCaseContext(store: AdfStore, caseId: string): CaseContextBundle {
+  store.loadConfig();
+  const caseState = store.getCase(caseId);
+  if (caseState === null) {
+    throw new Error(`Case "${caseId}" not found.`);
+  }
+
+  let initiative: CaseContextBundle["initiative"] = null;
+  if (caseState.initiativeId !== undefined) {
+    const found = store.getInitiative(caseState.initiativeId);
+    if (found !== null) {
+      initiative = {
+        id: found.id,
+        title: found.title,
+        targetVersion: found.targetVersion,
+        currentPhase: found.currentPhase,
+        terminated: found.terminated,
+      };
+    }
+  }
+
+  const trace = checkTraceGraph(store);
+  return {
+    caseState,
+    initiative,
+    traceSummary: {
+      ok: trace.ok,
+      stage: trace.stage,
+      errorCount: trace.errors.length,
+      warningCount: trace.warnings.length,
+    },
+    invariants: [...CASE_COLLAB_INVARIANTS],
+  };
+}
+
+export function formatCaseContextMarkdown(bundle: CaseContextBundle): string {
+  const lines: string[] = [
+    `# Case Context: ${bundle.caseState.title} (${bundle.caseState.id})`,
+    "",
+    `- モード: \`${bundle.caseState.mode}\``,
+    `- 状態: \`${bundle.caseState.status}\``,
+    `- 紐づく取組: ${
+      bundle.initiative
+        ? `\`${bundle.initiative.id}\` (${bundle.initiative.title} v${bundle.initiative.targetVersion}, phase=${bundle.initiative.currentPhase})`
+        : "なし"
+    }`,
+    "",
+    "## 受入条件",
+    ...bundle.caseState.acceptanceCriteria.map((c) => `- ${c}`),
+    "",
+    "## 記録済み証跡",
+    ...(bundle.caseState.evidence.length > 0
+      ? bundle.caseState.evidence.map((e) => `- ${e}`)
+      : ["- なし"]),
+    "",
+    "## トレース状態",
+    `- stage: \`${bundle.traceSummary.stage}\``,
+    `- ok: ${bundle.traceSummary.ok} (errors=${bundle.traceSummary.errorCount}, warnings=${bundle.traceSummary.warningCount})`,
     "",
     "## 協業不変条件",
     ...bundle.invariants.map((inv) => `- ${inv}`),

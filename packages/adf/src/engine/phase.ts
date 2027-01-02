@@ -312,9 +312,15 @@ export function transitionPhase(
     throw new Error(`Initiative "${initiative.id}" is already terminated.`);
   }
 
-  const activeThemes = store
-    .listThemes({ initiativeId: initiative.id, phase: fromPhase })
-    .filter((t) => t.status === "active");
+  const phaseThemes = store.listThemes({ initiativeId: initiative.id, phase: fromPhase });
+  const activeThemes = phaseThemes.filter((t) => t.status === "active");
+  const candidateIds = new Set(phaseThemes.filter((t) => t.isCandidate).map((t) => t.id));
+  const adopted = uniqueStrings(input.adopted ?? []);
+  for (const adoptedId of adopted) {
+    if (candidateIds.has(adoptedId)) {
+      throw new Error(`Cannot include candidate theme "${adoptedId}" in adopted items.`);
+    }
+  }
   const themeUnresolved = activeThemes.flatMap((t) => t.unresolved);
 
   const transition: TransitionRecord = {
@@ -325,7 +331,7 @@ export function transitionPhase(
     toPhase: resolvedTo,
     recordedAt: new Date().toISOString(),
     carryOver: {
-      adopted: uniqueStrings(input.adopted ?? []),
+      adopted,
       upstreamConstraints: uniqueStrings(input.upstreamConstraints ?? []),
       unresolved: uniqueStrings([...themeUnresolved, ...(input.unresolved ?? [])]),
       candidates: uniqueStrings(input.candidates ?? []),

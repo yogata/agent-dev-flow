@@ -7,7 +7,7 @@ import { closeCase, openCase, transitionCaseStatus } from "../src/engine/case.ts
 import { computeNextActions } from "../src/engine/next.ts";
 import { startInitiative } from "../src/engine/phase.ts";
 import { runVerify } from "../src/engine/verify.ts";
-import { addTraceNode } from "../src/trace/graph.ts";
+import { addTraceLink, addTraceNode } from "../src/trace/graph.ts";
 
 const CLI_ENTRY = resolve(import.meta.dir, "../src/cli/main.ts");
 
@@ -82,13 +82,15 @@ describe("Slice 4: case engine, next actions, verify gate, and full WF->Agile E2
       /trace check failed/,
     );
 
-    const skipped = closeCase(store, {
+    addTraceNode(store, { id: "REQ-1", kind: "requirement" });
+    addTraceLink(store, { from: "ORPHAN", to: "REQ-1", relation: "implements" });
+    const closed = closeCase(store, {
       id: "c1",
       evidence: ["bun test: pass"],
-      skipTraceCheck: true,
     });
-    expect(skipped.caseState.status).toBe("closed");
-    expect(skipped.caseState.evidence).toEqual(["bun test: pass"]);
+    expect(closed.caseState.status).toBe("closed");
+    expect(closed.caseState.evidence).toEqual(["bun test: pass"]);
+    expect(closed.traceReport.ok).toBe(true);
   });
 
   test("computeNextActions prioritizes lock, trace errors, cases, initiatives, and idle", () => {
@@ -128,15 +130,15 @@ describe("Slice 4: case engine, next actions, verify gate, and full WF->Agile E2
       runner: () => ({ exitCode: 0, stdout: "ok\n", stderr: "" }),
     });
     expect(passReport.ok).toBe(true);
-    expect(passReport.gates.map((g) => g.passed)).toEqual([true, true, true]);
+    expect(passReport.gates.map((g) => g.passed)).toEqual([true, true, true, true]);
 
     const failReport = runVerify(store, {
       commands: ["failing-test"],
       runner: () => ({ exitCode: 1, stdout: "", stderr: "assertion failed" }),
     });
     expect(failReport.ok).toBe(false);
-    expect(failReport.gates[2].passed).toBe(false);
-    expect(failReport.gates[2].detail).toContain("assertion failed");
+    expect(failReport.gates[3].passed).toBe(false);
+    expect(failReport.gates[3].detail).toContain("assertion failed");
   });
 
   test("Full WF -> Agile CLI E2E in read-only GitHub mode", () => {
