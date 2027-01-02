@@ -55,7 +55,7 @@ import {
   isReqRowId,
   REQ_ROW_ID_LIST_PATTERN,
   type WholeScopeKnownMissingBaseline,
-} from "../../../agentdev-workflow-case-open/scripts/lib/definition-traceability-gate.ts";
+} from "../lib/definition-traceability-gate.ts";
 import {
   buildKnownGateArgContracts,
   evaluateGateAvailability,

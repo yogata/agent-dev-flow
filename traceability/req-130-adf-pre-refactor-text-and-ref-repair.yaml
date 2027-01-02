@@ -1,11 +1,5 @@
 component: req-130-adf-pre-refactor-text-and-ref-repair
 implementation:
-  src/common/skills/agentdev-workflow-case-run/references/self-healing-and-errors.md:
-    - REQ-130-001
-  src/common/skills/agentdev-workflow-case-run/references/subagent-protocol.md:
-    - REQ-130-001
-  src/common/skills/agentdev-workflow-templates/references/issue-progress-sections.md:
-    - REQ-130-003
   src/opencode/plugins/agentdev-gh-tool/README.md:
     - REQ-130-003
   src/common/commands/agentdev/templates/common/git-error-messages.md:
@@ -21,9 +15,6 @@ implementation:
   src/common/skills/agentdev-project-extensions/references/command-integration-contracts.md:
     - REQ-130-003
     - REQ-132-001
-  src/common/skills/agentdev-issue-management/references/tool-operations-and-recovery.md:
-    - REQ-130-004
-    - REQ-134-007
   src/common/skills/agentdev-workflow-lifecycle/references/reference-resolution.md:
     - REQ-130-004
   src/opencode/plugins/agentdev-gh-write-guard/README.md:

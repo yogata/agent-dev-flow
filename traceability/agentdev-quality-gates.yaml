@@ -1,6 +1,7 @@
 component: agentdev-quality-gates
 design:
-  src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md:
+
+  src/common/skills/agentdev-quality-gates/SKILL.md:
     - REQ-007-011
     - REQ-007-012
     - REQ-007-013
@@ -19,23 +20,12 @@ implementation:
     - REQ-125-025
     - REQ-125-026
     - REQ-132-001
-  src/common/skills/agentdev-quality-gates/references/qg-1-definition-integrity.md:
-    - REQ-096-013
     - REQ-125-013
     - REQ-125-016
-  src/common/skills/agentdev-quality-gates/references/qg-2-acceptance-criteria-coverage.md:
     - REQ-096-032
-    - REQ-125-013
-    - REQ-125-016
-  src/common/skills/agentdev-quality-gates/references/qg-3-implementation-deviation.md:
-    - REQ-096-012
-    - REQ-096-013
-  src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md:
     - REQ-007-011
     - REQ-007-012
     - REQ-007-013
-    - REQ-125-013
-    - REQ-125-016
     - REQ-007-014
     - REQ-007-015
     - REQ-007-016
@@ -53,18 +43,12 @@ implementation:
     - REQ-032-040
     - REQ-032-041
     - REQ-032-047
-    - REQ-032-048
     - REQ-060-005
     - REQ-060-006
     - REQ-060-007
-    - REQ-096-012
-    - REQ-096-013
     - REQ-096-017
-    - REQ-096-032
-    - REQ-096-033
     - REQ-103-025
     - REQ-130-003
-    - REQ-132-001
   docs/knowledge/qg4-baseline-detached-worktree-reproduction.md:
     - REQ-007-013
 verification:
@@ -75,7 +59,7 @@ verification:
     - REQ-103-025
   docs/knowledge/qg4-baseline-detached-worktree-reproduction.md:
     - REQ-007-013
-  src/common/skills/agentdev-quality-gates/references/qg-4-final-acceptance.md:
+  src/common/skills/agentdev-quality-gates/SKILL.md:
     - REQ-007-015
     - REQ-032-048
     - REQ-060-007

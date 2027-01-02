@@ -231,7 +231,7 @@ case-close の targeted docs guard で `files_checked` が空になる場合、v
 
 ### 検証義務に基づく試験範囲選択
 
-試験範囲は確定済みの検証範囲に基づいて選択する。変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験。期待値は構造不変条件で表し、`./scripts` 配下の試験を含む）も評価対象に含める。配布 Skill の references や command 本文を変更する Case では、それらを参照する試験を選択根拠として列挙し、除外する場合は根拠を記録する。既存のテスト影響範囲検出 gate と変更誘発境界リスク分析を適用し、新しい品質ゲートや恒久台帳は追加しない。詳細な選択方法は [test-scope-selection](../../../src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md) に従う（REQ-017-022、agentdev-authoring Design「テスト対象」）。
+試験範囲は確定済みの検証範囲に基づいて選択する。変更ファイルに直接対応する試験に加え、変更対象を参照・消費する試験（配布物のパス・構造・期待値を参照する契約試験。期待値は構造不変条件で表し、`./scripts` 配下の試験を含む）も評価対象に含める。配布 Skill の references や command 本文を変更する Case では、それらを参照する試験を選択根拠として列挙し、除外する場合は根拠を記録する。既存のテスト影響範囲検出 gate と変更誘発境界リスク分析を適用し、新しい品質ゲートや恒久台帳は追加しない。詳細な選択方法は [case-run SKILL.md](../../../src/common/skills/agentdev-workflow-case-run/SKILL.md) に従う（REQ-017-022、agentdev-authoring Design「テスト対象」）。
 
 単一 Issue の重複解消方針（変更対象分割、重複許容時の担当とマージ順序）を参照し、検出不能は報告する（REQ-031-027）。
 

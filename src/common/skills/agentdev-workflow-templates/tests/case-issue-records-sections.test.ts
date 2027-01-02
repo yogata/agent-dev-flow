@@ -15,8 +15,6 @@ const TEMPLATES_DIR = join(import.meta.dir, "..", "templates");
 // 対象テンプレートと役割（root / child / epic）。Child の進行状況は日時のみ、
 // Epic は実行構成表を追加で保持する。
 const TARGETS = [
-  { file: "case-open/root-case.md", role: "root" },
-  { file: "case-ready/root-case.md", role: "root" },
   { file: "issue_desc_feature.md", role: "root" },
   { file: "issue_desc_bug.md", role: "root" },
   { file: "issue_desc_epic.md", role: "epic" },

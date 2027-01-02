@@ -28,28 +28,6 @@ const UNITS: Unit[] = [
     ],
   },
   {
-    skillDir: "src/common/skills/agentdev-workflow-case-run",
-    entryDocs: ["src/common/skills/agentdev-workflow-case-run/SKILL.md"],
-    splitDocs: [
-      "src/common/skills/agentdev-workflow-case-run/references/capture-boundaries.md",
-      "src/common/skills/agentdev-workflow-case-run/references/delegation-and-result.md",
-      "src/common/skills/agentdev-workflow-case-run/references/delegation-prompt-construction.md",
-      "src/common/skills/agentdev-workflow-case-run/references/harness-delegation.md",
-      "src/common/skills/agentdev-workflow-case-run/references/self-healing-and-errors.md",
-      "src/common/skills/agentdev-workflow-case-run/references/subagent-protocol.md",
-      "src/common/skills/agentdev-workflow-case-run/references/test-scope-selection.md",
-    ],
-  },
-  {
-    skillDir: "src/common/skills/agentdev-workflow-case-auto",
-    entryDocs: ["src/common/skills/agentdev-workflow-case-auto/SKILL.md"],
-    splitDocs: [
-      "src/common/skills/agentdev-workflow-case-auto/references/completion-report.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/finite-execution.md",
-      "src/common/skills/agentdev-workflow-case-auto/references/input-output-contract.md",
-    ],
-  },
-  {
     skillDir: "src/common/skills/agentdev-workflow-backlog-auto",
     entryDocs: ["src/common/skills/agentdev-workflow-backlog-auto/SKILL.md"],
     splitDocs: [

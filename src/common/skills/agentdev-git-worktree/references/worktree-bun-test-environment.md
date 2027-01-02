@@ -34,6 +34,6 @@ junction 作成は node fs.symlinkSync（junction 型、target・dest とも絶�
 
 ## 検証運用の注意
 
-- worktree の `.opencode/` 配下では commands と skills の junction のみが伝播し、plugins およびリポジトリローカル実体は存在しない（無言欠落）。junction 前提の構造系テストは source パス（SoT パス）へ切り替えるか main root 実体から `--root <worktree root>` の読取専用実行で補完する（環境差の詳細は `agentdev-quality-gates` references `qg-4-final-acceptance.md` 参照）
+- worktree の `.opencode/` 配下では commands と skills の junction のみが伝播し、plugins およびリポジトリローカル実体は存在しない（無言欠落）。junction 前提の構造系テストは source パス（SoT パス）へ切り替えるか main root 実体から `--root <worktree root>` の読取専用実行で補完する（判定基準は `agentdev-quality-gates` スキル参照）
 - worktree の構造上の理由でテストスイートが実行できない場合はメインリポジトリからの読取専用実行でエビデンスを採取し、実行環境を環境ラベルとして検証記録に明記、fail 全件の由来分類（既知欠陥・環境依存・当該変更起因）を行う
-- **旧 baseline と並行 main merge 追随差の注意**: baseline 以降に origin/main へ他 Case の merge が入った場合、baseline 系 durable state は現行 main より古い状態で検証される。検証開始前に SKILL.md「`{type}` の定義」の main 基準で追随差の有無を確認し、疑似 fail は `agentdev-quality-gates` references `qg-4-final-acceptance.md`「fail 由来分類」節の baseline 追随差3点対照手順で由来分類する（当該変更起因と誤分類しない）
+- **旧 baseline と並行 main merge 追随差の注意**: baseline 以降に origin/main へ他 Case の merge が入った場合、baseline 系 durable state は現行 main より古い状態で検証される。検証開始前に SKILL.md「`{type}` の定義」の main 基準で追随差の有無を確認し、疑似 fail は `agentdev-quality-gates` スキルの fail-closed 判定基準に従って由来分類する（当該変更起因と誤分類しない）

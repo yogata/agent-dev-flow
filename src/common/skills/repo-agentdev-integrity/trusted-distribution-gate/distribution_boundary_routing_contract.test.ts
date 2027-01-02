@@ -64,13 +64,13 @@ function readFileIfExists(p: string): string | null {
 }
 
 const CASE_RUN_FINAL_GATE_REF = resolveWorkflowPath(
-  "skills/agentdev-workflow-case-run/references/delegation-and-result.md",
+  "skills/agentdev-workflow-case-run/SKILL.md",
 );
 const DOCS_AND_SPEC_PROMOTION = resolveWorkflowPath(
-  "skills/agentdev-workflow-case-close/references/docs-and-design-promotion.md",
+  "skills/agentdev-workflow-case-close/SKILL.md",
 );
 const EPIC_WAVE_CLOSE = resolveWorkflowPath(
-  "skills/agentdev-workflow-case-close/references/epic-wave-close.md",
+  "skills/agentdev-workflow-case-close/SKILL.md",
 );
 const CASE_CLOSE_SKILL = resolveWorkflowPath(
   "skills/agentdev-workflow-case-close/SKILL.md",
@@ -209,24 +209,14 @@ describe("distribution-boundary final gate routing contract", () => {
   describe("case-close SKILL control plane table structure declares the gate in both routes", () => {
     const content = readFileIfExists(CASE_CLOSE_SKILL) ?? "";
 
-    it("docs-and-design-promotion row exists in control plane table", () => {
-      const docsRow = content.match(/\|\s*STEP-[^\n]*docs-and-design-promotion\.md[^\n]*\n/);
+    it("STEP-3 row exists in control plane table and declares STEP-3-1 gate", () => {
+      const docsRow = content.match(/\|\s*STEP-3\s*\|[^\n]*STEP-3-1[^\n]*\n/);
       expect(docsRow).not.toBeNull();
-      if (docsRow !== null) {
-        expect(docsRow[0]).toContain(
-          "[references/docs-and-design-promotion.md](references/docs-and-design-promotion.md)",
-        );
-      }
     });
 
-    it("STEP-E1〜E6 table row exists and references distribution-boundary gate", () => {
-      const epicRow = content.match(/\|\s*STEP-E1[〜~]E6\s*\|[^\n]*\n/);
+    it("STEP-E1〜E6 table row exists and references STEP-E4-1 gate", () => {
+      const epicRow = content.match(/\|\s*STEP-E1[〜~]E6\s*\|[^\n]*STEP-E4-1[^\n]*\n/);
       expect(epicRow).not.toBeNull();
-      if (epicRow !== null) {
-        expect(epicRow[0]).toContain(
-          "[references/epic-wave-close.md](references/epic-wave-close.md)",
-        );
-      }
     });
   });
 

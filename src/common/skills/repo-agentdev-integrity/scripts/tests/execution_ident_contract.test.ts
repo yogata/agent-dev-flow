@@ -59,7 +59,6 @@ const ISSUE_TEMPLATES = [
 // PR 本文テンプレート。実行識別情報セクションを持つ（PR は委譲単位識別子を相関に要する）。
 const PR_TEMPLATES = [
   "pr_desc.md",
-  "case-revise/amendment-pr.md",
 ] as const;
 
 // REQ-048-001 が対応付けを要求する相関の成立に必要な最小 key（Case・実行単位）。
@@ -224,8 +223,7 @@ describe("REQ-048-001/002: 委譲識別情報ブロックの key 集合境界", 
   const delegationPromptPath = path.join(
     SOURCE_SKILLS_DIR,
     "agentdev-workflow-case-run",
-    "references",
-    "delegation-prompt-construction.md",
+    "SKILL.md",
   );
 
   it("委譲ブロックは親子実行関係と委譲目的の重複 key を持たない", () => {
