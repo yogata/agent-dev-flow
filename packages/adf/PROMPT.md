@@ -25,4 +25,5 @@ LLM は手順を自作せず、CLI から渡された根拠に基づいて分析
 - `adf trace node add|link add|check|coverage|impact`
 - `adf case open|ready|run|block|close`
 - `adf learning add|list`
+- `adf worktree list|create|remove`
 - `adf verify [--cmd <command>]...`

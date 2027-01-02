@@ -15,6 +15,7 @@ AgentDevFlow は、ウォーターフォール開発とアジャイル開発の�
 ```bash
 cd packages/adf
 bun test
+bun run build
 bun run src/cli/main.ts --help
 ```
 
@@ -26,6 +27,7 @@ bun run src/cli/main.ts --help
 - `adf trace node add|link add|check|coverage|impact`
 - `adf case open|ready|run|block|close`
 - `adf learning add|list`
+- `adf worktree list|create|remove`
 - `adf verify [--cmd <command>]...`
 
 LLM 向けの最小協業ガイドは [PROMPT.md](packages/adf/PROMPT.md) を、アーキテクチャ設計は [unified-cli-architecture.md](docs/designs/foundations/unified-cli-architecture.md) を参照する。

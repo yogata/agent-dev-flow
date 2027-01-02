@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "bun test",
-    "adf": "bun run src/cli/main.ts"
+    "adf": "bun run src/cli/main.ts",
+    "build": "bun build ./src/cli/main.ts --compile --outfile ./dist/adf"
   }
 }

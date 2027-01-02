@@ -7,6 +7,7 @@ import { runPhaseCommand } from "./commands/phase.ts";
 import { runStatusCommand } from "./commands/status.ts";
 import { runTraceCommand } from "./commands/trace.ts";
 import { runVerifyCommand } from "./commands/verify.ts";
+import { runWorktreeCommand } from "./commands/worktree.ts";
 
 const HELP_TEXT = `adf - Unified document-driven workflow engine CLI
 
@@ -32,6 +33,9 @@ Usage:
   adf case close --id <id> --evidence <a,b> [--skip-trace-check] [--root <dir>] [--json]
   adf learning add --id <id> --category <domain|architecture|design|collaboration> --title <title> --insight <text> [--source-ref <ref>] [--root <dir>] [--json]
   adf learning list [--category <cat>] [--root <dir>] [--json]
+  adf worktree list [--root <dir>] [--json]
+  adf worktree create --path <path> --branch <branch> [--base <ref>] [--root <dir>] [--json]
+  adf worktree remove --path <path> [--force] [--root <dir>] [--json]
   adf verify [--cmd <command>]... [--root <dir>] [--json]
   adf --help
 `;
@@ -60,6 +64,8 @@ export function runCli(argv: string[]): CliResult {
       return runCaseCommand(rest);
     case "learning":
       return runLearningCommand(rest);
+    case "worktree":
+      return runWorktreeCommand(rest);
     case "verify":
       return runVerifyCommand(rest);
     default:
