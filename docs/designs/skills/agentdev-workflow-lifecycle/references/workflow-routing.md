@@ -28,10 +28,9 @@ updated: 2026-11-18
 - 次コマンド推論ルール（Epic 関連推論ルール含む）
 - QG-3 乖離検出結果の引用（レビュー NG 対応時）
 
-## 参照する references
+## 参照するスキル
 
-- `references/review-ng.md`
-- `references/next-command-rules.md`
+- `agentdev-workflow-lifecycle`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

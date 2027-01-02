@@ -27,7 +27,7 @@ Learning pipeline（capture → promote）の共通知識。
 
 ## 提供する判断、操作
 
-- inbox entry スキーマ（13フィールド。見出しは `## YYYY-MM-DD: タイトル` 形式）。スキーマの詳細実体は `references/promote-analysis.md` の「inbox entry schema（13フィールド）と正規化ルール」節が所有する
+- inbox entry スキーマ（13フィールド。見出しは `## YYYY-MM-DD: タイトル` 形式）。運用は `agentdev-workflow-learning-promote` スキル（`SKILL.md` 単一ファイル自己完結）に従う
 - 問題クラス分類基準
 - 意味評価の方針（固定軸・点数採点を設けず、評価根拠を意味記述する。観測数を評価の成立条件・優先度入力にせず、単一の観測も評価対象とする）
 - Anti-Bloat Gate（確率的・単発事象のルール化の棄却、Code over Prompt の対策優先順位、最小記述・既存置換。プロンプトを変更する昇格には構造的欠陥または複数回再現の証拠を必須とする。REQ-088-003）。取り込み・昇格の段階ではプロンプトへの注意書きのみを対策とする候補の棄却として適用し、実現先の選択は req-define が行う

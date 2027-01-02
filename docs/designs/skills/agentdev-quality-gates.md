@@ -72,7 +72,7 @@ artifact-specific quality control の投影検証を追加する。
 ## full integrity suite 合格基準（QG-4）における bun test 実行形態契約
 
 検証義務がリポジトリ全体の試験を要求する対象（試験範囲を安全に限定できない案件、利用者または正規契約による明示要求、正式リリースのリリース対象コミット）における QG-4 の full integrity suite 実行における bun test の実行形態は、3 cwd 分割正規形とする。
-正規形の詳細定義は `agentdev-quality-gates` スキルの references/qg-4-final-acceptance.md「bun test フル suite 正規形（実行形態契約）」が所有し、本 Design は品質統制側の契約を所有する:
+正規形の詳細定義は本 Design が所有し、`agentdev-quality-gates` スキル（`SKILL.md`）が判定基準・偽陽性拒否原則を提供する:
 
 - ① integrity suite、② src 側 skill script テスト、③ repo ルート系 guard テスト（plugins・発行系等）の3分割実行とし、各実行の cwd はリポジトリルート（worktree root または main root）に統一する
 - 実行手順には `./` prefix 付きの対象ディレクトリ明示指定を必須ステップとする
@@ -94,17 +94,17 @@ integrity suite のコマンド数期待値は、公開コマンド列挙から�
 QG-4 の識別子中心評価の構造は維持する（固定値期待値化による脆化を行わない）。
 case-close / docs-check の full suite 実行手順と PR 本文テンプレート（Test Strategy 結果欄）への記録欄追加は case 実施側の適用とする。
 
-QG-4 final acceptance の変更ファイル突合検証における I/O 操作の表記契約は、Custom Tool `agentdev_gh` 操作契約（pr_changed_files 経由の取得）に準拠する。生 gh CLI コマンド表記は配布 reference（references/qg-4-final-acceptance.md）にのみ現存し得るため、当該表記の置換は配布側 realization で実施し、本 Design は表記契約の確認として対応する。検証内容（PR 変更ファイルの取得と files_checked / Issue 本文との突合）は現行どおり維持する。
+QG-4 final acceptance の変更ファイル突合検証における I/O 操作の表記契約は、Custom Tool `agentdev_gh` 操作契約（pr_changed_files 経由の取得）に準拠する。検証内容（PR 変更ファイルの取得と files_checked / Issue 本文との突合）は現行どおり維持する。
 
 QG-4 の full suite 実行における追加の実行形態契約は次のとおりとする。
 
 - 重い検証の並行抑制: QG-4 の full suite 実行では、同一の実行内で bun test の実行、全量整合性チェック、型検査など多数のプロセスを起動する重い検証を並行して起動しない。同一の実行とは、1 回の合格判定のために同じワークツリーで実行する検証の全体を指し、実行者や起動タイミングが異なることで別の実行として扱わない。QG-4 の手順が定める必須の独立検証は省略せず、重い検証に該当しない独立した軽い検証（単一の checker の実行など）は並列のまま実施する。並行して起動した重い検証の有無は既存の実行記録へ残す。fail は最初の失敗を記録し、失敗メッセージから timeout や競合が原因と確認できた場合に限って単独で再実行した結果で判定し、同時に動いた事実だけでは原因とみなさず、原因を確認できない fail は後の合格で取り消さない（bun test 実行形態契約のタイムアウト値の節による）。再実行でも fail が解消しない場合は、変更由来、pre-existing、実行形態由来、不明のいずれかへ改めて由来分類する。3 cwd 分割正規形（分割単位・cwd 規律）と独立検証の実施は変更しない
-- 分割① の起動対象は tests を保持する原本のパスとする。tests を配布対象から除外した配布投影のパスは対象 0 件・終了コード 1 となるため、起動対象にしない。修正後の分割① は分割② に含まれるため、分割① は integrity suite の独立 gate として重複して実行し、和集合の件数突合では分割① を加算しない。起動コマンドの本文は `agentdev-quality-gates` スキルの references/qg-4-final-acceptance.md が所有する
+- 分割① の起動対象は tests を保持する原本のパスとする。tests を配布対象から除外した配布投影のパスは対象 0 件・終了コード 1 となるため、起動対象にしない。修正後の分割① は分割② に含まれるため、分割① は integrity suite の独立 gate として重複して実行し、和集合の件数突合では分割① を加算しない。起動コマンドの本文は本 Design と `agentdev-quality-gates` スキルが整合する形で維持する
 - 検証の合否は終了コードと結果の内訳（bun test の fail 件数、checker の ok と failures 等）で判定し、走査件数の一致だけを合格の根拠にしない。対象 0 件の実行は検査を実施していない無効実行として、合格とも違反検出とも区別して記録する
 
 ## QG-4 検証証拠の再利用と再実行条件
 
-検証・検査の実行と、その結果の表示・解析を分離する。実行手順の正規形は `agentdev-quality-gates` スキルの references/qg-4-final-acceptance.md が所有し、本 Design は品質統制側の契約を所有する（REQ-007-014/015）。
+検証・検査の実行と、その結果の表示・解析を分離する。本 Design が品質統制側の契約を所有し、`agentdev-quality-gates` スキル（`SKILL.md`）が運用判定基準を提供する（REQ-007-014/015）。
 
 - 検証証跡は標準出力、標準エラー、終了コード、版、検査範囲、実行環境を保持する。保持先は既存の証跡チャネル（PR 本文検証差分セクション、SSoT コメント）とし、新しい証跡基盤を追加しない。退避ファイルは記録が作成されるまでの一時資材（工程間引継ぎ資材）であり、恒久証跡の保存先に含めない。恒久証跡には退避先・保存先のパスを含めない（REQ-007-015）
 - 件数、失敗明細、サマリーの表示変更は保存済み証跡から行い、同一情報の取得だけを目的としたテスト・検査の再実行をしない

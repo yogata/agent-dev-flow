@@ -29,11 +29,9 @@ case-run の状態機械、サブエージェントプロトコル、自律修�
 - Capture 境界の一次参照（intake / learning 境界、Split Rule、コマンド責務境界）
 - 達成判定プロトコル（5 条件、変更対象分類×検証種別分類）
 
-## 参照する references
+## 参照するスキル
 
-- `references/capture-boundaries.md`
-- `references/self-healing-and-errors.md`
-- `references/subagent-protocol.md`
+- `agentdev-workflow-case-run`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

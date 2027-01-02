@@ -29,9 +29,9 @@ GitHub Issue の作成、更新、リンク、確認を安全に行うための�
 - Issue 本文生成（REQ 読解、テンプレート充足検査、完了条件候補抽出）
 - 子 Issue 作成、Epic Issue 本文更新の前後比較
 
-## 参照する references
+## 参照するスキル
 
-- `references/issue-operation-safety.md`
+- `agentdev-issue-management`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

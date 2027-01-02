@@ -36,10 +36,9 @@ updated: 2026-12-03
 - 閾値チェック（inbox ディレクトリ内の item 15件以上で promote 提案）
 
 
-## 参照する references
+## 参照するスキル
 
-- `references/capture-guide.md`（「13フィールド schema の基準テンプレート」節）
-- `references/capture-guide.md`（「主な捕捉対象」「シナリオ実例」「学び抽出から通知までの手順」「ヒント」節）
+- `agentdev-workflow-learning-promote`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

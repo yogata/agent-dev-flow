@@ -24,8 +24,7 @@ updated: 2026-11-18
 
 ## Skill の配置
 
-対論型レビューの実体は共通配布 Skill `agentdev-adversarial-review`（`src/common/skills/agentdev-adversarial-review/`）である。
-審議手続きの詳細プロトコルは Skill の `references/adversarial-review-protocol.md` が所有する。
+対論型レビューの実体は共通配布 Skill `agentdev-adversarial-review`（`src/common/skills/agentdev-adversarial-review/SKILL.md`、単一ファイル自己完結）である。
 
 ## 7呼出元の位置づけ
 

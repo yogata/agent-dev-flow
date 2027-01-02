@@ -32,11 +32,9 @@ AgentDevFlow のフェーズ定義、SSoT 遷移、work_type 判定基準、ス�
 - ラベル体系
 - コミットメッセージ規約（コミットを発行する workflow の反復規則。本 Design「コミットメッセージ規約」参照）
 
-## 参照する references
+## 参照するスキル
 
-- `references/upstream-handoff.md`（上位への引き継ぎ判定）
-- `references/structured-stage-handoff.md`（工程間構造化文脈引き継ぎ）
-- `references/reference-resolution.md`（source / projection の参照先解決）
+- `agentdev-workflow-lifecycle`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

@@ -32,9 +32,9 @@ backlog-review における採用済み成果物の統合、分割判定、矛�
 - RU 生成（frontmatter、構成、採番。採番はディレクトリ現状の最大番号+1に加えて git 履歴上の使用番号〔消費済み・削除済み RU を含む〕を検査し、衝突する番号を採番せず次の未使用番号を採番する。履歴検査の実施を進捗記録に残し、検査が実行できない環境では採番を確定せず理由を報告する）
 - depends_on 依存解決基準（RU-ID のみ許容、採用済み成果物パス指定不可）
 
-## 参照する references
+## 参照するスキル
 
-- `references/integration-knowledge.md`
+- `agentdev-workflow-backlog-auto`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 
@@ -99,7 +99,7 @@ adversarial-review の呼出は、Step 4 完了後、Step 5（矛盾検出）開
 
 #### 矛盾検出への引き渡し
 
-adversarial-review 審議で採用済み成果物間の矛盾が指摘された場合、当該矛盾は本 Design「提供する判断、操作」節の矛盾検出ロジック、reference `integration-knowledge.md`「矛盾検出 + ユーザー承認」節（既存矛盾検出）へ引き渡す。
+adversarial-review 審議で採用済み成果物間の矛盾が指摘された場合、当該矛盾は本 Design「提供する判断、操作」節の矛盾検出ロジック（`agentdev-workflow-backlog-auto` スキル参照）へ引き渡す。
 adversarial-review 自身は矛盾を自動解決せず（REQ-015-008）、矛盾の判定、部分成功（partial success）扱い、ユーザー追加判断への委ねは既存矛盾検出ロジックが正である。
 
 ### 副作用境界と委譲契約

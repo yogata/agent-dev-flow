@@ -81,10 +81,9 @@ Command→Skill 依存方向（[artifact-contracts.md](../../../responsibilities
 `intake-capture` command はユーザー手動入力を想定し、入力形式も異なる。
 本操作は command から委譲される構造化入力のみを扱い、`intake-capture` command の入力形式は継承しない。
 
-## 参照する references
+## 参照するスキル
 
-- `references/intake-extraction.md`
-- `references/intake-promotion.md`
+- `agentdev-workflow-intake-promote`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

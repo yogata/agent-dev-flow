@@ -29,11 +29,10 @@ Decision ファイルの作成、追記、更新を管理する知識ベース�
 - 整合性チェック（frontmatter、ID、日付フォーマット、ステータス遷移）
 - 現行 Decision（`docs/decisions/DEC-{NNN}.md`）と廃止 Decision（物理削除、または各 retired/ ディレクトリへの移動）の区別
 
-## 参照する references
+## 参照するスキル
 
+- `agentdev-decision-file-manager`（`SKILL.md` 単一ファイル自己完結）
 - `templates/doc_decision.md`（Decision テンプレート）
-- `references/creation-restrictions-and-false-negative.md`（Decision を作成できない 10 条件、False Negative 防止基準）
-- `references/accepted-decision-update-rules.md`（accepted Decision の更新規則）
 
 ## 現在の動作
 

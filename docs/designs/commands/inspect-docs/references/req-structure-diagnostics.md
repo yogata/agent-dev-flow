@@ -33,9 +33,9 @@ inspect-docs コマンドの REQ 構造診断ロジックの知識ベースと�
 - 未処理成果物確認
 - 問題候補出力スキーマ（7フィールド構成）
 
-## 参照する references
+## 参照するスキル
 
-- `references/req-structure-criteria.md`
+- `agentdev-workflow-inspect-docs`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 

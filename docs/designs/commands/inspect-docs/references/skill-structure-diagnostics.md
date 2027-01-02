@@ -30,10 +30,9 @@ Command→Skill 参照妥当性と Skill 構造を、ファイル修正なしで
 - gh 直接記述の委譲漏れ検出（REQ-011）。スキャン対象、除外対象は [IR-053: gh 直接記述検出](../../../integrity/rules/IR-053-gh-direct-invocation-detection.md) 参照
 - 出力形式生成（Finding / Classification / Route）
 
-## 参照する references
+## 参照するスキル
 
-- `references/skill-structure-criteria.md`「実行主体分類誤認の判定基準」節（実行主体分類誤認の判定基準）
-- `references/skill-structure-criteria.md`「Custom Tool 操作契約整合の判定基準」節（Design 操作契約テーブル ↔ 操作契約実体 フィールド一致性の判定基準、対象範囲、フィールド対応規則）
+- `agentdev-workflow-inspect-docs`（`SKILL.md` 単一ファイル自己完結）
 
 ## 現在の動作
 
