@@ -1,17 +1,11 @@
 /**
- * case-auto orchestration stage 3 のスロット型キュー投入制御の決定的部分。
+ * スロット型キューの投入計画（純関数。I/O なし）。
  *
- * 本モジュールは I/O を行わない（純関数）。stage 3 runtime 制御ループの
- * 「空き枠補充」（横断補充は必須、固定 batch 禁止）と「再開時の二重起動防止」
- * を決定的に判定する。依存充足の判定は wave-gate の依存充足ゲート純関数
- * （isDependencySatisfied、内部で canCompleteChild を再利用）で行い、本モジュール
- * で判定ロジックを新規作成しない。
+ * 候補を入力の記録順に評価し、依存充足した候補から空き枠の上限まで投入する。
+ * 依存充足の判定は wave-gate.ts の依存充足ゲート（isDependencySatisfied）で行う。
  *
- * - 投入は依存充足の子 Issue から行う（完了即次投入）。Wave 収束は投入の
- *   前提としない（Wave 構成は意味的依存 DAG から決定的に導出される実行構成の
- *   記録単位として維持する）
- * - 共有 active Issue task 枠（上限は入力で受け取る。既定値は case-auto Design
- *   が所有する数値）を超える投入を行わない
+ * - 投入は依存充足の子 Issue から行う（完了即次投入）
+ * - 共有 active Issue task 枠（上限は入力で受け取る）を超える投入を行わない
  * - 同一 Issue の二重起動を行わない。active・完了済み（outcome pass で完了）・
  *   状態不明の対象は投入しない。受入評価が拒否している子（acceptance 拒否の
  *   outcome pass 対象）は完了済みと分類せず、修正・再検証へ戻す対象として
@@ -31,7 +25,7 @@ import {
   type ChildStatus,
 } from "./wave-gate.ts";
 
-/** stage 3 共有 active Issue task 枠の既定上限（case-auto Design が所有する数値）。 */
+/** 共有 active Issue task 枠の既定上限。 */
 export const DEFAULT_MAX_ACTIVE_ISSUE_TASKS = 5;
 
 /** スロット型キューの投入候補1件。 */

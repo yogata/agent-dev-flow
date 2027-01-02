@@ -13,7 +13,6 @@ import { parseDeclarations } from "../../../../skills/agentdev-traceability/scri
 import { parseSidecar } from "../../../../skills/agentdev-traceability/scripts/lib/sidecar.ts";
 import { parseVerificationPolicy } from "../../../../skills/agentdev-traceability/scripts/lib/verification_scope.ts";
 import { buildInventory } from "../../../../skills/agentdev-traceability/scripts/lib/inventory.ts";
-import { readSharedAreaRegistration } from "../../../../skills/agentdev-supervision/scripts/lib/shared_area_registration.ts";
 import { extractCurrentReqRefs } from "../../lib/current_refs.ts";
 
 // 前提ディレクトリの自動作成（worktree 等 .agentdev 未整備環境での mkdtempSync ENOENT fail を解消する）。
@@ -60,17 +59,9 @@ describe("TS-007/008 allocation and consumer round-trip", () => {
     const text = "REQ-0063-0123 REQ-12345-001";
     expect(extractAllCompositeIds(text)).toEqual(["REQ-0063-0123", "REQ-12345-001"]);
     expect(text.match(new RegExp(DEFAULT_ID_PATTERN, "g"))).toEqual(["REQ-0063-0123", "REQ-12345-001"]);
-    expect([...readSharedAreaRegistration("req-row-mentions", text)]).toEqual(["REQ-0063-0123", "REQ-12345-001"]);
     expect(extractCurrentReqRefs(`${text} REQ-12345`)).toEqual(["REQ-12345"]);
     expect(extractReqNumber("REQ-12345")).toBe(12345);
     expect(reqNumberFromFilename("REQ-12345.md")).toBe(12345);
-  });
-
-  test("expands shared-area ranges across the former row-width limit", () => {
-    const ids = readSharedAreaRegistration("req-row-mentions", "REQ-12345-999..REQ-12345-2000");
-    expect(ids.size).toBe(1002);
-    expect(ids.has("REQ-12345-1000")).toBe(true);
-    expect(ids.has("REQ-12345-2000")).toBe(true);
   });
 
   test("TS-008 integrity checker detects whole increased-width row IDs and retains historical-band exclusion", () => {

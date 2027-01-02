@@ -37,7 +37,7 @@ updated: 2027-01-02
 - 標準出力は 1 つの JSON 文書。診断は標準エラー出力。
 - 終了コード: 0 = JSON を出力した（提案 0 件を含む）。1 = 引数契約違反。2 = `--root` が workspace root として解決できない、`--root` が従属の作業フォルダである（`git rev-parse --git-dir` と `--git-common-dir` が異なるディレクトリ。観測を始めずに診断を標準エラー出力で停止する）、または読取部品の起動に失敗して報告が読めない（subprocess が起動しない、標準出力が空、出力が JSON として解析できない）。一覧の `status` が `partial`・`unavailable`、`ok: false` の報告は部分観測失敗であり、終了コード 0 のまま該当対象を観測不能として JSON に含める（fail-closed は提案の有無で表す）。
 - 副作用: ゼロ。git は `worktree list --porcelain`、`rev-parse`、`observeGitState`（merge-base・rev-parse・diff --name-status・ls-files --others。fetch・pull・checkout なし）。gh は `scripts/lib/collect_status_summary.ts` を subprocess で起動するだけ。この部品が gh の許可リスト（issue / pr × list / view）と読取専用 collectors を所有し、許可外の操作は実行前に拒否する。判定本体の `adf-next.ts` は gh を直接起動せず、許可リストを定義しない。ファイルは作業フォルダだけを読む。
-- subprocess の契約: `--sections issues --issues-args "<gh args>" --root <dir>`。`--issues-args` は空白分割のため gh 引数は空白を含まない 1 コマンドに限る（検索は使わない）。`--limit`（既定 10。足りないと `status: partial`）と `--max-bytes`（既定 15360 バイト。報告全体の上限で `--jq` による選択より前に判定され、超えると `ok: false`）は毎回明示し、既定値に頼らない。本文つきの Issue の全件取得はしない（一覧は数千件規模になり、報告上限を超えるため）。一覧は本文なし（`number,title`）・OPEN 限定で取得し、本文は Root と実行構成表の子だけを `issue view <n> --json number,title,state,body` で個別に取得する。Pull Request のファイル一覧は Pull Request 単位の `pr view N --json files,mergeStateStatus,headRefName` で取得する。
+- subprocess の契約: `--sections issues --issues-args "<gh args>" --root <dir>`。`--issues-args` は空白分割のため gh 引数は空白を含まない 1 コマンドに限る（検索は使わない）。`--limit`（既定 10。足りないと `status: partial`）と `--max-bytes`（既定 15360 バイト。報告全体の上限で `--jq` による選択より前に判定され、超えると `ok: false`）は毎回明示し（`--limit 200`、`--max-bytes 65536`）、既定値に頼らない。gh の一覧（`issue list`・`pr list`）には `--limit 201` を付ける。gh の一覧は既定の件数上限で無音に切り詰められるため、collect の上限 200 を超えたことは `status: partial` として検出させる。本文つきの Issue の全件取得はしない（一覧は数千件規模になり、報告上限を超えるため）。一覧は本文なし（`number,title`）・OPEN 限定で取得し、本文は Root と実行構成表の子だけを `issue view <n> --json number,title,state,body` で個別に取得する。Pull Request のファイル一覧は Pull Request 単位の `pr view N --json files,mergeStateStatus,headRefName` で取得する。
 - section の `status` の解釈: `ok` と `empty` は観測成立（gh が正常に終了し、結果が `items` に載る。0 件のときは `empty` で `items` は空）。`partial`（件数上限による切り詰め）、`unavailable`（gh の起動失敗・非 0 終了・出力が JSON でない）、`skipped`、および `ok: false` の報告は観測不能。検索を使わないため、`empty` は検索なしの一覧が 0 件だった場合だけを指し、取得失敗と混同しない。子 Issue の集合は親本文の実行構成表を正とし、観測で欠けた子は `unobservable` に置く。
 
 ### JSON の型
@@ -80,8 +80,8 @@ updated: 2027-01-02
 
 ### 子 Issue の実行レコードの合成
 
-- 依存判定には `scripts/lib/wave-gate.ts`（`isDependencySatisfied`）を使う。Issue CLOSED の子は、完了かつ受入済みとして `ChildExecutionRecord` を合成する（依存判定で受入済みと読み替えられるよう、受入済みを表す acceptance を必ず設定する。語彙は `wave-gate.ts` の型定義に合わせる）。OPEN の子は未完了として合成する。`canCompleteChild` は使わない。
-- `canCloseEpic` は使わない（受入評価を入力に必要とするため。親 Issue の完了は提案しない）。`planNextDispatch` は使わない（先行作業の取り込みと時刻・スロット制御を含むため）。`planSlotAdmissions` は依存順の投入判定だけに使い、`activeIssues` を空、`maxActive` を無限、`dependentMergeInFlight` を null に固定して時刻・スロットの制御を無効化する。
+- 依存判定には `scripts/lib/wave-gate.ts`（`isDependencySatisfied`）を使う。Issue CLOSED の子は、完了かつ受入済みとして `ChildExecutionRecord` を合成する（依存判定で受入済みと読み替えられるよう、受入済みを表す acceptance を必ず設定する。語彙は `wave-gate.ts` の型定義に合わせる）。OPEN の子は未完了として合成する。`canCompleteChild` は `adf-next.ts` は直接呼ばない。`wave-gate.ts` の `isDependencySatisfied` と `real-state.ts` の `classifyResumePoint` が使う。
+- `planSlotAdmissions` は依存順の投入判定だけに使い、`activeIssues` を空、`maxActive` を無限、`dependentMergeInFlight` を null に固定して時刻・スロットの制御を無効化する。
 
 ### 再利用する部品と依存の向き
 
@@ -89,17 +89,19 @@ updated: 2027-01-02
 
 | モジュール | 使うもの | 備考 |
 |---|---|---|
-| `../lib/real-state.ts` | `classifyResumePoint` と観測・判定の型 | 純関数。`wave-gate.ts` を推移 import |
-| `../lib/wave-gate.ts` | `isDependencySatisfied` と `ChildExecutionRecord` 等の型 | 純関数。import 文なし。`canCompleteChild`・`canCloseEpic` は使わない |
-| `../lib/slot_queue.ts` | `planSlotAdmissions` と型 | 純関数。`wave-gate.ts` を推移 import |
-| `../lib/sibling-changes.ts` | `detectSiblingIntersections` と型 | 純関数。`preparation.ts` → `slot_queue.ts` → `wave-gate.ts` を推移 import |
+| `../lib/real-state.ts` | `classifyResumePoint` と観測・判定の型 | 純関数。`wave-gate.ts` を import |
+| `../lib/wave-gate.ts` | `isDependencySatisfied` と `ChildExecutionRecord` 等の型 | 純関数。import 文なし。`canCompleteChild` は `adf-next.ts` は直接呼ばず、`isDependencySatisfied` と `real-state.ts` の `classifyResumePoint` が使う |
+| `../lib/slot_queue.ts` | `planSlotAdmissions` と型 | 純関数。`wave-gate.ts` を import |
+| `../lib/sibling-changes.ts` | `detectSiblingIntersections` と型 | 純関数。`preparation.ts` を import |
+| `../lib/preparation.ts` | `overlap` | 純関数。import 文なし。`sibling-changes.ts` が使う（`adf-next.ts` は直接 import しない） |
 | `../lib/git-state.ts` | `observeGitState(cwd, comparisonRef)` | 唯一の git I/O。読み取り専用。`cwd` は各作業フォルダのパス |
 | `../lib/collect_status_summary.ts` | gh 許可リストと読取専用 collectors | **subprocess で起動**（許可リストは非 export のため import では使えない）。`status_summary.ts` と `status_summary_types.ts` を import する |
+| `../lib/status_summary.ts` | `collectStatusSummary` | 純関数。`status_summary_types.ts` を import。`collect_status_summary.ts` が import する（subprocess の中で動く。`adf-next.ts` は直接 import しない） |
 | `../lib/status_summary_types.ts` | `StatusSummaryReport` 等の結果型 | subprocess 出力の解析に使う |
 | `../../../agentdev-epic-tracker/scripts/lib/tracking-table.ts` | `EXECUTION_TABLE_HEADER`、`findChildRow` | 実行構成表の正規 parser。`parseStatusCell` は import しない（段階判定の状態の正は Issue state のため）。親本文の表から子番号と前提列を抽出する補助実装は `adf-next.ts` 内に置く（一覧抽出関数がなく、再利用部品の本体は変更しない） |
 
 - 依存の向き: `agentdev-supervision`（Capability）→ `agentdev-epic-tracker`（Capability）の script 1 件。Workflow スキルの script には依存しない。
-- `scripts/lib/` のうち上の表に載らないモジュール（`cross_dependency_engine.ts`、`cross_dependency_types.ts`、`shared_area_registration.ts`）は `adf-next.ts` は使わない。
+- `scripts/lib/` には上の表に載るモジュールだけを置く。
 - 投影: `.agents/skills/agentdev-*` は `src/common/skills/agentdev-*` への個別 junction で、相対 import は realpath 基準で解決される。worktree では junction が伝播しないため、SKILL.md の呼出しパスは固定せず skill 解決規則で示す。
 
 ### 配布境界
@@ -128,7 +130,7 @@ updated: 2027-01-02
 
 | 観点 | 境界をまたぐ変化 | case-specific risk | 検証義務 |
 |---|---|---|---|
-| dependency boundary | `scripts/lib/` の純関数（推移: sibling-changes → preparation → slot_queue → wave-gate）と `agentdev-epic-tracker` の `tracking-table.ts` を相対 import | 依存する部品の変更・削除で型検査と実行が壊れる。使わないモジュールが残ると所有境界が曖昧になる | package の型検査（TS-011）、依存棚卸しを本 Design に記録 |
+| dependency boundary | `scripts/lib/` の純関数（推移: sibling-changes → preparation、real-state → wave-gate、slot_queue → wave-gate）と `agentdev-epic-tracker` の `tracking-table.ts` を相対 import | 依存する部品の変更・削除で型検査と実行が壊れる。使わないモジュールが残ると所有境界が曖昧になる | package の型検査（TS-011）、依存棚卸しを本 Design に記録 |
 | client/server boundary | gh CLI と GitHub API（mergeStateStatus・Issue / Pull Request 状態）。subprocess の `--limit` 既定 10・`--max-bytes` 既定 15360 バイト | 認証失敗・空応答・未知の mergeStateStatus 値を「変更なし」と誤扱いする。0 件の正常な一覧を取得失敗と誤扱いする。既定値による切り詰め（`partial`・`ok:false`）を全件として扱う | 取得失敗時の提案 0 件と 0 件時の `unobservable` 空（TS-004）、merge_state の透過（TS-003）、`--limit` / `--max-bytes` の明示（TS-002 の呼出記録） |
 | execution boundary | `bun <path>` 起動、`--root` 解決、junction 投影パスからの相対 import | 投影先から起動したとき相対 import が解決しない。worktree で junction 非伝播 | junction 経由と src パスの同一出力（TS-010）、SKILL.md にパスを固定しない |
 | build/runtime boundary | `scripts/package.json`・tsconfig.json・bun.lock、`bun test` の cwd | 型検査テストの対象が固定リストでこの package が自動検査されない | package の `tsc --noEmit`（TS-011）、`bun test` を `scripts/` で明示（TS-008） |

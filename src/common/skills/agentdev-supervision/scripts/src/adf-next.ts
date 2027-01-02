@@ -1,24 +1,26 @@
 #!/usr/bin/env bun
 //
-// adf-next: 変更駆動経路（要件定義 → Case 確立 → Definition 確定 → 実行 → 完了）の
-// 次に起動すべき工程を永続状態（git・Issue・Pull Request・作業フォルダ・要件ドラフト・
-// RU・親 Issue 本文の実行構成表）から判定して提案する読み取り専用 CLI。
+// adf-next: 変更駆動経路（case-define による定義の確定 → case-fast による実行）の
+// 次に起動すべき工程を永続状態（git・Issue・Pull Request・作業フォルダ・親 Issue 本文の
+// 実行構成表）から判定して提案する読み取り専用 CLI。
 //
-// 起動: bun <skill 解決で得たパス>/adf-next.ts --root <dir> [--case N] [--ru ID] --json
+// 起動: bun <skill 解決で得たパス>/adf-next.ts --root <dir> [--case N] [--json]
 // - 標準出力は 1 つの JSON 文書。診断は標準エラー出力。
 // - 終了コード: 0 = JSON を出力した（提案 0 件を含む）。1 = 引数契約違反。
-//   2 = --root が workspace root として解決できない、または観測全体が成立しない。
-// - 副作用ゼロ。git は worktree list --porcelain と observeGitState（読取専用）のみ。
-//   gh は case-open の collect_status_summary.ts を subprocess で起動する経路だけ
-//   （監督スキルから gh を直接起動しない。gh 許可リストも定義しない）。
+//   2 = --root が workspace root として解決できない、--root が従属の作業フォルダである、
+//   または読取部品の報告が読めない。一覧の status が partial・unavailable、ok: false の
+//   報告は部分観測失敗であり、終了コード 0 のまま該当対象を観測不能として JSON に含める。
+// - 副作用ゼロ。git は worktree list --porcelain、rev-parse、observeGitState（読取専用）のみ。
+//   gh は lib/collect_status_summary.ts を subprocess で起動する経路だけ
+//   （gh 許可リストは同部品が持つ。本 script は gh を直接起動しない）。
 // - 前回実行の結果と工程の進行位置を保存せず、実行のたびに永続状態から導出する。
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyResumePoint } from "../lib/real-state.ts";
-import type { ResumeObservation } from "../lib/real-state.ts";
+import type { ResumeObservation, WorktreeObservation } from "../lib/real-state.ts";
 import { isDependencySatisfied } from "../lib/wave-gate.ts";
 import type { ChildExecutionRecord } from "../lib/wave-gate.ts";
 import { planSlotAdmissions } from "../lib/slot_queue.ts";
@@ -27,25 +29,25 @@ import { detectSiblingIntersections } from "../lib/sibling-changes.ts";
 import type { SiblingChangedSet } from "../lib/sibling-changes.ts";
 import { observeGitState } from "../lib/git-state.ts";
 import type { GitState } from "../lib/git-state.ts";
-export type { GitState };
 import type { StatusSummaryReport } from "../lib/status_summary_types.ts";
-import { inspectCrossDependencies } from "../lib/cross_dependency_engine.ts";
-import type {
-  CaseDeclaration,
-  CrossDependencyInspectionInput,
-} from "../lib/cross_dependency_types.ts";
 import { EXECUTION_TABLE_HEADER, findChildRow } from "../../../agentdev-epic-tracker/scripts/lib/tracking-table.ts";
 
 /** gh 読取の collect subprocess に毎回明示する報告上限（既定値に頼らない）。 */
 const COLLECT_LIMIT = 200;
 const COLLECT_MAX_BYTES = 65536;
+/** gh の一覧は collect の上限より 1 件多く取り、上限を超えたことを collect の partial として検出させる。 */
+const GH_LIST_LIMIT = COLLECT_LIMIT + 1;
+const ARG_ISSUE_LIST = `issue list --state open --limit ${GH_LIST_LIMIT} --json number,title`;
+const ARG_PR_LIST = `pr list --state open --limit ${GH_LIST_LIMIT} --json number,headRefName`;
+const ARG_ISSUE_VIEW = (n: number): string => `issue view ${n} --json number,title,state,body`;
+const ARG_PR_VIEW = (n: number): string => `pr view ${n} --json files,mergeStateStatus,headRefName`;
 
-type Stage = "req-define" | "case-open" | "case-ready" | "case-run" | "case-close";
-type TaskState = "unknown" | "pr" | "unstarted";
+export type Stage = "case-define" | "case-fast";
+export type TaskState = "unknown" | "pr" | "unstarted";
 
 export interface Proposal {
   stage: Stage;
-  issue: number | null;
+  issue: number;
   parent: number | null;
   merge_state: string | null;
   conflicts_with: number[] | null;
@@ -58,7 +60,7 @@ export interface Proposal {
 export interface WaitingItem {
   issue: number;
   stage: Stage;
-  merge_state: string | null;
+  merge_state: string;
   reason: string;
 }
 
@@ -83,18 +85,6 @@ export interface AdfNextOutput {
   };
 }
 
-export interface DraftInfo {
-  fileName: string;
-  sourceRus: readonly string[];
-  autoReady: boolean | null;
-  declaredPaths: readonly string[];
-}
-
-export interface DraftsObservation {
-  drafts: readonly DraftInfo[];
-  failures: readonly string[];
-}
-
 export interface AdfNextIo {
   /** `git worktree list --porcelain` の worktree パス一覧。失敗は null。 */
   listWorktrees(root: string): readonly string[] | null;
@@ -102,8 +92,6 @@ export interface AdfNextIo {
   observeGit(cwd: string, comparisonRef: string): GitState;
   /** collect_status_summary.ts を subprocess で起動して StatusSummaryReport を得る。subprocess 層の失敗は null。 */
   runCollect(root: string, issuesArgs: string): StatusSummaryReport | null;
-  /** 要件ドラフトの観測。個別読取失敗は failures へ報告する。 */
-  listDrafts(root: string): DraftsObservation;
   /** `git rev-parse` の --git-dir と --git-common-dir の値。失敗は null。 */
   resolveGitDirs(root: string): GitDirs | null;
 }
@@ -114,15 +102,76 @@ export interface GitDirs {
   commonDir: string;
 }
 
-/** 1 件の gh 読取（collect subprocess 1 起動）の正規化結果。 */
-interface GhIssuesResult {
-  /** 観測全体が成立しない（subprocess 層の失敗）。CLI は終了コード 2。 */
+// ---------------------------------------------------------------------------
+// 引数解析
+// ---------------------------------------------------------------------------
+
+export interface AdfNextArgs {
+  root: string;
+  caseNumber: number | null;
+}
+
+export function parseArgs(argv: readonly string[]): { args: AdfNextArgs } | { error: string } {
+  let root: string | null = null;
+  let caseNumber: number | null = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    if (flag === "--json") continue;
+    const value = argv[i + 1];
+    if (value === undefined) return { error: `missing value for ${flag}` };
+    i += 1;
+    if (flag === "--root") {
+      root = value;
+    } else if (flag === "--case") {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n <= 0) return { error: `--case must be a positive integer, got ${value}` };
+      caseNumber = n;
+    } else {
+      return { error: `unknown argument: ${flag}` };
+    }
+  }
+  if (root === null) return { error: "--root <dir> is required" };
+  return { args: { root, caseNumber } };
+}
+
+// ---------------------------------------------------------------------------
+// gh 読取（collect subprocess を 1 起動 = 1 gh コマンド）
+// ---------------------------------------------------------------------------
+
+/** 1 件の gh 読取の正規化結果。ok と empty は観測成立、それ以外は観測不能。 */
+interface GhRead {
+  /** subprocess 層の失敗（報告が読めない）。CLI は終了コード 2。 */
   transportFailed: boolean;
-  /** report.ok または issues section の status が要件を満たさない（fail-closed）。 */
+  /** report.ok が false、または issues section の status が partial / unavailable / skipped、section 欠落。 */
   unavailable: boolean;
-  /** unavailable の理由語（unobservable の reason に透過する）。 */
   unavailableReason: string;
+  /** gh が正常に終了し 0 件だった（status empty）。観測成立。 */
+  empty: boolean;
   items: readonly Record<string, unknown>[];
+}
+
+function readOf(report: StatusSummaryReport | null): GhRead {
+  if (report === null) {
+    return { transportFailed: true, unavailable: true, unavailableReason: "collect-subprocess-unavailable", empty: false, items: [] };
+  }
+  if (report.ok !== true) {
+    return { transportFailed: false, unavailable: true, unavailableReason: "report-not-ok", empty: false, items: [] };
+  }
+  const issues = report.sections.issues;
+  if (issues === undefined) {
+    return { transportFailed: false, unavailable: true, unavailableReason: "issues-section-missing", empty: false, items: [] };
+  }
+  if (issues.status === "ok") {
+    return { transportFailed: false, unavailable: false, unavailableReason: "", empty: false, items: issues.items };
+  }
+  if (issues.status === "empty") {
+    return { transportFailed: false, unavailable: false, unavailableReason: "", empty: true, items: [] };
+  }
+  return { transportFailed: false, unavailable: true, unavailableReason: `status-${issues.status}`, empty: false, items: [] };
+}
+
+function ghRead(io: AdfNextIo, root: string, issuesArgs: string): GhRead {
+  return readOf(io.runCollect(root, issuesArgs));
 }
 
 interface IssueView {
@@ -130,6 +179,19 @@ interface IssueView {
   title: string;
   state: string;
   body: string;
+}
+
+/** issue view の観測。観測不能・0 件は null（対象の観測失敗）。 */
+function issueViewOf(read: GhRead): IssueView | null {
+  if (read.unavailable || read.empty) return null;
+  const item = read.items[0];
+  if (item === undefined) return null;
+  const number = item["number"];
+  const title = item["title"];
+  const state = item["state"];
+  const body = item["body"];
+  if (typeof number !== "number" || typeof title !== "string" || typeof state !== "string") return null;
+  return { number, title, state, body: typeof body === "string" ? body : "" };
 }
 
 interface PrListEntry {
@@ -144,62 +206,44 @@ interface PrDetail {
   headRefName: string;
 }
 
-// ---------------------------------------------------------------------------
-// 引数解析
-// ---------------------------------------------------------------------------
-
-export interface AdfNextArgs {
-  root: string;
-  caseNumber: number | null;
-  ruId: string | null;
+interface PrDetailEntry {
+  obtainable: boolean;
+  detail: PrDetail | null;
 }
 
-export function parseArgs(argv: readonly string[]): { args: AdfNextArgs } | { error: string } {
-  let root: string | null = null;
-  let caseNumber: number | null = null;
-  let ruId: string | null = null;
-  for (let i = 0; i < argv.length; i += 1) {
-    const flag = argv[i];
-    if (flag === "--json") continue;
-    const value = argv[i + 1];
-    if (value === undefined) return { error: `missing value for ${flag}` };
-    i += 1;
-    if (flag === "--root") {
-      root = value;
-    } else if (flag === "--case") {
-      const n = Number(value);
-      if (!Number.isInteger(n) || n <= 0) return { error: `--case must be a positive integer, got ${value}` };
-      caseNumber = n;
-    } else if (flag === "--ru") {
-      if (/\s/.test(value)) return { error: "--ru must be a single token without whitespace" };
-      ruId = value;
-    } else {
-      return { error: `unknown argument: ${flag}` };
+function prFilesOf(item: Record<string, unknown>): string[] {
+  const files = item["files"];
+  if (!Array.isArray(files)) return [];
+  return files
+    .map((f) => (f !== null && typeof f === "object" && typeof (f as Record<string, unknown>)["path"] === "string"
+      ? (f as Record<string, unknown>)["path"] as string
+      : null))
+    .filter((p): p is string => p !== null);
+}
+
+/** pr view の個別観測。subprocess 層の失敗は null（CLI は終了コード 2）。形式不良・観測不能は obtainable false。 */
+function fetchPrDetail(io: AdfNextIo, root: string, prNumber: number, cache: Map<number, PrDetailEntry>): PrDetailEntry | null {
+  const cached = cache.get(prNumber);
+  if (cached !== undefined) return cached;
+  const read = ghRead(io, root, ARG_PR_VIEW(prNumber));
+  if (read.transportFailed) return null;
+  let detail: PrDetail | null = null;
+  if (!read.unavailable && !read.empty && read.items.length === 1) {
+    const item = read.items[0];
+    const mergeStateStatus = item?.["mergeStateStatus"];
+    const headRefName = item?.["headRefName"];
+    if (item !== undefined && typeof mergeStateStatus === "string" && typeof headRefName === "string") {
+      detail = { number: prNumber, mergeStateStatus, headRefName, files: prFilesOf(item) };
     }
   }
-  if (root === null) return { error: "--root <dir> is required" };
-  if (caseNumber !== null && ruId !== null) return { error: "--case and --ru are mutually exclusive" };
-  return { args: { root, caseNumber, ruId } };
+  const entry: PrDetailEntry = { obtainable: detail !== null, detail };
+  cache.set(prNumber, entry);
+  return entry;
 }
 
 // ---------------------------------------------------------------------------
 // 既定の観測（実物）
 // ---------------------------------------------------------------------------
-
-function parseIssuesResult(report: StatusSummaryReport | null): GhIssuesResult {
-  if (report === null) {
-    return { transportFailed: true, unavailable: true, unavailableReason: "collect-subprocess-unavailable", items: [] };
-  }
-  const issues = report.sections.issues;
-  if (report.ok !== true) {
-    return { transportFailed: false, unavailable: true, unavailableReason: "report-not-ok", items: [] };
-  }
-  if (issues === undefined || issues.status !== "ok") {
-    const reason = issues === undefined ? "issues-section-missing" : `status-${issues.status}`;
-    return { transportFailed: false, unavailable: true, unavailableReason: reason, items: [] };
-  }
-  return { transportFailed: false, unavailable: false, unavailableReason: "", items: issues.items };
-}
 
 const defaultIo: AdfNextIo = {
   listWorktrees(root) {
@@ -240,30 +284,6 @@ const defaultIo: AdfNextIo = {
       return null;
     }
   },
-  listDrafts(root) {
-    const draftsDir = join(root, ".agentdev", "drafts");
-    let names: string[];
-    try {
-      names = readdirSync(draftsDir)
-        .filter((name) => /^req-draft-.*\.md$/.test(name))
-        .sort();
-    } catch {
-      return { drafts: [], failures: [] };
-    }
-    const drafts: DraftInfo[] = [];
-    const failures: string[] = [];
-    for (const name of names) {
-      let content: string;
-      try {
-        content = readFileSync(join(draftsDir, name), "utf8");
-      } catch {
-        failures.push(name);
-        continue;
-      }
-      drafts.push(parseDraftContent(name, content));
-    }
-    return { drafts, failures };
-  },
   resolveGitDirs(root) {
     const read = (flag: string): string | null => {
       const result = spawnSync("git", ["rev-parse", flag], {
@@ -280,45 +300,6 @@ const defaultIo: AdfNextIo = {
   },
 };
 
-/** 要件ドラフトの 1 ファイルを解析する（frontmatter の source_rus・auto_gate.auto_ready と宣言パス）。 */
-function parseDraftContent(fileName: string, content: string): DraftInfo {
-  const sourceRus: string[] = [];
-  let inSourceRusList = false;
-  let autoReady: boolean | null = null;
-  const declaredPaths: string[] = [];
-  for (const rawLine of content.split("\n")) {
-    const line = rawLine.replace(/\r$/, "");
-    const flow = /^\s*source_rus:\s*\[(.*)\]\s*$/.exec(line);
-    if (flow !== null) {
-      for (const item of flow[1]?.split(",") ?? []) {
-        const value = item.trim();
-        if (value !== "") sourceRus.push(value);
-      }
-      inSourceRusList = false;
-      continue;
-    }
-    if (/^\s*source_rus:\s*$/.test(line)) {
-      inSourceRusList = true;
-      continue;
-    }
-    if (inSourceRusList) {
-      const item = /^\s*-\s*(\S+)\s*$/.exec(line);
-      if (item !== null) {
-        sourceRus.push(item[1] ?? "");
-        continue;
-      }
-      inSourceRusList = false;
-    }
-    const auto = /^\s*auto_ready:\s*(true|false)\s*$/.exec(line);
-    if (auto !== null && autoReady === null) autoReady = auto[1] === "true";
-    const target = /^\s*target:\s*(\S+)\s*$/.exec(line);
-    if (target !== null && (target[1] ?? "").includes("/")) declaredPaths.push(target[1] ?? "");
-    const hints = /^\s*ownership_hints:\s*(\S+)\s*$/.exec(line);
-    if (hints !== null && (hints[1] ?? "").includes("/")) declaredPaths.push(hints[1] ?? "");
-  }
-  return { fileName, sourceRus, autoReady, declaredPaths };
-}
-
 // ---------------------------------------------------------------------------
 // 補助の決定論的解析
 // ---------------------------------------------------------------------------
@@ -331,12 +312,9 @@ function issueNumberFromBranch(headRefName: string): number | null {
   return Number.isInteger(n) ? n : null;
 }
 
-/** 設計 PR（definition・definition-amend ブランチ）は Definition 確定（case-ready）の統合。 */
+/** 設計 PR（definition/issue-N）の統合は case-define、それ以外の実装 PR の統合は case-fast。 */
 function integrationStageOf(headRefName: string): Stage {
-  if (/^definition\/issue-\d+$/.test(headRefName) || /^definition-amend\/issue-\d+$/.test(headRefName)) {
-    return "case-ready";
-  }
-  return "case-close";
+  return /^definition\/issue-\d+$/.test(headRefName) ? "case-define" : "case-fast";
 }
 
 interface ExecutionTableRow {
@@ -371,16 +349,6 @@ function readExecutionTable(body: string): readonly ExecutionTableRow[] {
   return rows;
 }
 
-function issueViewFromItem(item: Record<string, unknown> | undefined): IssueView | null {
-  if (item === undefined) return null;
-  const number = item["number"];
-  const title = item["title"];
-  const state = item["state"];
-  const body = item["body"];
-  if (typeof number !== "number" || typeof title !== "string" || typeof state !== "string") return null;
-  return { number, title, state, body: typeof body === "string" ? body : "" };
-}
-
 function sortNumbers(values: readonly number[]): number[] {
   return [...values].sort((a, b) => a - b);
 }
@@ -396,53 +364,9 @@ function sortUnobservable(items: readonly UnobservableItem[]): UnobservableItem[
   });
 }
 
-// ---------------------------------------------------------------------------
-// gh 読取（collect subprocess を 1 起動 = 1 gh コマンドで直列に実行する）
-// ---------------------------------------------------------------------------
-
-function ghCollect(io: AdfNextIo, root: string, issuesArgs: string): GhIssuesResult {
-  return parseIssuesResult(io.runCollect(root, issuesArgs));
-}
-
-function ghCollectIssueView(io: AdfNextIo, root: string, issueNumber: number): { transportFailed: boolean; view: IssueView | null } {
-  const parsed = ghCollect(io, root, `issue view ${issueNumber} --json number,title,state,body`);
-  if (parsed.transportFailed) return { transportFailed: true, view: null };
-  const view = issueViewFromItem(parsed.items[0]);
-  return { transportFailed: false, view };
-}
-
-function prFilesOf(item: Record<string, unknown>): string[] {
-  const files = item["files"];
-  if (!Array.isArray(files)) return [];
-  return files
-    .map((f) => (f !== null && typeof f === "object" && typeof (f as Record<string, unknown>)["path"] === "string"
-      ? (f as Record<string, unknown>)["path"] as string
-      : null))
-    .filter((p): p is string => p !== null);
-}
-
-interface PrDetailEntry {
-  obtainable: boolean;
-  detail: PrDetail | null;
-}
-
-/** pr view の個別観測。subprocess 層の失敗・形式不良は obtainable false（対象の観測不能）。 */
-function fetchPrDetail(io: AdfNextIo, root: string, prNumber: number, cache: Map<number, PrDetailEntry>): PrDetailEntry {
-  const cached = cache.get(prNumber);
-  if (cached !== undefined) return cached;
-  const parsed = ghCollect(io, root, `pr view ${prNumber} --json files,mergeStateStatus,headRefName`);
-  let detail: PrDetail | null = null;
-  if (!parsed.transportFailed && !parsed.unavailable && parsed.items.length === 1) {
-    const item = parsed.items[0];
-    const mergeStateStatus = item?.["mergeStateStatus"];
-    const headRefName = item?.["headRefName"];
-    if (item !== undefined && typeof mergeStateStatus === "string" && typeof headRefName === "string") {
-      detail = { number: prNumber, mergeStateStatus, headRefName, files: prFilesOf(item) };
-    }
-  }
-  const entry: PrDetailEntry = { obtainable: detail !== null, detail };
-  cache.set(prNumber, entry);
-  return entry;
+/** parallel_safe は重なりなし確定・依存充足・main 書き込み不要の 3 条件が全て成り立つときだけ true。 */
+export function computeParallelSafe(conflictsWith: number[] | null, dependencySatisfied: boolean, requiresMainLock: boolean): boolean {
+  return conflictsWith !== null && conflictsWith.length === 0 && dependencySatisfied && !requiresMainLock;
 }
 
 // ---------------------------------------------------------------------------
@@ -477,60 +401,46 @@ interface TargetClassification {
   proposal: Proposal | null;
   waiting: WaitingItem | null;
   failureReason: string | null;
-  /** case-run 候補の依存先（実行構成表の前提）。 */
-  dependsOn: readonly number[];
   /** PR 対象の個別観測結果（統合提案・waiting の根拠と変更集合源）。 */
   prDetail: PrDetail | null;
 }
 
-/** 対象を Design の段階判定の規則で分類する（再開点分類は case-auto の classifyResumePoint を再利用）。 */
+/** 対象を段階判定の規則で分類する（再開点分類は classifyResumePoint を使う）。 */
 function classifyTarget(target: TargetObservation, prDetailEntry: PrDetailEntry | null): TargetClassification {
   const n = target.number;
   if (target.failureReason !== null) {
-    return { proposal: null, waiting: null, failureReason: target.failureReason, dependsOn: [], prDetail: null };
+    return { proposal: null, waiting: null, failureReason: target.failureReason, prDetail: null };
   }
   const pullRequest: "absent" | "open" = target.prs.length === 1 ? "open" : "absent";
-  const git = target.git;
-  const worktreeChanges = git !== null && git.obtainable
-    ? { obtainable: true, hasCommittedChanges: git.committed.length > 0, hasUncommittedChanges: git.uncommitted.length > 0 }
+  // 作業フォルダが残る OPEN・Pull Request なしの対象は、実行が戻ったか停止したままかを判別できない（unknown）。
+  const taskState = target.state === "OPEN" && pullRequest === "absent" && target.worktree !== null ? "unknown" : "untried";
+  const worktree: WorktreeObservation = target.worktree !== null && target.git !== null && target.git.obtainable
+    ? { obtainable: true, hasCommittedChanges: target.git.committed.length > 0, hasUncommittedChanges: target.git.uncommitted.length > 0 }
     : { obtainable: true, hasCommittedChanges: false, hasUncommittedChanges: false };
   const resume: ResumeObservation = {
-    taskState: "untried",
+    taskState,
     issue: String(n),
     delegationResponse: "none",
-    worktree: target.worktree === null
-      ? { obtainable: true, hasCommittedChanges: false, hasUncommittedChanges: false }
-      : worktreeChanges,
+    worktree,
     pullRequest,
     recordedOutcome: "none",
     issueClosed: target.state === "CLOSED",
     ownershipConfirmed: true,
   };
   const decision = classifyResumePoint(resume);
-  if (decision.resumePoint === "completed-saved" && target.state === "CLOSED") {
-    // CLOSED → 完了。提案なし。
-    return { proposal: null, waiting: null, failureReason: null, dependsOn: [], prDetail: null };
-  }
-  if (decision.resumePoint === "partial") {
-    // OPEN・Pull Request なし・作業フォルダ残存。新規投入の候補から外し、
-    // task_state unknown の報告として観測不能扱いに置く（REQ 側の報告義務）。
-    return {
-      proposal: null,
-      waiting: null,
-      failureReason: "task-state-unknown",
-      dependsOn: [],
-      prDetail: null,
-    };
-  }
   if (decision.resumePoint === "completed-saved") {
-    // OPEN かつ Pull Request あり（classifyResumePoint の collect-result 経路）。
+    if (target.state === "CLOSED") {
+      // CLOSED → 完了。提案なし。
+      return { proposal: null, waiting: null, failureReason: null, prDetail: null };
+    }
+    // OPEN かつ Pull Request あり（作業フォルダの有無は問わない）。
     const detail = prDetailEntry !== null && prDetailEntry.obtainable ? prDetailEntry.detail : null;
     if (detail === null) {
-      return { proposal: null, waiting: null, failureReason: "pr-observation-failed", dependsOn: [], prDetail: null };
+      return { proposal: null, waiting: null, failureReason: "pr-observation-failed", prDetail: null };
     }
     const stage = integrationStageOf(detail.headRefName);
     if (detail.mergeStateStatus === "CLEAN") {
-      const worktreeNote = target.worktree !== null ? "、作業フォルダ残存（task_state unknown）" : "、作業フォルダなし";
+      const worktreeNote = target.worktree !== null ? "、作業フォルダ残存" : "、作業フォルダなし";
       return {
         proposal: {
           stage,
@@ -545,7 +455,6 @@ function classifyTarget(target: TargetObservation, prDetailEntry: PrDetailEntry 
         },
         waiting: null,
         failureReason: null,
-        dependsOn: [],
         prDetail: detail,
       };
     }
@@ -554,31 +463,33 @@ function classifyTarget(target: TargetObservation, prDetailEntry: PrDetailEntry 
       proposal: null,
       waiting: { issue: n, stage, merge_state: detail.mergeStateStatus, reason: "merge-state-not-clean" },
       failureReason: null,
-      dependsOn: [],
       prDetail: detail,
     };
   }
-  // 未着手（untried）: 作業フォルダなし・Pull Request なし。
-  return {
-    proposal: {
-      stage: "case-run",
-      issue: n,
-      parent: target.parent,
-      merge_state: null,
-      conflicts_with: null,
-      parallel_safe: false,
-      requires_main_lock: false,
-      task_state: "unstarted",
-      basis: "OPEN Issue、Pull Request なし、作業フォルダなし（未着手）",
-    },
-    waiting: null,
-    failureReason: null,
-    dependsOn: [],
-    prDetail: null,
-  };
+  if (decision.resumePoint === "untried") {
+    // 未着手: 作業フォルダなし・Pull Request なし。実変更集合が未確定のため conflicts_with は null に固定する。
+    return {
+      proposal: {
+        stage: "case-fast",
+        issue: n,
+        parent: target.parent,
+        merge_state: null,
+        conflicts_with: null,
+        parallel_safe: false,
+        requires_main_lock: false,
+        task_state: "unstarted",
+        basis: "OPEN Issue、Pull Request なし、作業フォルダなし（未着手）",
+      },
+      waiting: null,
+      failureReason: null,
+      prDetail: null,
+    };
+  }
+  // 作業フォルダ残存（task_state unknown）。新規に投入する候補から外し、観測不能の報告として出す。
+  return { proposal: null, waiting: null, failureReason: "task-state-unknown", prDetail: null };
 }
 
-/** Epic 子の実行観測レコードを合成する（Issue CLOSED の子は完了かつ受入済みと読み替える）。 */
+/** 子の実行観測レコードを合成する（Issue CLOSED の子は完了かつ受入済みと読み替える）。 */
 function childRecordOf(number: number, state: "OPEN" | "CLOSED" | undefined): ChildExecutionRecord {
   if (state === "CLOSED") {
     return {
@@ -596,6 +507,13 @@ function childRecordOf(number: number, state: "OPEN" | "CLOSED" | undefined): Ch
 // 出力の組立
 // ---------------------------------------------------------------------------
 
+function compareProposals(a: Proposal, b: Proposal): number {
+  const aParent = a.parent === null ? 1 : 0;
+  const bParent = b.parent === null ? 1 : 0;
+  if (aParent !== bParent) return aParent - bParent;
+  return a.issue - b.issue;
+}
+
 function assembleOutput(
   proposals: readonly Proposal[],
   waiting: readonly WaitingItem[],
@@ -606,7 +524,7 @@ function assembleOutput(
   // main 書き込みを伴う提案は優先順位（子を親より先、同列は番号昇順）で 1 件だけ出し、残りは deferred に列記する。
   const orderedLock = [...mainLock].sort(compareProposals);
   const selectedLock = orderedLock.slice(0, 1);
-  const deferred = sortNumbers(orderedLock.slice(1).map((p) => p.issue ?? 0));
+  const deferred = sortNumbers(orderedLock.slice(1).map((p) => p.issue));
   const all = [...selectedLock, ...nonLock].sort(compareProposals);
   return {
     proposals: all,
@@ -621,13 +539,6 @@ function assembleOutput(
       unobservable: unobservable.length,
     },
   };
-}
-
-function compareProposals(a: Proposal, b: Proposal): number {
-  const aParent = a.parent === null ? 1 : 0;
-  const bParent = b.parent === null ? 1 : 0;
-  if (aParent !== bParent) return aParent - bParent;
-  return (a.issue ?? 0) - (b.issue ?? 0);
 }
 
 function outputJson(output: AdfNextOutput): string {
@@ -646,7 +557,6 @@ interface ObservationContext {
   /** pr list の取得が成立しなかった（対象の PR 観測を fail-closed にする）。 */
   prsUnavailable: boolean;
   prDetailCache: Map<number, PrDetailEntry>;
-  unobservable: UnobservableItem[];
 }
 
 function buildWorktrees(root: string, io: AdfNextIo): WorktreeEntry[] | null {
@@ -703,13 +613,12 @@ function parsePrList(items: readonly Record<string, unknown>[]): PrListEntry[] {
 }
 
 // ---------------------------------------------------------------------------
-// 対象集合の観測と判定（全体・--case・--ru Root 共通）
+// 対象集合の観測と判定（全体・--case 共通）
 // ---------------------------------------------------------------------------
 
 interface RootInfo {
   number: number;
   state: "OPEN" | "CLOSED";
-  title: string;
   table: readonly ExecutionTableRow[];
 }
 
@@ -718,105 +627,92 @@ interface ChildTitleIssue {
   parentCandidate: number;
 }
 
-function classifyAndAssemble(ctx: ObservationContext, rootNumbers: readonly number[], childTitleIssues: readonly ChildTitleIssue[]): { code: 0 | 2; result?: RunResult } {
-  const unobservable = ctx.unobservable;
-  // Root の本文と実行構成表を取得する。
+type JudgeOutcome = { code: 0; result: RunResult } | { code: 2; diagnostic: string };
+
+/**
+ * Root の本文と実行構成表を取得し、実行構成表を持つ親を除いた対象を観測・分類して出力を組む。
+ * 実行構成表を持つ親 Issue は提案・waiting・deferred・unobservable のいずれにも入れない。
+ */
+function judge(ctx: ObservationContext, rootNumbers: readonly number[], childTitleIssues: readonly ChildTitleIssue[], unobservable: UnobservableItem[]): JudgeOutcome {
+  const { root, io } = ctx;
   const roots: RootInfo[] = [];
   for (const number of rootNumbers) {
-    const fetched = ghCollectIssueView(ctx.io, ctx.root, number);
-    if (fetched.transportFailed) return { code: 2 };
-    if (fetched.view === null) {
+    const read = ghRead(io, root, ARG_ISSUE_VIEW(number));
+    if (read.transportFailed) return { code: 2, diagnostic: "collect subprocess unavailable" };
+    const view = issueViewOf(read);
+    if (view === null) {
       unobservable.push({ target: String(number), reason: "issue-view-failed" });
       continue;
     }
     roots.push({
-      number: fetched.view.number,
-      state: fetched.view.state === "CLOSED" ? "CLOSED" : "OPEN",
-      title: fetched.view.title,
-      table: readExecutionTable(fetched.view.body),
+      number: view.number,
+      state: view.state === "CLOSED" ? "CLOSED" : "OPEN",
+      table: readExecutionTable(view.body),
     });
   }
   // 子タイトル Issue の親子確定（親本文の実行構成表を正とする。載らないものは観測不能に置く）。
-  const tablesByRoot = new Map<number, readonly ExecutionTableRow[]>();
-  for (const rootInfo of roots) tablesByRoot.set(rootInfo.number, rootInfo.table);
-  const formalChildren: { parent: number; number: number }[] = [];
-  for (const childTitle of childTitleIssues) {
-    const table = tablesByRoot.get(childTitle.parentCandidate);
-    if (table !== undefined && table.some((row) => row.childNumber === childTitle.number)) {
-      formalChildren.push({ parent: childTitle.parentCandidate, number: childTitle.number });
-    } else {
-      unobservable.push({ target: String(childTitle.number), reason: "execution-table-mismatch" });
+  const tableByRoot = new Map(roots.map((r) => [r.number, r.table] as const));
+  for (const child of childTitleIssues) {
+    const table = tableByRoot.get(child.parentCandidate);
+    if (table === undefined || !table.some((row) => row.childNumber === child.number)) {
+      unobservable.push({ target: String(child.number), reason: "execution-table-mismatch" });
     }
   }
-  // 実行構成表に載る子の state を個別に取得する（本文つきの全件取得はしない）。
-  const childStates = new Map<number, "OPEN" | "CLOSED">();
-  const tableRows: { parent: number; row: ExecutionTableRow }[] = [];
-  for (const rootInfo of roots) {
-    for (const row of rootInfo.table) tableRows.push({ parent: rootInfo.number, row });
+  // 実行構成表に載る子の親と前提を組み立てる（同一の子が複数の親に載る場合は初出の親を採り、前提は併合する）。
+  const childParent = new Map<number, number>();
+  const dependsOnByChild = new Map<number, number[]>();
+  for (const r of roots) {
+    for (const row of r.table) {
+      if (!childParent.has(row.childNumber)) childParent.set(row.childNumber, r.number);
+      dependsOnByChild.set(row.childNumber, [...(dependsOnByChild.get(row.childNumber) ?? []), ...row.dependsOn]);
+    }
   }
-  for (const entry of tableRows) {
-    if (childStates.has(entry.row.childNumber)) continue;
-    const fetched = ghCollectIssueView(ctx.io, ctx.root, entry.row.childNumber);
-    if (fetched.transportFailed) return { code: 2 };
-    if (fetched.view === null) {
-      unobservable.push({ target: String(entry.row.childNumber), reason: "issue-view-failed" });
+  // 実行構成表に載る子の state を個別に取得する（本文つきの全件取得はしない）。観測で欠けた子は観測不能に置く。
+  const childStates = new Map<number, "OPEN" | "CLOSED">();
+  for (const childNumber of sortNumbers([...childParent.keys()])) {
+    const read = ghRead(io, root, ARG_ISSUE_VIEW(childNumber));
+    if (read.transportFailed) return { code: 2, diagnostic: "collect subprocess unavailable" };
+    const view = issueViewOf(read);
+    if (view === null) {
+      unobservable.push({ target: String(childNumber), reason: "issue-view-failed" });
       continue;
     }
-    childStates.set(fetched.view.number, fetched.view.state === "CLOSED" ? "CLOSED" : "OPEN");
+    childStates.set(childNumber, view.state === "CLOSED" ? "CLOSED" : "OPEN");
   }
-  // 観測対象（Root と Epic 子）を組み立てて分類する。実行構成表を持つ親 Epic は分類対象から除外する:
-  // 子に OPEN がある親は提案を立てず（Design の段階判定 4）、全ての子が CLOSED の親は後段の case-close 判定に任せる。
+  // 観測対象: 実行構成表を持たない Root と、実行構成表に載る子。実行構成表を持つ親は対象から除外する。
   const targets: TargetObservation[] = [];
-  for (const rootInfo of roots) {
-    if (rootInfo.table.length > 0) continue;
-    targets.push(observeTarget(ctx, rootInfo.number, rootInfo.state, null));
+  for (const r of roots) {
+    if (r.table.length === 0) targets.push(observeTarget(ctx, r.number, r.state, null));
   }
-  const seenChildren = new Set<number>();
-  for (const entry of tableRows) {
-    const state = childStates.get(entry.row.childNumber);
-    if (state === undefined || seenChildren.has(entry.row.childNumber)) continue;
-    seenChildren.add(entry.row.childNumber);
-    targets.push(observeTarget(ctx, entry.row.childNumber, state, entry.parent));
+  for (const [childNumber, parent] of [...childParent.entries()].sort((a, b) => a[0] - b[0])) {
+    const state = childStates.get(childNumber);
+    if (state === undefined) continue;
+    targets.push(observeTarget(ctx, childNumber, state, parent));
   }
   // 分類（PR 対象の個別観測を直列に実行する）。
   const classifications: { target: TargetObservation; classification: TargetClassification }[] = [];
-  const prDetailsByIssue = new Map<number, PrDetail | null>();
   for (const target of targets) {
     let prDetailEntry: PrDetailEntry | null = null;
-    if (target.prs.length === 1 && target.failureReason === null) {
-      prDetailEntry = fetchPrDetail(ctx.io, ctx.root, target.prs[0]?.number ?? 0, ctx.prDetailCache);
-      if (!prDetailEntry.obtainable) {
-        target.failureReason = "pr-observation-failed";
-        prDetailEntry = null;
-      } else {
-        prDetailsByIssue.set(target.number, prDetailEntry.detail);
-      }
-    }
-    if (target.failureReason !== null) {
-      prDetailEntry = null;
+    const pr = target.prs[0];
+    if (target.prs.length === 1 && pr !== undefined && target.failureReason === null) {
+      const entry = fetchPrDetail(io, root, pr.number, ctx.prDetailCache);
+      if (entry === null) return { code: 2, diagnostic: "collect subprocess unavailable" };
+      if (entry.obtainable) prDetailEntry = entry;
+      else target.failureReason = "pr-observation-failed";
     }
     classifications.push({ target, classification: classifyTarget(target, prDetailEntry) });
   }
-  // 依存判定（未着手候補）: case-auto の planSlotAdmissions を使う（時刻・スロット制御は固定で無効化する）。
-  // 前提は実行構成表の前提列から注入する（分類関数は前提を持たない）。
-  const dependsOnByChild = new Map<number, number[]>();
-  for (const entry of tableRows) {
-    const existing = dependsOnByChild.get(entry.row.childNumber) ?? [];
-    dependsOnByChild.set(entry.row.childNumber, [...existing, ...entry.row.dependsOn]);
-  }
+  // 依存順の投入判定（未着手候補）。時刻・スロットの制御は固定で無効化する。
   const candidates: SlotCandidate[] = [];
-  const records = new Map<string, ChildExecutionRecord>();
   for (const { target, classification } of classifications) {
-    if (target.failureReason !== null || classification.proposal === null || classification.proposal.stage !== "case-run") continue;
-    const dependsOn = target.parent !== null ? (dependsOnByChild.get(target.number) ?? []) : [];
-    candidates.push({ issue: String(target.number), dependsOn: dependsOn.map((n) => String(n)) });
+    if (classification.proposal?.task_state !== "unstarted") continue;
+    candidates.push({ issue: String(target.number), dependsOn: (dependsOnByChild.get(target.number) ?? []).map((n) => String(n)) });
   }
-  for (const [childNumber, state] of childStates.entries()) {
-    records.set(String(childNumber), childRecordOf(childNumber, state));
-  }
-  for (const entry of tableRows) {
-    for (const dep of entry.row.dependsOn) {
-      if (!records.has(String(dep))) records.set(String(dep), childRecordOf(dep, childStates.get(dep)));
+  const records = new Map<string, ChildExecutionRecord>();
+  for (const [childNumber, state] of childStates) records.set(String(childNumber), childRecordOf(childNumber, state));
+  for (const deps of dependsOnByChild.values()) {
+    for (const dep of deps) {
+      if (!records.has(String(dep))) records.set(String(dep), childRecordOf(dep, undefined));
     }
   }
   const slotInput: SlotQueueInput = {
@@ -826,15 +722,13 @@ function classifyAndAssemble(ctx: ObservationContext, rootNumbers: readonly numb
     maxActive: Number.MAX_SAFE_INTEGER,
     dependentMergeInFlight: null,
   };
-  const slotPlan = planSlotAdmissions(slotInput);
-  const admitted = new Set(slotPlan.admissions);
-  // 変更集合の観測（統合提案・waiting は PR の files、作業フォルダ残存は git の changedPaths、
-  // 観測不能対象は取得不能として交差判定に残す（検出不能が残存する間は交差の不存在を確定しない）。
+  const admitted = new Set(planSlotAdmissions(slotInput).admissions);
+  // 変更集合の交差判定（統合提案と waiting は PR の files、作業フォルダ残存は git の changedPaths）。
+  // 観測不能対象は取得不能として交差判定に残す（取得不能が残存する間は交差の不存在を確定しない）。
   const changeSets: ChangeSetEntry[] = [];
   for (const { target, classification } of classifications) {
     if (target.failureReason !== null) {
-      if (target.worktree !== null) changeSets.push({ issue: target.number, obtainable: false, paths: [] });
-      else if (target.prs.length >= 1) changeSets.push({ issue: target.number, obtainable: false, paths: [] });
+      if (target.worktree !== null || target.prs.length >= 1) changeSets.push({ issue: target.number, obtainable: false, paths: [] });
       continue;
     }
     if (classification.prDetail !== null) {
@@ -865,7 +759,7 @@ function classifyAndAssemble(ctx: ObservationContext, rootNumbers: readonly numb
     }
     for (const list of conflictsByIssue.values()) list.sort((x, y) => x - y);
   }
-  // 結果の組立。
+  // 出力の組立。観測に失敗した対象は unobservable に置き、提案にも deferred にも入れない。
   const proposals: Proposal[] = [];
   const waiting: WaitingItem[] = [];
   for (const { target, classification } of classifications) {
@@ -882,48 +776,25 @@ function classifyAndAssemble(ctx: ObservationContext, rootNumbers: readonly numb
     }
     const proposal = classification.proposal;
     if (proposal === null) continue;
-    if (proposal.stage === "case-run") {
+    if (proposal.task_state === "unstarted") {
       if (!admitted.has(String(proposal.issue))) continue;
-      // 未着手は実変更集合が未確定のため conflicts_with は null（空の一覧ではない）。
-      // conflicts_with が null の提案は parallel_safe にならない（Design の算出規則）。
-      proposal.conflicts_with = null;
-      proposal.parallel_safe = false;
-      proposals.push(proposal);
-      continue;
+    } else {
+      proposal.conflicts_with = conflictsBlocked ? null : (conflictsByIssue.get(proposal.issue) ?? []);
     }
-    const conflicts = conflictsBlocked ? null : (conflictsByIssue.get(proposal.issue ?? -1) ?? []);
-    proposal.conflicts_with = conflicts;
-    proposal.parallel_safe = false;
+    const providers = (dependsOnByChild.get(proposal.issue) ?? [])
+      .map((dep) => records.get(String(dep)) ?? childRecordOf(dep, undefined));
+    proposal.parallel_safe = computeParallelSafe(
+      proposal.conflicts_with,
+      isDependencySatisfied({ dependencyProviders: providers }).satisfied,
+      proposal.requires_main_lock,
+    );
     proposals.push(proposal);
   }
-  // 親 Epic の判定（全ての子 Issue が CLOSED のときに限り case-close を提案）。
-  for (const rootInfo of roots) {
-    const childNumbersOfRoot = rootInfo.table.map((row) => row.childNumber);
-    if (childNumbersOfRoot.length === 0) continue;
-    if (!childNumbersOfRoot.every((n) => childStates.has(n))) continue; // 観測で欠けた子がある間は提案を立てない。
-    const allClosed = childNumbersOfRoot.every((n) => childStates.get(n) === "CLOSED");
-    if (!allClosed || rootInfo.state !== "OPEN") continue;
-    proposals.push({
-      stage: "case-close",
-      issue: rootInfo.number,
-      parent: null,
-      merge_state: null,
-      conflicts_with: null,
-      parallel_safe: false,
-      requires_main_lock: true,
-      task_state: "unstarted",
-      basis: `すべての子 Issue（${childNumbersOfRoot.map((n) => `#${n}`).join(", ")}）が CLOSED`,
-    });
-  }
-  const result: RunResult = {
-    exitCode: 0,
-    output: outputJson(assembleOutput(proposals, waiting, unobservable)),
-  };
-  return { code: 0, result };
+  return { code: 0, result: { exitCode: 0, output: outputJson(assembleOutput(proposals, waiting, unobservable)) } };
 }
 
 // ---------------------------------------------------------------------------
-// モード別の実行
+// 実行
 // ---------------------------------------------------------------------------
 
 export interface RunResult {
@@ -943,214 +814,28 @@ export function runNext(args: AdfNextArgs, io: AdfNextIo): RunResult {
       diagnostic: "--root must be the main working tree of the repository (a subordinate worktree was given)",
     };
   }
-  if (args.ruId !== null) return runRuMode(args, io);
-  if (args.caseNumber !== null) return runCaseMode(args, io);
-  return runAllMode(args, io);
-}
-
-function buildContext(root: string, io: AdfNextIo, unobservable: UnobservableItem[]): { code: 0 | 2; ctx?: ObservationContext; diagnostic?: string } {
+  const root = resolve(args.root);
   const worktrees = buildWorktrees(root, io);
-  if (worktrees === null) return { code: 2, diagnostic: "git worktree list failed" };
-  const prList = ghCollect(io, root, "pr list --state open --json number,headRefName");
-  if (prList.transportFailed) return { code: 2, diagnostic: "collect subprocess unavailable for pr list" };
-  return {
-    code: 0,
-    ctx: {
-      root,
-      io,
-      worktrees,
-      prs: prList.unavailable ? [] : parsePrList(prList.items),
-      prsUnavailable: prList.unavailable,
-      prDetailCache: new Map(),
-      unobservable,
-    },
+  if (worktrees === null) return { exitCode: 2, diagnostic: "git worktree list failed" };
+  const prList = ghRead(io, root, ARG_PR_LIST);
+  if (prList.transportFailed) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
+  const ctx: ObservationContext = {
+    root,
+    io,
+    worktrees,
+    prs: prList.unavailable ? [] : parsePrList(prList.items),
+    prsUnavailable: prList.unavailable,
+    prDetailCache: new Map(),
   };
-}
-
-/** --ru ID 指定時の判定。draft がある間は前段の工程を案内し、なければ Issue を検索する。 */
-function runRuMode(args: AdfNextArgs, io: AdfNextIo): RunResult {
-  const root = resolve(args.root);
-  const ruId = args.ruId ?? "";
   const unobservable: UnobservableItem[] = [];
-  const draftsObs = io.listDrafts(root);
-  for (const failure of draftsObs.failures) {
-    unobservable.push({ target: `draft:${failure}`, reason: "draft-read-failed" });
+  if (args.caseNumber !== null) {
+    const outcome = judge(ctx, [args.caseNumber], [], unobservable);
+    return outcome.code === 0 ? outcome.result : { exitCode: 2, diagnostic: outcome.diagnostic };
   }
-  const matched = draftsObs.drafts.filter((d) => d.sourceRus.includes(ruId));
-  if (matched.length > 0) return runRuDraftProposal(root, io, ruId, matched, unobservable);
-  return runRuIssueSearch(root, io, ruId, unobservable);
-}
-
-/** --ru で draft がある間は前段の工程を案内する（未解決の質問が残れば req-define、残らなければ case-open）。 */
-function runRuDraftProposal(root: string, io: AdfNextIo, ruId: string, matched: readonly DraftInfo[], unobservable: UnobservableItem[]): RunResult {
-  const built = buildContext(root, io, unobservable);
-  if (built.code !== 0) return { exitCode: 2, diagnostic: built.diagnostic ?? "observation could not start" };
-  const ctx = built.ctx;
-  if (ctx === undefined) return { exitCode: 2, diagnostic: "observation could not start" };
-  // 交差判定の相手（作業フォルダ・Pull Request を持つ Case）の実変更集合を観測する。
-  const changeSets: ChangeSetEntry[] = [];
-  for (const pr of ctx.prs) {
-    const issueNumber = issueNumberFromBranch(pr.headRefName);
-    if (issueNumber === null) continue;
-    const sameIssue = ctx.prs.filter((p) => issueNumberFromBranch(p.headRefName) === issueNumber);
-    if (sameIssue.length !== 1) continue;
-    const entry = fetchPrDetail(io, root, pr.number, ctx.prDetailCache);
-    changeSets.push(entry.obtainable && entry.detail !== null
-      ? { issue: issueNumber, obtainable: true, paths: entry.detail.files }
-      : { issue: issueNumber, obtainable: false, paths: [] });
-  }
-  const prIssueNumbers = new Set(ctx.prs.map((pr) => issueNumberFromBranch(pr.headRefName) ?? -1));
-  for (const worktree of ctx.worktrees) {
-    if (prIssueNumbers.has(worktree.issueNumber)) continue;
-    const git = io.observeGit(worktree.path, "main");
-    changeSets.push(git !== null && git.obtainable
-      ? { issue: worktree.issueNumber, obtainable: true, paths: git.changedPaths }
-      : { issue: worktree.issueNumber, obtainable: false, paths: [] });
-  }
-  const unobtainable = changeSets.some((entry) => !entry.obtainable) || ctx.prsUnavailable;
-  const allReady = matched.every((d) => d.autoReady === true);
-  const stage: Stage = allReady ? "case-open" : "req-define";
-  const declaration = [...matched.flatMap((d) => d.declaredPaths)];
-  let conflictsWith: number[] | null;
-  if (unobtainable) {
-    // 比較相手の変更集合が取得できない間は重なりなしと確定しない。
-    conflictsWith = null;
-  } else if (declaration.length === 0) {
-    // 宣言パスを組み立てられない draft は重なりを判定できない。
-    conflictsWith = null;
-  } else {
-    const input: CrossDependencyInspectionInput = {
-      mode: "case-open",
-      current_case: {
-        case_ref: ruId,
-        epic_ref: null,
-        artifact_paths: declaration,
-        target_rows: [],
-        is_epic_intake: false,
-      },
-      unclosed_cases: changeSets.map((entry): CaseDeclaration => ({
-        case_ref: String(entry.issue),
-        epic_ref: null,
-        artifact_paths: [...entry.paths],
-        target_rows: [],
-      })),
-    };
-    const report = inspectCrossDependencies(input, () => {
-      throw new Error("shared areas are not used by adf-next");
-    });
-    const conflicts: number[] = [];
-    for (const warning of report.condition_a.warnings) {
-      if (!warning.cases.includes(ruId)) continue;
-      for (const c of warning.cases) {
-        if (c === ruId) continue;
-        const num = Number(c);
-        if (Number.isInteger(num) && !conflicts.includes(num)) conflicts.push(num);
-      }
-    }
-    conflicts.sort((a, b) => a - b);
-    conflictsWith = conflicts;
-  }
-  const basisDrafts = matched.map((d) => `${d.fileName} auto_ready=${d.autoReady === null ? "unknown" : String(d.autoReady)}`).join(", ");
-  const parallelSafe = conflictsWith !== null
-    && conflictsWith.length === 0
-    && isDependencySatisfied({ dependencyProviders: [] }).satisfied;
-  const proposal: Proposal = {
-    stage,
-    issue: null,
-    parent: null,
-    merge_state: null,
-    conflicts_with: conflictsWith,
-    parallel_safe: parallelSafe,
-    requires_main_lock: false,
-    task_state: "unstarted",
-    basis: `draft: ${basisDrafts}（RU ${ruId}）`,
-  };
-  return { exitCode: 0, output: outputJson(assembleOutput([proposal], [], unobservable)) };
-}
-
-/** --ru で draft がない場合は本文に RU ID を含む Issue を検索して次の工程を判定する。 */
-function runRuIssueSearch(root: string, io: AdfNextIo, ruId: string, unobservable: UnobservableItem[]): RunResult {
-  const built = buildContext(root, io, unobservable);
-  if (built.code !== 0) return { exitCode: 2, diagnostic: built.diagnostic ?? "observation could not start" };
-  const ctx = built.ctx;
-  if (ctx === undefined) return { exitCode: 2, diagnostic: "observation could not start" };
-  const search = ghCollect(io, root, `issue list --search ${ruId} --state all --json number,title,state`);
-  if (search.transportFailed) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
-  if (search.unavailable) {
-    // 検索の成立しない取得は空を対象なしの証拠に使わない。
-    const reason = search.unavailableReason === "status-empty" ? "issue-not-found" : `issue-search-${search.unavailableReason}`;
-    unobservable.push({ target: ruId, reason });
-    return { exitCode: 0, output: outputJson(assembleOutput([], [], unobservable)) };
-  }
-  // 候補の本文を個別に取得して RU ID の包含で確定する（検索語のトークン化に依存しない）。
-  const matched: IssueView[] = [];
-  for (const item of search.items) {
-    const listed = issueViewFromItem(item);
-    if (listed === null) continue;
-    const fetched = ghCollectIssueView(io, root, listed.number);
-    if (fetched.transportFailed) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
-    if (fetched.view === null) {
-      unobservable.push({ target: String(listed.number), reason: "issue-view-failed" });
-      continue;
-    }
-    if (fetched.view.body.includes(ruId)) matched.push(fetched.view);
-  }
-  if (matched.length === 0) {
-    unobservable.push({ target: ruId, reason: "issue-not-found" });
-    return { exitCode: 0, output: outputJson(assembleOutput([], [], unobservable)) };
-  }
-  // 該当の整理: 他の該当 Issue の実行構成表に子として載っている Issue はその子、残りを Root とする。
-  const childOf = new Map<number, number>();
-  for (const view of matched) {
-    const table = readExecutionTable(view.body);
-    for (const row of table) {
-      if (matched.some((m) => m.number === row.childNumber) && !childOf.has(row.childNumber)) {
-        childOf.set(row.childNumber, view.number);
-      }
-    }
-  }
-  const rootNumbers = matched.filter((view) => !childOf.has(view.number)).map((view) => view.number).sort((a, b) => a - b);
-  if (rootNumbers.length === 0) {
-    unobservable.push({ target: ruId, reason: "issue-not-found" });
-    return { exitCode: 0, output: outputJson(assembleOutput([], [], unobservable)) };
-  }
-  // 該当 Issue 間で子と確定したものを子として渡す（Root にまとめられ、別の Root として数えられない）。
-  const childTitleIssues: ChildTitleIssue[] = [];
-  for (const [childNumber, parentNumber] of childOf.entries()) {
-    if (rootNumbers.includes(parentNumber)) childTitleIssues.push({ number: childNumber, parentCandidate: parentNumber });
-    else unobservable.push({ target: String(childNumber), reason: "execution-table-mismatch" });
-  }
-  const assembled = classifyAndAssemble(ctx, rootNumbers, childTitleIssues);
-  if (assembled.code !== 0) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
-  return assembled.result ?? { exitCode: 2, diagnostic: "observation failed" };
-}
-
-/** --case N 指定時はその Issue とその子に観測と提案を限定する。 */
-function runCaseMode(args: AdfNextArgs, io: AdfNextIo): RunResult {
-  const root = resolve(args.root);
-  const caseNumber = args.caseNumber ?? 0;
-  const unobservable: UnobservableItem[] = [];
-  const built = buildContext(root, io, unobservable);
-  if (built.code !== 0) return { exitCode: 2, diagnostic: built.diagnostic ?? "observation could not start" };
-  const ctx = built.ctx;
-  if (ctx === undefined) return { exitCode: 2, diagnostic: "observation could not start" };
-  const assembled = classifyAndAssemble(ctx, [caseNumber], []);
-  if (assembled.code !== 0) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
-  return assembled.result ?? { exitCode: 2, diagnostic: "observation failed" };
-}
-
-/** 全体モード: OPEN の Issue を [Case #N] の N ごとにまとめ、各 Root を対象にする。 */
-function runAllMode(args: AdfNextArgs, io: AdfNextIo): RunResult {
-  const root = resolve(args.root);
-  const unobservable: UnobservableItem[] = [];
-  const built = buildContext(root, io, unobservable);
-  if (built.code !== 0) return { exitCode: 2, diagnostic: built.diagnostic ?? "observation could not start" };
-  const ctx = built.ctx;
-  if (ctx === undefined) return { exitCode: 2, diagnostic: "observation could not start" };
-  const issueList = ghCollect(io, root, "issue list --state open --json number,title");
+  const issueList = ghRead(io, root, ARG_ISSUE_LIST);
   if (issueList.transportFailed) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
   if (issueList.unavailable) {
-    // 一覧の成立しない取得は空を対象なしの証拠に使わない（fail-closed）。
+    // 一覧の成立しない取得は空を対象なしの証拠に使わない（fail-closed）。0 件（empty）は観測成立。
     unobservable.push({ target: "issue-list", reason: `issue-list-${issueList.unavailableReason}` });
     return { exitCode: 0, output: outputJson(assembleOutput([], [], unobservable)) };
   }
@@ -1164,9 +849,8 @@ function runAllMode(args: AdfNextArgs, io: AdfNextIo): RunResult {
     if (m === null) rootNumbers.push(number);
     else childTitleIssues.push({ number, parentCandidate: Number(m[1]) });
   }
-  const assembled = classifyAndAssemble(ctx, sortNumbers(rootNumbers), childTitleIssues);
-  if (assembled.code !== 0) return { exitCode: 2, diagnostic: "collect subprocess unavailable" };
-  return assembled.result ?? { exitCode: 2, diagnostic: "observation failed" };
+  const outcome = judge(ctx, sortNumbers(rootNumbers), childTitleIssues, unobservable);
+  return outcome.code === 0 ? outcome.result : { exitCode: 2, diagnostic: outcome.diagnostic };
 }
 
 // ---------------------------------------------------------------------------

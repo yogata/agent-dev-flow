@@ -1,17 +1,15 @@
 /**
- * case-auto orchestration の実状態観測の決定的部分（再開点決定）。
+ * 実状態観測から再開点を決定的に分類する（純関数。I/O なし）。
  *
- * 本モジュールは I/O を行わない（純関数）。git・GitHub・Issue の観測は orchestration
- * 手順（SKILL.md「orchestration stage モデル」節）が実施し、本モジュールは観測結果の入力のみを消費する。
+ * 本モジュールは I/O を行わない。git・GitHub・Issue の観測は呼出側が実施し、
+ * 本モジュールは観測結果の入力のみを消費する。
  *
  * - 再開点の決定は委譲応答（通知）や clean 状態のみで行わず、実 Git / Issue / PR /
  *   Local 状態の観測から決定する。
  *   応答が届いていても実状態が成果を示さなければ完了とせず、応答が欠落していても
  *   成果物の実在（PR）があれば完了済み作業を再実行しない
- * - 分類は既存の実行観測レコード語彙（wave-gate.ts の ChildExecutionRecord）へ
- *   正規化して返し、投入計画（planSlotAdmissions）・収束判定（isWaveConverged）・
- *   完了判定（canCompleteChild）は既存の決定的関数が消費する。新しい結果状態・
- *   新しい品質ゲートを追加せず、判定ロジックの新規作成を行わない
+ * - 分類は実行観測レコード語彙（wave-gate.ts の ChildExecutionRecord）へ
+ *   正規化して返す。新しい結果状態・新しい品質ゲートを追加しない
  */
 
 import { canCompleteChild, type ChildExecutionRecord } from "./wave-gate.ts";

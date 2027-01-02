@@ -1,6 +1,6 @@
 //
 // 定型状態確認集約の入力・報告の型。
-// コア関数（collect_status_summary.ts）と CLI 入口（src/collect_status_summary.ts）の
+// コア関数（./status_summary.ts）と CLI 入口（./collect_status_summary.ts）の
 // 共有契約。取得手段（git・gh・ファイルシステム読取）は呼出側が注入する collectors
 // 抽象に限定し、コアは副作用を持たない純粋関数として保持する。
 //
