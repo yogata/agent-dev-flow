@@ -14,14 +14,12 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 | `backlog/learning/deferred/*.md` | 分類済み living pool（1トピック1ファイル、status で状態区分。スキーマは inbox と同一） | learning-promote workflow | learning-promote workflow | 多状態 living pool。staged/rejected/duplicate は promote 時 prune、deferred/未処理/再評価対象は保持 |
 | `backlog/learning/evaluation-report.md` | 境界 artifact | learning-promote workflow | learning-promote workflow | 毎回上書き |
 | `backlog/learning/promoted/*.md` | promoted artifact | learning-promote workflow | backlog-review workflow（backlog-auto stage 3 駆動） | backlog-review workflow による RU 化成功後に削除 |
-| `backlog/req-units/RU-*.md` | RU（Requirement Unit） | `backlog-review`, session-sourced | `req-define`, `case-open` | `case-ready` 成功後に削除（blocked / failed / 中断時は保持。REQ-008-010, REQ-008-011） |
-| `drafts/req-draft-*.md` | working draft | `req-define` | `case-open`, `case-ready`, `case-revise` | `case-ready` 成功後に削除（blocked / failed / 中断時は保持。REQ-008-010, REQ-008-011） |
-| `drafts/requirements-review-finding-*.md` | review finding | `req-define`（SPLIT 検出時） | `req-define` | `req-define` の消化後に削除 |
+| `backlog/req-units/RU-*.md` | RU（Requirement Unit） | `backlog-review`, session-sourced | `case-define`, `case-fast` | 要件化の確定後に削除（blocked / failed / 中断時は保持。REQ-008-010, REQ-008-011） |
 | `integrity/reports/*.md` | 検証レポート（非永続） | `docs-check` | `docs-check`（intake化）・ユーザー参照 | 非永続・git管理対象外（`.gitignore` で除外） |
 | `backlog/inspect/inbox/*.md` | 未分類 inspect finding | inspect-docs workflow（backlog-auto stage 1 駆動） | inspect-promote workflow（backlog-auto stage 2 駆動） | inspect-promote workflow の分類後に削除（promote 時は promoted/ へ保存、reject 時は即時削除、defer 時は inbox 残置） |
 | `backlog/inspect/promoted/*.md` | promoted artifact（採用済み・RU化対象） | inspect-promote workflow | backlog-review workflow（backlog-auto stage 3 駆動） | backlog-review workflow による RU 化成功後に削除 |
 | `backlog/inspect/promoted/auto-promote-log.md` | `--auto` 実行ログ（append-only） | inspect-promote workflow(--auto) | ユーザー参照・revoke 手順 | 永続（トレーサビリティ） |
-| `issues/issue-*.md` | ローカルIssue（追跡Issue / Case Issue。ローカル版のみ） | 会話経由の追跡Issue操作（`agentdev-issue-management` スキル）、case-open/run/close（Tool 操作契約経由） | 会話経由の追跡Issue操作、`/agentdev/req-define`（実行確定時の要件化経路） | なし（永続。Issue/PR 相当の永続情報として git 管理対象、REQ-009-026） |
+| `issues/issue-*.md` | ローカルIssue（追跡Issue / Case Issue。ローカル版のみ） | 会話経由の追跡Issue操作（`agentdev-issue-management` スキル）、case-run / case-close（Tool 操作契約経由） | 会話経由の追跡Issue操作、`/agentdev/case-define`（既存 Issue の定義確定経路） | なし（永続。Issue/PR 相当の永続情報として git 管理対象、REQ-009-026） |
 | `project/identity.yaml`、`project/themes.md`、`project/issue-log.md`、`project/received/*.md`、`project/decision-log/*.json`、`project/phase-gates/*` | 工程駆動の保存状態（取組・対象版・現在工程の最小識別、検討テーマ原本、未決事項と判断根拠、受領済み途中検討知見の受領記録、直接採用の採否記録、工程遷移の遷移記録） | 工程駆動の4操作（phase-tasks-create、phase-tasks-update、phase-artifacts-update、phase-review）と利用者判断による工程遷移（phase-transition） | 同4操作と工程遷移、別セッション再開 | 永続。テーマ一覧と工程全体像は原本と正規成果物群から導出し、一覧・閲覧像を恒久保存するファイルを作らない（各ファイルの様式と導出規律は `project/README.md`） |
 | `backlog/runs/<一式識別子>/set-state.json`（evidence 配下に検証証跡） | backlog-auto 一気通貫実行の状態記録（義務スナップショット、対応表、基準点情報、進捗、リリース状態） | backlog-auto（同一実行の単一書き手） | backlog-auto 再開・全体完了突合・リリース手順 | 全体完了とリリース完了まで保持する。リリース完了後の削除可否は結果報告に記録する（配置・形式・単一書き手の規約は backlog-auto の workflow skill references「set-state 永続化契約」節） |
 | `install-state.json` | 導入済み配布版の記録と配置選択（`selectedAgents`。4エージェントの選択集合の原本記録） | install.ps1 apply（完了時に記録、省略時選択の継承元） | install.ps1 check（記録版と配布版の版比較）、install.ps1 の省略時選択継承 | 永続。旧痕跡がある間は記録を更新しない（/agentdev/migrate の案内対象） |
@@ -34,9 +32,7 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 
 | ディレクトリ | 性質 | 内容 |
 |---|---|---|
-| `.agentdev/` | 永続 domain state（`integrity/reports/` は例外: 非永続・git管理対象外） | intake items、learning data、RU、drafts（req-draft, review finding） |
-
-**原則**: `req-define` が生成する working draft（`.agentdev/drafts/req-draft-*.md`）は command 間ハンドオフ用の中間アーティファクトであり、`case-ready` が保存・確定した Definition Package が canonical である。
+| `.agentdev/` | 永続 domain state（`integrity/reports/` は例外: 非永続・git管理対象外） | intake items、learning data、RU、drafts |
 
 ## ディレクトリ構成
 
@@ -61,7 +57,7 @@ AgentDevFlow の永続 domain state を格納するディレクトリ（REQ-001�
 │       └── <一式識別子>/
 │           ├── set-state.json
 │           └── evidence/
-├── drafts/              ← req-define が要件ドラフトを保存（case-open / case-ready / case-revise で消費、case-ready 成功後に削除）
+├── drafts/              ← ドラフト配置領域
 ├── issues/              ← ローカルIssue（ローカル版のみ。Tool 操作契約経由で読み書き）
 │   └── issue-{NNNN}.md
 │   └── *.json

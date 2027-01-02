@@ -163,21 +163,21 @@ agentdev-traceability の coverage、impact、check を一般文書探索、構�
 
 本節は backlog-review におけるプロジェクト知識の保存と backlog 自体の処置（プロジェクト知識への知識文書保存、重複・陳腐化した知識の削除、保留）の実行時参照を提供する。
 backlog-review は promoted artifact を source type に依存しない共通モデルで分析し、プロジェクト知識領域への知識文書保存へ処置すると判定した採用済み成果物（learning-promote が知識としての保存適否ありと判定して受け渡したものを含む。source type は問わない）を、利用者承認を経てプロジェクト知識領域へ直接保存する正規昇華経路で処理する。当該書き込みは git 永続化対象の副作用である。
-REQ・Decision・Design 反映、ガードレール移管、Project Extension 接続、通常の Issue による修正等の具体的実現先へのルーティングは learning 由来を含めて行わず、システム変更を必要とするものは RU として req-define へ渡す。source type をルーティング条件にしない。
+REQ・Decision・Design 反映、ガードレール移管、Project Extension 接続、通常の Issue による修正等の具体的実現先へのルーティングは learning 由来を含めて行わず、システム変更を必要とするものは RU として case-define へ渡す。source type をルーティング条件にしない。
 backlog 自体の処置とプロジェクト知識への直接保存の要件行は、バックログ統合の要件（`agentdev-req-file-manager` が公開契約で宣言する要件領域に保存）が正規所有し、本節は配布物側の実行時参照である。詳細は [integration-knowledge.md](references/integration-knowledge.md) を参照。
 
 ### 継続コラボレーションループにおける位置づけ
 
 backlog-review は継続コラボレーションループの Backlog 段の実現手段である。
-Intake / Learning / inspect の各昇格系統由来の採用済み成果物は本段で統合・分析され、RU 化によって req-define へ合流する。プロジェクト知識領域へ直接保存される知識文書は RU 化を経ない。
+Intake / Learning / inspect の各昇格系統由来の採用済み成果物は本段で統合・分析され、RU 化によって case-define へ合流する。プロジェクト知識領域へ直接保存される知識文書は RU 化を経ない。
 
 ## 下位 Workflow Skill 連携
 
 名レベルで参照し、契約詳細を複製しない。
 
 - `agentdev-workflow-inspect-docs`: stage 1 工程（診断工程の実行）と stage 2 の inspect 系統（処分工程の再開委譲。診断工程は読み取りと診断結果の出力に限定する工程、処分工程は STEP model の resume point を持つ）
-- `agentdev-workflow-case-define`: stage 4 工程（要件定義接続。req-define 自体の壁打ち・承認境界を保存する接続であり、壁打ちを自動化しない）
-- `agentdev-supervision`: stage 5 工程（実行接続。要件doc 明示指定の単一実行。並列実行制御、依存判断、再開入口は case-auto 側の既存契約の所有であり、本スキルは再定義しない）
+- `agentdev-workflow-case-define`: stage 4 工程（要件定義接続。case-define 自体の壁打ち・承認境界を保存する接続であり、壁打ちを自動化しない）
+- `agentdev-supervision`: stage 5 工程（実行接続。工程の起動と実行は監督の責務であり、並列実行制御、依存判断、再開入口を本スキルは再定義しない）
 
 ## 主要 Capability Skill 連携
 
@@ -202,9 +202,9 @@ Intake / Learning / inspect の各昇格系統由来の採用済み成果物は�
 - **版基準点の突合**: 完遂後はタグ付与前に差分と一式分の実変更の突合を行い、無関係コミットの混入を検出した場合は報告して利用者判断を求める
 - **初期バージョンの停止境界**: 正式なバージョン基準がなく採用済み初期バージョン規則も確認できない場合は、初期バージョン番号を決定せず停止して利用者判断を求める。公開方式・権限・環境が不足する場合も対象と理由を報告し、リリース完了としない
 - **公開途中失敗の再開**: 公開途中の失敗・中断時は既存結果を読み戻し、タグの移動・再作成、第二のパッチ番号の消費なしに未完了部分から再開する
-- **接続工程の起動境界**: req-define と case-auto は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する。接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は case-auto 実行の内部責務）
+- **接続工程の起動境界**: case-define と supervision は一気通貫実行の接続工程（要件定義接続、実行接続）として workflow 委譲経由でのみ起動する。接続工程を外れた自発的な起動を行わず、GitHub Issue / PR 作成を直接実行しない（Issue / PR 作成は接続先の工程の内部責務）
 - **capture 起動の限定**: capture 系（learning capture、intake capture）と inspect-skills 相当の診断を自動起動しない
-- **単一実行への写像**: 一式は単一の req-define 実行で単一の要件doc に確定し、明示指定で case-auto へ接続する。case-auto は工程境界ごとに新しいセッションで再起動する（初回は確定した要件doc、2回目以降は同一の Root Case を再開入口。再起動は複数起動に計上しない）。引数なし全件処理と一式単位の並ぶ複数起動を用いない
+- **単一実行への写像**: 一式は単一の case-define 実行で確定し、明示指定で supervision へ接続する。引数なし全件処理と一式単位の並ぶ複数起動を用いない
 - **並列実行の維持**: 一式を複数グループへ分断して先行グループの全完了を待つ逐次化を行わない
 - **完遂判定の厳格化**: set-state のスナップショットと対応表を正とする突合と検証結果の成立でのみ判定し、個別の Issue 終了・PR merge のみで完遂としない
 - **版管理の境界**: 実行開始時に基準点を確定し、完遂前にタグ・リリースを作成しない。タグの移動・再作成、同一実行での二つの版番号の消費、major/minor 自動判定を行わない

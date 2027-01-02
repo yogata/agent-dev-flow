@@ -22,8 +22,7 @@ GitHub Issue 番号に基づき安全かつ一貫性のある方法で git workt
 | `fix` | バグ修正、bug |
 | `refactor` | リファクタリング、保守作業 |
 | `chore` | ドキュメント、雑務 |
-| `definition` | case-open の設計PR 用 |
-| `definition-amend` | case-revise の設計修正PR 用 |
+| `definition` | case-define の設計PR 用 |
 
 work_type判定は `agentdev-workflow-lifecycle` を参照。設計系ブランチの遠隔削除は行わず GitHub の deleteBranchOnMerge に委譲する。
 
