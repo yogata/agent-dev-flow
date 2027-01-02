@@ -133,6 +133,23 @@ export interface TraceGraph {
   links: TraceLink[];
 }
 
+export const LEARNING_CATEGORIES = [
+  "domain",
+  "architecture",
+  "design",
+  "collaboration",
+] as const;
+export type LearningCategory = (typeof LEARNING_CATEGORIES)[number];
+
+export interface LearningRecord {
+  id: string;
+  category: LearningCategory;
+  title: string;
+  insight: string;
+  sourceRef?: string;
+  recordedAt: string;
+}
+
 export interface LockState {
   owner: string;
   reason: string;
@@ -153,4 +170,8 @@ export function isArtifactKind(value: unknown): value is ArtifactKind {
 
 export function isTraceRelation(value: unknown): value is TraceRelation {
   return typeof value === "string" && (TRACE_RELATIONS as readonly string[]).includes(value);
+}
+
+export function isLearningCategory(value: unknown): value is LearningCategory {
+  return typeof value === "string" && (LEARNING_CATEGORIES as readonly string[]).includes(value);
 }

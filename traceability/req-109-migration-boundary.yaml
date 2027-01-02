@@ -1,9 +1,0 @@
-component: req-109-migration-boundary
-implementation:
-  docs/decisions/DEC-056.md:
-    - REQ-109-005
-  docs/designs/foundations/design-principles.md:
-    - REQ-109-001
-    - REQ-109-002
-    - REQ-109-004
-    - REQ-109-006

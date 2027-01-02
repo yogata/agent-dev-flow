@@ -1,4 +1,0 @@
-component: req-001-009-req-row-id-verification
-verification:
-  src/common/skills/agentdev-artifact-validation/scripts/src/check-req-row-existence.ts:
-    - REQ-001-009

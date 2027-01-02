@@ -1,6 +1,7 @@
 import { runCaseCommand } from "./commands/case.ts";
 import { runContextCommand } from "./commands/context.ts";
 import { type CliResult, runInitCommand } from "./commands/init.ts";
+import { runLearningCommand } from "./commands/learning.ts";
 import { runNextCommand } from "./commands/next.ts";
 import { runPhaseCommand } from "./commands/phase.ts";
 import { runStatusCommand } from "./commands/status.ts";
@@ -29,6 +30,8 @@ Usage:
   adf case run --id <id> [--root <dir>] [--json]
   adf case block --id <id> --reason <reason> [--root <dir>] [--json]
   adf case close --id <id> --evidence <a,b> [--skip-trace-check] [--root <dir>] [--json]
+  adf learning add --id <id> --category <domain|architecture|design|collaboration> --title <title> --insight <text> [--source-ref <ref>] [--root <dir>] [--json]
+  adf learning list [--category <cat>] [--root <dir>] [--json]
   adf verify [--cmd <command>]... [--root <dir>] [--json]
   adf --help
 `;
@@ -55,6 +58,8 @@ export function runCli(argv: string[]): CliResult {
       return runTraceCommand(rest);
     case "case":
       return runCaseCommand(rest);
+    case "learning":
+      return runLearningCommand(rest);
     case "verify":
       return runVerifyCommand(rest);
     default:

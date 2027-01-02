@@ -1,7 +1,0 @@
-component: req-125-status-summary-observability
-implementation:
-  scripts/self/observability/collect-opencode-metrics.ts:
-    - REQ-125-007
-verification:
-  scripts/self/observability/collect-opencode-metrics.test.ts:
-    - REQ-125-007

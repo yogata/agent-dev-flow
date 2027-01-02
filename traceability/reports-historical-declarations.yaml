@@ -1,8 +1,0 @@
-component: reports-historical-declarations
-implementation:
-  docs/reports/req-048-correlation-derivability-audit.md:
-    - REQ-048-013
-  docs/reports/req-048-reanalysis-baseline.md:
-    - REQ-048-015
-  docs/reports/req-053-textlint-wave4-src-correction.md:
-    - REQ-053-002

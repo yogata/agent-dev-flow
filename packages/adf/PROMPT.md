@@ -24,4 +24,5 @@ LLM は手順を自作せず、CLI から渡された根拠に基づいて分析
 - `adf phase start|tasks add|tasks retire|apply|transition`
 - `adf trace node add|link add|check|coverage|impact`
 - `adf case open|ready|run|block|close`
+- `adf learning add|list`
 - `adf verify [--cmd <command>]...`

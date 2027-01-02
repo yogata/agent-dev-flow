@@ -168,7 +168,7 @@ Design は commands / skills / workflows の 3 層ディレクトリ構造と、
 | foundations/traceability-model.md | accepted | ADF Traceability モデル | Change / Evidence 中心の Traceability モデル（4 問いへの回答能力、永続情報と導出可能情報の分離、global completeness の位置づけ）の定義 |
 | foundations/durable-state-and-recovery.md | accepted | ADF durable state と再構成・恢復（配置表・権威移行・部分失敗調整） | durable state の 5 分類と配置表、状態と証跡の分離、導出可能情報の判定基準、再構成優先順位の全実行単位への一般化、権威移行点、部分失敗の調整の定義 |
 | foundations/runtime-execution-model.md | accepted | ADF Runtime 実行モデル（authority 格子・直列化単位・冪等経路・runtime 制御ループ） | 副作用 4 分類と authority 格子、直列化単位 5 種、冪等経路、直列化違反・競合検出時の意味論、runtime 制御ループ、fail-closed 適用範囲の定義 |
-| foundations/unified-cli-architecture.md | draft | 統一ワークフローエンジン（adf CLI）アーキテクチャ | ホスト非依存の統一 CLI エンジン、WF/アジャイル統合ドメインモデル、Local-first 永続状態と GitHub 3 モード、グラフ型トレーサビリティ（Stage 1→V字 Stage 2）、人間×AI 協業プロトコルの統合設計 |
+| foundations/unified-cli-architecture.md | accepted | 統一ワークフローエンジン（adf CLI）アーキテクチャ | ホスト非依存の統一 CLI エンジン、WF/アジャイル統合ドメインモデル、Local-first 永続状態と GitHub 3 モード、グラフ型トレーサビリティ（Stage 1→V字 Stage 2）、人間×AI 協業プロトコルの統合設計 |
 | foundations/adopted-conventions.md | accepted | ADF 採用規約機構（採用済み工程・成果物規約の宣言・保存・解決） | 採用済み工程・工程間関係・必須成果物（採用規約）の宣言・保存・解決機構、移行期デフォルトとの接続、未採用参照例を欠落と誤判定しない判定規則の定義 |
 
 #### responsibilities/（文書種別、成果物責務）

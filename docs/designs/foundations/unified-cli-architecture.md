@@ -1,6 +1,6 @@
 ---
 title: 統一ワークフローエンジン（adf CLI）アーキテクチャ
-status: draft
+status: accepted
 created: 2027-01-02
 updated: 2027-01-02
 ---

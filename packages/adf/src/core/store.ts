@@ -14,6 +14,8 @@ import {
   type DecisionLogRecord,
   type GithubMode,
   type InitiativeState,
+  type LearningCategory,
+  type LearningRecord,
   type LockState,
   type ThemeRecord,
   type TraceGraph,
@@ -42,6 +44,7 @@ export interface StorePaths {
   themesDir: string;
   decisionsDir: string;
   traceDir: string;
+  learningsDir: string;
   lockPath: string;
 }
 
@@ -147,6 +150,7 @@ export class AdfStore {
       themesDir: join(engineDir, "themes"),
       decisionsDir: join(engineDir, "decisions"),
       traceDir: join(engineDir, "trace"),
+      learningsDir: join(engineDir, "learnings"),
       lockPath: join(engineDir, "lock.json"),
     };
   }
@@ -184,6 +188,7 @@ export class AdfStore {
       this.paths.themesDir,
       this.paths.decisionsDir,
       this.paths.traceDir,
+      this.paths.learningsDir,
     ]) {
       mkdirSync(dir, { recursive: true });
     }
@@ -338,6 +343,29 @@ export class AdfStore {
   saveTraceGraph(graph: TraceGraph): void {
     mkdirSync(this.paths.traceDir, { recursive: true });
     writeJsonUtf8(join(this.paths.traceDir, "graph.json"), graph);
+  }
+
+  saveLearning(record: LearningRecord): void {
+    assertValidId(record.id, "learning id");
+    mkdirSync(this.paths.learningsDir, { recursive: true });
+    writeJsonUtf8(join(this.paths.learningsDir, `${record.id}.json`), record);
+  }
+
+  getLearning(id: string): LearningRecord | null {
+    assertValidId(id, "learning id");
+    const filePath = join(this.paths.learningsDir, `${id}.json`);
+    if (!existsSync(filePath)) {
+      return null;
+    }
+    return readJsonUtf8<LearningRecord>(filePath, "learning");
+  }
+
+  listLearnings(category?: LearningCategory): LearningRecord[] {
+    const items = this.listJsonDir<LearningRecord>(this.paths.learningsDir, "learning");
+    if (category === undefined) {
+      return items;
+    }
+    return items.filter((item) => item.category === category);
   }
 
   readLock(): LockState | null {

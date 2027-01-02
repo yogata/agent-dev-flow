@@ -1,9 +1,0 @@
-component: ra002-commands-correction
-implementation:
-  src/common/commands/agentdev/README.md:
-    - REQ-096-023
-    - REQ-111-009
-    - REQ-111-010
-    - REQ-111-013
-    - REQ-133-005
-    - REQ-132-001
